@@ -5,7 +5,7 @@ import { BANNERS, ITEMS, RARITY } from "../content/items";
 import { MOVES } from "../content/moves";
 import { SKILLS, TRAITS } from "../content/people";
 import { ORIGIN } from "../content/keeper";
-import { raw, t } from "../locale";
+import { LANGS, cap, language, setLanguage, type Lang, low, raw, t } from "../locale";
 import type { CastText } from "../locale/cast/types";
 import { unpackFace, type OriginId } from "../pixel/face";
 import { adventurerFigure, enemyFigure, hollowed, type Figure } from "../pixel/doll";
@@ -13,6 +13,7 @@ import { frame } from "../pixel/furniture";
 import { bannerPx, icon } from "../pixel/icons";
 import { portrait } from "../pixel/portrait";
 import type { Px } from "../pixel/px";
+import { set } from "../game/store";
 import { kitOf } from "../rules/battle";
 import { derive, isKeeper, itemMods, levelOf, maxHp } from "../rules/people";
 import type { Adventurer, Item } from "../rules/types";
@@ -125,14 +126,14 @@ export function TipLayer() {
 // ---- words for things ----
 export function itemName(i: Item): string {
   if (i.rarity === "legendary") return t(`item.${i.base}`);
-  const tier = (raw("tier") as string[])[i.tier];
-  return `${tier} ${t(`item.${i.base}`).toLowerCase()}${i.affix ? ` ${t(`affix.${i.affix}`)}` : ""}`;
+  const words = { tier: low((raw("tier") as string[])[i.tier]), item: low(t(`item.${i.base}`)), affix: i.affix ? t(`affix.${i.affix}`) : "" };
+  return cap(t("ui.itemName", words).trim());
 }
 export function ItemText({ i, vs }: { i: Item; vs?: Item }) {
   return (
     <div className="item-text">
       <b className={`r-${i.rarity}`}>{itemName(i)}</b>
-      <small>{t(`rarity.${i.rarity}`)} {t(`slot.${ITEMS[i.base].slot}`).toLowerCase()}{ITEMS[i.base].classes ? `, for a ${ITEMS[i.base].classes!.map((c) => t(`cls.${c}`).toLowerCase()).join(` ${t("ui.or")} `)}` : ""}</small>
+      <small>{t(ITEMS[i.base].classes ? "ui.itemFor" : "ui.itemKind", { rarity: t(`rarity.${i.rarity}`), slot: low(t(`slot.${ITEMS[i.base].slot}`)), cls: (ITEMS[i.base].classes ?? []).map((c) => low(t(`cls.${c}`))).join(` ${t("ui.or")} `) })}</small>
       {modLines(itemMods(i)).map((l) => <span key={l}>{l}</span>)}
       {RARITY[i.rarity] && i.rarity === "legendary" && <em>{t(`itemText.${i.base}`)}</em>}
       {vs && <div className="versus"><small>{t("ui.wearing")}</small><b className={`r-${vs.rarity}`}>{itemName(vs)}</b>{modLines(itemMods(vs)).map((l) => <span key={l}>{l}</span>)}</div>}
@@ -169,11 +170,20 @@ export const first = (name: string) => name.split(" ")[0];
 /** What the keeper brings to a house: in words when it is not only a number. */
 export const giftOf = (o: OriginId) => (raw(`origin.${o}`) as { gift?: string }).gift ?? modLines(ORIGIN[o].mods).join(". ");
 /** You are what you were. Everybody else is what they do. */
-export const trade = (a: Adventurer) => (isKeeper(a) ? t(`origin.${unpackFace(a.look).origin}.name`) : t(`cls.${a.cls}`)).toLowerCase();
+export const trade = (a: Adventurer) => low(isKeeper(a) ? t(`origin.${unpackFace(a.look).origin}.name`) : t(`cls.${a.cls}`));
 export const what = (a: Adventurer) => t("ui.levelClass", { n: levelOf(a), cls: trade(a) });
 export const hpLeft = (a: Adventurer) => Math.max(0, maxHp(a) - a.wounds);
 export const woundPct = (a: Adventurer) => (a.wounds / maxHp(a)) * 100;
 export const face = (a: Adventurer) => ({ ...a, wounds: woundPct(a) });
+
+/** The game in another language, at once. Whatever is on the screen is drawn again. */
+export function Tongue() {
+  return (
+    <div className="tongue" role="radiogroup" aria-label={t("ui.language")}>
+      {(Object.keys(LANGS) as Lang[]).map((l) => <button key={l} type="button" lang={l} role="radio" aria-checked={language() === l} className={language() === l ? "on" : ""} onClick={() => { play("page"); setLanguage(l); set({}); }}>{LANGS[l]}</button>)}
+    </div>
+  );
+}
 
 /** A panel that closes on Escape and on a click outside it, and gives the focus back. */
 export function Panel({ title, onClose, children, className = "", side }: { title: string; onClose(): void; children: ReactNode; className?: string; side?: ReactNode }) {

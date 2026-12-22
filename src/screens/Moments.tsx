@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { play } from "../audio/audio";
 import { EVENTS } from "../content/events";
 import { act, set, useStore } from "../game/store";
-import { raw, t } from "../locale";
+import { fill, low, raw, t } from "../locale";
 import { others } from "../rules/keeper";
 import { delveDeeper, delveLeave } from "../rules/days";
 import { bonusFor, checkDc, checker, checkOdds, choiceOpen, resolveEvent, type Change, type EventResult } from "../rules/events";
@@ -46,8 +46,8 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
   const names = { hero: first(hero?.name ?? ""), other: first(other?.name ?? "") };
   const who = pronouns(hero);
   // A scene that never names them is not about them, so it does not show their face. Their own stories say the name outright.
-  const named = /(Confide|Ask|End)$/.test(id) || JSON.stringify(words).includes("{hero}") || !!r?.roll;
-  const say = (text: string) => text.replace(/\{their\}/g, who.their).replace(/\{Their\}/g, who.their[0].toUpperCase() + who.their.slice(1)).replace(/\{them\}/g, who.them).replace(/\{first\}/g, first(others(g)[0]?.name ?? "")).replace(/\{second\}/g, first(others(g)[1]?.name ?? "")).replace(/\{hero\}/g, names.hero).replace(/\{other\}/g, names.other).replace(/\{guild\}/g, g.legacy?.guild ?? "").replace(/\{before\}/g, g.legacy?.who.name ?? "");
+  const named = /(Confide|Ask|End)$/.test(id) || /\{hero['}]/.test(JSON.stringify(words)) || !!r?.roll;
+  const say = (text: string) => fill(text, { ...names, their: who.their, them: who.them, first: first(others(g)[0]?.name ?? ""), second: first(others(g)[1]?.name ?? ""), guild: g.legacy?.guild ?? "", before: g.legacy?.who.name ?? "" });
   const [rolled, setRolled] = useState(!r?.roll);
   const delve = p?.t === "delve" ? p : g.pending[0]?.t === "delve" ? (g.pending[0] as DelveP) : undefined;
   const defs = EVENTS[id].choices;
@@ -104,9 +104,9 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
                   <li key={i}><button type="button" aria-disabled={!open} onClick={() => choose(i)}>
                     <kbd>{n + 1}</kbd>
                     <span>{say(words.c[i][0])}
-                      {who && <small>{t("ui.checkLine", { who: first(who.name), stat: t(`stat.${c.check!.stat}`).toLowerCase(), bonus, dc })}</small>}
+                      {who && <small>{t("ui.checkLine", { who: first(who.name), stat: low(t(`stat.${c.check!.stat}`)), bonus, dc })}</small>}
                       {c.origin && <small className="mine">{t(`origin.${c.origin}.name`)}</small>}
-                      {c.cls && <small>{t("ui.needsCls", { cls: t(`cls.${c.cls}`).toLowerCase() })}</small>}
+                      {c.cls && <small>{t("ui.needsCls", { cls: low(t(`cls.${c.cls}`)) })}</small>}
                     </span>
                     {c.gold ? <i>{c.gold}<Icon kind="gold" size={1.2} /></i> : null}
                     {c.embers ? <i>{c.embers}<Icon kind="ember" size={1.2} /></i> : null}
@@ -168,7 +168,7 @@ function Changes({ list }: { g: Game; list: Change[] }) {
       {list.filter((c) => c.k !== "open" && c.k !== "clue").map((c, i) => {
         const who = c.who === "@all" ? t("change.all") : c.who === "@party" ? t("change.party") : c.who ? first(c.who) : "";
         const healed = c.k === "wound" && (c.n ?? 0) < 0;
-        const p = { who, n: Math.abs(c.n ?? 0), region: c.k === "threat" || c.k === "quiet" ? t(`region.${c.id}`) : "", trait: c.k === "trait" ? t(`trait.${c.id}`).toLowerCase() : "", item: c.item ? itemName(c.item) : "", banner: c.k === "banner" ? t(`banner.${c.id}`) : "" };
+        const p = { who, n: Math.abs(c.n ?? 0), region: c.k === "threat" || c.k === "quiet" ? t(`region.${c.id}`) : "", trait: c.k === "trait" ? low(t(`trait.${c.id}`)) : "", item: c.item ? itemName(c.item) : "", banner: c.k === "banner" ? t(`banner.${c.id}`) : "" };
         const signed = ["gold", "pot", "embers", "rep", "days", "threat", "loyalty", "corruption", "xp"].includes(c.k) && c.n;
         const up = (c.n ?? 1) > 0;
         const tone = c.k === "left" || c.k === "turned" ? "bad" : c.n === undefined || c.k === "bond" ? "good" : up !== bad.has(c.k) ? "good" : "bad";

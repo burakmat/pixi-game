@@ -4,6 +4,7 @@ import { rogues } from "./cast/rogues";
 import { warriors } from "./cast/warriors";
 import { talk } from "./cast/talk";
 import type { CastText } from "./cast/types";
+import { weave } from "./weave";
 import { events } from "./en.events";
 import { area, coach, does, fightUi, ground, mod, move, status } from "./en.fight";
 import { chat, face, lost, opening, origin, originLines } from "./en.keeper";
@@ -12,16 +13,13 @@ import { story, storyEvents } from "./en.story";
 import { world } from "./en.world";
 
 const cast: Record<string, CastText> = { ...warriors, ...mages, ...clerics, ...rogues };
-const theirs = Object.fromEntries(Object.entries(cast).flatMap(([id, c]) => [[`${id}Confide`, c.confide], [`${id}Ask`, c.ask], [`${id}End`, c.end]]));
-const said: Record<string, { title: string; text: string; c: [string, string, string?][] }> = { ...events, ...storyEvents, ...theirs };
-for (const [id, lines] of Object.entries(originLines)) said[id] = { ...said[id], c: [...said[id].c, ...lines] };
 
 export const en = {
   title: "The Last Hearth",
   tagline: "Thirty-nine doors have been opened from the inside. Yours is the last.",
   ui: {
     newGuild: "Found a new guild", continue: "Return to {guild}", continueSub: "Day {day}", nameLabel: "Name your guild", start: "Open the door",
-    defaultGuild: "The Lantern Company", back: "Back", close: "Close", settings: "Settings", music: "Music", sounds: "Sounds", chronicle: "Chronicle",
+    defaultGuild: "The Lantern Company", back: "Back", close: "Close", settings: "Settings", music: "Music", language: "Language", sounds: "Sounds", chronicle: "Chronicle",
     quit: "Save and quit to title", abandon: "Abandon this guild", abandonSure: "Really abandon? This deletes the save.", overwrite: "Starting a new guild replaces {guild}.",
     day: "Day {day}", nights: "{n} {n|night|nights} left", tonight: "The Long Night is here",
     gold: "Gold", wages: "Wages tonight", embers: "Embers", rep: "Renown", guildLevel: "Guild level {n}", nextLevel: "{n} renown to the next level", topLevel: "As famous as it gets",
@@ -29,7 +27,7 @@ export const en = {
     cantPay: "You are {n} gold short of tonight's wages. {left} {left|day|days} unpaid and the guild folds.",
     idle: "{n} {n|person is|people are} idle and could be on a quest.", tithe: "Tithes in {n} {n|day|days}",
     skip: "Skip", speed: "Speed", recall: "Recall", continueBtn: "Continue",
-    difficulty: "How dark should it get?", past: "Hearths before this one", pastWin: "saw the morning, {d}", pastLoss: "lasted until day {day}", or: "or", wearing: "Wearing now", beaten: "beaten",
+    difficulty: "How dark should it get?", past: "Hearths before this one", pastWin: "saw the morning, {d}", pastLoss: "lasted until day {day}", or: "or", itemName: "{tier} {item} {affix}", itemKind: "{rarity} {slot}", itemFor: "{rarity} {slot}, for a {cls}", wearing: "Wearing now", beaten: "beaten",
     mishap: "The candle went out",
     mishapText: "Something broke on this screen. Your guild is saved.",
     mishapGo: "Light it again",
@@ -119,6 +117,6 @@ export const en = {
   story,
   cast,
   talk, opening, lost, face, origin, chat,
-  events: said,
+  events: weave(cast, { ...events, ...storyEvents }, originLines),
 };
 export type Locale = typeof en;

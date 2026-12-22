@@ -663,6 +663,11 @@ kbd { font: 700 .92rem/1.5rem var(--ui); min-width: 1.5rem; padding: 0 .35rem; t
 .spread-out { margin-top: auto; }
 .spread-out .traits { margin-right: auto; }
 .foot.prose { font-size: 1.4rem; font-style: italic; color: #ffe0b4; }
+.tongue { display: flex; justify-content: center; gap: .3rem; }
+.tongue button { padding: .25rem .9rem; font: inherit; font-size: 1.05rem; color: inherit; opacity: .65; background: none; border: 0; border-bottom: .16rem solid #0000; cursor: pointer; }
+.tongue button:hover { opacity: 1; }
+.tongue button.on { opacity: 1; border-color: var(--ember, #e8762c); }
+.title-menu .tongue { color: var(--chalk); }
 .panel.settings { width: 40rem; height: auto; }
 .settings .vellum { display: grid; gap: .8rem; padding: .7rem 1rem; }
 .settings label { display: grid; grid-template-columns: 7rem 1fr; align-items: center; font-weight: 700; }

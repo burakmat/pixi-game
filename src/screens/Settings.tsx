@@ -2,7 +2,7 @@ import { useState } from "react";
 import { play, setVolumes, volumes } from "../audio/audio";
 import { abandon, set, toTitle, useStore } from "../game/store";
 import { list, t } from "../locale";
-import { Button, Panel, useKeys } from "./ui";
+import { Button, Panel, Tongue, useKeys } from "./ui";
 
 export function Settings() {
   const { view } = useStore();
@@ -21,6 +21,7 @@ export function Settings() {
         {(["music", "sounds"] as const).map((k) => (
           <label key={k}><span>{t(`ui.${k}`)}</span><input type="range" min={0} max={1} step={0.05} value={v[k]} onChange={(e) => change(k, Number(e.target.value))} onPointerUp={() => k === "sounds" && play("coin")} /></label>
         ))}
+        <Tongue />
         <Button onClick={full}>{t("ui.fullscreen")}</Button>
         <h3>{t("ui.keys")}</h3>
         <ul className="keys">{list("ui.keyList").map((l) => { const [k, ...x] = l.split(": "); return <li key={l}><kbd>{k}</kbd>{x.join(": ")}</li>; })}</ul>

@@ -3,7 +3,7 @@ import { play } from "../audio/audio";
 import { BANNERS } from "../content/items";
 import { LONG_NIGHT, REGIONS, REGION_IDS } from "../content/world";
 import { act, set, useStore } from "../game/store";
-import { raw, t } from "../locale";
+import { low, raw, t } from "../locale";
 import { worldMap } from "../pixel/scenery";
 import { odds } from "../rules/battle";
 import { send, threatPerDay } from "../rules/days";
@@ -178,7 +178,7 @@ function Detail({ g, q, party, onBack, onBest, onGo }: { g: Game; q: Quest; part
           {q.gold > 0 && <span><Icon kind="gold" size={1.3} />{q.gold}</span>}
           {q.kind === "delve" && <span><Icon kind="gold" size={1.3} />{t("ui.asDeep")}</span>}
           <span><Icon kind="rep" size={1.3} />{q.rep}</span>
-          {q.loot && <span className={`r-${q.loot}`}>{t("ui.lootOf", { r: t(`rarity.${q.loot}`).toLowerCase() })}</span>}
+          {q.loot && <span className={`r-${q.loot}`}>{t("ui.lootOf", { r: low(t(`rarity.${q.loot}`)) })}</span>}
         </div>
       )}
       <div className="slots" aria-label={t("ui.partyLabel")}>

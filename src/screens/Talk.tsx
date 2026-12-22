@@ -2,7 +2,6 @@ import { useState, type ReactNode } from "react";
 import { play } from "../audio/audio";
 import { act, getState, set, useStore } from "../game/store";
 import { list, raw, t } from "../locale";
-import { talk } from "../locale/cast/talk";
 import { MARRA } from "../pixel/doll";
 import { sitWith } from "../rules/days";
 import { canSit, keeperOf, learnFrom, lessonOf, TEACH_AT } from "../rules/keeper";
@@ -41,7 +40,7 @@ const mood = (g: Game, a: Adventurer) => {
 function Person({ g, a }: { g: Game; a: Adventurer }) {
   const [said, say] = useState(() => (a.cast ? `"${any(`cast.${a.cast}.barks`)}"` : t(`ui.stranger.${Math.abs(a.look) % 4}`)));
   const [asked, setAsked] = useState<string[]>([]);
-  const own = a.cast ? talk[a.cast] : undefined;
+  const own = a.cast ? (raw(`talk.${a.cast}`) as { marra: string; knock: string; teach: string }) : undefined;
   const move = lessonOf(g, a);
   const has = keeperOf(g).learned === move;
   const once = (k: string, text: () => string) => () => { setAsked([...asked, k]); return text(); };

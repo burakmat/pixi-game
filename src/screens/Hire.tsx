@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { play } from "../audio/audio";
 import { act, getState, set, useStore } from "../game/store";
-import { t } from "../locale";
+import { low, t } from "../locale";
 import { askingPrice, hire, rosterCap } from "../rules/guild";
 import { unpackFace } from "../pixel/face";
 import { others } from "../rules/keeper";
@@ -50,7 +50,7 @@ export function Hire() {
             <figure className="stand"><Portrait a={a} size={17} /></figure>
             <div className="tells">
               <h3>{a.name}</h3>
-              <p className="meta"><Tip content={t(`clsText.${a.cls}`)}><span tabIndex={0}>{t("ui.whoIs", { race: t(`race.${a.race}`), cls: t(`cls.${a.cls}`).toLowerCase(), n: levelOf(a) })}, {t("ui.fightLine", { hp: d.hp, atk: d.atk, move: d.move })}</span></Tip></p>
+              <p className="meta"><Tip content={t(`clsText.${a.cls}`)}><span tabIndex={0}>{t("ui.whoIs", { race: t(`race.${a.race}`), cls: low(t(`cls.${a.cls}`)), n: levelOf(a) })}, {t("ui.fightLine", { hp: d.hp, atk: d.atk, move: d.move })}</span></Tip></p>
               <p className="prose">{story(a)}</p>
               <Gifts a={a} />
               <div className="row spread-out">

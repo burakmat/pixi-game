@@ -4,7 +4,7 @@ import { ITEMS } from "../content/items";
 import { SKILL_LEVELS, SKILL_TREE } from "../content/people";
 import { ANSWERS, CLUES, CLUES_NEEDED } from "../content/story";
 import { act, getState, set, useStore } from "../game/store";
-import { list, raw, t } from "../locale";
+import { list, low, raw, t } from "../locale";
 import { canWear, cleanse, cleanseBy, dismiss, equip, learn, rosterCap, sell, setPay, spendPoint, unequip } from "../rules/guild";
 import { bondOf, BOND_FRIEND, BOND_SWORN, derive, isKeeper, LEVEL_XP, levelOf, maxHp, openSkillTier, totalStats, wageOf } from "../rules/people";
 import { others } from "../rules/keeper";
@@ -77,7 +77,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
         <div className="stand"><Doll a={a} scale={0.098} /></div>
         <div>
           <h3>{a.name}{you && <small className="yours">{t("ui.you")}</small>}</h3>
-          <p className="meta">{t("ui.whoIs", { race: t(`race.${a.race}`), cls: trade(a), n: level })}{away && <>, <b>{t("ui.awayTag").toLowerCase()}</b></>}</p>
+          <p className="meta">{t("ui.whoIs", { race: t(`race.${a.race}`), cls: trade(a), n: level })}{away && <>, <b>{low(t("ui.awayTag"))}</b></>}</p>
           <div className="traits">{a.traits.map((x) => <Trait key={x} k={x} />)}</div>
           <div className="sides" role="tablist">
             {(["who", "kit"] as const).map((k) => <button key={k} type="button" role="tab" aria-selected={side === k} className={side === k ? "on" : ""} onClick={() => { play("page"); onSide(k); }}>{t(`ui.${k}`)}{k === "kit" && (a.points > 0 || tier !== undefined) && <em className="hot">!</em>}</button>)}
@@ -132,7 +132,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
             {SLOTS.map((k) => {
               const i = a.gear[k];
               return (
-                <Tip key={k} content={i ? <ItemText i={i} /> : t("ui.emptySlot", { slot: t(`slot.${k}`).toLowerCase() })}>
+                <Tip key={k} content={i ? <ItemText i={i} /> : t("ui.emptySlot", { slot: low(t(`slot.${k}`)) })}>
                   <button type="button" disabled={away} className={`gear-slot ${slot === k ? "on" : ""}`} aria-label={i ? itemName(i) : t(`slot.${k}`)} onClick={() => { play("click"); setSlot(slot === k ? undefined : k); }}>
                     {i ? <ItemIcon i={i} size={3.4} /> : <span className="item none">{t(`slot.${k}`)}</span>}
                     {!i && g.stash.some((x) => ITEMS[x.base].slot === k && canWear(a, x)) && <em className="hot">!</em>}
@@ -241,7 +241,7 @@ export function Chronicle({ g }: { g: Game }) {
     if (e.k === "quest" || e.k === "failed") p.title = list(`quest.${p.kind === "delve" ? "delve" : p.region}`)[Number(p.title)];
     if (p.region) p.region = t(`region.${p.region}`);
     if (p.boss) p.boss = t(`enemy.${p.boss}`);
-    if (p.room) p.room = (raw(`room.${p.room}`) as [string, string[]])[0].toLowerCase();
+    if (p.room) p.room = low((raw(`room.${p.room}`) as [string, string[]])[0]);
     days.set(e.day, [...(days.get(e.day) ?? []), t(`news.${e.k}`, p)]);
   }
   return <dl className="chronicle">{[...days].reverse().map(([d, lines]) => <div key={d}><dt>{t("ui.day", { day: d })}</dt><dd>{lines.map((l, i) => <p key={i}>{l}</p>)}</dd></div>)}</dl>;
