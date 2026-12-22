@@ -11,10 +11,8 @@ export interface CastText {
   story: string;
   /** Said when you take them on. One line, in quotes. */
   arrive: string;
-  /** Name and plain effect of what only they have. */
-  quirk: [string, string];
-  /** Name and plain effect of their heroic move. */
-  heroic: [string, string];
+  /** What people call the thing only they have. Its effect is written from its numbers. */
+  quirk: string;
   /** Late one night they tell you part of it. First option: you listen. Second: you are practical, or hard. */
   confide: Scene;
   /** They ask for your help with it. First option: yes, it goes on the board. Second: not now. */
@@ -27,7 +25,7 @@ export interface CastText {
   barks: string[];
   /** Two more, for the last ten nights. */
   late: string[];
-  /** Under 30 characters each: as the fight starts, with their heroic move, when a friend falls. */
+  /** Under 30 characters each: as the fight starts, with the one move they are known for, when a friend falls. */
   battle: [string, string, string];
   /** What the Whisper says about them, to you, at night. */
   whisper: string;

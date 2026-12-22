@@ -3,8 +3,7 @@ export const rogues: Record<string, CastText> = {
   corin: {
     story: "He has taken the stool with its back to the wall, and he has not touched the drink he paid for. There is frost damage on three of his fingers. \"I trap,\" he says. \"I walk. I do not sleep in the room nearest the door.\"",
     arrive: "\"Where does your back door go? No. Show me.\"",
-    quirk: ["Reads Tracks", "+15% damage to beasts, +8% critical chance."],
-    heroic: ["The Thirty-Eighth Winter", "Five cuts at one enemy, each one slowing it."],
+    quirk: "Reads Tracks",
     confide: {
       title: "The one who was in the woodshed",
       text: "Corin is counting the logs. He has counted them twice already. \"I was at the thirty-eighth,\" he says. \"I had gone out for wood. I heard three knocks, and then I heard the bar come up. Nobody shouted. I want you to understand that. I stood in that shed until it was light, and I listened to nobody shout.\"",
@@ -40,8 +39,7 @@ export const rogues: Record<string, CastText> = {
   joss: {
     story: "They are drinking on their feet, with the bag still on one shoulder. Somebody has been at the almanac by the bar, and the last week of the year is folded under where it cannot be read. \"What is today? No. Wait. Do not tell me.\"",
     arrive: "\"One night. Two. Look, I will say when, all right?\"",
-    quirk: ["Already Gone", "+12% dodge."],
-    heroic: ["Ahead of the Date", "Six cuts, each at the weakest enemy left. Then Joss is faster for 5 seconds."],
+    quirk: "Already Gone",
     confide: {
       title: "A blanket on the stairs",
       text: "Joss has moved beds again. Tonight it is the stairs. \"I found a grave,\" they say. \"In Thornwood. New earth, flowers, and I thought, poor thing, and then I read it. Joss. And a day, the longest night, and no year. Who leaves off the year?\" One boot is laced already. \"So I keep moving. I have slept in six dead halls. The chairs are always turned to face the door, did you know that?\"",
@@ -77,8 +75,7 @@ export const rogues: Record<string, CastText> = {
   sylvar: {
     story: "He has taken the seat that faces yours, and laid both hands on the table where you can see them. Beside them is an apple, peeled in one long piece. \"Good evening, Keeper. I have a single engagement outstanding. Until it falls due, I am at your disposal.\"",
     arrive: "\"Agreed, Keeper. I shall always knock. I make a point of it.\"",
-    quirk: ["Clean Work", "+10% critical chance, +25% critical damage."],
-    heroic: ["The Outstanding Engagement", "One very heavy blow at one enemy. It does 80% more damage to an enemy that is nearly dead."],
+    quirk: "Clean Work",
     confide: {
       title: "An apple, peeled for you",
       text: "Sylvar sets the apple on your side of the table, and the knife next to it with the handle towards you. \"Forty engagements, Keeper, and I was never once rude. The forty-first is in my coat. I am late with it.\" He folds his hands. \"The party sleeps badly, and gets up to bank the fire a second time. I have begun to look for mistakes in the paperwork.\"",
@@ -114,8 +111,7 @@ export const rogues: Record<string, CastText> = {
   norri: {
     story: "Her bowl is full, and she has put her hat over it. She raps on the post beside her, listens, and shifts her stool a yard to the left. \"Good beam, that. It is the next one along I would watch.\"",
     arrive: "\"Any hole you like, I will go down it. I eat by myself.\"",
-    quirk: ["Nine Days Down", "Once each fight, a killing blow leaves her standing with 1 health and a shield."],
-    heroic: ["Pull the Props", "Two blows to the enemy back row that stun. The whole party gets a shield worth 20% of their health."],
+    quirk: "Nine Days Down",
     confide: {
       title: "Four spoons",
       text: "Norri has a tin on her knee with four spoons in it, and she is polishing the third. \"Nine days,\" she says. \"Osk, Dree, Bettan, me. The roof had my legs. I could not see what anybody did.\" She breathes on the spoon. \"There was meat. Bettan fed me. I asked him, and he said it was the mule.\" She puts it back in its place. \"I have gone over it and over it. We never had a mule.\"",
@@ -151,8 +147,7 @@ export const rogues: Record<string, CastText> = {
   vola: {
     story: "The exact price is on the bar before you have let go of the mug. She wears the strap of a ledger across her chest, and there is no ledger in it. \"You held the door for me,\" she says. \"What does that come to?\"",
     arrive: "\"Half now, half after. Do me no favours. I cannot afford them.\"",
-    quirk: ["To the Last Copper", "+15% quest gold, +6% damage."],
-    heroic: ["Called In", "Six cuts at one enemy. She heals for 45% of the damage."],
+    quirk: "To the Last Copper",
     confide: {
       title: "An entry marked settled",
       text: "Vola is adding up a column on the back of a bill. The column has one line in it. \"Fourteen years I collected for the Red Ledger,\" she says. \"There was a cooper who came up short, so I took his boy as surety. One month, I told him. We shook on it. He paid on the day, every copper. I went to fetch the boy, and she had sold him on.\" She rules a line under the sum. \"So I wrote it down as settled.\"",
@@ -188,8 +183,7 @@ export const rogues: Record<string, CastText> = {
   tamsin: {
     story: "\"We will have the soup,\" she says, and then, \"I will. One soup.\" She is nineteen at the most, with a red mitten on her left hand and nothing on her right. She has pushed open the window beside her, and it is snowing on the table.",
     arrive: "\"Can we have a room with a window? Can I, I mean.\"",
-    quirk: ["They Always Raced", "+8% speed."],
-    heroic: ["Both of Us", "Eight quick cuts at random enemies. Everyone's heroic move comes 15% closer."],
+    quirk: "They Always Raced",
     confide: {
       title: "Five notes",
       text: "Tamsin leans out into the dark, whistles five notes, and waits. \"Wil does the end part,\" she says. \"He got up one night last winter. He said there was somebody out there who had lost someone, and he would only be a minute. And at home we have a rule. After dark you do not open, whatever it says.\" She tries the five notes again. \"He was gone an hour,\" says Tamsin. \"Then there was a knock.\"",

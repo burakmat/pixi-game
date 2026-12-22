@@ -124,13 +124,6 @@ export function setPay(g: Game, id: string, pay: Adventurer["pay"]): boolean {
   a.pay = pay;
   return true;
 }
-/** Where they stand in every fight from now on. */
-export function setRow(g: Game, id: string, row: "front" | "back"): boolean {
-  const a = find(g, id);
-  if (!a || !isOpen(g, "rows")) return false;
-  a.row = row;
-  return true;
-}
 /** An ember burned over someone eats into what the Whisper has of them. */
 export function cleanse(g: Game, id: string): boolean {
   const a = find(g, id);

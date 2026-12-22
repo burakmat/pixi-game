@@ -11,7 +11,7 @@ import { sellPrice } from "../rules/quests";
 import { answer, hasClue, isOpen } from "../rules/story";
 import { SLOTS, STATS, type Adventurer, type Game, type Item } from "../rules/types";
 import { story } from "./Hire";
-import { Bar, Button, Doll, face, first, Gifts, hpLeft, Icon, ItemIcon, itemName, ItemText, Panel, Portrait, Tip, Trait, useKeys, what } from "./ui";
+import { Bar, Button, Doll, face, first, Gifts, hpLeft, Icon, ItemIcon, itemName, ItemText, Panel, Portrait, SkillText, Tip, Trait, useKeys, what } from "./ui";
 
 type Side = "who" | "kit";
 type Tab = "people" | "stash" | "fallen" | "chronicle" | "question";
@@ -124,7 +124,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
               </Tip>
             ))}
           </dl>
-          <p className="meta">{t("ui.fightLine", { hp: d.hp, dps: ((d.atk * 10) / d.interval).toFixed(0) })}<br />{t("ui.fightLine2", { crit: Math.round(d.crit), dodge: Math.round(d.dodge), armor: Math.round(d.armor) })}</p>
+          <p className="meta">{t("ui.fightLine", { hp: d.hp, atk: d.atk, move: d.move })}<br />{t("ui.fightLine2", { flank: d.flank + 25, dodge: d.dodge, armor: d.armor })}</p>
           <h4>{t("ui.gear")}</h4>
           <div className="gear">
             {SLOTS.map((k) => {
@@ -154,9 +154,8 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
               <li key={i} className={i === tier ? "open" : a.skills[i] ? "" : "shut"}>
                 <small>{t("ui.lv", { n: SKILL_LEVELS[i] })}</small>
                 {pair.map((k) => {
-                  const [name, text] = raw(`skill.${k}`) as string[];
                   const has = a.skills[i] === k;
-                  return <Tip key={k} content={<><b>{name}</b><br />{text}</>}><button type="button" className={has ? "has" : a.skills[i] ? "passed" : ""} aria-disabled={i !== tier} onClick={() => { if (i === tier && act((x) => learn(x, a.id, k))) play("learn"); }}>{name}</button></Tip>;
+                  return <Tip key={k} content={<SkillText k={k} />}><button type="button" className={has ? "has" : a.skills[i] ? "passed" : ""} aria-disabled={i !== tier} onClick={() => { if (i === tier && act((x) => learn(x, a.id, k))) play("learn"); }}>{t(`skill.${k}`)}</button></Tip>;
                 })}
               </li>
             ))}

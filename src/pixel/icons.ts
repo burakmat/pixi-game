@@ -11,6 +11,7 @@ export function icon(kind: string, tier = 2, glow = false): Px {
   const m = () => p.mask();
   const metal = glow ? R.cold : METAL[tier] ?? R.steel;
   const cloth = glow ? ramp("#5c3a7c", 0.6) : CLOTH[tier] ?? R.leather;
+  if (kind.startsWith("m:")) return moveIcon(kind.slice(2));
   switch (kind) {
     case "sword":
       p.paint(poly(m(), [7, 14], [18, 3], [21, 2], [20, 5], [9, 16]), metal).paint(line(m(), 4, 12, 11, 19, 2), R.gold).paint(line(m(), 3, 20, 6, 17, 3), R.leather);
@@ -90,5 +91,49 @@ export function bannerPx(key: string): Px {
   if (sign === "ring") { const o = ellipse(m(), 16, 20, 8, 8); const h = ellipse(m(), 16, 20, 5, 5); o.d.forEach((_, i) => h.d[i] && (o.d[i] = 0)); p.paint(o, mark, { depth: 2 }); }
   if (sign === "skull") p.paint(rect(ellipse(m(), 16, 18, 6, 6), 13, 22, 6, 5), mark, { depth: 2 }).dots(cloth[0], [14, 18], [14, 19], [18, 18], [18, 19], [16, 21]);
   if (sign === "torn") p.paint(line(line(m(), 9, 12, 22, 27, 3), 22, 12, 9, 27, 3), mark, { depth: 1 });
+  return p.outline();
+}
+
+const ARROW: [number, number][] = [[4, 10], [13, 10], [13, 5], [21, 12], [13, 19], [13, 14], [4, 14]];
+/** What a move looks like on its button. Bold shapes: these are read at a glance in the middle of a fight. */
+function moveIcon(kind: string): Px {
+  const p = new Px(S, S);
+  const m = () => p.mask();
+  const flip = (pts: [number, number][]) => pts.map(([x, y]) => [24 - x, y] as [number, number]);
+  switch (kind) {
+    case "sword": p.paint(poly(m(), [8, 13], [18, 3], [21, 3], [21, 6], [11, 16]), R.steel, { depth: 2 }).paint(line(m(), 5, 12, 12, 19, 2), R.gold).paint(line(m(), 3, 21, 7, 17, 3), R.leather); break;
+    case "dagger": p.paint(poly(m(), [10, 12], [18, 4], [20, 4], [20, 6], [12, 14]), R.steel, { depth: 2 }).paint(line(m(), 7, 11, 13, 17, 2), R.gold).paint(line(m(), 5, 19, 8, 16, 3), R.leather); break;
+    case "spear": p.paint(line(m(), 3, 21, 15, 9, 2), R.wood).paint(poly(m(), [13, 7], [21, 3], [17, 11]), R.steel, { depth: 2 }).paint(poly(m(), [10, 8], [14, 8], [14, 13]), R.steel); break;
+    case "knife": for (const [x, y] of [[4, 5], [6, 12], [4, 19]]) p.paint(poly(m(), [x, y], [x + 11, y - 2], [x + 15, y], [x + 11, y + 1]), R.steel, { depth: 1 }).paint(rect(m(), x - 1, y - 1, 4, 3), R.leather); break;
+    case "bow": p.paint(line(line(line(m(), 7, 2, 14, 7, 2), 14, 7, 14, 16, 2), 14, 16, 7, 21, 2), R.wood, { depth: 1 }).paint(line(m(), 7, 2, 7, 21, 1), R.white, { depth: 0, rim: false }).paint(line(m(), 3, 12, 20, 12, 1), R.leather, { depth: 0 }).paint(poly(m(), [18, 9], [23, 12], [18, 15]), R.steel); break;
+    case "shove": p.paint(poly(m(), ...ARROW), R.gold, { depth: 2 }).paint(rect(m(), 1, 5, 2, 14), R.gold, { depth: 1 }); break;
+    case "pull": p.paint(poly(m(), ...flip(ARROW)), R.cold, { depth: 2 }).paint(rect(m(), 21, 5, 2, 14), R.cold, { depth: 1 }); break;
+    case "dash": for (const [x, k] of [[2, 0], [9, 1], [16, 2]]) p.paint(poly(m(), [x, 4], [x + 6, 12], [x, 20], [x - 1, 16], [x + 2, 12], [x - 1, 8]), k === 2 ? R.gold : R.steel, { depth: 1 }); break;
+    case "leap": p.paint(line(line(line(m(), 3, 19, 5, 10, 2), 5, 10, 11, 5, 2), 11, 5, 16, 9, 2), R.gold).paint(poly(m(), [12, 12], [21, 9], [18, 19]), R.gold, { depth: 2 }).paint(line(m(), 12, 22, 23, 22, 2), R.iron); break;
+    case "slip": p.paint(poly(m(), [12, 2], [19, 9], [20, 21], [14, 18], [11, 22], [8, 18], [3, 21], [5, 9]), ramp("#4a3c6c"), { depth: 2 }).paint(ellipse(ellipse(m(), 9, 10, 1, 1.6), 15, 10, 1, 1.6), R.cold, { rim: false, depth: 0 }); break;
+    case "swap": p.paint(poly(m(), [2, 8], [13, 8], [13, 4], [20, 10], [2, 11]), R.gold, { depth: 1 }).paint(poly(m(), [22, 16], [11, 16], [11, 20], [4, 14], [22, 13]), R.cold, { depth: 1 }); break;
+    case "bolt": p.paint(poly(m(), [14, 1], [5, 13], [11, 13], [8, 23], [19, 9], [13, 9], [18, 1]), ramp("#b4c8ff", 0.7), { depth: 2 }); break;
+    case "flame": case "ember": p.paint(poly(m(), [12, 1], [18, 10], [18, 17], [14, 22], [9, 22], [5, 17], [6, 11], [9, 12]), R.fire, { depth: 2 }).paint(poly(m(), [12, 10], [15, 16], [12, 21], [9, 16]), ramp("#ffe28a", 0.8), { rim: false }); break;
+    case "wallfire": for (const x of [4, 12, 20]) p.paint(poly(m(), [x, 4 + (x % 5)], [x + 3, 13], [x + 2, 20], [x - 2, 20], [x - 3, 13]), R.fire, { depth: 2 }); break;
+    case "frost": p.paint(line(line(line(m(), 12, 2, 12, 22, 2), 3, 7, 21, 17, 2), 21, 7, 3, 17, 2), ramp("#a8dcff", 0.8), { depth: 1 }).paint(ellipse(m(), 12, 12, 3, 3), R.white); break;
+    case "mend": p.paint(poly(m(), [12, 21], [3, 12], [3, 6], [8, 3], [12, 7], [16, 3], [21, 6], [21, 12]), ramp("#5cae6c", 0.6), { depth: 2 }).paint(rect(rect(m(), 11, 8, 3, 9), 8, 11, 9, 3), R.white, { rim: false }); break;
+    case "ward": p.paint(poly(m(), [12, 2], [21, 5], [20, 14], [12, 22], [4, 14], [3, 5]), ramp("#5c8cc0", 0.6), { depth: 2 }).paint(poly(m(), [12, 6], [17, 8], [16, 13], [12, 17], [8, 13], [7, 8]), R.white); break;
+    case "wall": for (let i = 0; i < 4; i++) p.paint(poly(m(), [2 + i * 5, 20], [2 + i * 5, 7], [4 + i * 5, 3], [6 + i * 5, 7], [6 + i * 5, 20]), R.wood, { depth: 1 }); p.paint(rect(rect(m(), 1, 9, 22, 2), 1, 16, 22, 2), R.iron, { rim: false }); break;
+    case "pit": p.paint(ellipse(m(), 12, 15, 10, 6), R.leather, { depth: 2 }).paint(ellipse(m(), 12, 16, 7, 4), ramp("#0c0812"), { depth: 0 }).paint(poly(m(), [10, 2], [14, 2], [14, 8], [17, 8], [12, 13], [7, 8], [10, 8]), R.gold); break;
+    case "trap": p.paint(ellipse(m(), 12, 16, 10, 5), R.iron, { depth: 2 }).paint(ellipse(m(), 12, 16, 7, 3), R.dark, { rim: false }); for (let i = 0; i < 4; i++) p.paint(poly(m(), [3 + i * 5, 14], [5.5 + i * 5, 5], [8 + i * 5, 14]), R.steel); break;
+    case "thorn": p.paint(line(line(line(m(), 3, 21, 9, 12, 2), 9, 12, 14, 15, 2), 14, 15, 20, 4, 2), ramp("#6c4a4a"), { depth: 1 }); for (const [x, y] of [[6, 13], [11, 10], [13, 18], [18, 12]]) p.paint(poly(m(), [x, y - 4], [x + 3, y + 2], [x - 2, y + 2]), R.bone); break;
+    case "line": p.paint(poly(m(), [1, 11], [16, 9], [23, 12], [16, 15], [1, 13]), R.steel, { depth: 2 }).paint(rect(m(), 4, 7, 2, 10), R.gold); break;
+    case "hush": p.paint(ellipse(m(), 12, 12, 9, 9), ramp("#5c3a7c", 0.5), { depth: 2 }).paint(line(m(), 6, 18, 18, 6, 2), R.blood).paint(rect(m(), 8, 12, 8, 2), R.white, { rim: false }); break;
+    case "poison": p.paint(poly(m(), [12, 2], [18, 12], [18, 18], [14, 22], [9, 22], [6, 18], [6, 12]), ramp("#7cb83c", 0.6), { depth: 2 }).paint(ellipse(ellipse(m(), 10, 14, 1.4, 1.8), 14, 14, 1.4, 1.8), ramp("#1c2410"), { rim: false, depth: 0 }); break;
+    case "bell": p.paint(poly(m(), [9, 3], [15, 3], [18, 15], [21, 18], [3, 18], [6, 15]), R.gold, { depth: 2 }).paint(ellipse(m(), 12, 20, 2.4, 2.4), R.iron); break;
+    case "bottle": p.paint(rect(m(), 10, 1, 4, 5), R.leather).paint(poly(m(), [9, 6], [15, 6], [18, 12], [18, 21], [6, 21], [6, 12]), ramp("#4a7ac0", 0.7), { depth: 2 }).paint(rect(m(), 8, 14, 8, 3), R.white, { rim: false }); break;
+    case "knot": p.paint(line(line(line(m(), 2, 6, 10, 12, 3), 10, 12, 16, 8, 3), 16, 8, 22, 16, 3), R.bone, { depth: 1 }).paint(line(line(m(), 2, 18, 9, 12, 3), 9, 12, 21, 6, 3), R.bone, { depth: 1 }); break;
+    case "wash": p.paint(poly(m(), [2, 10], [22, 10], [19, 21], [5, 21]), R.wood, { depth: 2 }).paint(ellipse(m(), 12, 10, 9, 3), ramp("#6c9cb8", 0.6), { rim: false }).paint(ellipse(ellipse(m(), 8, 5, 2, 2), 15, 4, 2.4, 2.4), R.white); break;
+    case "lamp": p.paint(rect(m(), 7, 7, 10, 13), R.iron, { depth: 1 }).paint(rect(m(), 9, 9, 6, 9), R.fire, { depth: 1, rim: false }).paint(poly(m(), [5, 7], [12, 2], [19, 7]), R.iron); break;
+    case "again": { const o = ellipse(m(), 12, 12, 9, 9); const h = ellipse(m(), 12, 12, 6, 6); o.d.forEach((_, i) => h.d[i] && (o.d[i] = 0)); rect(m(), 0, 0, 0, 0); for (let y = 3; y < 11; y++) for (let x = 13; x < 24; x++) o.set(x, y, 0); p.paint(o, R.fire, { depth: 1 }).paint(poly(m(), [12, 1], [20, 5], [12, 10]), R.fire, { depth: 1 }); break; }
+    case "quake": p.paint(poly(m(), [2, 20], [6, 9], [9, 20]), R.iron, { depth: 2 }).paint(poly(m(), [8, 20], [13, 3], [17, 20]), R.steel, { depth: 2 }).paint(poly(m(), [16, 20], [19, 11], [22, 20]), R.iron, { depth: 2 }); break;
+    case "eye": return icon("eye");
+    default: p.paint(poly(m(), [12, 1], [15, 8], [23, 9], [17, 14], [19, 22], [12, 18], [5, 22], [7, 14], [1, 9], [9, 8]), R.gold, { depth: 2 }).paint(ellipse(m(), 12, 13, 3, 3), R.fire, { rim: false }); break;
+  }
   return p.outline();
 }

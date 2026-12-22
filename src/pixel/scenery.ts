@@ -6,6 +6,8 @@ export const VIEW_W = 384;
 export const VIEW_H = 216;
 /** Where feet stand: units are placed between these rows. */
 export const GROUND_TOP = 138;
+/** Where the ground begins in whatever is being drawn now. */
+let horizon = GROUND_TOP;
 
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((n) => (n + 0.5) / 16);
 const dither = (x: number, y: number) => BAYER[(y % 4) * 4 + (x % 4)];
@@ -32,23 +34,23 @@ function ridge(p: Px, base: number, height: number, step: number, seed: number, 
   for (let x = 0; x < p.w; x++) {
     const n = smooth(x, step, seed) * 0.7 + smooth(x, step / 3, seed + 1) * 0.3;
     const top = Math.round(base - n * height + noise(x, 1, seed) * jag);
-    for (let y = top; y < GROUND_TOP + 6; y++) p.dot(x, y, y < top + 2 || (top < prev && y < top + 5 && dither(x, y) > 0.4) ? l : c);
+    for (let y = top; y < horizon + 6; y++) p.dot(x, y, y < top + 2 || (top < prev && y < top + 5 && dither(x, y) > 0.4) ? l : c);
     prev = top;
   }
 }
 function ground(p: Px, colors: [string, string, string], tuft: string[], seed: number) {
   const [a, b, d] = colors.map(hex);
-  for (let y = GROUND_TOP - 4; y < p.h; y++)
+  for (let y = horizon - 4; y < p.h; y++)
     for (let x = 0; x < p.w; x++) {
-      const depth = (y - GROUND_TOP) / (p.h - GROUND_TOP);
+      const depth = (y - horizon) / (p.h - horizon);
       const n = smooth(x + y * 3, 26, seed) * 0.55 + smooth(x * 2 - y * 5, 17, seed + 5) * 0.45;
       const v = n + (dither(x, y) - 0.5) * 0.35 - depth * 0.25;
       p.dot(x, y, v > 0.56 ? a : v > 0.3 ? b : d);
     }
   for (let i = 0; i < 240; i++) {
-    const y = GROUND_TOP - 2 + Math.floor(noise(i, 3, seed) ** 0.8 * (p.h - GROUND_TOP));
+    const y = horizon - 2 + Math.floor(noise(i, 3, seed) ** 0.8 * (p.h - horizon));
     const x = Math.floor(noise(i, 4, seed) * p.w);
-    const h = 1 + Math.floor(((y - GROUND_TOP) / 26) * (1 + noise(i, 5, seed)));
+    const h = 1 + Math.floor(((y - horizon) / ((p.h - horizon) / 3)) * (1 + noise(i, 5, seed)));
     for (let k = -1; k <= 1; k++) for (let j = 0; j <= h - Math.abs(k); j++) p.dot(x + k * 2 + (j > 1 ? k : 0), y - j, tuft[(i + j) % tuft.length]);
   }
 }
@@ -193,6 +195,163 @@ function land(region: RegionId | "siege"): Px {
       fire(p, 132, 150, 9); fire(p, 30, 200, 11);
       break;
     }
+  }
+  return p;
+}
+
+// ---- where fights happen ----
+export const ARENA_W = 512;
+export const ARENA_H = 288;
+const FAR = 66;
+/** The same places seen from higher up: a strip of the world behind, and ground wide enough to fight on. */
+export function arena(region: RegionId | "siege"): Px {
+  horizon = FAR;
+  const p = new Px(ARENA_W, ARENA_H);
+  const m = () => p.mask();
+  const sides = (f: (x: number, y: number, i: number) => void) => ([[14, 96], [500, 104], [24, 176], [492, 190], [6, 244], [508, 256]] as const).forEach(([x, y], i) => f(x, y, i));
+  switch (region) {
+    case "marsh":
+      gradient(p, 0, FAR, ["#2c2f48", "#46485c", "#7c6f60", "#cfae6c"]);
+      p.paint(ellipse(m(), 396, 40, 13, 13), ramp("#f0d890"), { depth: 0, rim: false });
+      ridge(p, 62, 22, 60, 3, "#5c5c58", "#71695c");
+      ridge(p, 68, 14, 40, 9, "#3f4a44", "#54604c", 2);
+      ground(p, ["#6c7446", "#4f5c3e", "#38463a"], ["#8a9450", "#5c6c40", "#a09a58"], 5);
+      tent(p, 74, 72, 20); tent(p, 112, 70, 13); tent(p, 440, 72, 23); tent(p, 316, 69, 12);
+      deadTree(p, 22, 88, 74, ramp("#3a3038"), 2); deadTree(p, 494, 96, 84, ramp("#3a3038"), 7);
+      sides((x, y) => { for (let k = -2; k < 3; k++) { p.paint(line(m(), x + k * 5, y, x + k * 5 + 1, y - 13, 1), ramp("#7c8848"), { depth: 0, rim: false }); p.paint(rect(m(), x + k * 5, y - 16, 2, 5), R.leather, { rim: false }); } });
+      snowed(p, 58, 0.86);
+      break;
+    case "wood":
+      gradient(p, 0, FAR, ["#16283a", "#234450", "#3c6a66"]);
+      for (let i = 0; i < 40; i++) pine(p, i * 14 + noise(i, 1, 4) * 9, 66 + noise(i, 2, 4) * 5, 44 + noise(i, 3, 4) * 26, ramp("#2c5458"));
+      ground(p, ["#5c7a44", "#42603c", "#2e4836"], ["#7c9c50", "#4c7040", "#c8b464"], 11);
+      sides((x, y, i) => pine(p, x, y, 88 + i * 9, ramp("#2c5c40")));
+      snowed(p, 20, 0.76);
+      break;
+    case "road":
+      gradient(p, 0, FAR, ["#4a3c5c", "#8c5a68", "#d08a64", "#f0be78"]);
+      p.paint(ellipse(m(), 118, 48, 16, 16), ramp("#ffe0a0"), { depth: 0, rim: false });
+      ridge(p, 62, 18, 90, 14, "#8a6068", "#a87468");
+      ridge(p, 68, 10, 50, 21, "#6c5648", "#8a6c50");
+      p.paint(poly(m(), [368, 66], [368, 30], [374, 26], [380, 30], [390, 30], [390, 22], [406, 22], [406, 66]), ramp("#5c4a58"), { depth: 2 });
+      ground(p, ["#a08850", "#7c7044", "#5c5838"], ["#c0a45c", "#8a8048", "#e0c47c"], 8);
+      p.paint(poly(m(), [0, 118], [512, 104], [512, 176], [0, 194]), ramp("#a88c68"), { rim: false, grain: 0.3, depth: 0 });
+      p.paint(line(m(), 18, 92, 18, 48, 3), R.wood).paint(poly(m(), [4, 50], [32, 50], [38, 55], [32, 60], [4, 60]), R.wood, { depth: 2 });
+      p.paint(ellipse(m(), 490, 92, 13, 13), R.wood, { depth: 2 }).paint(ellipse(m(), 490, 92, 8, 8), ramp("#6c5a44"), { depth: 0 }).paint(line(line(m(), 478, 92, 502, 92, 2), 490, 80, 490, 104, 2), R.wood);
+      snowed(p, 62, 0.94);
+      break;
+    case "barrows":
+      gradient(p, 0, FAR, ["#171a30", "#262c4a", "#3c4a66", "#66788a"]);
+      p.paint(ellipse(m(), 404, 26, 14, 14), ramp("#dce8e4"), { depth: 0, rim: false }).paint(ellipse(m(), 400, 23, 4, 3), ramp("#b4c4c8"), { depth: 0, rim: false });
+      for (const [x, w, h] of [[80, 90, 26], [256, 110, 34], [440, 96, 28]]) p.paint(ellipse(m(), x, 70, w, h), ramp("#33425a"), { depth: 2, rim: false, grain: 0.12 });
+      p.paint(rect(m(), 240, 40, 32, 30), ramp("#6c7484"), { depth: 2 }).paint(rect(m(), 247, 47, 18, 23), ramp("#0e0c18"), { depth: 0 }).paint(rect(m(), 234, 35, 44, 7), ramp("#7c8494"), { depth: 2 });
+      ground(p, ["#4a6458", "#364c4c", "#26363e"], ["#64806c", "#3c5450", "#8a9c84"], 17);
+      sides((x, y, i) => stone(p, x, y, 9, 26 + (i % 3) * 5, ramp("#707c8c"), (i % 3) * 2 - 2));
+      for (const [x, h] of [[60, 14], [150, 12], [340, 15], [470, 13]]) stone(p, x, 74, 5, h, ramp("#707c8c"), 1);
+      snowed(p, 48, 0.74);
+      break;
+    case "pass":
+      gradient(p, 0, FAR, ["#3c5c84", "#6c90b0", "#a8c4d4", "#e4ecec"]);
+      for (const [x, h, w] of [[40, 62, 90], [170, 46, 80], [310, 66, 110], [460, 56, 90]]) {
+        p.paint(poly(m(), [x - w, 72], [x - w * 0.3, 72 - h * 0.7], [x, 72 - h], [x + w * 0.35, 72 - h * 0.62], [x + w, 72]), ramp("#5c7494"), { depth: 2, rim: false, grain: 0.12 });
+        p.paint(poly(m(), [x - w * 0.24, 72 - h * 0.76], [x, 72 - h], [x + w * 0.28, 72 - h * 0.7], [x + w * 0.1, 72 - h * 0.62], [x, 72 - h * 0.72], [x - w * 0.12, 72 - h * 0.6]), R.white, { rim: false });
+      }
+      ground(p, ["#d4e0e8", "#b8ccd8", "#94b0c4"], ["#e8f0f4", "#a4bccc", "#84a4bc"], 23);
+      sides((x, y, i) => (i % 2 ? pine(p, x, y, 70 + i * 8, ramp("#4c7480")) : stone(p, x, y, 13, 20, ramp("#7c90a4"))));
+      break;
+    case "deep":
+      gradient(p, 0, FAR, ["#0e0c1c", "#1b1834", "#2c2c50", "#34545c"]);
+      for (let i = 0; i < 60; i++) p.dot(noise(i, 1, 6) * ARENA_W, noise(i, 2, 6) * 44, i % 3 ? "#54607c" : "#9cffe8");
+      ridge(p, 60, 40, 30, 31, "#1c1a34", "#2c2c50", 5);
+      ground(p, ["#343c58", "#2a2e4a", "#1e1e36"], ["#4c6c78", "#2c3450", "#7fe0cc"], 29);
+      sides((x, y, i) => p.paint(poly(m(), [x - 9, y], [x - 5, y - 40 - i * 6], [x + 1, y - 48 - i * 6], [x + 5, y - 36 - i * 6], [x + 10, y]), ramp("#3c3a60"), { depth: 2, grain: 0.1 }));
+      break;
+    case "siege": {
+      gradient(p, 0, FAR, ["#080812", "#121228", "#20203e", "#343050"]);
+      for (let i = 0; i < 80; i++) p.dot(noise(i, 1, 9) * ARENA_W, noise(i, 2, 9) * 50, i % 4 ? "#484c6c" : "#d0dce0");
+      ridge(p, 64, 18, 70, 41, "#141428", "#20203c");
+      ground(p, ["#8c98ac", "#6c7890", "#4c5870"], ["#a4b0c0", "#5c687e", "#3c465c"], 37);
+      // The front of the hall, seen from the yard, with its door on the board.
+      const wall = ramp("#5c5a68");
+      p.paint(rect(m(), -4, 0, 40, 288), wall, { depth: 2 });
+      for (let y = 2; y < 288; y += 9) for (let x = -4 + (Math.floor(y / 9) % 2 ? 7 : 0); x < 34; x += 14) p.paint(rect(m(), x, y, Math.min(13, 35 - x), 8), noise(x, y, 3) > 0.7 ? ramp("#6c6874") : wall, { rim: false });
+      p.paint(rect(m(), 36, 0, 5, 288), ramp("#3c3a4a"), { depth: 0, rim: false });
+      for (const y of [84, 196]) p.paint(rect(m(), 10, y, 16, 20), ramp("#ffc060", 0.8), { depth: 0 }).paint(rect(rect(m(), 17, y, 2, 20), 10, y + 9, 16, 2), R.wood, { rim: false });
+      for (const x of [90, 170, 250, 330, 410, 490]) p.paint(line(m(), x, 74, x, 56, 3), R.wood).paint(line(m(), x, 62, x + 80, 62, 2), R.wood, { rim: false });
+      break;
+    }
+  }
+  horizon = GROUND_TOP;
+  return p;
+}
+/** What stands or lies on one tile, on a 48 by 60 slip whose bottom 28 rows are the tile. */
+export const SLIP_W = 48;
+export const SLIP_H = 60;
+export function groundPiece(kind: string, region: RegionId | "siege", v: number): Px {
+  const p = new Px(SLIP_W, SLIP_H);
+  const m = () => p.mask();
+  const top = SLIP_H - 28;
+  const mid = top + 14;
+  const cold = region === "deep" || region === "siege";
+  switch (kind) {
+    case "rock": {
+      const r = ramp({ marsh: "#6c6c64", wood: "#66706c", road: "#8a7868", barrows: "#707c8c", pass: "#7c94ac", deep: "#4c4a74", siege: "#6c6874" }[region]);
+      if (region === "wood" && v % 2) {
+        p.paint(rect(m(), 15, mid - 10, 18, 18), R.leather, { depth: 2, grain: 0.25 }).paint(ellipse(m(), 24, mid - 10, 9, 4), ramp("#c8a070"), { depth: 2 }).paint(ellipse(m(), 24, mid - 10, 4, 1.6), ramp("#8c6844"), { depth: 0, rim: false });
+        break;
+      }
+      const h = 24 + v * 3;
+      p.paint(poly(m(), [6, mid + 9], [8, mid - h * 0.45], [18, mid - h * 0.86], [30, mid - h * 0.95], [40, mid - h * 0.4], [43, mid + 9]), r, { depth: 2, grain: 0.14, seed: v + 2 });
+      p.paint(poly(m(), [17, mid - h * 0.5], [28, mid - h * 0.62], [33, mid + 2], [22, mid + 5]), r, { depth: 2, rim: false });
+      if (!cold) p.paint(poly(m(), [9, mid - h * 0.42], [18, mid - h * 0.86], [30, mid - h * 0.95], [38, mid - h * 0.48], [28, mid - h * 0.66], [18, mid - h * 0.52]), R.snow, { rim: false });
+      break;
+    }
+    case "bog":
+      p.paint(ellipse(m(), 24, mid, 23, 12), ramp("#3c5058", 0.5), { rim: false, depth: 0 }).paint(ellipse(m(), 23 + v, mid - 1, 17, 8), ramp("#4c6870", 0.5), { rim: false, depth: 1 });
+      for (let i = 0; i < 4; i++) p.paint(line(m(), 8 + i * 10 + v, mid + 8 - (i % 2) * 14, 9 + i * 10 + v, mid - 2 - (i % 2) * 14, 1), ramp("#7c8848"), { depth: 0, rim: false });
+      break;
+    case "thorn":
+      for (let i = 0; i < 9; i++) {
+        const x = 4 + noise(i, v, 4) * 38;
+        const y = top + 8 + noise(i, v, 5) * 18;
+        p.paint(line(line(m(), x, y, x + 6 * (i % 2 ? 1 : -1), y - 9, 1), x + 6 * (i % 2 ? 1 : -1), y - 9, x + 11 * (i % 2 ? 1 : -1), y - 4, 1), ramp("#5c3c3c"), { depth: 0 });
+        p.dots("#c8a090", [x + 3, y - 6], [x - 2, y - 3]);
+      }
+      break;
+    case "pit":
+      p.paint(ellipse(m(), 24, mid, 21, 11), ramp({ pass: "#5c7894", deep: "#2c2c4c" }[region as string] ?? "#4c4038"), { depth: 2 }).paint(ellipse(m(), 24, mid + 1, 18, 9), ramp("#0c0812"), { depth: 0, rim: false }).paint(ellipse(m(), 24, mid + 3, 13, 5), ramp("#040208"), { depth: 0, rim: false });
+      break;
+    case "ice":
+      p.paint(poly(m(), [2, top + 4 + v], [20, top + 1], [44, top + 3], [47, mid + 6], [32, top + 26], [6, top + 25]), ramp("#9cd0ec", 0.8), { rim: false, depth: 1 });
+      p.paint(line(line(m(), 12, mid + 5, 21, mid - 5, 1), 26, mid + 6, 34, mid - 3, 1), ramp("#f0fcff"), { depth: 0, rim: false });
+      break;
+    case "stone":
+      stone(p, 24, mid + 8, 11, 32, ramp("#808a9c"), 1);
+      p.paint(rect(rect(m(), 23, mid - 17, 3, 13), 19, mid - 13, 11, 3), ramp("#4c5464"), { rim: false, depth: 0 });
+      break;
+    case "wall":
+      for (let i = 0; i < 4; i++) p.paint(poly(m(), [4 + i * 11, mid + 9], [4 + i * 11, mid - 16 - (i % 2) * 3], [9 + i * 11, mid - 21 - (i % 2) * 3], [13 + i * 11, mid - 16 - (i % 2) * 3], [13 + i * 11, mid + 9]), R.wood, { depth: 2, grain: 0.15 });
+      p.paint(rect(rect(m(), 1, mid - 10, 46, 4), 1, mid + 1, 46, 4), R.iron, { depth: 1 });
+      break;
+    case "lamp":
+      p.paint(rect(m(), 22, mid - 26, 3, 34), R.wood).paint(ellipse(m(), 24, mid + 9, 7, 3), R.wood).paint(rect(m(), 18, mid - 40, 12, 14), R.iron).paint(rect(m(), 20, mid - 38, 8, 10), R.fire, { depth: 0, rim: false }).paint(poly(m(), [16, mid - 40], [24, mid - 46], [31, mid - 40]), R.iron);
+      break;
+    case "brazier":
+      p.paint(line(line(m(), 14, mid + 9, 22, mid - 8, 2), 34, mid + 9, 26, mid - 8, 2), R.iron).paint(poly(m(), [10, mid - 14], [38, mid - 14], [32, mid - 4], [16, mid - 4]), R.iron, { depth: 2 }).paint(rect(m(), 12, mid - 16, 25, 3), ramp("#ff8a34"), { rim: false });
+      break;
+    case "trap":
+      p.paint(ellipse(m(), 24, mid + 1, 13, 6), R.iron, { depth: 1 }).paint(ellipse(m(), 24, mid + 1, 9, 4), R.dark, { depth: 0, rim: false });
+      for (let i = 0; i < 5; i++) p.paint(poly(m(), [13 + i * 5, mid], [15 + i * 5, mid - 6], [17 + i * 5, mid]), R.steel, { depth: 1 });
+      break;
+    case "bones":
+      p.paint(line(m(), 14, mid + 6, 30, mid + 2, 2), R.bone).paint(line(m(), 18, mid - 1, 34, mid + 7, 2), R.bone).paint(ellipse(m(), 24, mid - 2, 6, 5), R.bone, { depth: 2 });
+      p.dots("#1c1420", [22, mid - 2], [26, mid - 2], [24, mid + 1]);
+      break;
+    case "door":
+      p.paint(rect(m(), 4, 2, 40, SLIP_H - 6), ramp("#6c6874"), { depth: 2 }).paint(poly(m(), [9, 54], [9, 14], [15, 7], [33, 7], [39, 14], [39, 54]), ramp("#8a5a34"), { depth: 2 });
+      for (const x of [16, 24, 32]) p.paint(line(m(), x, 9, x, 53, 1), R.wood, { depth: 0, rim: false });
+      p.paint(rect(rect(m(), 9, 18, 31, 3), 9, 42, 31, 3), R.iron, { rim: false }).paint(ellipse(m(), 34, 32, 2, 2), R.gold);
+      break;
   }
   return p;
 }

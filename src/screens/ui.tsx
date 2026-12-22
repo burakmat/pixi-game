@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from "react";
 import { play, type Sound } from "../audio/audio";
-import { ITEMS, RARITY } from "../content/items";
+import { CAST } from "../content/cast";
+import { BANNERS, ITEMS, RARITY } from "../content/items";
+import { MOVES } from "../content/moves";
+import { SKILLS, TRAITS } from "../content/people";
 import { raw, t } from "../locale";
 import type { CastText } from "../locale/cast/types";
 import { adventurerFigure, enemyFigure, hollowed } from "../pixel/doll";
@@ -8,9 +11,12 @@ import { frame } from "../pixel/furniture";
 import { bannerPx, icon } from "../pixel/icons";
 import { portrait } from "../pixel/portrait";
 import type { Px } from "../pixel/px";
-import { itemMods, levelOf, maxHp } from "../rules/people";
-import type { Adventurer, Item, Mods } from "../rules/types";
+import { kitOf } from "../rules/battle";
+import { derive, itemMods, levelOf, maxHp } from "../rules/people";
+import type { Adventurer, Item } from "../rules/types";
 import { toCanvas } from "../scenes/pix";
+import { modLines, moveDoes, moveFacts, moveName } from "./say";
+export { modLines, moveName };
 
 const urls = new Map<string, string>();
 export function url(key: string, make: () => Px): string {
@@ -106,16 +112,6 @@ export function itemName(i: Item): string {
   const tier = (raw("tier") as string[])[i.tier];
   return `${tier} ${t(`item.${i.base}`).toLowerCase()}${i.affix ? ` ${t(`affix.${i.affix}`)}` : ""}`;
 }
-const FLAGS = new Set(["lastStand", "freeOrder", "dive", "taunt", "revive"]);
-export function modLines(mods: Mods): string[] {
-  return Object.entries(mods).flatMap(([k, v]) => {
-    const text = t(`mod.${k}`);
-    if (!v || !text || text === `mod.${k}`) return [];
-    if (FLAGS.has(k)) return [text];
-    const n = Math.round(v);
-    return [`${n > 0 ? "+" : "−"}${Math.abs(n)}${/^[A-Z]/.test(text) ? " " : ""}${text}`];
-  });
-}
 export function ItemText({ i, vs }: { i: Item; vs?: Item }) {
   return (
     <div className="item-text">
@@ -130,20 +126,26 @@ export function ItemText({ i, vs }: { i: Item; vs?: Item }) {
 export const ItemIcon = ({ i, size = 3 }: { i: Item; size?: number }) => (
   <span className={`item r-${i.rarity}`} style={{ width: `${size}rem`, height: `${size}rem` }}><Icon kind={ITEMS[i.base].icon} tier={i.tier} glow={i.rarity === "legendary"} size={size * 0.78} /></span>
 );
+const Lines = ({ of }: { of: string[] }) => <>{of.map((l) => <span className="line" key={l}>{l}</span>)}</>;
 export const Trait = ({ k }: { k: string }) => (
-  <Tip content={(raw(`trait.${k}`) as string[])[1]}><span className={`trait t-${k}`} tabIndex={0}>{(raw(`trait.${k}`) as string[])[0]}</span></Tip>
+  <Tip content={<><b>{t(`trait.${k}`)}</b><Lines of={modLines(TRAITS[k].mods)} /></>}><span className={`trait t-${k}`} tabIndex={0}>{t(`trait.${k}`)}</span></Tip>
 );
-/** Their heroic move: its name, and what it does. */
-export const moveOf = (a: Adventurer) => (a.cast ? (raw(`cast.${a.cast}.heroic`) as string[]) : undefined) ?? (raw(`ui.plainMove.${a.cls}`) as string[]);
-/** What only they have: their quirk and their heroic move. */
+export const SkillText = ({ k }: { k: string }) => <><b>{t(`skill.${k}`)}</b><Lines of={modLines(SKILLS[k])} /></>;
+export const BannerText = ({ k }: { k: string }) => <><b>{t(`banner.${k}`)}</b><small>{t(`bannerWhen.${BANNERS[k].cond}`)}</small><Lines of={modLines(BANNERS[k].mods)} /></>;
+export const MoveText = ({ k, atk, extra }: { k: string; atk: number; extra?: string }) => <span className="move-text"><b>{moveName(k)}</b><span className="line">{moveDoes(k, atk)}</span><small>{[...moveFacts(k), extra].filter(Boolean).join(". ")}</small></span>;
+/** How somebody fights, move by move. */
+export function Kit({ a, size = 2.2 }: { a: Adventurer; size?: number }) {
+  const { atk } = derive(a);
+  return <ul className="kit">{kitOf(a).map((k, i, all) => <li key={k} className={i === all.length - 1 ? "sig" : ""}><Tip content={<MoveText k={k} atk={atk} />}><span tabIndex={0}><Icon kind={`m:${MOVES[k].icon}`} size={size} /><span>{moveName(k)}</span></span></Tip></li>)}</ul>;
+}
+/** What only they have. */
 export function Gifts({ a }: { a: Adventurer }) {
   const own = a.cast ? (raw(`cast.${a.cast}`) as CastText) : undefined;
-  const [move, does] = moveOf(a);
   return (
-    <dl className="gifts">
-      {own && <div><dt>{own.quirk[0]}</dt><dd>{own.quirk[1]}</dd></div>}
-      <div className="move"><dt>{move}</dt><dd>{does}</dd></div>
-    </dl>
+    <>
+      {own && <dl className="gifts"><div><dt>{own.quirk}</dt><dd>{modLines(CAST[a.cast!].quirk).join(". ")}.</dd></div></dl>}
+      <Kit a={a} />
+    </>
   );
 }
 export const first = (name: string) => name.split(" ")[0];

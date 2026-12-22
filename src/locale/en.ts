@@ -4,6 +4,7 @@ import { rogues } from "./cast/rogues";
 import { warriors } from "./cast/warriors";
 import type { CastText } from "./cast/types";
 import { events } from "./en.events";
+import { area, coach, does, fightUi, ground, mod, move, status } from "./en.fight";
 import { jobs } from "./en.quests";
 import { story, storyEvents } from "./en.story";
 import { world } from "./en.world";
@@ -36,9 +37,8 @@ export const en = {
     lostText: "Lost. No tithes, and it feeds the Long Night. Take it back.", deepText: "Nobody lives here to be threatened.", threatText: "Threat {n}, rising {d} a day. At 100 it is lost. Safe, it pays up to {gold} in tithes.", threatLabel: "Threat {n} of 100",
     siegeText: "Up to six, and nobody gets called home. Every two who stay inside keep the fire up, and give you one more ember.", siegeSum: "Regions lost: {lost}. Enemies of yours already in the ground: {won}. Faces you know, out there: {hollow}.",
     asDeep: "as deep as you dare", lootOf: "{r} find", pickParty: "Pick up to {n} from the row below the map.", pickForMe: "Pick for me", beforeEmbers: "before any embers", delveBest: "Best at:", tooLate: "They would not be back before the Long Night on day {day}.", stand: "Bar the door", sendThem: "Send them",
-    plainMove: { warrior: ["Hold", "Shields everyone, draws every blow, and stuns them all."], mage: ["Blaze", "Burns every enemy at once."], cleric: ["Not Tonight", "Brings back the last friend to fall, and heals everyone."], rogue: ["Five Cuts", "Five quick strikes at one enemy."] },
     stranger: ["Will not say where they are from. Has eaten everything put in front of them.", "Came in out of the snow and has not taken the coat off.", "Knows how to hold a weapon, and does not like to be asked who taught them.", "Says that any house will do, as long as there is a light in it."],
-    barTitle: "Looking for work", beds: "{n} of {of} beds taken", whoIs: "{Race} {cls}, level {n}", levelClass: "Level {n} {cls}", fightLine: "{hp} health, {dps} damage a second", fightLine2: "{crit}% critical, {dodge}% dodge, {armor}% armour",
+    barTitle: "Looking for work", beds: "{n} of {of} beds taken", whoIs: "{Race} {cls}, level {n}", levelClass: "Level {n} {cls}", fightLine: "{hp} health, {atk} damage, {move} {move|step|steps} a round", fightLine2: "{armor}% off blows up close, {dodge}% off arrows and spells, {flank}% more from the flank",
     marraPays: "Hire. Marra pays", hireFor: "Hire for {n}", aNight: "{n} gold a night", barEmpty: "The bar is empty tonight.", full: "Every bed is taken. Raise your renown for more room.", newFaces: "New faces in {n} {n|day|days}.",
     bookTitle: "{guild}", tab: { people: "People", stash: "Stash", fallen: "Gone", chronicle: "Chronicle", question: "The question", rooms: "Rooms", smith: "Smith", banners: "Banners" },
     hpTip: "Heals about {n}% a day at home.", xpTip: "{n} more to the next level.", xpTop: "Nothing left to teach them.", loyalTip: "At zero they pack and leave. Pay, wins and a good bar raise it.", taintTip: "At 100 they walk out into the dark, and come back as something else. From 40 they hit harder and sometimes hit friends.",
@@ -56,33 +56,23 @@ export const en = {
     auto: "Auto", pause: "Pause", goOn: "Go on", paused: "Held breath", heldFor: "The fight is waiting. Space goes on without it.", space: "Space", heroicTip: "Fills as they fight and get hurt. Key {key} when it glows.", linesHint: "Click one of yours to move them between the front and the back.", raidOpen: "They are in the yard. There is nowhere to fall back to.",
     fullscreen: "Full screen", keys: "Keys", keyList: ["Space: end the day, continue, or pause a fight", "Arrows: move about, Enter to press", "Q: quests", "H: hire", "B: guild book", "R: hall", "1 to 6: choices, and heroic moves", "Q W E R: Mend, Smite, Ward, Recall", "Tab: next enemy", "A: heroics on their own", "F: fight speed", "Esc: close, or settings", "Gamepad: stick to move, A to press, B to go back, X Y and bumpers for the rest"],
   },
-  fight: { miss: "miss", stun: "stunned", laststand: "Last stand", notyet: "Not yet", sworn: "{name} takes the blow", wave: "More of them", recall: "Fall back", broken: "Broken!", perfect: "Turned aside", rise: "Not tonight" },
-  /** One at a time, the first time each of them matters. */
-  coach: {
-    heroic: "{name} is ready. Press {n}, or click their card, for the one thing only they can do.",
-    windup: "{name} is winding up. Smite it before the bar fills and the blow never lands. Or ward in the last moment, and turn it aside for free.",
-    mend: "Someone is going under. Mend them with an ember, before they fall.",
-    focus: "Click an enemy, or press Tab, to send everyone after it.",
-  },
+  fight: { laststand: "Last stand", notyet: "Not yet", sworn: "{name} takes the blow", wave: "More of them", recall: "Fall back", broken: "Broken!", rise: "Not tonight", bones: "Up again", crash: "Crash", fall: "Down", warded: "Turned aside" },
+  move, status, ground, does, area, fightUi, coach, mod,
   difficulty: { gentle: "Gentle", true: "True", grim: "Grim" },
   difficultyText: { gentle: "Weaker foes, better pay. The fallen usually get back up.", true: "The way it was meant to be told.", grim: "Stronger foes, and half your fallen stay down." },
   stat: { str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intellect", fai: "Faith", cha: "Charisma" },
   cls: { warrior: "Warrior", mage: "Mage", cleric: "Cleric", rogue: "Rogue" },
   race: { human: "human", elf: "elf", dwarf: "dwarf", halforc: "half-orc" },
   skill: {
-    shieldbreak: ["Shield Break", "+60% damage to shielded enemies, +10% to everyone else."], bulwark: ["Bulwark", "Enemies go for this warrior first. +12 armour."],
-    rage: ["Rage", "Up to +60% damage as health runs out."], waiting: ["Waiting", "After being stunned, the next three hits do +80%."],
-    laststand: ["Last Stand", "Once a fight, survives a killing blow behind a shield."], cleave: ["Cleave", "Every swing also hits a second enemy for 40%."],
-    kindle: ["Kindle", "Hits set enemies on fire."], frost: ["Rime", "Hits often slow enemies."], focus: ["Focus", "Fireball comes round 35% sooner."],
-    glass: ["Glass Heart", "+38% damage, −15% health."], conflagrate: ["Conflagrate", "Fires burn twice as hot. Fireball comes sooner."], emberheart: ["Emberheart", "One free ember in every fight."],
-    mending: ["Mending", "+35% healing."], censure: ["Censure", "+40% damage, and another 40% to undead and the Hollow."], aegis: ["Aegis", "Healing also leaves a shield."],
-    hymn: ["Hymn", "The whole party slowly heals through the fight."], notyet: ["Not Yet", "Once a fight, puts a falling friend back on their feet."], purity: ["Purity", "Takes in far less corruption. Starts shielded."],
-    backstab: ["Backstab", "Goes straight for the back row. +14% critical chance."], venom: ["Venom", "Hits poison."], evasion: ["Evasion", "+16% dodge."],
-    sticky: ["Sticky Fingers", "+20% quest gold and better finds."], executioner: ["Executioner", "+70% damage to enemies on their last legs."], smoke: ["Smoke", "The whole party dodges 8% more."],
-  },
-  ability: {
-    slam: "Slam", fireball: "Fireball", prayer: "Prayer", shadowstep: "Shadowstep", guard: "Shield wall", mendAlly: "Bog medicine", howl: "Howl", warcry: "War cry", web: "Web",
-    volley: "Volley", drain: "Drain", blizzard: "Blizzard", hex: "Hex", gaze: "Gaze", raiseDead: "Rise", longNight: "The Long Night",
+    shieldbreak: "Shield Break", bulwark: "Bulwark",
+    rage: "Rage", waiting: "Waiting",
+    laststand: "Last Stand", cleave: "Cleave",
+    kindle: "Kindle", frost: "Rime", focus: "Focus",
+    glass: "Glass Heart", conflagrate: "Conflagrate", emberheart: "Emberheart",
+    mending: "Mending", censure: "Censure", aegis: "Aegis",
+    hymn: "Hymn", notyet: "Not Yet", purity: "Purity",
+    backstab: "Backstab", venom: "Venom", evasion: "Evasion",
+    sticky: "Sticky Fingers", executioner: "Executioner", smoke: "Smoke",
   },
   item: {
     sword: "Sword", axe: "Axe", hammer: "Hammer", dagger: "Dagger", staff: "Staff", tome: "Tome", censer: "Censer", plate: "Plate", mail: "Mail", leather: "Leathers", robe: "Robe", cloak: "Cloak",
@@ -93,25 +83,13 @@ export const en = {
   affix: { keen: "of the Keen Eye", brutal: "of Brutality", burning: "of Embers", venomous: "of the Adder", thirsty: "of Thirst", swift: "of Haste", stout: "of the Ox", spiked: "of Thorns", warded: "of Warding", blessed: "of the Hearth", gravebane: "of Quiet Graves", slayers: "of Giantkilling" },
   rarity: { common: "Common", uncommon: "Uncommon", rare: "Rare", legendary: "Legendary" },
   slot: { weapon: "Weapon", armor: "Armour", trinket: "Trinket" },
-  mod: {
-    str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intellect", fai: "Faith", cha: "Charisma",
-    hpPct: "% health", dmgPct: "% damage", armor: " armour", crit: "% critical chance", critDmg: "% critical damage", dodge: "% dodge", haste: "% speed", lifesteal: "% of damage healed back", regen: "% health a second",
-    stun: "% stun chance", thorns: "% of blows returned", healPct: "% healing", startShield: "% health as a starting shield", mana: "% faster ability", stunResist: "% stun resistance",
-    shieldBreak: "% damage to shields", rage: "% damage as health falls", payback: "% damage after a stun", execute: "% damage to the dying", opening: "", burn: "% burn", poison: "% poison", slow: "% chance to slow", cleave: "% cleave",
-    taunt: "", lastStand: "Survives one killing blow each fight", dive: "Attacks the back row", healShield: "% of healing as a shield", revive: "", soloPct: "% damage and health when sent alone", vsUndead: "% damage to undead and Hollow", vsBeast: "% damage to beasts", vsBoss: "% damage to bosses",
-    partyRegen: "", partyDodge: "", partyDmg: "", freeOrder: "One free ember each fight", frenzy: "", goldPct: "% quest gold", xpPct: "% experience", wagePct: "% wages", healDay: "", check: " to dice rolls", corruptPct: "% corruption taken", loyaltyDay: " loyalty a day", luck: " luck",
-  },
   region: { marsh: "Grubfang Marsh", wood: "Thornwood", road: "The King's Road", barrows: "The Old Barrows", pass: "Frostfell Pass", deep: "Whisperdeep" },
   enemy: {
     goblin: "Goblin", goblinShield: "Goblin shieldbearer", slinger: "Goblin slinger", shaman: "Bog shaman", wolf: "Wolf", boar: "Tusked boar", spider: "Thorn spider", skeleton: "Skeleton", boneArcher: "Bone archer", ghoul: "Ghoul", wraith: "Wraith",
     bandit: "Bandit", crossbow: "Crossbow", brute: "Brute", iceWolf: "Ice wolf", raider: "Raider", yeti: "Yeti", frostWitch: "Frost witch", cultist: "Whisperer", hollow: "Hollow knight", gazer: "Gazer",
-    grukthak: "Gruk'thak Bone-Eater", barrowKing: "The Barrow King", redLedger: "The Red Ledger", whisper: "The Whisper", warden: "The Last Keeper",
+    grukthak: "Gruk'thak Bone-Eater", barrowKing: "The Barrow King", redLedger: "The Red Ledger", whisper: "The Whisper", warden: "The Last Keeper", door: "The door",
   },
   danger: { sure: "They will manage", good: "Good odds", even: "Even odds", bad: "Poor odds", doom: "Hopeless" },
-  order: {
-    mend: ["Mend", "Heal one friend for almost half their health, and clear what ails them."], smite: ["Smite", "Burn and stun one enemy, and break whatever it was winding up. Everyone turns on it."],
-    ward: ["Ward", "A shield over the whole party. In the last moment before a big blow lands, it costs nothing and holds far better."], recall: ["Recall", "Everyone still standing runs for home. The quest is lost."],
-  },
   goal: { learn: "{name} has something to learn. Open the guild book.", build: "There is gold in the box. Put some of it into the hall." },
   change: {
     gold: "gold", pot: "gold in the pot", embers: "{n|ember|embers}", rep: "renown", days: "{n|day|days} on the road", threat: "threat in {region}", loyalty: "loyalty, {who}", corruption: "corruption, {who}", heal: "{who} healed", wound: "{who} wounded",
@@ -129,7 +107,7 @@ export const en = {
   door: {
     bar: ["The bar", "Click it, or press H, to see who wants work."], board: ["The blackboard", "Click it, or press Q, to choose a job and who goes."], book: ["The guild book", "Everyone's skills, gear, pay and friends. Press B."], question: ["The question", "At the back of the guild book. What you find out is kept there."],
     hall: ["The hall", "Spend gold on the house. Press R."], "room-beds": ["Beds", "The wounded heal faster."], "room-hearth": ["The hearth", "Hold more embers."], "room-bar": ["A better bar", "Better strangers."], "room-forge": ["The forge", "Buy and temper gear."], "room-yard": ["The yard", "People at home train."],
-    "room-shrine": ["The shrine", "Corruption fades faster."], "room-tower": ["The watchtower", "Threat rises more slowly."], cleanse: ["Burning it out", "In the guild book, spend an ember to take corruption out of someone."], rows: ["Battle lines", "Before a fight, click one of yours to move them to the front or the back."],
+    "room-shrine": ["The shrine", "Corruption fades faster."], "room-tower": ["The watchtower", "Threat rises more slowly."], cleanse: ["Burning it out", "In the guild book, spend an ember to take corruption out of someone."], again: ["Carrying the fire out", "In a fight, an ember can give someone a second turn."],
     delve: ["The stair in the cellar", "Delves are on the board now. Go down as far as you dare."], banners: ["Banners", "Hang them in the hall. Each one changes how a party fights."],
   },
   ...world,

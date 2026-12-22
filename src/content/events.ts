@@ -299,7 +299,7 @@ export const EVENTS: Record<string, EventDef> = {
   marraBeds: { at: "story", speaker: "marra", opens: ["hall", "room-beds", "room-hearth", "room-bar"], choices: [{ win: [{ k: "loan", n: 40 }] }, { win: [{ k: "wound", who: "all", n: -20 }] }] },
   marraSmith: { at: "story", opens: ["room-forge", "room-yard"], clues: ["ash"], choices: [{ win: [{ k: "item", rarity: "common" }] }, { win: [{ k: "item", rarity: "common" }] }] },
   marraShrine: { at: "story", hero: "any", speaker: "marra", opens: ["cleanse", "room-shrine"], choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "corruption", who: "all", n: -8 }] }] },
-  marraLine: { at: "story", speaker: "marra", opens: ["rows"], choices: [{ win: [{ k: "xp", who: "all", n: 12 }] }, { win: [{ k: "bond", who: "all", n: 6 }] }] },
+  marraLine: { at: "story", speaker: "marra", opens: ["again"], choices: [{ win: [{ k: "xp", who: "all", n: 12 }] }, { win: [{ k: "bond", who: "all", n: 6 }] }] },
   marraStair: { at: "story", speaker: "marra", opens: ["delve"], choices: [{ win: [] }, { win: [] }] },
   marraAgain: { at: "story", speaker: "marra", choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "loyalty", who: "all", n: 5 }] }] },
   marraTower: { at: "story", opens: ["room-tower"], clues: ["log"], choices: [{ win: [{ k: "threat", n: -8, region: "wood" }] }, { win: [{ k: "loyalty", who: "all", n: 4 }] }] },

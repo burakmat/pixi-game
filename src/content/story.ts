@@ -43,7 +43,7 @@ export const BOSS_MEMORY: Record<string, string> = { grukthak: "memoryMarsh", re
 export const BOSS_AFTERMATH: Record<string, string> = { grukthak: "shamanFire", redLedger: "ledgerBook", barrowKing: "kingsCrown" };
 
 /** Parts of the game that stay shut until the story opens them. */
-export const DOORS = ["bar", "board", "book", "question", "hall", "room-beds", "room-hearth", "room-bar", "room-forge", "room-yard", "room-shrine", "room-tower", "cleanse", "rows", "delve", "banners"] as const;
+export const DOORS = ["bar", "board", "book", "question", "hall", "room-beds", "room-hearth", "room-bar", "room-forge", "room-yard", "room-shrine", "room-tower", "cleanse", "again", "delve", "banners"] as const;
 export type Door = (typeof DOORS)[number];
 
 export const CLUES = ["knock", "ash", "den", "birds", "captain", "log", "debts", "hand", "hill", "door", "house"] as const;

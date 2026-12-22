@@ -39,9 +39,9 @@ export const dayLevel = (day: number) => 1 + (day - 1) * 0.27;
 function enemiesFor(g: Game, region: RegionId, level: number): string[] {
   const pool = REGIONS[region].pool;
   // The first levels are kind: a new keeper has two or three people and no gear.
-  let budget = 6 + level * 0.6 - (level === 1 ? 1.6 : level === 2 ? 0.6 : 0) + next(g) * 2;
+  let budget = 8.4 + level * 0.55 - (level === 1 ? 2.4 : level === 2 ? 1.2 : 0) + next(g) * 2.4;
   const out: string[] = [];
-  while (out.length < 5) {
+  while (out.length < 7) {
     const can = pool.filter((e) => ENEMIES[e].cost <= budget && (level > 1 || ENEMIES[e].cost < 4));
     if (!can.length) break;
     const e = pick(g, can);
@@ -162,23 +162,27 @@ export const DIFFICULTY = {
   grim: { tougher: 1.17, death: 55, gold: 0.92 },
 } as const;
 
+/** What the door can take. */
+const DOOR = { raid: 45, siege: 190 };
+
 /** Whoever stays inside on the last night keeps the fire up: one more ember for every two of them. */
 export const insideEmbers = (g: Game, out: number) => Math.floor(Math.max(0, g.roster.length - out) / 2);
 
 /** The same setup feeds the real fight and the odds shown before you commit. */
 export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   const base: BattleSetup = {
-    seed: q.seed, level: q.level, enemies: q.enemies, party, guild: g,
+    seed: q.seed, level: q.level, region: q.kind === "siege" || q.kind === "raid" ? "siege" : q.region, enemies: q.enemies, party, guild: g,
     tougher: DIFFICULTY[g.difficulty].tougher * (q.boss ? 0.92 : g.totals.quests + g.totals.lost === 0 ? 0.8 : 1),
   };
   if (q.hollowId) {
     const h = g.hollows.find((a) => a.id === q.hollowId);
     if (h) base.hollows = [h];
   }
-  if (q.kind === "raid") base.noRecall = true;
+  if (q.kind === "raid") Object.assign(base, { noRecall: true, door: DOOR.raid + q.level * 5 });
   if (q.kind === "siege") {
     base.tougher = DIFFICULTY[g.difficulty].tougher * siegeStrength(g);
     base.noRecall = true;
+    base.door = Math.round(DOOR.siege + g.rooms.tower * 20);
     base.guild = { ...g, embers: g.embers + insideEmbers(g, party.length) };
     base.reserve = g.roster.filter((a) => !party.includes(a));
     // Whoever you lost and never laid to rest comes with it.

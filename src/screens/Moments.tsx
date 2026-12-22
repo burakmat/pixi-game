@@ -166,7 +166,7 @@ function Changes({ list }: { g: Game; list: Change[] }) {
       {list.filter((c) => c.k !== "open" && c.k !== "clue").map((c, i) => {
         const who = c.who === "@all" ? t("change.all") : c.who === "@party" ? t("change.party") : c.who ? first(c.who) : "";
         const healed = c.k === "wound" && (c.n ?? 0) < 0;
-        const p = { who, n: Math.abs(c.n ?? 0), region: c.k === "threat" || c.k === "quiet" ? t(`region.${c.id}`) : "", trait: c.k === "trait" ? (raw(`trait.${c.id}`) as string[])[0].toLowerCase() : "", item: c.item ? itemName(c.item) : "", banner: c.k === "banner" ? (raw(`banner.${c.id}`) as string[])[0] : "" };
+        const p = { who, n: Math.abs(c.n ?? 0), region: c.k === "threat" || c.k === "quiet" ? t(`region.${c.id}`) : "", trait: c.k === "trait" ? t(`trait.${c.id}`).toLowerCase() : "", item: c.item ? itemName(c.item) : "", banner: c.k === "banner" ? t(`banner.${c.id}`) : "" };
         const signed = ["gold", "pot", "embers", "rep", "days", "threat", "loyalty", "corruption", "xp"].includes(c.k) && c.n;
         const up = (c.n ?? 1) > 0;
         const tone = c.k === "left" || c.k === "turned" ? "bad" : c.n === undefined || c.k === "bond" ? "good" : up !== bad.has(c.k) ? "good" : "bad";
@@ -255,7 +255,7 @@ function Outcome({ g }: { g: Game }) {
           {o.rep > 0 && <span><Icon kind="rep" size={2} /><b>+{o.rep}</b></span>}
           {o.xp > 0 && <span className="xp"><b>+{o.xp}</b> {t("ui.xpEach")}</span>}
           {o.item && <Tip content={<ItemText i={o.item} />}><span tabIndex={0}><ItemIcon i={o.item} size={3} /><b className={`r-${o.item.rarity}`}>{itemName(o.item)}</b></span></Tip>}
-          {o.banner && <span><BannerCloth k={o.banner} size={4} /><b>{(raw(`banner.${o.banner}`) as string[])[0]}</b></span>}
+          {o.banner && <span><BannerCloth k={o.banner} size={4} /><b>{t(`banner.${o.banner}`)}</b></span>}
         </div>
         <ul className="party-report">
           {o.people.map((x) => {

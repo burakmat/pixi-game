@@ -1,0 +1,61 @@
+import { ITEMS } from "../content/items";
+import { MOVES, type Effect } from "../content/moves";
+import { raw, t } from "../locale";
+import type { Mods } from "../rules/types";
+
+/** Words written from numbers, so that no text can promise what the rules do not keep. */
+export const moveName = (id: string) => t(`move.${id}`);
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+
+export function moveFacts(id: string): string[] {
+  const m = MOVES[id];
+  const out: string[] = [];
+  if (m.aim !== "self") out.push(m.melee && (m.range?.[1] ?? 1) === 1 ? t("fightUi.close") : t("fightUi.reach", { lo: m.range?.[0] ?? 1, hi: m.range?.[1] ?? 1 }));
+  if (m.once) out.push(t("fightUi.once"));
+  else if (m.cd) out.push(t("fightUi.cd", { n: m.cd + 1 }));
+  if (m.free) out.push(t("fightUi.free"));
+  return out;
+}
+/** What it does, given how hard whoever uses it hits. */
+export function moveDoes(id: string, atk: number): string {
+  const m = MOVES[id];
+  const onSelf = m.aim === "self" && m.area !== "party";
+  const one = (e: Effect): string => {
+    const mine = "on" in e && e.on === "self" ? "Self" : onSelf ? "Self" : "";
+    switch (e.e) {
+      case "hit": return [t("does.hit", { n: Math.max(1, Math.round(atk * e.pow)) }), e.pierce && t("does.pierce"), e.execute && t("does.execute", { n: e.execute }), e.drain && t("does.drain", { n: e.drain })].filter(Boolean).join(", ");
+      case "push": case "pull": return t(`does.${e.e}`, { n: e.n });
+      case "set": return t(`does.set${e.on === "self" ? "Self" : ""}`, { what: t(`status.${e.s}.0`).toLowerCase(), n: e.n });
+      case "heal": case "shield": return t(`does.${e.e}${mine && m.aim !== "ally" ? "Self" : ""}`, { n: Math.round(e.pct * 100) });
+      case "raise": case "pay": return t(`does.${e.e}`, { n: Math.round(e.pct * 100) });
+      case "ward": return t(`does.ward${e.on === "self" ? "Self" : ""}`);
+      case "again": return t(e.on === "self" ? "does.again" : "does.againOther");
+      case "fleet": return t(e.on === "self" ? "does.fleetSelf" : "does.fleet");
+      case "lay": return t(`does.lay.${e.tile}`, { n: e.n ?? 0 });
+      case "call": case "cool": case "fire": return t(`does.${e.e}`, { n: e.n });
+      default: return t(`does.${e.e}`);
+    }
+  };
+  const parts = m.does.map(one).join(". ").split(". ").map(cap).join(". ");
+  const where = m.area && m.area !== "one" ? `${t(`area.${m.area === "foes" && m.most ? "few" : m.area}`, { n: m.most ?? m.len ?? 3 })}: ` : "";
+  return `${where}${where ? parts[0].toLowerCase() + parts.slice(1) : parts}.`;
+}
+
+/** Turns a number in the rules into the one the player should read. */
+const SHOW: Partial<Record<keyof Mods, (n: number) => number | undefined>> = {
+  crit: (n) => n * 1.5,
+  regen: (n) => n * 3, partyRegen: (n) => n * 3,
+  mana: (n) => (n >= 30 ? n : undefined),
+  stunResist: (n) => (n >= 60 ? n : undefined),
+  slow: (n) => (n >= 25 ? n : undefined),
+};
+export function modLines(mods: Mods): string[] {
+  return Object.entries(mods).flatMap(([k, v]) => {
+    const text = raw(`mod.${k}`);
+    const n = v ? (SHOW[k as keyof Mods] ?? ((x: number) => x))(v) : undefined;
+    if (!n || typeof text !== "string") return [];
+    const r = Math.round(n) || Math.sign(n);
+    return [t(`mod.${k}`, { n: `${r > 0 ? "+" : "−"}${Math.abs(r)}`, u: Math.abs(r) })];
+  });
+}
+export const slotOf = (base: string) => ITEMS[base].slot;

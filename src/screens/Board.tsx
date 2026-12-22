@@ -185,7 +185,7 @@ function Detail({ g, q, party, onBack, onBest, onGo }: { g: Game; q: Quest; part
       {!people.length && <p className="hint">{t("ui.pickParty", { n: partyLimit(q) })} <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></p>}
       {danger && <p className={`danger d-${danger}`}><b>{t(`danger.${danger}`)}</b><span>{t("ui.beforeEmbers")}</span></p>}
       {q.kind === "delve" && people.length > 0 && <p className="hint">{t("ui.delveBest")} {STATS.map((s) => [s, Math.max(...people.map((a) => checkBonus(a, s)))] as const).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s, n]) => `${t(`stat.${s}`)} +${n}`).join(", ")}</p>}
-      {active.length > 0 && <p className="hint">{active.map((b) => (raw(`banner.${b}`) as string[])[0]).join(", ")}</p>}
+      {active.length > 0 && <p className="hint">{active.map((b) => t(`banner.${b}`)).join(", ")}</p>}
       {hero && <p className={party.includes(hero.id) ? "hint" : "warn"}>{t(party.includes(hero.id) ? "ui.taleTheirs" : "ui.taleNeeds", { name: first(hero.name) })}{people.length === 1 && party.includes(hero.id) && <> <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></>}</p>}
       {late && <p className="warn">{t("ui.tooLate", { day: LONG_NIGHT })}</p>}
       <Button look="ember" sound={null} disabled={!people.length || late || (!!hero && !party.includes(hero.id))} onClick={onGo}>{q.kind === "siege" ? t("ui.stand") : t("ui.sendThem")}</Button>

@@ -3,8 +3,7 @@ export const warriors: Record<string, CastText> = {
   halla: {
     story: "Everyone else at the bar is sitting. She has an iron key on her belt as long as her hand, and she has tried your door twice to see how it shuts. \"Halla Dorn. Captain of the gate, Harrow Keep,\" she says. \"You will have heard that it fell. You will not have heard how, or you would have asked.\"",
     arrive: "\"Accepted. I take the door. Who had it last night?\"",
-    quirk: ["Captain of the Gate", "Starts each fight with a shield worth 14% of her health. +6 armour."],
-    heroic: ["The Gate, Shut", "Shields herself for 30% of her health and the whole party for 18% of theirs. Draws attacks for 4.5 seconds, hits every enemy for 60% damage and stuns them for 0.9 seconds."],
+    quirk: "Captain of the Gate",
     confide: {
       title: "A report, never delivered",
       text: "\"Report, keeper,\" says Halla. It is past midnight, and she is at attention. \"Harrow Keep, longest night. Gate shut at dusk. Snow from the north. Gate opened at second bell, from the inside, by the captain.\" She waits, looking at the wall over your head. \"That is where people generally leave the room.\"",
@@ -40,8 +39,7 @@ export const warriors: Record<string, CastText> = {
   torga: {
     story: "The mud on her boots is three different colours. Where another guest would lean a sword she has leaned a spade, and she runs her eye over you once, from your crown to your heels. \"You would want a long one,\" says Torga. \"Do not mind me, my dear. Habit.\"",
     arrive: "\"Fair wage. Now, what is the ground like here, under the snow?\"",
-    quirk: ["Buries What Walks", "+30% damage to undead and Hollow, +8% health."],
-    heroic: ["Below the Frost", "Hits the enemy front row for double damage and stuns them for 1.2 seconds. Shields herself for 35% of her health and draws attacks for 3 seconds."],
+    quirk: "Buries What Walks",
     confide: {
       title: "The sum",
       text: "There is a hole behind the woodpile, chest deep, and Torga is standing in it with a lamp. \"Keeps my hand in,\" she says. \"I did Dunmere by myself, you know. The cough had been through it while I was off selling onions. I came home with money for everybody.\" She trims a root with the edge of the spade. \"Four hundred and ten of them. I dug from the first thaw until the barley should have been up. Four hundred and eleven graves.\"",
@@ -77,8 +75,7 @@ export const warriors: Record<string, CastText> = {
   krusk: {
     story: "\"I ran with Gruk'thak,\" says Krusk, before you have asked him anything. \"I say it first. Then you do not hear it from somebody else.\" He has scrubbed the warband's paint off his arms, and some of the skin has gone with it. The place he has picked is the furthest in the room from the fire.",
     arrive: "\"I will work. Do not thank me for it.\"",
-    quirk: ["What Is Owed", "Up to +45% damage as his health falls."],
-    heroic: ["The Mill Door", "Gives up 12% of his health to hit every enemy for 160% damage. Then he acts 40% faster for 6 seconds and draws attacks for 2.5 seconds."],
+    quirk: "What Is Owed",
     confide: {
       title: "The part that people skip",
       text: "Before he sits, Krusk pinches out the nearest candle. He is turning something over in his fingers, an iron door pin, black at one end. \"There was a mill,\" he says. \"Gruk'thak wanted it burned. There were people in it, up in the loft. You could hear them moving about.\" The pin goes round. \"I left him, after that.\"",
@@ -114,8 +111,7 @@ export const warriors: Record<string, CastText> = {
   edmund: {
     story: "\"Vane,\" he says, a moment late, like a man feeling for a step in the dark. \"Edmund Vane. How do you do.\" The armour is very fine, and it was made for somebody broader. He has packed the shoulders with a folded scarf, and he is hoping that you will be kind enough not to mention it.",
     arrive: "\"You are very good. I shall try to deserve it, truly.\"",
-    quirk: ["Made for a Broader Man", "+12 armour, -5% damage."],
-    heroic: ["Stand Where He Stood", "Shields himself for 70% of his health and draws attacks for 6 seconds. Brings the party a quarter of the way to their own heroic moves. Hits the enemy front row for 90% damage and stuns them for 0.8 seconds."],
+    quirk: "Made for a Broader Man",
     confide: {
       title: "In general terms",
       text: "Edmund is polishing a crest that was clean an hour ago. \"Might I put something to you, in general terms?\" he says. \"Two brothers meet some men at a crossroads. One of them draws his sword. The other finds that he is lying in a ditch, a good way off, and that it has gone quiet. What would one call him, do you suppose? The second brother.\"",
@@ -151,8 +147,7 @@ export const warriors: Record<string, CastText> = {
   vaelis: {
     story: "Before coming in, they swept the snow from your step. The cloak is a road warden's, and nobody has cut one like it in living memory. \"Good evening, Fenn,\" says Vaelis, and then looks at you properly. \"No. It is some other keeper now. Did you pass a woman on the road? She is expected.\"",
     arrive: "\"Until she comes back, then. I may serve two keepers.\"",
-    quirk: ["Older Than Kings", "+20% damage to bosses, +6% critical chance."],
-    heroic: ["The Road Is Closed", "Hits one enemy for 540% damage and stuns it for 1.4 seconds. Draws attacks for 3 seconds."],
+    quirk: "Older Than Kings",
     confide: {
       title: "It would not take the evening",
       text: "Everyone has gone up, and there is still a lantern at the gate. \"The keeper of the first hearth asked me to guard the road until she came back,\" says Vaelis. \"I gave her my oath on it. She was in haste. She had coals in an iron pan, and her hand held round them against the wind. She told me that it would not take the evening.\" They raise the lantern a little higher. \"It is a long evening.\"",
@@ -188,8 +183,7 @@ export const warriors: Record<string, CastText> = {
   hodur: {
     story: "A three-legged stool has been set down by the door, in the worst of the draught, though there are four better seats. The dwarf on it moves his lips now and then. You ask him his name. \"Hodur,\" he says. Then, lower, and to the wall, \"No, ma'am. Only the keeper.\"",
     arrive: "\"Near the door. Please.\"",
-    quirk: ["Keeps Her Company", "+50% stun resistance, and heals 1% of his health every second. Takes 30% more corruption."],
-    heroic: ["He Stops Answering", "Every enemy deals 30% less damage for 6 seconds, is hit for 110% damage and is stunned for 0.8 seconds. Draws attacks for 4 seconds."],
+    quirk: "Keeps Her Company",
     confide: {
       title: "Half of a conversation",
       text: "Hodur has moved his stool up against the north door, and his forehead is resting on the wood. \"Yes,\" he is saying. \"Bitter. No, ma'am, I have not. I am sorry.\" He leaves a gap, about as long as a reply. \"No, no trouble.\" Then he sees you there in your nightshirt, and gets up, and offers you the stool.",

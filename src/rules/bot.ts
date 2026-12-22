@@ -2,7 +2,7 @@ import { EVENTS } from "../content/events";
 import { ITEMS } from "../content/items";
 import { SKILL_TREE } from "../content/people";
 import { ANSWERS } from "../content/story";
-import { finish, odds, order, ordersLeft, recall, startBattle, step } from "./battle";
+import { finish, odds, startBattle } from "./battle";
 import { canEndDay, delveDeeper, delveLeave, endDay, finishBattle, newGame, payroll, send } from "./days";
 import { checkBonus, checkDc, checker, checkOdds, choiceOpen, partyOf, resolveEvent } from "./events";
 import { bannerSlots, build, buy, canWear, cleanse, equip, hang, hire, learn, roomCost, rosterCap } from "./guild";
@@ -61,7 +61,7 @@ export function playDay(g: Game, skill = 1) {
     const party = pickParty(g, q.hero);
     if (q.hero && !party.some((a) => a.id === q.hero)) continue;
     if (party.length < 3 || !canSend(g, q)) continue;
-    const risk = q.kind === "delve" ? 1 : odds(setupFor(g, q, party), 12);
+    const risk = q.kind === "delve" ? 1 : odds(setupFor(g, q, party), 4);
     if (risk >= (q.kind === "boss" ? 0.45 : 0.75)) send(g, q.id, party.map((a) => a.id));
   }
 }
@@ -96,19 +96,8 @@ function resolve(g: Game, skill: number) {
   if (p.t === "outcome" || p.t === "omen" || p.t === "chapter") return void g.pending.shift();
   if (p.t === "battle") {
     const q = g.active.find((x) => x.id === p.questId)!;
-    const b = startBattle({ ...setupFor(g, q, partyOf(g, q)), auto: true });
-    while (!b.over) {
-      step(b);
-      if (skill <= 0 || b.over || b.tick % 10) continue;
-      const ours = b.units.filter((u) => u.side === 0);
-      const hp = ours.reduce((s, u) => s + u.hp, 0) / ours.reduce((s, u) => s + u.maxHp, 0);
-      const foes = b.units.filter((u) => u.side === 1).reduce((s, u) => s + u.hp / u.maxHp, 0);
-      const worst = ours.filter((u) => u.hp > 0).sort((x, y) => x.hp / x.maxHp - y.hp / y.maxHp)[0];
-      const keep = q.kind === "boss" || q.kind === "siege" ? 0 : 1;
-      if (worst && worst.hp < worst.maxHp * 0.3 && ordersLeft(b) > keep) order(b, hp < 0.45 ? "ward" : "mend", worst.id);
-      else if (hp < 0.24 && foes > 1.4 && !b.noRecall) recall(b);
-    }
-    finish(b);
+    const last = q.kind === "boss" || q.kind === "siege" || q.kind === "truth";
+    const b = finish(startBattle(setupFor(g, q, partyOf(g, q))), skill > 0, last ? 0 : 1);
     return void finishBattle(g, q.id, b);
   }
   if (p.t === "delve" && !p.event) {

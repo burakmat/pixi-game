@@ -3,8 +3,7 @@ export const mages: Record<string, CastText> = {
   sabine: {
     story: "She has pulled her stool so close to the fire that the hem of her skirt is smoking, and she is still wearing gloves. Her eyes go round the room and stop once on every head. \"Sabine Roe. I used to teach,\" she says. \"All these people came in by the door? You saw each of them do it?\"",
     arrive: "\"I will need a list of who sleeps here. Names, and which bed.\"",
-    quirk: ["Slow to Go Out", "Her hits can set enemies burning, for 35% of her damage a second."],
-    heroic: ["The Shut Doors", "Strikes every enemy very hard, and sets them all burning."],
+    quirk: "Slow to Go Out",
     confide: {
       title: "One more than there should be",
       text: "Sabine is standing in the passage with a candle, outside the room where the others sleep. \"Twenty-three went up to bed that night,\" she says. \"I called the register in the dark, because they liked it. Every one of them answered. Then I went down the row and put my hand on each blanket.\" The wax is running over her glove. \"Twenty-four.\"",
@@ -40,8 +39,7 @@ export const mages: Record<string, CastText> = {
   nimue: {
     story: "The wooden cup in front of her is her own, and she has laid the tavern spoon face down beside it. Each time somebody comes in she looks up at them, and then quickly at the floor. \"Nimue,\" she says. \"Do eat that while it is hot. No reason. I say it to everyone.\"",
     arrive: "\"I will come. A room with no glass in the window, if you have one.\"",
-    quirk: ["She Knows Who Is Next", "+50% damage to enemies below 35% health, +5% critical chance."],
-    heroic: ["The Day and the Hour", "Three heavy blows at whichever enemy is weakest, with 60% more damage to the dying."],
+    quirk: "She Knows Who Is Next",
     confide: {
       title: "What she told Ysane",
       text: "Nimue has hung her shawl over the window, because the dark outside had made a mirror of it. \"I told somebody once,\" she says. \"My sister asked me on her birthday, and I had been drinking wine. I said, the first snow. Ysane thanked me, and finished cutting the cake. Before the week was out she had gone away, so that I would not have to be there for it.\"",
@@ -77,8 +75,7 @@ export const mages: Record<string, CastText> = {
   orsik: {
     story: "Somebody has moved the lamp to the end of the bar, and there is a dwarf under it with ink in his beard. \"Orsik,\" he says. \"Firstly, I can pay my way in work. Secondly, I understand that this is the fortieth hearth. I have written about the other thirty-nine.\" He shuts the book before you can see how it ends.",
     arrive: "\"I accept. I withdraw that. I accept if there is a desk.\"",
-    quirk: ["Notes in the Margin", "His ability is ready 30% faster."],
-    heroic: ["Seven Footnotes", "Seven bolts of lightning, each at an enemy picked by chance."],
+    quirk: "Notes in the Margin",
     confide: {
       title: "The stub",
       text: "\"Tell me what you see,\" says Orsik. The great book is open at the back. Its last page has been torn out in a hurry, and a thumb's width is still in the binding, with the beginnings of the lines on it. \"Firstly, that is my ink. Secondly, it is my hand. I have no memory of a thirdly.\" He has taken off his spectacles. \"Nineteen years of work. I have always told people that it was a thief.\"",
@@ -114,8 +111,7 @@ export const mages: Record<string, CastText> = {
   ulric: {
     story: "\"Pour it slower. You are not putting out a fire,\" says the old man, and then he looks sorry that he said it. He reaches past you for the poker and banks the hearth, better than you had, without once looking at his hands. He tells you his name is Ulric Fenn. A minute later he asks whether he has told you his name.",
     arrive: "\"Any work you like, landlord. Nothing with keys.\"",
-    quirk: ["An Old Hand at Fires", "The whole party recovers 1% of their health every second."],
-    heroic: ["One Coal Kept Back", "Gives you a free ember for this fight, sets every enemy burning, and heals the party for 12% of their health."],
+    quirk: "An Old Hand at Fires",
     confide: {
       title: "A man he used to know",
       text: "It is long past midnight, and Ulric has let his cup go dry. \"I knew the keeper of the twentieth,\" he says. \"Big fellow. Fond of a drink. When it knocked, he was awake. His wife said his name to him, twice, and he lay there and breathed like a man asleep.\" He does the breathing for you. It is very good. \"So she went down in his place. I forget what became of him.\"",
@@ -151,8 +147,7 @@ export const mages: Record<string, CastText> = {
   shautha: {
     story: "Two empty bowls stand at her elbow, and the half-orc is well into the third. Her face might be forty. The hands round the bowl are seventy at least. \"Shautha. Bog-witch,\" she says with her mouth full. \"The small spells come with the wage. If you want a big one, you ask me first, and you look at me while you ask.\"",
     arrive: "\"Done. You should have haggled. I would have come for the soup.\"",
-    quirk: ["Paid in Advance", "+14% damage, -6% health."],
-    heroic: ["A Year off the End", "She pays a fifth of her health. Every enemy is struck very hard and poisoned."],
+    quirk: "Paid in Advance",
     confide: {
       title: "One bean, one year",
       text: "Shautha shakes a leather pouch out onto the table. Black beans, dried hard, and fewer of them than you would like. \"A great spell costs me a year,\" she says. \"I eat one of these after. It keeps me honest. I started with sixty.\" She covers what is left with her hand. \"They all want to know what I get for it. Nobody asks who gets the year.\"",
@@ -188,8 +183,7 @@ export const mages: Record<string, CastText> = {
   ithil: {
     story: "The voice is a grown woman's, low and pleasant, and it does not belong in the thin young elf it is coming out of. \"It says good evening,\" they tell you. Then they bring a slate out from under their coat, chalk something on it, and tilt it so that only you can read. \"I am Ithil. That was not me.\"",
     arrive: "\"It would like a room of its own.\" The slate says: \"Do not give it one.\"",
-    quirk: ["Somebody Else's Breath", "Each hit has a 30% chance to slow. +5% dodge."],
-    heroic: ["The Second Verse", "Hits every enemy, slows them all, and stuns them for a moment."],
+    quirk: "Somebody Else's Breath",
     confide: {
       title: "What it does at night",
       text: "Ithil is asleep on the pantry floor with a scarf bound tight across their mouth. The song comes through it all the same, slow and very tender, in a language you have never heard. In each verse there is a gap, about as long as a short name. When Ithil wakes, they reach for the chalk before they reach for the light. \"I was six when I lost mine,\" they write. \"This one was in the dark, and nobody was using it.\"",

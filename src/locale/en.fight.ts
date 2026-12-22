@@ -1,0 +1,101 @@
+/** Everything a fight says about itself. What a move does is written from its numbers, in screens/say.ts, so it can never be out of date. */
+export const move: Record<string, string> = {
+  strike: "Strike", shove: "Shove", brace: "Hold fast", bolt: "Bolt", burst: "Burst", frost: "Rime", smite: "Smite", mend: "Mend", ward: "Ward", stab: "Stab", knife: "Thrown knife", slip: "Slip away", shot: "Shot",
+  // Warriors
+  barway: "Bar the way", dig: "Dig", millburner: "Come down hard", inHisPlace: "Take their place", longBlade: "The long blade", noMaam: "\"No, ma'am\"",
+  gateShut: "The Gate, Shut", belowFrost: "Below the Frost", allOfThem: "The Mill Door", whereHeStood: "Stand Where He Stood", theOath: "The Road Is Closed", answerHer: "He Stops Answering",
+  // Mages
+  shutDoors: "A line of fire", seenTheDay: "Seen their day", footnote: "Footnote", otherDoor: "The other door", oneBean: "One bean", otherVoice: "The other voice",
+  schoolFire: "The Shut Doors", threeNames: "The Day and the Hour", lastPage: "Seven Footnotes", twentieth: "One Coal Kept Back", aYear: "A Year off the End", lullaby: "The Second Verse",
+  // Clerics
+  toll: "Toll", patentCure: "Patent cure", untie: "Untie", wash: "Wash", lampLit: "Lamp in hand", shortStraw: "Go on, then",
+  comeHome: "Rung In from the Fog", oneOfThem: "The Blue Bottle", notYet: "Breathe, Now", layOut: "One Last Word", behindMe: "A Light Left Burning", markedStraw: "The Short Straw",
+  // Rogues
+  snare: "Snare", runOn: "Straight through", politeWord: "A polite word", tunnel: "Go under", collect: "Collect", fiveNotes: "Five notes",
+  thirtyEighth: "The Thirty-Eighth Winter", ownGrave: "Ahead of the Date", contract: "The Outstanding Engagement", roofFall: "Pull the Props", inFull: "Called In", endPart: "Both of Us",
+  // You
+  halberd: "Halberd", hook: "Hook them in", breakRanks: "Break Ranks", headstone: "Headstone", fillItIn: "Fill It In", pin: "Pin", openSeason: "Open Season", bramble: "Bramble", letItBurn: "Let It Burn",
+  pole: "Lamp pole", setLamp: "Set down a lamp", allLamps: "Every Lamp in the Street", oneMoreVerse: "One more verse", sourNote: "Sour note", unfinishedSong: "The Unfinished Song",
+  // Them
+  bite: "Attack", venomBite: "Poisoned bite", chill: "Freezing bite", sling: "Shot", darkBolt: "Dark bolt", touch: "Cold hand", gnaw: "Gnaw", mendAlly: "Bog medicine", web: "Web", hex: "Hex", beckon: "Beckon", hurl: "Hurl", cudgel: "Cudgel",
+  charge: "Charge", slam: "Slam", sweep: "Great sweep", volley: "Volley", aimed: "Taking aim", blizzard: "Blizzard", gaze: "The gaze", warcry: "War cry", shadowstep: "Out of the dark", raiseDead: "\"Stand.\"", greatSweep: "Royal sweep",
+  keepHouse: "Keeping house", longNight: "The Long Night", byTheHand: "By the hand",
+};
+/** Name, and what it means. */
+export const status: Record<string, [string, string]> = {
+  stun: ["Stunned", "Loses their next turn. Breaks whatever they were about to do."],
+  root: ["Rooted", "Cannot walk."],
+  slow: ["Slowed", "Walks half as far."],
+  weak: ["Weakened", "Deals 40% less."],
+  mark: ["Marked", "Takes 35% more."],
+  poison: ["Poisoned", "Hurts at the end of every round."],
+  burn: ["Burning", "Hurts at the end of every round."],
+  hidden: ["Hidden", "Nobody can choose them."],
+  taunt: ["Loud", "Everyone within four steps comes for them."],
+  brace: ["Braced", "Takes half."],
+  roused: ["Roused", "Deals 30% more and walks further."],
+};
+export const ground: Record<string, [string, string]> = {
+  open: ["Open ground", ""],
+  rock: ["Rock", "Stops feet, arrows and spells. Shove someone into it and it hurts."],
+  wall: ["Barricade", "Stops feet, arrows and spells for a while."],
+  stone: ["Headstone", "Stops feet, arrows and spells for a while."],
+  lamp: ["Lamp", "Whoever stands beside it mends 10% a round. The dark stays off it."],
+  brazier: ["Brazier", "Solid, and it throws light."],
+  bog: ["Bog", "Two steps for one. Nothing burns here."],
+  thorn: ["Thorns", "Two steps for one, and they cut."],
+  pit: ["Pit", "Shove someone in: a hard fall, and a lost turn. It is full after that."],
+  ice: ["Ice", "Whoever is shoved on to it keeps sliding."],
+  trap: ["Snare", "Goes off under the first enemy to step here."],
+  fire: ["Fire", "Burns whoever steps in it. {n} more {n|round|rounds}."],
+};
+export const does = {
+  hit: "{n} damage", pierce: "ignores armour", drain: "heals them by {n}% of it", execute: "{n}% more to anyone below 40% health",
+  push: "shoves {n} {n|tile|tiles}", pull: "drags {n} {n|tile|tiles} closer",
+  set: "{what} for {n} {n|round|rounds}", setSelf: "they are {what} for {n} {n|round|rounds}",
+  heal: "heals {n}% of health", healSelf: "they heal {n}% of their own health", shield: "a shield worth {n}% of health", shieldSelf: "a shield for themselves, {n}% of their health", raise: "brings the fallen back at {n}% health",
+  ward: "a ward that turns the next blow aside", wardSelf: "a ward on themselves", again: "they may act again", againOther: "lets them act again", clear: "takes off everything that ails them", fleet: "may walk again", fleetSelf: "they may walk again",
+  fire: "leaves fire for {n} {n|round|rounds}", lay: { pit: "opens a pit", wall: "puts up a barricade for {n} rounds", stone: "puts up a headstone for {n} rounds", trap: "leaves a snare", thorn: "leaves thorns for {n} rounds", lamp: "leaves a lamp for {n} rounds" },
+  leap: "jumps there", swap: "changes places with them", ember: "gives one ember back", pay: "costs them {n}% of their health", cool: "makes their other moves ready {n} rounds sooner", call: "calls up {n} more",
+};
+export const area: Record<string, string> = {
+  cross: "That tile and the four beside it", square: "Three tiles by three", ring: "Everyone round them", disc: "Everyone within two steps", line: "{n} tiles in a line", path: "Everyone on the way", bolt: "The first one in line", row: "The whole row",
+  arc: "Three tiles in front", foes: "Every enemy", few: "The {n} weakest enemies", party: "The whole party", dark: "Every tile the light does not reach",
+};
+export const fightUi = {
+  reach: "Reach {lo} to {hi}", close: "Up close", self: "No target", cd: "Every {n} rounds", once: "Once a fight", free: "Does not use their turn", key: "Key {key}", wait: "{n} more {n|round|rounds}", used: "Used", first: "From the third round",
+  end: "End the round", endKey: "Space", undo: "Step back", auto: "Let them", autoTip: "They fight on their own, and well enough. Press again to take over.", skip: "Skip to the end", retreat: "Fall back", stay: "Stay after all",
+  retreatTip: "They take one more round of blows, and then everyone still standing goes home. The job is lost.", retreatNo: "There is nowhere to fall back to.",
+  mend: ["Mend", "Spend an ember: one of yours heals 40% and is rid of whatever ails them."], again: ["Again", "Spend an ember: someone who has had their turn gets another one."],
+  round: "Round {n}", mine: "Your turn", theirs: "Their turn", hold: "Hold out for {n} more {n|round|rounds}", holdLast: "Last round. Hold.", door: "The door must stand", waves: "{n} more {n|wave|waves} on the way",
+  hp: "{n} of {of}", means: "Means to", onWhom: "{move}, on {who}", onGround: "{move}, on the marked ground", helps: "{move}, on {who}", nothing: "Can do nothing next round", tooFar: "Will not get there this round", takes: "{who} is about to lose {n}", falls: "{who} is about to fall",
+  steps: "{n} {n|step|steps}", armor: "{n}% off blows up close", dodge: "{n}% off arrows and spells", shield: "{n} shield", bones: "Gets up again next round, unless someone stands on the bones",
+  smart: { near: "Goes for whoever is nearest", alone: "Goes for whoever stands alone", frail: "Goes for the weakest", hurt: "Goes for whoever is hurt worst", door: "Goes for the door" },
+  who: "Whose turn?", what: "{name}: walk, or choose a move", where: "{move}: choose where", whoMend: "Who needs it?", whoAgain: "Who goes again?", doneAll: "Everyone has had their turn", noTarget: "Nobody in reach", skipTurn: "Done",
+  class: { warrior: "Nobody walks past a warrior.", mage: "A mage who has not moved hits 25% harder.", cleric: "Whoever stands beside a cleric mends a little every round.", rogue: "A rogue may walk again after striking, and a kill gives them their legs back." },
+  stillTurn: "{n} can still act. End?", begin: "To it", lossSure: "This round loses the fight", winSure: "This round ends it",
+};
+/** One at a time, the first time each of them matters. */
+export const coach: Record<string, string> = {
+  walk: "Choose someone, then a blue tile. Everyone walks once and acts once a round, in any order you like.",
+  strike: "Choose a move below, or click an enemy to walk up and strike. The number is exactly what it will do. Nothing here is left to luck.",
+  intent: "The red lines show whom they are after, and the red numbers what it will cost. They always tell the truth.",
+  marked: "Red ground is where a heavy blow will land. Step off it. Or shove whoever is winding up, and it never comes.",
+  end: "Everyone has had their turn. End the round, and it goes the way it says.",
+  shove: "Shove them into rock, into each other, into fire or down a pit. It hurts more than the blow.",
+  flank: "Two of yours beside the same enemy hit it 25% harder.",
+  ember: "Someone is going to fall. An ember can mend them, or give somebody a second turn.",
+};
+export const mod: Record<string, string> = {
+  str: "{n} Strength", dex: "{n} Dexterity", con: "{n} Constitution", int: "{n} Intellect", fai: "{n} Faith", cha: "{n} Charisma",
+  hpPct: "{n}% health", dmgPct: "{n}% damage", armor: "{n}% off blows up close", dodge: "{n}% off arrows and spells", crit: "{n}% from the flank", critDmg: "{n}% from the flank",
+  move: "{n} {n|step|steps} a round", haste: "{n} pace, and every 12 is a step", lifesteal: "Heals by {u}% of what they deal", regen: "Heals {u}% of their health every round", thorns: "Gives back {u}% of blows up close",
+  healPct: "{n}% healing", startShield: "Starts with a shield worth {u}% of their health", mana: "Moves come back a round sooner", stunResist: "Cannot be stunned, and is harder to shove",
+  shieldBreak: "Every hit knocks off armour", rage: "Up to {n}% damage as their health falls", payback: "Strikes back at whoever hits them up close", execute: "{n}% damage to anyone below 40% health", opening: "{n}% damage to anyone still unhurt",
+  burn: "Hits set enemies on fire", poison: "Hits poison", slow: "Hits slow", cleave: "Blows also catch a second enemy for {u}%", taunt: "Enemies within three steps go for them first", lastStand: "Survives one killing blow each fight",
+  dive: "Walks through enemies, and always strikes from the flank", healShield: "Healing also leaves a shield, {u}% as big", revive: "Once a fight, stops someone from falling", soloPct: "{n}% damage and health when sent alone",
+  vsUndead: "{n}% damage to the undead and the Hollow", vsBeast: "{n}% damage to beasts and things of the frost", vsBoss: "{n}% damage to bosses", still: "{n}% damage if they have not walked", jolt: "{n}% hurt from shoving people into things",
+  partyRegen: "The whole party heals {u}% every round", partyDodge: "The whole party takes {u}% less from arrows and spells", freeOrder: "One free ember each fight", frenzy: "Up close, catches friends beside them too",
+  pack: "{n}% damage for every friend beside the same target", guards: "Whoever stands beside it takes {u}% less", ghost: "Walks through anything", rises: "Gets up again, unless someone stands on the bones or it burned",
+  goldPct: "{n}% quest gold", xpPct: "{n}% experience", wagePct: "{n}% wages", check: "{n} to dice rolls", corruptPct: "{n}% corruption taken", loyaltyDay: "{n} loyalty a day", luck: "{n} luck",
+};

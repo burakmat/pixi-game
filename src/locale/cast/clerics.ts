@@ -4,8 +4,7 @@ export const clerics: Record<string, CastText> = {
   maud: {
     story: "She sits side-on to you, with her hands pushed up inside her sleeves. \"Say it to this ear,\" she says, a little too loud. \"The other is spent. I rang the bell at Saint Orrin's.\" Out in the yard the wind stirs the rope on your well, and she moves to a chair where she cannot see it.",
     arrive: "\"Is there a bell in this house? Good. Do not get one.\"",
-    quirk: ["Saint Orrin's Ringer", "+18% healing, +20% damage to undead and the Hollow."],
-    heroic: ["Rung In from the Fog", "Brings back the last friend to fall with 40% health, heals everyone for 20%, and hits every enemy lightly, stunning them for a moment."],
+    quirk: "Saint Orrin's Ringer",
     confide: {
       title: "The rope from the well",
       text: "Maud has brought the well rope indoors, and she has done it with a stick so as not to touch it. \"We had fog,\" she says. \"You ring for fog. One stroke a minute, so that anyone out on the moor can walk to it. I began at four, and they came in. I could hear the pews filling up under me.\" She turns her good ear to the wall. \"About six o'clock I remembered that everyone was at home that day. There was nobody out there to ring for.\"",
@@ -41,8 +40,7 @@ export const clerics: Record<string, CastText> = {
   leof: {
     story: "\"Friend, that is a bad knee, and I can tell you so from here,\" calls the man at the end of the bar. Then he shuts his mouth as if it had burned him. His coat is sewn with rows of little pockets, and all but one are empty. He puts down a coin for his beer, considers it, and puts down a second. \"In case anybody is counting,\" he says, with a glance at the ceiling.",
     arrive: "\"No refunds, friend. That was a joke. You may have it all back.\"",
-    quirk: ["One Good One in the Batch", "+8% healing, +1 to dice rolls, +1 luck. A won fight now and then turns up something extra."],
-    heroic: ["The Blue Bottle", "Clears stuns, burns, poison, slowing and weakness from everyone, then heals them for 42% of their health."],
+    quirk: "One Good One in the Batch",
     confide: {
       title: "What was in it",
       text: "Leof is polishing a small blue bottle with a finger of something black in the bottom. \"Ditch water,\" he says. \"Honey, so that it tasted dear. Lamp-black, for the look of it. Twenty years I sold that, friend, up and down the road, and it never cured a hiccup. I was easy in my mind about it. Then I sold one to a woman whose girl had stopped breathing at noon.\" He holds the glass up to the candle. \"At four o'clock the girl asked me for bread.\"",
@@ -78,8 +76,7 @@ export const clerics: Record<string, CastText> = {
   kelda: {
     story: "Before you can speak, a broad old dwarf in a clean apron has felt your forehead and told you to eat something. A red string goes four times round her wrist, knotted all along its length. \"One for every child I have caught,\" says Kelda. \"Three hundred and two.\" Her thumb runs down the knots while she talks. It jumps over the first.",
     arrive: "\"Good. Boil some water. No, nobody is having a baby. Boil it.\"",
-    quirk: ["Wrapped Tight", "Her healing also leaves a shield, worth 35% of what she healed."],
-    heroic: ["Breathe, Now", "Brings back the last friend to fall with 55% health, heals everyone for 16%, and shields everyone for 12% of their health."],
+    quirk: "Wrapped Tight",
     confide: {
       title: "The knot she skips",
       text: "\"Hold this end. Do not pull,\" says Kelda. A letter has come, and she is undoing a knot over it. A baker in the south, sixty years old. \"Feet first, that one, and he shouted the house down.\" The knot gives, and she smooths the place flat with her nail. You are holding the oldest of them. It has gone black with handling. \"Leave that be,\" she says. \"That is my own girl, Brenna. I have been told that she is gone. I have not heard it.\"",
@@ -115,8 +112,7 @@ export const clerics: Record<string, CastText> = {
   holga: {
     story: "The half-orc at the bar has rolled up her sleeves and is washing her arms to the elbow, in a basin that she brought with her. \"I do the dead, love,\" she says. \"Wash them, comb them, see them right. It is company. The last one was on about his brother-in-law until I had finished both his feet.\" She dries between her fingers. \"Do yours talk much?\"",
     arrive: "\"Lovely. Where can I warm some water? They do hate it cold.\"",
-    quirk: ["On Speaking Terms", "+25% damage to undead and the Hollow. She takes 30% less corruption."],
-    heroic: ["One Last Word", "Brings back the last friend to fall with 35% health, damages and slows every enemy, and heals everyone for 10%."],
+    quirk: "On Speaking Terms",
     confide: {
       title: "The one who said nothing",
       text: "For want of anybody to work on, Holga is combing out a wool scarf with a bone comb. \"This was my mother's,\" she says. \"She had the trade before me. I asked her once what hers talked about while she did them. She put the cloth down, and she went and stood in the yard. I was seven. I thought, well, hers must be rude.\" The comb goes through the wool. \"Then it was her on the table, love, and I did her hair nicely, and she never said one word to me. I must have upset her.\"",
@@ -152,8 +148,7 @@ export const clerics: Record<string, CastText> = {
   elowen: {
     story: "It is noon, and the lamp at her elbow is lit. \"You favour your left boot,\" she says, turning to you. Her eyes are pale, and they settle a little to one side of your face. You ask about the lamp. \"Oh, that is no use to me,\" says Elowen. \"It is for whoever is behind me.\" You look at the door. It is shut, and nobody came in after her.",
     arrive: "\"How kind. Might I have a window on the road side? It is for the lamp.\"",
-    quirk: ["She Hears It Coming", "Everyone in her party has +5% dodge."],
-    heroic: ["A Light Left Burning", "Heals everyone for 22%, shields everyone for 20% of their health, and speeds everyone up for a short while."],
+    quirk: "She Hears It Coming",
     confide: {
       title: "Forty paces from the step",
       text: "Midnight, and she is out on the step filling the lamp, with one finger hooked over the rim to feel the oil rise. \"He stops when I stop,\" says Elowen. \"There. Did you hear? He has a nail loose in the right heel. It wants seeing to.\" The yard is empty as far as the light goes. \"Nineteen years, and he has never come closer than forty paces. I believe he does not want me to see what he looks like now. I have been wondering how to put it to him.\"",
@@ -189,8 +184,7 @@ export const clerics: Record<string, CastText> = {
   yorick: {
     story: "Three carters are drawing straws for who pays. A big man in a brown habit gets up from the next table, takes the straws out of the fist that is holding them, and breaks the lot. \"I will pay,\" he says. \"Do not do that near me.\" Then he comes over and names you his wage, and it is a high one. \"It is not all for me,\" says Yorick. You wait, but that is the end of it.",
     arrive: "\"Brother Yorick. Drop the Brother. I will take the first week now.\"",
-    quirk: ["A Rough Sort of Blessing", "+20% damage."],
-    heroic: ["The Short Straw", "Gives up 30% of his own health to heal everyone for 40%, and brings everyone's heroic move 25% closer."],
+    quirk: "A Rough Sort of Blessing",
     confide: {
       title: "Eight long and one short",
       text: "There is straw on the floor from somebody's boots. Yorick is picking it up and snapping every stalk. \"Nine of us in that house,\" he says. \"Something used to come to the gate at night and ask for help. That was its word. Very civil. The prior reckoned that one man would settle it, and God could do the choosing. So. Eight long, one short.\" Snap. \"Anselm was seventeen. He looked at what was in his hand and he said, Oh, it is me. As if he had won something.\"",

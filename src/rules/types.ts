@@ -22,7 +22,7 @@ export type ModKey =
   | "stun" | "thorns" | "healPct" | "startShield" | "mana" | "stunResist"
   | "shieldBreak" | "rage" | "payback" | "execute" | "opening" | "burn" | "poison" | "slow" | "cleave"
   | "taunt" | "lastStand" | "dive" | "healShield" | "revive" | "soloPct" | "vsUndead" | "vsBeast" | "vsBoss"
-  | "legend"
+  | "legend" | "move" | "holds" | "still" | "light" | "pack" | "guards" | "ghost" | "rises" | "jolt"
   | "partyRegen" | "partyDodge" | "partyDmg" | "freeOrder" | "frenzy"
   | "goldPct" | "xpPct" | "wagePct" | "healDay" | "check" | "corruptPct" | "loyaltyDay" | "luck";
 export type Mods = Partial<Record<ModKey, number>>;
@@ -56,8 +56,6 @@ export interface Adventurer {
   corruption: number;
   wounds: number;
   questId?: string;
-  /** Where they stand in a fight, if not where their class would. */
-  row?: "front" | "back";
   joined: number;
   quests: number;
   kills: number;

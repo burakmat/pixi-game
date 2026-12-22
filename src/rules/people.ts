@@ -36,6 +36,7 @@ export function itemMods(item: Item): Mods {
 export function ownMods(a: Adventurer): Mods {
   const out: Mods = {};
   addMods(out, RACE[a.race]);
+  addMods(out, CLASS[a.cls].gift);
   if (a.cast) addMods(out, CAST[a.cast]?.quirk);
   for (const t of a.traits) addMods(out, TRAITS[t].mods);
   for (const s of a.skills) addMods(out, SKILLS[s]);
@@ -91,11 +92,13 @@ export function totalStats(a: Adventurer, mods: Mods = ownMods(a)): Stats {
 export interface Derived {
   hp: number;
   atk: number;
-  interval: number;
-  crit: number;
-  dodge: number;
+  /** Tiles a turn. */
+  move: number;
+  /** Extra damage to whoever has one of yours beside them as well. */
+  flank: number;
+  /** Shares of a blow turned aside: up close, and from afar. */
   armor: number;
-  stun: number;
+  dodge: number;
 }
 
 export function derive(a: Adventurer, mods: Mods = ownMods(a)): Derived {
@@ -103,13 +106,12 @@ export function derive(a: Adventurer, mods: Mods = ownMods(a)): Derived {
   const s = totalStats(a, mods);
   const level = levelOf(a);
   return {
-    hp: Math.max(10, Math.round((40 + c.hp + s.con * 7 + level * 5) * (1 + (mods.hpPct ?? 0) / 100))),
-    atk: Math.max(1, Math.round((5 + s[c.main] * 0.95 + s[c.second] * 0.25) * (1 + (mods.dmgPct ?? 0) / 100) * 10) / 10),
-    interval: Math.max(5, Math.round(c.interval / (1 + ((mods.haste ?? 0) + s.dex * 0.4) / 100))),
-    crit: 3 + s.dex * 0.7 + (mods.crit ?? 0),
-    dodge: Math.min(55, s.dex * 0.35 + (mods.dodge ?? 0)),
-    armor: Math.min(65, c.armor + (mods.armor ?? 0)),
-    stun: (a.cls === "warrior" ? 2 + s.str * 0.25 : 0) + (mods.stun ?? 0),
+    hp: Math.max(8, Math.round((13 + c.hp + s.con * 1.9 + level * 1.4) * (1 + (mods.hpPct ?? 0) / 100))),
+    atk: Math.max(1, Math.round((3 + s[c.main] * 0.62 + s[c.second] * 0.15) * (1 + (mods.dmgPct ?? 0) / 100))),
+    move: Math.max(1, c.move + (mods.move ?? 0) + Math.floor((mods.haste ?? 0) / 12)),
+    flank: Math.round(c.flank + s.dex * 0.8 + (mods.crit ?? 0) * 1.5 + (mods.critDmg ?? 0)),
+    armor: Math.min(60, Math.round(c.armor + (mods.armor ?? 0))),
+    dodge: Math.min(60, Math.round(c.dodge + s.dex * 0.6 + (mods.dodge ?? 0))),
   };
 }
 

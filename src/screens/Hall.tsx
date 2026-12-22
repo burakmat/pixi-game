@@ -7,7 +7,7 @@ import { bannerSlots, build, buy, canTemper, hang, roomCost, temper, temperCost 
 import { priceOf } from "../rules/quests";
 import { isOpen } from "../rules/story";
 import type { Game } from "../rules/types";
-import { BannerCloth, Button, first, Icon, ItemIcon, itemName, ItemText, Panel, Tip, useKeys } from "./ui";
+import { BannerCloth, BannerText, Button, first, Icon, ItemIcon, itemName, ItemText, Panel, Tip, useKeys } from "./ui";
 
 type Tab = "rooms" | "smith" | "banners";
 export function Hall() {
@@ -93,12 +93,11 @@ function Banners({ g }: { g: Game }) {
       {!g.banners.length && <p className="empty">{t("ui.noBanners")}</p>}
       <ul>
         {g.banners.map((b) => {
-          const [name, text] = raw(`banner.${b}`) as string[];
           const up = g.hung.includes(b);
           return (
             <li key={b} className={up ? "up" : ""}>
               <BannerCloth k={b} size={8} dim={!up} />
-              <b>{name}</b><p>{text}</p>
+              <div className="cloth-text"><BannerText k={b} /></div>
               <Button look={up ? "plain" : "timber"} disabled={!up && g.hung.length >= slots} onClick={() => act((x) => hang(x, b))}>{up ? t("ui.takeDown") : t("ui.hang")}</Button>
             </li>
           );

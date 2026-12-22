@@ -1,0 +1,10 @@
+import { MOVES } from "../src/content/moves";
+import { icon } from "../src/pixel/icons";
+import { Px } from "../src/pixel/px";
+import { savePng } from "./png";
+const ks = [...new Set(Object.values(MOVES).map((m) => m.icon))];
+const p = new Px(10 * 28, Math.ceil(ks.length / 10) * 28);
+for (let i = 0; i < p.data.length; i += 4) p.data.set([60, 48, 60, 255], i);
+ks.forEach((k, i) => p.draw(icon(`m:${k}`), (i % 10) * 28 + 2, Math.floor(i / 10) * 28 + 2));
+savePng(p, process.argv.at(-1)!, 4);
+console.log(ks.join(" "));
