@@ -51,7 +51,7 @@ export const clerics: Record<string, CastText> = {
     },
     ask: {
       title: "Bardağı iki metelik",
-      text: "\"Kral Yolu'nda, eski gümrüğün orada su satıyorlar,\" diyor Leof. İlk defa sesini alçak tutuyor. \"Kızın biri o suda elini yıkamış. Ayağa kalkan kız diyorlar ona. İple bağlamışlar, önlerine gelene de dostum diyorlar.\" Boş ceplerini birer birer yokluyor. \"Benim ağzım bu, kelimesi kelimesine. Ertesi sabah kızın köyünü kapı kapı dolaştım, kalan şişeleri de onlara sattım. Hafta dolmadan birbirlerini gömüyorlardı. Başka ayağa kalkan olmadı.\"",
+      text: "\"Kral Yolu'nda, eski geçiş kulübesinin orada su satıyorlar,\" diyor Leof. İlk defa sesini alçak tutuyor. \"Kızın biri o suda elini yıkamış. Ayağa kalkan kız diyorlar ona. İple bağlamışlar, önlerine gelene de dostum diyorlar.\" Boş ceplerini birer birer yokluyor. \"Benim ağzım bu, kelimesi kelimesine. Ertesi sabah kızın köyünü kapı kapı dolaştım, kalan şişeleri de onlara sattım. Hafta dolmadan birbirlerini gömüyorlardı. Başka ayağa kalkan olmadı.\"",
       c: [
         ["Kızı almaya git", "\"Borcum ne?\" diye soruyor. Yok, diyorsun. Yüzünden belli, bundan kötü bir cevap veremezdin."],
         ["Şimdi olmaz", "\"Elbette dostum, elbette, hiç acele etmeyin,\" diyor, herkese gülümsüyor. Akşam yemeği mutfağa el sürülmemiş dönüyor."],
@@ -201,7 +201,7 @@ export const clerics: Record<string, CastText> = {
         ["Şimdi olmaz", "\"Paramı vaktinde ver o zaman,\" diyor Yorick. \"Yarısı Anselm'in annesine gidiyor. Kadın, manastır yolluyor sanıyor.\""],
       ],
     },
-    quest: "Gümrükteki biraderler",
+    quest: "Kulübedeki biraderler",
     end: {
       title: "Demetin kalanı",
       text: "Birinin nefesi hâlâ var, kahverengi cüppesiyle bir araba tekerleğine yaslanmış. \"Senin çöplerinle devam ettik,\" diyor. \"Her gece çektik. Sonunda, çentiğin yerini bilen dördümüz kaldık.\" Yeninden demeti çıkarıyor. \"Anselm biliyordu Yorick. Seni keserken görmüş. Kapıda bana söyledi. Üstüne varmayın, dedi, çok korkmuş görünüyordu.\"",

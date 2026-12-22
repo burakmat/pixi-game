@@ -25,14 +25,14 @@ export const warriors: Record<string, CastText> = {
       title: "İkinci çan",
       text: "Çavuş Pell sırtını korkuluğa vermiş oturuyor, elleri Halla'nın görebileceği yerde. \"Neden açtınız?\" diyor. Bunu ona daha önce soran olmadı. Halla cevabı ayakta veriyor, rapor gibi. Kar. Yedi çocuk, başları açık. \"En küçüğü, onu gördünüz mü, dedi. Kimi, dedim. Sürgüyü kaldırmıştım bile. Karın üstlerinde erimediğini o zaman fark ettim.\"",
       c: [
-        ["Nöbetini devral, anahtarı al", "Daha sözün bitmeden anahtarı uzatıyor. Dişleri avucunda iz bırakmış. \"Nöbeti devrettim,\" diyor Halla. Pell oturduğu yerden selam duruyor. O akşam yemekte Halla kendine bir sandalye çekiyor."],
+        ["Nöbetini devral, anahtarı al", "Daha sözün bitmeden anahtarı uzatıyor. Dişleri avucunda iz bırakmış. \"Nöbeti devrettim,\" diyor Halla. Pell oturduğu yerden selam veriyor. O akşam yemekte Halla kendine bir sandalye çekiyor."],
         ["Anahtar onda kalsın", "Anahtarı yeniden kemerine asıyor. \"Demek hâlâ bir kapı var,\" diyor. O geceden sonra her çanda konağı dolaşıyor, sürgüye bütün ağırlığıyla yükleniyor."],
       ],
     },
     barks: ["Sürgü alacakaranlıkta denendi. Sağlam.", "Ben ayakta dururum, sağ ol.", "İkinci çan. Ortalık sakin. Bunu yazın.", "Kapı kimde? Yüksek sesle söyleyin.", "Bir anahtar. Kapı yok. Yine de sayıyorum.", "Kar yağıyor. Pencereden uzak durun."],
     late: ["Çocuğa benziyorlarsa beni çağırın.", "Benim yerim kapı. Rica etmiyorum."],
     battle: ["Sıklaş. Kalkanlar. Dayan.", "Bu kapı kapalı kalacak.", "Bir eksik. Boşluğu kapat."],
-    whisper: "Komutanınız, çocuk değillerdi diyor. Çocuktular. Uzun zamandır dışarıdaydılar, o kadar. Üşüyorlar mı diye bakmaya aşağı inen bir tek o oldu.",
+    whisper: "Komutanınız, çocuk değillerdi, diyor. Çocuktular. Uzun zamandır dışarıdaydılar, o kadar. Üşüyorlar mı diye bakmaya aşağı inen bir tek o oldu.",
     epilogue: "Halla Dorn, kapısı sağlam bir konakta gece defterini tutuyor. Her tarihin yanına saati, havayı ve içeri kimin alındığını yazıyor. En uzun sütun sonuncusu.",
     lost: "Harrow Kalesi'nin anahtarı onsuz döndü. Şimdi kapının yanında asılı. Açtığı hiçbir şey kalmadı, yine de gece nöbeti kimdeyse anahtarı o taşıyor.",
   },
@@ -97,7 +97,7 @@ export const warriors: Record<string, CastText> = {
       title: "Çarkın oradan çıkan",
       text: "Krusk vardığında kapıya kama çakılmıştı bile. Kapıyı menteşesinden söktü. On dokuz kişi onun yanından geçip çamura iniyor. En sonda boynu yanık, yaşlı bir kadın var, duruyor. \"Ben ötekindeydim,\" diyor. \"Çarkın oradan çıktım. Tahtaların arasından gördüm seni. Ağlıyordun. Sırtını da kapıya dayamıştın.\"",
       c: [
-        ["O cevap verirken yanında dur", "\"Evet,\" diyor Krusk. \"Ben yaktım. Bendim.\" Kamayı uzatıyor, kadın alıp değirmenin arkına atıyor. Sonra, ıslaktan çıkarılacak kırk çuval var, diyor. Krusk, karanlıkta kadının eliyle nereyi gösterdiğini göremez olana kadar taşıyor."],
+        ["O cevap verirken yanında dur", "\"Evet,\" diyor Krusk. \"Ben yaktım. Bendim.\" Kamayı uzatıyor, kadın alıp değirmenin arkına atıyor. Sonra, ıslaktan çıkarılacak kırk çuval var, diyor. Krusk hava kararıp kadının eli görünmez olana kadar taşıyor."],
         ["Onu oradan uzaklaştır", "Nereye götürsen geliyor. Yola varınca duruyor, kamayı kemerinin önüne geçiriyor. İsteyen görsün, sorsun diye."],
       ],
     },
@@ -113,8 +113,8 @@ export const warriors: Record<string, CastText> = {
     arrive: "\"Çok naziksiniz. Layık olmaya çalışacağım, gerçekten.\"",
     quirk: "Daha Geniş Birinin Zırhı",
     confide: {
-      title: "Genel olarak",
-      text: "Edmund bir armayı parlatıyor, arma bir saat önce de tertemizdi. \"Size bir şey sorabilir miyim, genel olarak?\" diyor. \"İki kardeş, bir yol ağzında birtakım adamlara rastlıyor. Biri kılıcını çekiyor. Öteki bir bakıyor, epey uzakta bir hendekte yatıyor, ortalık da sessizleşmiş. Böyle birine ne denir sizce? İkinci kardeşe yani.\"",
+      title: "Farz edin ki",
+      text: "Edmund bir armayı parlatıyor, arma bir saat önce de tertemizdi. \"Size bir şey sorabilir miyim?\" diyor. \"Farz edin ki iki kardeş, bir yol ağzında birtakım adamlara rastlıyor. Biri kılıcını çekiyor. Öteki bir bakıyor, epey uzakta bir hendekte yatıyor, ortalık da sessizleşmiş. Böyle birine ne denir sizce? İkinci kardeşe yani.\"",
       c: [
         ["İkinci kardeş sonra ne yapmış, sor", "\"Ah, orada kaldı. En uzun geceydi, bitmek bilmedi. Önünden birileri geçti. Koca bir ev halkı, ayaklarında terlik, karda, el ele. Seslenmeye çekindi. Mahrem bir hâlleri vardı.\" Armaya hohluyor, ovuyor."],
         ["Sağ kalmış denir, de", "\"Evet,\" diyor Edmund. \"Sanırım kendinde affedemediği de bu.\" Bezi dörde katlıyor, açık sözlülüğün için teşekkür ediyor."],
@@ -145,14 +145,14 @@ export const warriors: Record<string, CastText> = {
     lost: "Ayakları yerinden oynamamıştı. Lonca, Vane Konağı'na Edmund'un öldüğünü, ne kadar sağlam durduğunu yazdı. Cevap kibar ve kısaydı. Teşekkür ediyor, hangi oğulları olduğunu soruyorlardı.",
   },
   vaelis: {
-    story: "İçeri girmeden önce eşiğindeki karı süpürdü. Sırtındaki, yol muhafızlarının pelerini, böylesinin dikildiğini hatırlayan kalmadı. \"İyi akşamlar, Fenn,\" diyor Vaelis, sonra sana iyice bakıyor. \"Yok. Artık başka bir bekçi var. Yolda bir kadına rastladın mı? Kendisi bekleniyor.\"",
+    story: "İçeri girmeden önce eşiğindeki karı süpürdü. Sırtında yol muhafızlarının pelerini var. Böylesinin dikildiğini hatırlayan kalmadı. \"İyi akşamlar, Fenn,\" diyor Vaelis, sonra sana iyice bakıyor. \"Yok. Artık başka bir bekçi var. Yolda bir kadına rastladın mı? Kendisi bekleniyor.\"",
     arrive: "\"O dönene kadar, öyleyse. İki bekçiye hizmet edebilirim.\"",
     quirk: "Krallardan Yaşlı",
     confide: {
       title: "Bir akşam bile sürmez",
       text: "Herkes yukarı çıktı, bahçe kapısında hâlâ bir fener var. \"İlk ocağın bekçisi, ben dönene kadar yolu bekle, dedi,\" diyor Vaelis. \"Ona yemin ettim. Acelesi vardı. Demir bir tavada kor taşıyordu, rüzgâr almasın diye elini siper etmişti. Bir akşam bile sürmez, dedi.\" Feneri biraz daha yukarı kaldırıyor. \"Uzun bir akşam.\"",
       c: [
-        ["Yolu onunla birlikte bekle", "Gelen olmuyor. Sabaha karşı Vaelis bir çocuktan söz ediyor. Üçüncü gün geçmiş, yoldan aşağı, tek başına, koltuğunda bir bohçayla. Vaelis ona günaydın demiş. Gözlemesi istenen, bir kadındı."],
+        ["Yolu onunla birlikte bekle", "Gelen olmuyor. Sabaha karşı Vaelis bir çocuktan söz ediyor. Üçüncü gün geçmiş, yoldan aşağı, tek başına, koltuğunda bir bohçayla. Vaelis günaydın demiş. Kendisine, bir kadını gözle, demişlerdi."],
         ["Hangi kış olduğunu sor", "\"Bu kış,\" diyor Vaelis. Kapının direğine bakıyor, sonra arkasındaki huşların boyuna. \"Bunlar daha küçüktü,\" diyor. Gün ağarana kadar bir daha konuşmuyor."],
       ],
     },
@@ -181,12 +181,12 @@ export const warriors: Record<string, CastText> = {
     lost: "Vaelis'i yolun kenarına, ayakta gömdüler, eskiden muhafızlar nasıl gömülürse öyle. Karanlıkta oradan geçenler iyi akşamlar diyor. Nedenini sorsan bilmezler.",
   },
   hodur: {
-    story: "Daha iyi dört yer varken biri kapının yanına, cereyanın en kötü yerine, üç ayaklı bir tabure koymuş. Üstünde oturan cücenin ara sıra dudakları kıpırdıyor. Adını soruyorsun. \"Hodur,\" diyor. Sonra daha alçak sesle, duvara doğru, \"Yok hanımefendi. Bekçiymiş.\"",
+    story: "Daha iyi dört yer varken biri kapının yanına, cereyanın en kötü yerine, üç ayaklı bir tabure koymuş. Üstünde oturan cücenin ara sıra dudakları kıpırdıyor. Adını soruyorsun. \"Hodur,\" diyor. Sonra daha alçak sesle, duvara doğru, \"Hayır hanımefendi. Yalnızca bekçi.\"",
     arrive: "\"Kapının yanı. Lütfen.\"",
     quirk: "Onu Yalnız Bırakmaz",
     confide: {
       title: "Konuşmanın yarısı",
-      text: "Hodur taburesini kuzey kapısının dibine çekmiş, alnını tahtaya dayamış. \"Evet,\" diyor. \"Ayaz. Yok hanımefendi. Üzgünüm.\" Bir cevap sığacak kadar susuyor. \"Yok, ne zahmeti.\" Sonra seni orada geceliğinle görüyor, kalkıyor, tabureyi sana veriyor.",
+      text: "Hodur taburesini kuzey kapısının dibine çekmiş, alnını tahtaya dayamış. \"Evet,\" diyor. \"Ayaz. Hayır hanımefendi. Üzgünüm.\" Bir cevap sığacak kadar susuyor. \"Yok, ne zahmeti.\" Sonra seni orada geceliğinle görüyor, kalkıyor, tabureyi sana veriyor.",
       c: [
         ["Otur, dinle", "Rüzgârı duyuyorsun, bir de Hodur'un ona sabrını. \"Aynı soru,\" diyor, pencere ağarınca. \"Her gece.\" Geldiğinden beri sana ettiği en uzun laf bu."],
         ["Sussa ne olur, sor", "Hodur biraz düşünüyor. Gözleri tavana çıkıyor, orada ağır ağır ilerliyor, yatak yatak. \"Onlara sorar,\" diyor."],
@@ -194,7 +194,7 @@ export const warriors: Record<string, CastText> = {
     },
     ask: {
       title: "Kapı iki kere çalındı",
-      text: "\"Kulübe,\" diyor Hodur. \"Diken Ormanı'nda. Benim.\" Akşam yemeğinden beri bunu söylemeye hazırlanıyor. \"En uzun gece. Kapıyı çaldı. Sordu. Yok hanımefendi, üzgünüm, dedim. Gitti.\" Parmaklarının boğumları masaya değiyor, hafifçe. \"Sonra yine çalındı. Yok hanımefendi, üzgünüm, dedim.\" Masaya bir daha dokunuyor. Bu sefer daha aşağıdan, elinde hiç güç yok. \"Şimdi kurt var orada,\" diyor Hodur.",
+      text: "\"Kulübe,\" diyor Hodur. \"Diken Ormanı'nda. Benim.\" Akşam yemeğinden beri bunu söylemeye hazırlanıyor. \"En uzun gece. Kapıyı çaldı. Sordu. Hayır hanımefendi, üzgünüm, dedim. Gitti.\" Parmaklarının boğumları masaya değiyor, hafifçe. \"Sonra yine çalındı. Hayır hanımefendi, üzgünüm, dedim.\" Masaya bir daha dokunuyor. Bu sefer daha aşağıdan, elinde hiç güç yok. \"Şimdi kurt var orada,\" diyor Hodur.",
       c: [
         ["Onunla kulübeye git", "Tabureyi sırtına bağlıyor, üstüne de bir kürek. \"Çıkıyorum hanımefendi,\" diyor kapıya. \"Evet. Bekçi de.\""],
         ["Şimdi olmaz", "\"Acelesi yok,\" diyor Hodur. Yeninden tutmuştu. Bırakıyor."],
@@ -202,16 +202,16 @@ export const warriors: Record<string, CastText> = {
     },
     quest: "Kulübeye giden olmadı",
     end: {
-      title: "İkinci çalış",
+      title: "İkinci vuruş",
       text: "Kulübe örümcek ağı ve kurt tüyü içinde, kapısı hâlâ kapalı. Yanındaki sundurmada, istiflenmiş odunların arkasında, bir adamın kemikleri oturuyor, dizlerinin üstünde bir çerçi heybesi. Kar almasın diye uğraşmış. Hodur tabureyi yere koyuyor, bir süre karşısında oturuyor. \"Sana kibar davrandım,\" diyor.",
       c: [
-        ["Kulübenin kapısını aç", "Hodur çerçiyi içeri taşıyor, sobanın yanına oturtuyor, sobayı yakıyor. \"Gel,\" diyor. \"Beklettim, kusura bakma.\" Isınınca gömüyorsunuz. O gece konakta \"İyi geceler hanımefendi,\" dediğini duyuyorsun, epey erken. Arkasından da horladığını."],
+        ["Kulübenin kapısını aç", "Hodur çerçiyi içeri taşıyor, sobanın yanına oturtuyor, sobayı yakıyor. \"Gel,\" diyor. \"Beklettim, kusura bakma.\" Isınınca onu gömüyorsunuz. O gece konakta \"İyi geceler hanımefendi,\" dediğini duyuyorsun, epey erken. Arkasından da horladığını."],
         ["Heybe nereye gidiyormuş, öğren", "İçinde iğneler var, kurdele, bir de Hodur'un bildiği bir köye yazılmış mektup. Mektubu kendi eliyle götürüyor. O günden beri kapıdakinin sözü bitmeden cevap veriyor. Hodur'un yakınında hiçbir kapı iki kere çalınmıyor."],
       ],
     },
-    barks: ["Yok hanımefendi. Uyuyorlar.", "Buradayım. Evet. Buyurun.", "Bir kere mi çalındı, iki kere mi?", "Ayaz, evet. Dışarısı zordur şimdi.", "O olmaz hanımefendi. Benimle konuşun.", "Yok hanımefendi. Üzgünüm."],
+    barks: ["Hayır hanımefendi. Uyuyorlar.", "Buradayım. Evet. Buyurun.", "Bir kere mi çalındı, iki kere mi?", "Ayaz, evet. Dışarısı zordur şimdi.", "O olmaz hanımefendi. Benimle konuşun.", "Hayır hanımefendi. Üzgünüm."],
     late: ["Sormayı bıraktı. Yürüyor.", "Git yat, bekçi. Onunla ben konuşurum."],
-    battle: ["Bir dakika hanımefendi.", "Onu dinle o zaman.", "Yok hanımefendi. O olmasın."],
+    battle: ["Bir dakika hanımefendi.", "Onu dinle o zaman.", "Hayır hanımefendi. O olmasın."],
     whisper: "Tabureli cüce ne iyi bir yoldaş. İsterse dinlenebileceğini, konuşacak başka birini bulacağımı söyledim. Daha değil hanımefendi, dedi.",
     epilogue: "Hodur Diken Ormanı'na, evine döndü. Artık iki taburesi var. Çerçiler, insanı lafa tutmaz, diyor. Sen daha elini kaldırmadan kapı açılıyormuş.",
     lost: "Tabure başka birinin sırtında geri geldi. O gece kuzey kapısının yakınında yatanların hepsi dışarıda bir ses duydu. Çok kibar bir ses, Hodur evde mi, diye soruyordu.",

@@ -73,7 +73,7 @@ export const rogues: Record<string, CastText> = {
     lost: "Diken Ormanı'nda Joss'a hazır bir mezar vardı. Biri toprağını hep yumuşak tutmuştu. Taşçıya yalnızca yılı eklemek kaldı.",
   },
   sylvar: {
-    story: "Senin yerinin tam karşısına oturmuş, iki elini de görebileceğin gibi masaya koymuş. Ellerinin yanında bir elma var, kabuğu tek parça hâlinde soyulmuş. \"İyi akşamlar, Bekçi. Elimde kapanmamış tek bir iş var. Vadesi gelene kadar emrinizdeyim.\"",
+    story: "Senin yerinin tam karşısına oturmuş, iki elini de görebileceğin şekilde masaya koymuş. Ellerinin yanında bir elma var, kabuğu tek parça hâlinde soyulmuş. \"İyi akşamlar, Bekçi. Elimde kapanmamış tek bir iş var. Vadesi gelene kadar emrinizdeyim.\"",
     arrive: "\"Anlaştık, Bekçi. Kapıyı her zaman çalarım. Buna özen gösteririm.\"",
     quirk: "Temiz İş",
     confide: {
@@ -95,7 +95,7 @@ export const rogues: Record<string, CastText> = {
     quest: "Kaporanın iadesi",
     end: {
       title: "Müşteri",
-      text: "Kiralık bir arabada oturan yaşlı bir kadın, dizlerinde battaniye. Oğlu otuz dokuzuncuda bulaşık yıkarmış. \"İçeride koca bir ev halkın vardı, bırakıp gittin,\" diyor sana. \"Gidip baktım. İzleri gördüm. İki kişiydiniz.\" Sen yalnız kendi izlerini hatırlıyorsun. Sylvar kesesini kadının yanına bırakıyor. \"Bende ona verecek tek bir ad vardı,\" diyor kadın. \"Bu iş oldu mu, olmadı mı?\"",
+      text: "Kiralık bir arabada oturan yaşlı bir kadın, dizlerinde battaniye. Oğlu otuz dokuzuncuda bulaşık yıkarmış. \"İçeride koca bir ev halkın vardı, bırakıp gittin,\" diyor sana. \"Gidip baktım. İzleri gördüm. İki kişiydiniz.\" Sen yalnız kendi izlerini hatırlıyorsun. Sylvar kadının kesesini oturduğu yere, yanına bırakıyor. \"Bende ona verecek tek bir ad vardı,\" diyor kadın. \"Bu iş oldu mu, olmadı mı?\"",
       c: [
         ["Ona oğlunu anlat", "Bulaşık başında şarkı söylerdi, sesi biraz kayardı, bütün güz aynı şarkı. Kadın hangi şarkı olduğunu söyletiyor sana. Sylvar kâğıdı onun lambasına tutuyor, alev eldivenine varana kadar da bırakmıyor."],
         ["Cevabı Sylvar versin", "\"Ertelendi, efendim,\" diyor Sylvar, eğiliyor. Kâğıt onda kalıyor. Bazı akşamlar bileği taşının yanında açıp sonuna kadar okuyor, sonra bilemeye devam ediyor."],
@@ -106,7 +106,7 @@ export const rogues: Record<string, CastText> = {
     battle: ["İyi akşamlar. Başlayalım mı?", "Müşterimin selamıyla.", "Anlaşmada bu yoktu."],
     whisper: "Saat ikiyle üç arası kapınızın önünde duruyor, sonra dönüp yatıyor. Sizden başka kim uyanık, bilmek istersiniz diye düşündüm.",
     epilogue: "Sylvar bir meyve bahçesi aldı, nazik bir komşuymuş. Her kış ondan bir mektup geliyor, gecikme için üzgün olduğunu yazıyor. Mektup hep aynı mektup, yanında da hep bir elma.",
-    lost: "Sylvar'ın ceketinden bir sözleşme çıktı, üstünde senin adın vardı. Altına çok düzgün bir elyazısıyla \"Geri çekilmiştir\" yazmıştı. Mürekkep haftalar öncesindendi.",
+    lost: "Sylvar'ın ceketinden bir sözleşme çıktı, üstünde senin adın vardı. Altına çok düzgün bir elyazısıyla \"Vazgeçilmiştir\" yazmıştı. Mürekkep haftalar öncesindendi.",
   },
   norri: {
     story: "Çanağı dolu, üstüne şapkasını kapatmış. Yanındaki direğe vuruyor, dinliyor, taburesini bir adım sola çekiyor. \"Bu direk iyi. Ben olsam gözümü yanındakinden ayırmam.\"",
@@ -122,10 +122,10 @@ export const rogues: Record<string, CastText> = {
     },
     ask: {
       title: "Tünel açılmış",
-      text: "\"Bizim tünel Kral Höyükleri'nin altına girerdi,\" diyor Norri. \"Mezarcı diyor ki, yine yol açılmış. Hortlaklar. Köpek gibi kazıyorlar.\" Masaya iki kere vuruyor, sesini dinliyor. \"Osk'la Dree'yle Bettan aşağıda. Yedirmem onları.\" Parmağı vurduğu yerde kalıyor. \"Bir daha olmaz,\" diyor. \"Gel ya da gelme.\"",
+      text: "\"Bizim tünel Kral Höyükleri'nin altına girerdi,\" diyor Norri. \"Mezarcı diyor ki, yine yol açılmış. Gulyabaniler. Köpek gibi kazıyorlar.\" Masaya iki kere vuruyor, sesini dinliyor. \"Osk'la Dree'yle Bettan aşağıda. Yedirmem onları.\" Parmağı vurduğu yerde kalıyor. \"Bir daha olmaz,\" diyor. \"Gel ya da gelme.\"",
       c: [
         ["Bir lamba, üç battaniye getir", "\"Üç,\" diyor Norri. \"Evet. Doğrusu üç.\" Battaniyeleri kimseye taşıtmıyor."],
-        ["Daha değil", "O da gidip mahzenin tavanına bakıyor. Gecenin yarısı boyunca aşağıdan sesi geliyor, vurup dinliyor."],
+        ["Daha değil", "O da gidip mahzenin tavanına bakıyor. Gecenin çoğunda aşağıdan sesi geliyor, vurup dinliyor."],
       ],
     },
     quest: "Göçük altında üç kişi",
@@ -138,7 +138,7 @@ export const rogues: Record<string, CastText> = {
       ],
     },
     barks: ["Vur şuna. Sesi toksa altına otur.", "Osk olsa bu kilidi çoktan açmıştı.", "Ekmek yeter. Et olmasın. Ekmek yeter.", "Sönmüş bir ocağı soydum. Zorlanmış tek kilit yoktu.", "Höyüklere giren ayak izi var. Küçük. Çıkan yok.", "Onu bırakan kimse sarsın, kaldırsın. Ziyan etmeyin."],
-    late: ["Çatı inerse merdiven altına. Üst sofaya değil.", "Bir gececik. Ben dokuz gün gördüm."],
+    late: ["Çatı inerse merdiven altına. Üst sofaya değil.", "Bir gece. Ben dokuz gün gördüm."],
     battle: ["Başınıza dikkat.", "Tavan iniyor!", "Nefes al. Kazarım ben."],
     whisper: "Yatağının yanındaki oynak taşın arkasında dört parça ekmek var. Hâlâ bölüştürüyor. Ona kızmayın lütfen. Bilseydim yanlarına inerdim.",
     epilogue: "Norri başkalarının madenlerine direk vuruyor, onun tuttuğu tavan kıpırdamıyor. İşçiler onu seviyor. Yemekte oturmadan önce masayı baştan sona yürüyor, herkesin tabağı var mı diye bakıyor.",
@@ -158,7 +158,7 @@ export const rogues: Record<string, CastText> = {
     },
     ask: {
       title: "Kral Yolu'ndan bir makbuz",
-      text: "\"Geçiş parası alan bir çete var,\" diyor Vola, \"makbuz da kesiyorlar.\" Birini önüne koyup masanın kenarına hizalıyor. Altındaki imza Perrin. \"On iki yaşındaydı. Bir ay, demiştim. Yedi yıl on bir ay geçirmişim.\" Makbuzun yanına birkaç para diziyor, vaktinin karşılığı. Çok fazla.",
+      text: "\"Geçiş parası alan bir çete var,\" diyor Vola, \"makbuz da kesiyorlar.\" Birini önüne koyup masanın kenarına hizalıyor. Altındaki imza Perrin. \"On iki yaşındaydı. Bir ay, demiştim. Yedi yıl on bir ay geciktim.\" Makbuzun yanına birkaç para diziyor, vaktinin karşılığı. Çok fazla.",
       c: [
         ["Parayı geri it, paltonu al", "Paralara öyle uzun bakıyor ki, anlamadı mı, diye düşünüyorsun. \"O zaman sana borçlandım,\" diyor Vola. Bunu söylemek ona pahalıya geliyor. Yine de lafını geri almıyor."],
         ["Bu hafta olmaz", "\"Yedi yıl, on bir ay, bir hafta,\" diyor Vola, yazıyor."],
@@ -203,7 +203,7 @@ export const rogues: Record<string, CastText> = {
     quest: "Ezginin sonu",
     end: {
       title: "Buzun öbür yanında bir ışık",
-      text: "Wil sazdan bir çatının altında oturuyor, sağ elinde kırmızı bir eldiven. Soğuk onu saklamış. Goblinler de dokunmamış, yalnız biri kucağına bir çanak koymuş, her gün de doldurmuş. Tamsin, neye bakıyormuş, görmek için yanına çöküyor. Buzun öbür yanında, küçücük, kendi evlerinin penceresi. \"Lambayı yakmıştım,\" diyor. \"Hep görüyormuş beni.\"",
+      text: "Wil sazdan bir çatının altında oturuyor, sağ elinde kırmızı bir eldiven. Soğuk onu saklamış. Goblinler de dokunmamış, yalnız biri kucağına bir çanak koymuş, her gün de doldurmuş. Tamsin onun neye baktığını görmek için yanına çöküyor. Buzun öbür yanında, küçücük, kendi evlerinin penceresi. \"Lambayı yakmıştım,\" diyor. \"Hep görüyormuş beni.\"",
       c: [
         ["Onu eve taşımasına yardım et", "Yürürken ıslık çalıyor, ezginin tamamını, hem onun yerini hem kendi yerini. Konağa varınca pencereyi kendi eliyle kapatıyor, camın buğusu gidene kadar önünde duruyor."],
         ["Evi gördüğü yerde kalsın", "Kendi sol eldivenini ona giydiriyor, onun sağını alıyor. Konaktaki pencere açık kalıyor. Artık uykusu öyle hafif ki merdivende bir kedi yürüse elinde bıçakla ayağa kalkıyor."],

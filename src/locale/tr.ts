@@ -1,8 +1,8 @@
-import { clerics } from "./cast/clerics";
-import { mages } from "./cast/mages";
-import { rogues } from "./cast/rogues";
-import { talk } from "./cast/talk";
-import { warriors } from "./cast/warriors";
+import { clerics } from "./cast/tr/clerics";
+import { mages } from "./cast/tr/mages";
+import { rogues } from "./cast/tr/rogues";
+import { talk } from "./cast/tr/talk";
+import { warriors } from "./cast/tr/warriors";
 import type { CastText } from "./cast/types";
 import { events } from "./tr.events";
 import { area, coach, does, fightUi, ground, mod, move, status } from "./tr.fight";
