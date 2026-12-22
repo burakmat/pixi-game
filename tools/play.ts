@@ -87,8 +87,8 @@ await shoot(async (page, snap) => {
       if (await has(".die")) return page.waitForTimeout(300);
       if (await has(".landing")) { await once("landing"); return page.click(".landing .btn >> nth=0"); }
       if (await has(".choices")) { const t = await page.locator(".telling h2").innerText(); if (seen.size < 60) await once(`ev-${t.replace(/\W+/g, "")}`); return page.locator(".choices button[aria-disabled=false]").first().click(); }
-      if (await has(".hud.night")) return page.waitForTimeout(300);
       if (await has(".talk")) { await page.waitForTimeout(300); await page.keyboard.press("Escape"); return page.waitForTimeout(400); }
+      if (await has(".hud.night")) return page.waitForTimeout(300);
       const now = await page.locator(".day b").innerText();
       if (now !== day) {
         day = now;
