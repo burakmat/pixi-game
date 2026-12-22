@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "balance": "vite-node tools/balance.ts"
+    "balance": "vite-node tools/balance.ts",
+    "play": "vite-node tools/play.ts"
   },
   "dependencies": {
     "@fontsource/alegreya": "^5.3.1",

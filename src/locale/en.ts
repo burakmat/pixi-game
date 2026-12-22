@@ -14,6 +14,9 @@ export const en = {
     idle: "{n} {n|person is|people are} idle and could be on a quest.", tithe: "Tithes in {n} {n|day|days}",
     skip: "Skip", speed: "Speed", recall: "Recall", continueBtn: "Continue",
     difficulty: "How dark should it get?", past: "Hearths before this one", pastWin: "saw the morning, {d}", pastLoss: "lasted until day {day}", or: "or", wearing: "Wearing now", beaten: "beaten",
+    mishap: "The candle went out",
+    mishapText: "Something broke on this screen. Your guild is saved.",
+    mishapGo: "Light it again",
     turnPhone: "Turn your phone on its side. The hall is wider than it is tall.",
     something: "Something is coming on day {day}", longNight: "The Long Night, on day 36", wagesTip: "You pay {n} gold in wages at the end of today.", emberTip: "Embers let you step into a fight, or burn the Whisper out of someone. The hearth makes more.",
     choose: "Choose who stands", endAnyway: "End it anyway", unpaid: "Nobody was paid. {left} {left|day|days} left.", paid: "{n} gold paid in wages.", tithed: "{n} gold in tithes from the safe roads.", healed: "{names} can walk again.", away: "{n} {n|party is|parties are} on the road.",
@@ -135,7 +138,7 @@ export const en = {
     yard: ["Training yard", ["No training yet.", "Anyone at home gains a little experience.", "Anyone at home gains experience.", "Anyone at home gains a lot of experience."]],
     bar: ["The bar", ["Three strangers looking for work.", "Four strangers, better ones. People like it here more.", "Seasoned strangers. People like it here a lot.", "The best in the land drink here."]],
     forge: ["Forge", ["No smith yet.", "Buy gear. Temper it to Honest.", "Better stock. Temper to Fine.", "The best stock. Temper to Masterwork."]],
-    shrine: ["Shrine", ["Corruption fades by 1 a day at home.", "Fades by 3 a day.", "Fades by 5 a day.", "Fades by 7 a day."]],
+    shrine: ["Shrine", ["Corruption fades by 1 a day at home.", "Corruption fades by 3 a day at home.", "Corruption fades by 5 a day at home.", "Corruption fades by 7 a day at home."]],
     tower: ["Watchtower", ["Threat spreads at its own pace.", "Threat spreads 14% slower.", "Threat spreads 28% slower. One more quest on the board.", "Threat spreads 42% slower. One more quest on the board."]],
   },
   order: {

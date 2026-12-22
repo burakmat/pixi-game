@@ -2,13 +2,11 @@
 
 Single-player guild manager: hire adventurers, pay their wages, send parties on quests, watch the automatic fight, react to story events. It ships as a browser game; a desktop build may follow, so everything runs client-side.
 
+The design, and why it differs from the old projects, is in `docs/design.md`.
+
 ## Order of work
 
-Finish what the old projects left half-built before adding new ideas.
-
-1. **One complete loop**: tavern lobby → quest board → pick a quest and party → end days until they arrive → watch the fight → collect gold, XP and injuries → hire, equip and level up in the book. Running out of money loses the game. Autosave every day.
-2. **The other half-built systems**: banners, corruption, the map, the remaining skill trees.
-3. New features.
+The loop and the half-built systems (banners, corruption, map, skill trees) are done. Next: Turkish text, then new features.
 
 ## Decisions
 
@@ -16,6 +14,9 @@ Finish what the old projects left half-built before adding new ideas.
 - **Rules are plain TypeScript in `src/rules`**, independent of React, Pixi and any state library. Game state is serialisable data, effects are referenced by id, and randomness comes from a seeded generator. The old MobX classes held closures and reactions, so they could be neither saved nor tested.
 - **Layout**: `src/rules`, `src/content` (quests, items, events, enemies), `src/screens` (React), `src/scenes` (Pixi).
 - **English first, Turkish later**: player-facing text lives in locale files from the start.
+- **New art, music and sound are generated in code** (`src/pixel`, `src/audio`), so they carry no licence risk. Only the tavern room still uses `art/`, and the game must keep running without it.
+- **Balance is measured, not guessed**: after changing numbers, run `npm run balance -- 160 true 1` (careful player, wins about 85%) and `npm run balance -- 160 true 0` (careless, about 40%).
+- `npm run play -- <dir>` plays a whole game through the real buttons in Chrome, with the dev server running, and reports console errors.
 
 ## `legacy/`
 

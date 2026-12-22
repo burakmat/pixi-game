@@ -33,3 +33,13 @@ board, the map, travel by days, Grubfang and its shaman, warrior skills (Shield 
 
 Days 1-8 learn and hire. Three bosses arrive (days 8, 17, 26). Each one beaten weakens the siege;
 each region lost strengthens it. Day 36 is the Long Night. About 40 minutes.
+
+## Between runs
+
+The best adventurer of a guild that got past day 10 comes back in the next run as "the keeper before
+you", the Hollow captain of day 12, with the same name and face. Nothing else carries over: a new run
+should be won by playing better, not by having played longer.
+
+## The last night
+
+Up to six fight. Every two who stay inside give one more ember, so a big guild matters without a crowd on screen.

@@ -22,7 +22,7 @@
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; background: var(--night); overflow: hidden; overscroll-behavior: none; }
-body { font: 400 1rem/1.35 var(--ui); color: var(--chalk); -webkit-font-smoothing: antialiased; font-synthesis: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+body { font: 400 1rem/1.35 var(--ui); color: var(--chalk); -webkit-font-smoothing: antialiased; font-synthesis: none; font-variant-numeric: lining-nums; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; text-align: inherit; }
 button:disabled, button[aria-disabled="true"] { cursor: not-allowed; }
 ul, ol { list-style: none; }
@@ -451,6 +451,9 @@ input[type="range"]::-webkit-slider-thumb { appearance: none; width: 1rem; heigh
 input[type="range"]::-moz-range-thumb { width: 1rem; height: 1.6rem; border: 0; border-radius: 0; background: var(--oxblood); }
 .keys { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem 1rem; }
 .keys kbd { margin-right: .6rem; }
+
+.mishap { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1rem; font-size: 1.3rem; text-align: center; }
+.mishap h2 { font: 400 4rem/1 var(--display); }
 
 /* ---- small screens ---- */
 .turn { display: none; }
