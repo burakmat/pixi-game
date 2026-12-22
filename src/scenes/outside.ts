@@ -5,6 +5,9 @@ import { Motes } from "./motes";
 import { glow, tex } from "./pix";
 import { calm, rand, W, type Scene } from "./stage";
 
+/** The house is small from out here, and so are they. */
+const NEAR = 0.625;
+
 /** The hall from outside, one lit house and a dark that has started looking back. */
 export class Outside implements Scene {
   readonly root = new Container();
@@ -43,10 +46,10 @@ export class Outside implements Scene {
         w.tint = tint;
       }
       b.tint = tint;
-      c.scale.x = dir;
+      c.scale.set(dir * NEAR, NEAR);
       c.position.set(x, y);
       c.alpha = alpha;
-      c.addChildAt(new Graphics().ellipse(0, 0, 13, 4).fill({ color: 0, alpha: 0.4 }), 0);
+      c.addChildAt(new Graphics().ellipse(0, 0, 18, 5).fill({ color: 0, alpha: 0.4 }), 0);
       this.root.addChild(c);
       return c;
     };

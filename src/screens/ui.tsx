@@ -3,7 +3,7 @@ import { play, type Sound } from "../audio/audio";
 import { ITEMS, RARITY } from "../content/items";
 import { raw, t } from "../locale";
 import type { CastText } from "../locale/cast/types";
-import { adventurerFigure, enemyFigure, hollowed } from "../pixel/doll";
+import { adventurerFigure, enemyFigure, hollowed, type Figure } from "../pixel/doll";
 import { frame } from "../pixel/furniture";
 import { bannerPx, icon } from "../pixel/icons";
 import { portrait } from "../pixel/portrait";
@@ -37,16 +37,30 @@ export function Portrait({ a, size = 4, turned }: { a: Face; size?: number; turn
 }
 export function Doll({ a, scale = 0.2, turned }: { a: Adventurer; scale?: number; turned?: boolean }) {
   const w = a.gear.weapon;
-  return <Pix k={`d:${a.look}:${a.race}:${a.cls}:${w?.base}:${w?.tier}:${turned ? 1 : 0}`} make={() => flat(adventurerFigure(a, turned))} style={{ height: `${70 * scale}rem` }} />;
+  return <Standing k={`d:${a.look}:${a.race}:${a.cls}:${w?.base}:${w?.tier}:${turned ? 1 : 0}`} make={() => adventurerFigure(a, turned)} scale={scale} />;
 }
-export const Foe = ({ k, scale = 0.1 }: { k: string; scale?: number }) => <Pix k={`foe:${k}`} make={() => flat(enemyFigure(k))} style={{ height: `${70 * scale}rem` }} />;
-/** Body and weapon in one picture, with room for the weapon to stick out. */
-function flat(f: ReturnType<typeof enemyFigure>): Px {
-  const Make = f.body.constructor as new (w: number, h: number) => Px;
-  const p = new Make(72, 70);
-  p.draw(f.body, 6, 70 - f.body.h);
-  if (f.weapon) p.draw(f.weapon, 6 + f.hand[0] - f.grip[0], 70 - f.body.h + f.hand[1] - f.grip[1]);
-  return p;
+export const Foe = ({ k, scale = 0.1 }: { k: string; scale?: number }) => <Standing k={`foe:${k}`} make={() => enemyFigure(k)} scale={scale} />;
+/** `scale` is rem to a pixel, the same for everybody, so a dwarf stays a dwarf. A frame that is too small shrinks them whole. */
+const tall = new Map<string, number>();
+function Standing({ k, make, scale }: { k: string; make: () => Figure; scale: number }) {
+  const drawn = () => {
+    const p = flat(make());
+    tall.set(k, p.h);
+    return p;
+  };
+  url(k, drawn);
+  return <Pix k={k} make={drawn} className="standing" style={{ height: `${tall.get(k)! * scale}rem` }} />;
+}
+/** Body and weapon in one picture, cut close around them. */
+function flat({ body, weapon, hand, grip }: Figure): Px {
+  const [dx, dy] = [hand[0] - grip[0], hand[1] - grip[1]];
+  const Make = body.constructor as new (w: number, h: number) => Px;
+  const all = new Make(200, 200);
+  all.draw(body, 60, 90);
+  if (weapon) all.draw(weapon, 60 + dx, 90 + dy);
+  const b = all.bounds();
+  const p = new Make(b.w, b.h);
+  return p.draw(all, -b.x, -b.y);
 }
 export const BannerCloth = ({ k, size = 6, dim }: { k: string; size?: number; dim?: boolean }) => <Pix k={`b:${k}`} make={() => bannerPx(k)} style={{ height: `${size}rem`, opacity: dim ? 0.45 : 1 }} />;
 export { hollowed };

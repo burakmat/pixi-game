@@ -223,7 +223,7 @@ function Omen({ boss }: { boss: string }) {
   useEffect(() => { play("boom"); setTimeout(() => play("whisper"), 500); }, []);
   return (
     <div className="veil omen" role="dialog" aria-modal="true" aria-label={title}>
-      <Foe k={boss} scale={0.36} />
+      <Foe k={boss} scale={0.24} />
       <h2>{title}</h2>
       <p className="prose">{text}</p>
       <Button look="ember" sound={null} onClick={go}>{t("ui.continueBtn")}</Button>

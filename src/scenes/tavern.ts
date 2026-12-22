@@ -30,7 +30,13 @@ const POST: P = [676, 200];
 const TRAIL: P[] = [[738, 184], [722, 194], [704, 200], [688, 208], [668, 209], [650, 212], [630, 211], [612, 208], [596, 204], [580, 200], [566, 194], [554, 187]];
 const STRANGERS: P[] = [[262, 322], [334, 322], [262, 398], [334, 398]];
 
+/** People are drawn bigger than the furniture was. This brings a human to the height of the bar door. */
+const SIZE = 0.8;
+/** How high over the floor somebody's head is, hat and all. */
+const heights = new Map<string, number>();
+
 class Walker {
+  readonly tall: number;
   readonly root = new Container();
   private body: Sprite;
   private path: P[] = [];
@@ -44,15 +50,18 @@ class Walker {
     const f = () => adventurerFigure(who);
     this.still = tex(`doll:${key}`, () => f().body);
     this.stepping = tex(`dollstep:${key}`, () => f().step);
-    const shadow = new Graphics().ellipse(0, 0, 13, 4).fill({ color: 0x000000, alpha: 0.35 });
+    if (!heights.has(key)) heights.set(key, (DOLL_H - f().body.bounds().y) * SIZE);
+    this.tall = heights.get(key)!;
+    const shadow = new Graphics().ellipse(0, 0, 14, 4).fill({ color: 0x000000, alpha: 0.35 });
     this.body = new Sprite(this.still);
     this.body.anchor.set(0.5, 1);
+    this.body.scale.set(SIZE);
     this.root.addChild(shadow, this.body);
     this.root.position.set(...at);
     this.root.zIndex = at[1];
     this.root.eventMode = "static";
     this.root.cursor = "pointer";
-    this.root.hitArea = { contains: (x, y) => Math.abs(x) < 15 && y < 2 && y > -DOLL_H };
+    this.root.hitArea = { contains: (x, y) => Math.abs(x) < 17 && y < 2 && y > -this.tall };
     this.root.on("pointertap", pick);
     this.root.on("pointerover", () => { this.body.tint = 0xffe2b0; hover(true); });
     this.root.on("pointerout", () => { this.body.tint = 0xffffff; hover(false); });
@@ -60,7 +69,7 @@ class Walker {
   private still: Texture;
   private stepping: Texture;
   face(dir: 1 | -1) {
-    this.body.scale.x = dir;
+    this.body.scale.x = dir * SIZE;
   }
   walk(path: P[], then?: () => void) {
     this.path = path;
@@ -131,6 +140,8 @@ export class Tavern implements Scene {
   private wantSleep = 0;
   private mantle = new Container();
   private master?: Sprite;
+  /** The bought pictures are already the size of the room. */
+  private masterSize = 1;
   private masterIdle: Texture[] = [];
   private masterWalk: Texture[] = [];
   private masterAt: P = [446, 214];
@@ -235,6 +246,7 @@ export class Tavern implements Scene {
     this.masterIdle = idle.filter((t) => !!t);
     this.masterWalk = walk.filter((t) => !!t);
     if (!this.masterIdle.length) {
+      this.masterSize = SIZE;
       const f = adventurerFigure({ look: 90210, race: "human", cls: "mage" });
       this.masterIdle = [tex("keeper", () => f.body)];
       this.masterWalk = [tex("keeper", () => f.body), tex("keeper-step", () => f.step)];
@@ -242,6 +254,7 @@ export class Tavern implements Scene {
     if (this.masterIdle.length) {
       this.master = new Sprite(this.masterIdle[0]);
       this.master.anchor.set(0.5, 1);
+      this.master.scale.set(this.masterSize);
       this.master.eventMode = "none";
       this.floor.addChild(this.master);
     }
@@ -332,7 +345,7 @@ export class Tavern implements Scene {
   private house(g: Game) {
     const here = !!g.flags.lit && !g.flags.marraGone;
     if (here && !this.marra) {
-      const w = new Walker({ ...MARRA, id: "marra" }, "marra", POST, () => this.speak(w, this.on.marra()), (on) => this.on.name(on && !w.busy ? { x: w.root.x, y: w.root.y - DOLL_H - 4, text: MARRA.name } : undefined));
+      const w = new Walker({ ...MARRA, id: "marra" }, "marra", POST, () => this.speak(w, this.on.marra()), (on) => this.on.name(on && !w.busy ? { x: w.root.x, y: w.root.y - w.tall - 4, text: MARRA.name } : undefined));
       w.face(-1);
       this.marra = w;
       this.floor.addChild(w.root);
@@ -350,13 +363,13 @@ export class Tavern implements Scene {
   }
   private speak(w: Walker, text: string) {
     this.on.name(undefined);
-    this.on.bubble({ x: w.root.x, y: w.root.y - DOLL_H - 2, text, id: Math.random() });
+    this.on.bubble({ x: w.root.x, y: w.root.y - w.tall - 2, text, id: Math.random() });
     setTimeout(() => !this.ended && this.on.bubble(undefined), 5200);
     this.nextBark = Math.max(this.nextBark, 7000);
   }
   private person(a: Adventurer, at: P, pick: () => void) {
     const key = `${a.look}:${a.race}:${a.cls}:${a.gear.weapon?.base ?? ""}:${a.gear.weapon?.tier ?? 0}`;
-    const w = new Walker(a, key, at, pick, (on) => this.on.name(on && !w.busy ? { x: w.root.x, y: w.root.y - DOLL_H - 4, text: a.name } : undefined));
+    const w = new Walker(a, key, at, pick, (on) => this.on.name(on && !w.busy ? { x: w.root.x, y: w.root.y - w.tall - 4, text: a.name } : undefined));
     w.face(Math.random() > 0.5 ? 1 : -1);
     this.floor.addChild(w.root);
     return w;
@@ -407,7 +420,7 @@ export class Tavern implements Scene {
     const kind = kinds[Math.floor(Math.random() * kinds.length)];
     const lines = kind === "own" ? list(`cast.${a.cast}.${g.day > 26 && Math.random() < 0.5 ? "late" : "barks"}`) : list(`bark.${kind}`);
     const text = fill(lines[Math.floor(Math.random() * lines.length)], { other: friends[0]?.name.split(" ")[0] ?? "", dead: dead?.who.name.split(" ")[0] ?? "" });
-    const b = { x: w.root.x, y: w.root.y - DOLL_H - 2, text, id: Math.random() };
+    const b = { x: w.root.x, y: w.root.y - w.tall - 2, text, id: Math.random() };
     this.on.bubble(b);
     setTimeout(() => !this.ended && this.on.bubble(undefined), 3800);
   }
@@ -442,7 +455,7 @@ export class Tavern implements Scene {
       if (moving) {
         const go = Math.min(far, (dt / 1000) * 190);
         this.masterAt = [this.masterAt[0] + (dx / far) * go, this.masterAt[1] + (dy / far) * go];
-        if (Math.abs(dx) > 2) this.master.scale.x = dx > 0 ? 1 : -1;
+        if (Math.abs(dx) > 2) this.master.scale.x = (dx > 0 ? 1 : -1) * this.masterSize;
       }
       const set = moving ? this.masterWalk : this.masterIdle;
       this.master.texture = set[Math.floor(this.clock / (moving ? 90 : 260)) % set.length];
