@@ -367,6 +367,8 @@ function conclude(g: Game, q: Quest, r: Result) {
     if (q.kind === "boss" || q.kind === "reclaim" || q.kind === "truth" || (q.kind === "tale" && g.roster.some((a) => a.id === q.hero))) g.board.unshift({ ...q, party: [], started: undefined, arrives: undefined, roadDone: false, seed: q.seed + 1 });
   }
   if (q.kind === "hunt" || q.kind === "delve") log(g, r.win ? "quest" : "failed", { region: q.region, kind: q.kind, title: q.title, name: r.people[0].a.name });
+  // After the last night nobody counts the takings.
+  if (q.kind === "siege") return void (r.win ? g.pending.unshift({ t: "event", event: "reckoning" }) : end(g, false, "siege"));
   g.pending.unshift({ t: "outcome", outcome: out });
 
   if (r.win && q.boss) {
@@ -400,9 +402,7 @@ function conclude(g: Game, q: Quest, r: Result) {
     if (built.length) g.rooms[pick(g, built)]--;
     log(g, "robbed");
   }
-  if (q.kind === "siege" && r.win) g.pending.splice(1, 0, { t: "event", event: "reckoning" });
-  else if (q.kind === "siege") end(g, false, "siege");
-  else if (!g.roster.length && g.gold < 75) end(g, false, "empty");
+  if (!g.roster.length && g.gold < 75) end(g, false, "empty");
 }
 
 function mourn(g: Game, a: Adventurer, q: Quest, foul: number) {

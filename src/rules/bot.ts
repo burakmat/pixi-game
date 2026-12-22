@@ -1,16 +1,18 @@
 import { EVENTS } from "../content/events";
 import { ITEMS } from "../content/items";
 import { SKILL_TREE } from "../content/people";
+import { ANSWERS } from "../content/story";
 import { finish, odds, order, ordersLeft, recall, startBattle, step } from "./battle";
 import { canEndDay, delveDeeper, delveLeave, endDay, finishBattle, newGame, payroll, send } from "./days";
 import { checkBonus, checkDc, checker, checkOdds, choiceOpen, partyOf, resolveEvent } from "./events";
 import { bannerSlots, build, buy, canWear, cleanse, equip, hang, hire, learn, roomCost, rosterCap } from "./guild";
 import { autoSpend, hireCost, itemMods, levelOf, maxHp, openSkillTier } from "./people";
 import { canSend, priceOf, setupFor } from "./quests";
-import { isOpen, light } from "./story";
+import { pick } from "./rng";
+import { answer, isOpen, light } from "./story";
 import type { Adventurer, Difficulty, Game, Quest, RoomId } from "./types";
 
-/** A sensible but unremarkable player, used to measure balance and to prove a run can be finished. */
+/** A sensible but unremarkable player, used to measure balance and to prove a run can be finished. Below skill 0 it says anything to anyone, to see what breaks. */
 export function playDay(g: Game, skill = 1) {
   let guard = 0;
   while (g.pending.length && !g.over && guard++ < 60) resolve(g, skill);
@@ -27,6 +29,7 @@ export function playDay(g: Game, skill = 1) {
     a.pay = a.loyalty < 35 ? 1 : 0;
     if (a.corruption > 55 && g.embers > 1) cleanse(g, a.id);
   }
+  if (skill < 0 && answer(g, pick(g, [...ANSWERS]))) return playDay(g, skill);
   outfit(g);
   while (isOpen(g, "banners") && g.hung.length < bannerSlots(g) && g.banners.some((b) => !g.hung.includes(b))) hang(g, g.banners.find((b) => !g.hung.includes(b))!);
 
@@ -114,6 +117,11 @@ function resolve(g: Game, skill: number) {
     return void delveLeave(g);
   }
   const def = EVENTS[p.event];
+  if (skill < 0) {
+    const open = def.choices.map((_, i) => i).filter((i) => choiceOpen(g, p, def.choices[i]));
+    if (!open.length || !resolveEvent(g, pick(g, open))) throw new Error(`stuck on event ${p.event}`);
+    return;
+  }
   let best = -1;
   let score = -Infinity;
   def.choices.forEach((c, i) => {

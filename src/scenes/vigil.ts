@@ -15,6 +15,8 @@ interface Lamp {
   /** Clock at which `want` changes to `next`. */
   at: number;
   next: number;
+  /** Less light where they stand close. */
+  room: number;
 }
 interface Walker {
   s: Sprite;
@@ -43,6 +45,8 @@ export class Vigil implements Scene {
     this.root.addChild(this.dawn);
     for (let i = 39; i >= 0; i--) {
       const h = roadHouse(i);
+      // Where the road bends the houses crowd, and their light would add up to a bonfire.
+      const near = Math.min(...[i - 2, i - 1, i + 1, i + 2].filter((k) => k >= 0 && k < 40).map((k) => Math.hypot(roadHouse(k).x - h.x, roadHouse(k).y - h.y)));
       const halo = new Sprite(glow());
       halo.anchor.set(0.5);
       halo.position.set(h.x, h.y - 6 * h.s);
@@ -54,7 +58,7 @@ export class Vigil implements Scene {
       const at = Math.round(h.y - Math.max(1, 9 * h.s));
       pane.rect(Math.round(h.x - 9 * h.s), at, w, w + (h.s > 0.4 ? 1 : 0)).fill(0xffe0a0);
       if (h.s > 0.3) pane.rect(Math.round(h.x + 5 * h.s), at, w, w + 1).fill(0xffc870);
-      this.lamps[i] = { halo, pane, on: 0, want: 0, at: Infinity, next: 0 };
+      this.lamps[i] = { halo, pane, on: 0, want: 0, at: Infinity, next: 0, room: Math.min(1, near / (34 * h.s)) ** 1.4 };
       this.root.addChild(halo, pane);
     }
     this.root.addChild(this.motes.root);
@@ -116,7 +120,7 @@ export class Vigil implements Scene {
       if (l.on > 0.5 && l.want === 0 && l.on - dt / 260 <= 0.5) this.motes.burst(Math.round(3 + h.s * 8), () => ({ x: h.x + rand(-3, 3) * h.s, y: h.y - 14 * h.s, vy: rand(-14, -5), wave: 5, life: rand(900, 2200), size: Math.max(0.7, h.s * 1.8), color: 0x7c8498, alpha: 0.7 }));
       l.on += Math.max(-dt / 260, Math.min(dt / 420, l.want - l.on));
       const flick = this.quiet ? 1 : 0.92 + Math.sin(this.clock / 110 + i * 4) * 0.05 + Math.sin(this.clock / 43 + i) * 0.03;
-      l.halo.alpha = l.on * (0.3 + h.s * 0.6) * flick;
+      l.halo.alpha = l.on * (0.3 + h.s * 0.6) * flick * l.room;
       l.pane.alpha = l.on;
     });
     for (const w of this.walkers) {

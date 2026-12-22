@@ -60,6 +60,7 @@ is empty. She is frightening because she is right. She never threatens. She neve
 | 8 | **Gruk'thak** has made his den in the thirty-seventh hall. Wrong answer one: beasts did it. He found it open, and cold, with food on the table. | banners, after him |
 | 9 | Chapter two. | places in the line (front and back) |
 | 10 | There is a stair behind the cellar shelves. | delves, the Old Barrows |
+| 11 | Second run only: Marra reads out the wage of somebody from your last house. | |
 | 12 | The keeper before you is seen walking. | laying to rest |
 | 13 | The first raid. They knock before they break in. | watchtower |
 | 14 | Second bargain: the Borrowed. One of the dead comes back to work. On the last night they go home to her. | |

@@ -117,7 +117,7 @@ export const en = {
     turned: "{who} walks out into the dark", returned: "{who} is home", nothing: "Nothing changes.", all: "everyone", party: "the party", open: "New: {door}", clue: "Written in the back of the book", quiet: "Nothing will move in {region} for a week", lightened: "Nobody is corrupted. The hearth holds one ember less", step: "She is one step closer to the fire",
   },
   outcome: {
-    win: "They did it", loss: "It went badly", recalled: "Called home", siegeWin: "Morning", siegeLoss: "Dark", delveWin: "Out, and richer", delveLoss: "Carried out", died: "Dead", down: "Badly hurt", hurt: "{n}% hurt", fine: "Unhurt",
+    win: "They did it", loss: "It went badly", recalled: "Called home", delveWin: "Out, and richer", delveLoss: "Carried out", died: "Dead", down: "Badly hurt", hurt: "{n}% hurt", fine: "Unhurt",
     level: "Level up!", dealt: "{n} damage", healed: "{n} healed", corrupt: "+{n} corruption", loot: "Loot", banner: "New banner",
   },
   delve: { depth: "Room {n} of 5", pot: "In the pot", deeper: "Go deeper", leave: "Climb out", hurt: "Someone cannot walk. You have to leave, and leave half of it behind.", hint: "The next room is harder, and pays more.", end: "This is the bottom." },

@@ -113,6 +113,8 @@ export const checkOdds = (bonus: number, dc: number) => Math.max(5, Math.min(95,
 export function choiceOpen(g: Game, p: EventPending | DelvePending, c: Choice): boolean {
   if ((c.needs && !g.flags[c.needs]) || c.unless?.some((f) => g.flags[f])) return false;
   if ((c.gold ?? 0) > g.gold || (c.embers ?? 0) > g.embers) return false;
+  // With nobody home there is nobody to try it.
+  if (c.check && !checker(g, p, c.check.stat)) return false;
   if (c.cls) {
     const q = p.questId ? g.active.find((x) => x.id === p.questId) : undefined;
     if (!(q ? partyOf(g, q) : home(g)).some((a) => a.cls === c.cls && a.id !== p.hero)) return false;
@@ -161,9 +163,10 @@ export function resolveEvent(g: Game, index: number): EventResult | undefined {
   return result;
 }
 
-/** A road event can add a day, so a fight queued behind it may not be due any more. */
+/** A road event can add a day, so a fight queued behind it may not be due any more. Nor is a scene about someone who has just left. */
 function dropEarlyArrivals(g: Game) {
   g.pending = g.pending.filter((p) => {
+    if (p.t === "event" && p.hero && EVENTS[p.event].at === "tavern") return g.roster.some((a) => a.id === p.hero);
     if (p.t !== "battle" && !(p.t === "delve" && p.event)) return true;
     const q = g.active.find((x) => x.id === p.questId);
     return !q || q.kind === "siege" || g.day >= q.arrives!;

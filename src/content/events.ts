@@ -295,6 +295,7 @@ export const EVENTS: Record<string, EventDef> = {
   marraShrine: { at: "story", hero: "any", speaker: "marra", opens: ["cleanse", "room-shrine"], choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "corruption", who: "all", n: -8 }] }] },
   marraLine: { at: "story", speaker: "marra", opens: ["rows"], choices: [{ win: [{ k: "xp", who: "all", n: 12 }] }, { win: [{ k: "bond", who: "all", n: 6 }] }] },
   marraStair: { at: "story", speaker: "marra", opens: ["delve"], choices: [{ win: [] }, { win: [] }] },
+  marraAgain: { at: "story", speaker: "marra", choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "loyalty", who: "all", n: 5 }] }] },
   marraTower: { at: "story", opens: ["room-tower"], clues: ["log"], choices: [{ win: [{ k: "threat", n: -8, region: "wood" }] }, { win: [{ k: "loyalty", who: "all", n: 4 }] }] },
   lastEvening: { at: "story", choices: [{ win: [{ k: "embers", n: 2 }] }, { win: [{ k: "loyalty", who: "all", n: 20 }, { k: "bond", who: "all", n: 15 }] }, { win: [{ k: "wound", who: "all", n: -60 }] }] },
   lastEveningAlone: { at: "story", choices: [{ win: [{ k: "embers", n: 2 }] }, { win: [{ k: "loyalty", who: "all", n: 20 }, { k: "bond", who: "all", n: 15 }] }, { win: [{ k: "wound", who: "all", n: -60 }] }] },

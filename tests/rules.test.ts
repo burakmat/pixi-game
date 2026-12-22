@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EVENTS } from "../src/content/events";
+import { EVENTS, type EventDef } from "../src/content/events";
 import { CLUES, CLUES_NEEDED, DOORS } from "../src/content/story";
 import { finish, odds, order, ordersLeft, recall, startBattle, step } from "../src/rules/battle";
 import { playDay, playGame } from "../src/rules/bot";
@@ -91,6 +91,14 @@ describe("story", () => {
       const all = [...g.roster, ...g.candidates, ...g.fallen.map((f) => f.who)].map((a) => a.cast).filter(Boolean);
       expect(new Set(all).size, `seed ${s}`).toBe(all.length);
     }
+  });
+  it("never leaves you without a choice you can make", () => {
+    // A roll is always possible where somebody is sure to be there to make it.
+    const free = (e: EventDef) => e.choices.some((c) => !c.gold && !c.embers && !c.cls && (!c.check || e.hero || ["road", "delve"].includes(e.at)) && !c.needs && !c.unless);
+    expect(Object.keys(EVENTS).filter((k) => !free(EVENTS[k]))).toEqual([]);
+  });
+  it("survives a keeper who says anything to anyone", () => {
+    for (let s = 0; s < 25; s++) expect(playGame(5090 + s, "gentle", -1).over).toBeDefined();
   });
   it("takes one answer a day, and knows the right one", () => {
     const g = fresh();

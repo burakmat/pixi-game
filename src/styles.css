@@ -401,6 +401,8 @@ kbd { font: 700 .92rem/1.5rem var(--ui); min-width: 1.5rem; padding: 0 .35rem; t
 .spoils { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.8rem; font-size: 1.35rem; }
 .spoils span:not(.item) { display: flex; align-items: center; gap: .5rem; }
 .party-report { width: 100%; display: grid; gap: .3rem; }
+.party-report:has(> :nth-child(5)) { grid-template-columns: 1fr 1fr; }
+.outcome:has(.party-report > :nth-child(5)) { width: 66rem; }
 .party-report li { display: grid; grid-template-columns: auto 1fr auto auto auto; gap: 1rem; align-items: center; text-align: left; padding: .25rem .6rem .25rem .25rem; background: #c8a86c55; }
 .party-report b, .party-report span small { display: block; line-height: 1.2; }
 .party-report .portrait { background: #3a2c34; }
@@ -454,12 +456,14 @@ kbd { font: 700 .92rem/1.5rem var(--ui); min-width: 1.5rem; padding: 0 .35rem; t
 .fighter { display: grid; grid-template-columns: auto 1fr; gap: .5rem; align-items: center; width: 12.6rem; padding: .35rem .6rem .35rem .35rem; background: #1b1322e0; box-shadow: 0 0 0 .13rem #0d0911; }
 .fighters:has(> :nth-child(5)) .fighter { grid-template-columns: 1fr; width: 7.6rem; padding: .35rem; text-align: center; }
 .fighters:has(> :nth-child(5)) .portrait { display: none; }
+.fighters { min-width: 0; }
+.fighters:has(> :nth-child(7)) { gap: .3rem; }
+.fighters:has(> :nth-child(7)) .fighter { width: 6.1rem; }
+.fighters:has(> :nth-child(7)) .fighter kbd { margin-right: .2rem; }
 .fighter > span { display: grid; gap: .22rem; min-width: 0; line-height: 1.05; }
 .fighter .bar { min-width: 0; height: .6rem; }
 .fighter .bar i { transition-duration: .15s; }
 .fighter .bar u { position: absolute; inset: 0 0 60%; background: #8cc4f0; transform-origin: left; }
-.fighter .mana { height: .3rem; }
-.fighter .mana i { background: #d8a83c; }
 .fighter .valor { height: .42rem; }
 .fighter .valor i { background: linear-gradient(90deg, #a8641c, #ffb040); }
 .fighter b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

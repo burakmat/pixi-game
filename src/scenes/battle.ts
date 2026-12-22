@@ -377,6 +377,14 @@ export class BattleScene implements Scene {
     this.over.addChild(s);
     this.texts.push({ t: s, life, vy: -34 });
   }
+  /** For the whole field. It stays put while the camera moves. */
+  private announce(text: string, color: number, size: number, life: number) {
+    const s = new BitmapText({ text, style: { fontFamily: "hit", fontSize: size }, anchor: 0.5 });
+    s.tint = color;
+    s.position.set(VIEW_W / 2, 74);
+    this.root.addChild(s);
+    this.texts.push({ t: s, life, vy: -3 });
+  }
 
   order(id: OrderId, target?: number) {
     this.aiming = undefined;
@@ -607,7 +615,7 @@ export class BattleScene implements Scene {
         if (e.k === "wave") {
           play("horn");
           this.shake = 6;
-          this.say(t("fight.wave"), VIEW_W / 2, 62, 0x9cffe8, 18, 2200);
+          this.announce(t("fight.wave"), 0x9cffe8, 18, 2200);
         }
         break;
       }
@@ -634,7 +642,7 @@ export class BattleScene implements Scene {
         play("perfect");
         this.freeze = 200;
         this.dim = 1;
-        this.say(t("fight.perfect"), 116, 76, 0xbfe4ff, 17, 1700);
+        this.announce(t("fight.perfect"), 0xbfe4ff, 17, 1700);
         for (const b of this.bodies.values()) if (b.u.side === 0 && !b.dead) this.flourish.ring(b.root.x, b.root.y, 0xa8dcff, 34);
         break;
       case "heroic":
@@ -672,11 +680,11 @@ export class BattleScene implements Scene {
         for (const id of e.ids) this.enter(this.battle.units.find((x) => x.id === id)!, -170);
         this.place(false);
         this.shake = 6;
-        this.say(t("story.rally"), VIEW_W / 2, 58, 0xffd890, 12, 2600);
+        this.announce(t("story.rally"), 0xffd890, 13, 2800);
         break;
       case "recall":
         play("horn");
-        this.say(t("fight.recall"), 110, 90, 0xffe6a0, 14, 1500);
+        this.announce(t("fight.recall"), 0xffe6a0, 14, 1500);
         for (const b of this.bodies.values()) if (b.u.side === 0 && !b.dead) b.leaving = true;
         break;
       case "over":

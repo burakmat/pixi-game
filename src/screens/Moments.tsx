@@ -43,7 +43,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
   const other = lookup(g, r?.other ?? (p?.t === "event" ? p.other : undefined)) ?? cast.current.other;
   cast.current = { hero, other };
   const names = { hero: first(hero?.name ?? ""), other: first(other?.name ?? "") };
-  const say = (text: string) => text.replace(/\{hero\}/g, names.hero).replace(/\{other\}/g, names.other).replace(/\{guild\}/g, g.legacy?.guild ?? "");
+  const say = (text: string) => text.replace(/\{hero\}/g, names.hero).replace(/\{other\}/g, names.other).replace(/\{guild\}/g, g.legacy?.guild ?? "").replace(/\{before\}/g, g.legacy?.who.name ?? "");
   const [rolled, setRolled] = useState(!r?.roll);
   const delve = p?.t === "delve" ? p : g.pending[0]?.t === "delve" ? (g.pending[0] as DelveP) : undefined;
   const defs = EVENTS[id].choices;
@@ -231,8 +231,7 @@ function Outcome({ g }: { g: Game }) {
   const p = g.pending[0];
   if (p?.t !== "outcome") return null;
   const o = p.outcome;
-  const siege = o.kind === "siege";
-  const title = siege ? t(o.win ? "outcome.siegeWin" : "outcome.siegeLoss") : o.kind === "delve" ? t(o.win ? "outcome.delveWin" : "outcome.delveLoss") : t(o.win ? "outcome.win" : o.recalled ? "outcome.recalled" : "outcome.loss");
+  const title = o.kind === "delve" ? t(o.win ? "outcome.delveWin" : "outcome.delveLoss") : t(o.win ? "outcome.win" : o.recalled ? "outcome.recalled" : "outcome.loss");
   const go = () => { play("click"); act((x) => x.pending.shift()); };
   useKeys({ " ": go, Enter: go, Escape: go });
   useEffect(() => {

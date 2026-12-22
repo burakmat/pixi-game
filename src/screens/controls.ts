@@ -29,9 +29,9 @@ function move(way: Way) {
     const dy = b.top + b.height / 2 - (a.top + a.height / 2);
     const ahead = (across ? dx : dy) * sign;
     if (ahead < 3) continue;
-    // Something that overlaps us sideways is straight ahead, however wide it is.
+    // Something that overlaps us sideways is straight ahead, however wide it is. Things that only explain come second.
     const gap = across ? Math.max(0, Math.max(a.top, b.top) - Math.min(a.bottom, b.bottom)) : Math.max(0, Math.max(a.left, b.left) - Math.min(a.right, b.right));
-    const far = ahead + gap * 4 + Math.abs(across ? dy : dx) * 0.2;
+    const far = ahead + gap * 4 + Math.abs(across ? dy : dx) * 0.2 + (el.matches("button, input") ? 0 : 120);
     if (far < least) [least, best] = [far, el];
   }
   best?.focus();

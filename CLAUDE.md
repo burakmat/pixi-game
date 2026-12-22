@@ -2,20 +2,21 @@
 
 Single-player guild manager: hire adventurers, pay their wages, send parties on quests, watch the automatic fight, react to story events. It ships as a browser game; a desktop build may follow, so everything runs client-side.
 
-The design, and why it differs from the old projects, is in `docs/design.md`.
+The design, and why it differs from the old projects, is in `docs/design.md`. The plot is in `docs/story.md` (full of spoilers): read it before writing any player-facing text, and keep the tone it sets. The owner wants it dark, mysterious and serious, never cute.
 
 ## Order of work
 
-The loop and the half-built systems (banners, corruption, map, skill trees) are done. Next: Turkish text, then new features.
+The game is complete in English, from the opening to its three endings. Next: Turkish text, then new features.
 
 ## Decisions
 
 - **React for menus and text, Pixi for scenes** (lobby, battle). The game is mostly menus, and hand-placing every label in Pixi is what bogged down the old version.
 - **Rules are plain TypeScript in `src/rules`**, independent of React, Pixi and any state library. Game state is serialisable data, effects are referenced by id, and randomness comes from a seeded generator. The old MobX classes held closures and reactions, so they could be neither saved nor tested.
 - **Layout**: `src/rules`, `src/content` (quests, items, events, enemies), `src/screens` (React), `src/scenes` (Pixi).
+- **Features are doors**: a new one stays hidden until a story event opens it (`DOORS` in `src/content/story.ts`, checked with `isOpen`).
 - **English first, Turkish later**: player-facing text lives in locale files from the start.
 - **New art, music and sound are generated in code** (`src/pixel`, `src/audio`), in one shared pixel style. The game must keep running without `art/`.
-- **Balance is measured, not guessed**: after changing numbers, run `npm run balance -- 160 true 1` (careful player, wins about 85%) and `npm run balance -- 160 true 0` (careless, about 40%).
+- **Balance is measured, not guessed**: after changing numbers, run `npm run balance -- 160 true 1` (careful player, wins about 85%) and `npm run balance -- 160 true 0` (careless, about 45%).
 - `npm run play -- <dir>` plays a whole game through the real buttons in Chrome, with the dev server running, and reports console errors.
 
 ## `legacy/`
