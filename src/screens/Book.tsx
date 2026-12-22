@@ -72,7 +72,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
   return (
     <div className="page right">
       <div className="who">
-        <div className="stand"><Doll a={a} scale={0.118} /></div>
+        <div className="stand"><Doll a={a} scale={0.098} /></div>
         <div>
           <h3>{a.name}</h3>
           <p className="meta">{t("ui.whoIs", { race: t(`race.${a.race}`), cls: t(`cls.${a.cls}`).toLowerCase(), n: level })}{away && <>, <b>{t("ui.awayTag").toLowerCase()}</b></>}</p>

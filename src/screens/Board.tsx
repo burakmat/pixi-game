@@ -168,7 +168,7 @@ function Detail({ g, q, party, onBack, onBest, onGo }: { g: Game; q: Quest; part
       ) : q.kind !== "delve" && (
         <div className="foes">
           {hollow && <Tip content={hollow.name}><span className="face-foe"><Portrait a={hollow} turned size={3.6} /></span></Tip>}
-          {counts.map(([e, n]) => <Tip key={e} content={t(`enemy.${e}`)}><span className="foe" tabIndex={0}><Foe k={e} scale={0.078} />{n > 1 && <b>×{n}</b>}</span></Tip>)}
+          {counts.map(([e, n]) => <Tip key={e} content={t(`enemy.${e}`)}><span className="foe" tabIndex={0}><Foe k={e} scale={0.056} />{n > 1 && <b>×{n}</b>}</span></Tip>)}
         </div>
       )}
       {q.kind !== "siege" && (

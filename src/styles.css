@@ -229,6 +229,7 @@ em.hot { background: var(--ember); color: #35110a; }
 .detail > .btn { margin-top: auto; position: sticky; bottom: 0; min-height: 3.2rem; font-size: 1.25rem; }
 .foes { display: flex; flex-wrap: wrap; gap: .3rem; align-items: flex-end; }
 .foe { position: relative; background: #3a2c34; height: 4.2rem; width: 4.6rem; justify-content: center; display: flex; align-items: flex-end; overflow: hidden; }
+.standing { max-width: 100%; max-height: 100%; object-fit: contain; object-position: bottom; }
 .foe b { position: absolute; right: .1rem; bottom: 0; background: var(--ink); color: var(--vellum); font-size: .85rem; padding: 0 .2rem; }
 .reward { display: flex; flex-wrap: wrap; gap: .2rem 1rem; font-weight: 700; }
 .reward span { display: flex; align-items: center; gap: .25rem; }
