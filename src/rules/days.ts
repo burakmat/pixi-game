@@ -21,7 +21,8 @@ export function newGame(seed: number, guild: string, difficulty: Difficulty = "t
     banners: [], hung: [], bonds: {}, bosses: [], flags: {}, seen: [], pending: [], chronicle: [],
     totals: { quests: 0, lost: 0, gold: 0, kills: 0 },
   };
-  g.roster.push(makeAdventurer(g, { cls: "warrior", quality: 1 }), makeAdventurer(g, { cls: "cleric" }), makeAdventurer(g, { cls: "rogue" }));
+  // One at a time, so nobody gets a name that is taken.
+  for (const cls of ["warrior", "cleric", "rogue"] as const) g.roster.push(makeAdventurer(g, { cls, quality: cls === "warrior" ? 1 : 0 }));
   addBond(g, g.roster[0].id, g.roster[1].id, 20);
   g.stash.push(makeItem(g, "common", { base: "sword", tier: 1 }));
   refreshCandidates(g);
@@ -309,6 +310,7 @@ function conclude(g: Game, q: Quest, r: Result) {
     region.threat = Math.min(99, region.threat + 6);
     if (q.kind === "boss" || q.kind === "reclaim") g.board.unshift({ ...q, party: [], started: undefined, arrives: undefined, roadDone: false, seed: q.seed + 1 });
   }
+  if (q.kind === "hunt" || q.kind === "delve") log(g, r.win ? "quest" : "failed", { region: q.region, kind: q.kind, title: q.title, name: r.people[0].a.name });
   g.pending.unshift({ t: "outcome", outcome: out });
 
   if (r.win && q.boss) {

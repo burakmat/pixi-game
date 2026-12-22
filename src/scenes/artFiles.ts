@@ -7,7 +7,9 @@ export const ART_FILES = [
   "tavern/bookshelf.png",
   "tavern/cupboard.png",
   "tavern/bar.png",
-  "scenes/lobby.jpeg",
+  "tavern/table.png",
+  "tavern/candle.png",
+  "tavern/mug.png",
   ...[1, 2, 3, 4].map((n) => `characters/guildmaster/idle/${n}.png`),
   ...[1, 2, 3, 4, 5, 6, 7].map((n) => `characters/guildmaster/walk/${n}.png`),
 ];

@@ -123,9 +123,10 @@ function resolve(g: Game, skill: number) {
   if (!resolveEvent(g, best)) throw new Error(`stuck on event ${p.event}`);
 }
 
-export function playGame(seed: number, difficulty: Difficulty = "true", skill = 1): Game {
+/** `until` stops early, which gives later screens a lived-in guild to show. */
+export function playGame(seed: number, difficulty: Difficulty = "true", skill = 1, until = 99): Game {
   const g = newGame(seed, "Bot", difficulty);
-  for (let i = 0; i < 60 && !g.over; i++) {
+  for (let i = 0; i < 60 && !g.over && g.day < until; i++) {
     playDay(g, skill);
     if (g.over) break;
     if (canEndDay(g)) endDay(g);

@@ -1,0 +1,13 @@
+import "@fontsource/jacquard-24/400.css";
+import "@fontsource/alegreya/400.css";
+import "@fontsource/alegreya/400-italic.css";
+import "@fontsource/alegreya/700.css";
+import "./styles.css";
+import { createRoot } from "react-dom/client";
+import { getState, set } from "./game/store";
+import { App } from "./screens/App";
+import { installFrames } from "./screens/ui";
+
+installFrames();
+if (import.meta.env.DEV) Object.assign(window, { hearth: { getState, set } });
+createRoot(document.getElementById("app")!).render(<App />);

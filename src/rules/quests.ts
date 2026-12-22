@@ -36,7 +36,8 @@ export const dayLevel = (day: number) => 1 + (day - 1) * 0.27;
 
 function enemiesFor(g: Game, region: RegionId, level: number): string[] {
   const pool = REGIONS[region].pool;
-  let budget = 6 + level * 0.6 + next(g) * 2;
+  // The first levels are kind: a new keeper has three people and no gear.
+  let budget = 6 + level * 0.6 - (level === 1 ? 2.4 : level === 2 ? 1 : 0) + next(g) * 2;
   const out: string[] = [];
   while (out.length < 5) {
     const can = pool.filter((e) => ENEMIES[e].cost <= budget && (level > 1 || ENEMIES[e].cost < 4));
@@ -53,12 +54,17 @@ export function makeQuest(g: Game, region: RegionId, kind: QuestKind = "hunt", o
   const r = REGIONS[region];
   const level = over.level ?? Math.max(1, Math.round(dayLevel(g.day) + pick(g, [-1, -0.5, 0, 0, 0.6, 1.2])));
   const days = int(g, r.days[0], r.days[1]);
+  // Two notices with the same headline look like a mistake.
+  const used = [...g.board, ...g.active].filter((x) => (kind === "delve" ? x.kind === kind : x.region === region && x.kind === kind)).map((x) => x.title);
+  const titles = Array.from({ length: kind === "delve" ? 6 : r.titles }, (_, i) => i);
+  const fresh = titles.filter((i) => !used.includes(i));
+  const title = pick(g, fresh.length ? fresh : titles);
   const hard = 1 + g.regions[region].threat / 250;
   const q: Quest = {
     id: `q${g.nextId++}`,
     kind,
     region,
-    title: int(g, 0, kind === "delve" ? 5 : r.titles - 1),
+    title,
     level,
     days,
     enemies: kind === "delve" ? [] : enemiesFor(g, region, level),

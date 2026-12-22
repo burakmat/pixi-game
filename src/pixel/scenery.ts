@@ -81,7 +81,13 @@ function stone(p: Px, x: number, y: number, w: number, h: number, r: Ramp, lean 
 }
 export function fire(p: Px, x: number, y: number, s: number) {
   p.paint(line(line(p.mask(), x - s, y, x + s, y - 2, 2), x + s, y, x - s, y - 2, 2), R.wood);
-  p.paint(poly(p.mask(), [x - s * 0.7, y - 1], [x - s * 0.5, y - s], [x, y - s * 2], [x + s * 0.5, y - s * 0.9], [x + s * 0.7, y - 1]), R.fire, { rim: false });
+  const tongues = (k: number) => {
+    const m = p.mask();
+    poly(m, [x - s * 0.8 * k, y - 1], [x - s * 0.75 * k, y - s * 0.8 * k], [x - s * 0.35 * k, y - s * 1.35 * k], [x - s * 0.1 * k, y - 1]);
+    poly(m, [x - s * 0.5 * k, y - 1], [x - s * 0.3 * k, y - s * 1.1 * k], [x + s * 0.1 * k, y - s * 2.1 * k], [x + s * 0.4 * k, y - s * 0.9 * k], [x + s * 0.4 * k, y - 1]);
+    return poly(m, [x + s * 0.1 * k, y - 1], [x + s * 0.5 * k, y - s * 1.45 * k], [x + s * 0.8 * k, y - s * 0.6 * k], [x + s * 0.8 * k, y - 1]);
+  };
+  p.paint(tongues(1), ramp("#d8481c", 0.4), { rim: false }).paint(tongues(0.72), R.fire, { rim: false, depth: 0 }).paint(tongues(0.42), ramp("#ffe89c", 0.5), { rim: false, depth: 0 });
 }
 
 export function backdrop(region: RegionId | "siege"): Px {
