@@ -51,7 +51,9 @@ export function fill(text: string, p: Params = {}): string {
     .replace(/\{(\w+)(?:'(\p{L}+))?\}/gu, (m, k: string, end?: string) => {
       const v = value(k);
       return v === undefined ? m : end && v ? withSuffix(v, end) : v;
-    });
+    })
+    // Turkish puts the percent sign first, and the plus before that.
+    .replace(/%([+−])/g, "$1%");
 }
 export function t(path: string, p?: Params): string {
   const v = raw(path);

@@ -35,9 +35,12 @@ export function moveDoes(id: string, atk: number): string {
       default: return t(`does.${e.e}`);
     }
   };
-  const parts = m.does.map(one).join(". ").split(". ").map(cap).join(". ");
+  // What it costs, and where it takes them, is theirs alone. The rest happens to everybody in the area.
+  const alone = m.does.filter((e) => e.e === "pay" || e.e === "leap").map((e) => `${cap(one(e))}. `).join("");
+  const parts = m.does.filter((e) => e.e !== "pay" && e.e !== "leap").map((e) => cap(one(e))).join(". ");
+  if (!parts) return alone.trim();
   const where = m.area && m.area !== "one" ? `${t(`area.${m.area === "foes" && m.most ? "few" : m.area}`, { n: m.most ?? m.len ?? 3 })}: ` : "";
-  return `${where}${where ? low(parts[0]) + parts.slice(1) : parts}.`;
+  return `${alone}${where}${where ? low(parts[0]) + parts.slice(1) : parts}.`;
 }
 
 /** Turns a number in the rules into the one the player should read. */

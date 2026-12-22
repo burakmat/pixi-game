@@ -1,0 +1,101 @@
+/** Everything a fight says about itself, in Turkish. What a move does is written from its numbers, in screens/say.ts. */
+export const move: Record<string, string> = {
+  strike: "Vuruş", shove: "İtiş", brace: "Sıkı dur", bolt: "Alev oku", burst: "Patlama", frost: "Kırağı", smite: "Ceza", mend: "Onar", ward: "Muska", stab: "Saplama", knife: "Atılan bıçak", slip: "Sıyrıl", shot: "Atış",
+  // Warriors
+  barway: "Yolu kes", dig: "Kaz", millburner: "Üstüne in", inHisPlace: "Yerine geç", longBlade: "Uzun kılıç", noMaam: "\"Hayır hanımefendi\"",
+  gateShut: "Kapanan Kapı", belowFrost: "Donun Altı", allOfThem: "Değirmen Kapısı", whereHeStood: "Onun Durduğu Yer", theOath: "Yol Kapalı", answerHer: "Cevap Vermiyor",
+  // Mages
+  shutDoors: "Ateşten çizgi", seenTheDay: "Gününü görmek", footnote: "Dipnot", otherDoor: "Öteki kapı", oneBean: "Tek fasulye", otherVoice: "Öteki ses",
+  schoolFire: "Kapalı Kapılar", threeNames: "Günü ve Saati", lastPage: "Yedi Dipnot", twentieth: "Saklanan Köz", aYear: "Sondan Bir Yıl", lullaby: "İkinci Kıta",
+  // Clerics
+  toll: "Çan", patentCure: "Şişelik derman", untie: "Çöz", wash: "Yıka", lampLit: "Elde fener", shortStraw: "Hadi bakalım",
+  comeHome: "Sisten Çağıran Çan", oneOfThem: "Mavi Şişe", notYet: "Nefes Al, Şimdi", layOut: "Son Bir Söz", behindMe: "Yanık Bırakılan Işık", markedStraw: "Kısa Çöp",
+  // Rogues
+  snare: "Tuzak", runOn: "İçinden geç", politeWord: "Kibar bir söz", tunnel: "Alttan geç", collect: "Tahsilat", fiveNotes: "Beş nota",
+  thirtyEighth: "Otuz Sekizinci Kış", ownGrave: "Gününden Önce", contract: "Kalan Son İş", roofFall: "Direkleri Çek", inFull: "Borç Kapanır", endPart: "İkimiz Birden",
+  // You
+  halberd: "Teber", hook: "Kancayla çek", breakRanks: "Safı Boz", headstone: "Mezar taşı", fillItIn: "Üstünü Ört", pin: "Mıhla", openSeason: "Av Mevsimi", bramble: "Böğürtlen", letItBurn: "Bırak Yansın",
+  pole: "Fener sırığı", setLamp: "Yere fener koy", allLamps: "Sokağın Bütün Fenerleri", oneMoreVerse: "Bir kıta daha", sourNote: "Bozuk nota", unfinishedSong: "Yarım Kalan Türkü",
+  // Them
+  bite: "Saldırı", venomBite: "Zehirli ısırık", chill: "Donduran ısırık", sling: "Atış", darkBolt: "Kara ok", touch: "Soğuk el", gnaw: "Kemirme", mendAlly: "Bataklık ilacı", web: "Ağ", hex: "Büyü", beckon: "Çağırma", hurl: "Fırlatma", cudgel: "Sopa",
+  charge: "Hücum", slam: "Ezme", sweep: "Geniş savuruş", volley: "Ok yağmuru", aimed: "Nişan alıyor", blizzard: "Tipi", gaze: "Bakış", warcry: "Savaş narası", shadowstep: "Karanlıktan", raiseDead: "\"Kalk.\"", greatSweep: "Kral savuruşu",
+  keepHouse: "Ev işi", longNight: "Uzun Gece", byTheHand: "El ele",
+};
+/** Name, and what it means. */
+export const status: Record<string, [string, string]> = {
+  stun: ["Sersem", "Sıradaki turunu kaçırır. Ne yapmak üzereyse yarım kalır."],
+  root: ["Mıhlı", "Yürüyemez."],
+  slow: ["Ağırlaşmış", "Yarısı kadar yürür."],
+  weak: ["Güçsüz", "%40 daha az hasar verir."],
+  mark: ["İşaretli", "%35 daha çok hasar alır."],
+  poison: ["Zehirli", "Her turun sonunda can yakar."],
+  burn: ["Yanıyor", "Her turun sonunda can yakar."],
+  hidden: ["Gizli", "Kimse onu seçemez."],
+  taunt: ["Göz önünde", "Dört adım içindeki herkes ona gelir."],
+  brace: ["Siperde", "Yarı hasar alır."],
+  roused: ["Bilenmiş", "%30 daha çok hasar verir, daha uzağa yürür."],
+};
+export const ground: Record<string, [string, string]> = {
+  open: ["Açık zemin", ""],
+  rock: ["Kaya", "Adımı, oku, büyüyü durdurur. Birini üstüne itersen canı yanar."],
+  wall: ["Barikat", "Adımı, oku, büyüyü bir süre durdurur."],
+  stone: ["Mezar taşı", "Adımı, oku, büyüyü bir süre durdurur."],
+  lamp: ["Fener", "Yanında duran her tur %10 iyileşir. Karanlık yaklaşamaz."],
+  brazier: ["Mangal", "Geçilmez, etrafı aydınlatır."],
+  bog: ["Bataklık", "Bir adım iki adım sayılır. Burada hiçbir şey yanmaz."],
+  thorn: ["Diken", "Bir adım iki adım sayılır, üstelik keser."],
+  pit: ["Çukur", "Birini içine it: sert düşer, bir turunu kaybeder. Sonra çukur dolar."],
+  ice: ["Buz", "Üstüne itilen, kaymaya devam eder."],
+  trap: ["Tuzak", "Buraya ilk basan düşmanın ayağında kapanır."],
+  fire: ["Ateş", "Basanı yakar. {n} tur daha."],
+};
+export const does = {
+  hit: "{n} hasar", pierce: "zırhı tanımaz", drain: "hasarın %{n} kadarı kendisine can olur", execute: "canı %40'ın altındakine %{n} fazla",
+  push: "{n} kare iter", pull: "{n} kare yakına çeker",
+  set: "{n} tur {what}", setSelf: "kendisi {n} tur {what}",
+  heal: "canın %{n} kadarını iyileştirir", healSelf: "kendi canının %{n} kadarını iyileştirir", shield: "canın %{n} kadarı değerinde kalkan", shieldSelf: "kendine, canının %{n} kadarı değerinde kalkan", raise: "düşeni %{n} canla geri getirir",
+  ward: "sıradaki darbeyi savuşturan bir muska", wardSelf: "kendine bir muska", again: "bir hamle daha yapabilir", againOther: "ona bir hamle daha verir", clear: "üstündeki bütün dertleri alır", fleet: "yeniden yürüyebilir", fleetSelf: "yeniden yürüyebilir",
+  fire: "{n} tur yanan bir ateş bırakır", lay: { pit: "bir çukur açar", wall: "{n} tur duran bir barikat kurar", stone: "{n} tur duran bir mezar taşı diker", trap: "bir tuzak bırakır", thorn: "{n} tur kalan dikenler bırakır", lamp: "{n} tur yanan bir fener bırakır" },
+  leap: "oraya sıçrar", swap: "onunla yer değiştirir", ember: "bir kor geri verir", pay: "kendi canının %{n} kadarına mal olur", cool: "öteki hamleleri {n} tur erken hazır olur", call: "{n} kişi daha çağırır",
+};
+export const area: Record<string, string> = {
+  cross: "O kare ve yanındaki dört kare", square: "Üçe üç kare", ring: "Çevresindeki herkes", disc: "İki adım içindeki herkes", line: "Düz çizgide {n} kare", path: "Yolunun üstündeki herkes", bolt: "Çizgideki ilk kişi", row: "Bütün sıra",
+  arc: "Önündeki üç kare", foes: "Bütün düşmanlar", few: "En zayıf {n} düşman", party: "Bütün ekip", dark: "Işığın ulaşmadığı her kare",
+};
+export const fightUi = {
+  reach: "Menzil {lo} ile {hi} arası", close: "Yakından", self: "Hedefsiz", cd: "{n} turda bir", once: "Dövüşte bir kez", free: "Hamlesini harcamaz", key: "{key} tuşu", wait: "{n} tur daha", used: "Kullanıldı", first: "Üçüncü turdan sonra",
+  end: "Turu bitir", undo: "Geri al", auto: "Onlara bırak", autoTip: "Kendileri dövüşür, fena da dövüşmezler. Yeniden basarsan yönetimi sen alırsın.", skip: "Sona geç", retreat: "Geri çekil", stay: "Yok, kal",
+  retreatTip: "Bir tur daha darbe yerler, sonra ayakta kalan herkes eve döner. İş kaybedilir.",
+  mend: ["Onar", "Bir kor harca: seninkilerden biri %40 iyileşir, üstündeki dertlerden kurtulur."], again: ["Bir daha", "Bir kor harca: hamlesini yapmış biri bir hamle daha yapar."],
+  round: "{n}. tur", mine: "Sıra sende", theirs: "Sıra onlarda", hold: "{n} tur daha dayan", holdLast: "Son tur. Dayan", door: "Kapı ayakta kalmalı", waves: "{n} dalga daha yolda",
+  hp: "{of} candan {n}", onWhom: "{move}, hedef: {who}", onGround: "{move}, işaretli zemine", nothing: "Sıradaki tur bir şey yapamaz", tooFar: "Bu tur yetişemez",
+  steps: "{n} adım", armor: "yakın darbelerden %{n} az", dodge: "ok ve büyüden %{n} az", shield: "{n} kalkan", bones: "Biri kemiklerin üstünde durmazsa sıradaki tur yeniden kalkar",
+  smart: { near: "En yakındakine gider", alone: "Yalnız duranın üstüne gider", frail: "En çelimsize gider", hurt: "En ağır yaralıya gider", door: "Kapıya gider" },
+  who: "Sıra kimde?", what: "{name}: yürüt ya da bir hamle seç", where: "{move}: yerini seç", whoMend: "Kimin ihtiyacı var?", whoAgain: "Kim bir daha oynasın?", doneAll: "Herkes hamlesini yaptı", noTarget: "Menzilde kimse yok",
+  class: { warrior: "Bir savaşçının yanından kimse yürüyüp geçemez.", mage: "Yerinden kıpırdamamış büyücü %25 daha sert vurur.", cleric: "Rahibin yanında duran her tur biraz iyileşir.", rogue: "Düzenbaz vurduktan sonra yine yürüyebilir. Birini öldürürse adımları tazelenir." },
+  stillTurn: "{n} kişinin hamlesi var. Bitsin mi?", begin: "Başla",
+};
+/** One at a time, the first time each of them matters. */
+export const coach: Record<string, string> = {
+  walk: "Önce birini seç, sonra mavi bir kareyi. Herkes turda bir kez yürür, bir kez hamle yapar. Sırası sana kalmış.",
+  strike: "Aşağıdan bir hamle seç, ya da bir düşmana tıkla: yanına yürüyüp vursun. Gördüğün sayı neyse olacak olan odur. Burada hiçbir şey şansa kalmaz.",
+  intent: "Kırmızı çizgiler kimin peşinde olduklarını, kırmızı sayılar neye mal olacağını gösterir. Hiç yalan söylemezler.",
+  marked: "Kırmızı zemine ağır bir darbe inecek. Çekil oradan. Ya da hazırlananı it, darbe hiç gelmesin.",
+  end: "Herkes hamlesini yaptı. Turu bitir, gördüğün gibi olacak.",
+  shove: "Kayaya it, birbirlerine it, ateşe ya da çukura it. Darbenin kendisinden çok can yakar.",
+  flank: "Aynı düşmanın yanında seninkilerden ikisi varsa %25 daha sert vururlar.",
+  ember: "Biri düşmek üzere. Bir kor onu onarabilir, ya da birine ikinci bir hamle verebilir.",
+};
+export const mod: Record<string, string> = {
+  str: "{n} Güç", dex: "{n} Çeviklik", con: "{n} Dayanıklılık", int: "{n} Akıl", fai: "{n} İnanç", cha: "{n} Karizma",
+  hpPct: "%{n} can", dmgPct: "%{n} hasar", armor: "yakın darbelerden korunma %{n}", dodge: "ok ve büyüden korunma %{n}", crit: "%{n} yandan vuruş hasarı", critDmg: "%{n} yandan vuruş hasarı",
+  move: "Turda {n} adım", haste: "{n} tempo, her 12 tempo bir adım", lifesteal: "Verdiği hasarın %{u} kadarı can olur", regen: "Her tur canının %{u} kadarı iyileşir", thorns: "Yakın darbelerin %{u} kadarını geri verir",
+  healPct: "%{n} iyileştirme", startShield: "Dövüşe canının %{u} kadarı değerinde kalkanla başlar", mana: "Hamleler bir tur erken hazır olur", stunResist: "Sersemletilemez, itmesi daha zordur",
+  shieldBreak: "Her vuruş zırh düşürür", rage: "Canı azaldıkça %{n} değerine kadar hasar", payback: "Yakından vurana karşılık verir", execute: "Canı %40'ın altındakine %{n} hasar", opening: "Hiç yara almamış olana %{n} hasar",
+  burn: "Vuruşları tutuşturur", poison: "Vuruşları zehirler", slow: "Vuruşları ağırlaştırır", cleave: "Darbeler ikinci bir düşmanı da %{u} hasarla yakalar", taunt: "Üç adım içindeki düşmanlar önce ona gider", lastStand: "Her dövüşte öldürücü bir darbeden sağ çıkar",
+  dive: "Düşmanların arasından geçer, hep yandan vurur", healShield: "İyileştirmesi, %{u} büyüklüğünde bir kalkan da bırakır", revive: "Dövüşte bir kez, birinin düşmesini önler", soloPct: "Tek başına gönderilirse %{n} hasar ve can",
+  vsUndead: "Ölülere ve Kovuklara %{n} hasar", vsBeast: "Yabana ve ayazın yaratıklarına %{n} hasar", vsBoss: "Büyük düşmanlara %{n} hasar", still: "Yürümediyse %{n} hasar", jolt: "Bir şeye çarptırdığında %{n} acı",
+  partyRegen: "Bütün ekip her tur %{u} iyileşir", partyDmg: "Bütün ekip %{u} daha çok hasar verir", partyDodge: "Bütün ekip ok ve büyüden %{u} az hasar alır", freeOrder: "Her dövüşte bir kor bedava", frenzy: "Yakında, yanındaki dostlara da değer",
+  pack: "Hedefin yanındaki her dost için %{n} hasar", guards: "Yanında duran %{u} az hasar alır", ghost: "Her şeyin içinden geçer", rises: "Biri kemiklerin üstünde durmazsa, yanmadıysa da, yeniden kalkar",
+  goldPct: "%{n} iş kazancı", xpPct: "%{n} tecrübe", wagePct: "%{n} yevmiye", check: "Zar atışlarına {n}", corruptPct: "%{n} alınan karanlık", loyaltyDay: "Günde {n} sadakat", luck: "{n} şans",
+};

@@ -10,7 +10,11 @@ import { ANSWERS, CLUES, DOORS } from "../src/content/story";
 import { SKILLS, TRAITS } from "../src/content/people";
 import { BOSSES, ENEMIES, REGIONS, ROOMS } from "../src/content/world";
 import type { CastText } from "../src/locale/cast/types";
-import { fill, list, raw, t } from "../src/locale";
+import { cap, fill, list, low, raw, setLanguage, t } from "../src/locale";
+import { en } from "../src/locale/en";
+import { tr } from "../src/locale/tr";
+import { withSuffix } from "../src/locale/suffix";
+import { differ } from "../tools/tongue";
 
 const has = (path: string) => expect(raw(path), path).toBeTruthy();
 
@@ -59,5 +63,27 @@ describe("text", () => {
     expect(fill("{n} {n|night|nights}", { n: 1 })).toBe("1 night");
     expect(fill("{n} {n|night|nights}", { n: 4 })).toBe("4 nights");
     expect(t("ui.day", { day: 3 })).toBe("Day 3");
+  });
+});
+
+describe("Turkish", () => {
+  it("has everything the English has, and the same blanks to fill", () => {
+    expect(differ(en, tr)).toEqual([]);
+  });
+  it("hangs the right ending on a name", () => {
+    const said = (name: string) => ["i", "e", "de", "den", "in", "le"].map((x) => withSuffix(name, x)).join(" ");
+    expect(said("Marra")).toBe("Marra'yı Marra'ya Marra'da Marra'dan Marra'nın Marra'yla");
+    expect(said("Joss")).toBe("Joss'u Joss'a Joss'ta Joss'tan Joss'un Joss'la");
+    expect(said("Edmund Vane")).toBe("Edmund Vane'i Edmund Vane'e Edmund Vane'de Edmund Vane'den Edmund Vane'in Edmund Vane'le");
+    expect(withSuffix("Diken Ormanı", "nde")).toBe("Diken Ormanı'nda");
+    expect(["3", "6", "10", "40", "100"].map((n) => withSuffix(n, "e"))).toEqual(["3'e", "6'ya", "10'a", "40'a", "100'e"]);
+    expect(fill("{hero'in} sırası", { hero: "Yorick" })).toBe("Yorick'in sırası");
+  });
+  it("knows which i is which, and where the percent sign goes", () => {
+    setLanguage("tr");
+    expect([cap("insan"), low("Işık"), low("İşaretli")]).toEqual(["İnsan", "ışık", "işaretli"]);
+    expect(t("mod.hpPct", { n: "+12" })).toBe("+%12 can");
+    Object.keys(MOVES).forEach((k) => expect(moveDoes(k, 10), k).not.toMatch(/undefined|does\.|area\.|\{/));
+    setLanguage("en");
   });
 });

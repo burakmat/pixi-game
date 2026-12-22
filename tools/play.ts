@@ -87,6 +87,7 @@ await shoot(async (page, snap) => {
       if (await has(".landing")) { await once("landing"); return page.click(".landing .btn >> nth=0"); }
       if (await has(".choices")) { const t = await page.locator(".telling h2").innerText(); if (seen.size < 60) await once(`ev-${t.replace(/\W+/g, "")}`); return page.locator(".choices button[aria-disabled=false]").first().click(); }
       if (await has(".hud.night")) return page.waitForTimeout(300);
+      if (await has(".talk")) { await page.waitForTimeout(300); await page.keyboard.press("Escape"); return page.waitForTimeout(400); }
       const now = await page.locator(".day b").innerText();
       if (now !== day) {
         day = now;
@@ -124,9 +125,8 @@ await shoot(async (page, snap) => {
           await page.mouse.click(box.x + (near.x / 1024) * box.width, box.y + ((near.y - 20) / 576) * box.height);
           await page.waitForSelector(".talk", { timeout: 4000 }).catch(async (e) => { await snap(`no-talk-${day}`); throw e; });
           await once("talk");
-          await page.locator(".asks li button").nth((await page.locator(".asks li").count()) - 2).click();
-          await page.waitForTimeout(300);
-          if (await has(".talk")) await page.keyboard.press("Escape");
+          const asks = page.locator(".asks li button:not([aria-disabled=true])");
+          await asks.nth(Math.max(0, (await asks.count()) - 2)).click();
         }
         return;
       }

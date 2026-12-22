@@ -413,7 +413,7 @@ export function Bout({ setup, name, where, horn, again = false, done: tell }: Bo
             const fate = soon?.hp.get(u.id) ?? u.hp;
             return (
               <button key={u.id} type="button" className={`fighter ${u.hp <= 0 ? "out" : ""} ${u.id === sel ? "on" : ""} ${spent.has(u.id) ? "spent" : ""} ${mine && !busy && u.hp > 0 && fate <= 0 ? "dying" : ""}`} disabled={u.hp <= 0} aria-label={`${u.name}, ${t("fightUi.hp", { n: u.hp, of: u.maxHp })}`} onClick={() => tap(u.tile)}>
-                <Portrait a={{ ...a, wounds: (1 - p) * 100 }} size={us.length > 5 ? 3.4 : 4.6} />
+                <Portrait a={{ ...a, wounds: (1 - p) * 100 }} size={us.length > 4 ? 3.4 : 4.6} />
                 <b>{first(u.name)}</b>
                 <span className="bar hp"><i style={{ transform: `scaleX(${p})` }} />{u.shield > 0 && <u style={{ transform: `scaleX(${Math.min(1, u.shield / u.maxHp)})` }} />}</span>
                 <small>{u.hp}/{u.maxHp}</small>

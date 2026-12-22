@@ -1,0 +1,60 @@
+/** What the notice says, and what they tell you when they come home, in Turkish. In the order of the titles in tr.world.ts. */
+type Job = [string, string];
+export const jobs: Record<string, Job[]> = {
+  marsh: [
+    ["Goblinler çaldıklarını yemeyi bırakmış. Her akşam kampın arkasındaki çukura taşıyor, elleri boş dönüyorlar.", "Çukur ekmek doluydu, hiçbir şey dokunmamıştı. Goblinlere sofrada bir yer boş bırakmaları söylenmiş."],
+    ["Low Sallow'da arpa hâlâ tarlada, karın altında, kapkara. Ambarda goblinler var. Evde kimse yok.", "Goblinler ambardan çıktı. Çiftlik evinde akşam yemeği sofradaydı, buz gibi."],
+    ["Buzun altında ışıklar görmüşler, sıra sıra, kuzeye gidiyormuş. Goblinler peşlerine takılmaya başlamış.", "Bataklık gazıydı, diyorlar. Hepsi söylüyor, birbiri ardına, sen sormadan."],
+    ["Salcı geçen kış çıkıp gittiğinden beri sal bağlı duruyor. Bu kıyıdaki çanı çal, karşıdan hâlâ biri cevap verir.", "İp goblinlerin elindeymiş. Çanı bu açıklıyor. Çoğu geceninkini."],
+    ["Değirmenci gitti, çark bir aydır donuk. Karanlık çökünce taşların döndüğü duyuluyor.", "Goblinlermiş, kemik öğütüyorlarmış. Çarkı onlar onarmamış. Kimsenin onarmadığına yemin ettiler."],
+    ["Pes bir sesi var, bir tek o şarkıyı biliyor. Goblinler yerin etrafına çit çekmiş.", "Çamurda bir delik vardı, içinden ılık hava geliyordu. Doldurdular. Bütün gün sürdü."],
+  ],
+  wood: [
+    ["Geceleri sokak boyunca gidiyor, her kapıda duruyor. Hiçbirini zorlamamış. Dün gece bir ışık eksikti, orada daha uzun bekledi.", "Yaşlıydı, bir deri bir kemikti, ayağına tel dolanmıştı. Uyuduğu yeri buldular. Oradan senin bacan görünüyor."],
+    ["Ashing'deki dul kadın bir haftadır oduna çıkmıyor. Kendisi durunca onun da durduğunu söylüyor.", "Bir şey ısınmak için oraya yuva yapmış. Kadın odunun birazı olduğu gibi kalsın istedi."],
+    ["Açıklığın kenarında beş çift, yan yana, burunları ağaçlara dönük. Ocaklar hâlâ yanıyordu. O günden beri hayvanlar iyice sokuldu.", "Hayvanları kovaladılar, çıplak ayak izlerini dereye kadar sürdüler. Karşı kıyıda iz yoktu."],
+    ["Patika boyunca her ağaçta, el hizasında. Biri eve yolunu yoklaya yoklaya bulmaya çalışmış gibi.", "Isıran şey öldü. Yolunu yoklayan da son ağaca kadar gelebilmiş."],
+    ["Harl'da bir inek ağaçların arasına girdi. Dam yüksekliğinde, sarılmış, asılı buldular. Şimdi kuyuya giden yol bir uçtan bir uca beyaz.", "Kuyuya kadar yaktılar. Tutuşması uzun sürdü, saç gibi koktu."],
+    ["Avcı kırk tuzak kurmuş, otuz dokuzundan dönmüş. Sonuncusuna başkası baksın diye para veriyor.", "Bir çizmenin üstüne kapanmıştı. Gerisini hayvanlar halletmiş. Avcı parayı çizmeye bakmadan saydı."],
+  ],
+  road: [
+    ["Geçiş kulübesi iki kıştır boş. Üst pencerede ışık var, birileri de geçiş parası topluyor.", "Haydutlarmış. Lambayı geldiklerinde yanar bulduklarına, bir kez olsun gaz koymadıklarına yemin ettiler."],
+    ["Altı araba, demirine kadar yanmış. Kapılar iple bağlanmış, düğümler iç taraftaymış. Kalanı eşeleyen adamlar görülmüş.", "Leşçiler gitti. Arabacıların neyi dışarıda tutmaya çalıştığını kimse bilmiyor."],
+    ["Marrow Cross'taki şapele kırk davetli girdi, paltoları hâlâ orada. Avluda atları satan adamlar var.", "Atlar yuvasına döndü. Şapelde biri pastayı kesmişti, her tabakta bir dilim vardı, kimse kendininkine dokunmamıştı."],
+    ["Paralarını alıyor, düzgünce yatırıyor, gözlerini kapatıyor. Sağ kalan birine, o kadını görmesinler diye yaptığını söylemiş.", "Yol boyu konuştu. Yalnız orada yatar bulduklarını soymuş, öyle dedi. Çok kişiymiş."],
+    ["Geçit yolundan on bir araba tuz kendi başına indi, sırasını bozmadan, arabacıların hep durduğu yerde durdu. Başında kimse olmadığını başkaları da fark etti.", "Tuz sağlam. Katırları kuzeye döndürmek mümkün değil. Kim denerse denesin, ne verirse versin."],
+    ["Muhtar dört yol ağzında dokuz kişi astırdı, dokuz ip bağlattı. Şimdi ağacın altında bir çete var, kimseyi sayacak kadar yaklaştırmıyorlar.", "İnsanları uzak tutsunlar diye para almışlar, parayı kimin verdiği söylenmemiş. Onuncu ip yeniydi, üstünde bir ad vardı. Sen sormadan yaktılar."],
+  ],
+  barrows: [
+    ["Eski kapılardan biri açık duruyor, önündeki kar çiğnenmiş, dümdüz. İzlerin hepsi dışarı çıkıyor.", "Bulabildiklerini yerine koydular, kapıyı kapattılar. Sonra biri yoklayacak mı diye orada biraz beklediler."],
+    ["Pazartesi kazmaya çıktı, küreksiz indi. Birinin çoktan başlamış olduğunu söylüyor, öbür taraftan.", "Kürek çimenin üstünde dikili duruyordu, tertemiz. Eve, sahibine getirdiler. Sizde kalsın, dedi."],
+    ["Her sabah yolda kemikler var, uç uca dizilmiş. Her sabah biraz daha aşağıdalar.", "Kıpırdamadan duranları topladılar, gerisini kırdılar. Dizi senin kapını gösteriyordu."],
+    ["Höyükleri soyan adam her şeyi yerine koydu: yüzükleri, kupaları, tarakları. İşe yaramadı. Hâlâ evine geliyorlar.", "Yüzüklerin peşinde değillermiş. Ona bir şey sormak istemişler, öyle diyor. O da evde yokmuş gibi yapmış."],
+    ["En eski mezarın üstünde bir taş var, altında bir şey üç kez vuruyor, büyük bir sabırla. Çobanlar artık oraya çıkmıyor.", "Şimdi sessiz. Bunun için taşı kaldırmaları gerekti. Taşın alt yüzünde biri çetele tutmuştu."],
+    ["Büyük tepede toprak kaydı. Koyunların hepsi aynı yöne dönüp yatıyor, ölüler de erken kalkmaya başladı.", "Onları yeniden yatırdılar. Tepenin içinden, çok derinden, biri teşekkür etti."],
+  ],
+  pass: [
+    ["Köpekler kızağı kendi başlarına eve getirdi. Kürkler hâlâ sıcaktı. Dizginler kesilmemiş, bırakılmıştı.", "Kızağın peşindeki şeyi öldürdüler. Adamı kovalamıyormuş. Adamla arasını açık tutuyormuş."],
+    ["Yüksek barınaktan duman tütüyor, orada onu yakacak kimse yok. Çevresinde bir şeyler oturuyor, halka olmuş.", "Halka dağıldı. Ateşte tek bir odun vardı, çapraz konmuş. Senin ocağına odun nasıl konursa öyle."],
+    ["Geçidin omzundan kar koptu, ağaçları da götürdü. Altından bir yol çıktı, bir de sıra sıra kapılar.", "Kapıların ardında yine kar vardı. Kapılara yaslanıp uyuyan şeyler öldü."],
+    ["Bütün gün sırtta, göz önünde oturuyorlar. Alacakaranlıkta sayıları azalıyor. Köyün dört gecelik lamba yağı kaldı.", "Sırt boş. Köy lambaları söndürdü, sonra yine yaktı. Nedenini kimse söylemek istemiyor."],
+    ["Yukarıda on bir kişi kara gömüldü. Sobaları iyi, kapıları kötü. Orada bir şey kapıyı öğrenmiş.", "On biri de indi. İçlerinden biri dönüp dönüp en arkada kim var diye bakıyor."],
+    ["Buzulun altındaki handa camlar her gece buğulanıyor, bir ağız yüksekliğinde. Dıştan.", "Uyumayıp beklediler, geldi. Sabah silinecek bir cam daha vardı. İkinci katta."],
+  ],
+  deep: [
+    ["Kayanın altında biri dört sesle şarkı söylüyor, salıdan beri nefes almak için durmadı.", "Susturdular. Kendilerinin de mırıldandığını ancak eve yaklaşınca fark ettiler."],
+    ["Köydeki bütün aynalar duvara çevrilmiş. Çok iyiyiz, diyorlar, içeri buyurmaz mısınız.", "İçeri girmediler. Kapıların ardında duran şey sonunda onların yanına çıktı."],
+    ["Karlı bir merdiven, üstünde bir sürü çıplak ayak izi. Hiçbiri yukarı dönmemiş.", "İzler nereye kadar indiyse oraya kadar indiler. Dipte herkes ayakkabısını çıkarmış, düzgünce dizmişti."],
+    ["Her gece çevresine diz çöküp ona, onu gördün mü diye soruyorlar. Dün gece cevap verdi.", "Kuyunun üstü örtüldü. Diz çökenlerden bazılarının hâlâ bir adı vardı. Kalktılar, evin yolunu sordular."],
+    ["Karanlığın kıyısında bir lamba vardı, bir de işi onu doldurmak olan bir adam. Pazar günü söndü.", "Yeniden yaktılar. Adam altında oturuyordu, yağ kucağındaydı, üşümüyordu."],
+    ["Üç yolcuyu durdurup seni sormuş: uyuyor muymuşsun, ateş geceye saklanıyor muymuş. Pek nazikmiş.", "Bir daha sormayacak. Onların adlarını da biliyordu, sonuna kadar da adlarıyla konuştu."],
+  ],
+  delve: [
+    ["Değirmenin mahzenini su basmış. Su hamam gibi sıcak, altında bir merdiven var.", "Çıktıklarında su çekilmişti. Suyun izi tavandaydı."],
+    ["Ne bir şirket var, ne bir moloz yığını, işçileri hatırlayan da yok. Direklerin hepsi taze ağaç.", "Taşıyabildiklerini çıkardılar. Aşağıdaki her kazma solak bir el için yapılmıştı."],
+    ["Aziz Orrin'in kütüphanesi yüz yıl önce tepenin altında kaldı. Bu hafta kuyudan bir sayfa çıktı, mürekkebi ellere bulaştı.", "Sıralar boştu, iskemlelerden biri sıcaktı. Sıranın üstündekini okumadılar."],
+    ["Otuz üçüncü evin altında kırk basamaklı bir merdiven var. Çıkarken de sayın.", "İnerken kırk saydılar, çıkarken kırk bir. Bunu konuşmamaya karar verdiler."],
+    ["Ölü evlerden eşya satın alır, her birine etiket bağlardı. Bir odayı kilitledi, anahtarını bir daha görmeyeceği birine verdi.", "İçerideki etiketlerin hepsi sıralıydı. Sonuncusu boştu, boş bir sandalyeye bağlanmıştı."],
+    ["Kuyunun yarısında bir kapı var, önünde bir eşik, eşik de süpürülmüş.", "Evde kimse yoktu. Masada iki bardak vardı. Çıkarken kapıyı çekmeye dikkat ettiler."],
+  ],
+};
