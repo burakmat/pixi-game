@@ -2,16 +2,18 @@ import { useEffect, useState } from "react";
 import { play } from "../audio/audio";
 import { ITEMS } from "../content/items";
 import { SKILL_LEVELS, SKILL_TREE } from "../content/people";
-import { act, set, useStore } from "../game/store";
+import { ANSWERS, CLUES, CLUES_NEEDED } from "../content/story";
+import { act, getState, set, useStore } from "../game/store";
 import { list, raw, t } from "../locale";
 import { canWear, cleanse, dismiss, equip, learn, rosterCap, sell, setPay, spendPoint, unequip } from "../rules/guild";
 import { bondOf, BOND_FRIEND, BOND_SWORN, derive, LEVEL_XP, levelOf, maxHp, openSkillTier, totalStats, wageOf } from "../rules/people";
 import { sellPrice } from "../rules/quests";
+import { answer, hasClue, isOpen } from "../rules/story";
 import { SLOTS, STATS, type Adventurer, type Game, type Item } from "../rules/types";
 import { story } from "./Hire";
-import { Bar, Button, Doll, face, first, hpLeft, Icon, ItemIcon, itemName, ItemText, Panel, Portrait, Tip, Trait, useKeys, what } from "./ui";
+import { Bar, Button, Doll, face, first, Gifts, hpLeft, Icon, ItemIcon, itemName, ItemText, Panel, Portrait, Tip, Trait, useKeys, what } from "./ui";
 
-type Tab = "people" | "stash" | "fallen" | "chronicle";
+type Tab = "people" | "stash" | "fallen" | "chronicle" | "question";
 export function Book() {
   const s = useStore();
   const g = s.game!;
@@ -20,16 +22,12 @@ export function Book() {
   useEffect(() => { if (s.focus && g.roster.some((a) => a.id === s.focus)) setId(s.focus); }, [s.focus]);
   const a = g.roster.find((x) => x.id === id) ?? g.roster[0];
   const close = () => set({ panel: undefined, focus: undefined });
-  const step = (n: number) => {
-    if (tab !== "people" || !a) return;
-    play("page");
-    setId(g.roster[(g.roster.indexOf(a) + n + g.roster.length) % g.roster.length].id);
-  };
-  useKeys({ Escape: close, ArrowDown: () => step(1), ArrowUp: () => step(-1) });
+  const turn = (to: string) => { if (to !== a?.id) { play("page"); setId(to); } };
+  useKeys({ Escape: close });
   return (
     <Panel title={t("ui.bookTitle", { guild: g.guild })} onClose={close} className="ledger" side={
       <div className="tabs" role="tablist">
-        {(["people", "stash", "fallen", "chronicle"] as const).map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => { play("page"); setTab(k); }}>{t(`ui.tab.${k}`)}{k === "stash" && g.stash.length > 0 ? ` (${g.stash.length})` : ""}</button>)}
+        {(["people", "stash", "fallen", "chronicle", "question"] as const).filter((k) => k !== "question" || isOpen(g, k)).map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => { play("page"); setTab(k); }}>{t(`ui.tab.${k}`)}{k === "stash" && g.stash.length > 0 ? ` (${g.stash.length})` : ""}</button>)}
       </div>
     }>
       {tab === "people" && a && (
@@ -37,7 +35,7 @@ export function Book() {
           <div className="page left">
             <ul className="roll">
               {g.roster.map((x) => (
-                <li key={x.id}><button type="button" className={x.id === a.id ? "on" : ""} onClick={() => { play("page"); setId(x.id); }}>
+                <li key={x.id}><button type="button" className={x.id === a.id ? "on" : ""} data-first={x.id === a.id || undefined} onFocus={() => turn(x.id)} onClick={() => turn(x.id)}>
                   <Portrait a={face(x)} size={3.4} />
                   <span><b>{x.name}</b><small>{x.questId ? t("ui.awayTag") : what(x)}</small><Bar kind="hp" n={hpLeft(x)} of={maxHp(x)} /></span>
                   {(x.points > 0 || openSkillTier(x) !== undefined) && <em className="hot">!</em>}
@@ -51,6 +49,7 @@ export function Book() {
       )}
       {tab === "stash" && <Stash g={g} />}
       {tab === "fallen" && <Fallen g={g} />}
+      {tab === "question" && <Question g={g} />}
       {tab === "chronicle" && <div className="page wide scroll"><Chronicle g={g} /></div>}
     </Panel>
   );
@@ -75,8 +74,8 @@ function Person({ g, a }: { g: Game; a: Adventurer }) {
         <div>
           <h3>{a.name}</h3>
           <p className="meta">{t("ui.whoIs", { race: t(`race.${a.race}`), cls: t(`cls.${a.cls}`).toLowerCase(), n: level })}{away && <>, <b>{t("ui.awayTag").toLowerCase()}</b></>}</p>
-          <p className="prose">{story(a)}</p>
           <div className="traits">{a.traits.map((x) => <Trait key={x} k={x} />)}</div>
+          <Gifts a={a} />
         </div>
       </div>
       <div className="gauges">
@@ -143,11 +142,12 @@ function Person({ g, a }: { g: Game; a: Adventurer }) {
             <small>{t("ui.aNight", { n: wageOf(a) })}</small>
           </div>
           <div className="row">
-            {a.corruption > 0 && <Tip content={t("ui.cleanseTip")}><Button sound={null} disabled={away || g.embers < 1} onClick={() => act((x) => cleanse(x, a.id)) && play("ember")}><Icon kind="ember" size={1.2} />{t("ui.cleanse")}</Button></Tip>}
+            {a.corruption > 0 && isOpen(g, "cleanse") && <Tip content={t("ui.cleanseTip")}><Button sound={null} disabled={away || g.embers < 1} onClick={() => act((x) => cleanse(x, a.id)) && play("ember")}><Icon kind="ember" size={1.2} />{t("ui.cleanse")}</Button></Tip>}
             {g.roster.length > 1 && <Button look="plain" disabled={away} onClick={() => (sure ? act((x) => dismiss(x, a.id)) : setSure(true))}>{sure ? t("ui.dismissSure") : t("ui.dismiss")}</Button>}
           </div>
         </section>
       </div>
+      <p className="prose past-of">{story(a)}</p>
     </div>
   );
 }
@@ -166,6 +166,36 @@ function Stash({ g }: { g: Game }) {
           </li>
         ))}
       </ul>
+    </div>
+  );
+}
+
+/** The back of the book: what the road has given away so far, and the line she reads at night. */
+function Question({ g }: { g: Game }) {
+  const known = CLUES.filter((c) => hasClue(g, c));
+  const asked = g.flags.asked === g.day;
+  const write = (a: (typeof ANSWERS)[number]) => {
+    if (!act((y) => answer(y, a))) return play("no");
+    play("page");
+    if (getState().game!.pending.length) set({ panel: undefined });
+  };
+  return (
+    <div className="spread question">
+      <div className="page left-wide scroll">
+        <h3>{t("story.question.title")}</h3>
+        {!known.length && <p className="empty">{t("story.question.empty")}</p>}
+        <ul className="clues">{known.map((c) => <li key={c} className="prose">{t(`story.question.clue.${c}`)}</li>)}</ul>
+        {known.length > 0 && known.length < CLUES.length && <p className="meta">{t("story.question.left", { n: CLUES.length - known.length })}</p>}
+      </div>
+      <div className="page answers">
+        <h3>{t("story.question.answer")}</h3>
+        {g.flags.answered ? <p className="prose">{t("story.question.yours")} <b>{t("story.question.options.keepers")}</b></p> : known.length < CLUES_NEEDED ? <p className="prose">{t("story.question.early", { n: CLUES_NEEDED - known.length })}</p> : (
+          <>
+            <p className="prose">{t(asked ? "story.question.wait" : "story.question.ask")}</p>
+            <ul>{ANSWERS.map((a) => <li key={a}><button type="button" disabled={asked} onClick={() => write(a)}>{t(`story.question.options.${a}`)}</button></li>)}</ul>
+          </>
+        )}
+      </div>
     </div>
   );
 }

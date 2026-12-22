@@ -169,6 +169,7 @@ function collar(p: Px, l: Look) {
 }
 function headgear(p: Px, l: Look) {
   const [main, trim] = l.garb;
+  if (l.bare) return;
   if (l.cls === "rogue" && l.hairStyle % 2 === 0) {
     const m = ellipse(p.mask(), X - 2, Y - 3, 18, 18);
     rect(m, X - 19, Y - 2, 12, 20);

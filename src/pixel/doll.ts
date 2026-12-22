@@ -1,3 +1,4 @@
+import { CAST } from "../content/cast";
 import type { ClassId, RaceId } from "../rules/types";
 import { GARB, HAIR, R, SKIN } from "./palette";
 import { ellipse, line, poly, Px, ramp, rect, type Ramp } from "./px";
@@ -23,23 +24,31 @@ export interface Look {
   eyes: string;
   mark: number;
   fem: boolean;
+  /** Nothing on the head, whatever their trade. */
+  bare?: true;
 }
 const EYES = ["#3a5c8c", "#4c7a4c", "#6b4428", "#3c3430", "#8c6a2c", "#5c4a7c"];
 
+/** The woman with the keys. She is nobody's adventurer, so she is not in the cast. */
+export const MARRA = { look: -1000, race: "human" as const, cls: "cleric" as const, name: "Marra" };
+const CAST_LOOKS = Object.values(CAST).map((c) => c.look);
+/** The cast are drawn as they were written. Strangers come out of their seed. */
 export function lookOf(a: { look: number; race: RaceId; cls: ClassId }): Look {
-  let s = a.look;
+  let s = Math.max(0, a.look);
   const take = (n: number) => {
     const v = s % n;
     s = Math.floor(s / n) + 13;
     return v;
   };
-  const fem = take(2) === 1;
-  const skin = SKIN[a.race][take(SKIN[a.race].length)];
-  const hair = HAIR[a.race][take(HAIR[a.race].length)];
-  const garb = GARB[a.cls][take(GARB[a.cls].length)];
+  const [skins, hairs, garbs] = [SKIN[a.race], HAIR[a.race], GARB[a.cls]];
+  const known = a.look < 0 ? CAST_LOOKS[-1 - a.look] : undefined;
+  const [fem, skin, hair, garb] = known ?? [take(2), take(skins.length), take(hairs.length), take(garbs.length)];
+  const [hairStyle, beard, brow, eyes, mark] = known?.slice(4) ?? [take(6), fem ? 0 : a.race === "dwarf" ? 1 + take(3) : a.race === "elf" ? 0 : take(4), take(3), take(EYES.length), take(7)];
+  if (a.look === MARRA.look)
+    return { race: "human", cls: "cleric", skin: ramp("#c8936c"), hair: ramp("#8c8890", 0.4), garb: [ramp("#4a4656", 0.35), ramp("#8e2f2b", 0.4), ramp("#2e2834", 0.3)], fem: true, hairStyle: 2, beard: 0, brow: 0, eyes: "#5c6c7c", mark: 0, bare: true };
   return {
-    race: a.race, cls: a.cls, skin: ramp(skin), hair: ramp(hair, 0.4), garb: garb.map((c) => ramp(c, 0.45)) as Look["garb"], fem,
-    hairStyle: take(6), beard: fem ? 0 : a.race === "dwarf" ? 1 + take(3) : a.race === "elf" ? 0 : take(4), brow: take(3), eyes: EYES[take(EYES.length)], mark: take(7),
+    race: a.race, cls: a.cls, skin: ramp(skins[skin % skins.length]), hair: ramp(hairs[hair % hairs.length], 0.4), garb: garbs[garb % garbs.length].map((c) => ramp(c, 0.45)) as Look["garb"], fem: !!fem,
+    hairStyle, beard, brow, eyes: EYES[eyes % EYES.length], mark,
   };
 }
 
@@ -261,7 +270,7 @@ export function adventurerFigure(a: { look: number; race: RaceId; cls: ClassId; 
           p.paint(poly(p.mask(), [x - 7, y], [x - 7, y - 5], [x - 2, y - 9], [x + 4, y - 9], [x + 7, y - 4], [x + 7, y - 2]), main, { depth: 2 });
           p.paint(rect(p.mask(), x + 3, y - 2, 2, 5), main, { rim: false });
         } else hairOn(p, x, y, l);
-        if (a.cls === "cleric") p.paint(rect(p.mask(), x - 6, y - 5, 13, 2), trim, { rim: false, onto: true });
+        if (a.cls === "cleric" && !l.bare) p.paint(rect(p.mask(), x - 6, y - 5, 13, 2), trim, { rim: false, onto: true });
         if (a.cls === "mage" && l.hairStyle % 3 === 0) {
           p.paint(poly(p.mask(), [x - 6, y - 4], [x - 6, y - 13], [x + 1, y - 9], [x + 6, y - 4]), main, { depth: 2 });
           p.paint(rect(p.mask(), x - 10, y - 5, 20, 2), main);

@@ -1,8 +1,10 @@
+import { REGIONS } from "../content/world";
 import { EVENTS, type Choice, type Effect, type EventDef, type Who } from "../content/events";
-import { addBond, bondOf, BOND_FRIEND, giveXp, makeAdventurer, maxHp, ownMods, totalStats } from "./people";
-import { makeItem, newBanner } from "./quests";
+import { addBond, bondOf, BOND_FRIEND, giveXp, levelOf, newcomer, maxHp, ownMods, totalStats } from "./people";
+import { houseQuest, makeItem, newBanner, raidQuest, taleQuest } from "./quests";
 import { int, pick, shuffle, weighted } from "./rng";
 import type { Adventurer, Game, Item, Pending, Quest, RegionId, StatKey } from "./types";
+import { strike } from "./story";
 import { emberMax, log, rosterCap, turnHollow } from "./guild";
 
 type EventPending = Extract<Pending, { t: "event" }>;
@@ -87,6 +89,9 @@ export function delveRoom(g: Game, d: DelvePending) {
   d.hero = pick(g, partyOf(g, q)).id;
 }
 
+/** Where trouble comes from, when it comes to you. */
+export const worstRegion = (g: Game): RegionId => (Object.keys(g.regions) as RegionId[]).filter((r) => r !== "deep" && g.day >= REGIONS[r].from).reduce((x, y) => (g.regions[y].threat > g.regions[x].threat ? y : x));
+
 export const checkBonus = (a: Adventurer, stat: StatKey) => {
   const m = ownMods(a);
   return Math.floor(totalStats(a, m)[stat] * 0.4) + (m.check ?? 0);
@@ -106,6 +111,7 @@ export function checkDc(g: Game, p: EventPending | DelvePending, c: Choice): num
 export const checkOdds = (bonus: number, dc: number) => Math.max(5, Math.min(95, (21 + bonus - dc) * 5));
 
 export function choiceOpen(g: Game, p: EventPending | DelvePending, c: Choice): boolean {
+  if ((c.needs && !g.flags[c.needs]) || c.unless?.some((f) => g.flags[f])) return false;
   if ((c.gold ?? 0) > g.gold || (c.embers ?? 0) > g.embers) return false;
   if (c.cls) {
     const q = p.questId ? g.active.find((x) => x.id === p.questId) : undefined;
@@ -138,6 +144,14 @@ export function resolveEvent(g: Game, index: number): EventResult | undefined {
   const effects = result.win ? c.win : (c.lose ?? []);
   if (p.t === "event") g.pending.shift();
   for (const e of effects) apply(g, p, e, result);
+  for (const id of EVENTS[p.event].opens ?? []) if (!g.flags[`open:${id}`]) {
+    g.flags[`open:${id}`] = 1;
+    result.changes.push({ k: "open", id });
+  }
+  for (const id of EVENTS[p.event].clues ?? []) if (!g.flags[`clue:${id}`]) {
+    g.flags[`clue:${id}`] = g.day;
+    result.changes.push({ k: "clue", id });
+  }
   dropEarlyArrivals(g);
   if (p.t === "delve") {
     p.event = "";
@@ -186,9 +200,9 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
     // A loan is a flat sum: it does not grow with the days like found gold does.
     case "loan": g.gold += e.n; r.changes.push({ k: "gold", n: e.n }); break;
     case "embers": {
-      const n = Math.min(e.n, emberMax(g) - g.embers);
+      const n = Math.max(0, Math.min(e.n, emberMax(g) - g.embers));
       g.embers += n;
-      r.changes.push({ k: "embers", n: e.n });
+      if (n) r.changes.push({ k: "embers", n });
       break;
     }
     case "rep": g.rep = Math.max(0, g.rep + e.n); r.changes.push({ k: "rep", n: e.n }); break;
@@ -220,7 +234,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       break;
     }
     case "bond": {
-      const group = e.who === "party" ? people(g, p, "party") : [...people(g, p, "hero"), ...people(g, p, "other")];
+      const group = e.who === "party" || e.who === "all" ? people(g, p, e.who) : [...people(g, p, "hero"), ...people(g, p, "other")];
       for (const a of group) for (const b of group) if (a.id < b.id) addBond(g, a.id, b.id, e.n);
       if (group.length > 1) r.changes.push({ k: "bond", n: e.n });
       break;
@@ -249,7 +263,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
         r.changes.push({ k: "full" }, { k: "rep", n: 8 });
         break;
       }
-      const a = makeAdventurer(g, { cls: e.cls, level: 1 + Math.floor(g.day / 9), quality: 1 });
+      const a = newcomer(g, { cls: e.cls, level: 1 + Math.floor(g.day / 9), quality: 1 });
       a.loyalty = 65;
       g.roster.push(a);
       r.changes.push({ k: "recruit", who: a.name, id: a.id });
@@ -291,6 +305,32 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       log(g, "returned", { name: a.name });
       break;
     }
+    case "raid": {
+      const able = home(g).filter((a) => a.wounds < maxHp(a) * 0.75).sort((a, b) => levelOf(b) - levelOf(a)).slice(0, 6);
+      const party = able.length ? able : home(g).slice(0, 6);
+      const q = e.house ? houseQuest(g, party.map((a) => a.id)) : raidQuest(g, worstRegion(g), party.map((a) => a.id));
+      for (const a of party) a.questId = q.id;
+      g.active.push(q);
+      g.pending.unshift({ t: "battle", questId: q.id });
+      break;
+    }
+    case "bargain":
+      if (e.id === "quiet") {
+        const id = worstRegion(g);
+        g.regions[id].threat = Math.max(0, g.regions[id].threat - 15);
+        g.flags[`quiet:${id}`] = g.day + 7;
+        r.changes.push({ k: "quiet", id });
+      } else if (e.id === "borrowed") r.changes.push({ k: "returned", who: g.fallen.findLast((f) => f.who.id === p.hero)?.who.name });
+      else if (e.id === "lighten") r.changes.push({ k: "lightened" });
+      strike(g, e.id, p.hero);
+      r.changes.push({ k: "step" });
+      log(g, "bargain");
+      break;
+    case "tale": g.board.unshift(taleQuest(g, e.tale, p.hero!)); break;
+    case "ending":
+      g.over = { win: true, reason: "siege", day: g.day, ending: e.ending };
+      log(g, `won_${e.ending}`, { guild: g.guild });
+      break;
     case "follow": g.flags[`follow:${e.event}`] = g.day + e.days; break;
     case "flag": g.flags[e.flag] = 1; break;
   }

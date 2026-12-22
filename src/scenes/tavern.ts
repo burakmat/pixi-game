@@ -2,11 +2,14 @@ import { Container, Graphics, Sprite, Texture } from "pixi.js";
 import { LONG_NIGHT } from "../content/world";
 import { list } from "../locale";
 import { fill } from "../locale";
-import { adventurerFigure, DOLL_H, DOLL_W, hollowed } from "../pixel/doll";
+import { adventurerFigure, DOLL_H, DOLL_W, hollowed, MARRA } from "../pixel/doll";
 import { cat, plainTable, plainTavern, roundTable } from "../pixel/furniture";
 import { Px } from "../pixel/px";
 import { fire } from "../pixel/scenery";
 import { bannerPx, icon } from "../pixel/icons";
+import { frost } from "../pixel/scenery";
+import { steps } from "../rules/story";
+import { emberMax } from "../rules/guild";
 import { bondOf, BOND_FRIEND, maxHp } from "../rules/people";
 import type { Adventurer, Game } from "../rules/types";
 import { Motes } from "./motes";
@@ -21,6 +24,10 @@ const ROWS = [246, 372];
 /** Two behind each table, so the table hides their legs and they read as sitting. */
 const SEATS = ROWS.flatMap((y) => COLUMNS.flatMap((x) => [{ x: x + 27, y: y + 13, row: y }, { x: x + 71, y: y + 13, row: y }]));
 const SEAT_ORDER = [2, 3, 0, 1, 4, 5, 8, 9, 6, 7, 10, 11];
+/** Where Marra stands: near the door, though she never looks at it. */
+const POST: P = [676, 200];
+/** How far in the wet prints have come, one bargain at a time. */
+const TRAIL: P[] = [[738, 184], [722, 194], [704, 200], [688, 208], [668, 209], [650, 212], [630, 211], [612, 208], [596, 204], [580, 200], [566, 194], [554, 187]];
 const STRANGERS: P[] = [[262, 322], [334, 322], [262, 398], [334, 398]];
 
 class Walker {
@@ -33,7 +40,7 @@ class Walker {
   seated = true;
   gone = false;
 
-  constructor(readonly who: Adventurer, key: string, at: P, pick: () => void, hover: (on: boolean) => void) {
+  constructor(readonly who: Pick<Adventurer, "id" | "look" | "race" | "cls" | "name"> & { gear?: Adventurer["gear"] }, key: string, at: P, pick: () => void, hover: (on: boolean) => void) {
     const f = () => adventurerFigure(who);
     this.still = tex(`doll:${key}`, () => f().body);
     this.stepping = tex(`dollstep:${key}`, () => f().step);
@@ -112,6 +119,11 @@ export class Tavern implements Scene {
   private people = new Map<string, Walker>();
   private strangers = new Map<string, Walker>();
   private fireGlow: Sprite;
+  private gloom: Graphics;
+  private kindled = 0;
+  private marra?: Walker;
+  private prints = new Container();
+  private rime: Sprite;
   private cold: Sprite;
   private shade: Graphics;
   private dark: Graphics;
@@ -133,7 +145,7 @@ export class Tavern implements Scene {
   private quiet = calm();
   private ended = false;
 
-  constructor(private on: { pick(id: string): void; stranger(id: string): void; bubble(b: Bubble | undefined): void; name(n: { x: number; y: number; text: string } | undefined): void }) {
+  constructor(private on: { light(): void; marra(): string; pick(id: string): void; stranger(id: string): void; bubble(b: Bubble | undefined): void; name(n: { x: number; y: number; text: string } | undefined): void }) {
     this.floor.sortableChildren = true;
     this.shade = new Graphics().rect(0, 0, W, H).fill(0xffffff);
     this.shade.blendMode = "multiply";
@@ -144,7 +156,12 @@ export class Tavern implements Scene {
     this.cold = this.light(DOOR[0], DOOR[1] - 30, 0x5fd8c4, 1.5, 0);
     this.dark = new Graphics().rect(0, 0, W, H).fill(0x070512);
     this.dark.alpha = 0;
-    this.root.addChild(this.room, this.banners, this.mantle, this.floor, this.shade, this.lights, this.motes.root, this.dark);
+    this.rime = new Sprite(tex("frost", frost));
+    this.rime.scale.set(2);
+    this.rime.alpha = 0;
+    this.gloom = new Graphics().rect(0, 0, W, H).fill(0x06050f);
+    this.gloom.eventMode = "none";
+    this.root.addChild(this.room, this.banners, this.mantle, this.prints, this.floor, this.shade, this.rime, this.gloom, this.lights, this.motes.root, this.dark);
     this.furnish();
   }
 
@@ -234,6 +251,8 @@ export class Tavern implements Scene {
   sync(g: Game) {
     const first = !this.game;
     this.game = g;
+    if (first && g.flags.lit) this.kindled = 1;
+    this.house(g);
     const home = g.roster.filter((a) => !a.questId);
     for (const [id, w] of this.people) {
       if (w.gone || home.some((a) => a.id === id)) continue;
@@ -271,7 +290,7 @@ export class Tavern implements Scene {
     });
 
     this.mantle.removeChildren();
-    const max = 3 + g.rooms.hearth;
+    const max = emberMax(g);
     for (let i = 0; i < max; i++) {
       const lit = i < g.embers;
       const s = new Sprite(tex(lit ? "i:ember" : "i:emberOut", () => icon(lit ? "ember" : "emberOut")));
@@ -301,12 +320,39 @@ export class Tavern implements Scene {
     const mix = (a: number, b: number) => Math.round(a + (b - a) * late01);
     this.shade.tint = (mix(196, 112) << 16) | (mix(170, 112) << 8) | mix(164, 150);
     this.cold.alpha = 0.55 * late01 ** 2;
+    this.rime.alpha = Math.max(0, late01 - 0.3) * 1.15;
     if (g.flags.cat && !this.catSprite) {
       this.catSprite = new Sprite(tex("cat", () => cat(true)));
       this.catSprite.position.set(580, 172);
       this.catSprite.zIndex = 190;
       this.floor.addChild(this.catSprite);
     }
+  }
+  /** Marra, and what the bargains have left on the floor. */
+  private house(g: Game) {
+    const here = !!g.flags.lit && !g.flags.marraGone;
+    if (here && !this.marra) {
+      const w = new Walker({ ...MARRA, id: "marra" }, "marra", POST, () => this.speak(w, this.on.marra()), (on) => this.on.name(on && !w.busy ? { x: w.root.x, y: w.root.y - DOLL_H - 4, text: MARRA.name } : undefined));
+      w.face(-1);
+      this.marra = w;
+      this.floor.addChild(w.root);
+    } else if (!here && this.marra) {
+      this.marra.root.destroy({ children: true });
+      this.marra = undefined;
+    }
+    this.prints.removeChildren();
+    TRAIL.slice(0, steps(g) * 3).forEach(([x, y], i) => {
+      const n = new Graphics().ellipse(0, 0, 4.5, 2.2).fill({ color: 0x0c1418, alpha: 0.75 }).ellipse(-5.5, 0, 1.8, 1.4).fill({ color: 0x0c1418, alpha: 0.75 }).ellipse(0.5, -0.6, 2.4, 0.8).fill({ color: 0x7fe0cc, alpha: 0.35 });
+      n.position.set(x, y + (i % 2 ? 4 : -3));
+      n.rotation = 0.15;
+      this.prints.addChild(n);
+    });
+  }
+  private speak(w: Walker, text: string) {
+    this.on.name(undefined);
+    this.on.bubble({ x: w.root.x, y: w.root.y - DOLL_H - 2, text, id: Math.random() });
+    setTimeout(() => !this.ended && this.on.bubble(undefined), 5200);
+    this.nextBark = Math.max(this.nextBark, 7000);
   }
   private person(a: Adventurer, at: P, pick: () => void) {
     const key = `${a.look}:${a.race}:${a.cls}:${a.gear.weapon?.base ?? ""}:${a.gear.weapon?.tier ?? 0}`;
@@ -356,7 +402,10 @@ export class Tavern implements Scene {
     if (dead) kinds.push("grief", "grief");
     if (g.day > 24) kinds.push("late", "late");
     if (g.flags.cat) kinds.push("cat");
-    const lines = list(`bark.${kinds[Math.floor(Math.random() * kinds.length)]}`);
+    // Mostly they talk like themselves.
+    if (a.cast) kinds.push(...Array(kinds.length + 1).fill("own"));
+    const kind = kinds[Math.floor(Math.random() * kinds.length)];
+    const lines = kind === "own" ? list(`cast.${a.cast}.${g.day > 26 && Math.random() < 0.5 ? "late" : "barks"}`) : list(`bark.${kind}`);
     const text = fill(lines[Math.floor(Math.random() * lines.length)], { other: friends[0]?.name.split(" ")[0] ?? "", dead: dead?.who.name.split(" ")[0] ?? "" });
     const b = { x: w.root.x, y: w.root.y - DOLL_H - 2, text, id: Math.random() };
     this.on.bubble(b);
@@ -369,6 +418,12 @@ export class Tavern implements Scene {
     for (const w of this.people.values()) w.update(dt);
     for (const w of this.strangers.values()) w.update(dt);
     const beat = this.quiet ? 0 : Math.sin(this.clock / 90) * 0.03 + Math.sin(this.clock / 37) * 0.02 + Math.sin(this.clock / 410) * 0.04;
+    const lit = !g || g.flags.lit ? 1 : 0;
+    this.kindled = Math.min(1, Math.max(0, this.kindled + (lit ? dt / 2400 : -1)));
+    this.gloom.alpha = lit ? 0.9 * (1 - this.kindled) ** 1.6 : 0.9;
+    this.lights.alpha = lit ? this.kindled : 0.16 + beat;
+    this.marra?.update(dt);
+    if (lit && this.kindled < 0.7 && Math.random() < dt / 24) this.motes.add({ x: FIRE[0] + rand(-12, 12), y: FIRE[1] + rand(0, 14), vx: rand(-60, 60), vy: rand(-130, -30), gravity: 40, wave: 20, life: rand(700, 1900), size: rand(2, 4), color: Math.random() > 0.5 ? 0xffc050 : 0xff8a34, add: true });
     const heat = g ? 0.72 + 0.28 * Math.min(1, g.embers / 3) : 1;
     this.fireGlow.scale.set((3.3 + beat * 3) * heat);
     this.fireGlow.alpha = (0.52 + beat) * heat;
@@ -397,7 +452,7 @@ export class Tavern implements Scene {
 
     this.sleeping += (this.wantSleep - this.sleeping) * Math.min(1, dt / 170);
     this.dark.alpha = this.sleeping * 0.93;
-    if (g && !this.wantSleep) {
+    if (g?.flags.lit && !this.wantSleep) {
       this.nextBark -= dt;
       if (this.nextBark < 0) {
         this.nextBark = rand(6500, 12000);

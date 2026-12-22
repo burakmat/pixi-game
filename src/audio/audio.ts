@@ -1,8 +1,11 @@
 import { pitch, SONGS, type Voice } from "./songs";
 
 /**
- * All sound is made here at runtime: plucked strings by feeding noise round a short loop, everything
- * else from oscillators and noise. There are no audio files.
+ * All sound is made here at runtime from oscillators and noise. There are no audio files.
+ *
+ * music: song -> musicBus -> tone (dread closes it) -> duck (big sounds push it down) -> master
+ * sounds: dry, room or far -> master
+ * master: compressor -> a soft ceiling at -1.2 dB, so nothing can clip whatever is stacked up
  */
 export interface Volumes {
   music: number;
@@ -16,44 +19,90 @@ try {
   // Blocked storage: defaults are fine.
 }
 
+/** Where a sound is heard from: at your hand, in the hall, or outside. */
+interface Out { dry: AudioNode; room: AudioNode; far: AudioNode }
+
 let ctx: AudioContext | undefined;
-let musicBus: GainNode, soundBus: GainNode, tone: BiquadFilterNode, hall: ConvolverNode;
+let musicBus: GainNode, musicFar: GainNode, soundBus: GainNode, soundFar: GainNode;
+let tone: BiquadFilterNode, toneFar: BiquadFilterNode, duck: GainNode, coldGain: GainNode;
+let sounds: Out;
+/** One slow hand and one slow throat, shared by every bow and voice, to spare an oscillator a note. */
+let bowSway: OscillatorNode, throatSway: OscillatorNode;
 let noiseBuf: AudioBuffer;
 let song: string | undefined;
-let songGain: GainNode | undefined;
+let songOut: { near: GainNode; far: GainNode } | undefined;
 let cursor = 0;
 let nextAt = 0;
 let fireOn = false;
 let fireGain: GainNode | undefined;
-let coldGain: GainNode | undefined;
 let dread = 0;
 
 /** Browsers only allow sound after a click or key, so this is called from the first one. */
 export function wake() {
   if (ctx) return void (ctx.state === "suspended" && ctx.resume());
   ctx = new AudioContext();
-  const limit = ctx.createDynamicsCompressor();
-  limit.threshold.value = -14;
-  limit.ratio.value = 6;
-  limit.connect(ctx.destination);
-  hall = ctx.createConvolver();
-  hall.buffer = echo(2.4);
-  const wet = ctx.createGain();
-  wet.gain.value = 0.32;
-  hall.connect(wet).connect(limit);
+  const gain = (value: number, ...to: AudioNode[]) => {
+    const g = ctx!.createGain();
+    g.gain.value = value;
+    for (const n of to) g.connect(n);
+    return g;
+  };
+  const ceiling = ctx.createWaveShaper();
+  ceiling.curve = Float32Array.from({ length: 4097 }, (_, i) => {
+    const v = i / 2048 - 1, a = Math.abs(v);
+    return Math.sign(v) * (a < 0.6 ? a : 0.6 + 0.27 * Math.tanh((a - 0.6) / 0.27));
+  });
+  ceiling.connect(ctx.destination);
+  const master = ctx.createDynamicsCompressor();
+  master.threshold.value = -12;
+  master.knee.value = 8;
+  master.ratio.value = 8;
+  master.attack.value = 0.004;
+  master.release.value = 0.2;
+  // The compressor turns everything up by about 6 dB on its own; this takes it back.
+  master.connect(gain(0.6, ceiling));
+
+  const hall = ctx.createConvolver();
+  hall.buffer = echo(3.8);
+  hall.connect(gain(0.9, master));
+
+  duck = gain(1, master, gain(0.3, hall));
   tone = ctx.createBiquadFilter();
   tone.type = "lowpass";
-  musicBus = ctx.createGain();
-  musicBus.connect(tone).connect(limit);
-  tone.connect(hall);
-  soundBus = ctx.createGain();
-  soundBus.connect(limit);
-  const send = ctx.createGain();
-  send.gain.value = 0.35;
-  soundBus.connect(send).connect(hall);
+  tone.connect(duck);
+  toneFar = ctx.createBiquadFilter();
+  toneFar.type = "lowpass";
+  toneFar.connect(hall);
+  toneFar.connect(gain(0.12, master));
+  musicBus = gain(0, tone);
+  musicFar = gain(0, toneFar);
+
+  soundBus = gain(0, master);
+  soundFar = gain(0, hall);
+  sounds = { dry: soundBus, room: gain(1, soundBus, gain(0.3, soundFar)), far: gain(1, gain(0.35, soundBus), soundFar) };
+
   noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate);
   const d = noiseBuf.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+
+  const sway = (hz: number) => { const o = ctx!.createOscillator(); o.frequency.value = hz; o.start(); return o; };
+  bowSway = sway(4.3);
+  throatSway = sway(5.1);
+  // Under the music as the nights run out: D, and the note beside it.
+  coldGain = gain(0, musicBus);
+  const cold = ctx.createBiquadFilter();
+  cold.type = "lowpass";
+  cold.frequency.value = 300;
+  cold.connect(coldGain);
+  for (const [f, cents] of [[73.4, 0], [77.8, 5]]) {
+    const o = ctx.createOscillator();
+    o.type = "sawtooth";
+    o.frequency.value = f;
+    o.detune.value = cents;
+    o.connect(cold);
+    o.start();
+  }
+
   setVolumes(volumes);
   setDread(dread);
   setInterval(schedule, 90);
@@ -75,44 +124,61 @@ export function setVolumes(v: Partial<Volumes>) {
     // Same as above.
   }
   if (!ctx) return;
-  musicBus.gain.setTargetAtTime(volumes.music ** 1.6 * 1.8, ctx.currentTime, 0.05);
-  soundBus.gain.setTargetAtTime(volumes.sounds ** 1.6, ctx.currentTime, 0.05);
+  for (const g of [musicBus, musicFar]) g.gain.setTargetAtTime(volumes.music ** 1.6 * 1.8, ctx.currentTime, 0.05);
+  for (const g of [soundBus, soundFar]) g.gain.setTargetAtTime(volumes.sounds ** 1.6, ctx.currentTime, 0.05);
 }
 
 /** 0 on the first night, 1 on the last: the music loses its top end and something hums under it. */
 export function setDread(n: number) {
   dread = n;
   if (!ctx) return;
-  tone.frequency.setTargetAtTime(9000 - 6200 * n * n, ctx.currentTime, 1);
-  if (coldGain) coldGain.gain.setTargetAtTime(0.028 * n * n, ctx.currentTime, 2);
+  // Once it is morning there is nothing left outside.
+  const d = song === "dawn" ? 0 : n;
+  for (const f of [tone, toneFar]) f.frequency.setTargetAtTime(9000 - 6200 * d * d, ctx.currentTime, 1);
+  coldGain.gain.setTargetAtTime(0.03 * d * d, ctx.currentTime, 2);
 }
 
+/** A big cold stone room: a short gap, then a tail that goes dark before it goes quiet. */
 function echo(seconds: number) {
-  const n = ctx!.sampleRate * seconds;
-  const b = ctx!.createBuffer(2, n, ctx!.sampleRate);
+  const rate = ctx!.sampleRate, n = rate * seconds, gap = rate * 0.02;
+  const b = ctx!.createBuffer(2, n, rate);
   for (let c = 0; c < 2; c++) {
     const d = b.getChannelData(c);
-    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 3.2;
+    let low = 0;
+    for (let i = gap | 0; i < n; i++) {
+      const t = (i - gap) / n;
+      low += (Math.random() * 2 - 1 - low) * (0.42 * (1 - t) ** 2 + 0.03);
+      d[i] = low * Math.exp(-5.5 * t) * (1 - t);
+    }
   }
   return b;
 }
 
 const strings = new Map<string, AudioBuffer>();
-function pluck(freq: number, seconds: number, damp: number): AudioBuffer {
-  const key = `${freq.toFixed(2)}:${damp}`;
+/** A plucked string: the shape of the pull, a little roughened, fed round a short loop that wears it smooth. */
+function pluck(freq: number): AudioBuffer {
+  const key = freq.toFixed(2);
   const hit = strings.get(key);
   if (hit) return hit;
   const rate = ctx!.sampleRate;
-  const b = ctx!.createBuffer(1, rate * seconds, rate);
+  const b = ctx!.createBuffer(1, rate * 4, rate);
   const d = b.getChannelData(0);
   const len = Math.round(rate / freq);
   const loop = new Float32Array(len);
   let last = 0;
-  for (let i = 0; i < len; i++) loop[i] = last = last * 0.45 + (Math.random() * 2 - 1) * 0.55;
+  for (let i = 0; i < len; i++) {
+    const x = i / len;
+    last = last * 0.9 + (Math.random() * 2 - 1) * 0.1;
+    loop[i] = (x < 0.22 ? x / 0.22 : (1 - x) / 0.78) + last * 0.9;
+  }
+  // Without this the loop keeps a constant push to one side, which is a thump and not a note.
+  const mean = loop.reduce((a, v) => a + v, 0) / len;
+  const peak = loop.reduce((a, v) => Math.max(a, Math.abs(v - mean)), 0);
+  for (let i = 0; i < len; i++) loop[i] = (loop[i] - mean) / peak;
   for (let i = 0; i < d.length; i++) {
     const at = i % len;
-    d[i] = loop[at];
-    loop[at] = (loop[at] * 0.5 + loop[(at + 1) % len] * 0.5) * damp;
+    d[i] = loop[at] * Math.min(1, (d.length - i) / rate);
+    loop[at] = (loop[at] * 0.5 + loop[(at + 1) % len] * 0.5) * 0.993;
   }
   strings.set(key, b);
   return b;
@@ -138,99 +204,236 @@ function osc(type: OscillatorType, from: number, to: number, at: number, len: nu
   o.stop(at + len + 0.05);
   return o;
 }
+function filter(type: BiquadFilterType, freq: number, q: number, out: AudioNode) {
+  const f = ctx!.createBiquadFilter();
+  f.type = type;
+  f.frequency.value = freq;
+  f.Q.value = q;
+  f.connect(out);
+  return f;
+}
 function hiss(at: number, len: number, type: BiquadFilterType, from: number, to: number, q: number, out: AudioNode) {
   const s = ctx!.createBufferSource();
   s.buffer = noiseBuf;
-  const f = ctx!.createBiquadFilter();
-  f.type = type;
-  f.Q.value = q;
+  s.loop = true;
+  const f = filter(type, from, q, out);
   f.frequency.setValueAtTime(from, at);
   f.frequency.exponentialRampToValueAtTime(Math.max(20, to), at + len);
-  s.connect(f).connect(out);
-  s.start(at, Math.random() * 1.2);
+  s.connect(f);
+  s.start(at, Math.random() * 1.9);
   s.stop(at + len + 0.05);
+  return f;
+}
+/** Two strings of equal weight cancel each other out every few seconds, which sounds like a machine. So the second is quieter. */
+function half(out: AudioNode) {
+  const g = ctx!.createGain();
+  g.gain.value = 0.45;
+  g.connect(out);
+  return g;
+}
+/** Vibrato that only comes in once the note has settled. */
+function sway(notes: OscillatorNode[], by: OscillatorNode, cents: number, at: number, settle: number) {
+  const depth = ctx!.createGain();
+  depth.gain.setValueAtTime(0, at + settle * 0.4);
+  depth.gain.linearRampToValueAtTime(cents, at + settle);
+  by.connect(depth);
+  for (const o of notes) depth.connect(o.detune);
+  // The shared oscillator never stops, so it would keep every note it ever moved.
+  notes[0].onended = () => by.disconnect(depth);
+}
+/** What a mouth does to a buzz. */
+const VOWELS = {
+  oo: [[390, 2.2, 1], [780, 5, 0.35], [2600, 8, 0.06]],
+  oh: [[470, 2.2, 1], [860, 5, 0.5], [2650, 8, 0.09]],
+  ah: [[720, 2.2, 1], [1150, 5, 0.6], [2850, 8, 0.15]],
+};
+function mouth(vowel: keyof typeof VOWELS, f: number, at: number, len: number, out: AudioNode, opensTo?: keyof typeof VOWELS) {
+  const into = ctx!.createGain();
+  VOWELS[vowel].forEach(([hz, q, level], i) => {
+    const g = ctx!.createGain();
+    g.gain.value = level;
+    g.connect(out);
+    // A singer never lets the first resonance fall below the note.
+    const band = filter("bandpass", Math.max(hz, f * 1.03), q, g);
+    if (opensTo) {
+      band.frequency.setValueAtTime(Math.max(hz, f * 1.03), at + len * 0.15);
+      band.frequency.linearRampToValueAtTime(Math.max(VOWELS[opensTo][i][0], f * 1.03), at + len * 0.6);
+    }
+    into.connect(band);
+  });
+  return into;
 }
 
-function note(voice: Voice, token: string, at: number, len: number, gain: number, out: AudioNode) {
-  if (voice === "drum") return drum(token, at, gain, out);
-  const f = pitch(token);
-  switch (voice) {
-    case "lute":
-    case "bass": {
-      const s = ctx!.createBufferSource();
-      s.buffer = pluck(f, voice === "bass" ? 2.2 : 1.8, voice === "bass" ? 0.992 : 0.994);
-      // The loop is a whole number of samples long, so high notes come out flat or sharp. This puts them right.
-      const rate = ctx!.sampleRate;
-      s.playbackRate.value = (f * (Math.round(rate / f) + 0.5)) / rate;
-      const g = ctx!.createGain();
-      g.gain.value = gain * (0.82 + Math.random() * 0.3);
-      s.connect(g).connect(out);
-      s.start(at + Math.random() * 0.012);
-      break;
+type Play = (token: string, at: number, len: number, gain: number, out: AudioNode) => void;
+const VOICES: Record<Voice, Play> = {
+  gut(token, at, _len, gain, out) {
+    const f = pitch(token), rate = ctx!.sampleRate;
+    const s = ctx!.createBufferSource();
+    s.buffer = pluck(f);
+    // The loop is a whole number of samples long, so high notes come out flat or sharp. This puts them right.
+    s.playbackRate.value = (f * (Math.round(rate / f) + 0.5)) / rate;
+    const g = ctx!.createGain();
+    g.gain.value = gain * 0.5;
+    s.connect(filter("lowpass", 950, 0.5, g));
+    g.connect(out);
+    s.start(at + Math.random() * 0.03);
+  },
+  bow(token, at, len, gain, out) {
+    const f = pitch(token), attack = Math.min(0.7, len * 0.35), all = len + 0.5;
+    const e = env(at, gain, attack, len - attack, 0.5, out);
+    const body = filter("peaking", 430, 1.1, e);
+    body.gain.value = 5;
+    const soft = filter("lowpass", 300, 0.4, body);
+    soft.frequency.setValueAtTime(300, at);
+    soft.frequency.linearRampToValueAtTime(Math.min(2000, 500 + f * 4), at + attack * 1.4);
+    soft.frequency.linearRampToValueAtTime(600, at + all);
+    sway([osc("sawtooth", f, f, at, all, soft, -2), osc("sawtooth", f, f, at, all, half(soft), 6)], bowSway, 13, at, Math.min(1.6, len));
+    hiss(at, all, "bandpass", 1900, 1500, 0.8, env(at, gain * 0.05, attack * 0.5, len - attack, 0.3, out));
+  },
+  dig(token, at, len, gain, out) {
+    const f = pitch(token), all = Math.min(len, 0.4) * 0.7 + 0.13;
+    const bite = filter("lowpass", 1500, 1.2, env(at, gain, 0.008, Math.min(len, 0.4) * 0.5, 0.13, out));
+    bite.frequency.setValueAtTime(1500, at);
+    bite.frequency.exponentialRampToValueAtTime(260, at + all);
+    osc("sawtooth", f, f, at, all, bite, Math.random() * 10 - 5);
+    hiss(at, 0.05, "bandpass", 1200, 700, 1, env(at, gain * 0.25, 0.002, 0.008, 0.04, out));
+  },
+  gurdy(token, at, len, gain, out) {
+    const f = pitch(token), attack = Math.min(2.5, len * 0.3), all = len + 1.6;
+    const e = env(at, gain, attack, len - attack, 1.6, out);
+    const nose = filter("peaking", 640, 2, e);
+    nose.gain.value = 7;
+    const soft = filter("lowpass", 700, 0.3, nose);
+    // The wheel is not quite round.
+    const wheel = ctx!.createGain();
+    wheel.gain.setValueAtTime(1, at);
+    for (let t = 0.7; t < len; t += 0.7 + Math.random() * 0.5) wheel.gain.linearRampToValueAtTime(0.72 + Math.random() * 0.28, at + t);
+    wheel.connect(soft);
+    osc("sawtooth", f, f, at, all, wheel, -2);
+    osc("sawtooth", f, f, at, all, half(wheel), 6);
+  },
+  flute(token, at, len, gain, out) {
+    const f = pitch(token), attack = Math.min(0.22, len * 0.3), all = len + 0.35;
+    const o = osc("triangle", f, f, at, all, filter("lowpass", f * 2.6, 0.4, env(at, gain, attack, len - attack, 0.35, out)));
+    o.detune.setValueAtTime(-35, at);
+    o.detune.linearRampToValueAtTime(0, at + attack * 1.3);
+    sway([o], throatSway, 9, at, Math.min(1.4, len));
+    // More air than note, to begin with.
+    const air = env(at, gain * 0.9, attack * 0.4, len * 0.15, len * 0.85, out);
+    hiss(at, all, "bandpass", f * 1.01, f, 9, air);
+    hiss(at, all, "bandpass", f * 3, f * 2.4, 1.5, env(at, gain * 0.13, attack * 0.5, len - attack, 0.3, out));
+  },
+  voice(token, at, len, gain, out) {
+    const f = pitch(token), attack = Math.min(0.35, len * 0.35), all = len + 0.55;
+    const e = env(at, gain, attack, len - attack, 0.55, out);
+    const lips = mouth("oo", f, at, all, e, len > 2 ? "ah" : "oh");
+    const o = osc("sawtooth", f, f, at, all, lips);
+    o.detune.setValueAtTime(-70, at);
+    o.detune.linearRampToValueAtTime(0, at + Math.min(0.24, len * 0.4));
+    sway([o], throatSway, 20, at, Math.min(1.8, len));
+    hiss(at, all, "bandpass", 1500, 1900, 0.9, env(at, gain * 0.07, attack * 0.5, len - attack, 0.5, out));
+  },
+  choir(token, at, len, gain, out) {
+    const f = pitch(token), attack = Math.min(0.6, len * 0.35), all = len + 0.5;
+    const lips = mouth("oh", f, at, all, env(at, gain, attack, len - attack, 0.5, out));
+    const o = osc("sawtooth", f, f, at, all, lips, Math.random() * 12 - 6);
+    // The second singer is the first one heard through a wandering delay.
+    const second = ctx!.createDelay(0.1), drift = ctx!.createGain();
+    second.delayTime.value = 0.018 + Math.random() * 0.012;
+    drift.gain.value = 0.0006;
+    throatSway.connect(drift).connect(second.delayTime);
+    o.connect(second).connect(lips);
+    o.onended = () => throatSway.disconnect(drift);
+  },
+  horn(token, at, len, gain, out) {
+    const f = pitch(token), attack = Math.min(0.5, len * 0.4), all = len + 0.4;
+    const bell = filter("lowpass", 180, 0.9, env(at, gain, attack, len - attack, 0.4, out));
+    bell.frequency.setValueAtTime(180, at);
+    bell.frequency.linearRampToValueAtTime(Math.min(1300, f * 7), at + Math.max(attack, len * 0.55));
+    bell.frequency.linearRampToValueAtTime(260, at + all);
+    for (const d of [-6, 5]) {
+      const o = osc("sawtooth", f, f, at, all, bell, d);
+      o.detune.setValueAtTime(d - 90, at);
+      o.detune.linearRampToValueAtTime(d, at + attack * 0.6);
     }
-    case "flute": {
-      const g = env(at, gain, 0.05, len * 0.75, 0.22, out);
-      const o = osc("triangle", f, f, at, len + 0.3, g);
-      const wob = ctx!.createOscillator();
-      const deep = ctx!.createGain();
-      wob.frequency.value = 5.2;
-      deep.gain.setValueAtTime(0, at);
-      deep.gain.linearRampToValueAtTime(f * 0.007, at + Math.min(0.4, len));
-      wob.connect(deep).connect(o.frequency);
-      wob.start(at);
-      wob.stop(at + len + 0.35);
-      hiss(at, Math.min(0.09, len), "bandpass", f * 2, f * 2, 3, env(at, gain * 0.18, 0.01, 0.02, 0.07, out));
-      break;
+  },
+  /** Cast bronze, minor third and all. */
+  bell(token, at, _len, gain, out) {
+    const f = pitch(token);
+    for (const [k, level, ring] of [[0.5, 0.4, 7], [1, 0.8, 5], [1.19, 0.4, 3.6], [1.5, 0.16, 2.6], [2, 0.5, 2.2], [2.74, 0.16, 1.2]]) {
+      osc("sine", f * k, f * k, at, ring, env(at, gain * level, 0.006, 0, ring - 0.01, out));
     }
-    case "strings":
-    case "choir":
-    case "low": {
-      const soft = ctx!.createBiquadFilter();
-      soft.type = "lowpass";
-      soft.frequency.value = voice === "low" ? 520 : voice === "choir" ? 850 : 2100;
-      soft.connect(env(at, gain * (voice === "low" ? 0.8 : 0.5), voice === "choir" ? 0.45 : voice === "low" ? 0.015 : 0.09, Math.max(0.02, len * 0.8 - 0.05), voice === "choir" ? 0.9 : 0.16, out));
-      for (const d of voice === "low" ? [0, 6] : [-9, 0, 8]) osc("sawtooth", f, f, at, len + 1, soft, d);
-      break;
-    }
-    case "bell": {
-      for (const [k, v] of [[1, 1], [2.76, 0.4], [5.4, 0.18]]) osc("sine", f * k, f * k, at, 3, env(at, gain * v, 0.004, 0, 2.8 / k ** 0.5, out));
-      break;
-    }
-  }
+  },
+  /** `i` in, `o` out. */
+  breath(token, at, len, gain, out) {
+    const [from, to] = token === "i" ? [900, 1900] : [1500, 620];
+    hiss(at, len, "bandpass", from, to, 1.3, env(at, gain, len * (token === "i" ? 0.7 : 0.25), 0.01, len * (token === "i" ? 0.25 : 0.7), out));
+  },
+  /** `D` the middle of a frame drum, `d` the same with the fingers, `t` the rim, `B` the big drum, `k` a door, `i` iron. */
+  drum(kind, at, _len, gain, out) {
+    if (kind === "D" || kind === "d") {
+      const g = gain * (kind === "D" ? 1 : 0.55);
+      osc("sine", 112, 62, at, 0.42, env(at, g, 0.003, 0.03, 0.38, out));
+      osc("triangle", 205, 150, at, 0.14, env(at, g * 0.22, 0.002, 0.01, 0.13, out));
+      hiss(at, 0.07, "lowpass", 900, 300, 0.6, env(at, g * 0.4, 0.002, 0.008, 0.06, out));
+    } else if (kind === "t") {
+      osc("triangle", 330, 290, at, 0.05, env(at, gain * 0.16, 0.001, 0.006, 0.045, out));
+      hiss(at, 0.06, "bandpass", 1300, 900, 1.1, env(at, gain * 0.5, 0.001, 0.006, 0.055, out));
+    } else if (kind === "B") {
+      osc("sine", 88, 38, at, 1, env(at, gain * 1.15, 0.004, 0.06, 0.95, out));
+      osc("triangle", 150, 62, at, 0.2, env(at, gain * 0.35, 0.002, 0.02, 0.18, out));
+      hiss(at, 0.24, "lowpass", 700, 160, 0.6, env(at, gain * 0.6, 0.002, 0.02, 0.22, out));
+    } else if (kind === "k") knock(at, gain, out);
+    else if (kind === "i") ring(at, 410, 0.4, gain * 0.4, out);
+  },
+};
+/** A fist on thick boards. */
+function knock(at: number, gain: number, out: AudioNode) {
+  osc("sine", 128, 74, at, 0.2, env(at, gain, 0.002, 0.02, 0.19, out));
+  osc("sine", 243, 214, at, 0.09, env(at, gain * 0.45, 0.001, 0.008, 0.085, out));
+  osc("triangle", 415, 390, at, 0.045, env(at, gain * 0.2, 0.001, 0.004, 0.04, out));
+  hiss(at, 0.04, "lowpass", 2200, 500, 0.6, env(at, gain * 0.5, 0.001, 0.004, 0.035, out));
 }
-function drum(kind: string, at: number, gain: number, out: AudioNode) {
-  if (kind === "K" || kind === "k") osc("sine", kind === "K" ? 130 : 105, 42, at, 0.32, env(at, gain * (kind === "K" ? 1.3 : 0.7), 0.003, 0.02, 0.3, out));
-  if (kind === "S") {
-    hiss(at, 0.16, "bandpass", 1900, 900, 0.8, env(at, gain * 0.8, 0.002, 0.01, 0.15, out));
-    osc("triangle", 210, 120, at, 0.12, env(at, gain * 0.6, 0.002, 0.01, 0.12, out));
-  }
-  if (kind === "h") hiss(at, 0.05, "highpass", 7000, 6000, 0.6, env(at, gain * 0.28, 0.001, 0.004, 0.045, out));
+/** Small dry wood: a block, a latch, a bead on a table. */
+function wood(at: number, f: number, gain: number, out: AudioNode) {
+  osc("sine", f, f * 0.93, at, 0.055, env(at, gain, 0.001, 0.004, 0.05, out));
+  osc("sine", f * 2.43, f * 2.3, at, 0.022, env(at, gain * 0.4, 0.001, 0.002, 0.02, out));
+  hiss(at, 0.014, "bandpass", f * 3.4, f * 2, 1, env(at, gain * 0.5, 0.0005, 0.002, 0.011, out));
+}
+/** Old iron, more clank than ring. */
+function ring(at: number, f: number, len: number, gain: number, out: AudioNode) {
+  for (const [k, level, d] of [[1, 1, 1], [2.32, 0.5, 0.6], [3.87, 0.25, 0.35]]) osc("sine", f * k, f * k * 0.995, at, len * d, env(at, gain * level, 0.001, 0.004, len * d - 0.005, out));
+  hiss(at, 0.02, "bandpass", f * 5, f * 3, 1, env(at, gain * 0.6, 0.0005, 0.003, 0.016, out));
 }
 
-const parsed = new Map<string, { voice: Voice; gain: number; steps: { token: string; len: number }[] }[]>();
+interface Track { voice: Voice; gain: number; far: boolean; length: number; at: Map<number, { tokens: string[]; len: number }> }
+const parsed = new Map<string, Track[]>();
 function sheet(name: string) {
   let s = parsed.get(name);
   if (!s) {
     s = SONGS[name].tracks.map((t) => {
-      const tokens = t.play.split(/\s+/).filter((x) => x && x !== "|");
-      return { voice: t.voice, gain: t.gain, steps: tokens.map((token, i) => {
-        let len = 1;
-        while (tokens[i + len] === "-") len++;
-        return { token, len };
-      }) };
+      const at: Track["at"] = new Map();
+      let length = 0;
+      for (const token of t.play.split(/\s+/)) {
+        if (!token || token === "|") continue;
+        const [what, times] = token.split("*");
+        if (what !== ".") at.set(length, { tokens: what.split("+"), len: Number(times ?? 1) });
+        length += Number(times ?? 1);
+      }
+      return { voice: t.voice, gain: t.gain, far: !!t.far, length, at };
     });
     parsed.set(name, s);
   }
   return s;
 }
 function schedule() {
-  if (!ctx || !song || !songGain || ctx.state !== "running" || volumes.music === 0) return;
+  if (!ctx || !song || !songOut || ctx.state !== "running" || volumes.music === 0) return;
   const step = 1 / SONGS[song].rate;
   if (nextAt < ctx.currentTime) nextAt = ctx.currentTime + 0.05;
   while (nextAt < ctx.currentTime + 0.35) {
     for (const t of sheet(song)) {
-      const s = t.steps[cursor % t.steps.length];
-      if (s.token !== "." && s.token !== "-") note(t.voice, s.token, nextAt, s.len * step, t.gain * 0.5, songGain);
+      const s = t.at.get(cursor % t.length);
+      if (s) for (const token of s.tokens) VOICES[t.voice](token, nextAt, s.len * step, t.gain * 0.5 * (0.9 + Math.random() * 0.2), t.far ? songOut.far : songOut.near);
     }
     cursor++;
     nextAt += step;
@@ -241,22 +444,27 @@ export function music(name: string | undefined) {
   if (song === name) return;
   song = name;
   if (!ctx) return;
-  const old = songGain;
+  const old = songOut;
   if (old) {
-    old.gain.setTargetAtTime(0, ctx.currentTime, 0.35);
-    setTimeout(() => old.disconnect(), 2500);
+    for (const g of [old.near, old.far]) g.gain.setTargetAtTime(0, ctx.currentTime, 0.5);
+    setTimeout(() => { old.near.disconnect(); old.far.disconnect(); }, 3500);
   }
-  songGain = undefined;
+  songOut = undefined;
+  setDread(dread);
   if (!name) return;
-  songGain = ctx.createGain();
-  songGain.gain.setValueAtTime(0.0001, ctx.currentTime);
-  songGain.gain.setTargetAtTime(SONGS[name].gain, ctx.currentTime + 0.25, 0.4);
-  songGain.connect(musicBus);
+  const start = (to: AudioNode) => {
+    const g = ctx!.createGain();
+    g.gain.setValueAtTime(0.0001, ctx!.currentTime);
+    g.gain.setTargetAtTime(SONGS[name].gain, ctx!.currentTime + 0.25, 0.4);
+    g.connect(to);
+    return g;
+  };
+  songOut = { near: start(musicBus), far: start(musicFar) };
   cursor = 0;
   nextAt = ctx.currentTime + 0.5;
 }
 
-/** The hearth, and with enough dread the thing outside. */
+/** The hearth. */
 export function fire(on: boolean) {
   fireOn = on;
   if (!ctx) return;
@@ -267,35 +475,25 @@ export function fire(on: boolean) {
     const s = ctx.createBufferSource();
     s.buffer = noiseBuf;
     s.loop = true;
-    const f = ctx.createBiquadFilter();
-    f.type = "lowpass";
-    f.frequency.value = 260;
-    s.connect(f).connect(fireGain);
+    s.connect(filter("lowpass", 240, 0.7, fireGain));
     s.start();
-    coldGain = ctx.createGain();
-    coldGain.gain.value = 0;
-    coldGain.connect(musicBus);
-    for (const [f0, d] of [[73.4, 0], [77.8, 5], [146.8, -7]]) {
-      const o = ctx.createOscillator();
-      o.type = "sawtooth";
-      o.frequency.value = f0;
-      o.detune.value = d;
-      const l = ctx.createBiquadFilter();
-      l.type = "lowpass";
-      l.frequency.value = 300;
-      o.connect(l).connect(coldGain);
-      o.start();
-    }
-    setDread(dread);
   }
-  fireGain.gain.setTargetAtTime(on ? 0.13 : 0, ctx.currentTime, 0.4);
+  fireGain.gain.setTargetAtTime(on ? 0.17 : 0, ctx.currentTime, 0.4);
 }
 function crackle() {
-  if (!ctx || !fireOn || ctx.state !== "running" || Math.random() > 0.42) return;
-  const at = ctx.currentTime + Math.random() * 0.1;
-  hiss(at, 0.02 + Math.random() * 0.03, "bandpass", 1500 + Math.random() * 3500, 900, 2, env(at, 0.05 + Math.random() * 0.12, 0.001, 0.002, 0.03, soundBus));
+  if (!ctx || !fireOn || ctx.state !== "running" || Math.random() > 0.36) return;
+  spit(ctx.currentTime + Math.random() * 0.1, 1);
+}
+function spit(at: number, gain: number) {
+  const f = 700 + Math.random() ** 2 * 3000;
+  hiss(at, 0.02 + Math.random() * 0.03, "bandpass", f, f * 0.6, 2, env(at, gain * (0.04 + Math.random() * 0.1), 0.001, 0.002, 0.03, soundBus));
 }
 
+/** How far the music drops for a sound, and for how long. Everything else just sits on top of it. */
+const HUSH: Partial<Record<Sound, [number, number]>> = {
+  knock: [0.12, 3], ignite: [0.2, 2.4], windup: [0.55, 1], interrupt: [0.3, 0.35], perfect: [0.3, 0.4], heroic: [0.35, 1.2], phase: [0.2, 1.8],
+  boom: [0.3, 1.2], ember: [0.5, 0.6], whisper: [0.35, 1.4], bad: [0.4, 1.2], good: [0.4, 1.4], horn: [0.5, 1.4], heartbeat: [0.6, 0.5], hit: [0.7, 0.1], crit: [0.6, 0.15], block: [0.7, 0.1], down: [0.6, 0.3], save: [0.35, 0.9], rise: [0.5, 1],
+};
 const last: Record<string, number> = {};
 export type Sound = keyof typeof SOUNDS;
 export function play(name: Sound) {
@@ -304,41 +502,187 @@ export function play(name: Sound) {
   // Ten hits on one tick should not be ten times as loud.
   if (at - (last[name] ?? -1) < 0.045) return;
   last[name] = at;
-  SOUNDS[name](at, soundBus);
+  const hush = HUSH[name];
+  if (hush) {
+    duck.gain.cancelScheduledValues(at);
+    duck.gain.setTargetAtTime(hush[0], at, 0.03);
+    duck.gain.setTargetAtTime(1, at + hush[1], 0.5);
+  }
+  SOUNDS[name](at, sounds);
 }
-const chime = (notes: string[], gap: number, gain: number) => (t: number, o: AudioNode) => notes.forEach((n, i) => note("bell", n, t + i * gap, 0.3, gain, o));
-const lute = (notes: string[], gap: number, gain: number) => (t: number, o: AudioNode) => notes.forEach((n, i) => note("lute", n, t + i * gap, 0.5, gain, o));
-const jitter = (n: number) => n * (0.9 + Math.random() * 0.2);
+const jitter = (n: number) => n * (0.92 + Math.random() * 0.16);
+const { gut, bow, voice, choir, horn, bell, breath, drum } = VOICES;
 const SOUNDS = {
-  hover: (t: number, o: AudioNode) => hiss(t, 0.02, "bandpass", 2600, 2000, 2, env(t, 0.05, 0.001, 0.003, 0.02, o)),
-  click: (t: number, o: AudioNode) => { osc("triangle", 330, 180, t, 0.05, env(t, 0.18, 0.001, 0.008, 0.05, o)); hiss(t, 0.03, "bandpass", 1800, 900, 1.5, env(t, 0.12, 0.001, 0.004, 0.03, o)); },
-  no: (t: number, o: AudioNode) => { osc("triangle", 150, 95, t, 0.12, env(t, 0.24, 0.002, 0.03, 0.1, o)); },
-  page: (t: number, o: AudioNode) => { hiss(t, 0.16, "bandpass", 900, 4200, 0.9, env(t, 0.16, 0.03, 0.03, 0.12, o)); hiss(t + 0.09, 0.08, "highpass", 3000, 5000, 0.7, env(t + 0.09, 0.07, 0.01, 0.01, 0.07, o)); },
-  coin: (t: number, o: AudioNode) => { [0, 0.06, 0.13].forEach((d, i) => { const f = jitter(2300 + i * 420); osc("sine", f, f, t + d, 0.2, env(t + d, 0.1, 0.001, 0.005, 0.18, o)); osc("sine", f * 1.51, f * 1.51, t + d, 0.12, env(t + d, 0.05, 0.001, 0.003, 0.1, o)); }); },
-  equip: (t: number, o: AudioNode) => { hiss(t, 0.09, "bandpass", 3200, 1500, 3, env(t, 0.2, 0.002, 0.01, 0.08, o)); osc("square", 620, 560, t + 0.04, 0.08, env(t + 0.04, 0.03, 0.001, 0.01, 0.08, o)); },
-  build: (t: number, o: AudioNode) => { [0, 0.16, 0.3].forEach((d) => { osc("triangle", jitter(240), 90, t + d, 0.09, env(t + d, 0.4, 0.001, 0.01, 0.09, o)); hiss(t + d, 0.05, "bandpass", 1500, 700, 1, env(t + d, 0.25, 0.001, 0.004, 0.05, o)); }); },
-  night: (t: number, o: AudioNode) => { note("bell", "D4", t, 1, 0.26, o); note("bell", "A3", t + 0.7, 1, 0.22, o); hiss(t, 1.8, "lowpass", 300, 900, 0.8, env(t, 0.12, 0.7, 0.2, 0.9, o)); },
-  dawn: lute(["D4", "A4", "D5"], 0.11, 0.4),
-  send: lute(["D4", "F4", "A4", "D5"], 0.07, 0.45),
-  learn: chime(["D5", "F5", "A5", "D6"], 0.07, 0.14),
-  level: chime(["A5", "D6", "F6", "A6"], 0.08, 0.12),
-  die: (t: number, o: AudioNode) => { for (let i = 0; i < 7; i++) { const d = i * 0.07 + i * i * 0.008; osc("triangle", jitter(900), 420, t + d, 0.03, env(t + d, 0.22 - i * 0.02, 0.001, 0.003, 0.03, o)); } },
-  good: lute(["D4", "F#4", "A4", "D5", "F#5"], 0.08, 0.45),
-  bad: (t: number, o: AudioNode) => { note("low", "D3", t, 0.35, 0.5, o); note("low", "G#2", t + 0.24, 0.7, 0.5, o); },
-  swing: (t: number, o: AudioNode) => hiss(t, 0.09, "bandpass", jitter(1100), 2600, 1.4, env(t, 0.11, 0.02, 0.01, 0.06, o)),
-  hit: (t: number, o: AudioNode) => { osc("triangle", jitter(190), 60, t, 0.1, env(t, 0.42, 0.001, 0.01, 0.1, o)); hiss(t, 0.07, "lowpass", jitter(2600), 500, 0.8, env(t, 0.3, 0.001, 0.008, 0.06, o)); },
-  crit: (t: number, o: AudioNode) => { osc("sawtooth", 260, 45, t, 0.2, env(t, 0.32, 0.001, 0.02, 0.2, o)); hiss(t, 0.16, "bandpass", 3800, 700, 0.7, env(t, 0.5, 0.001, 0.02, 0.14, o)); },
-  block: (t: number, o: AudioNode) => { for (const k of [1, 1.47, 2.09]) osc("square", jitter(840) * k, 760 * k, t, 0.13, env(t, 0.045, 0.001, 0.01, 0.13, o)); hiss(t, 0.04, "highpass", 4000, 3000, 1, env(t, 0.14, 0.001, 0.003, 0.03, o)); },
-  arrow: (t: number, o: AudioNode) => { osc("triangle", 260, 520, t, 0.05, env(t, 0.13, 0.001, 0.01, 0.05, o)); hiss(t + 0.02, 0.14, "bandpass", 3000, 1300, 3, env(t + 0.02, 0.1, 0.01, 0.03, 0.1, o)); },
-  magic: (t: number, o: AudioNode) => { osc("sine", jitter(480), 1250, t, 0.18, env(t, 0.1, 0.02, 0.03, 0.14, o)); osc("triangle", jitter(720), 1700, t, 0.15, env(t, 0.05, 0.02, 0.02, 0.12, o)); },
-  heal: chime(["A4", "E5", "A5"], 0.05, 0.07),
-  shield: (t: number, o: AudioNode) => { osc("sine", 320, 640, t, 0.22, env(t, 0.13, 0.02, 0.05, 0.18, o)); osc("sine", 480, 960, t, 0.22, env(t, 0.07, 0.02, 0.05, 0.18, o)); },
-  cast: (t: number, o: AudioNode) => { hiss(t, 0.35, "bandpass", 500, 2600, 1.2, env(t, 0.28, 0.06, 0.05, 0.24, o)); osc("sawtooth", 110, 220, t, 0.3, env(t, 0.08, 0.05, 0.05, 0.2, o)); },
-  ember: (t: number, o: AudioNode) => { hiss(t, 0.75, "lowpass", 4200, 260, 0.9, env(t, 0.75, 0.01, 0.06, 0.65, o)); osc("sine", 170, 38, t, 0.6, env(t, 0.7, 0.004, 0.05, 0.55, o)); note("bell", "D5", t, 1, 0.12, o); },
-  stun: (t: number, o: AudioNode) => { osc("square", 520, 300, t, 0.12, env(t, 0.06, 0.001, 0.02, 0.12, o)); osc("square", 660, 380, t + 0.06, 0.12, env(t + 0.06, 0.05, 0.001, 0.02, 0.12, o)); },
-  down: (t: number, o: AudioNode) => { osc("triangle", 130, 34, t, 0.42, env(t, 0.6, 0.002, 0.05, 0.4, o)); hiss(t + 0.05, 0.22, "lowpass", 900, 180, 0.7, env(t + 0.05, 0.4, 0.004, 0.03, 0.2, o)); },
-  save: chime(["D5", "A5", "D6"], 0.04, 0.2),
-  horn: (t: number, o: AudioNode) => { note("strings", "D3", t, 0.5, 0.34, o); note("strings", "A3", t + 0.42, 1.1, 0.34, o); },
-  whisper: (t: number, o: AudioNode) => { for (let i = 0; i < 5; i++) hiss(t + i * 0.16, 0.22, "bandpass", 1500 + Math.random() * 2200, 1000 + Math.random() * 1800, 5, env(t + i * 0.16, 0.22, 0.05, 0.03, 0.14, o)); note("choir", "D#3", t, 1.4, 0.6, o); },
-  boom: (t: number, o: AudioNode) => { osc("sine", 95, 26, t, 1.1, env(t, 0.75, 0.003, 0.1, 1, o)); hiss(t, 0.5, "lowpass", 700, 90, 0.7, env(t, 0.6, 0.002, 0.05, 0.45, o)); },
+  // Under the hand: wood, paper, leather. No echo.
+  hover: (t: number, o: Out) => wood(t, jitter(520), 0.035, o.dry),
+  click: (t: number, o: Out) => wood(t, jitter(290), 0.2, o.dry),
+  no: (t: number, o: Out) => { wood(t, 150, 0.26, o.dry); wood(t + 0.09, 128, 0.22, o.dry); },
+  page: (t: number, o: Out) => {
+    hiss(t, 0.2, "bandpass", 600, 2300, 0.8, env(t, 0.24, 0.06, 0.02, 0.12, o.dry));
+    hiss(t + 0.14, 0.09, "bandpass", 2600, 1100, 0.9, env(t + 0.14, 0.18, 0.008, 0.01, 0.07, o.dry));
+  },
+  quill: (t: number, o: Out) => {
+    let at = t;
+    for (let i = 0; i < 8; i++) {
+      const len = 0.05 + Math.random() * 0.09;
+      hiss(at, len, "bandpass", jitter(i % 2 ? 2900 : 2200), jitter(i % 2 ? 2100 : 3000), 2.2, env(at, 0.26 + Math.random() * 0.12, len * 0.3, 0.001, len * 0.6, o.dry));
+      at += len + (i === 4 ? 0.13 : 0.02);
+    }
+    wood(at + 0.05, 640, 0.04, o.dry);
+  },
+  equip: (t: number, o: Out) => {
+    hiss(t, 0.14, "bandpass", 700, 1300, 2.4, env(t, 0.14, 0.05, 0.01, 0.08, o.dry));
+    wood(t + 0.12, 230, 0.2, o.dry);
+    ring(t + 0.125, 760, 0.07, 0.035, o.dry);
+  },
+  unlock: (t: number, o: Out) => {
+    hiss(t, 0.18, "bandpass", 1500, 2300, 5, env(t, 0.13, 0.06, 0.02, 0.09, o.room));
+    ring(t + 0.24, 930, 0.05, 0.08, o.room);
+    osc("sawtooth", 58, 83, t + 0.36, 0.34, filter("bandpass", 900, 4, env(t + 0.36, 0.16, 0.1, 0.1, 0.13, o.room)));
+    ring(t + 0.74, 640, 0.08, 0.09, o.room);
+    knock(t + 0.77, 0.42, o.room);
+  },
+  // Things you get: low and close.
+  coin: (t: number, o: Out) => {
+    wood(t, 170, 0.2, o.dry);
+    [0.01, 0.07, 0.12, 0.2].forEach((d, i) => ring(t + d, jitter(880 - i * 70), 0.07, 0.06 - i * 0.008, o.dry));
+  },
+  build: (t: number, o: Out) => [0, 0.3, 0.62].forEach((d) => { knock(t + d, 0.4 + d * 0.2, o.room); ring(t + d, jitter(560), 0.05, 0.05, o.room); }),
+  learn: (t: number, o: Out) => { gut("D3", t, 1, 0.5, o.room); gut("A3", t + 0.2, 1, 0.4, o.room); bow("D3", t, 0.9, 0.12, o.room); },
+  level: (t: number, o: Out) => { gut("D2", t, 1, 0.6, o.room); for (const [n, d] of [["D3", 0], ["A3", 0.14], ["E4", 0.3]] as const) bow(n, t + d, 1.2 - d, 0.13, o.room); },
+  good: (t: number, o: Out) => {
+    drum("B", t, 1, 0.4, o.room);
+    for (const n of ["C3", "G3"]) horn(n, t, 0.55, 0.2, o.room);
+    for (const n of ["D3", "A3", "D4"]) horn(n, t + 0.6, 1.3, 0.19, o.room);
+    drum("B", t + 0.6, 1, 0.5, o.room);
+  },
+  bad: (t: number, o: Out) => { drum("B", t, 1, 0.45, o.room); for (const n of ["D3", "G#2"]) bow(n, t, 0.7, 0.22, o.room); for (const n of ["C#3", "G2"]) bow(n, t + 0.75, 1.3, 0.24, o.room); },
+  send: (t: number, o: Out) => { drum("D", t, 1, 0.4, o.room); drum("D", t + 0.26, 1, 0.5, o.room); gut("D2", t + 0.26, 1, 0.55, o.room); gut("A2", t + 0.3, 1, 0.4, o.room); },
+  heal: (t: number, o: Out) => { breath("i", t, 0.35, 0.05, o.room); for (const [f, d] of [[220, 0], [329.6, 0.08]]) osc("sine", f, f, t + d, 0.6, env(t + d, 0.13, 0.12, 0.06, 0.4, o.room)); },
+  shield: (t: number, o: Out) => { wood(t, 190, 0.22, o.room); for (const f of [146.8, 220]) osc("triangle", f * 0.94, f, t, 0.4, env(t, 0.16, 0.05, 0.06, 0.28, o.room)); },
+  save: (t: number, o: Out) => { breath("i", t, 0.45, 0.24, o.room); drum("D", t + 0.4, 1, 0.55, o.room); gut("D2", t + 0.42, 1, 0.6, o.room); bow("A3", t + 0.42, 0.9, 0.16, o.room); },
+  rise: (t: number, o: Out) => {
+    hiss(t, 0.3, "bandpass", 420, 900, 1.2, env(t, 0.22, 0.12, 0.02, 0.15, o.room));
+    drum("D", t + 0.3, 1, 0.45, o.room);
+    osc("sawtooth", 146.8, 220, t + 0.12, 0.95, filter("lowpass", 900, 0.7, env(t + 0.12, 0.15, 0.4, 0.15, 0.4, o.room)));
+    osc("sawtooth", 73.4, 110, t + 0.12, 0.95, filter("lowpass", 700, 0.7, env(t + 0.12, 0.17, 0.4, 0.15, 0.4, o.room)));
+    drum("D", t + 0.72, 1, 0.6, o.room);
+  },
+  die: (t: number, o: Out) => { for (let i = 0; i < 7; i++) wood(t + i * 0.07 + i * i * 0.01, jitter(430), 0.26 - i * 0.028, o.dry); },
+  // The hall and the road.
+  night: (t: number, o: Out) => {
+    bell("D3", t, 1, 0.3, o.far);
+    const f = hiss(t, 2.6, "bandpass", 260, 620, 1.4, env(t, 0.45, 1, 0.3, 1.3, o.room));
+    f.frequency.cancelScheduledValues(t + 0.01);
+    f.frequency.linearRampToValueAtTime(600, t + 1.2);
+    f.frequency.linearRampToValueAtTime(220, t + 2.6);
+  },
+  dawn: (t: number, o: Out) => { gut("D3", t, 1, 0.45, o.room); gut("A3", t + 0.42, 1, 0.38, o.room); breath("o", t + 0.2, 1.1, 0.05, o.room); },
+  wind: (t: number, o: Out) => {
+    const at = [[0, 240], [1.5, 640], [2.4, 420], [3.4, 760], [5.4, 190]];
+    const low = hiss(t, 5.4, "bandpass", 240, 240, 1.2, env(t, 0.95, 1.9, 1.1, 2.4, o.room));
+    const thin = hiss(t, 5.4, "bandpass", 700, 700, 14, env(t + 0.4, 0.6, 2.2, 0.6, 2.2, o.room));
+    for (const [f, k] of [[low, 1], [thin, 1.9]] as const) {
+      f.frequency.cancelScheduledValues(t);
+      f.frequency.setValueAtTime(240 * k, t);
+      for (const [d, hz] of at.slice(1)) f.frequency.linearRampToValueAtTime(hz * k, t + d);
+    }
+  },
+  knock: (t: number, o: Out) => { for (const d of [0, 0.95, 1.9]) knock(t + d, 1.1, o.far); },
+  ignite: (t: number, o: Out) => {
+    for (const d of [0, 0.42]) { hiss(t + d, 0.09, "bandpass", 1800, 3400, 1.4, env(t + d, 0.26, 0.02, 0.01, 0.055, o.room)); ring(t + d, 1100, 0.04, 0.05, o.room); }
+    hiss(t + 0.95, 0.7, "lowpass", 160, 1300, 0.7, env(t + 0.95, 0.5, 0.25, 0.05, 0.4, o.room));
+    osc("sine", 52, 92, t + 0.95, 0.7, env(t + 0.95, 0.4, 0.22, 0.05, 0.42, o.room));
+    hiss(t + 1.2, 2.4, "lowpass", 800, 260, 0.6, env(t + 1.2, 0.42, 0.3, 0.6, 1.5, o.room));
+    for (let i = 0; i < 16; i++) spit(t + 1.1 + Math.random() * 2.2, 2.2);
+    for (const n of ["D3", "A3"]) bow(n, t + 1.3, 1.6, 0.13, o.room);
+  },
+  step: (t: number, o: Out) => {
+    osc("sine", 96, 55, t, 0.16, env(t, 0.42, 0.006, 0.02, 0.13, o.room));
+    hiss(t, 0.05, "lowpass", 1200, 300, 0.6, env(t, 0.2, 0.002, 0.008, 0.04, o.room));
+    // Boot full of snowmelt, then the board coming back up.
+    hiss(t + 0.07, 0.2, "bandpass", 480, 1500, 3.5, env(t + 0.07, 0.24, 0.05, 0.02, 0.12, o.room));
+    osc("sawtooth", 96, 134, t + 0.34, 0.26, filter("bandpass", 720, 7, env(t + 0.34, 0.12, 0.09, 0.04, 0.12, o.room)));
+    for (const [d, f] of [[0.46, 720], [0.71, 610]]) osc("sine", f, f * 1.5, t + d, 0.03, env(t + d, 0.035, 0.002, 0.004, 0.025, o.room));
+  },
+  heartbeat: (t: number, o: Out) => { for (const [d, g, f] of [[0, 0.8, 74], [0.27, 0.6, 62]]) { osc("sine", f, 41, t + d, 0.22, env(t + d, g, 0.012, 0.03, 0.18, o.dry)); osc("triangle", f * 2, 82, t + d, 0.09, env(t + d, g * 0.45, 0.006, 0.01, 0.075, o.dry)); hiss(t + d, 0.09, "lowpass", 420, 160, 0.7, env(t + d, g * 0.7, 0.008, 0.01, 0.07, o.dry)); } },
+  whisper: (t: number, o: Out) => {
+    // Four words, nearly.
+    for (const [d, len, a, b] of [[0, 0.16, 1300, 2100], [0.2, 0.17, 700, 900], [0.42, 0.34, 2400, 1700], [0.82, 0.42, 1500, 900]]) {
+      hiss(t + d, len, "bandpass", a, b, 4, env(t + d, 0.85, len * 0.3, 0.02, len * 0.6, o.room));
+      hiss(t + d, len, "bandpass", a * 1.9, b * 1.7, 5, env(t + d, 0.42, len * 0.2, 0.02, len * 0.6, o.room));
+    }
+    voice("D#4", t + 0.2, 1.1, 0.16, o.far);
+  },
+  // Blows.
+  swing: (t: number, o: Out) => hiss(t, 0.13, "bandpass", jitter(520), 1300, 1.2, env(t, 0.4, 0.05, 0.01, 0.07, o.dry)),
+  hit: (t: number, o: Out) => {
+    osc("sine", jitter(150), 46, t, 0.2, env(t, 0.62, 0.002, 0.02, 0.17, o.room));
+    hiss(t, 0.09, "lowpass", jitter(2000), 350, 0.8, env(t, 0.42, 0.001, 0.012, 0.075, o.room));
+  },
+  crit: (t: number, o: Out) => {
+    osc("sine", 170, 36, t, 0.38, env(t, 0.8, 0.002, 0.04, 0.33, o.room));
+    osc("sawtooth", 120, 40, t, 0.2, filter("lowpass", 900, 0.7, env(t, 0.4, 0.001, 0.02, 0.18, o.room)));
+    hiss(t, 0.05, "bandpass", 2600, 1200, 0.7, env(t, 0.6, 0.001, 0.01, 0.04, o.room));
+    hiss(t + 0.03, 0.2, "lowpass", 1100, 200, 0.7, env(t + 0.03, 0.42, 0.004, 0.02, 0.17, o.room));
+  },
+  block: (t: number, o: Out) => { knock(t, 0.5, o.room); ring(t, jitter(370), 0.16, 0.12, o.room); },
+  arrow: (t: number, o: Out) => {
+    osc("triangle", 150, 105, t, 0.09, env(t, 0.24, 0.001, 0.012, 0.075, o.dry));
+    hiss(t + 0.02, 0.2, "bandpass", 1900, 700, 2.2, env(t + 0.02, 0.3, 0.02, 0.03, 0.13, o.dry));
+  },
+  magic: (t: number, o: Out) => { hiss(t, 0.3, "bandpass", 330, 900, 5, env(t, 0.5, 0.07, 0.03, 0.18, o.room)); for (const d of [0, 34]) osc("triangle", jitter(196), 294, t, 0.28, env(t, 0.15, 0.05, 0.03, 0.18, o.room), d); },
+  cast: (t: number, o: Out) => { hiss(t, 0.5, "bandpass", 260, 1200, 1.4, env(t, 0.36, 0.16, 0.04, 0.28, o.room)); for (const d of [-9, 9]) osc("sawtooth", 73.4, 110, t, 0.5, filter("lowpass", 700, 0.8, env(t, 0.14, 0.12, 0.06, 0.3, o.room)), d); },
+  ember: (t: number, o: Out) => {
+    hiss(t, 1, "lowpass", 2400, 160, 0.8, env(t, 0.7, 0.012, 0.07, 0.85, o.room));
+    osc("sine", 140, 34, t, 0.8, env(t, 0.75, 0.004, 0.06, 0.7, o.room));
+    for (let i = 0; i < 8; i++) spit(t + 0.1 + Math.random() * 0.9, 2);
+  },
+  stun: (t: number, o: Out) => { knock(t, 0.35, o.room); for (const f of [207, 219.5]) osc("sine", f, f * 0.94, t, 0.55, env(t, 0.12, 0.003, 0.05, 0.48, o.room)); },
+  down: (t: number, o: Out) => {
+    osc("sine", 110, 38, t, 0.34, env(t, 0.65, 0.004, 0.04, 0.3, o.room));
+    hiss(t, 0.16, "lowpass", 800, 200, 0.7, env(t, 0.4, 0.004, 0.02, 0.13, o.room));
+    osc("sine", 82, 34, t + 0.24, 0.36, env(t + 0.24, 0.5, 0.004, 0.04, 0.3, o.room));
+    hiss(t + 0.24, 0.3, "bandpass", 700, 240, 0.8, env(t + 0.24, 0.24, 0.02, 0.03, 0.24, o.room));
+  },
+  windup: (t: number, o: Out) => {
+    const shake = ctx!.createGain();
+    shake.connect(env(t, 0.34, 0.92, 0.04, 0.05, o.room));
+    // Shaking faster as it comes.
+    for (let d = 0, gap = 0.14; d < 0.95; d += gap, gap = Math.max(0.03, gap * 0.87)) { shake.gain.setValueAtTime(1, t + d); shake.gain.linearRampToValueAtTime(0.35, t + d + gap * 0.9); }
+    const soft = filter("lowpass", 300, 1.5, shake);
+    soft.frequency.setValueAtTime(300, t);
+    soft.frequency.exponentialRampToValueAtTime(1700, t + 1);
+    osc("sawtooth", 73.4, 146.8, t, 1, soft);
+    osc("sawtooth", 77.8, 155.6, t, 1, soft);
+    hiss(t, 1, "bandpass", 300, 1500, 1.6, env(t, 0.2, 0.94, 0.01, 0.05, o.room));
+  },
+  interrupt: (t: number, o: Out) => {
+    hiss(t, 0.05, "bandpass", 2300, 1500, 0.6, env(t, 1.2, 0.0008, 0.006, 0.042, o.room));
+    hiss(t + 0.045, 0.07, "bandpass", 1300, 500, 1, env(t + 0.045, 0.5, 0.001, 0.006, 0.06, o.room));
+    osc("sawtooth", 233, 55, t, 0.16, filter("lowpass", 1400, 0.8, env(t, 0.42, 0.001, 0.01, 0.14, o.room)));
+    osc("sine", 160, 48, t, 0.22, env(t, 0.7, 0.002, 0.02, 0.19, o.room));
+  },
+  perfect: (t: number, o: Out) => {
+    knock(t, 0.75, o.room);
+    osc("sine", 92, 40, t, 0.4, env(t, 0.6, 0.003, 0.04, 0.34, o.room));
+    ring(t, 587, 0.75, 0.15, o.room);
+    ring(t + 0.004, 598, 0.6, 0.09, o.room);
+  },
+  heroic: (t: number, o: Out) => {
+    osc("sine", 120, 32, t, 0.9, env(t, 0.75, 0.003, 0.08, 0.8, o.room));
+    hiss(t, 0.3, "lowpass", 2200, 180, 0.7, env(t, 0.55, 0.002, 0.03, 0.26, o.room));
+    drum("B", t + 0.02, 1, 0.3, o.room);
+    for (const n of ["D3", "A3", "D4"]) horn(n, t + 0.05, 1.15, 0.2, o.room);
+    for (const n of ["D3", "A3"]) choir(n, t + 0.1, 1.2, 0.24, o.room);
+  },
+  phase: (t: number, o: Out) => {
+    hiss(t, 0.5, "bandpass", 300, 1600, 1.2, env(t, 0.35, 0.44, 0.01, 0.05, o.room));
+    osc("sine", 110, 28, t + 0.5, 1.5, env(t + 0.5, 0.85, 0.004, 0.12, 1.3, o.room));
+    hiss(t + 0.5, 0.6, "lowpass", 1500, 110, 0.7, env(t + 0.5, 0.6, 0.003, 0.05, 0.5, o.room));
+    ring(t + 0.5, 233, 1.1, 0.13, o.far);
+    for (const n of ["D3", "D#3", "A3"]) choir(n, t + 0.55, 1.7, 0.26, o.room);
+  },
+  horn: (t: number, o: Out) => { horn("D3", t, 0.55, 0.4, o.far); horn("A3", t + 0.55, 1.3, 0.4, o.far); horn("D3", t + 0.55, 1.3, 0.3, o.far); },
+  boom: (t: number, o: Out) => { osc("sine", 90, 25, t, 1.4, env(t, 0.85, 0.003, 0.12, 1.25, o.room)); hiss(t, 0.7, "lowpass", 700, 80, 0.7, env(t, 0.65, 0.002, 0.06, 0.6, o.room)); },
 };

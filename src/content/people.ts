@@ -40,10 +40,13 @@ export const TRAITS: Record<string, { mods: Mods; good: boolean; clash?: string 
   vengeful: { mods: { dmgPct: 15, corruptPct: 20 }, good: true },
   scarred: { mods: { hpPct: -5, dmgPct: 7 }, good: true },
   hearthsworn: { mods: { corruptPct: -50, loyaltyDay: 1 }, good: true },
+  legend: { mods: { legend: 1, dmgPct: 10, hpPct: 10 }, good: true },
+  /** Lent by the Whisper. They go home on the last night. */
+  borrowed: { mods: { dmgPct: 14, hpPct: 10, corruptPct: -100, wagePct: -100, stunResist: 40 }, good: false },
   touched: { mods: { dmgPct: 18, frenzy: 6 }, good: false },
 };
-export const ROLLED_GOOD = Object.keys(TRAITS).filter((t) => TRAITS[t].good && !["vengeful", "scarred", "hearthsworn"].includes(t));
-export const ROLLED_BAD = Object.keys(TRAITS).filter((t) => !TRAITS[t].good && t !== "touched");
+export const ROLLED_GOOD = Object.keys(TRAITS).filter((t) => TRAITS[t].good && !["vengeful", "scarred", "hearthsworn", "legend"].includes(t));
+export const ROLLED_BAD = Object.keys(TRAITS).filter((t) => !TRAITS[t].good && t !== "touched" && t !== "borrowed");
 
 /** Two options at each of three levels. You take one. */
 export const SKILL_LEVELS = [2, 4, 6];
@@ -86,5 +89,3 @@ export const NAMES: Record<RaceId, string[]> = {
   dwarf: ["Bruni", "Dagna", "Durgan", "Gimra", "Hodur", "Kelda", "Norri", "Orsik", "Rurik", "Thrain", "Torga", "Vigdis"],
   halforc: ["Brakka", "Dench", "Grash", "Holga", "Krusk", "Morga", "Ront", "Shautha", "Thokk", "Ugra", "Vola", "Yevka"],
 };
-export const EPITHETS = 36;
-export const ORIGINS = 24;

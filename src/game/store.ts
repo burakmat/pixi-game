@@ -1,9 +1,11 @@
 import { useSyncExternalStore } from "react";
 import { fire, music, play, setDread } from "../audio/audio";
+import { EVENTS } from "../content/events";
 import { LONG_NIGHT } from "../content/world";
 import { finish, type Battle } from "../rules/battle";
 import { endDay, finishBattle, newGame } from "../rules/days";
 import type { EventResult } from "../rules/events";
+import { light } from "../rules/story";
 import { lastKeeper, load, remember, save, wipe } from "../rules/save";
 import type { Difficulty, DayReport, Game } from "../rules/types";
 
@@ -18,6 +20,8 @@ export interface State {
   result?: EventResult;
   night: boolean;
   dawn?: DayReport;
+  /** What is said into the dark tonight, if anything is. */
+  murmur?: string;
 }
 let state: State = { view: "title", game: load(), night: false };
 const listeners = new Set<() => void>();
@@ -61,20 +65,45 @@ export function abandon() {
   set({ view: "title", game: undefined, panel: undefined, result: undefined, dawn: undefined });
 }
 
+/** The first thing the player ever does. */
+export function kindle() {
+  if (state.game!.flags.lit) return;
+  play("ignite");
+  const g = structuredClone(state.game!);
+  light(g);
+  // The room comes up out of the dark before anyone speaks.
+  const said = g.pending.splice(0);
+  save({ ...g, pending: said });
+  set({ game: g });
+  setTimeout(() => state.game && state.view === "game" && set({ game: { ...state.game, pending: said } }), 2600);
+}
+
 const NIGHT_MS = 1500;
+const MURMUR_MS = 4600;
 /** The rules run at the darkest moment, so the room is different when the light comes back. */
-export function sleep() {
+let wakeUp: (() => void) | undefined;
+let slept = false;
+/** A click cuts the night short, but not before the day has turned. */
+export const hurry = () => void (slept && wakeUp?.());
+export function sleep(murmur?: string) {
   if (state.night) return;
   play("night");
-  set({ night: true, panel: undefined, dawn: undefined });
+  slept = false;
+  if (murmur) setTimeout(() => play("whisper"), 700);
+  set({ night: true, panel: undefined, dawn: undefined, murmur });
+  let rest: ReturnType<typeof setTimeout>;
+  wakeUp = () => {
+    wakeUp = undefined;
+    clearTimeout(rest);
+    set({ night: false, murmur: undefined });
+    if (!state.game?.pending.length && !state.game?.over) play("dawn");
+  };
   setTimeout(() => {
     act((g) => endDay(g));
+    slept = true;
     set({ dawn: state.game!.report });
   }, NIGHT_MS * 0.5);
-  setTimeout(() => {
-    set({ night: false });
-    if (!state.game?.pending.length && !state.game?.over) play("dawn");
-  }, NIGHT_MS);
+  rest = setTimeout(() => wakeUp?.(), murmur ? MURMUR_MS : NIGHT_MS);
 }
 
 export function concludeBattle(questId: string, b: Battle) {
@@ -94,10 +123,15 @@ export function score(s: State) {
   const q = p && "questId" in p ? g.active.find((x) => x.id === p.questId) : undefined;
   setDread(Math.min(1, g.day / LONG_NIGHT));
   const fighting = p?.t === "battle" && !s.night;
-  fire(!fighting);
-  if (g.over) return music(g.over.win && !p ? "title" : "dark");
-  if (fighting) return music(q && q.kind !== "hunt" && q.kind !== "reclaim" ? "boss" : "battle");
+  fire(!fighting && !!g.flags.lit && p?.t !== "chapter");
+  if (g.over) return music(!g.over.win ? "dark" : g.over.ending === "dark" ? "whisper" : "dawn");
+  if (p?.t === "chapter") return music(p.n ? "dark" : "whisper");
+  if (!g.flags.lit) return music(undefined);
+  if (fighting) return music(q?.kind === "siege" ? "siege" : q && ["boss", "hollow", "truth"].includes(q.kind) ? "boss" : "battle");
+  if (s.night) return s.murmur ? music(undefined) : undefined;
+  const scene = s.result?.event ?? (p?.t === "event" ? p.event : undefined);
+  if (scene && EVENTS[scene]?.speaker === "whisper") return music("whisper");
   if (p?.t === "delve" || p?.t === "omen") return music("dark");
-  music("tavern");
+  music(g.day > 18 ? "tavernLate" : "tavern");
 }
 subscribe(() => score(state));

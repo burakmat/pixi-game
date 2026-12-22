@@ -42,15 +42,45 @@ export const ENEMIES: Record<string, EnemyDef> = {
   grukthak: { faction: "goblin", hp: 520, atk: 18, interval: 22, row: "front", range: "melee", armor: 10, ability: "warcry", cost: 0, boss: true, mods: { stunResist: 60 } },
   barrowKing: { faction: "undead", hp: 660, atk: 18, interval: 20, row: "front", range: "melee", armor: 16, ability: "raiseDead", cost: 0, boss: true, mods: { stunResist: 70, lifesteal: 12 } },
   redLedger: { faction: "human", hp: 560, atk: 19, interval: 12, row: "front", range: "melee", armor: 6, ability: "shadowstep", cost: 0, boss: true, mods: { stunResist: 60, dodge: 16, crit: 16, poison: 30 } },
+  warden: { faction: "whisper", hp: 780, atk: 19, interval: 19, row: "front", range: "melee", armor: 14, ability: "drain", cost: 0, boss: true, mods: { stunResist: 70 } },
   whisper: { faction: "whisper", hp: 1150, atk: 21, interval: 18, row: "back", range: "magic", armor: 8, ability: "longNight", cost: 0, boss: true, mods: { stunResist: 85 } },
+};
+
+/** At this share of health a boss changes the fight. Damage stops at the line, so nobody skips one. */
+export interface Phase {
+  at: number;
+  adds?: string[];
+  ability?: string;
+  dmg?: number;
+  haste?: true;
+  shield?: number;
+  dodge?: number;
+  /** Everyone who stayed inside comes out. */
+  rally?: true;
+  /** Takes the courage out of the party. */
+  dread?: true;
+}
+export const PHASES: Record<string, Phase[]> = {
+  grukthak: [{ at: 0.6, adds: ["goblin", "slinger"], shield: 0.1 }, { at: 0.28, ability: "slam", dmg: 25, haste: true }],
+  redLedger: [{ at: 0.6, adds: ["bandit"], dodge: 14 }, { at: 0.3, dmg: 20, haste: true }],
+  barrowKing: [{ at: 0.65, adds: ["skeleton", "skeleton"] }, { at: 0.3, shield: 0.22, dmg: 25 }],
+  warden: [{ at: 0.5, adds: ["hollow"], ability: "blizzard", shield: 0.12 }],
+  whisper: [{ at: 0.75, adds: ["hollow", "cultist"], dread: true }, { at: 0.45, dmg: 20, rally: true }, { at: 0.18, haste: true, shield: 0.12 }],
+};
+/** Whoever you lost, halfway through fighting you. */
+export const HOLLOW_PHASES: Phase[] = [{ at: 0.5 }];
+
+/** Ticks of warning before an enemy's ability lands. Stunning them in that time stops it. */
+export const WINDUP: Record<string, number> = {
+  slam: 16, gaze: 20, blizzard: 20, raiseDead: 22, longNight: 26, warcry: 20, shadowstep: 15, drain: 16, hex: 18, fireball: 20, prayer: 18,
 };
 
 export const REGIONS: Record<RegionId, { x: number; y: number; days: [number, number]; from: number; pool: string[]; tithe: number; corrupt: number; titles: number }> = {
   marsh: { x: 0.25, y: 0.71, days: [1, 2], from: 1, pool: ["goblin", "goblinShield", "slinger", "shaman"], tithe: 45, corrupt: 2, titles: 6 },
-  wood: { x: 0.2, y: 0.33, days: [1, 2], from: 1, pool: ["wolf", "boar", "spider"], tithe: 45, corrupt: 1, titles: 6 },
-  road: { x: 0.72, y: 0.74, days: [1, 3], from: 4, pool: ["bandit", "crossbow", "brute"], tithe: 80, corrupt: 0, titles: 6 },
-  barrows: { x: 0.79, y: 0.42, days: [2, 3], from: 8, pool: ["skeleton", "boneArcher", "ghoul", "wraith"], tithe: 50, corrupt: 12, titles: 6 },
-  pass: { x: 0.48, y: 0.15, days: [2, 3], from: 14, pool: ["iceWolf", "raider", "yeti", "frostWitch"], tithe: 70, corrupt: 3, titles: 6 },
+  wood: { x: 0.2, y: 0.33, days: [1, 2], from: 3, pool: ["wolf", "boar", "spider"], tithe: 45, corrupt: 1, titles: 6 },
+  road: { x: 0.72, y: 0.74, days: [1, 3], from: 6, pool: ["bandit", "crossbow", "brute"], tithe: 80, corrupt: 0, titles: 6 },
+  barrows: { x: 0.79, y: 0.42, days: [2, 3], from: 10, pool: ["skeleton", "boneArcher", "ghoul", "wraith"], tithe: 50, corrupt: 12, titles: 6 },
+  pass: { x: 0.48, y: 0.15, days: [2, 3], from: 15, pool: ["iceWolf", "raider", "yeti", "frostWitch"], tithe: 70, corrupt: 3, titles: 6 },
   deep: { x: 0.88, y: 0.14, days: [2, 3], from: 22, pool: ["cultist", "hollow", "gazer"], tithe: 0, corrupt: 18, titles: 6 },
 };
 export const REGION_IDS = Object.keys(REGIONS) as RegionId[];

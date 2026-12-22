@@ -7,6 +7,7 @@ import { checkBonus, checkDc, checker, checkOdds, choiceOpen, partyOf, resolveEv
 import { bannerSlots, build, buy, canWear, cleanse, equip, hang, hire, learn, roomCost, rosterCap } from "./guild";
 import { autoSpend, hireCost, itemMods, levelOf, maxHp, openSkillTier } from "./people";
 import { canSend, priceOf, setupFor } from "./quests";
+import { isOpen, light } from "./story";
 import type { Adventurer, Difficulty, Game, Quest, RoomId } from "./types";
 
 /** A sensible but unremarkable player, used to measure balance and to prove a run can be finished. */
@@ -14,15 +15,20 @@ export function playDay(g: Game, skill = 1) {
   let guard = 0;
   while (g.pending.length && !g.over && guard++ < 60) resolve(g, skill);
   if (g.over) return;
+  if (light(g)) return playDay(g, skill);
+  if (!isOpen(g, "board")) {
+    hire(g, (g.candidates.find((c) => c.cls === "mage") ?? g.candidates[0]).id);
+    return playDay(g, skill);
+  }
   for (const a of g.roster) {
     autoSpend(a);
     const tier = openSkillTier(a);
-    if (tier !== undefined) learn(g, a.id, SKILL_TREE[a.cls][tier][(a.look + tier) % 2]);
+    if (tier !== undefined) learn(g, a.id, SKILL_TREE[a.cls][tier][Math.abs(a.look + tier) % 2]);
     a.pay = a.loyalty < 35 ? 1 : 0;
     if (a.corruption > 55 && g.embers > 1) cleanse(g, a.id);
   }
   outfit(g);
-  while (g.hung.length < bannerSlots(g) && g.banners.some((b) => !g.hung.includes(b))) hang(g, g.banners.find((b) => !g.hung.includes(b))!);
+  while (isOpen(g, "banners") && g.hung.length < bannerSlots(g) && g.banners.some((b) => !g.hung.includes(b))) hang(g, g.banners.find((b) => !g.hung.includes(b))!);
 
   const reserve = payroll(g) * 3;
   const want: ("mage" | "cleric" | "warrior" | "rogue")[] = ["mage", "cleric", "warrior", "rogue"];
@@ -33,7 +39,7 @@ export function playDay(g: Game, skill = 1) {
   }
   const plan: RoomId[] = ["beds", "yard", "hearth", "bar", "shrine", "forge", "tower"];
   for (const room of [...plan].sort((a, b) => g.rooms[a] - g.rooms[b])) {
-    const cost = roomCost(g, room);
+    const cost = isOpen(g, `room-${room}`) ? roomCost(g, room) : undefined;
     if (cost !== undefined && g.gold - cost > reserve) {
       build(g, room);
       break;
@@ -47,21 +53,22 @@ export function playDay(g: Game, skill = 1) {
     while (g.pending.length && !g.over) resolve(g, skill);
     return;
   }
-  const rank = (q: Quest) => (q.kind === "boss" ? 500 : q.kind === "hollow" ? 260 : q.kind === "reclaim" ? 200 : 0) + q.gold / q.days + g.regions[q.region].threat + (q.kind === "delve" ? 70 : 0);
+  const rank = (q: Quest) => (q.kind === "boss" ? 500 : q.kind === "hollow" ? 260 : q.kind === "reclaim" ? 200 : q.kind === "truth" ? 400 : q.kind === "tale" ? 300 : 0) + q.gold / q.days + g.regions[q.region].threat + (q.kind === "delve" ? 70 : 0);
   for (const q of [...g.board].sort((a, b) => rank(b) - rank(a))) {
-    const party = pickParty(g);
+    const party = pickParty(g, q.hero);
+    if (q.hero && !party.some((a) => a.id === q.hero)) continue;
     if (party.length < 3 || !canSend(g, q)) continue;
     const risk = q.kind === "delve" ? 1 : odds(setupFor(g, q, party), 12);
     if (risk >= (q.kind === "boss" ? 0.45 : 0.75)) send(g, q.id, party.map((a) => a.id));
   }
 }
 
-function pickParty(g: Game): Adventurer[] {
+function pickParty(g: Game, must?: string): Adventurer[] {
   const free = g.roster.filter((a) => !a.questId && a.wounds < maxHp(a) * 0.4).sort((a, b) => levelOf(b) - levelOf(a));
-  const out: Adventurer[] = [];
+  const out: Adventurer[] = free.filter((a) => a.id === must);
   for (const cls of ["warrior", "cleric", "mage", "rogue"]) {
     const a = free.find((x) => x.cls === cls && !out.includes(x));
-    if (a) out.push(a);
+    if (a && out.length < 4 && !out.some((x) => x.cls === cls)) out.push(a);
   }
   for (const a of free) if (out.length < 4 && !out.includes(a)) out.push(a);
   return out;
@@ -83,10 +90,10 @@ function outfit(g: Game) {
 
 function resolve(g: Game, skill: number) {
   const p = g.pending[0];
-  if (p.t === "outcome" || p.t === "omen") return void g.pending.shift();
+  if (p.t === "outcome" || p.t === "omen" || p.t === "chapter") return void g.pending.shift();
   if (p.t === "battle") {
     const q = g.active.find((x) => x.id === p.questId)!;
-    const b = startBattle(setupFor(g, q, partyOf(g, q)));
+    const b = startBattle({ ...setupFor(g, q, partyOf(g, q)), auto: true });
     while (!b.over) {
       step(b);
       if (skill <= 0 || b.over || b.tick % 10) continue;
@@ -117,7 +124,7 @@ function resolve(g: Game, skill: number) {
       if (!who) return;
       s += (checkOdds(checkBonus(who, c.check.stat), checkDc(g, p, c)) - 45) / 25;
     }
-    s += c.win.reduce((x, e) => x + ("n" in e ? (["wound", "corruption", "threat", "days"].includes(e.k) ? -e.n / 15 : e.n / 25) : e.k === "turn" || e.k === "leave" ? -4 : 1.5), 0);
+    s += c.win.reduce((x, e) => x + ("n" in e ? (["wound", "corruption", "threat", "days"].includes(e.k) ? -e.n / 15 : e.n / 25) : e.k === "turn" || e.k === "leave" || e.k === "bargain" ? -4 : 1.5), 0);
     if (s > score) [score, best] = [s, i];
   });
   if (!resolveEvent(g, best)) throw new Error(`stuck on event ${p.event}`);

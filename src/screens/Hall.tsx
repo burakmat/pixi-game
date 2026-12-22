@@ -5,6 +5,7 @@ import { act, set, useStore } from "../game/store";
 import { raw, t } from "../locale";
 import { bannerSlots, build, buy, canTemper, hang, roomCost, temper, temperCost } from "../rules/guild";
 import { priceOf } from "../rules/quests";
+import { isOpen } from "../rules/story";
 import type { Game } from "../rules/types";
 import { BannerCloth, Button, first, Icon, ItemIcon, itemName, ItemText, Panel, Tip, useKeys } from "./ui";
 
@@ -16,7 +17,7 @@ export function Hall() {
   useKeys({ Escape: close });
   return (
     <Panel title={t("ui.hallTitle")} onClose={close} className="wood hall" side={
-      <div className="tabs" role="tablist">{(["rooms", "smith", "banners"] as const).map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => { play("click"); setTab(k); }}>{t(`ui.tab.${k}`)}</button>)}<span className="gold-now"><Icon kind="gold" size={1.3} />{g.gold}</span></div>
+      <div className="tabs" role="tablist">{(["rooms", "smith", "banners"] as const).filter((k) => k === "rooms" || (k === "smith" ? isOpen(g, "room-forge") : isOpen(g, "banners") || g.banners.length > 0)).map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => { play("click"); setTab(k); }}>{t(`ui.tab.${k}`)}</button>)}<span className="gold-now"><Icon kind="gold" size={1.3} />{g.gold}</span></div>
     }>
       {tab === "rooms" && <Rooms g={g} />}
       {tab === "smith" && <Smith g={g} />}
@@ -28,7 +29,7 @@ export function Hall() {
 function Rooms({ g }: { g: Game }) {
   return (
     <ul className="rooms">
-      {ROOM_IDS.map((r) => {
+      {ROOM_IDS.filter((r) => isOpen(g, `room-${r}`)).map((r) => {
         const [name, steps] = raw(`room.${r}`) as [string, string[]];
         const level = g.rooms[r];
         const cost = roomCost(g, r);

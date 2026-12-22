@@ -11,7 +11,7 @@ export function decode(text: string | null | undefined): Game | undefined {
   if (!text) return undefined;
   try {
     const g = JSON.parse(text) as Game;
-    return g?.v === 1 && Array.isArray(g.roster) ? g : undefined;
+    return g?.v === 2 && Array.isArray(g.roster) ? g : undefined;
   } catch {
     return undefined;
   }

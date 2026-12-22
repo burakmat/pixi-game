@@ -1,22 +1,37 @@
 import { useState } from "react";
 import { play } from "../audio/audio";
 import { BOSSES, LONG_NIGHT } from "../content/world";
-import { set, sleep, useStore, type Panel as PanelId } from "../game/store";
+import { kindle, set, sleep, useStore, type Panel as PanelId } from "../game/store";
 import { t } from "../locale";
 import { canEndDay, payroll, TITHE_EVERY, UNPAID_LIMIT } from "../rules/days";
 import { emberMax, guildLevel, REP_LEVELS, rosterCap } from "../rules/guild";
-import { hireCost, openSkillTier, wageOf } from "../rules/people";
+import { openSkillTier, wageOf } from "../rules/people";
+import { isOpen } from "../rules/story";
 import type { Game } from "../rules/types";
+import { murmur } from "./Night";
 import { Button, first, Icon, Tip, useKeys } from "./ui";
 
-function goal(g: Game): string | undefined {
+/** The next step, and why. There is always one. */
+export function goalText(g: Game): string {
+  const say = (k: string) => t(`story.goal.${k}`);
+  if (!g.flags.lit) return say("light");
+  if (!isOpen(g, "board")) return say("hire");
+  if (g.day === 1) return say(g.active.length ? "end" : "send");
+  if (g.day >= LONG_NIGHT - 2) return say("last");
+  if (g.board.some((q) => q.kind === "truth")) return say("truth");
+  const boss = g.board.find((q) => q.kind === "boss")?.boss;
+  if (boss) return say(`boss.${boss}`);
+  if (g.day < 8 && g.roster.length < 4) return say("party");
+  if (g.board.some((q) => q.kind === "hollow" && g.hollows.find((h) => h.id === q.hollowId)?.joined === 0)) return say("captain");
+  return say("main");
+}
+/** Something small that is worth doing now. */
+function errand(g: Game): string | undefined {
+  if (g.day === 1) return undefined;
   const home = g.roster.filter((a) => !a.questId);
-  if (g.day <= 3 && g.roster.length < 4 && g.candidates.some((c) => hireCost(c) <= g.gold)) return t("goal.hire");
-  if (g.day <= 3 && !g.active.length && !g.totals.quests && !g.totals.lost) return t("goal.send");
-  if (g.day <= 4 && g.active.length && g.board.length && home.length < 2) return t("goal.end");
   const eager = home.find((a) => a.points >= 3 || openSkillTier(a) !== undefined);
-  if (eager && g.day <= 20) return t("goal.learn", { name: first(eager.name) });
-  if (g.day >= 3 && g.day <= 14 && Object.values(g.rooms).every((r) => !r) && g.gold > 200) return t("goal.build");
+  if (eager && isOpen(g, "book") && g.day <= 20) return t("goal.learn", { name: first(eager.name) });
+  if (isOpen(g, "hall") && g.day <= 14 && Object.values(g.rooms).every((r) => !r) && g.gold > 200) return t("goal.build");
   if (home.length >= 3 && g.board.length) return t("ui.idle", { n: home.length });
   return undefined;
 }
@@ -50,18 +65,23 @@ export function Hud({ busy }: { busy: boolean }) {
   const short = wages - g.gold;
   const siege = g.board.some((q) => q.kind === "siege");
   const level = guildLevel(g);
-  const open = (panel: PanelId) => { play(panel === "book" ? "page" : "click"); set({ panel, focus: undefined }); };
+  const can = { board: isOpen(g, "board"), bar: isOpen(g, "bar"), book: isOpen(g, "book"), hall: isOpen(g, "hall"), settings: true };
+  const open = (panel: PanelId) => {
+    if (!can[panel]) return play("no"); play(panel === "book" ? "page" : "click");
+    set({ panel, focus: undefined });
+  };
   const end = () => {
     if (siege) return open("board");
     if (!canEndDay(g) || night) return play("no");
     if (short > 0 && !sure) { play("no"); return setSure(true); }
     setSure(false);
-    sleep();
+    sleep(g.day === 2 || Math.random() < 0.55 ? murmur(g) : undefined);
   };
   useKeys({ " ": end, q: () => open("board"), h: () => open("bar"), b: () => open("book"), r: () => open("hall"), Escape: () => open("settings") }, !busy && !night);
-  const tip = goal(g);
+  const tip = errand(g);
   const news = g.roster.some((a) => a.points >= 3 || openSkillTier(a) !== undefined);
   const nextTithe = TITHE_EVERY - (g.day % TITHE_EVERY);
+  if (!g.flags.lit) return <Dark busy={busy} />;
   return (
     <div className={`hud ${night ? "night" : ""}`} inert={busy || night}>
       <div className="top">
@@ -81,25 +101,37 @@ export function Hud({ busy }: { busy: boolean }) {
       </div>
 
       {dawn && !busy && <Dawn />}
-      <button type="button" className="spot spot-board" onClick={() => open("board")}><span>{t("ui.board")}</span></button>
-      <button type="button" className="spot spot-bar" onClick={() => open("bar")}><span>{t("ui.bar")}</span></button>
-      <button type="button" className="spot spot-book" onClick={() => open("book")}><span>{t("ui.book")}</span></button>
-      <button type="button" className="spot spot-fire" onClick={() => open("hall")}><span>{t("ui.hall")}</span></button>
+      {can.board && <button type="button" className="spot spot-board" onClick={() => open("board")}><span>{t("ui.board")}</span></button>}
+      {can.bar && <button type="button" className="spot spot-bar" onClick={() => open("bar")}><span>{t("ui.bar")}</span></button>}
+      {can.book && <button type="button" className="spot spot-book" onClick={() => open("book")}><span>{t("ui.book")}</span></button>}
+      {can.hall && <button type="button" className="spot spot-fire" onClick={() => open("hall")}><span>{t("ui.hall")}</span></button>}
 
       <div className="bottom">
         <nav>
-          <Button onClick={() => open("board")} title="Q"><Icon kind="board" /><span>{t("ui.board")}</span>{g.board.length > 0 && <em>{g.board.length}</em>}</Button>
-          <Button onClick={() => open("bar")} title="H"><Icon kind="bar" /><span>{t("ui.bar")}</span>{g.candidates.length > 0 && g.roster.length < rosterCap(g) && <em>{g.candidates.length}</em>}</Button>
-          <Button sound="page" onClick={() => open("book")} title="B"><Icon kind="book" /><span>{t("ui.book")}</span>{news && <em className="hot">!</em>}</Button>
-          <Button onClick={() => open("hall")} title="R"><Icon kind="hall" /><span>{t("ui.hall")}</span></Button>
+          {can.board && <Button onClick={() => open("board")} title="Q"><Icon kind="board" /><span>{t("ui.board")}</span>{g.board.length > 0 && <em>{g.board.length}</em>}</Button>}
+          {can.bar && <Button onClick={() => open("bar")} title="H" className={can.board ? "" : "call"}><Icon kind="bar" /><span>{t("ui.bar")}</span>{g.candidates.length > 0 && g.roster.length < rosterCap(g) && <em>{g.candidates.length}</em>}</Button>}
+          {can.book && <Button sound="page" onClick={() => open("book")} title="B"><Icon kind="book" /><span>{t("ui.book")}</span>{news && <em className="hot">!</em>}</Button>}
+          {can.hall && <Button onClick={() => open("hall")} title="R"><Icon kind="hall" /><span>{t("ui.hall")}</span></Button>}
           <Button onClick={() => open("settings")} title="Esc" className="cog" aria-label={t("ui.settings")}><span>{t("ui.settings")}</span></Button>
         </nav>
         <div className="note" aria-live="polite">
-          {short > 0 && !siege ? <p className="warn">{t("ui.cantPay", { n: short, left: UNPAID_LIMIT - g.unpaid })}</p> : tip ? <p>{tip}</p> : null}
+          {short > 0 && !siege ? <p className="warn">{t("ui.cantPay", { n: short, left: UNPAID_LIMIT - g.unpaid })}</p> : tip ? <p className="errand">{tip}</p> : null}
+          <p className="goal" key={goalText(g)}>{goalText(g)}</p>
         </div>
-        <Button look="ember" className="end" sound={null} onClick={end}>{siege ? t("ui.choose") : sure && short > 0 ? t("ui.endAnyway") : t("ui.endDay")}</Button>
+        {can.board && <Button look="ember" className={`end ${g.day === 1 && g.active.length ? "call" : ""}`} sound={null} onClick={end}>{siege ? t("ui.choose") : sure && short > 0 ? t("ui.endAnyway") : t("ui.endDay")}</Button>}
       </div>
       <span className="sr" aria-live="polite">{t("ui.day", { day: g.day })}</span>
+    </div>
+  );
+}
+
+/** Before the fire there is one thing to do. */
+function Dark({ busy }: { busy: boolean }) {
+  useKeys({ " ": kindle, Enter: kindle, Escape: () => set({ panel: "settings" }) }, !busy);
+  return (
+    <div className="hud unlit" inert={busy}>
+      <button type="button" className="spot spot-fire kindle" onClick={kindle}><span>{t("story.begin")}</span></button>
+      <div className="bottom"><span /><div className="note"><p className="goal">{t("story.goal.light")}</p></div><span /></div>
     </div>
   );
 }

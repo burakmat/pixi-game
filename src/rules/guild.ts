@@ -3,13 +3,14 @@ import { SKILL_TREE } from "../content/people";
 import { ROOMS } from "../content/world";
 import { hireCost, openSkillTier } from "./people";
 import { hollowQuest, priceOf, sellPrice } from "./quests";
+import { isOpen } from "./story";
 import type { Adventurer, Game, Item, RegionId, RoomId, Slot, StatKey } from "./types";
 
 export const REP_LEVELS = [0, 40, 100, 180, 280, 400];
 export const guildLevel = (g: Pick<Game, "rep">) => REP_LEVELS.filter((r) => g.rep >= r).length;
 export const rosterCap = (g: Game) => 5 + guildLevel(g) - 1;
 export const bannerSlots = (g: Game) => 1 + Math.floor(guildLevel(g) / 2);
-export const emberMax = (g: Pick<Game, "rooms">) => 3 + g.rooms.hearth;
+export const emberMax = (g: Pick<Game, "rooms" | "flags">) => 3 + g.rooms.hearth - (g.flags.lostCoal ?? 0);
 
 export function log(g: Game, k: string, p?: Record<string, string | number>) {
   g.chronicle.push({ day: g.day, k, p });
@@ -33,10 +34,13 @@ export function hollowsStir(g: Game) {
 
 const find = (g: Game, id: string) => g.roster.find((a) => a.id === id);
 
+/** Marra pays for the first one. */
+export const askingPrice = (g: Game, a: Adventurer) => (isOpen(g, "board") ? hireCost(a) : 0);
 export function hire(g: Game, id: string): boolean {
   const a = g.candidates.find((c) => c.id === id);
-  if (!a || g.gold < hireCost(a) || g.roster.length >= rosterCap(g)) return false;
-  g.gold -= hireCost(a);
+  if (!a || !isOpen(g, "bar") || g.gold < askingPrice(g, a) || g.roster.length >= rosterCap(g)) return false;
+  g.gold -= askingPrice(g, a);
+  if (!isOpen(g, "board")) g.pending.push({ t: "event", event: "marraBoard" });
   g.candidates = g.candidates.filter((c) => c !== a);
   a.joined = g.day;
   g.roster.push(a);
@@ -119,10 +123,17 @@ export function setPay(g: Game, id: string, pay: Adventurer["pay"]): boolean {
   a.pay = pay;
   return true;
 }
+/** Where they stand in every fight from now on. */
+export function setRow(g: Game, id: string, row: "front" | "back"): boolean {
+  const a = find(g, id);
+  if (!a || !isOpen(g, "rows")) return false;
+  a.row = row;
+  return true;
+}
 /** An ember burned over someone eats into what the Whisper has of them. */
 export function cleanse(g: Game, id: string): boolean {
   const a = find(g, id);
-  if (!a || a.questId || g.embers < 1 || a.corruption <= 0) return false;
+  if (!a || !isOpen(g, "cleanse") || a.questId || g.embers < 1 || a.corruption <= 0) return false;
   g.embers--;
   a.corruption = Math.max(0, a.corruption - 22);
   return true;
@@ -131,7 +142,7 @@ export function cleanse(g: Game, id: string): boolean {
 export const roomCost = (g: Game, room: RoomId): number | undefined => ROOMS[room].costs[g.rooms[room]];
 export function build(g: Game, room: RoomId): boolean {
   const cost = roomCost(g, room);
-  if (cost === undefined || g.gold < cost) return false;
+  if (cost === undefined || g.gold < cost || !isOpen(g, `room-${room}`)) return false;
   g.gold -= cost;
   g.rooms[room]++;
   if (room === "hearth") g.embers = Math.min(emberMax(g), g.embers + 1);
@@ -139,7 +150,7 @@ export function build(g: Game, room: RoomId): boolean {
   return true;
 }
 export function hang(g: Game, banner: string): boolean {
-  if (!BANNERS[banner] || !g.banners.includes(banner)) return false;
+  if (!isOpen(g, "banners") || !BANNERS[banner] || !g.banners.includes(banner)) return false;
   if (g.hung.includes(banner)) g.hung = g.hung.filter((b) => b !== banner);
   else if (g.hung.length < bannerSlots(g)) g.hung.push(banner);
   else return false;

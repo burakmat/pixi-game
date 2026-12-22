@@ -1,8 +1,9 @@
+import { CAST, PLAIN_HEROIC, type Fx, type Heroic } from "../content/cast";
 import { CLASS } from "../content/people";
-import { ENEMIES, type Faction } from "../content/world";
+import { ENEMIES, HOLLOW_PHASES, PHASES, WINDUP, type Faction, type Phase } from "../content/world";
 import { addMods, bondOf, BOND_SWORN, derive, levelOf, partyMods } from "./people";
 import { chance, next, pick } from "./rng";
-import type { Adventurer, Game, Mods } from "./types";
+import type { Adventurer, ClassId, Game, Mods } from "./types";
 
 /**
  * A fight is plain data stepped ten times a second. The same seed and the same orders on the same
@@ -11,6 +12,8 @@ import type { Adventurer, Game, Mods } from "./types";
 export const TICKS = 10;
 const LIMIT = 120 * TICKS;
 export const RECALL_TICKS = 25;
+/** A ward this close to the blow it is meant for costs nothing. */
+export const PERFECT_TICKS = 9;
 
 export type OrderId = "mend" | "smite" | "ward";
 
@@ -18,6 +21,9 @@ export interface Fighter {
   id: number;
   side: 0 | 1;
   who?: string;
+  cls?: ClassId;
+  /** Which of the cast, for their own move and their own words. */
+  cast?: string;
   enemy?: string;
   name: string;
   level: number;
@@ -47,6 +53,13 @@ export interface Fighter {
   weak: number;
   payback: number;
   used: string[];
+  /** 0 to 100. At 100 they can do the one thing they are known for. */
+  valor: number;
+  /** An ability on its way. Stun them before it lands and it never does. */
+  windup?: { ability: string; left: number; total: number; to?: number };
+  /** Ticks left of making every enemy look at them. */
+  taunting: number;
+  phases: Phase[];
   sworn: number[];
   dealt: number;
   healed: number;
@@ -62,6 +75,12 @@ export interface Battle {
   freeOrders: number;
   spent: number;
   smiteTarget?: number;
+  /** Whom the player has told everyone to go for. */
+  focus?: number;
+  /** Heroics go off by themselves: for the odds, for skipping, and for anyone who would rather watch. */
+  auto: boolean;
+  /** Whoever stayed inside, until the door opens. */
+  reserve: Fighter[];
   recall?: number;
   over?: "win" | "loss" | "recalled";
   /** Fighters still to come, one list per wave. */
@@ -83,22 +102,29 @@ export type BattleEvent =
   | { k: "spawn"; id: number }
   | { k: "recall" }
   | { k: "wave"; ids: number[] }
+  | { k: "windup"; from: number; to?: number; ability: string; ticks: number }
+  | { k: "interrupt"; to: number }
+  | { k: "perfect" }
+  | { k: "heroic"; from: number; cls: ClassId; fx: Fx; to?: number }
+  | { k: "rise"; id: number }
+  | { k: "phase"; id: number; left: number; phase: Phase }
+  | { k: "rally"; ids: number[] }
   | { k: "over"; result: NonNullable<Battle["over"]> };
 
-const blank = { shield: 0, mana: 0, stun: 0, burn: 0, poison: 0, dot: 0, slow: 0, haste: 0, weak: 0, payback: 0, dealt: 0, healed: 0, kills: 0 };
+const blank = { shield: 0, mana: 0, stun: 0, burn: 0, poison: 0, dot: 0, slow: 0, haste: 0, weak: 0, payback: 0, dealt: 0, healed: 0, kills: 0, valor: 0, taunting: 0 };
 
 export function fighterFromAdventurer(a: Adventurer, mods: Mods, id: number, side: 0 | 1): Fighter {
   const d = derive(a, mods);
   const c = CLASS[a.cls];
   return {
-    ...blank, id, side, who: a.id, name: a.name, level: levelOf(a), boss: false, row: c.row, range: c.range,
+    ...blank, id, side, who: a.id, cls: a.cls, cast: a.cast, name: a.name, level: levelOf(a), boss: false, row: a.row ?? c.row, range: c.range,
     hp: Math.max(1, d.hp - a.wounds), maxHp: d.hp, atk: d.atk, interval: d.interval, cd: 0, crit: d.crit, dodge: d.dodge,
-    armor: d.armor, stunChance: d.stun, ability: c.ability, mods, used: [], sworn: [],
+    armor: d.armor, stunChance: d.stun, ability: c.ability, mods, used: [], sworn: [], phases: [], valor: mods.legend ? 45 : 0,
     shield: Math.round((d.hp * (mods.startShield ?? 0)) / 100),
   };
 }
 
-export const enemyScale = (level: number) => ({ hp: 2.1 + 0.6 * (level - 1), atk: 1.7 + 0.36 * (level - 1) });
+export const enemyScale = (level: number) => ({ hp: 2.4 + 1.05 * (level - 1), atk: 1.95 + 0.66 * (level - 1) });
 
 function fighterFromEnemy(key: string, level: number, id: number, tougher: number, size = 1): Fighter {
   const e = ENEMIES[key];
@@ -107,7 +133,7 @@ function fighterFromEnemy(key: string, level: number, id: number, tougher: numbe
   return {
     ...blank, id, side: 1, enemy: key, name: key, faction: e.faction, boss: !!e.boss, row: e.row, range: e.range,
     hp, maxHp: hp, atk: e.atk * s.atk * tougher * size, level, interval: e.interval, cd: 0, crit: 4 + (e.mods?.crit ?? 0), dodge: e.mods?.dodge ?? 0,
-    armor: e.armor, stunChance: e.mods?.stun ?? 0, ability: e.ability, mods: { ...e.mods }, used: [], sworn: [],
+    armor: e.armor, stunChance: e.mods?.stun ?? 0, ability: e.ability, mods: { ...e.mods }, used: [], sworn: [], phases: PHASES[key] ?? [],
     shield: Math.round((hp * (e.mods?.startShield ?? 0)) / 100),
   };
 }
@@ -120,6 +146,7 @@ function fighterFromHollow(h: Adventurer, level: number, id: number): Fighter {
   f.boss = true;
   f.faction = "whisper";
   f.row = "front";
+  f.phases = HOLLOW_PHASES;
   f.mods.stunResist = 60;
   return f;
 }
@@ -133,12 +160,14 @@ export interface BattleSetup {
   later?: { enemies: string[]; hollows?: Adventurer[] }[];
   tougher?: number;
   noRecall?: boolean;
+  reserve?: Adventurer[];
+  auto?: boolean;
   guild: Pick<Game, "hung" | "bonds" | "embers">;
 }
 
 export function startBattle(s: BattleSetup): Battle {
   const boss = !!s.hollows?.length || [s, ...(s.later ?? [])].some((w) => w.enemies.some((e) => ENEMIES[e].boss));
-  const b: Battle = { rng: s.seed, tick: 0, units: [], nextId: 0, embers: s.guild.embers, freeOrders: 0, spent: 0, waves: [], noRecall: s.noRecall };
+  const b: Battle = { rng: s.seed, tick: 0, units: [], nextId: 0, embers: s.guild.embers, freeOrders: 0, spent: 0, waves: [], noRecall: s.noRecall, auto: !!s.auto, reserve: [] };
   const all = s.party.map((a) => partyMods(a, s.party, s.guild, boss));
   const shared: Mods = {};
   for (const m of all) addMods(shared, { regen: m.partyRegen ?? 0, dodge: m.partyDodge ?? 0, dmgPct: m.partyDmg ?? 0 });
@@ -157,6 +186,7 @@ export function startBattle(s: BattleSetup): Battle {
   ];
   b.units.push(...wave(s));
   b.waves = (s.later ?? []).map(wave);
+  b.reserve = (s.reserve ?? []).map((a) => fighterFromAdventurer(a, partyMods(a, s.party, s.guild, boss), b.nextId++, 0));
   // Uneven starts keep the first second from being one big simultaneous blow.
   for (const u of b.units) u.cd = Math.round(u.interval * (0.4 + next(b) * 0.6));
   return b;
@@ -169,6 +199,8 @@ const unit = (b: Battle, id: number) => b.units.find((u) => u.id === id)!;
 function chooseTarget(b: Battle, u: Fighter): Fighter | undefined {
   const foes = alive(b, other(u.side));
   if (!foes.length) return undefined;
+  const loud = foes.filter((f) => f.taunting > 0);
+  if (loud.length) return pick(b, loud);
   const taunters = foes.filter((f) => f.mods.taunt);
   if (taunters.length && !u.mods.dive && chance(b, 70)) return pick(b, taunters);
   if (u.side === 0 && b.smiteTarget !== undefined) {
@@ -177,6 +209,10 @@ function chooseTarget(b: Battle, u: Fighter): Fighter | undefined {
   }
   const front = foes.filter((f) => f.row === "front");
   const back = foes.filter((f) => f.row === "back");
+  if (u.side === 0 && b.focus !== undefined) {
+    const wanted = foes.find((f) => f.id === b.focus);
+    if (wanted && (u.range !== "melee" || u.mods.dive || wanted.row === "front" || !front.length)) return wanted;
+  }
   if (u.mods.dive && back.length) return back.reduce((x, y) => (y.hp < x.hp ? y : x));
   if (u.range === "melee") {
     const reach = front.length ? front : back;
@@ -208,6 +244,40 @@ function stun(b: Battle, to: Fighter, ticks: number, out: BattleEvent[]) {
   to.stun = ticks;
   if (to.mods.payback) to.payback = 3;
   out.push({ k: "status", to: to.id, status: "stun" });
+  interrupt(b, to, out);
+}
+function interrupt(b: Battle, to: Fighter, out: BattleEvent[]) {
+  if (!to.windup) return;
+  to.windup = undefined;
+  out.push({ k: "interrupt", to: to.id });
+  for (const u of alive(b, other(to.side))) brave(u, 12);
+}
+function brave(u: Fighter, n: number) {
+  if (u.who && u.hp > 0) u.valor = Math.min(100, u.valor + n * (u.mods.legend ? 1.25 : 1));
+}
+function turnPhase(b: Battle, u: Fighter, out: BattleEvent[]) {
+  const [p, ...rest] = u.phases;
+  u.phases = rest;
+  u.windup = undefined;
+  u.stun = 0;
+  u.mana = 40;
+  out.push({ k: "phase", id: u.id, left: rest.length, phase: p });
+  if (p.ability) u.ability = p.ability;
+  if (p.dmg) u.atk *= 1 + p.dmg / 100;
+  if (p.dodge) u.dodge += p.dodge;
+  if (p.haste) u.interval = Math.round(u.interval * 0.78);
+  if (p.shield) shield(u, u.maxHp * p.shield, out);
+  // For a moment they know you.
+  if (u.who) u.stun = 18;
+  for (const key of p.adds ?? []) spawn(b, u, key, 0.75, out);
+  if (p.dread) for (const x of alive(b, other(u.side))) x.valor = 0;
+  if (p.rally) {
+    for (const x of b.reserve) x.cd = x.interval * 0.5;
+    b.units.push(...b.reserve);
+    out.push({ k: "rally", ids: b.reserve.map((x) => x.id) });
+    b.reserve = [];
+    for (const x of alive(b, 0)) x.valor = 100;
+  }
 }
 
 function hurt(b: Battle, from: Fighter, to: Fighter, raw: number, out: BattleEvent[], opts: { crit?: boolean; dot?: "burn" | "poison" } = {}) {
@@ -224,7 +294,12 @@ function hurt(b: Battle, from: Fighter, to: Fighter, raw: number, out: BattleEve
   to.hp -= amount;
   from.dealt += shown;
   to.mana += 4;
+  brave(to, (amount / to.maxHp) * 55);
   out.push({ k: "hit", from: from.id, to: to.id, amount: shown, crit: opts.crit, dot: opts.dot, blocked });
+  if (to.phases.length && to.hp <= to.maxHp * to.phases[0].at) {
+    to.hp = Math.max(1, Math.round(to.maxHp * to.phases[0].at));
+    return turnPhase(b, to, out);
+  }
   if (to.hp > 0) return;
 
   // Three ways to not die, in order.
@@ -253,8 +328,13 @@ function hurt(b: Battle, from: Fighter, to: Fighter, raw: number, out: BattleEve
   }
   to.hp = 0;
   to.shield = 0;
+  to.windup = undefined;
+  to.taunting = 0;
   from.kills++;
+  brave(from, 12);
+  if (to.side === 0) for (const u of alive(b, 0)) brave(u, 25);
   if (b.smiteTarget === to.id) b.smiteTarget = undefined;
+  if (b.focus === to.id) b.focus = undefined;
   out.push({ k: "down", to: to.id });
 }
 
@@ -277,6 +357,8 @@ function strike(b: Battle, u: Fighter, t: Fighter, power: number, out: BattleEve
   if (t.faction === "beast" || t.faction === "frost") bonus += m.vsBeast ?? 0;
   if (t.boss) bonus += m.vsBoss ?? 0;
   if (u.weak > 0) bonus -= 30;
+  // Swords reach badly from the back; spells and hymns carry further from the front.
+  if (u.cls && u.side === 0) bonus += u.range === "melee" ? (u.row === "back" ? -35 : 0) : u.row === "front" ? 20 : 0;
   const damage = u.atk * power * (0.9 + next(b) * 0.2) * (1 + bonus / 100) * (crit ? 1.7 + (m.critDmg ?? 0) / 100 : 1);
   hurt(b, u, t, damage, out, { crit });
   if (m.lifesteal) heal(u, u, (damage * m.lifesteal) / 100, out);
@@ -299,7 +381,8 @@ function dot(t: Fighter, kind: "burn" | "poison", perSecond: number, out: Battle
   t.dot = Math.min(t.maxHp * 0.06, Math.max(t.dot, 0) * 0.6 + perSecond);
 }
 
-function cast(b: Battle, u: Fighter, out: BattleEvent[]) {
+/** `power` is above 1 for what was announced: a blow you had time to stop should hurt if you did not. */
+function cast(b: Battle, u: Fighter, out: BattleEvent[], power = 1, aimed?: number) {
   const foes = alive(b, other(u.side));
   const friends = alive(b, u.side);
   if (!foes.length) return;
@@ -307,16 +390,16 @@ function cast(b: Battle, u: Fighter, out: BattleEvent[]) {
   const healPower = (1 + (u.mods.healPct ?? 0) / 100) * u.atk;
   switch (u.ability) {
     case "slam": {
-      const t = chooseTarget(b, u);
+      const t = foes.find((f) => f.id === aimed) ?? chooseTarget(b, u);
       if (t) {
-        strike(b, u, t, 1.7, out, true);
+        strike(b, u, t, 1.7 * power, out, true);
         if (t.hp > 0) stun(b, t, 14, out);
       }
       shield(u, u.maxHp * 0.08, out);
       break;
     }
     case "fireball":
-      for (const t of foes) strike(b, u, t, 0.95, out, true);
+      for (const t of foes) strike(b, u, t, 0.95 * power, out, true);
       break;
     case "prayer":
       for (const f of friends) heal(u, f, healPower * 0.85, out);
@@ -324,7 +407,7 @@ function cast(b: Battle, u: Fighter, out: BattleEvent[]) {
     case "shadowstep": {
       const back = foes.filter((f) => f.row === "back");
       const t = (back.length ? back : foes).reduce((x, y) => (y.hp < x.hp ? y : x));
-      strike(b, u, t, 2.3, out, true);
+      strike(b, u, t, 2.3 * power, out, true);
       break;
     }
     case "guard": for (const f of friends) shield(f, u.atk * 2.2, out); break;
@@ -344,8 +427,8 @@ function cast(b: Battle, u: Fighter, out: BattleEvent[]) {
     case "web": stun(b, pick(b, foes), 20, out); break;
     case "volley": for (let i = 0; i < 3; i++) strike(b, u, pick(b, foes), 0.6, out); break;
     case "drain": {
-      const t = pick(b, foes);
-      strike(b, u, t, 1.4, out, true);
+      const t = foes.find((f) => f.id === aimed) ?? pick(b, foes);
+      strike(b, u, t, 1.4 * power, out, true);
       heal(u, u, u.atk * 1.4, out);
       break;
     }
@@ -355,21 +438,140 @@ function cast(b: Battle, u: Fighter, out: BattleEvent[]) {
         if (u.ability === "hex") t.weak = 40;
         else {
           t.slow = 35;
-          strike(b, u, t, 0.45, out, true);
+          strike(b, u, t, 0.45 * power, out, true);
         }
         out.push({ k: "status", to: t.id, status: u.ability === "hex" ? "weak" : "slow" });
       }
       break;
-    case "gaze": strike(b, u, foes.reduce((x, y) => (y.hp > x.hp ? y : x)), 1.9, out, true); break;
+    case "gaze": strike(b, u, foes.find((f) => f.id === aimed) ?? foes.reduce((x, y) => (y.hp > x.hp ? y : x)), 1.9 * power, out, true); break;
     case "raiseDead":
       if (friends.length < 5) spawn(b, u, chance(b, 60) ? "skeleton" : "ghoul", 0.6, out);
       else for (const f of friends) shield(f, u.atk * 2, out);
       break;
     case "longNight":
-      for (const t of foes) strike(b, u, t, 0.7, out, true);
+      for (const t of foes) strike(b, u, t, 0.7 * power, out, true);
       if (friends.length < 5 && chance(b, 60)) spawn(b, u, pick(b, ["hollow", "cultist"]), 0.5, out);
       break;
   }
+}
+
+/** Enemies announce their abilities. `to` is set when it is meant for one person. */
+function windUp(b: Battle, u: Fighter, out: BattleEvent[]): boolean {
+  const total = u.side === 1 ? WINDUP[u.ability!] : undefined;
+  if (!total) return false;
+  const foes = alive(b, 0);
+  if (!foes.length) return false;
+  const to = u.ability === "slam" ? chooseTarget(b, u) : u.ability === "drain" ? pick(b, foes) : u.ability === "gaze" ? foes.reduce((x, y) => (y.hp > x.hp ? y : x)) : undefined;
+  u.windup = { ability: u.ability!, left: total, total, to: to?.id };
+  out.push({ k: "windup", from: u.id, to: to?.id, ability: u.ability!, ticks: total });
+  return true;
+}
+
+export const heroicReady = (b: Battle, u: Fighter) => !b.over && b.recall === undefined && u.side === 0 && !!u.cls && u.hp > 0 && u.valor >= 100;
+
+/** The big one. Costs no embers, only the time it took to earn. */
+export function heroic(b: Battle, id: number, target?: number): BattleEvent[] {
+  const u = b.units.find((x) => x.id === id);
+  if (!u || !heroicReady(b, u)) return [];
+  const out: BattleEvent[] = [];
+  perform(b, u, out, target);
+  settle(b, out);
+  return out;
+}
+export const heroicOf = (u: Fighter): Heroic => (u.cast ? CAST[u.cast]?.heroic : undefined) ?? PLAIN_HEROIC[u.cls!];
+/** Whether the move goes to one enemy, so the screen can say which. */
+export const aimed = (h: Heroic) => h.parts.some((p) => p.do === "hit" && p.who === "one");
+
+/** Runs down the list of parts. Every move in the game is made of these. */
+function perform(b: Battle, u: Fighter, out: BattleEvent[], target?: number) {
+  if (!alive(b, 1).length) return;
+  const move = heroicOf(u);
+  const power = u.mods.legend ? 1.35 : 1;
+  const low = (x: Fighter, y: Fighter) => (y.hp / y.maxHp < x.hp / x.maxHp ? y : x);
+  const aim = () => {
+    const left = alive(b, 1);
+    return left.find((f) => f.id === (target ?? b.focus ?? b.smiteTarget)) ?? (left.length ? left.reduce(low) : undefined);
+  };
+  u.valor = 0;
+  u.stun = 0;
+  out.push({ k: "heroic", from: u.id, cls: u.cls!, fx: move.fx, to: aimed(move) ? aim()?.id : undefined });
+  for (const p of move.parts) {
+    const friends = alive(b, 0);
+    switch (p.do) {
+      case "hit":
+        for (let i = 0; i < (p.n ?? 1); i++) {
+          const foes = alive(b, 1);
+          if (!foes.length) break;
+          const row = (r: "front" | "back") => (foes.some((f) => f.row === r) ? foes.filter((f) => f.row === r) : foes);
+          const on = p.who === "all" ? foes : p.who === "front" || p.who === "back" ? row(p.who) : [p.who === "one" ? aim()! : p.who === "weakest" ? foes.reduce(low) : pick(b, foes)];
+          for (const f of on) {
+            const extra = p.execute && f.hp < f.maxHp * 0.35 ? 1 + p.execute / 100 : 1;
+            const before = u.dealt;
+            strike(b, u, f, p.power * power * extra, out, true);
+            if (p.drain) heal(u, u, ((u.dealt - before) * p.drain) / 100, out);
+            if (f.hp <= 0) continue;
+            if (p.burn) dot(f, "burn", u.atk * 0.4 * power, out);
+            if (p.poison) dot(f, "poison", u.atk * 0.4 * power, out);
+            if (p.slow) {
+              f.slow = 40;
+              out.push({ k: "status", to: f.id, status: "slow" });
+            }
+            if (p.stun) {
+              // Nobody shrugs this off, though the great ones recover sooner.
+              f.stun = Math.max(f.stun, Math.round(p.stun * (f.boss ? 0.6 : 1)));
+              out.push({ k: "status", to: f.id, status: "stun" });
+              interrupt(b, f, out);
+            }
+          }
+        }
+        break;
+      case "shield": for (const f of p.who === "self" ? [u] : friends) shield(f, f.maxHp * p.pct * power, out); break;
+      case "heal": for (const f of friends) heal(u, f, f.maxHp * p.pct * power * (1 + (u.mods.healPct ?? 0) / 100), out); break;
+      case "raise": {
+        const lost = b.units.filter((x) => x.side === 0 && x.who && x.hp <= 0).at(-1);
+        if (!lost) break;
+        lost.hp = Math.round(Math.min(1, p.pct * power) * lost.maxHp);
+        lost.stun = lost.burn = lost.poison = lost.weak = lost.slow = lost.valor = 0;
+        out.push({ k: "rise", id: lost.id });
+        break;
+      }
+      case "haste":
+        for (const f of p.who === "self" ? [u] : friends) {
+          f.haste = Math.max(f.haste, Math.round(p.ticks * power));
+          out.push({ k: "status", to: f.id, status: "haste" });
+        }
+        break;
+      case "taunt": u.taunting = Math.round(p.ticks * power); break;
+      case "weaken":
+        for (const f of alive(b, 1)) {
+          f.weak = Math.max(f.weak, Math.round(p.ticks * power));
+          out.push({ k: "status", to: f.id, status: "weak" });
+        }
+        break;
+      case "valor": for (const f of friends) if (f !== u) brave(f, p.n * power); break;
+      case "pay": u.hp = Math.max(1, u.hp - Math.round(u.maxHp * p.pct)); break;
+      case "clear": for (const f of friends) f.stun = f.burn = f.poison = f.weak = f.slow = f.dot = 0; break;
+      case "ember": b.freeOrders++; break;
+    }
+  }
+}
+/** What someone sensible would do, for when nobody is choosing. */
+function wantsTo(b: Battle, u: Fighter) {
+  if (u.valor < 100) return false;
+  const ours = alive(b, 0);
+  if (heroicOf(u).parts.some((p) => p.do === "heal" || p.do === "raise")) return ours.length < b.units.filter((x) => x.side === 0).length || ours.reduce((s, x) => s + x.hp / x.maxHp, 0) / ours.length < 0.7;
+  return true;
+}
+
+/** Free, and changes who everyone goes for. Swords still have to get past the front row. */
+export function focus(b: Battle, id: number) {
+  const f = b.units.find((u) => u.id === id);
+  if (!f || f.side !== 1 || f.hp <= 0) return;
+  b.focus = b.focus === id ? undefined : id;
+}
+/** Only before the first blow. */
+export function setRow(b: Battle, id: number, row: "front" | "back") {
+  if (b.tick === 0) unit(b, id).row = row;
 }
 
 function spawn(b: Battle, by: Fighter, key: string, strength: number, out: BattleEvent[]) {
@@ -392,9 +594,16 @@ export function order(b: Battle, id: OrderId, target?: number): BattleEvent[] {
     out.push({ k: "order", order: id, to: t.id });
     t.stun = t.burn = t.poison = t.weak = t.slow = 0;
     heal(flame, t, t.maxHp * 0.45, out);
+    brave(t, 25);
   } else if (id === "ward") {
     out.push({ k: "order", order: id });
-    for (const u of ours) shield(u, u.maxHp * 0.25, out);
+    const perfect = alive(b, 1).some((f) => f.windup && f.windup.left <= PERFECT_TICKS);
+    for (const u of ours) shield(u, u.maxHp * (perfect ? 0.38 : 0.25), out);
+    if (perfect) {
+      b.freeOrders++;
+      out.push({ k: "perfect" });
+      for (const u of ours) brave(u, 10);
+    }
   } else {
     const foes = alive(b, 1);
     const t = foes.find((u) => u.id === target) ?? foes.reduce((x, y) => (y.hp > x.hp ? y : x));
@@ -402,7 +611,10 @@ export function order(b: Battle, id: OrderId, target?: number): BattleEvent[] {
     b.smiteTarget = t.id;
     const power = ours.reduce((sum, u) => sum + u.atk, 0);
     hurt(b, flame, t, power * 1.3, out, { crit: true });
-    if (t.hp > 0) t.stun = Math.max(t.stun, t.boss ? 12 : 25);
+    if (t.hp > 0) {
+      t.stun = Math.max(t.stun, t.boss ? 12 : 25);
+      interrupt(b, t, out);
+    }
   }
   if (b.freeOrders > 0) b.freeOrders--;
   else b.spent++;
@@ -449,20 +661,34 @@ export function step(b: Battle): BattleEvent[] {
       } else u.dot = 0;
       if (u.mods.regen) u.hp = Math.min(u.maxHp, u.hp + Math.round((u.maxHp * u.mods.regen) / 100));
     }
+    if (u.taunting > 0) u.taunting--;
     for (const s of ["burn", "poison", "slow", "haste", "weak"] as const) if (u[s] > 0) u[s]--;
     if (u.stun > 0) {
       u.stun--;
       continue;
     }
     if (u.side === 0 && b.recall !== undefined) continue;
+    if (u.windup) {
+      if (--u.windup.left > 0) continue;
+      const { ability, to } = u.windup;
+      u.windup = undefined;
+      u.ability = ability;
+      cast(b, u, out, 1.4, to);
+      continue;
+    }
+    if (b.auto && u.side === 0 && u.cls && wantsTo(b, u)) {
+      perform(b, u, out);
+      continue;
+    }
     u.cd -= (u.slow > 0 ? 0.65 : 1) * (u.haste > 0 ? 1.4 : 1);
     if (u.cd > 0) continue;
     u.cd += u.interval;
+    brave(u, u.interval * 0.5);
 
     u.mana += 22 * (1 + (u.mods.mana ?? 0) / 100);
     if (u.ability && u.mana >= 100) {
       u.mana = 0;
-      cast(b, u, out);
+      if (!windUp(b, u, out)) cast(b, u, out);
       continue;
     }
     // Clerics tend the badly hurt instead of swinging.
@@ -492,6 +718,7 @@ export function step(b: Battle): BattleEvent[] {
 }
 
 export function finish(b: Battle): Battle {
+  b.auto = true;
   while (!b.over) step(b);
   return b;
 }
@@ -499,6 +726,6 @@ export function finish(b: Battle): Battle {
 /** Share of fights won with nobody at the flame, 0 to 1. */
 export function odds(s: BattleSetup, runs = 30): number {
   let wins = 0;
-  for (let i = 0; i < runs; i++) if (finish(startBattle({ ...s, seed: s.seed + 7919 * (i + 1) })).over === "win") wins++;
+  for (let i = 0; i < runs; i++) if (finish(startBattle({ ...s, auto: true, seed: s.seed + 7919 * (i + 1) })).over === "win") wins++;
   return wins / runs;
 }

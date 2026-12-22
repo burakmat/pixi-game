@@ -171,6 +171,75 @@ export function backdrop(region: RegionId | "siege"): Px {
 }
 
 // ---- the map ----
+/** Where house `i` stands on the long road, 0 being yours and 39 the first, under the mountains. */
+export function roadHouse(i: number): { x: number; y: number; s: number } {
+  const f = i / 39;
+  const near = (1 - f) ** 2.1;
+  return { x: 196 - f * 22 + Math.sin(f * 13.5 - 0.95) * (150 * near ** 0.72 + 7), y: 95 + near * 101, s: 0.07 + near * 0.62 };
+}
+/** The whole road at once, by night, with every window dark. The scene puts the lights in. */
+export function longRoad(): Px {
+  const p = new Px(VIEW_W, VIEW_H);
+  gradient(p, 0, 104, ["#0a0814", "#0e0c1c", "#141428", "#1c2036", "#283048"]);
+  for (let i = 0; i < 90; i++) {
+    const y = noise(i, 2, 77) ** 1.6 * 70;
+    p.dot(noise(i, 1, 77) * VIEW_W, y, noise(i, 3, 77) > 0.85 ? "#c8d4e8" : "#5c6480");
+  }
+  ridge(p, 92, 62, 74, 31, "#161a2c", "#39425c", 3);
+  ridge(p, 98, 34, 46, 12, "#1a2134", "#46526c", 2);
+  // Snow, rolling down towards you.
+  const snow = ["#6e7d98", "#54627e", "#3f4c66", "#2f3a52", "#232c42"].map(hex);
+  for (let y = 88; y < VIEW_H; y++)
+    for (let x = 0; x < VIEW_W; x++) {
+      const d = (y - 88) / (VIEW_H - 88);
+      const hill = smooth(x + d * 40, 60 + d * 90, 5) * 9 * (1 - d) + 90;
+      if (y < hill) continue;
+      const n = smooth(x * 0.8 + y * 2.2, 20 + d * 60, 9) * 0.6 + smooth(x - y * 3, 34, 14) * 0.4;
+      p.dot(x, y, snow[Math.max(0, Math.min(4, Math.floor((1 - n) * 3.4 + d * 1.2 + (dither(x, y) - 0.5) * 0.8)))]);
+    }
+  const road = ["#2a3044", "#343c52"].map(hex);
+  for (let i = 0; i < 39; i += 0.02) {
+    const a = roadHouse(i);
+    const w = Math.max(1, a.s * 15);
+    const y = a.y + a.s * 5;
+    for (let k = -w; k <= w; k++) if (dither(Math.round(a.x + k), Math.round(y)) < 1.25 - Math.abs(k) / w) p.dot(a.x + k, y, road[noise(Math.round(a.x + k), Math.round(y), 3) > 0.6 ? 1 : 0]);
+  }
+  for (let i = 0; i < 46; i++) {
+    const f = noise(i, 8, 41);
+    const y = 104 + f ** 1.7 * 96;
+    const x = noise(i, 9, 41) * VIEW_W;
+    if (Array.from({ length: 40 }, (_, k) => roadHouse(k)).some((h) => Math.abs(h.x - x) < 26 * h.s + 4 && Math.abs(h.y - y) < 20 * h.s + 3)) continue;
+    pine(p, Math.round(x), Math.round(y), 5 + ((y - 100) / 100) * 34, ramp("#2a3a44", 0.25));
+  }
+  for (let i = 39; i >= 0; i--) house(p, roadHouse(i));
+  return p;
+}
+function house(p: Px, { x, y, s }: { x: number; y: number; s: number }) {
+  const w = Math.max(1, Math.round(17 * s));
+  const h = Math.max(1, Math.round(13 * s));
+  const roof = Math.max(1, Math.round(13 * s));
+  const wall = ramp("#2c2632", 0.3);
+  if (w < 4) {
+    p.dot(x - 1, y, "#1a1826").dot(x, y, "#1a1826").dot(x + 1, y, "#1a1826").dot(x, y - 1, "#7c8aa4");
+    return;
+  }
+  p.paint(rect(p.mask(), Math.round(x - w), Math.round(y - h), w * 2, h + 1), wall, { depth: 1, grain: 0.1 });
+  p.paint(poly(p.mask(), [x - w - 2, y - h + 1], [x - w * 0.6, y - h - roof], [x + w * 0.6, y - h - roof], [x + w + 2, y - h + 1]), ramp("#7c8aa4", 0.4), { depth: 1, grain: 0.12 });
+  if (s > 0.35) p.paint(rect(p.mask(), Math.round(x + w * 0.3), Math.round(y - h - roof - 5 * s), Math.round(5 * s), Math.round(9 * s)), R.iron, { rim: false });
+}
+/** Ice growing in from the edges of the picture. */
+export function frost(): Px {
+  const p = new Px(512, 288);
+  for (let y = 0; y < p.h; y++)
+    for (let x = 0; x < p.w; x++) {
+      const edge = Math.min(x, p.w - 1 - x, (y * 1.25), (p.h - 1 - y) * 1.1);
+      const fern = smooth(x + y, 23, 3) * 0.5 + smooth(x - y + 900, 17, 8) * 0.5;
+      const v = 1 - edge / (26 + fern * 74);
+      if (v <= 0 || dither(x, y) > v * 1.5) continue;
+      p.dot(x, y, dither(x + 1, y + 2) < fern ? "#dcecf8" : "#8cb0cc", Math.round(70 + v * 130));
+    }
+  return p;
+}
 export const MAP_W = 480;
 export const MAP_H = 270;
 export function worldMap(): Px {

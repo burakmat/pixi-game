@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { EVENTS } from "../src/content/events";
+import { CLUES, CLUES_NEEDED, DOORS } from "../src/content/story";
 import { finish, odds, order, ordersLeft, recall, startBattle, step } from "../src/rules/battle";
 import { playDay, playGame } from "../src/rules/bot";
+import { answer, isOpen, light } from "../src/rules/story";
 import { canEndDay, endDay, finishBattle, newGame, payroll, send } from "../src/rules/days";
 import { castEvent, partyOf, resolveEvent } from "../src/rules/events";
 import { cleanse, dismiss, equip, hire, turnHollow } from "../src/rules/guild";
@@ -10,7 +12,15 @@ import { makeQuest, setupFor, siegeQuest } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
 import type { Game } from "../src/rules/types";
 
-const fresh = (seed = 7) => newGame(seed, "Test");
+/** A guild with every door open and three people in it, as it is a few days in. */
+const fresh = (seed = 7) => {
+  const g = newGame(seed, "Test");
+  for (const d of DOORS) g.flags[`open:${d}`] = 1;
+  g.flags.lit = 1;
+  g.pending = [];
+  g.roster.push(g.candidates.pop()!);
+  return g;
+};
 const fight = (g: Game, level = 1) => startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { level }), g.roster));
 
 describe("battle", () => {
@@ -56,6 +66,44 @@ describe("battle", () => {
   });
 });
 
+describe("story", () => {
+  it("opens the house one step at a time", () => {
+    const g = newGame(5, "Test");
+    expect(g.roster.length).toBe(2);
+    g.pending.shift();
+    expect([canEndDay(g), hire(g, g.candidates[0].id), light(g), light(g)]).toEqual([false, false, true, false]);
+    resolveEvent(g, 0);
+    const had = g.gold;
+    expect(hire(g, g.candidates[0].id)).toBe(true);
+    expect(g.gold).toBe(had);
+    expect(isOpen(g, "board")).toBe(false);
+    resolveEvent(g, 0);
+    expect(send(g, g.board[0].id, g.roster.map((a) => a.id))).toBe(true);
+    expect(canEndDay(g)).toBe(true);
+  });
+  it("opens every door by the day the last of them is due", () => {
+    const g = playGame(11, "gentle", 1, 24);
+    if (!g.over) for (const d of DOORS) expect(isOpen(g, d), d).toBe(true);
+  });
+  it("never puts the same named person in two places", () => {
+    for (let s = 0; s < 12; s++) {
+      const g = playGame(s * 7 + 1, "true", 1, 30);
+      const all = [...g.roster, ...g.candidates, ...g.fallen.map((f) => f.who)].map((a) => a.cast).filter(Boolean);
+      expect(new Set(all).size, `seed ${s}`).toBe(all.length);
+    }
+  });
+  it("takes one answer a day, and knows the right one", () => {
+    const g = fresh();
+    expect(answer(g, "keepers")).toBe(false);
+    for (const c of CLUES.slice(0, CLUES_NEEDED)) g.flags[`clue:${c}`] = 1;
+    expect([answer(g, "greed"), answer(g, "keepers")]).toEqual([true, false]);
+    g.pending = [];
+    g.day++;
+    expect(answer(g, "keepers")).toBe(true);
+    expect(g.pending[0]).toMatchObject({ event: "answerRight" });
+  });
+});
+
 describe("days", () => {
   it("takes wages and folds the guild after three unpaid days", () => {
     const g = fresh();
@@ -76,7 +124,7 @@ describe("days", () => {
     q.enemies = ["goblin"];
     q.gold = 100;
     expect(send(g, q.id, g.roster.map((a) => a.id))).toBe(true);
-    expect(send(g, g.board[0].id, [g.roster[0].id])).toBe(false);
+    expect(send(g, q.id, [g.roster[0].id])).toBe(false);
     for (let i = 0; i < 6 && g.pending[0]?.t !== "battle"; i++) {
       while (g.pending[0]?.t === "event") resolveEvent(g, EVENTS[g.pending[0].event].choices.length - 1);
       if (!g.pending.length) endDay(g);
@@ -157,9 +205,13 @@ describe("events", () => {
           def.at === "delve"
             ? [{ t: "delve", questId: q.id, depth: 1, gold: 0, xp: 0, items: [], event: id, hero: hero.id, seen: [] }]
             : [{ t: "event", event: id, hero: hero.id, other: g.roster.find((a) => a !== hero)!.id, questId }];
+        // The endings and the hard answers are only there for those who earned them.
+        g.flags.truth = 1;
+        if (id === "bargainBorrowed") g.fallen.push({ who: g.roster.splice(g.roster.indexOf(hero), 1)[0], day: 3, cause: "battle" });
         const r = resolveEvent(g, i);
         expect(r, `${id} choice ${i}`).toBeTruthy();
-        if (def.at !== "delve") expect(g.pending.length).toBe(0);
+        const raids = [...def.choices[i].win, ...(def.choices[i].lose ?? [])].some((e) => e.k === "raid");
+        if (def.at !== "delve") expect(g.pending.length, `${id} choice ${i}`).toBe(raids ? 1 : 0);
       });
     }
   });
@@ -172,6 +224,7 @@ describe("across guilds", () => {
   it("sends the last guild's best back as the fallen keeper", () => {
     const old = { ...fresh(3).roster[0], name: "Hild" };
     let g = newGame(12, "Next", "true", { who: old, guild: "Before" });
+    for (const d of DOORS) g.flags[`open:${d}`] = 1;
     for (let i = 0; i < 40 && g.day < 12 && !g.over; i++) {
       g.gold = 999;
       while (g.pending.length) g.pending.shift();

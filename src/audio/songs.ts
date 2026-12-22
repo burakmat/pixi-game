@@ -1,72 +1,160 @@
 /**
- * Sheet music. One token is one step: a note, `.` for silence, `-` to hold the last note.
- * `|` is only there for the eye.
+ * Sheet music. One token is one step: a note, `D3+A3` for several at once, `.` for silence.
+ * `*8` after any of them makes it last eight steps. `|` is only there for the eye.
+ *
+ * Everything is on D. The theme is the mother's question, five rising notes, D E F A B, left hanging on
+ * the sixth. It is whole only in `title`; other songs get a piece of it. In `dawn` the F is sharp and the
+ * question gets its last note, D: the only place in the game where the home chord is major.
  */
-export type Voice = "lute" | "bass" | "flute" | "strings" | "choir" | "bell" | "drum" | "low";
+export type Voice = "gut" | "bow" | "dig" | "gurdy" | "flute" | "voice" | "choir" | "horn" | "bell" | "breath" | "drum";
 export interface Song {
   /** Steps a second. */
   rate: number;
   gain: number;
-  tracks: { voice: Voice; gain: number; play: string }[];
+  /** `far` tracks are heard from another room, or from outside. */
+  tracks: { voice: Voice; gain: number; far?: boolean; play: string }[];
 }
 
-const arp = (chords: string, shape: (n: string[]) => string[]) => chords.trim().split(/\s*;\s*/).map((c) => shape(c.split(" ")).join(" ")).join(" | ");
-const rolling = (n: string[]) => [n[0], n[1], n[2], n[3], n[2], n[1]];
-const sparse = (n: string[]) => [n[0], ".", n[2], ".", n[3], "."];
-const rest = (bars: number, steps: number) => Array(bars * steps).fill(".").join(" ");
+const x = (n: number, bar: string) => Array(n).fill(bar).join(" | ");
 
-const Dm = "D3 A3 D4 F4", C = "C3 G3 C4 E4", F = "F3 A3 C4 F4", Am = "A2 E3 A3 C4", G = "G2 D3 G3 B3";
-const VERSE = [Dm, C, Dm, Am, Dm, C, Am, Dm].join(";");
-const CHORUS = [F, C, G, Dm, F, C, Am, Dm].join(";");
+// Battle, in seven: four, four, three, three.
+const dig = (root: string, up: string, bite: string) => `${root} . ${root} ${root} ${root} . ${root} ${root} ${up} . ${root} ${bite} . ${root}`;
+const onD = dig("D2", "F2", "D#2"), onBb = dig("A#1", "D2", "C2"), onG = dig("G1", "A#1", "A1"), onA = dig("A1", "C2", "A#1");
+const SEVEN = "D . t . D . t . D . . t . . | D . t . D . t D D . t t . t";
+
+const MARCH = "D2 D2 . D2 D2 . D2 D2 . D2 D#2 . D#2 . F2 .";
+const marchOn = (root: string, bite: string) => MARCH.replaceAll("D#2", bite).replaceAll("F2", bite).replace(/\bD2/g, root);
 
 export const SONGS: Record<string, Song> = {
-  tavern: {
-    rate: 4.6, gain: 1,
-    tracks: [
-      { voice: "lute", gain: 0.5, play: `${arp(VERSE, rolling)} | ${arp(VERSE, rolling)} | ${arp(CHORUS, rolling)} | ${arp(CHORUS, sparse)}` },
-      { voice: "bass", gain: 0.5, play: `${arp(VERSE.replace(/3/g, "2"), (n) => [n[0], "-", "-", ".", n[1], "."])} | ${arp(VERSE.replace(/3/g, "2"), (n) => [n[0], "-", "-", ".", n[1], "."])} | ${arp(CHORUS.replace(/3/g, "2"), (n) => [n[0], "-", "-", n[1], "-", "."])} | ${arp(CHORUS.replace(/3/g, "2"), (n) => [n[0], "-", "-", "-", "-", "."])}` },
-      { voice: "flute", gain: 0.3, play: `${rest(8, 6)} |
-        D5 - E5 F5 - E5 | E5 - D5 C5 - . | D5 - F5 A5 - G5 | E5 - - - . . | F5 - E5 D5 - A4 | C5 - D5 E5 - C5 | A4 - C5 E5 - C#5 | D5 - - - . . |
-        A5 - G5 F5 - A5 | G5 - E5 C5 - . | D5 - G5 B5 - A5 | F5 - E5 D5 - . | C6 - A5 F5 - A5 | G5 - E5 G5 - . | E5 - D5 C5 - E5 | D5 - - - - . | ${rest(8, 6)}` },
-      { voice: "drum", gain: 0.12, play: `${rest(8, 6)} | ${Array(16).fill("k . h k . h").join(" ")} | ${rest(8, 6)}` },
-    ],
-  },
+  // The question, asked by a voice and then by a viol. Nobody answers.
   title: {
-    rate: 2.9, gain: 1.2,
+    rate: 2, gain: 1,
     tracks: [
-      { voice: "lute", gain: 0.5, play: arp(`${VERSE};${CHORUS}`, (n) => [n[0], n[1], n[2], n[3], ".", "."]) },
-      { voice: "choir", gain: 0.14, play: arp(`${VERSE};${CHORUS}`, (n) => [n[1], "-", "-", "-", "-", "-"]) },
-      { voice: "bell", gain: 0.16, play: `${rest(3, 6)} | . . . . . A5 | ${rest(3, 6)} | D5 . . . . . | ${rest(3, 6)} | . . . F5 . . | ${rest(3, 6)} | D5 . . . . .` },
+      { voice: "gurdy", gain: 0.08, play: "D2+A2*104 | D2*40" },
+      { voice: "voice", gain: 0.55, play: ".*16 | D4*2 E4*2 F4*4 | A4*2 B4*12 .*2 | .*58 | A4*2 B4*9 .*35" },
+      { voice: "bow", gain: 0.19, play: ".*28 | F3*10 E3*8 D3*8 | .*18 | D3*2 E3*2 F3*4 | A3*2 B3*14 | .*12 | A#2+F3*8 | A2+E3*10 .*18" },
+      { voice: "bow", gain: 0.13, play: ".*82 | G2*7 E2*11 | .*44" },
+      { voice: "flute", gain: 0.2, play: ".*48 | A4*3 G4*1 E4*4 | F4*2 D4*6 | .*80" },
+      { voice: "bell", gain: 0.4, far: true, play: "D3*64 | A2*64 | D3*16" },
+      { voice: "drum", gain: 1.1, far: true, play: ".*72 | d*3 d*13 | d*3 d*13 | d*3 d*37" },
+      { voice: "breath", gain: 0.6, play: ".*12 i*4 .*52 i*4 .*22 i*4 .*36 o*10" },
     ],
   },
+
+  // Somebody picking at a low string by the fire. Safe, as long as nobody finishes the tune.
+  tavern: {
+    rate: 2, gain: 1,
+    tracks: [
+      { voice: "gut", gain: 0.95, play: `D2*3 A2*1 D3*4 | .*8 | A#1*3 F2*1 A#2*4 | .*8 | F2*3 C3*1 F3*4 | .*8 | C2*3 G2*1 E3*4 | A1*4 E2*4 |
+        D2*4 A2*2 F3*2 | D2*5 A2*1 D3*2 | G2*4 D3*2 B3*2 | .*8 | A#1*4 F2*2 D3*2 | .*8 | A1*3 E2*1 C3*4 | .*8 |
+        D2*8 | .*8 | .*4 A2*4 | .*8 | D2*8 | .*8 | A#1*3 F2*1 A2*4 | .*8 | A1*8 | D2*8` },
+      { voice: "flute", gain: 0.2, play: `.*32 | A4*3 G4*1 F4*4 | D4*6 .*2 | E4*3 F4*1 G4*2 E4*2 | C4*2 A3*6 |
+        .*16 | D4*2 B3*6 | .*8 | D4*2 F4*4 E4*2 | D4*6 .*2 | C4*4 A3*4 | .*8 |
+        .*16 | D4*2 E4*2 F4*4 | .*24 | F4*2 E4*1 D4*5 | .*24` },
+      { voice: "bow", gain: 0.11, play: ".*64 | D3+F3*15 . | D3+G3*15 . | D3+F3*15 . | C3+E3*15 . | .*24 | D#3*6 D3*10 | .*40" },
+      { voice: "gurdy", gain: 0.07, play: "D2+A2*120 .*8 D2*72 .*8" },
+      { voice: "drum", gain: 0.6, play: `.*64 | ${x(4, "d*5 d*11")} | .*80` },
+      { voice: "bell", gain: 0.4, far: true, play: ".*156 D3*52" },
+    ],
+  },
+
+  // The same tune with holes in it, and somebody else in the room.
+  tavernLate: {
+    rate: 2, gain: 1.15,
+    tracks: [
+      { voice: "gut", gain: 1, play: `D2*3 A2*1 D#3*4 | .*8 | A#1*8 | .*8 | F2*4 B2*4 | .*16 | A1*8 |
+        D2*8 | .*8 | G2*4 D3*2 A#3*2 | .*24 | A1*3 D#2*5 | .*8 |
+        D2*8 | .*24 | D2*8 | .*24 | G#1*8 | D2*8` },
+      { voice: "flute", gain: 0.19, play: ".*32 | A4*3 G#4*1 F4*4 | .*8 | E4*3 F4*5 | .*40 | D4*2 F4*4 D#4*2 | .*40 | D4*2 E4*6 | .*56" },
+      { voice: "bow", gain: 0.11, play: ".*64 | D3+F3*15 . | .*16 | D3+D#3*12 .*4 | .*40 | D#3*16 | .*40" },
+      { voice: "gurdy", gain: 0.08, play: "D2*96 .*16 D2+D#2*64 .*32" },
+      { voice: "breath", gain: 0.6, play: ".*50 i*4 o*8 .*50 i*4 o*8 .*52 i*4 o*8 .*20" },
+      { voice: "bell", gain: 0.35, far: true, play: ".*24 G#2*132 D3*52" },
+    ],
+  },
+
+  // Seven beats, so it never settles into a dance. Drums and low strings, and a line that climbs and is pushed back.
   battle: {
-    rate: 8.6, gain: 0.75,
+    rate: 7.6, gain: 0.9,
     tracks: [
-      { voice: "drum", gain: 0.55, play: "K . h k . h K . K . h k S . h . | K . h k . h K . K K h k S . S S" },
-      { voice: "low", gain: 0.4, play: `D2 D2 . D2 D2 . F2 . D2 D2 . D2 C2 . E2 . | D2 D2 . D2 D2 . F2 . G2 G2 . G2 F2 . E2 . |
-        A#1 A#1 . A#1 A#1 . D2 . C2 C2 . C2 C2 . E2 . | D2 D2 . D2 D2 . F2 . A1 A1 . A1 C#2 . E2 .` },
-      { voice: "strings", gain: 0.2, play: `${rest(4, 16)} | D4 - - - F4 - - - E4 - - - C4 - - - | D4 - - - A4 - - - G4 - F4 - E4 - - - |
-        A#3 - - - D4 - F4 - E4 - - - G4 - - - | F4 - - - D4 - - - C#4 - - - A3 - - - ` },
-      { voice: "lute", gain: 0.3, play: `${rest(8, 16)} | D4 D4 F4 D4 A4 D4 F4 D4 C4 C4 E4 C4 G4 C4 E4 C4 | D4 D4 F4 D4 A4 D4 F4 D4 G4 G4 A#4 G4 A4 G4 F4 E4 |
-        A#3 A#3 D4 A#3 F4 A#3 D4 A#3 C4 C4 E4 C4 G4 C4 E4 C4 | D4 F4 A4 D5 A4 F4 D4 F4 C#4 E4 A4 C#5 A4 E4 C#4 E4` },
+      { voice: "drum", gain: 0.6, play: `${x(11, SEVEN)} | D . t . D . t . D . . t . . | B*6 t*2 B*3 t t t` },
+      { voice: "drum", gain: 0.5, play: `${x(5, "B*56")} | B*56` },
+      { voice: "dig", gain: 0.42, play: `${x(6, onD)} | ${onBb} | ${onA} | ${onD} | ${onD} | ${onBb} | ${onBb} | ${onG} | ${onG} | ${onA} | ${onA} |
+        ${onBb} | ${onBb} | ${onG} | ${onG} | ${x(3, onD)} | .*14` },
+      { voice: "bow", gain: 0.14, play: ".*56 | D4*14 D#4*14 | D4*14 C4*14 | A3*14 D4*14 | F4*28 | D4*14 A#3*14 | A3*14 C4*14 | D4*14 E4*14 | F4*28 | D#4*28 | D4*14 .*14" },
+      { voice: "horn", gain: 0.13, play: ".*112 | D3+A3*26 .*2 | A#2+F3*26 .*2 | G2+D3*26 .*2 | A2+E3*26 .*2 | A#2+F3*26 .*2 | G2+D3*26 .*2 | D3+A3*26 .*30" },
+      { voice: "drum", gain: 0.9, play: `.*224 | ${x(7, ".*8 i*6")} | .*14` },
     ],
   },
+
+  // Slow and heavy. A choir of men in bare fifths, a semitone from where they should be.
   boss: {
-    rate: 7.2, gain: 0.85,
+    rate: 5.6, gain: 0.85,
     tracks: [
-      { voice: "drum", gain: 0.7, play: "K . . K . . S . K . k K . . S . | K . . K . . S . K K k K S . S S" },
-      { voice: "low", gain: 0.5, play: "D2 - . D2 D#2 . D2 . D2 - . D2 F2 . D#2 . | D2 - . D2 D#2 . D2 . A#1 - . A#1 A1 . C2 ." },
-      { voice: "choir", gain: 0.24, play: `D4 - - - - - - - D#4 - - - - - - - | D4 - - - - - - - A#3 - - - A3 - - - | F4 - - - - - - - D#4 - - - - - - - | D4 - - - - - - - C4 - - - C#4 - - -` },
-      { voice: "strings", gain: 0.16, play: `${rest(4, 16)} | A4 - - - A#4 - - - A4 - - - F4 - - - | G4 - - - F4 - - - D#4 - - - C#4 - - - | D5 - - - A#4 - - - A4 - - - F#4 - - - | G4 - - - D#4 - - - C#4 - - - - - - -` },
-      { voice: "bell", gain: 0.22, play: `D4 ${Array(31).fill(".").join(" ")}` },
+      { voice: "drum", gain: 0.65, play: `${x(7, "B*6 B*2 t*4 D*4 | B*6 B*2 t*2 D*2 B*2 D t")} | B*6 B*2 t*4 D*4 | B*8 B*8` },
+      { voice: "dig", gain: 0.42, play: `${x(8, "D2*3 D2*3 D2*2 D#2*3 D#2*3 C2*2")} | ${x(2, "A#1*3 A#1*3 A#1*2 C2*3 A#1*3 F2*2")} | ${x(2, "G#1*3 G#1*3 G#1*2 A#1*3 G#1*3 D#2*2")} | ${x(3, "D2*3 D2*3 D2*2 D#2*3 D#2*3 C2*2")} | .*16` },
+      { voice: "choir", gain: 0.34, play: `D3+A3+D4*32 | D#3+A#3+D#4*16 D3+A3+D4*16 | F3+C4+F4*16 D#3+A#3+D#4*16 | D3+A3+D4*32 |
+        A#2+F3+D4*32 | G#2+D#3+C4*32 | D3+A3+D4*8 D3+A3+E4*8 D3+A3+F4*16 | D3+G#3+F4*14 .*18` },
+      { voice: "bow", gain: 0.11, play: ".*64 | A4*32 | G4*8 F4*8 D#4*16 | D4*32 | D#4*32 | .*64" },
+      { voice: "gurdy", gain: 0.1, play: "D2*126 .*66 D2*64" },
+      { voice: "bell", gain: 0.4, far: true, play: "D3*128 | G#2*64 | D3*64" },
     ],
   },
-  dark: {
-    rate: 2.4, gain: 1.5,
+
+  // Three knocks and a horn a long way off; then the drums; then the choir; then everything, and it stops dead.
+  siege: {
+    rate: 6.4, gain: 0.92,
     tracks: [
-      { voice: "choir", gain: 0.22, play: "D3 - - - - - - - | D#3 - - - - - - - | D3 - - - - - - - | C3 - - - - - - -" },
-      { voice: "bell", gain: 0.18, play: ". . . . A4 . . . | . . . . . . G4 . | . . . . F4 . . . | . . . . . . . ." },
-      { voice: "low", gain: 0.2, play: "D2 - - - - - - - | - - - - - - . . | D2 - - - - - - - | A1 - - - - - . ." },
+      { voice: "drum", gain: 0.75, play: `${x(3, "k*6 k*6 k*20")} | ${x(4, "B*16 | B*8 B*8")} | ${x(4, "B*16 | B*6 B*6 B*4")} | ${x(7, "B*6 B*6 B*4")} | .*16` },
+      { voice: "drum", gain: 0.5, play: `${x(6, "d*3 d*13")} | ${x(4, "D . . D . . D . t . D . . t D . | D . . D . . D . t . D t . t t t")} |
+        ${x(4, "D . t D . t D . t . D . t . D t | D . t D . t D t t . D t . t t t")} | ${x(7, "D . t D . t D t t . D t D t D t")} | .*16` },
+      { voice: "dig", gain: 0.4, play: `.*96 | ${x(4, MARCH)} | ${x(2, marchOn("A#1", "C2"))} | ${x(2, marchOn("A1", "A#1"))} |
+        ${x(2, MARCH)} | ${x(2, marchOn("A#1", "C2"))} | ${x(2, marchOn("G1", "A1"))} | ${x(2, marchOn("A1", "A#1"))} |
+        ${x(2, MARCH)} | ${x(2, marchOn("F2", "G2"))} | ${x(2, marchOn("D#2", "F2"))} | ${MARCH} | .*16` },
+      { voice: "horn", gain: 0.22, far: true, play: ".*16 D2+A2*14 .*18 | D2+A2*8 D#2+A#2*8 | .*16 | D2+A2*14 .*2 | .*384" },
+      { voice: "horn", gain: 0.13, play: ".*224 .*128 | D3+A3*29 .*3 | F2+C3*29 .*3 | D#3+A#3*29 .*3 | D3+A3*14 .*18" },
+      { voice: "choir", gain: 0.33, play: ".*224 | D3+A3+D4*32 | A#2+F3+D4*32 | G2+D3+A#3*32 | A2+E3+A3*30 .*2 | D3+A3+F4*28 .*4 | F3+C4+F4*28 .*4 | D#3+A#3+G4*28 .*4 | D3+A3+F4*14 .*18" },
+      { voice: "bow", gain: 0.12, play: ".*64 | D3*30 .*2 | A3*32 A#3*32 | A3*32 | G3*32 | D4*16 E4*16 | F4*32 | D4*16 A#3*16 | C4*16 A3*16 | .*128" },
+      { voice: "voice", gain: 0.45, play: ".*352 | A4*32 | B4*32 | A#4*32 | A4*14 .*18" },
+      { voice: "bell", gain: 0.4, far: true, play: ".*224 D3*128 | D3*64 | D3*64" },
+      { voice: "breath", gain: 1, play: ".*464 i*14 .*2" },
+    ],
+  },
+
+  // Under the ground. Nothing keeps time.
+  dark: {
+    rate: 1.5, gain: 1.1,
+    tracks: [
+      { voice: "gurdy", gain: 0.1, play: "D2*34 .*4 | D2+D#2*26 .*16" },
+      { voice: "choir", gain: 0.28, far: true, play: ".*14 D3+G#3*12 .*14 | D#3+A3*12 .*12 | C#3+G3*10 .*6" },
+      { voice: "flute", gain: 0.17, play: ".*7 A3*2 B3*8 .*17 | D#4*2 D4*8 .*20 | A3*2 G#3*8 .*6" },
+      { voice: "bell", gain: 0.4, far: true, play: ".*22 D3*34 | G#2*24" },
+      { voice: "drum", gain: 0.9, far: true, play: ".*10 i*20 k*2 k*24 i*17 d*1 d*6" },
+      { voice: "breath", gain: 0.7, play: ".*28 i*3 o*5 .*28 i*3 o*5 .*8" },
+    ],
+  },
+
+  // She starts to ask, and thinks better of it.
+  whisper: {
+    rate: 2, gain: 1.6,
+    tracks: [
+      { voice: "voice", gain: 0.45, play: ".*8 D4*3 E4*3 F4*10 | .*20 | E4*3 F4*3 D4*10 | .*16 | D#4*9 .*19" },
+      { voice: "breath", gain: 0.6, play: ".*4 i*4 .*16 o*7 .*9 i*4 .*16 o*7 .*5 i*4 .*9 o*8 .*11" },
+    ],
+  },
+
+  // The question again, with the light on, and then the note it was waiting for.
+  dawn: {
+    rate: 2, gain: 1,
+    tracks: [
+      { voice: "voice", gain: 0.5, play: ".*8 | D4*2 E4*2 F#4*4 | A4*2 B4*6 | D5*14 .*2 | .*64 | B4*4 A4*4 | F#4*3 E4*1 D4*10 .*2" },
+      { voice: "bow", gain: 0.1, play: "D3+A3*16 | G2+D3*8 | D3+F#3+A3*16 | B2+F#3*8 | G2+D3*8 | D3+A3*8 | A2+E3*8 | D2+A2*8 | G2+D3*8 | D3+A3*16 | G2+B3*8 | D3+F#3+A3*13 .*3" },
+      { voice: "bow", gain: 0.15, play: ".*72 | D3*2 E3*2 F#3*4 | A3*2 B3*6 | D4*14 .*2 | .*24" },
+      { voice: "flute", gain: 0.18, play: ".*40 | F#4*2 D4*2 E4*4 | D4*2 B3*6 | A4*2 F#4*2 D4*4 | E4*8 | .*18 G4*6 | F#4*12 .*20" },
+      { voice: "gut", gain: 0.8, play: ".*24 | D2*2 A2*2 D3*2 F#3*2 | A3*8 | B1*2 F#2*2 D3*4 | G2*2 D3*2 B3*4 | D2*2 A2*2 F#3*4 | A1*2 E2*2 C#3*4 | D2*8 | G2*8 | D2*2 A2*2 D3*2 F#3*2 | A3*8 | G2*2 D3*6 | D2*2 A2*2 D3*2 F#3*2 | A3*8" },
+      // A bell carries a minor third of its own; struck on B, that third is D.
+      { voice: "bell", gain: 0.4, far: true, play: ".*24 B2*64 | B2*24 | F#3*16" },
+      { voice: "drum", gain: 0.8, play: ".*72 | d*3 d*13 | d*3 d*13 | .*24" },
     ],
   },
 };

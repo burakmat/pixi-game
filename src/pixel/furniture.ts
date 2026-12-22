@@ -69,6 +69,26 @@ export function plainTable(): Px {
 
 const dark = hex("#1a1018");
 /** Panel frames, drawn once and stretched by CSS border-image. */
+/** The front door from inside, barred, with what is behind it showing underneath. */
+export function door(steps: number): Px {
+  const p = new Px(56, 72);
+  p.paint(rect(p.mask(), 4, 2, 48, 70), ramp("#3c3a40"), { depth: 3, grain: 0.25 });
+  for (let i = 0; i < 5; i++) p.paint(rect(p.mask(), 9 + i * 8, 8, 7, 58), ramp(i % 2 ? "#4a3428" : "#543c2c"), { depth: 1, grain: 0.3, seed: i });
+  for (const y of [16, 56]) p.paint(rect(p.mask(), 9, y, 39, 4), R.iron, { depth: 1 });
+  for (const y of [18, 58]) for (const x of [12, 28, 44]) p.dot(x, y, "#a8b0b8");
+  // The bar on its hooks.
+  p.paint(rect(p.mask(), 2, 34, 52, 7), ramp("#7c5a38"), { depth: 1, grain: 0.35 });
+  for (const x of [7, 45]) p.paint(rect(p.mask(), x, 31, 4, 12), R.iron, { depth: 1 });
+  for (let x = 9; x < 48; x++) {
+    p.dot(x, 66, "#d8fff4").dot(x, 67, "#7fe0cc").dot(x, 68, "#4c9c94", 200);
+    for (let y = 69; y < 72; y++) if ((x + y) % 2 && Math.abs(x - 28) < 22 - (y - 68) * 3) p.dot(x, y, "#4c9c94", 150);
+  }
+  // Two feet, in the light.
+  for (const x of [23, 31]) for (let k = 0; k < 4; k++) p.dot(x + k, 66, "#0c1418").dot(x + k, 67, "#0c1418");
+  for (let i = 0; i < steps; i++) p.dot(20 + i * 5, 70, "#d8fff4").dot(21 + i * 5, 70, "#d8fff4");
+  return p;
+}
+
 export function frame(kind: "wood" | "vellum" | "ember" | "timber" | "iron" | "slot" | "night"): Px {
   const S = 48;
   const p = new Px(S, S);

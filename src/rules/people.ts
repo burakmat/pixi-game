@@ -1,5 +1,6 @@
 import { AFFIXES, BANNERS, ITEMS, RARITY, type BannerCond } from "../content/items";
-import { CLASS, NAMES, ORIGINS, EPITHETS, RACE, ROLLED_BAD, ROLLED_GOOD, SKILLS, SKILL_LEVELS, SKILL_TREE, TRAITS } from "../content/people";
+import { CAST } from "../content/cast";
+import { CLASS, NAMES, RACE, ROLLED_BAD, ROLLED_GOOD, SKILLS, SKILL_LEVELS, SKILL_TREE, TRAITS } from "../content/people";
 import { chance, int, pick, weighted } from "./rng";
 import { CLASSES, RACES, STATS, type Adventurer, type ClassId, type Game, type Item, type ModKey, type Mods, type Stats } from "./types";
 
@@ -35,6 +36,7 @@ export function itemMods(item: Item): Mods {
 export function ownMods(a: Adventurer): Mods {
   const out: Mods = {};
   addMods(out, RACE[a.race]);
+  if (a.cast) addMods(out, CAST[a.cast]?.quirk);
   for (const t of a.traits) addMods(out, TRAITS[t].mods);
   for (const s of a.skills) addMods(out, SKILLS[s]);
   for (const item of Object.values(a.gear)) if (item) addMods(out, itemMods(item));
@@ -150,7 +152,29 @@ export function giveXp(g: { rng: number }, a: Adventurer, amount: number): numbe
   return gained;
 }
 
-export function makeAdventurer(g: Game, opts: { cls?: ClassId; level?: number; quality?: number } = {}): Adventurer {
+interface Wanted {
+  cls?: ClassId;
+  level?: number;
+  quality?: number;
+  /** Only one of these people. */
+  among?: string[];
+}
+/** Everyone in the cast who has not been part of this guild's story yet. */
+export function unmet(g: Game, among = Object.keys(CAST)): string[] {
+  const known = new Set([...g.roster, ...g.candidates, ...g.hollows, ...g.fallen.map((f) => f.who), ...(g.legacy ? [g.legacy.who] : [])].map((a) => a.cast));
+  return among.filter((id) => !known.has(id) && CAST[id].from <= Math.max(g.day, 1));
+}
+/** Someone with a name and a past if there is anyone left, and a stranger if not. */
+export function newcomer(g: Game, opts: Wanted = {}): Adventurer {
+  const free = unmet(g, opts.among).filter((id) => !opts.cls || CAST[id].cls === opts.cls);
+  if (!free.length) return makeAdventurer(g, opts);
+  const cast = pick(g, free);
+  const def = CAST[cast];
+  const a = makeAdventurer(g, { ...opts, cls: def.cls });
+  return Object.assign(a, { name: def.name, race: def.race, cast, look: -1 - Object.keys(CAST).indexOf(cast), traits: [...def.traits] });
+}
+
+export function makeAdventurer(g: Game, opts: Wanted = {}): Adventurer {
   const cls = opts.cls ?? pick(g, CLASSES);
   const race = weighted(g, RACES, (r) => (r === "human" ? 5 : 2));
   const taken = new Set([...g.roster, ...g.candidates, ...g.hollows, ...g.fallen.map((f) => f.who), ...(g.legacy ? [g.legacy.who] : [])].map((a) => a.name.split(" ")[0]));
@@ -162,7 +186,6 @@ export function makeAdventurer(g: Game, opts: { cls?: ClassId; level?: number; q
     race,
     cls,
     look: int(g, 1, 2 ** 30),
-    origin: int(g, 0, ORIGINS - 1) * 100 + int(g, 0, EPITHETS - 1),
     traits: [],
     stats: { ...CLASS[cls].base },
     xp: 0,

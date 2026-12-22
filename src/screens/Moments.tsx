@@ -6,13 +6,17 @@ import { raw, t } from "../locale";
 import { delveDeeper, delveLeave } from "../rules/days";
 import { checkBonus, checkDc, checker, checkOdds, choiceOpen, resolveEvent, type Change, type EventResult } from "../rules/events";
 import type { Adventurer, Game, Pending } from "../rules/types";
+import { MARRA } from "../pixel/doll";
+import { door } from "../pixel/furniture";
+import { steps } from "../rules/story";
 import { calm } from "../scenes/stage";
 import { questName } from "./Board";
-import { BannerCloth, Bar, Button, face, first, Foe, Icon, ItemIcon, itemName, ItemText, Portrait, Tip, useKeys } from "./ui";
+import { BannerCloth, Bar, Button, face, first, Foe, Icon, ItemIcon, itemName, ItemText, Pix, Portrait, Tip, useKeys } from "./ui";
 
 type EventP = Extract<Pending, { t: "event" }>;
 type DelveP = Extract<Pending, { t: "delve" }>;
 interface Words { title: string; text: string; c: [string, string, string?][] }
+const Prose = ({ text }: { text: string }) => <>{text.split("\n\n").map((x, i) => <p key={i} className="prose">{x}</p>)}</>;
 
 const lookup = (g: Game, id?: string): Adventurer | undefined => g.roster.find((a) => a.id === id) ?? g.hollows.find((a) => a.id === id) ?? g.fallen.findLast((f) => f.who.id === id)?.who;
 
@@ -43,6 +47,8 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
   const [rolled, setRolled] = useState(!r?.roll);
   const delve = p?.t === "delve" ? p : g.pending[0]?.t === "delve" ? (g.pending[0] as DelveP) : undefined;
   const defs = EVENTS[id].choices;
+  // What you have not earned is not shown to you, not even greyed out.
+  const shown = defs.map((_, i) => i).filter((i) => !p || !(defs[i].needs || defs[i].unless) || choiceOpen(g, p, defs[i]));
   const choose = (i: number) => {
     if (!p || !choiceOpen(g, p, defs[i])) return play("no");
     play("click");
@@ -50,40 +56,48 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
     act((x) => (out = resolveEvent(x, i)));
     if (out) set({ result: out });
   };
-  const next = () => { if (rolled) { play("click"); set({ result: undefined }); } };
-  useKeys(r ? { " ": next, Enter: next, Escape: next } : Object.fromEntries(defs.map((_, i) => [String(i + 1), () => choose(i)])));
+  const next = () => {
+    if (!rolled) return;
+    play(r?.changes.some((c) => c.k === "open") ? "unlock" : "click");
+    set({ result: undefined });
+  };
+  useKeys(r ? { " ": next, Enter: next, Escape: next } : Object.fromEntries(shown.map((i, n) => [String(n + 1), () => choose(i)])));
   const ref = useRef<HTMLElement>(null);
-  useEffect(() => { ref.current?.focus(); if (!r) play(EVENTS[id].at === "story" ? "whisper" : "page"); }, [!!r]);
+  const speaker = EVENTS[id].speaker;
+  useEffect(() => { ref.current?.focus(); if (!r) play(speaker === "whisper" ? (id === "reckoning" ? "whisper" : "knock") : "page"); }, [!!r]);
   return (
-    <div className="veil story">
+    <div className={`veil story ${speaker === "whisper" ? "hers" : ""}`}>
       {delve && <Stairs p={delve} />}
       <section className="letter" role="dialog" aria-modal="true" aria-label={words.title} ref={ref} tabIndex={-1}>
         <div className="cast">
-          {hero && <figure><Portrait a={face(hero)} turned={g.hollows.some((h) => h.id === hero.id)} size={8} /><figcaption>{first(hero.name)}</figcaption></figure>}
+          {speaker === "marra" && <figure><Portrait a={MARRA} size={8} /><figcaption>{t("story.marra")}</figcaption></figure>}
+          {speaker === "whisper" && <Pix k={`door:${steps(g)}`} make={() => door(steps(g))} size={11} />}
+          {hero && !speaker && <figure><Portrait a={face(hero)} turned={g.hollows.some((h) => h.id === hero.id)} size={8} /><figcaption>{first(hero.name)}</figcaption></figure>}
           {other && EVENTS[id].two && <figure><Portrait a={face(other)} size={8} /><figcaption>{first(other.name)}</figcaption></figure>}
-          {!hero && <Icon kind={delve ? "delve" : "ember"} size={7} />}
+          {!hero && !speaker && <Icon kind={delve ? "delve" : "ember"} size={7} />}
         </div>
         <div className="telling">
           <h2>{words.title}</h2>
-          {!r && <p className="prose">{say(words.text)}</p>}
+          {!r && <Prose text={say(words.text)} />}
           {r?.roll && <Die g={g} r={r} done={() => setRolled(true)} />}
           {r && rolled && (
             <div className="result" aria-live="polite">
-              <p className="prose">{say((r.win ? words.c[r.choice][1] : words.c[r.choice][2]) ?? words.c[r.choice][1])}</p>
+              <Prose text={say((r.win ? words.c[r.choice][1] : words.c[r.choice][2]) ?? words.c[r.choice][1])} />
               <Changes g={g} list={r.changes} />
               <Button look="ember" onClick={next}>{t("ui.continueBtn")}</Button>
             </div>
           )}
           {!r && p && (
             <ol className="choices">
-              {defs.map((c, i) => {
+              {shown.map((i, n) => {
+                const c = defs[i];
                 const open = choiceOpen(g, p, c);
                 const who = c.check && checker(g, p, c.check.stat);
                 const dc = c.check ? checkDc(g, p, c) : 0;
                 const bonus = who ? checkBonus(who, c.check!.stat) : 0;
                 return (
                   <li key={i}><button type="button" aria-disabled={!open} onClick={() => choose(i)}>
-                    <kbd>{i + 1}</kbd>
+                    <kbd>{n + 1}</kbd>
                     <span>{say(words.c[i][0])}
                       {who && <small>{t("ui.checkLine", { who: first(who.name), stat: t(`stat.${c.check!.stat}`).toLowerCase(), bonus, dc })}</small>}
                       {c.cls && <small>{t("ui.needsCls", { cls: t(`cls.${c.cls}`).toLowerCase() })}</small>}
@@ -136,20 +150,27 @@ function Die({ g, r, done }: { g: Game; r: EventResult; done(): void }) {
 }
 
 function Changes({ list }: { g: Game; list: Change[] }) {
-  if (!list.length) return <p className="meta">{t("change.nothing")}</p>;
+  if (!list.length) return null;
+  const doors = list.filter((c) => c.k === "open");
+  const clues = list.filter((c) => c.k === "clue");
   const bad = new Set(["corruption", "wound", "threat", "days"]);
   return (
+    <>
+    {doors.length > 0 && <ul className="doors">{doors.map((c) => <li key={c.id}><b>{(raw("door") as Record<string, string[]>)[c.id!][0]}</b> {(raw("door") as Record<string, string[]>)[c.id!][1]}</li>)}</ul>}
+    {clues.map((c) => <p key={c.id} className="clue"><b>{t("change.clue")}</b> {t(`story.question.clue.${c.id}`)}</p>)}
     <ul className="changes">
-      {list.map((c, i) => {
+      {list.filter((c) => c.k !== "open" && c.k !== "clue").map((c, i) => {
         const who = c.who === "@all" ? t("change.all") : c.who === "@party" ? t("change.party") : c.who ? first(c.who) : "";
         const healed = c.k === "wound" && (c.n ?? 0) < 0;
-        const p = { who, n: Math.abs(c.n ?? 0), region: c.k === "threat" ? t(`region.${c.id}`) : "", trait: c.k === "trait" ? (raw(`trait.${c.id}`) as string[])[0].toLowerCase() : "", item: c.item ? itemName(c.item) : "", banner: c.k === "banner" ? (raw(`banner.${c.id}`) as string[])[0] : "" };
+        const p = { who, n: Math.abs(c.n ?? 0), region: c.k === "threat" || c.k === "quiet" ? t(`region.${c.id}`) : "", trait: c.k === "trait" ? (raw(`trait.${c.id}`) as string[])[0].toLowerCase() : "", item: c.item ? itemName(c.item) : "", banner: c.k === "banner" ? (raw(`banner.${c.id}`) as string[])[0] : "" };
         const signed = ["gold", "pot", "embers", "rep", "days", "threat", "loyalty", "corruption", "xp"].includes(c.k) && c.n;
         const up = (c.n ?? 1) > 0;
         const tone = c.k === "left" || c.k === "turned" ? "bad" : c.n === undefined || c.k === "bond" ? "good" : up !== bad.has(c.k) ? "good" : "bad";
+        if (c.k === "step") return <li key={i} className="step">{t("change.step")}</li>;
         return <li key={i} className={tone}>{signed ? `${up ? "+" : "−"}${Math.abs(c.n!)} ` : ""}{t(`change.${healed ? "heal" : c.k}`, p)}{c.item && <Tip content={<ItemText i={c.item} />}><span tabIndex={0}><ItemIcon i={c.item} size={2} /></span></Tip>}</li>;
       })}
     </ul>
+    </>
   );
 }
 
@@ -223,7 +244,7 @@ function Outcome({ g }: { g: Game }) {
     <div className="veil">
       <section className={`letter outcome ${o.win ? "won" : "lost"}`} role="dialog" aria-modal="true" aria-label={title}>
         <h2>{title}</h2>
-        <p className="meta">{questName(g, { ...o, boss: o.kind === "boss" ? g.bosses.at(-1) : undefined, hollowId: g.pending.find((x) => x.t === "event" && x.event === "laidToRest") ? (g.pending.find((x) => x.t === "event" && x.event === "laidToRest") as EventP).hero : g.board.find((x) => x.kind === "hollow")?.hollowId })}</p>
+        <p className="meta">{questName(g, o)}</p>
         <div className="spoils">
           {o.gold > 0 && <span><Icon kind="gold" size={2} /><b>+{o.gold}</b></span>}
           {o.rep > 0 && <span><Icon kind="rep" size={2} /><b>+{o.rep}</b></span>}

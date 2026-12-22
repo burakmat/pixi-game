@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSPropert
 import { play, type Sound } from "../audio/audio";
 import { ITEMS, RARITY } from "../content/items";
 import { raw, t } from "../locale";
+import type { CastText } from "../locale/cast/types";
 import { adventurerFigure, enemyFigure, hollowed } from "../pixel/doll";
 import { frame } from "../pixel/furniture";
 import { bannerPx, icon } from "../pixel/icons";
@@ -132,6 +133,19 @@ export const ItemIcon = ({ i, size = 3 }: { i: Item; size?: number }) => (
 export const Trait = ({ k }: { k: string }) => (
   <Tip content={(raw(`trait.${k}`) as string[])[1]}><span className={`trait t-${k}`} tabIndex={0}>{(raw(`trait.${k}`) as string[])[0]}</span></Tip>
 );
+/** Their heroic move: its name, and what it does. */
+export const moveOf = (a: Adventurer) => (a.cast ? (raw(`cast.${a.cast}.heroic`) as string[]) : undefined) ?? (raw(`ui.plainMove.${a.cls}`) as string[]);
+/** What only they have: their quirk and their heroic move. */
+export function Gifts({ a }: { a: Adventurer }) {
+  const own = a.cast ? (raw(`cast.${a.cast}`) as CastText) : undefined;
+  const [move, does] = moveOf(a);
+  return (
+    <dl className="gifts">
+      {own && <div><dt>{own.quirk[0]}</dt><dd>{own.quirk[1]}</dd></div>}
+      <div className="move"><dt>{move}</dt><dd>{does}</dd></div>
+    </dl>
+  );
+}
 export const first = (name: string) => name.split(" ")[0];
 export const what = (a: Adventurer) => t("ui.levelClass", { n: levelOf(a), cls: t(`cls.${a.cls}`).toLowerCase() });
 export const hpLeft = (a: Adventurer) => Math.max(0, maxHp(a) - a.wounds);
@@ -155,6 +169,9 @@ export function Panel({ title, onClose, children, className = "", side }: { titl
     </div>
   );
 }
+const claims = new Set<{ current: Record<string, () => void> }>();
+/** Does some open screen use this key for itself? */
+export const claimed = (key: string) => [...claims].some((c) => key in c.current);
 export function useKeys(keys: Record<string, () => void>, on = true) {
   const latest = useRef(keys);
   latest.current = keys;
@@ -172,7 +189,8 @@ export function useKeys(keys: Record<string, () => void>, on = true) {
       e.stopImmediatePropagation();
       go();
     };
+    claims.add(latest);
     addEventListener("keydown", f);
-    return () => removeEventListener("keydown", f);
+    return () => { claims.delete(latest); removeEventListener("keydown", f); };
   }, [on]);
 }

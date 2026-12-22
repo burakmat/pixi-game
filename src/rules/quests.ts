@@ -1,8 +1,10 @@
 import { AFFIXES, BANNERS, ITEMS, RARITY } from "../content/items";
+import { CAST } from "../content/cast";
 import { BOSSES, ENEMIES, LONG_NIGHT, REGIONS, REGION_IDS } from "../content/world";
 import type { BattleSetup } from "./battle";
 import { levelOf } from "./people";
 import { chance, int, next, pick, weighted } from "./rng";
+import { isOpen } from "./story";
 import type { Adventurer, Game, Item, Quest, QuestKind, Rarity, RegionId } from "./types";
 
 export const MAX_PARTY = 4;
@@ -36,8 +38,8 @@ export const dayLevel = (day: number) => 1 + (day - 1) * 0.27;
 
 function enemiesFor(g: Game, region: RegionId, level: number): string[] {
   const pool = REGIONS[region].pool;
-  // The first levels are kind: a new keeper has three people and no gear.
-  let budget = 6 + level * 0.6 - (level === 1 ? 2.4 : level === 2 ? 1 : 0) + next(g) * 2;
+  // The first levels are kind: a new keeper has two or three people and no gear.
+  let budget = 6 + level * 0.6 - (level === 1 ? 1.6 : level === 2 ? 0.6 : 0) + next(g) * 2;
   const out: string[] = [];
   while (out.length < 5) {
     const can = pool.filter((e) => ENEMIES[e].cost <= budget && (level > 1 || ENEMIES[e].cost < 4));
@@ -91,11 +93,13 @@ export function boardSize(g: Game) {
 }
 
 export function refillBoard(g: Game) {
+  // The first notice is always the same one: near, and small.
+  if (g.day === 1) return void (g.board = [makeQuest(g, "marsh", "hunt", { level: 1, days: 1, title: 0, expires: 9, enemies: ["goblin", "goblin", "slinger"], gold: 110 })]);
   const open = openRegions(g);
   const plain = () => g.board.filter((q) => q.kind === "hunt" || q.kind === "delve");
   while (open.length && plain().length < boardSize(g)) {
     const region = weighted(g, open, (r) => (15 + g.regions[r].threat) / (1 + g.board.filter((q) => q.region === r).length * 1.5));
-    const delve = g.day > 2 && !g.board.some((q) => q.kind === "delve") && chance(g, 30);
+    const delve = isOpen(g, "delve") && !g.board.some((q) => q.kind === "delve") && chance(g, 30);
     g.board.push(makeQuest(g, region, delve ? "delve" : "hunt"));
   }
   // There is always something a fresh or battered party could try.
@@ -118,13 +122,33 @@ export function reclaimQuest(g: Game, region: RegionId): Quest {
   return makeQuest(g, region, "reclaim", { level, gold: 180 + level * 30, rep: 30, loot: "rare", expires: 999 });
 }
 
+export function taleQuest(g: Game, tale: string, hero: string): Quest {
+  const t = CAST[tale].tale;
+  const level = Math.max(2, Math.round(dayLevel(g.day) + 0.4));
+  return makeQuest(g, t.region, "tale", { tale, hero, level, enemies: t.enemies, gold: 70 + level * 12, xp: 90 + level * 24, rep: 18, days: 1, expires: g.day + 9 });
+}
+/** Whatever got through comes for the hall itself, and whoever is home answers the door. */
+export function raidQuest(g: Game, region: RegionId, party: string[]): Quest {
+  const level = Math.max(2, Math.round(dayLevel(g.day)));
+  const q = makeQuest(g, region, "raid", { level, days: 0, gold: 60 + level * 16, xp: 60 + level * 18, rep: 14, loot: "uncommon", expires: g.day });
+  return { ...q, party, started: g.day, arrives: g.day, enemies: q.enemies.slice(0, Math.max(2, Math.min(5, party.length + 1))) };
+}
+/** The people you kept the last house with. They would like you to come home. */
+export function houseQuest(g: Game, party: string[]): Quest {
+  const q = raidQuest(g, "deep", party);
+  return { ...q, title: 1, gold: 0, enemies: ["hollow", "hollow", "cultist", "hollow", "cultist"].slice(0, Math.max(3, party.length + 1)) };
+}
+export function truthQuest(g: Game): Quest {
+  return makeQuest(g, "deep", "truth", { level: 9, enemies: ["warden", "gazer", "hollow", "cultist"], gold: 0, xp: 420, rep: 60, loot: "rare", days: 2, expires: 999 });
+}
+
 export function siegeQuest(g: Game): Quest {
   return makeQuest(g, "deep", "siege", { level: 21, enemies: ["hollow", "cultist", "hollow", "ghoul", "cultist"], days: 0, gold: 0, xp: 0, rep: 0, expires: 999 });
 }
 
 export const lostRegions = (g: Game) => REGION_IDS.filter((r) => g.regions[r].lost);
 /** How strong the Long Night is, 1 being neither helped nor hurt by what you did. */
-export const siegeStrength = (g: Game) => 1 + lostRegions(g).length * 0.09 - g.bosses.length * 0.08;
+export const siegeStrength = (g: Game) => 1 + lostRegions(g).length * 0.09 - g.bosses.length * 0.08 + (g.flags.steps ?? 0) * 0.05 - (g.flags.answered ? 0.04 : 0);
 
 export const DIFFICULTY = {
   gentle: { tougher: 0.85, death: 18, gold: 1.15 },
@@ -139,21 +163,25 @@ export const insideEmbers = (g: Game, out: number) => Math.floor(Math.max(0, g.r
 export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   const base: BattleSetup = {
     seed: q.seed, level: q.level, enemies: q.enemies, party, guild: g,
-    tougher: DIFFICULTY[g.difficulty].tougher * (q.boss ? 0.92 : 1),
+    tougher: DIFFICULTY[g.difficulty].tougher * (q.boss ? 0.92 : g.totals.quests + g.totals.lost === 0 ? 0.8 : 1),
   };
   if (q.hollowId) {
     const h = g.hollows.find((a) => a.id === q.hollowId);
     if (h) base.hollows = [h];
   }
+  if (q.kind === "raid") base.noRecall = true;
   if (q.kind === "siege") {
     base.tougher = DIFFICULTY[g.difficulty].tougher * siegeStrength(g);
     base.noRecall = true;
     base.guild = { ...g, embers: g.embers + insideEmbers(g, party.length) };
+    base.reserve = g.roster.filter((a) => !party.includes(a));
     // Whoever you lost and never laid to rest comes with it.
     base.hollows = g.hollows.slice(0, 1);
+    // She keeps her word: half her house, if you gave her what she asked for.
+    const half = !!g.flags.half;
     base.later = [
-      { enemies: ["raider", "yeti", "frostWitch", "boneArcher"], hollows: g.hollows.slice(1, 2) },
-      { enemies: ["whisper", "gazer", "hollow"], hollows: g.hollows.slice(2, 3) },
+      { enemies: half ? ["raider", "frostWitch"] : ["raider", "yeti", "frostWitch", "boneArcher"], hollows: g.hollows.slice(1, 2) },
+      { enemies: half ? ["whisper"] : ["whisper", "gazer", "hollow"], hollows: g.hollows.slice(2, 3) },
     ];
   }
   return base;

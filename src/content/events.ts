@@ -1,4 +1,6 @@
-import type { ClassId, RegionId, StatKey } from "../rules/types";
+import type { ClassId, Ending, RegionId, StatKey } from "../rules/types";
+import { CAST } from "./cast";
+import type { CLUES, Door } from "./story";
 
 /** `who`: hero is the one the event is about; party is everyone on the quest; all is the roster. */
 export type Who = "hero" | "other" | "party" | "all";
@@ -15,6 +17,11 @@ export type Effect =
   | { k: "turn" }
   | { k: "hold" }
   | { k: "redeem" }
+  /** `house` is the household you left behind. */
+  | { k: "raid"; house?: true }
+  | { k: "tale"; tale: string }
+  | { k: "bargain"; id: "quiet" | "borrowed" | "lighten" | "woman" }
+  | { k: "ending"; ending: Ending }
   | { k: "follow"; event: string; days: number }
   | { k: "flag"; flag: string };
 
@@ -23,6 +30,10 @@ export interface Choice {
   embers?: number;
   /** Someone of this class must be there. */
   cls?: ClassId;
+  /** Only for those who found something out. */
+  needs?: string;
+  /** Flags that close it for good. */
+  unless?: string[];
   check?: { stat: StatKey; dc: number };
   win: Effect[];
   lose?: Effect[];
@@ -36,7 +47,25 @@ export interface EventDef {
   from?: number;
   weight?: number;
   repeat?: boolean;
+  /** Whose face goes with it, when it is not one of yours. */
+  speaker?: "marra" | "whisper";
+  /** What it puts in the player's hands, whatever they answer. */
+  opens?: Door[];
+  /** What it adds to the page at the back of the book. */
+  clues?: (typeof CLUES)[number][];
   choices: Choice[];
+}
+
+/** Everyone's own story runs on the same three scenes. What is said in them is in locale/cast. */
+function personal(id: string): Record<string, EventDef> {
+  return {
+    [`${id}Confide`]: { at: "story", hero: "any", choices: [{ win: [{ k: "loyalty", who: "hero", n: 14 }] }, { win: [{ k: "xp", who: "hero", n: 45 }, { k: "loyalty", who: "hero", n: -3 }] }] },
+    [`${id}Ask`]: { at: "story", hero: "any", choices: [{ win: [{ k: "tale", tale: id }, { k: "loyalty", who: "hero", n: 8 }] }, { win: [{ k: "loyalty", who: "hero", n: -10 }] }] },
+    [`${id}End`]: { at: "story", hero: "any", choices: [
+      { win: [{ k: "trait", who: "hero", trait: "legend" }, { k: "loyalty", who: "all", n: 8 }, { k: "corruption", who: "hero", n: -30 }] },
+      { win: [{ k: "trait", who: "hero", trait: "legend" }, { k: "xp", who: "hero", n: 60 }, { k: "corruption", who: "hero", n: 12 }] },
+    ] },
+  };
 }
 
 export const EVENTS: Record<string, EventDef> = {
@@ -110,8 +139,8 @@ export const EVENTS: Record<string, EventDef> = {
     { gold: 30, win: [{ k: "recruit" }] },
     { win: [] },
   ] },
-  bannerFound: { at: "tavern", from: 6, weight: 3, choices: [{ win: [{ k: "banner" }] }] },
-  bannerSecond: { at: "tavern", from: 13, weight: 3, choices: [{ gold: 60, win: [{ k: "banner" }] }, { win: [{ k: "gold", n: 40 }] }] },
+  bannerFound: { at: "tavern", from: 9, opens: ["banners"], weight: 3, choices: [{ win: [{ k: "banner" }] }] },
+  bannerSecond: { at: "tavern", from: 13, opens: ["banners"], weight: 3, choices: [{ gold: 60, win: [{ k: "banner" }] }, { win: [{ k: "gold", n: 40 }] }] },
   cat: { at: "tavern", from: 2, choices: [
     { win: [{ k: "loyalty", who: "all", n: 6 }, { k: "flag", flag: "cat" }] },
     { win: [] },
@@ -203,8 +232,8 @@ export const EVENTS: Record<string, EventDef> = {
     { win: [{ k: "embers", n: 3 }, { k: "xp", who: "party", n: 40 }] },
   ] },
   // ---- Story beats, placed by the rules ----
-  oldCaptain: { at: "story", hero: "any", choices: [{ win: [] }, { check: { stat: "cha", dc: 9 }, win: [{ k: "loyalty", who: "all", n: 8 }], lose: [{ k: "loyalty", who: "all", n: -4 }] }] },
-  captainYours: { at: "story", hero: "any", choices: [{ win: [] }, { check: { stat: "cha", dc: 9 }, win: [{ k: "loyalty", who: "all", n: 8 }], lose: [{ k: "loyalty", who: "all", n: -4 }] }] },
+  oldCaptain: { at: "story", hero: "any", clues: ["captain"], choices: [{ win: [] }, { check: { stat: "cha", dc: 9 }, win: [{ k: "loyalty", who: "all", n: 8 }], lose: [{ k: "loyalty", who: "all", n: -4 }] }] },
+  captainYours: { at: "story", hero: "any", clues: ["captain"], choices: [{ win: [] }, { check: { stat: "cha", dc: 9 }, win: [{ k: "loyalty", who: "all", n: 8 }], lose: [{ k: "loyalty", who: "all", n: -4 }] }] },
   lender: { at: "story", choices: [
     { win: [{ k: "loan", n: 170 }, { k: "follow", event: "lenderReturns", days: 8 }] },
     { win: [{ k: "loyalty", who: "all", n: 4 }] },
@@ -222,11 +251,32 @@ export const EVENTS: Record<string, EventDef> = {
     { win: [{ k: "embers", n: 2 }, { k: "loyalty", who: "all", n: 8 }] },
     { embers: 3, check: { stat: "fai", dc: 13 }, win: [{ k: "redeem" }], lose: [{ k: "loyalty", who: "all", n: -4 }] },
   ] },
-  shamanFire: { at: "story", choices: [
+  raid: { at: "story", hero: "any", repeat: true, choices: [
+    { win: [{ k: "raid" }] },
+    { gold: 130, win: [{ k: "rep", n: -6 }] },
+    { embers: 2, win: [{ k: "loyalty", who: "all", n: 5 }] },
+  ] },
+  memoryMarsh: { at: "story", hero: "any", clues: ["birds"], choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "corruption", who: "hero", n: -20 }] }] },
+  memoryRoad: { at: "story", hero: "any", clues: ["hand"], choices: [
+    { win: [{ k: "embers", n: 1 }, { k: "flag", flag: "marraTold" }] },
+    { win: [{ k: "corruption", who: "all", n: 5 }, { k: "xp", who: "all", n: 20 }] },
+    { win: [{ k: "loyalty", who: "all", n: 9 }, { k: "flag", flag: "shamed" }] },
+  ] },
+  memoryBarrows: { at: "story", hero: "any", clues: ["hill"], choices: [{ win: [{ k: "embers", n: 2 }] }] },
+  firstHearth: { at: "story", clues: ["house"], choices: [
+    { win: [{ k: "flag", flag: "truth" }, { k: "embers", n: 3 }, { k: "loyalty", who: "all", n: 15 }] },
+    { win: [{ k: "flag", flag: "truth" }, { k: "corruption", who: "all", n: -40 }] },
+  ] },
+  reckoning: { at: "story", speaker: "whisper", choices: [
+    { win: [{ k: "ending", ending: "burn" }] },
+    { needs: "truth", unless: ["marraGone", "shamed"], win: [{ k: "ending", ending: "name" }] },
+    { win: [{ k: "ending", ending: "dark" }] },
+  ] },
+  shamanFire: { at: "story", opens: ["banners"], clues: ["den"], choices: [
     { win: [{ k: "embers", n: 1 }, { k: "threat", n: -30, region: "marsh" }] },
     { win: [{ k: "gold", n: 90 }, { k: "corruption", who: "all", n: 5 }] },
   ] },
-  ledgerBook: { at: "story", choices: [
+  ledgerBook: { at: "story", clues: ["debts"], choices: [
     { win: [{ k: "rep", n: 30 }, { k: "loyalty", who: "all", n: 10 }] },
     { win: [{ k: "gold", n: 220 }, { k: "loyalty", who: "all", n: -6 }] },
   ] },
@@ -234,5 +284,32 @@ export const EVENTS: Record<string, EventDef> = {
     { win: [{ k: "embers", n: 3 }, { k: "threat", n: -40, region: "barrows" }] },
     { win: [{ k: "item", rarity: "rare" }, { k: "corruption", who: "all", n: 12 }] },
   ] },
+
+  // ---- Marra opens the house, one door at a time ----
+  marraFire: { at: "story", speaker: "marra", opens: ["bar"], choices: [{ win: [] }, { win: [] }] },
+  marraBoard: { at: "story", speaker: "marra", opens: ["board"], choices: [{ win: [] }, { win: [] }] },
+  firstKnock: { at: "story", speaker: "whisper", clues: ["knock"], choices: [{ win: [] }, { win: [] }] },
+  marraBook: { at: "story", speaker: "marra", opens: ["book", "question"], choices: [{ win: [] }, { win: [] }] },
+  marraBeds: { at: "story", speaker: "marra", opens: ["hall", "room-beds", "room-hearth", "room-bar"], choices: [{ win: [{ k: "loan", n: 40 }] }, { win: [{ k: "wound", who: "all", n: -20 }] }] },
+  marraSmith: { at: "story", opens: ["room-forge", "room-yard"], clues: ["ash"], choices: [{ win: [{ k: "item", rarity: "common" }] }, { win: [{ k: "item", rarity: "common" }] }] },
+  marraShrine: { at: "story", hero: "any", speaker: "marra", opens: ["cleanse", "room-shrine"], choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "corruption", who: "all", n: -8 }] }] },
+  marraLine: { at: "story", speaker: "marra", opens: ["rows"], choices: [{ win: [{ k: "xp", who: "all", n: 12 }] }, { win: [{ k: "bond", who: "all", n: 6 }] }] },
+  marraStair: { at: "story", speaker: "marra", opens: ["delve"], choices: [{ win: [] }, { win: [] }] },
+  marraTower: { at: "story", opens: ["room-tower"], clues: ["log"], choices: [{ win: [{ k: "threat", n: -8, region: "wood" }] }, { win: [{ k: "loyalty", who: "all", n: 4 }] }] },
+  lastEvening: { at: "story", choices: [{ win: [{ k: "embers", n: 2 }] }, { win: [{ k: "loyalty", who: "all", n: 20 }, { k: "bond", who: "all", n: 15 }] }, { win: [{ k: "wound", who: "all", n: -60 }] }] },
+  lastEveningAlone: { at: "story", choices: [{ win: [{ k: "embers", n: 2 }] }, { win: [{ k: "loyalty", who: "all", n: 20 }, { k: "bond", who: "all", n: 15 }] }, { win: [{ k: "wound", who: "all", n: -60 }] }] },
+  // ---- What she offers ----
+  bargainRoad: { at: "story", speaker: "whisper", choices: [{ win: [{ k: "bargain", id: "quiet" }] }, { win: [] }] },
+  bargainBorrowed: { at: "story", speaker: "whisper", hero: "any", choices: [{ win: [{ k: "bargain", id: "borrowed" }] }, { win: [{ k: "loyalty", who: "all", n: 5 }] }] },
+  bargainLight: { at: "story", speaker: "whisper", choices: [{ win: [{ k: "bargain", id: "lighten" }] }, { win: [] }] },
+  bargainWoman: { at: "story", speaker: "whisper", choices: [
+    { win: [{ k: "bargain", id: "woman" }] },
+    { win: [{ k: "flag", flag: "marraGone" }, { k: "loyalty", who: "all", n: 6 }] },
+    { unless: ["shamed"], win: [{ k: "flag", flag: "marraTold" }, { k: "embers", n: 1 }] },
+  ] },
+  answerRight: { at: "story", speaker: "whisper", choices: [{ win: [{ k: "embers", n: 2 }] }, { win: [{ k: "loyalty", who: "all", n: 10 }] }] },
+  answerWrong: { at: "story", speaker: "whisper", repeat: true, choices: [{ win: [] }, { win: [] }] },
+  thirtyNinth: { at: "story", hero: "any", choices: [{ win: [{ k: "embers", n: 1 }, { k: "raid", house: true }] }, { win: [{ k: "loyalty", who: "all", n: 8 }, { k: "raid", house: true }] }] },
+  whatYouDid: { at: "story", speaker: "marra", clues: ["door"], choices: [{ win: [{ k: "loyalty", who: "all", n: 5 }] }, { win: [{ k: "embers", n: 1 }] }] },
 };
-export const BOSS_AFTERMATH: Record<string, string> = { grukthak: "shamanFire", redLedger: "ledgerBook", barrowKing: "kingsCrown" };
+for (const id of Object.keys(CAST)) Object.assign(EVENTS, personal(id));

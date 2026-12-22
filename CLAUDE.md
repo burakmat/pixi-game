@@ -14,7 +14,7 @@ The loop and the half-built systems (banners, corruption, map, skill trees) are 
 - **Rules are plain TypeScript in `src/rules`**, independent of React, Pixi and any state library. Game state is serialisable data, effects are referenced by id, and randomness comes from a seeded generator. The old MobX classes held closures and reactions, so they could be neither saved nor tested.
 - **Layout**: `src/rules`, `src/content` (quests, items, events, enemies), `src/screens` (React), `src/scenes` (Pixi).
 - **English first, Turkish later**: player-facing text lives in locale files from the start.
-- **New art, music and sound are generated in code** (`src/pixel`, `src/audio`), so they carry no licence risk. Only the tavern room still uses `art/`, and the game must keep running without it.
+- **New art, music and sound are generated in code** (`src/pixel`, `src/audio`), in one shared pixel style. The game must keep running without `art/`.
 - **Balance is measured, not guessed**: after changing numbers, run `npm run balance -- 160 true 1` (careful player, wins about 85%) and `npm run balance -- 160 true 0` (careless, about 40%).
 - `npm run play -- <dir>` plays a whole game through the real buttons in Chrome, with the dev server running, and reports console errors.
 
@@ -26,6 +26,6 @@ Port the ideas and formulas, but treat the balance and quest flow as unproven, b
 
 ## `art/`
 
-- Git-ignored because this repo is public and the pack licences are unverified. Fresh clones and worktrees lack it: symlink it from the main checkout. Keep it out of commits, and settle the licences before any public release.
+- Bought from the artist, so the game may use all of it. It stays git-ignored because this repo is public. Fresh clones and worktrees lack it: symlink it from the main checkout.
 - `art/tavern` images are layers on the lobby's 1024×576 canvas: stack them all at 0,0. `table.png` is the exception; it is cropped.
 - `art/placeholder` holds joke images to replace before release.

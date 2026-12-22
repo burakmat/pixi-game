@@ -22,6 +22,7 @@ export type ModKey =
   | "stun" | "thorns" | "healPct" | "startShield" | "mana" | "stunResist"
   | "shieldBreak" | "rage" | "payback" | "execute" | "opening" | "burn" | "poison" | "slow" | "cleave"
   | "taunt" | "lastStand" | "dive" | "healShield" | "revive" | "soloPct" | "vsUndead" | "vsBeast" | "vsBoss"
+  | "legend"
   | "partyRegen" | "partyDodge" | "partyDmg" | "freeOrder" | "frenzy"
   | "goldPct" | "xpPct" | "wagePct" | "healDay" | "check" | "corruptPct" | "loyaltyDay" | "luck";
 export type Mods = Partial<Record<ModKey, number>>;
@@ -39,8 +40,10 @@ export interface Adventurer {
   name: string;
   race: RaceId;
   cls: ClassId;
+  /** Seeds the face. Below zero it is a line in content/cast.ts instead. */
   look: number;
-  origin: number;
+  /** Which of the people in content/cast.ts this is, if any. */
+  cast?: string;
   traits: string[];
   stats: Stats;
   xp: number;
@@ -53,6 +56,8 @@ export interface Adventurer {
   corruption: number;
   wounds: number;
   questId?: string;
+  /** Where they stand in a fight, if not where their class would. */
+  row?: "front" | "back";
   joined: number;
   quests: number;
   kills: number;
@@ -71,7 +76,7 @@ export interface Region {
   lost: boolean;
 }
 
-export type QuestKind = "hunt" | "delve" | "boss" | "hollow" | "reclaim" | "siege";
+export type QuestKind = "hunt" | "delve" | "boss" | "hollow" | "reclaim" | "siege" | "raid" | "tale" | "truth";
 export interface Quest {
   id: string;
   kind: QuestKind;
@@ -86,6 +91,9 @@ export interface Quest {
   loot?: Rarity;
   boss?: string;
   hollowId?: string;
+  /** A tale belongs to one person, who has to come. */
+  hero?: string;
+  tale?: string;
   expires: number;
   seed: number;
   party: string[];
@@ -100,6 +108,9 @@ export interface Outcome {
   kind: QuestKind;
   region: RegionId;
   title: number;
+  boss?: string;
+  hollowId?: string;
+  tale?: string;
   win: boolean;
   recalled: boolean;
   gold: number;
@@ -115,7 +126,8 @@ export type Pending =
   | { t: "battle"; questId: string }
   | { t: "delve"; questId: string; depth: number; gold: number; xp: number; items: Item[]; event: string; hero: string; seen: string[] }
   | { t: "outcome"; outcome: Outcome }
-  | { t: "omen"; boss: string };
+  | { t: "omen"; boss: string }
+  | { t: "chapter"; n: number };
 
 export interface ChronicleEntry {
   day: number;
@@ -141,8 +153,11 @@ export interface Legacy {
   guild: string;
 }
 
+/** What was done with the Whisper once it was on its knees. */
+export type Ending = "burn" | "name" | "dark";
+
 export interface Game {
-  v: 1;
+  v: 2;
   legacy?: Legacy;
   guild: string;
   difficulty: Difficulty;
@@ -172,6 +187,6 @@ export interface Game {
   pending: Pending[];
   chronicle: ChronicleEntry[];
   report?: DayReport;
-  over?: { win: boolean; reason: "siege" | "ruin" | "empty"; day: number };
+  over?: { win: boolean; reason: "siege" | "ruin" | "empty"; day: number; ending?: Ending };
   totals: { quests: number; lost: number; gold: number; kills: number };
 }
