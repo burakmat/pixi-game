@@ -2,7 +2,8 @@ import { BANNERS, ITEMS } from "../content/items";
 import { SKILL_TREE } from "../content/people";
 import { ROOMS } from "../content/world";
 import { hireCost, openSkillTier } from "./people";
-import { hollowQuest, priceOf, sellPrice } from "./quests";
+import { hollowQuest, makeItem, priceOf, sellPrice } from "./quests";
+import { chance } from "./rng";
 import { isOpen } from "./story";
 import type { Adventurer, Game, Item, RegionId, RoomId, Slot, StatKey } from "./types";
 
@@ -140,12 +141,16 @@ export function cleanse(g: Game, id: string): boolean {
 }
 
 export const roomCost = (g: Game, room: RoomId): number | undefined => ROOMS[room].costs[g.rooms[room]];
+export function refreshShop(g: Game) {
+  g.shop = Array.from({ length: 3 + g.rooms.forge }, () => makeItem(g, chance(g, 6 + g.rooms.forge * 7) ? "rare" : chance(g, 45) ? "uncommon" : "common"));
+}
 export function build(g: Game, room: RoomId): boolean {
   const cost = roomCost(g, room);
   if (cost === undefined || g.gold < cost || !isOpen(g, `room-${room}`)) return false;
   g.gold -= cost;
   g.rooms[room]++;
   if (room === "hearth") g.embers = Math.min(emberMax(g), g.embers + 1);
+  if (room === "forge") refreshShop(g);
   log(g, "built", { room, level: g.rooms[room] });
   return true;
 }

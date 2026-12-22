@@ -134,6 +134,7 @@ export function Board() {
                 </button></li>
               ))}
             </ul>
+            {g.day <= 4 && <p className="hint">{t("ui.threatHint")}</p>}
             {g.active.length > 0 && <><h3>{t("ui.onRoad")}</h3><ul className="quest-list out">{g.active.map((x) => <li key={x.id}><span><b>{questName(g, x)}</b><small>{t("ui.arrives", { n: Math.max(0, x.arrives! - g.day) })}: {x.party.map((id) => first(g.roster.find((a) => a.id === id)?.name ?? "")).join(", ")}</small></span></li>)}</ul></>}
           </>
         )}
@@ -160,6 +161,7 @@ function Detail({ g, q, party, onBack, onBest, onGo }: { g: Game; q: Quest; part
       {onBack && <button type="button" className="link" onClick={onBack}>{t("ui.allQuests")}</button>}
       <h3>{questName(g, q)}</h3>
       {q.kind !== "siege" && <p className="meta">{t(`region.${q.region}`)}<br />{t("ui.questLine", { level: q.level, days: q.days })}{q.expires < 900 && `, ${t("ui.expires", { n: q.expires - g.day })}`}</p>}
+      {(q.kind === "hunt" || q.kind === "delve") && <p className="prose">{t(`jobs.${q.kind === "delve" ? "delve" : q.region}.${q.title}.0`)}</p>}
       {(raw("questKindText") as Record<string, string>)[q.kind] && <p className="prose">{t(`questKindText.${q.kind}`)}</p>}
       {q.kind === "siege" ? (
         <div className="prose"><p>{t("ui.siegeText")}</p><p>{t("ui.siegeSum", { lost: lostRegions(g).length, won: g.bosses.length, hollow: Math.min(3, g.hollows.length) })}</p></div>
@@ -184,7 +186,7 @@ function Detail({ g, q, party, onBack, onBest, onGo }: { g: Game; q: Quest; part
       {danger && <p className={`danger d-${danger}`}><b>{t(`danger.${danger}`)}</b><span>{t("ui.beforeEmbers")}</span></p>}
       {q.kind === "delve" && people.length > 0 && <p className="hint">{t("ui.delveBest")} {STATS.map((s) => [s, Math.max(...people.map((a) => checkBonus(a, s)))] as const).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s, n]) => `${t(`stat.${s}`)} +${n}`).join(", ")}</p>}
       {active.length > 0 && <p className="hint">{active.map((b) => (raw(`banner.${b}`) as string[])[0]).join(", ")}</p>}
-      {hero && <p className={party.includes(hero.id) ? "hint" : "warn"}>{t(party.includes(hero.id) ? "ui.taleTheirs" : "ui.taleNeeds", { name: first(hero.name) })}</p>}
+      {hero && <p className={party.includes(hero.id) ? "hint" : "warn"}>{t(party.includes(hero.id) ? "ui.taleTheirs" : "ui.taleNeeds", { name: first(hero.name) })}{people.length === 1 && party.includes(hero.id) && <> <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></>}</p>}
       {late && <p className="warn">{t("ui.tooLate", { day: LONG_NIGHT })}</p>}
       <Button look="ember" sound={null} disabled={!people.length || late || (!!hero && !party.includes(hero.id))} onClick={onGo}>{q.kind === "siege" ? t("ui.stand") : t("ui.sendThem")}</Button>
     </div>

@@ -52,6 +52,7 @@ function enemiesFor(g: Game, region: RegionId, level: number): string[] {
   return out;
 }
 
+export const titleKey = (kind: string, region: string, title: number) => `done:${kind === "delve" ? kind : region}:${title}`;
 export function makeQuest(g: Game, region: RegionId, kind: QuestKind = "hunt", over: Partial<Quest> = {}): Quest {
   const r = REGIONS[region];
   const level = over.level ?? Math.max(1, Math.round(dayLevel(g.day) + pick(g, [-1, -0.5, 0, 0, 0.6, 1.2])));
@@ -60,7 +61,11 @@ export function makeQuest(g: Game, region: RegionId, kind: QuestKind = "hunt", o
   const used = [...g.board, ...g.active].filter((x) => (kind === "delve" ? x.kind === kind : x.region === region && x.kind === kind)).map((x) => x.title);
   const titles = Array.from({ length: kind === "delve" ? 6 : r.titles }, (_, i) => i);
   const fresh = titles.filter((i) => !used.includes(i));
-  const title = pick(g, fresh.length ? fresh : titles);
+  // One they have not done yet, or else the one longest ago.
+  const last = (i: number) => g.flags[titleKey(kind, region, i)] ?? 0;
+  const pool = fresh.length ? fresh : titles;
+  const old = Math.min(...pool.map(last));
+  const title = pick(g, pool.filter((i) => last(i) === old));
   const hard = 1 + g.regions[region].threat / 250;
   const q: Quest = {
     id: `q${g.nextId++}`,
@@ -95,7 +100,8 @@ export function boardSize(g: Game) {
 export function refillBoard(g: Game) {
   // The first notice is always the same one: near, and small.
   if (g.day === 1) return void (g.board = [makeQuest(g, "marsh", "hunt", { level: 1, days: 1, title: 0, expires: 9, enemies: ["goblin", "goblin", "slinger"], gold: 110 })]);
-  const open = openRegions(g);
+  const calm = (r: RegionId) => (g.flags[`quiet:${r}`] ?? 0) > g.day;
+  const open = openRegions(g).filter((r) => !calm(r));
   const plain = () => g.board.filter((q) => q.kind === "hunt" || q.kind === "delve");
   while (open.length && plain().length < boardSize(g)) {
     const region = weighted(g, open, (r) => (15 + g.regions[r].threat) / (1 + g.board.filter((q) => q.region === r).length * 1.5));

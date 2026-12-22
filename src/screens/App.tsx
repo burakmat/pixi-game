@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { wake } from "../audio/audio";
 import { getState, kindle, score, set, useStore } from "../game/store";
 import { t } from "../locale";
+import { isOpen } from "../rules/story";
 import { stage } from "../scenes/stage";
 import { Tavern, type Bubble } from "../scenes/tavern";
 import { Board } from "./Board";
@@ -75,8 +76,8 @@ function Room() {
   const tavern = useRef<Tavern>(undefined);
   useEffect(() => {
     const scene = new Tavern({
-      pick: (id) => !getState().panel && set({ panel: "book", focus: id }),
-      stranger: (id) => !getState().panel && set({ panel: "bar", focus: id }),
+      pick: (id) => !getState().panel && isOpen(getState().game!, "book") && set({ panel: "book", focus: id }),
+      stranger: (id) => !getState().panel && isOpen(getState().game!, "bar") && set({ panel: "bar", focus: id }),
       light: kindle,
       marra: () => goalText(getState().game!),
       bubble: setBubble,
@@ -93,8 +94,8 @@ function Room() {
   const at = (p: { x: number; y: number }) => ({ left: `${(p.x / 1024) * 100}%`, top: `${(p.y / 576) * 100}%` });
   return (
     <div className="over-room" aria-hidden="true">
-      {bubble && !s.panel && !s.night && <p key={bubble.id} className={`bubble ${bubble.x > 840 ? "left" : ""}`} style={at(bubble)}>{bubble.text}</p>}
-      {name && !s.panel && <span className="name-tag" style={at(name)}>{name.text}</span>}
+      {bubble && !s.panel && !s.night && !s.result && !s.game!.pending.length && <p key={bubble.id} className={`bubble ${bubble.x > 840 ? "left" : ""}`} style={at(bubble)}>{bubble.text}</p>}
+      {name && !s.panel && !s.game!.pending.length && <span className="name-tag" style={at(name)}>{name.text}</span>}
     </div>
   );
 }

@@ -21,7 +21,7 @@ export function tellStory(g: Game): boolean {
     if (g.day < b.day || g.seen.includes(b.event) || (b.until && g.day > b.until) || (b.when && !b.when(g))) continue;
     const e: Extract<Pending, { t: "event" }> = { t: "event", event: b.event };
     if (b.hero) {
-      const from = b.hero === "dead" ? lendable(g) : g.roster.filter((a) => !a.questId && (b.hero === "home" || a.corruption >= 25));
+      const from = b.hero === "dead" ? lendable(g) : g.roster.filter((a) => !a.questId && a.corruption < 100 && (b.hero === "home" || a.corruption >= 25));
       if (!from.length) continue;
       e.hero = b.hero === "home" ? from.reduce((x, y) => (y.corruption > x.corruption ? y : x)).id : pick(g, from).id;
     }

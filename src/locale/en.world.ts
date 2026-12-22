@@ -88,7 +88,7 @@ export const world = {
   },
   end: {
     winTitle: "Morning", winText: "The longest night is over. Grey light comes in under the shutters, and there is a fire burning to meet it. Thirty-nine halls never saw this.",
-    siegeTitle: "The hearth went out", siegeText: "They held until almost dawn. In the morning the wood was stacked and the ash was cold. There are no more hearths on the road.",
+    siegeTitle: "The hearth went out", siegeText: "They held for as long as they could. In the morning the wood was stacked and the ash was cold. There are no more hearths on the road.",
     ruinTitle: "The guild broke up", ruinText: "Three nights without wages. They left one at a time, and each of them looked back at the smoke. The last one banked the fire and shut the door. It was cold by evening.",
     emptyTitle: "Nobody left", emptyText: "The chairs are still pulled out from the table. The fire burned down with no one to feed it, and the snow has covered the step.",
     stood: "Still standing", gone: "Gone", again: "Light another hearth", story: "Read the chronicle", stats: "{quests} quests done, {lost} lost, {kills} foes put down, {gold} gold earned.",

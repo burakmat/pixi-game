@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { play } from "../audio/audio";
 import { act, getState, set, useStore } from "../game/store";
 import { t } from "../locale";
@@ -16,7 +16,11 @@ export function Hire() {
   const close = () => set({ panel: undefined });
   useKeys({ Escape: close });
   const full = g.roster.length >= rosterCap(g);
+  const last = useRef(0);
   const take = (a: Adventurer) => {
+    // A double click is one decision.
+    if (performance.now() - last.current < 600) return;
+    last.current = performance.now();
     if (!act((x) => hire(x, a.id))) return;
     play("coin");
     // The first one closes the bar behind them: there is something to be told.

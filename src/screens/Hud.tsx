@@ -21,6 +21,8 @@ export function goalText(g: Game): string {
   if (g.board.some((q) => q.kind === "truth")) return say("truth");
   const boss = g.board.find((q) => q.kind === "boss")?.boss;
   if (boss) return say(`boss.${boss}`);
+  const next = Object.entries(BOSSES).find(([k, b]) => k !== "whisper" && b.day > g.day && b.day - g.day <= 3);
+  if (next) return t(`story.goal.coming.${next[0]}`, { n: next[1].day - g.day });
   if (g.day < 8 && g.roster.length < 4) return say("party");
   if (g.board.some((q) => q.kind === "hollow" && g.hollows.find((h) => h.id === q.hollowId)?.joined === 0)) return say("captain");
   return say("main");
@@ -101,7 +103,7 @@ export function Hud({ busy }: { busy: boolean }) {
       </div>
 
       {dawn && !busy && <Dawn />}
-      {can.board && <button type="button" className="spot spot-board" onClick={() => open("board")}><span>{t("ui.board")}</span></button>}
+      {can.board && <button type="button" className={`spot spot-board ${dawn && !busy ? "hushed" : ""}`} onClick={() => open("board")}><span>{t("ui.board")}</span></button>}
       {can.bar && <button type="button" className="spot spot-bar" onClick={() => open("bar")}><span>{t("ui.bar")}</span></button>}
       {can.book && <button type="button" className="spot spot-book" onClick={() => open("book")}><span>{t("ui.book")}</span></button>}
       {can.hall && <button type="button" className="spot spot-fire" onClick={() => open("hall")}><span>{t("ui.hall")}</span></button>}

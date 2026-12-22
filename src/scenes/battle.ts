@@ -15,7 +15,8 @@ import { glow, silhouette, tex } from "./pix";
 import { calm, clamp01, rand, W, type Scene } from "./stage";
 
 const SCALE = W / VIEW_W;
-const TICK_MS = 1000 / TICKS;
+/** A little slower than the rules count, so there is time to see it and answer. */
+const TICK_MS = 1200 / TICKS;
 
 interface Look {
   key: string;
@@ -373,7 +374,7 @@ export class BattleScene implements Scene {
   private say(text: string, x: number, y: number, color: number, size = 10, life = 750) {
     const s = new BitmapText({ text, style: { fontFamily: "hit", fontSize: size }, anchor: 0.5 });
     s.tint = color;
-    s.position.set(Math.max(20, Math.min(VIEW_W - 20, x)), Math.max(10, y));
+    s.position.set(Math.max(20, Math.min(VIEW_W - 20, x)), Math.max(30, y));
     this.over.addChild(s);
     this.texts.push({ t: s, life, vy: -34 });
   }
@@ -600,7 +601,7 @@ export class BattleScene implements Scene {
         } else if (!this.battle.units.some((u) => u.side === 1 && u.hp > 0) && !this.battle.waves.length) {
           // The last one falls slowly.
           this.freeze = 620;
-          this.watch(e.to, 1.35, 1100);
+          this.watch(e.to, 1.25, 1100);
         }
         break;
       }
@@ -649,7 +650,7 @@ export class BattleScene implements Scene {
         play("heroic");
         this.dim = 1.6;
         this.at(e.from)?.lit();
-        this.watch(e.from, 1.5, 620);
+        this.watch(e.from, 1.22, 620);
         break;
       case "rise": {
         const b = this.at(e.id);
@@ -668,7 +669,7 @@ export class BattleScene implements Scene {
         this.shake = 11;
         this.dim = 1.8;
         b.lag = undefined;
-        this.watch(e.id, 1.55, 1100);
+        this.watch(e.id, 1.25, 1100);
         this.flourish.ring(b.root.x, b.root.y, b.u.faction === "whisper" ? 0x7fe0cc : 0xff6a48, 130, 900);
         const [x, y] = b.chest;
         this.motes.burst(50, () => ({ x, y, vx: rand(-160, 160), vy: rand(-130, 40), life: rand(400, 1200), size: rand(1.5, 3.5), color: b.u.faction === "whisper" ? 0x7fe0cc : 0xff7a4c, add: true }));
@@ -777,11 +778,12 @@ export class BattleScene implements Scene {
     if (this.quiet) return;
     const often = (ms: number) => Math.random() < dt / ms;
     const x = rand(0, VIEW_W);
+    const snow = (ms: number) => { if (often(ms)) this.air.add({ x: x + 30, y: -3, vy: rand(16, 34), vx: rand(-16, -4), wave: 9, life: 12000, size: Math.random() > 0.75 ? 2 : 1, color: 0xe4ecf4, alpha: 0.85 }); };
     switch (this.region) {
-      case "marsh": if (often(260)) this.air.add({ x, y: rand(120, 200), vy: rand(-6, 4), wave: 10, life: rand(1500, 3500), size: 2, color: 0xd8e870, add: true, alpha: 0.8 }); break;
-      case "wood": if (often(300)) this.air.add({ x, y: -4, vy: rand(12, 26), vx: rand(-14, -4), wave: 16, life: 9000, size: 2, color: Math.random() > 0.5 ? 0xc89848 : 0x8cac54 }); break;
-      case "road": if (often(280)) this.air.add({ x: -4, y: rand(130, 210), vx: rand(20, 50), vy: rand(-3, 3), life: 8000, size: 1.5, color: 0xf0d8a0, alpha: 0.5 }); break;
-      case "barrows": if (often(240)) this.air.add({ x, y: rand(140, 210), vx: rand(3, 9), vy: rand(-5, -1), life: 5000, size: 2, color: 0x9cc4c0, alpha: 0.4, wave: 6 }); break;
+      case "marsh": snow(150); if (often(420)) this.air.add({ x, y: rand(120, 200), vy: rand(-6, 4), wave: 10, life: rand(1500, 3500), size: 2, color: 0xd8e870, add: true, alpha: 0.8 }); break;
+      case "wood": snow(90); break;
+      case "road": snow(120); if (often(280)) this.air.add({ x: -4, y: rand(130, 210), vx: rand(20, 50), vy: rand(-3, 3), life: 8000, size: 1.5, color: 0xf0d8a0, alpha: 0.5 }); break;
+      case "barrows": snow(170); if (often(240)) this.air.add({ x, y: rand(140, 210), vx: rand(3, 9), vy: rand(-5, -1), life: 5000, size: 2, color: 0x9cc4c0, alpha: 0.4, wave: 6 }); break;
       case "pass": if (often(34)) this.air.add({ x: x + 50, y: -3, vy: rand(34, 62), vx: rand(-34, -14), wave: 8, life: 6000, size: Math.random() > 0.7 ? 2 : 1, color: 0xffffff }); break;
       case "deep": if (often(160)) this.air.add({ x, y: VIEW_H, vy: rand(-22, -8), wave: 9, life: 8000, size: 2, color: 0x7fe0cc, add: true, alpha: 0.6 }); break;
       case "siege":

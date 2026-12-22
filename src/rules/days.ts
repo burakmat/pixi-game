@@ -1,11 +1,12 @@
 import { CAST, FIRST_CLERIC, FIRST_WARRIOR } from "../content/cast";
+import { EVENTS } from "../content/events";
 import { BOSS_AFTERMATH, BOSS_MEMORY, CHAPTER_DAYS, OLD_CAPTAIN_DAY, RAID_DAYS } from "../content/story";
 import { BOSSES, LONG_NIGHT, REGIONS, REGION_IDS, ROOM_IDS } from "../content/world";
 import { type Battle } from "./battle";
 import { castEvent, delveRoom, partyOf, rollEvent, worstRegion } from "./events";
-import { emberMax, hollowsStir, log, turnHollow } from "./guild";
-import { addBond, bondOf, BOND_FRIEND, giveXp, levelOf, maxHp, newcomer, ownMods, wageOf } from "./people";
-import { bossQuest, canSend, DIFFICULTY, makeItem, newBanner, openRegions, partyLimit, reclaimQuest, refillBoard, siegeQuest, truthQuest } from "./quests";
+import { emberMax, hollowsStir, log, refreshShop, turnHollow } from "./guild";
+import { addBond, bondOf, BOND_FRIEND, giveXp, levelOf, makeAdventurer, maxHp, newcomer, ownMods, partyMods, wageOf } from "./people";
+import { bossQuest, canSend, DIFFICULTY, makeItem, newBanner, openRegions, partyLimit, reclaimQuest, refillBoard, siegeQuest, titleKey, truthQuest } from "./quests";
 import { chance, next, pick, shuffle } from "./rng";
 import { isBorrowed, isOpen, tellStory } from "./story";
 import { CLASSES, type Adventurer, type DayReport, type Difficulty, type Game, type Item, type Legacy, type Outcome, type Pending, type Quest, type RegionId, type RoomId } from "./types";
@@ -39,10 +40,6 @@ function refreshCandidates(g: Game) {
   const kinds = shuffle(g, CLASSES);
   for (let i = 0; i < 3 + Math.min(1, g.rooms.bar); i++) g.candidates.push(newcomer(g, { cls: kinds[i % 4], level: Math.max(1, level - (chance(g, 40) ? 1 : 0)), quality: g.rooms.bar }));
 }
-function refreshShop(g: Game) {
-  g.shop = Array.from({ length: 3 + g.rooms.forge }, () => makeItem(g, chance(g, 6 + g.rooms.forge * 7) ? "rare" : chance(g, 45) ? "uncommon" : "common"));
-}
-
 export const payroll = (g: Game) => g.roster.reduce((sum, a) => sum + wageOf(a), 0);
 
 export function send(g: Game, questId: string, party: string[]): boolean {
@@ -114,9 +111,12 @@ export function endDay(g: Game): boolean {
   if (g.day === OLD_CAPTAIN_DAY) oldCaptain(g);
   hollowsStir(g);
 
-  for (const a of [...g.roster]) if (a.corruption >= 100 && !a.questId) g.pending.push({ t: "event", event: "turning", hero: a.id });
+  // One a night. More than that would be a list, not a loss.
+  const called = g.roster.find((a) => a.corruption >= 100 && !a.questId);
+  if (called) g.pending.push({ t: "event", event: "turning", hero: called.id });
 
   if (g.day >= LONG_NIGHT) {
+    if (!g.roster.length && g.gold < 75) return end(g, false, "empty");
     // Everyone still out turns round and runs for home. The borrowed go home too, which is not here.
     for (const a of g.roster) a.questId = undefined;
     for (const a of g.roster.filter(isBorrowed)) {
@@ -138,7 +138,7 @@ export function endDay(g: Game): boolean {
     g.pending.push({ t: "event", event: key.slice(7) });
   }
   const raided = RAID_DAYS.includes(g.day) && raid(g);
-  const told = !raided && (tellStory(g) || confide(g));
+  const told = raided || tellStory(g) || confide(g);
   if (!told && g.day > 2 && g.pending.length < 2 && chance(g, 42)) {
     const e = rollEvent(g, "tavern");
     if (e) g.pending.push(e);
@@ -155,9 +155,10 @@ function raid(g: Game): boolean {
   const last = g.day === RAID_DAYS.at(-1);
   // Safe roads let nothing through, and that is worth knowing. The last time they are not looking for a way in.
   if (!last && g.regions[worstRegion(g)].threat < 32) return false;
-  const e = castEvent(g, last ? "thirtyNinth" : "raid", g.roster.filter((a) => !a.questId));
+  const e = castEvent(g, last ? "thirtyNinth" : g.seen.includes("raid") ? "raidAgain" : "raid", g.roster.filter((a) => !a.questId));
   if (e) {
     if (last) g.flags.thirtyNinth = 1;
+    else g.seen.push(e.event);
     return !!g.pending.push(e);
   }
   if (last) return false;
@@ -166,11 +167,11 @@ function raid(g: Game): boolean {
   return true;
 }
 /** Someone who trusts you tells you what happened to them, and later asks you to help them end it. One thing at a time. */
-function confide(g: Game): boolean {
-  if (g.day < 4 || g.day > LONG_NIGHT - 3 || g.pending.length > 1 || !chance(g, 45)) return false;
-  const busy = [...g.board, ...g.active].some((q) => q.tale) || g.day > LONG_NIGHT - 6;
-  const ready: string[][] = g.roster.flatMap((a) => {
-    if (a.questId || !a.cast || isBorrowed(a)) return [];
+function confide(g: Game, back?: Adventurer[]): boolean {
+  if (g.day < 4 || g.day > LONG_NIGHT - 3 || g.flags.talked === g.day || (!back && g.pending.length > 1) || !chance(g, back ? 75 : 45)) return false;
+  const busy = [...g.board, ...g.active].filter((q) => q.tale).length > 1 || g.day > LONG_NIGHT - 5;
+  const ready: string[][] = (back ?? g.roster).flatMap((a) => {
+    if (!g.roster.includes(a) || a.questId || !a.cast || isBorrowed(a) || a.corruption >= 100) return [];
     const said = g.seen.includes(`${a.cast}Confide`);
     const where = CAST[a.cast].tale.region;
     if (!said) return a.loyalty >= 52 && a.quests >= 2 ? [[`${a.cast}Confide`, a.id]] : [];
@@ -178,17 +179,20 @@ function confide(g: Game): boolean {
     return can && !g.seen.includes(`${a.cast}Ask`) ? [[`${a.cast}Ask`, a.id]] : [];
   });
   if (!ready.length) return false;
-  const [event, hero] = pick(g, ready);
+  // Whoever has already said the first half comes first. A story left hanging is worse than one not begun.
+  const asks = ready.filter(([e]) => e.endsWith("Ask"));
+  const [event, hero] = pick(g, asks.length ? asks : ready);
   g.seen.push(event);
+  g.flags.talked = g.day;
   g.flags[`said:${event.replace(/(Confide|Ask)$/, "")}`] = g.day;
-  g.pending.push({ t: "event", event, hero });
+  g.pending.splice(back ? 1 : g.pending.length, 0, { t: "event", event, hero });
   return true;
 }
 
 /** Every guild meets the Hollow at least once: whoever kept this hall before you is still out there. */
 function oldCaptain(g: Game) {
   const old = g.legacy?.who;
-  const who = newcomer(g, { cls: old?.cls ?? "warrior", level: 4 });
+  const who = makeAdventurer(g, { cls: old?.cls ?? "warrior", level: 4 });
   who.gear.weapon = makeItem(g, "rare", { base: "sword", tier: 2 });
   if (old) {
     // The face, the name and the weapon you remember, at a strength this guild can face.
@@ -333,6 +337,9 @@ function conclude(g: Game, q: Quest, r: Result) {
   const foul = q.kind === "siege" || q.kind === "raid" ? 0 : REGIONS[q.region].corrupt * (g.flags.answered ? 0.75 : 1) * (q.kind === "delve" ? 0.6 : 1) + (q.kind === "hollow" ? 8 : 0);
 
   const dead: Adventurer[] = [];
+  const people = r.people.map((p) => p.a);
+  // The first job is for learning on. They come home from it, whatever it did to them.
+  const first = !g.totals.quests && !g.totals.lost;
   for (const p of r.people) {
     const a = p.a;
     a.questId = undefined;
@@ -340,9 +347,9 @@ function conclude(g: Game, q: Quest, r: Result) {
     a.kills += p.kills;
     g.totals.kills += p.kills;
     const max = maxHp(a);
-    const died = p.down && q.kind !== "siege" && chance(g, r.win ? DIFFICULTY[g.difficulty].death * 0.3 : DIFFICULTY[g.difficulty].death);
+    const died = p.down && q.kind !== "siege" && !first && chance(g, r.win ? DIFFICULTY[g.difficulty].death * 0.3 : DIFFICULTY[g.difficulty].death);
     a.wounds = Math.min(max - 1, Math.round((1 - Math.min(1, p.hp + (r.win && !p.down && q.kind !== "delve" ? 0.12 : 0))) * max));
-    const corruption = Math.round(foul * (0.7 + next(g) * 0.6) * Math.max(0.1, 1 + (ownMods(a).corruptPct ?? 0) / 100) * (r.win ? 1 : 1.5));
+    const corruption = Math.round(foul * (0.7 + next(g) * 0.6) * Math.max(0.1, 1 + (partyMods(a, people, g).corruptPct ?? 0) / 100) * (r.win ? 1 : 1.5));
     a.corruption = clamp(a.corruption + corruption);
     a.loyalty = clamp(a.loyalty + (r.win ? 4 : -5));
     const levels = died ? 0 : giveXp(g, a, r.xp);
@@ -390,18 +397,30 @@ function conclude(g: Game, q: Quest, r: Result) {
     }
   }
   if (r.win && q.boss) {
-    const cast = castEvent(g, BOSS_MEMORY[q.boss], g.roster);
+    // Only somebody who was there can tell it, and two of them end with Marra in the room.
+    const memory = BOSS_MEMORY[q.boss];
+    const cast = g.flags.marraGone ? undefined : castEvent(g, memory, people.filter((a) => g.roster.includes(a)));
     if (cast) g.pending.splice(2, 0, cast);
+    else for (const c of EVENTS[memory].clues ?? []) g.flags[`clue:${c}`] ??= g.day;
     if (g.bosses.length === Object.keys(BOSSES).length) g.board.unshift(truthQuest(g));
   }
   if (r.win && q.kind === "truth") g.pending.splice(1, 0, { t: "event", event: "firstHearth" });
   if (r.win && q.tale && g.roster.some((a) => a.id === q.hero)) g.pending.splice(1, 0, { t: "event", event: `${q.tale}End`, hero: q.hero });
   if (!r.win && q.kind === "raid") {
-    g.gold = Math.round(g.gold * 0.7);
+    out.taken = Math.round(g.gold * 0.3);
+    g.gold -= out.taken;
     const built = ROOM_IDS.filter((x) => g.rooms[x] > 0);
     if (built.length) g.rooms[pick(g, built)]--;
     log(g, "robbed");
   }
+  if (q.kind === "hunt" || q.kind === "delve") g.flags[titleKey(q.kind, q.region, q.title)] = g.day;
+  const buried = dead.find((a) => g.fallen.some((f) => f.who.id === a.id && f.cause === "battle"));
+  if (buried && !g.seen.includes("firstGrave") && !g.flags.marraGone && g.roster.length) {
+    g.seen.push("firstGrave");
+    g.pending.push({ t: "event", event: "firstGrave", hero: buried.id });
+  }
+  // The road loosens tongues, and the good ones are never at home for long. The night they come back is the night they talk.
+  if (r.win && !dead.length && ["hunt", "delve", "reclaim"].includes(q.kind)) confide(g, people);
   if (!g.roster.length && g.gold < 75) end(g, false, "empty");
 }
 

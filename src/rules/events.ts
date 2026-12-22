@@ -1,7 +1,7 @@
 import { REGIONS } from "../content/world";
 import { EVENTS, type Choice, type Effect, type EventDef, type Who } from "../content/events";
-import { addBond, bondOf, BOND_FRIEND, giveXp, levelOf, newcomer, maxHp, ownMods, totalStats } from "./people";
-import { houseQuest, makeItem, newBanner, raidQuest, taleQuest } from "./quests";
+import { addBond, bondOf, BOND_FRIEND, giveXp, levelOf, newcomer, maxHp, ownMods, partyMods, totalStats } from "./people";
+import { houseQuest, makeItem, makeQuest, newBanner, raidQuest, taleQuest } from "./quests";
 import { int, pick, shuffle, weighted } from "./rng";
 import type { Adventurer, Game, Item, Pending, Quest, RegionId, StatKey } from "./types";
 import { strike } from "./story";
@@ -92,16 +92,23 @@ export function delveRoom(g: Game, d: DelvePending) {
 /** Where trouble comes from, when it comes to you. */
 export const worstRegion = (g: Game): RegionId => (Object.keys(g.regions) as RegionId[]).filter((r) => r !== "deep" && g.day >= REGIONS[r].from).reduce((x, y) => (g.regions[y].threat > g.regions[x].threat ? y : x));
 
-export const checkBonus = (a: Adventurer, stat: StatKey) => {
-  const m = ownMods(a);
+/** `m` is what they bring: only their own, or with what the banners and their friends add. */
+export const checkBonus = (a: Adventurer, stat: StatKey, m = ownMods(a)) => {
   return Math.floor(totalStats(a, m)[stat] * 0.4) + (m.check ?? 0);
 };
+/** The same, for this moment and whoever is standing around them. */
+export function bonusFor(g: Game, p: EventPending | DelvePending, a: Adventurer, stat: StatKey) {
+  const q = p.questId ? g.active.find((x) => x.id === p.questId) : undefined;
+  return checkBonus(a, stat, partyMods(a, q ? partyOf(g, q) : [a], g));
+}
 /** Away from home the best person for the job steps up. */
 export function checker(g: Game, p: EventPending | DelvePending, stat: StatKey): Adventurer | undefined {
   const q = p.questId ? g.active.find((x) => x.id === p.questId) : undefined;
   const from = q ? partyOf(g, q) : g.roster.filter((a) => a.id === p.hero);
   const pool = from.length ? from : home(g);
-  return [...pool].sort((a, b) => checkBonus(b, stat) - checkBonus(a, stat))[0];
+  // If the scene is about one of them, it is theirs to get right or wrong.
+  const theirs = p.t === "event" && EVENTS[p.event].hero ? pool.find((a) => a.id === p.hero) : undefined;
+  return theirs ?? [...pool].sort((a, b) => bonusFor(g, p, b, stat) - bonusFor(g, p, a, stat))[0];
 }
 export function checkDc(g: Game, p: EventPending | DelvePending, c: Choice): number {
   const q = p.questId ? g.active.find((x) => x.id === p.questId) : undefined;
@@ -136,12 +143,12 @@ export function resolveEvent(g: Game, index: number): EventResult | undefined {
   if (c.check) {
     const who = checker(g, p, c.check.stat)!;
     const die = int(g, 1, 20);
-    const bonus = checkBonus(who, c.check.stat);
+    const bonus = bonusFor(g, p, who, c.check.stat);
     const dc = checkDc(g, p, c);
     result.roll = { who: who.id, die, bonus, dc, stat: c.check.stat };
     result.win = die === 20 || (die !== 1 && die + bonus >= dc);
-    if (p.t === "delve") p.hero = who.id;
-    result.hero = p.t === "delve" ? who.id : p.hero;
+    // Whoever tried it is the one it happens to.
+    result.hero = p.hero = who.id;
   }
   const effects = result.win ? c.win : (c.lose ?? []);
   if (p.t === "event") g.pending.shift();
@@ -149,10 +156,16 @@ export function resolveEvent(g: Game, index: number): EventResult | undefined {
   for (const id of EVENTS[p.event].opens ?? []) if (!g.flags[`open:${id}`]) {
     g.flags[`open:${id}`] = 1;
     result.changes.push({ k: "open", id });
+    if (id === "delve") g.board.push(makeQuest(g, "marsh", "delve"));
   }
   for (const id of EVENTS[p.event].clues ?? []) if (!g.flags[`clue:${id}`]) {
     g.flags[`clue:${id}`] = g.day;
     result.changes.push({ k: "clue", id });
+  }
+  // "Not now" is not "no". They will find another evening.
+  if (p.event.endsWith("Ask") && index === 1) {
+    g.seen = g.seen.filter((x) => x !== p.event);
+    g.flags[`said:${p.event.slice(0, -3)}`] = g.day + 2;
   }
   dropEarlyArrivals(g);
   if (p.t === "delve") {
@@ -321,7 +334,8 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       if (e.id === "quiet") {
         const id = worstRegion(g);
         g.regions[id].threat = Math.max(0, g.regions[id].threat - 15);
-        g.flags[`quiet:${id}`] = g.day + 7;
+        g.flags[`quiet:${id}`] = g.day + 8;
+        g.board = g.board.filter((q) => q.region !== id || q.kind !== "hunt");
         r.changes.push({ k: "quiet", id });
       } else if (e.id === "borrowed") r.changes.push({ k: "returned", who: g.fallen.findLast((f) => f.who.id === p.hero)?.who.name });
       else if (e.id === "lighten") r.changes.push({ k: "lightened" });

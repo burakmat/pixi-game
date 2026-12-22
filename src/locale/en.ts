@@ -4,6 +4,7 @@ import { rogues } from "./cast/rogues";
 import { warriors } from "./cast/warriors";
 import type { CastText } from "./cast/types";
 import { events } from "./en.events";
+import { jobs } from "./en.quests";
 import { story, storyEvents } from "./en.story";
 import { world } from "./en.world";
 
@@ -30,7 +31,7 @@ export const en = {
     turnPhone: "Turn your phone on its side. The hall is wider than it is tall.",
     something: "Something is coming on day {day}", longNight: "The Long Night, on day 36", wagesTip: "You pay {n} gold in wages at the end of today.", emberTip: "Embers let you step into a fight, or burn the Whisper out of someone. The hearth makes more.",
     choose: "Choose who stands", endAnyway: "End it anyway", unpaid: "Nobody was paid. {left} {left|day|days} left.", paid: "{n} gold paid in wages.", tithed: "{n} gold in tithes from the safe roads.", healed: "{names} can walk again.", away: "{n} {n|party is|parties are} on the road.",
-    boardTitle: "The blackboard", partyLabel: "Party", posted: "Work going", boardEmpty: "Nobody needs help tomorrow. That has never been true before.", onRoad: "On the road", questLine: "Level {level}, {days} {days|day|days} away", expires: "gone in {n} {n|day|days}",
+    boardTitle: "The blackboard", partyLabel: "Party", posted: "Work going", boardEmpty: "Nothing is posted today. The road is quiet, or there is nobody left on it to ask.", threatHint: "The bar under a place is how near it is to being lost. Work done there brings it down.", onRoad: "On the road", questLine: "Level {level}, {days} {days|day|days} away", expires: "gone in {n} {n|day|days}",
     allQuests: "All quests", arrives: "Arrives in {n} {n|day|days}", awayTag: "Away", hpLine: "{n} of {of} health", taintLine: "{n} corrupted. Stronger, and harder to trust.", friendsWith: "Friends with {name}",
     lostText: "Lost. No tithes, and it feeds the Long Night. Take it back.", deepText: "Nobody lives here to be threatened.", threatText: "Threat {n}, rising {d} a day. At 100 it is lost. Safe, it pays up to {gold} in tithes.", threatLabel: "Threat {n} of 100",
     siegeText: "Up to six, and nobody gets called home. Every two who stay inside keep the fire up, and give you one more ember.", siegeSum: "Regions lost: {lost}. Enemies of yours already in the ground: {won}. Faces you know, out there: {hollow}.",
@@ -46,12 +47,13 @@ export const en = {
     pay: "Pay", payName: ["Thin", "Fair", "Generous"], payTip: ["A quarter less. Loyalty drops 2 a day.", "What was agreed.", "A third more. Loyalty rises 2 a day."],
     cleanse: "Burn it out", cleanseTip: "Spend one ember to take away 22 corruption.", dismiss: "Let go", dismissSure: "Say goodbye?",
     stashText: "Give gear to people on their own page.", stashEmpty: "Empty. Quests, delves and the smith fill it.", sellFor: "Sell for {n}", noFallen: "Nobody yet. Keep it that way.", isHollow: "Out there, wearing their own face", didLeave: "Left on day {day}", atRest: "Laid to rest", didFall: "{region}, day {day}",
-    hallTitle: "The hall", ofThree: "{n} of 3", next: "Next:", improve: "Improve, {n}", build: "Build, {n}", finished: "Finished", noSmith: "No smith yet. Build the forge and one will hear about it.", forSale: "For sale", buyFor: "Buy for {n}", shopEmpty: "Sold out.", shopNext: "New stock in {n} {n|day|days}.",
+    hallTitle: "The hall", ofThree: "{n} of 3", next: "Next:", improve: "Improve, {n}", build: "Build, {n}", finished: "Finished", noSmith: "The smith has an anvil, and nowhere to put it. Build the forge, under Rooms.", forSale: "For sale", buyFor: "Buy for {n}", shopEmpty: "Sold out.", shopNext: "New stock in {n} {n|day|days}.",
     temper: "Temper", temperFor: "{tier}, {n}", temperMax: "As good as this forge gets", nothingToTemper: "Bring something to work on.", bannerText: "{n} of {of} hung. Renown gives you more wall.", noBanners: "No banners yet. Big wins and odd bargains bring them.", hang: "Hang", takeDown: "Take down",
     checkLine: "{who} tries, {stat} +{bonus} against {dc}", needsCls: "takes a {cls}", against: "against", leaveWith: "Climb out with {n}", carryOut: "Carry them out with {n}", xpEach: "experience each",
-    wavesLeft: "{n} more {n|wave|waves}", siegeOpen: "They stop at the edge of the firelight. Three knocks, evenly spaced.", arrived: "They have reached {region}.", fight: "Fight", aimMend: "Who needs it? Click a friend.", aimSmite: "Who burns? Click an enemy.", costsEmber: "Costs one ember. Key {key}.",
+    wavesLeft: "{n} more {n|wave|waves}", siegeOpen: "They stop at the edge of the firelight. Three knocks, evenly spaced.", arrived: "They have reached {region}.", fight: "Fight", aimMend: "Who needs it? Click one of yours.", aimSmite: "Who burns? Click an enemy.", costsEmber: "Costs one ember. Key {key}.",
     taleTheirs: "This is {name}'s business. They are going, whoever goes with them.", taleNeeds: "This one waits for {name}. Nobody else will do.",
-    auto: "Auto", pause: "Pause", goOn: "Go on", paused: "Held breath", space: "Space", heroicTip: "Fills as they fight and get hurt. Key {key} when it glows.", linesHint: "Click one of yours to move them between the front and the back.", raidOpen: "They are in the yard. There is nowhere to fall back to.",
+    who: "Who they are", kit: "How they fight",
+    auto: "Auto", pause: "Pause", goOn: "Go on", paused: "Held breath", heldFor: "The fight is waiting. Space goes on without it.", space: "Space", heroicTip: "Fills as they fight and get hurt. Key {key} when it glows.", linesHint: "Click one of yours to move them between the front and the back.", raidOpen: "They are in the yard. There is nowhere to fall back to.",
     fullscreen: "Full screen", keys: "Keys", keyList: ["Space: end the day, continue, or pause a fight", "Arrows: move about, Enter to press", "Q: quests", "H: hire", "B: guild book", "R: hall", "1 to 6: choices, and heroic moves", "Q W E R: Mend, Smite, Ward, Recall", "Tab: next enemy", "A: heroics on their own", "F: fight speed", "Esc: close, or settings", "Gamepad: stick to move, A to press, B to go back, X Y and bumpers for the rest"],
   },
   fight: { miss: "miss", stun: "stunned", laststand: "Last stand", notyet: "Not yet", sworn: "{name} takes the blow", wave: "More of them", recall: "Fall back", broken: "Broken!", perfect: "Turned aside", rise: "Not tonight" },
@@ -105,7 +107,7 @@ export const en = {
     bandit: "Bandit", crossbow: "Crossbow", brute: "Brute", iceWolf: "Ice wolf", raider: "Raider", yeti: "Yeti", frostWitch: "Frost witch", cultist: "Whisperer", hollow: "Hollow knight", gazer: "Gazer",
     grukthak: "Gruk'thak Bone-Eater", barrowKing: "The Barrow King", redLedger: "The Red Ledger", whisper: "The Whisper", warden: "The Last Keeper",
   },
-  danger: { sure: "Sure thing", good: "Good odds", even: "Coin toss", bad: "Bad idea", doom: "Hopeless" },
+  danger: { sure: "They will manage", good: "Good odds", even: "Even odds", bad: "Poor odds", doom: "Hopeless" },
   order: {
     mend: ["Mend", "Heal one friend for almost half their health, and clear what ails them."], smite: ["Smite", "Burn and stun one enemy, and break whatever it was winding up. Everyone turns on it."],
     ward: ["Ward", "A shield over the whole party. In the last moment before a big blow lands, it costs nothing and holds far better."], recall: ["Recall", "Everyone still standing runs for home. The quest is lost."],
@@ -114,10 +116,11 @@ export const en = {
   change: {
     gold: "gold", pot: "gold in the pot", embers: "{n|ember|embers}", rep: "renown", days: "{n|day|days} on the road", threat: "threat in {region}", loyalty: "loyalty, {who}", corruption: "corruption, {who}", heal: "{who} healed", wound: "{who} wounded",
     xp: "experience, {who}", bond: "They are closer now", trait: "{who} is now {trait}", item: "Found: {item}", banner: "New banner: {banner}", recruit: "{who} joins the guild", full: "No bed free, so they carry your name down the road instead", left: "{who} is gone",
-    turned: "{who} walks out into the dark", returned: "{who} is home", nothing: "Nothing changes.", all: "everyone", party: "the party", open: "New: {door}", clue: "Written in the back of the book", quiet: "Nothing will move in {region} for a week", lightened: "Nobody is corrupted. The hearth holds one ember less", step: "She is one step closer to the fire",
+    turned: "{who} walks out into the dark", returned: "{who} is home", nothing: "Nothing changes.", all: "everyone", party: "the party", open: "New: {door}", clue: "Written in the back of the book, under the question", quiet: "Nothing will move in {region} for a week", lightened: "Nobody is corrupted. The hearth holds one ember less", step: "She is one step closer to the fire",
   },
+  jobs,
   outcome: {
-    win: "They did it", loss: "It went badly", recalled: "Called home", delveWin: "Out, and richer", delveLoss: "Carried out", died: "Dead", down: "Badly hurt", hurt: "{n}% hurt", fine: "Unhurt",
+    win: "They did it", price: "At a price", taken: "They took {n} gold, and broke what they could", loss: "It went badly", recalled: "Called home", delveWin: "Out, and richer", delveLoss: "Carried out", died: "Dead", down: "Badly hurt", hurt: "{n}% hurt", fine: "Unhurt",
     level: "Level up!", dealt: "{n} damage", healed: "{n} healed", corrupt: "+{n} corruption", loot: "Loot", banner: "New banner",
   },
   delve: { depth: "Room {n} of 5", pot: "In the pot", deeper: "Go deeper", leave: "Climb out", hurt: "Someone cannot walk. You have to leave, and leave half of it behind.", hint: "The next room is harder, and pays more.", end: "This is the bottom." },

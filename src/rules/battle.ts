@@ -10,6 +10,8 @@ import type { Adventurer, ClassId, Game, Mods } from "./types";
  * ticks always give the same fight, so the screen only plays back what step() reports.
  */
 export const TICKS = 10;
+/** Every blow is softened by this, so that a fight lasts long enough to take a hand in. */
+const PACE = 0.8;
 const LIMIT = 120 * TICKS;
 export const RECALL_TICKS = 25;
 /** A ward this close to the blow it is meant for costs nothing. */
@@ -55,6 +57,8 @@ export interface Fighter {
   used: string[];
   /** 0 to 100. At 100 they can do the one thing they are known for. */
   valor: number;
+  /** When they went down, if they did. */
+  fell?: number;
   /** An ability on its way. Stun them before it lands and it never does. */
   windup?: { ability: string; left: number; total: number; to?: number };
   /** Ticks left of making every enemy look at them. */
@@ -119,12 +123,12 @@ export function fighterFromAdventurer(a: Adventurer, mods: Mods, id: number, sid
   return {
     ...blank, id, side, who: a.id, cls: a.cls, cast: a.cast, name: a.name, level: levelOf(a), boss: false, row: a.row ?? c.row, range: c.range,
     hp: Math.max(1, d.hp - a.wounds), maxHp: d.hp, atk: d.atk, interval: d.interval, cd: 0, crit: d.crit, dodge: d.dodge,
-    armor: d.armor, stunChance: d.stun, ability: c.ability, mods, used: [], sworn: [], phases: [], valor: mods.legend ? 45 : 0,
+    armor: d.armor, stunChance: d.stun, ability: c.ability, mods, used: [], sworn: [], phases: [], valor: mods.legend ? 55 : 25,
     shield: Math.round((d.hp * (mods.startShield ?? 0)) / 100),
   };
 }
 
-export const enemyScale = (level: number) => ({ hp: 2.4 + 1.05 * (level - 1), atk: 1.95 + 0.66 * (level - 1) });
+export const enemyScale = (level: number) => ({ hp: 3.5 + 1.16 * (level - 1), atk: 2.7 + 0.8 * (level - 1) });
 
 function fighterFromEnemy(key: string, level: number, id: number, tougher: number, size = 1): Fighter {
   const e = ENEMIES[key];
@@ -282,7 +286,7 @@ function turnPhase(b: Battle, u: Fighter, out: BattleEvent[]) {
 
 function hurt(b: Battle, from: Fighter, to: Fighter, raw: number, out: BattleEvent[], opts: { crit?: boolean; dot?: "burn" | "poison" } = {}) {
   if (to.hp <= 0) return;
-  let amount = Math.max(1, Math.round(raw * (opts.dot ? 1 : 1 - to.armor / 100)));
+  let amount = Math.max(1, Math.round(raw * PACE * (opts.dot ? 1 : 1 - to.armor / 100)));
   let blocked = false;
   const shown = amount;
   if (to.shield > 0) {
@@ -327,6 +331,7 @@ function hurt(b: Battle, from: Fighter, to: Fighter, raw: number, out: BattleEve
     return;
   }
   to.hp = 0;
+  to.fell = b.tick;
   to.shield = 0;
   to.windup = undefined;
   to.taunting = 0;
@@ -528,7 +533,7 @@ function perform(b: Battle, u: Fighter, out: BattleEvent[], target?: number) {
       case "shield": for (const f of p.who === "self" ? [u] : friends) shield(f, f.maxHp * p.pct * power, out); break;
       case "heal": for (const f of friends) heal(u, f, f.maxHp * p.pct * power * (1 + (u.mods.healPct ?? 0) / 100), out); break;
       case "raise": {
-        const lost = b.units.filter((x) => x.side === 0 && x.who && x.hp <= 0).at(-1);
+        const lost = b.units.filter((x) => x.side === 0 && x.who && x.hp <= 0).sort((x, y) => x.fell! - y.fell!).at(-1);
         if (!lost) break;
         lost.hp = Math.round(Math.min(1, p.pct * power) * lost.maxHp);
         lost.stun = lost.burn = lost.poison = lost.weak = lost.slow = lost.valor = 0;
@@ -568,6 +573,8 @@ export function focus(b: Battle, id: number) {
   const f = b.units.find((u) => u.id === id);
   if (!f || f.side !== 1 || f.hp <= 0) return;
   b.focus = b.focus === id ? undefined : id;
+  // A new target replaces the one that was smitten.
+  b.smiteTarget = undefined;
 }
 /** Only before the first blow. */
 export function setRow(b: Battle, id: number, row: "front" | "back") {

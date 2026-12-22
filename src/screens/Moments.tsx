@@ -4,9 +4,9 @@ import { EVENTS } from "../content/events";
 import { act, set, useStore } from "../game/store";
 import { raw, t } from "../locale";
 import { delveDeeper, delveLeave } from "../rules/days";
-import { checkBonus, checkDc, checker, checkOdds, choiceOpen, resolveEvent, type Change, type EventResult } from "../rules/events";
+import { bonusFor, checkDc, checker, checkOdds, choiceOpen, resolveEvent, type Change, type EventResult } from "../rules/events";
 import type { Adventurer, Game, Pending } from "../rules/types";
-import { MARRA } from "../pixel/doll";
+import { MARRA, pronouns } from "../pixel/doll";
 import { door } from "../pixel/furniture";
 import { steps } from "../rules/story";
 import { calm } from "../scenes/stage";
@@ -43,7 +43,10 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
   const other = lookup(g, r?.other ?? (p?.t === "event" ? p.other : undefined)) ?? cast.current.other;
   cast.current = { hero, other };
   const names = { hero: first(hero?.name ?? ""), other: first(other?.name ?? "") };
-  const say = (text: string) => text.replace(/\{hero\}/g, names.hero).replace(/\{other\}/g, names.other).replace(/\{guild\}/g, g.legacy?.guild ?? "").replace(/\{before\}/g, g.legacy?.who.name ?? "");
+  const who = pronouns(hero);
+  // A scene that never names them is not about them, so it does not show their face. Their own stories say the name outright.
+  const named = /(Confide|Ask|End)$/.test(id) || JSON.stringify(words).includes("{hero}") || !!r?.roll;
+  const say = (text: string) => text.replace(/\{their\}/g, who.their).replace(/\{Their\}/g, who.their[0].toUpperCase() + who.their.slice(1)).replace(/\{them\}/g, who.them).replace(/\{first\}/g, first(g.roster[0]?.name ?? "")).replace(/\{second\}/g, first(g.roster[1]?.name ?? "")).replace(/\{hero\}/g, names.hero).replace(/\{other\}/g, names.other).replace(/\{guild\}/g, g.legacy?.guild ?? "").replace(/\{before\}/g, g.legacy?.who.name ?? "");
   const [rolled, setRolled] = useState(!r?.roll);
   const delve = p?.t === "delve" ? p : g.pending[0]?.t === "delve" ? (g.pending[0] as DelveP) : undefined;
   const defs = EVENTS[id].choices;
@@ -71,13 +74,14 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
       <section className="letter" role="dialog" aria-modal="true" aria-label={words.title} ref={ref} tabIndex={-1}>
         <div className="cast">
           {speaker === "marra" && <figure><Portrait a={MARRA} size={8} /><figcaption>{t("story.marra")}</figcaption></figure>}
+          {id === "marraFire" && <div className="pair">{g.roster.slice(0, 2).map((a) => <figure key={a.id}><Portrait a={a} size={3.8} /><figcaption>{first(a.name)}</figcaption></figure>)}</div>}
           {speaker === "whisper" && <Pix k={`door:${steps(g)}`} make={() => door(steps(g))} size={11} />}
-          {hero && !speaker && <figure><Portrait a={face(hero)} turned={g.hollows.some((h) => h.id === hero.id)} size={8} /><figcaption>{first(hero.name)}</figcaption></figure>}
+          {hero && named && !speaker && <figure><Portrait a={face(hero)} turned={g.hollows.some((h) => h.id === hero.id)} size={8} /><figcaption>{first(hero.name)}</figcaption></figure>}
           {other && EVENTS[id].two && <figure><Portrait a={face(other)} size={8} /><figcaption>{first(other.name)}</figcaption></figure>}
-          {!hero && !speaker && <Icon kind={delve ? "delve" : "ember"} size={7} />}
+          {!(hero && named) && !speaker && <Icon kind={delve ? "delve" : "ember"} size={7} />}
         </div>
         <div className="telling">
-          <h2>{words.title}</h2>
+          <h2>{say(words.title)}</h2>
           {!r && <Prose text={say(words.text)} />}
           {r?.roll && <Die g={g} r={r} done={() => setRolled(true)} />}
           {r && rolled && (
@@ -94,7 +98,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
                 const open = choiceOpen(g, p, c);
                 const who = c.check && checker(g, p, c.check.stat);
                 const dc = c.check ? checkDc(g, p, c) : 0;
-                const bonus = who ? checkBonus(who, c.check!.stat) : 0;
+                const bonus = who ? bonusFor(g, p, who, c.check!.stat) : 0;
                 return (
                   <li key={i}><button type="button" aria-disabled={!open} onClick={() => choose(i)}>
                     <kbd>{n + 1}</kbd>
@@ -144,7 +148,7 @@ function Die({ g, r, done }: { g: Game; r: EventResult; done(): void }) {
     <div className={`die ${still ? (r.win ? "win" : "lose") : "rolling"}`}>
       <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 3 92 27v46L50 97 8 73V27Z" /><path d="M50 3 24 63h52Z M24 63 50 97 76 63 M8 27l16 36 M92 27 76 63 M8 73l16-10 M92 73 76 63" className="edges" /></svg>
       <b>{n}</b>
-      <p>{t("roll.need", { who: first(who?.name ?? ""), n: Math.max(2, roll.dc - roll.bonus) })}<br /><span>{still ? `${roll.die} + ${roll.bonus} ${t("ui.against")} ${roll.dc}: ${t(r.win ? "roll.success" : "roll.failure")}` : "\u00a0"}</span></p>
+      <p>{t("roll.need", { who: first(who?.name ?? ""), n: Math.max(2, roll.dc - roll.bonus) })}<br /><span>{still ? `${roll.die} + ${roll.bonus} ${t("ui.against")} ${roll.dc}: ${t(r.win ? "roll.success" : "roll.fail")}` : "\u00a0"}</span></p>
     </div>
   );
 }
@@ -231,7 +235,7 @@ function Outcome({ g }: { g: Game }) {
   const p = g.pending[0];
   if (p?.t !== "outcome") return null;
   const o = p.outcome;
-  const title = o.kind === "delve" ? t(o.win ? "outcome.delveWin" : "outcome.delveLoss") : t(o.win ? "outcome.win" : o.recalled ? "outcome.recalled" : "outcome.loss");
+  const title = o.kind === "delve" ? t(o.win ? "outcome.delveWin" : "outcome.delveLoss") : t(o.win ? (o.people.some((x) => x.died) ? "outcome.price" : "outcome.win") : o.recalled ? "outcome.recalled" : "outcome.loss");
   const go = () => { play("click"); act((x) => x.pending.shift()); };
   useKeys({ " ": go, Enter: go, Escape: go });
   useEffect(() => {
@@ -244,6 +248,8 @@ function Outcome({ g }: { g: Game }) {
       <section className={`letter outcome ${o.win ? "won" : "lost"}`} role="dialog" aria-modal="true" aria-label={title}>
         <h2>{title}</h2>
         <p className="meta">{questName(g, o)}</p>
+        {o.win && (o.kind === "hunt" || o.kind === "delve") && <p className="prose">{t(`jobs.${o.kind === "delve" ? "delve" : o.region}.${o.title}.1`)}</p>}
+        {!!o.taken && <p className="warn">{t("outcome.taken", { n: o.taken })}</p>}
         <div className="spoils">
           {o.gold > 0 && <span><Icon kind="gold" size={2} /><b>+{o.gold}</b></span>}
           {o.rep > 0 && <span><Icon kind="rep" size={2} /><b>+{o.rep}</b></span>}

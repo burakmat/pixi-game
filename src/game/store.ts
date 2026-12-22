@@ -5,7 +5,7 @@ import { LONG_NIGHT } from "../content/world";
 import { finish, type Battle } from "../rules/battle";
 import { endDay, finishBattle, newGame } from "../rules/days";
 import type { EventResult } from "../rules/events";
-import { light } from "../rules/story";
+import { isOpen, light } from "../rules/story";
 import { lastKeeper, load, remember, save, wipe } from "../rules/save";
 import type { Difficulty, DayReport, Game } from "../rules/types";
 
@@ -75,7 +75,8 @@ export function kindle() {
   const said = g.pending.splice(0);
   save({ ...g, pending: said });
   set({ game: g });
-  setTimeout(() => state.game && state.view === "game" && set({ game: { ...state.game, pending: said } }), 2600);
+  // Leaving for the title in the meantime must not lose the scene.
+  setTimeout(() => state.game?.flags.lit && !isOpen(state.game, "bar") && !state.game.pending.length && set({ game: { ...state.game, pending: said } }), 2600);
 }
 
 const NIGHT_MS = 1500;

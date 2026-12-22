@@ -30,6 +30,9 @@ export interface Look {
 const EYES = ["#3a5c8c", "#4c7a4c", "#6b4428", "#3c3430", "#8c6a2c", "#5c4a7c"];
 
 /** The woman with the keys. She is nobody's adventurer, so she is not in the cast. */
+/** For the few words that need one. Nobody whose own story leaves it open is given one here. */
+export const pronouns = (a?: { cast?: string }) =>
+  !a?.cast || ["vaelis", "ithil", "joss"].includes(a.cast) ? { their: "their", them: "them" } : CAST[a.cast].look[0] ? { their: "her", them: "her" } : { their: "his", them: "him" };
 export const MARRA = { look: -1000, race: "human" as const, cls: "cleric" as const, name: "Marra" };
 const CAST_LOOKS = Object.values(CAST).map((c) => c.look);
 /** The cast are drawn as they were written. Strangers come out of their seed. */

@@ -114,6 +114,8 @@ export interface Outcome {
   win: boolean;
   recalled: boolean;
   gold: number;
+  /** What they carried off, when it was your door. */
+  taken?: number;
   xp: number;
   rep: number;
   item?: Item;

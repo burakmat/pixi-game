@@ -20,7 +20,7 @@ export const BEATS: Beat[] = [
   { event: "marraBeds", day: 4 },
   { event: "marraSmith", day: 5 },
   { event: "bargainRoad", day: 6, until: 16, when: (g) => bad(g) >= 30 },
-  { event: "marraShrine", day: 7, hero: "home" },
+  { event: "marraShrine", day: 7, hero: "home", when: (g) => !g.flags.marraGone },
   { event: "marraLine", day: 9 },
   { event: "marraStair", day: 10 },
   // Only when you have kept a house before this one.

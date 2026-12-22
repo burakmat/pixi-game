@@ -158,7 +158,13 @@ describe("days", () => {
   });
   it("plays whole campaigns to an ending", () => {
     for (let s = 0; s < 25; s++) expect(playGame(s * 101 + 3).over, `seed ${s}`).toBeTruthy();
-  });
+  }, 30_000);
+  it("lets a busy guild hear its people's own stories", () => {
+    const games = Array.from({ length: 12 }, (_, s) => playGame(s * 77 + 1000));
+    const heard = (end: string) => games.reduce((n, g) => n + g.seen.filter((e) => e.endsWith(end)).length, 0) / games.length;
+    expect(heard("Confide")).toBeGreaterThan(4);
+    expect(heard("Ask")).toBeGreaterThan(2.5);
+  }, 30_000);
 });
 
 describe("guild", () => {

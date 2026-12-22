@@ -42,6 +42,10 @@ day or two until day 14, three bosses (days 8, 17, 26), three raids if the roads
 and the Long Night on day 36. Each boss beaten weakens the last night, each region lost strengthens it. About
 an hour.
 
+People tell their own stories on the night they come home from a quest, not only when they are idle, because good
+players never leave their best people idle. A run should hear about six confessions and finish about four personal quests;
+a test guards this.
+
 ## Bargains
 
 The Whisper offers real help at a price she always names: a step nearer to the fire. Every step makes the last

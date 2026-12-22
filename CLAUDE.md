@@ -16,7 +16,7 @@ The game is complete in English, from the opening to its three endings. Next: Tu
 - **Features are doors**: a new one stays hidden until a story event opens it (`DOORS` in `src/content/story.ts`, checked with `isOpen`).
 - **English first, Turkish later**: player-facing text lives in locale files from the start.
 - **New art, music and sound are generated in code** (`src/pixel`, `src/audio`), in one shared pixel style. The game must keep running without `art/`.
-- **Balance is measured, not guessed**: after changing numbers, run `npm run balance -- 160 true 1` (careful player, wins about 85%) and `npm run balance -- 160 true 0` (careless, about 45%).
+- **Balance is measured, not guessed**: after changing numbers, run `npm run balance -- 160 true 1` (careful player, wins about 88%) and `npm run balance -- 160 true 0` (careless, about 70%).
 - `npm run play -- <dir>` plays a whole game through the real buttons in Chrome, with the dev server running, and reports console errors.
 
 ## `legacy/`

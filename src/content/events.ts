@@ -166,17 +166,17 @@ export const EVENTS: Record<string, EventDef> = {
     { win: [{ k: "gold", n: 45 }, { k: "corruption", who: "party", n: 9 }] },
     { win: [] },
   ] },
-  lostChild: { at: "road", choices: [
+  lostChild: { at: "road", hero: "any", choices: [
     { win: [{ k: "days", n: 1 }, { k: "rep", n: 12 }, { k: "loyalty", who: "party", n: 8 }] },
     { check: { stat: "dex", dc: 12 }, win: [{ k: "rep", n: 10 }, { k: "xp", who: "party", n: 14 }], lose: [{ k: "corruption", who: "party", n: 6 }, { k: "wound", who: "hero", n: 20 }] },
     { win: [{ k: "loyalty", who: "party", n: -6 }] },
   ] },
-  merchantWagon: { at: "road", choices: [
+  merchantWagon: { at: "road", hero: "any", choices: [
     { check: { stat: "str", dc: 10 }, win: [{ k: "gold", n: 40 }, { k: "rep", n: 4 }], lose: [{ k: "wound", who: "hero", n: 18 }] },
     { check: { stat: "dex", dc: 13 }, win: [{ k: "item", rarity: "uncommon" }], lose: [{ k: "rep", n: -8 }, { k: "loyalty", who: "party", n: -3 }] },
     { win: [] },
   ] },
-  whispers: { at: "road", regions: ["barrows", "pass", "deep"], repeat: true, choices: [
+  whispers: { at: "road", hero: "any", regions: ["barrows", "pass", "deep"], repeat: true, choices: [
     { check: { stat: "fai", dc: 12 }, win: [{ k: "xp", who: "party", n: 30 }], lose: [{ k: "corruption", who: "party", n: 12 }] },
     { win: [{ k: "corruption", who: "hero", n: 18 }, { k: "threat", n: -12 }] },
     { embers: 1, win: [{ k: "corruption", who: "party", n: -8 }] },
@@ -256,6 +256,12 @@ export const EVENTS: Record<string, EventDef> = {
     { gold: 130, win: [{ k: "rep", n: -6 }] },
     { embers: 2, win: [{ k: "loyalty", who: "all", n: 5 }] },
   ] },
+  raidAgain: { at: "story", hero: "any", repeat: true, choices: [
+    { win: [{ k: "raid" }] },
+    { gold: 130, win: [{ k: "rep", n: -6 }] },
+    { embers: 2, win: [{ k: "loyalty", who: "all", n: 5 }] },
+  ] },
+  firstGrave: { at: "story", hero: "any", speaker: "marra", choices: [{ win: [{ k: "loyalty", who: "all", n: 6 }] }, { win: [{ k: "embers", n: 1 }] }] },
   memoryMarsh: { at: "story", hero: "any", clues: ["birds"], choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "corruption", who: "hero", n: -20 }] }] },
   memoryRoad: { at: "story", hero: "any", clues: ["hand"], choices: [
     { win: [{ k: "embers", n: 1 }, { k: "flag", flag: "marraTold" }] },
@@ -288,8 +294,8 @@ export const EVENTS: Record<string, EventDef> = {
   // ---- Marra opens the house, one door at a time ----
   marraFire: { at: "story", speaker: "marra", opens: ["bar"], choices: [{ win: [] }, { win: [] }] },
   marraBoard: { at: "story", speaker: "marra", opens: ["board"], choices: [{ win: [] }, { win: [] }] },
-  firstKnock: { at: "story", speaker: "whisper", clues: ["knock"], choices: [{ win: [] }, { win: [] }] },
-  marraBook: { at: "story", speaker: "marra", opens: ["book", "question"], choices: [{ win: [] }, { win: [] }] },
+  firstKnock: { at: "story", speaker: "whisper", choices: [{ win: [] }, { win: [] }] },
+  marraBook: { at: "story", speaker: "marra", opens: ["book", "question"], clues: ["knock"], choices: [{ win: [] }, { win: [] }] },
   marraBeds: { at: "story", speaker: "marra", opens: ["hall", "room-beds", "room-hearth", "room-bar"], choices: [{ win: [{ k: "loan", n: 40 }] }, { win: [{ k: "wound", who: "all", n: -20 }] }] },
   marraSmith: { at: "story", opens: ["room-forge", "room-yard"], clues: ["ash"], choices: [{ win: [{ k: "item", rarity: "common" }] }, { win: [{ k: "item", rarity: "common" }] }] },
   marraShrine: { at: "story", hero: "any", speaker: "marra", opens: ["cleanse", "room-shrine"], choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "corruption", who: "all", n: -8 }] }] },

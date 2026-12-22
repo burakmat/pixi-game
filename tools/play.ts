@@ -10,6 +10,30 @@ await shoot(async (page, snap) => {
   const seen = new Set<string>();
   const once = async (k: string) => { if (!seen.has(k)) { seen.add(k); await page.waitForTimeout(700); await snap(`play-${k}`); } };
   let day = "";
+  const purse = async () => page.evaluate(() => { const g = (window as any).hearth.getState().game; return { gold: g.gold as number, people: g.roster.length as number }; });
+  /** Points, skills, gear and rooms, the way anybody would after a good night. */
+  const grow = async () => {
+    if (await has(".spot-book")) {
+      await page.keyboard.press("b"); await page.waitForSelector(".roll");
+      for (let who = 0; who < (await page.locator(".roll button").count()); who++) {
+        await page.locator(".roll button").nth(who).click();
+        await page.locator(".sides button").nth(1).click();
+        for (let n = 0; n < 12 && (await has(".stats.grow button")); n++) {
+          const best = await page.locator(".stats.grow dd").evaluateAll((all) => { const v = all.map((e) => +e.textContent!); return v.indexOf(Math.max(...v)); });
+          await page.locator(".stats.grow button").nth(best).click();
+        }
+        if (await has(".skills .open button")) await page.locator(".skills .open button").first().click();
+        for (let n = 0; n < 3 && (await has(".gear-slot:not([disabled]):has(.hot)")); n++) { await page.locator(".gear-slot:not([disabled]):has(.hot)").first().click(); await page.locator(".picker button[aria-label]").first().click(); }
+      }
+      await page.keyboard.press("Escape");
+    }
+    if ((await has(".spot-fire:not(.kindle)")) && (await purse()).gold > 600) {
+      await page.keyboard.press("r"); await page.waitForSelector(".tabs");
+      const build = page.locator(".panel .btn.ember:not([disabled])");
+      if (await build.count()) await build.last().click();
+      await page.keyboard.press("Escape");
+    }
+  };
   for (let i = 0; i < 1500; i++) {
     if (await has(".finale")) {
       await page.waitForTimeout(2600);
@@ -36,6 +60,7 @@ await shoot(async (page, snap) => {
         day = now;
         if (!(await has(".spot-board"))) {
           day = "";
+          if (!(await has(".spot-bar"))) return page.waitForTimeout(300);
           await page.keyboard.press("h"); await page.waitForSelector(".hire");
           return page.locator(".person .btn:not([disabled])").first().click();
         }
@@ -43,21 +68,20 @@ await shoot(async (page, snap) => {
         await page.waitForSelector(".board");
         for (let n = 0; n < (await page.locator(".quest-list:not(.out) button").count()) || (await has(".detail")); n++) {
           if (!(await has(".detail"))) await page.locator(".quest-list:not(.out) button").nth(n).click();
-          if (await has(".mini:not([disabled])")) await page.click(".hint .link");
+          if (await has(".hint .link")) await page.click(".hint .link");
           const danger = (await has(".danger")) ? await page.locator(".danger").getAttribute("class") : "";
           const siege = !(await has(".detail > .link"));
           const go = page.locator(".detail > .btn");
           if ((siege || !danger || /sure|good/.test(danger)) && (await go.isEnabled())) { await go.click(); if (siege) return; n = -1; }
           else await page.click(".detail > .link");
-          if (!(await has(".mini:not([disabled])")) && n > 0) break;
         }
         await page.keyboard.press("Escape");
         if (await has(".panel")) await page.keyboard.press("Escape");
         await page.keyboard.press("h"); await page.waitForSelector(".hire");
         const hire = page.locator(".person .btn:not([disabled])").first();
-        if (await hire.count()) await hire.click();
+        if ((await hire.count()) && (await purse()).people < 7) await hire.click();
         await page.keyboard.press("Escape");
-        return;
+        return grow();
       }
       await page.keyboard.press(" ");
       return page.waitForTimeout(400);

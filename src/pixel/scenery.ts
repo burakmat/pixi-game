@@ -90,7 +90,34 @@ export function fire(p: Px, x: number, y: number, s: number) {
   p.paint(tongues(1), ramp("#d8481c", 0.4), { rim: false }).paint(tongues(0.72), R.fire, { rim: false, depth: 0 }).paint(tongues(0.42), ramp("#ffe89c", 0.5), { rim: false, depth: 0 });
 }
 
+const SNOW = ["#3c4a66", "#5c708e", "#8298b2", "#a8bccc", "#cad8e0", "#e6eef0"].map(hex);
+/** It is the thirty-sixth winter night of a bad year everywhere. Whatever was green or bare earth lies under snow. */
+function snowed(p: Px, from: number, dim: number): Px {
+  for (let y = from; y < p.h; y++)
+    for (let x = 0; x < p.w; x++) {
+      const i = (y * p.w + x) * 4;
+      const [r, g, b] = [p.data[i], p.data[i + 1], p.data[i + 2]];
+      const bare = g > b + 10 && g >= r * 0.86;
+      if (!bare) continue;
+      // Drifts: wide and soft, with grass still coming through where they are thin.
+      const drift = Math.sin(x / 31 + y / 9) + Math.sin(x / 13 - y / 6) * 0.6 + noise(x, y, 3) * 1.1;
+      if (drift < -0.75 && y > from + 6) continue;
+      const light = (r * 0.3 + g * 0.55 + b * 0.15) / 255;
+      const at = Math.max(0, Math.min(5, (light * 1.15 + 0.3) * 5 * dim + (noise(x, y, 8) - 0.5) * 0.9));
+      const c = SNOW[Math.round(at)];
+      [p.data[i], p.data[i + 1], p.data[i + 2]] = c;
+    }
+  return p;
+}
 export function backdrop(region: RegionId | "siege"): Px {
+  const p = land(region);
+  if (region === "marsh") return snowed(p, 118, 0.92);
+  if (region === "wood") return snowed(p, 30, 0.8);
+  if (region === "road") return snowed(p, 128, 1);
+  if (region === "barrows") return snowed(p, 100, 0.78);
+  return p;
+}
+function land(region: RegionId | "siege"): Px {
   const p = new Px(VIEW_W, VIEW_H);
   const m = () => p.mask();
   switch (region) {

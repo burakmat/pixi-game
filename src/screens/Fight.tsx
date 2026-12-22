@@ -34,13 +34,15 @@ export function Fight({ questId }: { questId: string }) {
   const [aim, setAim] = useState<OrderId>();
   const [speed, setSpeed] = useState(() => Number(kept(SPEED)) || 1);
   const [auto, setAuto] = useState(() => kept(AUTO) === "1");
-  const [cut, setCut] = useState<{ a: Adventurer; move: string; key: number }>();
+  const [cut, setCut] = useState<{ a: Adventurer; move: string; key: number; again: boolean }>();
   const [line, setLine] = useState<{ who: string; text: string; key: number }>();
   const [cry, setCry] = useState<{ x: number; y: number; text: string; key: number }>();
   const [learned, setLearned] = useState<Lesson[]>(() => JSON.parse(kept(LEARNED) ?? "[]") as Lesson[]);
   const battle = useMemo(() => startBattle(setupFor(g, q, party)), []);
   const scene = useRef<BattleScene>(undefined);
   const done = useRef(false);
+  const shownOff = useRef(new Set<string>());
+  const held = useRef(new Set<Lesson>());
   const learn = (l: Lesson) => {
     if (learned.includes(l)) return;
     const all = [...learned, l];
@@ -61,7 +63,8 @@ export function Fight({ questId }: { questId: string }) {
       pick: (id) => hit.current(id),
       heroic: (id) => {
         const a = person(id);
-        if (a) setCut({ a, move: moveOf(a)[0], key: Math.random() });
+        if (a) setCut({ a, move: moveOf(a)[0], key: Math.random(), again: shownOff.current.has(a.id) });
+        shownOff.current.add(id && a ? a.id : "");
       },
       phase: (id, left) => {
         const u = battle.units.find((x) => x.id === id)!;
@@ -98,6 +101,7 @@ export function Fight({ questId }: { questId: string }) {
   const foes = battle.units.filter((u) => u.side === 1 && u.hp > 0);
   const lines = !begun && isOpen(g, "rows");
   const go = () => {
+    if (battle.over) return finish();
     if (begun) return void setPaused(!paused);
     play(q.kind === "hunt" || q.kind === "tale" ? "send" : "boom");
     setBegun(true);
@@ -151,7 +155,7 @@ export function Fight({ questId }: { questId: string }) {
   useKeys({
     " ": go, Enter: () => !begun && go(), q: () => order("mend"), w: () => order("smite"), e: () => order("ward"), r: () => begun && !battle.noRecall && scene.current!.recall(),
     ...Object.fromEntries(us.slice(0, 9).map((u, i) => [String(i + 1), () => (aim === "mend" ? order("mend", u.id) : heroic(u))])),
-    Tab: cycle, a: () => setAuto(!auto), Escape: () => (aim ? setAim(undefined) : begun && setPaused(!paused)), f: turn,
+    Tab: cycle, a: () => setAuto(!auto), Escape: () => (aim ? setAim(undefined) : begun && go()), f: turn,
   });
 
   const coming = foes.find((u) => u.windup);
@@ -162,6 +166,12 @@ export function Fight({ questId }: { questId: string }) {
     : left > 0 && !learned.includes("mend") && us.some((u) => u.hp > 0 && u.hp < u.maxHp * 0.42) ? "mend"
     : battle.tick > 60 && foes.length > 1 && learned.includes("heroic") && !learned.includes("focus") && battle.focus === undefined ? "focus" : undefined;
   const teach = lesson && t(`coach.${lesson}`, { name: first((lesson === "windup" ? (coming!.who ? coming!.name : t(`enemy.${coming!.enemy}`)) : ready?.name) ?? ""), n: ready ? us.indexOf(ready) + 1 : "" });
+  // The first time something matters, the fight holds its breath until it has been read.
+  useEffect(() => {
+    if (!lesson || lesson === "focus" || held.current.has(lesson)) return;
+    held.current.add(lesson);
+    setPaused(true);
+  }, [lesson]);
   const boss = foes.find((u) => u.boss);
   const bossName = boss && (boss.who ? boss.name : t(`enemy.${boss.enemy}`));
   const intro = boss && !boss.who ? (raw(`story.boss.${boss.enemy}`) as string[] | undefined) : undefined;
@@ -174,7 +184,7 @@ export function Fight({ questId }: { questId: string }) {
         <div className="row">
           <Button onClick={() => setAuto(!auto)} title="A" aria-pressed={auto} className={auto ? "on" : ""}>{t("ui.auto")}</Button>
           <Button onClick={turn} title="F" aria-label={`${t("ui.speed")} ${speed}×`}>{speed}×</Button>
-          {begun && <Button onClick={() => setPaused(!paused)} title={t("ui.space")} aria-pressed={paused}>{t(paused ? "ui.goOn" : "ui.pause")}</Button>}
+          {begun && <Button onClick={go} title={t("ui.space")} aria-pressed={paused}>{t(paused ? "ui.goOn" : "ui.pause")}</Button>}
           <Button onClick={skip} sound={null}>{t("ui.skip")}</Button>
         </div>
       </div>
@@ -187,14 +197,14 @@ export function Fight({ questId }: { questId: string }) {
           {lines && !(intro && staged) && <small className="lines">{t("ui.linesHint")}</small>}
         </div>
       )}
-      {teach && !line && !paused && <p className="coach" key={lesson}>{teach}</p>}
+      {teach && !line && (!paused || held.current.has(lesson)) && <p className="coach" key={lesson}>{teach}{paused && <small>{t("ui.heldFor")}</small>}</p>}
       {aim && <p className="aim-text">{t(aim === "mend" ? "ui.aimMend" : "ui.aimSmite")}</p>}
-      {paused && !aim && <p className="aim-text">{t("ui.paused")}</p>}
-      {cry && <p key={cry.key} className="bubble cry" style={{ left: `${cry.x}%`, top: `${cry.y}%` }}>{cry.text}</p>}
+      {paused && !aim && !teach && <p className="aim-text">{t("ui.paused")}</p>}
+      {cry && !cut && <p key={cry.key} className="bubble cry" style={{ left: `${cry.x}%`, top: `${cry.y}%` }}>{cry.text}</p>}
       {line && <div key={line.key} className="boss-line"><b>{line.who}</b><p className="prose">{line.text}</p></div>}
       {cut && (
-        <div key={cut.key} className="cut-in" aria-live="polite" style={{ animationDuration: `${1.1 / speed}s` }}>
-          <Portrait a={cut.a} size={13} />
+        <div key={cut.key} className={`cut-in ${cut.again ? "again" : ""}`} aria-live="polite" style={{ animationDuration: `${1.1 / speed}s` }}>
+          <Portrait a={cut.a} size={cut.again ? 5 : 13} />
           <div><b>{cut.move}</b><span>{words(cut.a)?.battle[1]}</span></div>
         </div>
       )}
