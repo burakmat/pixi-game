@@ -48,6 +48,7 @@ function Game() {
     <>
       {fighting ? <Fight key={fighting} questId={fighting} /> : <Room />}
       {!fighting && <Hud busy={busy} />}
+      <div key={`curtain-${fighting ?? "room"}`} className="curtain" />
       {!s.night && !fighting && (p || s.result) && <Moment />}
       {!s.night && g.over && !p && !s.result && <End />}
       {!s.night && !p && !s.result && !g.over && (

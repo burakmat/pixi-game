@@ -6,15 +6,15 @@ import { emberMax, hollowsStir, log, turnHollow } from "./guild";
 import { addBond, bondOf, BOND_FRIEND, giveXp, makeAdventurer, maxHp, ownMods, wageOf } from "./people";
 import { bossQuest, canSend, DIFFICULTY, makeItem, newBanner, openRegions, partyLimit, reclaimQuest, refillBoard, siegeQuest } from "./quests";
 import { chance, next } from "./rng";
-import type { Adventurer, DayReport, Difficulty, Game, Item, Outcome, Pending, Quest, RegionId, RoomId } from "./types";
+import type { Adventurer, DayReport, Difficulty, Game, Item, Legacy, Outcome, Pending, Quest, RegionId, RoomId } from "./types";
 
 export const UNPAID_LIMIT = 3;
 export const TITHE_EVERY = 6;
 const OLD_CAPTAIN_DAY = 12;
 
-export function newGame(seed: number, guild: string, difficulty: Difficulty = "true"): Game {
+export function newGame(seed: number, guild: string, difficulty: Difficulty = "true", legacy?: Legacy): Game {
   const g: Game = {
-    v: 1, guild, difficulty, rng: seed | 0, nextId: 1, day: 1, gold: 240, rep: 0, embers: 3, unpaid: 0,
+    v: 1, legacy, guild, difficulty, rng: seed | 0, nextId: 1, day: 1, gold: 240, rep: 0, embers: 3, unpaid: 0,
     roster: [], fallen: [], hollows: [], candidates: [], board: [], active: [],
     regions: Object.fromEntries(REGION_IDS.map((r) => [r, { threat: r === "marsh" ? 28 : r === "wood" ? 18 : 10, lost: false }])) as Game["regions"],
     stash: [], shop: [], rooms: Object.fromEntries(ROOM_IDS.map((r) => [r, 0])) as Record<RoomId, number>,
@@ -139,14 +139,20 @@ export function endDay(g: Game): boolean {
 
 /** Every guild meets the Hollow at least once: whoever kept this hall before you is still out there. */
 function oldCaptain(g: Game) {
-  const who = makeAdventurer(g, { cls: "warrior", level: 4 });
+  const old = g.legacy?.who;
+  const who = makeAdventurer(g, { cls: old?.cls ?? "warrior", level: 4 });
   who.gear.weapon = makeItem(g, "rare", { base: "sword", tier: 2 });
+  if (old) {
+    // The face, the name and the weapon you remember, at a strength this guild can face.
+    Object.assign(who, { name: old.name, race: old.race, look: old.look, origin: old.origin, traits: [...old.traits] });
+    if (old.gear.weapon) who.gear.weapon = { ...old.gear.weapon, uid: `i${g.nextId++}`, tier: Math.min(2, old.gear.weapon.tier) };
+  }
   who.corruption = 100;
   who.joined = 0;
   g.hollows.push(who);
   g.fallen.push({ who, day: 0, cause: "hollow", region: "wood" });
   g.flags.captain = 1;
-  g.pending.push({ t: "event", event: "oldCaptain", hero: who.id });
+  g.pending.push({ t: "event", event: old ? "captainYours" : "oldCaptain", hero: who.id });
 }
 
 function overnight(g: Game, a: Adventurer, report: DayReport) {
@@ -170,7 +176,7 @@ function walkOut(g: Game, a: Adventurer) {
 }
 
 export const threatPerDay = (g: Game, r: RegionId) =>
-  (2.3 + g.day * 0.045 + (g.board.some((q) => q.boss && q.region === r) ? 1.8 : 0)) * (1 - g.rooms.tower * 0.14);
+  (3 + g.day * 0.05 + (g.board.some((q) => q.boss && q.region === r) ? 1.8 : 0)) * (1 - g.rooms.tower * 0.14);
 
 function spreadThreat(g: Game, report: DayReport) {
   for (const r of openRegions(g)) {
@@ -284,7 +290,7 @@ function conclude(g: Game, q: Quest, r: Result) {
     a.kills += p.kills;
     g.totals.kills += p.kills;
     const max = maxHp(a);
-    const died = p.down && q.kind !== "siege" && chance(g, r.win ? DIFFICULTY[g.difficulty].death * 0.2 : DIFFICULTY[g.difficulty].death);
+    const died = p.down && q.kind !== "siege" && chance(g, r.win ? DIFFICULTY[g.difficulty].death * 0.3 : DIFFICULTY[g.difficulty].death);
     a.wounds = Math.min(max - 1, Math.round((1 - Math.min(1, p.hp + (r.win && !p.down && q.kind !== "delve" ? 0.12 : 0))) * max));
     const corruption = Math.round(foul * (0.7 + next(g) * 0.6) * Math.max(0.1, 1 + (ownMods(a).corruptPct ?? 0) / 100) * (r.win ? 1 : 1.5));
     a.corruption = clamp(a.corruption + corruption);
@@ -299,7 +305,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   if (r.win) {
     g.rep += q.rep;
     g.totals.quests++;
-    region.threat = Math.max(0, region.threat - (q.kind === "delve" ? 10 : q.kind === "boss" ? 45 : 24));
+    region.threat = Math.max(0, region.threat - (q.kind === "delve" ? 9 : q.kind === "boss" ? 45 : 22));
     if (q.kind === "reclaim") {
       region.lost = false;
       region.threat = 45;

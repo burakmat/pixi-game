@@ -21,7 +21,7 @@ const CHORUS = [F, C, G, Dm, F, C, Am, Dm].join(";");
 
 export const SONGS: Record<string, Song> = {
   tavern: {
-    rate: 4.6, gain: 0.8,
+    rate: 4.6, gain: 1,
     tracks: [
       { voice: "lute", gain: 0.5, play: `${arp(VERSE, rolling)} | ${arp(VERSE, rolling)} | ${arp(CHORUS, rolling)} | ${arp(CHORUS, sparse)}` },
       { voice: "bass", gain: 0.5, play: `${arp(VERSE.replace(/3/g, "2"), (n) => [n[0], "-", "-", ".", n[1], "."])} | ${arp(VERSE.replace(/3/g, "2"), (n) => [n[0], "-", "-", ".", n[1], "."])} | ${arp(CHORUS.replace(/3/g, "2"), (n) => [n[0], "-", "-", n[1], "-", "."])} | ${arp(CHORUS.replace(/3/g, "2"), (n) => [n[0], "-", "-", "-", "-", "."])}` },
@@ -32,7 +32,7 @@ export const SONGS: Record<string, Song> = {
     ],
   },
   title: {
-    rate: 2.9, gain: 0.85,
+    rate: 2.9, gain: 1.2,
     tracks: [
       { voice: "lute", gain: 0.5, play: arp(`${VERSE};${CHORUS}`, (n) => [n[0], n[1], n[2], n[3], ".", "."]) },
       { voice: "choir", gain: 0.14, play: arp(`${VERSE};${CHORUS}`, (n) => [n[1], "-", "-", "-", "-", "-"]) },
@@ -62,7 +62,7 @@ export const SONGS: Record<string, Song> = {
     ],
   },
   dark: {
-    rate: 2.4, gain: 0.8,
+    rate: 2.4, gain: 1.5,
     tracks: [
       { voice: "choir", gain: 0.22, play: "D3 - - - - - - - | D#3 - - - - - - - | D3 - - - - - - - | C3 - - - - - - -" },
       { voice: "bell", gain: 0.18, play: ". . . . A4 . . . | . . . . . . G4 . | . . . . F4 . . . | . . . . . . . ." },

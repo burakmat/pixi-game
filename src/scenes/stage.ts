@@ -21,7 +21,7 @@ class Stage {
     return this.ready;
   }
   private async start(host: HTMLElement) {
-    await Promise.all(['400 44px "Jersey"', '400 40px "Jacquard 24"', '400 20px "Alegreya"'].map((f) => document.fonts.load(f).catch(() => undefined)));
+    await Promise.all(['400 44px "Jersey"', '400 40px "Jacquard 24"', '400 30px "Pirata One"', '400 20px "Alegreya"'].map((f) => document.fonts.load(f).catch(() => undefined)));
     installFonts();
     const app = new Application();
     await app.init({ width: W, height: H, background: "#120d16", antialias: false, roundPixels: true, preference: "webgl", powerPreference: "high-performance" });

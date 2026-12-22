@@ -153,7 +153,7 @@ export function giveXp(g: { rng: number }, a: Adventurer, amount: number): numbe
 export function makeAdventurer(g: Game, opts: { cls?: ClassId; level?: number; quality?: number } = {}): Adventurer {
   const cls = opts.cls ?? pick(g, CLASSES);
   const race = weighted(g, RACES, (r) => (r === "human" ? 5 : 2));
-  const taken = new Set([...g.roster, ...g.candidates, ...g.hollows, ...g.fallen.map((f) => f.who)].map((a) => a.name.split(" ")[0]));
+  const taken = new Set([...g.roster, ...g.candidates, ...g.hollows, ...g.fallen.map((f) => f.who), ...(g.legacy ? [g.legacy.who] : [])].map((a) => a.name.split(" ")[0]));
   const free = NAMES[race].filter((n) => !taken.has(n));
   const first = pick(g, free.length ? free : NAMES[race]);
   const a: Adventurer = {

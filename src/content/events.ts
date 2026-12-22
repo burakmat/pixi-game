@@ -204,6 +204,7 @@ export const EVENTS: Record<string, EventDef> = {
   ] },
   // ---- Story beats, placed by the rules ----
   oldCaptain: { at: "story", hero: "any", choices: [{ win: [] }, { check: { stat: "cha", dc: 9 }, win: [{ k: "loyalty", who: "all", n: 8 }], lose: [{ k: "loyalty", who: "all", n: -4 }] }] },
+  captainYours: { at: "story", hero: "any", choices: [{ win: [] }, { check: { stat: "cha", dc: 9 }, win: [{ k: "loyalty", who: "all", n: 8 }], lose: [{ k: "loyalty", who: "all", n: -4 }] }] },
   lender: { at: "story", choices: [
     { win: [{ k: "loan", n: 170 }, { k: "follow", event: "lenderReturns", days: 8 }] },
     { win: [{ k: "loyalty", who: "all", n: 4 }] },

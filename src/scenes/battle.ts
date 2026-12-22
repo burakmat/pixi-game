@@ -5,6 +5,7 @@ import { adventurerFigure, DOLL_H, DOLL_W, enemyFigure, hollowed, type Figure } 
 import { icon } from "../pixel/icons";
 import { backdrop, GROUND_TOP, VIEW_H, VIEW_W } from "../pixel/scenery";
 import { order, recall, step, TICKS, type Battle, type BattleEvent, type Fighter, type OrderId } from "../rules/battle";
+import type { Px } from "../pixel/px";
 import type { Adventurer, RegionId } from "../rules/types";
 import { t } from "../locale";
 import { Motes } from "./motes";
@@ -19,6 +20,11 @@ interface Look {
   make: () => Figure;
   size: number;
 }
+
+const topOf = (p: Px) => {
+  for (let i = 3; i < p.data.length; i += 4) if (p.data[i]) return Math.floor(i / 4 / p.w);
+  return 0;
+};
 
 class Body {
   readonly root = new Container();
@@ -35,6 +41,8 @@ class Body {
   private stepping: Texture;
   readonly dir: 1 | -1;
   readonly height: number;
+  /** Where the head ends, for bars and stars. */
+  private top: number;
   home: [number, number] = [0, 0];
   private shown = 1;
   private shownShield = 0;
@@ -65,6 +73,7 @@ class Body {
     this.ring.visible = false;
     const foot = f.body.h;
     this.height = foot * look.size;
+    this.top = (foot - topOf(f.body)) * look.size;
     this.body = new Sprite(this.still);
     this.body.anchor.set(0.5, 1);
     this.flash = new Sprite(silhouette(`f:${look.key}`, () => f.body));
@@ -167,7 +176,7 @@ class Body {
     this.stars.forEach((s, i) => {
       s.visible = u.stun > 0 && !this.dead;
       const a = clock / 160 + (i * Math.PI * 2) / 3;
-      s.position.set(Math.cos(a) * 9 - 1, -this.height * 0.92 + Math.sin(a) * 3);
+      s.position.set(Math.cos(a) * 9 - 1, -this.top + 1 + Math.sin(a) * 3);
     });
     this.drawBar(dt);
   }
@@ -180,7 +189,7 @@ class Body {
     this.shownShield += (clamp01(u.shield / u.maxHp) - this.shownShield) * Math.min(1, dt / 60);
     const w = u.boss ? 40 : 24;
     const x = -w / 2;
-    const y = -this.height - 5;
+    const y = -this.top - 7;
     const g = this.bar.clear();
     g.rect(x - 1, y - 1, w + 2, 5).fill(0x140a18);
     g.rect(x, y, w, 3).fill(0x3a2630);
@@ -522,7 +531,7 @@ export class BattleScene implements Scene {
     });
   }
   private pillar(b: Body, color: number) {
-    const g = new Graphics().rect(-12, -200, 24, 200).fill({ color, alpha: 0.5 }).rect(-6, -200, 12, 200).fill({ color: 0xfff0c0, alpha: 0.7 });
+    const g = new Graphics().rect(-9, -200, 18, 200).fill({ color, alpha: 0.32 }).rect(-4, -200, 8, 200).fill({ color: 0xfff0c0, alpha: 0.4 });
     g.position.set(b.root.x, b.root.y);
     g.blendMode = "add";
     this.over.addChild(g);

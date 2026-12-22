@@ -4,6 +4,8 @@ import { list } from "../locale";
 import { fill } from "../locale";
 import { adventurerFigure, DOLL_H, DOLL_W, hollowed } from "../pixel/doll";
 import { cat, plainTable, plainTavern, roundTable } from "../pixel/furniture";
+import { Px } from "../pixel/px";
+import { fire } from "../pixel/scenery";
 import { bannerPx, icon } from "../pixel/icons";
 import { bondOf, BOND_FRIEND, maxHp } from "../rules/people";
 import type { Adventurer, Game } from "../rules/types";
@@ -109,7 +111,6 @@ export class Tavern implements Scene {
   private motes = new Motes(140);
   private people = new Map<string, Walker>();
   private strangers = new Map<string, Walker>();
-  private flame: Sprite[] = [];
   private fireGlow: Sprite;
   private cold: Sprite;
   private shade: Graphics;
@@ -173,7 +174,11 @@ export class Tavern implements Scene {
     } else {
       const s = new Sprite(tex("plain-tavern", plainTavern));
       s.scale.set(2);
-      this.room.addChild(s);
+      const f = new Sprite(tex("hearth-fire", () => { const p = new Px(26, 30); fire(p, 12, 28, 10); return p; }));
+      f.anchor.set(0.5, 1);
+      f.scale.set(2);
+      f.position.set(FIRE[0] + 2, 160);
+      this.room.addChild(s, f);
     }
     const board = new Graphics();
     // Chalk marks: something is always written up.
@@ -205,12 +210,6 @@ export class Tavern implements Scene {
       s.zIndex = y + 10;
       this.floor.addChild(s);
     }
-    for (let i = 0; i < 3; i++) {
-      const f = new Sprite(Texture.WHITE);
-      f.anchor.set(0.5, 1);
-      f.visible = false;
-      this.flame.push(f);
-    }
     const [idle, walk] = await Promise.all([
       Promise.all([1, 2, 3, 4].map((n) => artTexture(`characters/guildmaster/idle/${n}.png`))),
       Promise.all([1, 2, 3, 4, 5, 6, 7].map((n) => artTexture(`characters/guildmaster/walk/${n}.png`))),
@@ -218,6 +217,11 @@ export class Tavern implements Scene {
     if (this.ended) return;
     this.masterIdle = idle.filter((t) => !!t);
     this.masterWalk = walk.filter((t) => !!t);
+    if (!this.masterIdle.length) {
+      const f = adventurerFigure({ look: 90210, race: "human", cls: "mage" });
+      this.masterIdle = [tex("keeper", () => f.body)];
+      this.masterWalk = [tex("keeper", () => f.body), tex("keeper-step", () => f.step)];
+    }
     if (this.masterIdle.length) {
       this.master = new Sprite(this.masterIdle[0]);
       this.master.anchor.set(0.5, 1);

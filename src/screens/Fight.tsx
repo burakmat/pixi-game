@@ -68,6 +68,8 @@ export function Fight({ questId }: { questId: string }) {
   const skip = () => { play("click"); finish(); };
   const turn = () => setSpeed(speed === 1 ? 2 : speed === 2 ? 4 : 1);
   useKeys({ " ": go, Enter: go, "1": () => order("mend"), "2": () => order("smite"), "3": () => order("ward"), Escape: () => setAim(undefined), f: turn });
+  const hurt = begun && left > 0 && !battle.over && !battle.spent && battle.units.some((u) => u.side === 0 && u.hp > 0 && u.hp < u.maxHp * 0.45);
+  const teach = hurt && g.totals.quests + g.totals.lost < 3 && !aim;
   const us = battle.units.filter((u) => u.side === 0);
   const foes = battle.units.filter((u) => u.side === 1 && u.hp > 0);
   const boss = foes.find((u) => u.boss);
@@ -106,7 +108,8 @@ export function Fight({ questId }: { questId: string }) {
             );
           })}
         </div>
-        <div className="orders">
+        <div className={`orders ${teach ? "teach" : ""}`}>
+          {teach && <p className="coach">{t("ui.coach")}</p>}
           <div className="ember-count" aria-label={`${t("ui.embers")}: ${left}`}>{Array.from({ length: Math.max(battle.embers + battle.freeOrders, left) }, (_, i) => <Icon key={i} kind={i < left ? "ember" : "emberOut"} size={1.5} />)}</div>
           <div className="row">
             {(["mend", "smite", "ward"] as const).map((o, i) => {

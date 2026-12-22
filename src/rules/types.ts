@@ -135,8 +135,15 @@ export interface DayReport {
 export type RoomId = "hearth" | "beds" | "yard" | "bar" | "forge" | "shrine" | "tower";
 export type Difficulty = "gentle" | "true" | "grim";
 
+/** The best person of an earlier guild. In the next one they are the keeper who went before you. */
+export interface Legacy {
+  who: Adventurer;
+  guild: string;
+}
+
 export interface Game {
   v: 1;
+  legacy?: Legacy;
   guild: string;
   difficulty: Difficulty;
   rng: number;

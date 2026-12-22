@@ -6,7 +6,7 @@ import { canEndDay, endDay, finishBattle, newGame, payroll, send } from "../src/
 import { castEvent, partyOf, resolveEvent } from "../src/rules/events";
 import { cleanse, dismiss, equip, hire, turnHollow } from "../src/rules/guild";
 import { giveXp, hireCost, maxHp, wageOf } from "../src/rules/people";
-import { makeQuest, setupFor } from "../src/rules/quests";
+import { makeQuest, setupFor, siegeQuest } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
 import type { Game } from "../src/rules/types";
 
@@ -165,5 +165,27 @@ describe("events", () => {
   });
   it("finds nobody to be about when nobody fits", () => {
     expect(castEvent(fresh(), "wedding", fresh().roster)).toBeUndefined();
+  });
+});
+
+describe("across guilds", () => {
+  it("sends the last guild's best back as the fallen keeper", () => {
+    const old = { ...fresh(3).roster[0], name: "Hild" };
+    let g = newGame(12, "Next", "true", { who: old, guild: "Before" });
+    for (let i = 0; i < 40 && g.day < 12 && !g.over; i++) {
+      g.gold = 999;
+      while (g.pending.length) g.pending.shift();
+      g = structuredClone(g);
+      endDay(g);
+    }
+    expect(g.hollows.map((h) => h.name)).toContain("Hild");
+    expect(g.pending.some((p) => p.t === "event" && p.event === "captainYours")).toBe(true);
+  });
+  it("gives the siege an ember for every two who stay inside", () => {
+    const g = fresh();
+    const q = siegeQuest(g);
+    const all = startBattle(setupFor(g, q, g.roster));
+    const one = startBattle(setupFor(g, q, g.roster.slice(0, 1)));
+    expect(ordersLeft(one) - ordersLeft(all)).toBe(1);
   });
 });

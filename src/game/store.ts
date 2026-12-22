@@ -4,7 +4,7 @@ import { LONG_NIGHT } from "../content/world";
 import { finish, type Battle } from "../rules/battle";
 import { endDay, finishBattle, newGame } from "../rules/days";
 import type { EventResult } from "../rules/events";
-import { load, remember, save, wipe } from "../rules/save";
+import { lastKeeper, load, remember, save, wipe } from "../rules/save";
 import type { Difficulty, DayReport, Game } from "../rules/types";
 
 export type Panel = "board" | "bar" | "book" | "hall" | "settings";
@@ -46,7 +46,7 @@ export function act<T>(rule: (g: Game) => T): T {
 }
 
 export function begin(guild: string, difficulty: Difficulty) {
-  const g = newGame(Math.floor(Math.random() * 2 ** 30), guild, difficulty);
+  const g = newGame(Math.floor(Math.random() * 2 ** 30), guild, difficulty, lastKeeper());
   save(g);
   set({ game: g, view: "game", panel: undefined, result: undefined, dawn: undefined });
 }

@@ -39,7 +39,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
   const other = lookup(g, r?.other ?? (p?.t === "event" ? p.other : undefined)) ?? cast.current.other;
   cast.current = { hero, other };
   const names = { hero: first(hero?.name ?? ""), other: first(other?.name ?? "") };
-  const say = (text: string) => names.hero || names.other ? text.replace(/\{hero\}/g, names.hero).replace(/\{other\}/g, names.other) : text;
+  const say = (text: string) => text.replace(/\{hero\}/g, names.hero).replace(/\{other\}/g, names.other).replace(/\{guild\}/g, g.legacy?.guild ?? "");
   const [rolled, setRolled] = useState(!r?.roll);
   const delve = p?.t === "delve" ? p : g.pending[0]?.t === "delve" ? (g.pending[0] as DelveP) : undefined;
   const defs = EVENTS[id].choices;

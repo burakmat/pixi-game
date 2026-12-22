@@ -75,7 +75,7 @@ export function setVolumes(v: Partial<Volumes>) {
     // Same as above.
   }
   if (!ctx) return;
-  musicBus.gain.setTargetAtTime(volumes.music ** 1.6 * 0.9, ctx.currentTime, 0.05);
+  musicBus.gain.setTargetAtTime(volumes.music ** 1.6 * 1.8, ctx.currentTime, 0.05);
   soundBus.gain.setTargetAtTime(volumes.sounds ** 1.6, ctx.currentTime, 0.05);
 }
 
@@ -159,6 +159,9 @@ function note(voice: Voice, token: string, at: number, len: number, gain: number
     case "bass": {
       const s = ctx!.createBufferSource();
       s.buffer = pluck(f, voice === "bass" ? 2.2 : 1.8, voice === "bass" ? 0.992 : 0.994);
+      // The loop is a whole number of samples long, so high notes come out flat or sharp. This puts them right.
+      const rate = ctx!.sampleRate;
+      s.playbackRate.value = (f * (Math.round(rate / f) + 0.5)) / rate;
       const g = ctx!.createGain();
       g.gain.value = gain * (0.82 + Math.random() * 0.3);
       s.connect(g).connect(out);
@@ -335,7 +338,7 @@ const SOUNDS = {
   stun: (t: number, o: AudioNode) => { osc("square", 520, 300, t, 0.12, env(t, 0.06, 0.001, 0.02, 0.12, o)); osc("square", 660, 380, t + 0.06, 0.12, env(t + 0.06, 0.05, 0.001, 0.02, 0.12, o)); },
   down: (t: number, o: AudioNode) => { osc("triangle", 130, 34, t, 0.42, env(t, 0.6, 0.002, 0.05, 0.4, o)); hiss(t + 0.05, 0.22, "lowpass", 900, 180, 0.7, env(t + 0.05, 0.4, 0.004, 0.03, 0.2, o)); },
   save: chime(["D5", "A5", "D6"], 0.04, 0.2),
-  horn: (t: number, o: AudioNode) => { note("strings", "D3", t, 0.5, 0.9, o); note("strings", "A3", t + 0.42, 1.1, 0.9, o); },
+  horn: (t: number, o: AudioNode) => { note("strings", "D3", t, 0.5, 0.34, o); note("strings", "A3", t + 0.42, 1.1, 0.34, o); },
   whisper: (t: number, o: AudioNode) => { for (let i = 0; i < 5; i++) hiss(t + i * 0.16, 0.22, "bandpass", 1500 + Math.random() * 2200, 1000 + Math.random() * 1800, 5, env(t + i * 0.16, 0.22, 0.05, 0.03, 0.14, o)); note("choir", "D#3", t, 1.4, 0.6, o); },
-  boom: (t: number, o: AudioNode) => { osc("sine", 95, 26, t, 1.1, env(t, 1, 0.003, 0.1, 1, o)); hiss(t, 0.5, "lowpass", 700, 90, 0.7, env(t, 0.6, 0.002, 0.05, 0.45, o)); },
+  boom: (t: number, o: AudioNode) => { osc("sine", 95, 26, t, 1.1, env(t, 0.75, 0.003, 0.1, 1, o)); hiss(t, 0.5, "lowpass", 700, 90, 0.7, env(t, 0.6, 0.002, 0.05, 0.45, o)); },
 };

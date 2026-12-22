@@ -129,8 +129,11 @@ export const siegeStrength = (g: Game) => 1 + lostRegions(g).length * 0.09 - g.b
 export const DIFFICULTY = {
   gentle: { tougher: 0.85, death: 18, gold: 1.15 },
   true: { tougher: 1, death: 35, gold: 1 },
-  grim: { tougher: 1.12, death: 55, gold: 0.92 },
+  grim: { tougher: 1.17, death: 55, gold: 0.92 },
 } as const;
+
+/** Whoever stays inside on the last night keeps the fire up: one more ember for every two of them. */
+export const insideEmbers = (g: Game, out: number) => Math.floor(Math.max(0, g.roster.length - out) / 2);
 
 /** The same setup feeds the real fight and the odds shown before you commit. */
 export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
@@ -145,6 +148,7 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   if (q.kind === "siege") {
     base.tougher = DIFFICULTY[g.difficulty].tougher * siegeStrength(g);
     base.noRecall = true;
+    base.guild = { ...g, embers: g.embers + insideEmbers(g, party.length) };
     // Whoever you lost and never laid to rest comes with it.
     base.hollows = g.hollows.slice(0, 1);
     base.later = [

@@ -1,7 +1,9 @@
-import type { Game } from "./types";
+import { levelOf } from "./people";
+import type { Game, Legacy } from "./types";
 
 const KEY = "last-hearth.save";
 const PAST = "last-hearth.past";
+const LEGACY = "last-hearth.legacy";
 const store = () => (typeof localStorage === "undefined" ? undefined : localStorage);
 
 export const encode = (g: Game) => JSON.stringify(g);
@@ -42,7 +44,17 @@ export function remember(g: Game) {
   const entry: PastGuild = { guild: g.guild, day: g.day, win: !!g.over?.win, difficulty: g.difficulty, quests: g.totals.quests };
   try {
     store()?.setItem(PAST, JSON.stringify([entry, ...pastGuilds()].slice(0, 12)));
+    const best = [...g.roster, ...g.fallen.filter((f) => f.day > 0).map((f) => f.who)].sort((a, b) => levelOf(b) - levelOf(a) || b.kills - a.kills)[0];
+    if (best && g.day > 10) store()?.setItem(LEGACY, JSON.stringify({ who: best, guild: g.guild } satisfies Legacy));
   } catch {
     // See save().
+  }
+}
+export function lastKeeper(): Legacy | undefined {
+  try {
+    const l = JSON.parse(store()?.getItem(LEGACY) ?? "null") as Legacy | null;
+    return l?.who?.name ? l : undefined;
+  } catch {
+    return undefined;
   }
 }
