@@ -1,20 +1,45 @@
 # The Last Hearth: design
 
-A guild manager with a deadline. You are the keeper of the last lit hearth. In 36 nights the
-Long Night comes to your door. Hire strangers, make them into people worth losing, and hold.
+A tactical role-playing game with a deadline. You are somebody: the one who kept the last house, and lost it.
+In 36 nights the Long Night comes to the next door. Take in strangers, sit up with them, make them into people
+worth losing, and fight beside them.
 
 ## Pillars
 
 1. **People, not units.** Everyone has a drawn face, a past, quirks, and friends. They sit in your
    tavern and talk about what happened to them.
 2. **Losses come back.** Whoever the Whisper takes returns as an enemy, with their own face, skills and gear.
-3. **You fight through the flame.** The party swings on its own. You choose when each person spends
-   their heroic move, whom everyone goes for, who stands in front, and when to burn an ember to mend,
-   to break an announced blow, or to turn it aside. Embers are scarce, so timing is the skill.
+3. **Every fight is a board you can read.** Turns, on nine by five tiles. Enemies say what they mean to do before
+   they do it, and the numbers shown are the numbers dealt. So a round is a question: who moves out of the way, who
+   gets shoved into whose blow, and what is worth an ember. Nothing happens because a bar filled up.
 4. **Always a visible clock.** The night counter, regional threat and payroll are never hidden.
 
 5. **The story opens the game.** Nothing is on screen before somebody has given you a reason to use it.
    The plot, the people and the ending are in `docs/story.md`; when that and a feature disagree, the story wins.
+
+6. **You are in it.** You choose who you were, what you look like and whom you lost, and all three are remembered. You
+   walk about your own hall, speak to people, learn one thing from somebody who trusts you, and go out with a party
+   when it is not more than a night away.
+
+## The first night
+
+The game opens in the thirty-ninth house, last winter, and the player plays the night it was lost: the talk by the
+fire is where the character is made, the wolves at the shutters are the first fight, and the knock is the story. The
+household of that night comes back on day 31.
+
+## Six pasts
+
+| Past | Fights by | Brings to the house |
+|---|---|---|
+| Deserter | reach: strikes at two tiles, hooks in, throws out | whoever goes with them hits harder |
+| Sexton | ground: pits, stones, and shoving people into both | nobody who dies beside them turns |
+| Poacher | distance: pins, snares, slips away | more gold, and beasts fear them |
+| Hedge witch | fire and thorns: nobody walks where they want to | embers burn out more corruption |
+| Lamplighter | mending, and lamps that go on mending | the hearth holds one more ember |
+| Fiddler | giving turns away | loyalty rises by itself |
+
+Each of the twenty-four has a kit of their own as well (`src/content/moves.ts`), and the last move of a kit is only theirs.
+Places fight differently too: bog, ice, pits, thorns and braziers (`src/rules/field.ts`).
 
 ## Kept from the old projects
 
@@ -25,10 +50,11 @@ board, the map, travel by days, Grubfang and its shaman, warrior skills (Shield 
 
 | Old | Now | Why |
 |---|---|---|
-| Fight is only watched | Heroic moves, focus, two rows, and embers | Watching with no input gets dull by the third fight |
+| Fight is only watched | Turns on a board, with every enemy blow announced | Watching gets dull by the third fight, and pressing a button when a bar fills up is still watching |
 | Everything open at once | One new thing every day or two, each opened by a scene | A new player had no idea what to do, or why |
 | Random names and faces | 24 written people, each with a quirk, a move, a secret and an ending | A person you cannot tell from the next is not worth losing |
-| Turn-based fight | Real-time ticks | Eight units taking turns is slow to watch |
+| Eight units taking turns, one by one | Your whole side, in any order, then theirs all at once | Turns are only slow when they are waited for |
+| You are a cursor | You are the keeper, with a face, a past and a place in the party | A manager watches a story. A person is in it |
 | Every quest is a fight | Hunts, and delves that push your luck | Gives Dexterity, Faith, Charisma and the rest a use |
 | Open-ended | 36 nights and a final siege | An ending gives every day weight |
 | 9 gear slots | Weapon, armour, trinket | Less busywork, same choices |

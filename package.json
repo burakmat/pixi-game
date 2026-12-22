@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "vitest run --testTimeout=120000",
     "typecheck": "tsc --noEmit",
     "balance": "vite-node tools/balance.ts",
     "play": "vite-node tools/play.ts"

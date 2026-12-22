@@ -9,7 +9,7 @@ import { isOpen, light } from "../rules/story";
 import { lastKeeper, load, remember, save, wipe } from "../rules/save";
 import type { Difficulty, DayReport, Game } from "../rules/types";
 
-export type Panel = "board" | "bar" | "book" | "hall" | "settings";
+export type Panel = "board" | "bar" | "book" | "hall" | "talk" | "settings";
 export interface State {
   view: "title" | "game";
   game?: Game;

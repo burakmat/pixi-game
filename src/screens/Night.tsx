@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { LOST } from "../content/keeper";
 import { hurry, useStore } from "../game/store";
 import { list, t } from "../locale";
 import { steps } from "../rules/story";
@@ -13,6 +14,9 @@ export function murmur(g: Game): string | undefined {
   const lines: { text: string; w: number }[] = [];
   const add = (kind: string, w: number, p = {}) => lines.push({ text: t(`story.murmur.${kind}.${Math.floor(Math.random() * list(`story.murmur.${kind}`).length)}`, p), w });
   add("any", 3);
+  // She knows whom you thought of.
+  const mine = LOST.find((l) => g.flags[`lost:${l}`]);
+  if (mine && g.day > 3) add(mine, 3);
   const lost = g.fallen.filter((f) => f.cause !== "left" && f.day > 0).at(-1);
   if (lost) add("dead", 3, { dead: first(lost.who.name) });
   if (g.unpaid) add("unpaid", 5);

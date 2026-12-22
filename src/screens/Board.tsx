@@ -8,7 +8,8 @@ import { worldMap } from "../pixel/scenery";
 import { odds } from "../rules/battle";
 import { send, threatPerDay } from "../rules/days";
 import { checkBonus } from "../rules/events";
-import { bannerActive, bondOf, BOND_FRIEND, levelOf, maxHp } from "../rules/people";
+import { mayGo } from "../rules/keeper";
+import { bannerActive, bondOf, BOND_FRIEND, isKeeper, levelOf, maxHp } from "../rules/people";
 import { canSend, lostRegions, partyLimit, setupFor } from "../rules/quests";
 import { STATS, type Game, type Quest, type RegionId } from "../rules/types";
 import { Bar, Button, face, first, Foe, hpLeft, Icon, Panel, Pix, Portrait, Tip, useKeys, what } from "./ui";
@@ -31,12 +32,12 @@ export function Board() {
   const [party, setParty] = useState<string[]>([]);
   const q = g.board.find((x) => x.id === pickedId);
   const close = () => set({ panel: undefined });
-  const home = g.roster.filter((a) => !a.questId);
+  const home = g.roster.filter((a) => (q ? mayGo(a, q) : !a.questId));
   /** A tale is somebody's own business: they come, whoever else does. */
   const choose = (x: Quest) => {
     play("click");
     pick(x.id);
-    setParty(x.hero && home.some((a) => a.id === x.hero) ? [x.hero] : []);
+    setParty(x.hero && g.roster.some((a) => a.id === x.hero && mayGo(a, x)) ? [x.hero] : []);
   };
   const back = () => { play("click"); pick(undefined); setParty([]); };
   useKeys({ Escape: () => (q && q.kind !== "siege" ? back() : close()) });
@@ -106,9 +107,10 @@ export function Board() {
         {g.roster.map((a) => {
           const n = party.indexOf(a.id);
           const others = party.filter((p) => p !== a.id);
+          const stays = !!q && !a.questId && !mayGo(a, q);
           return (
-            <Tip key={a.id} content={<><b>{a.name}</b><br />{what(a)}<br />{t("ui.hpLine", { n: Math.round(hpLeft(a)), of: maxHp(a) })}{a.corruption >= 40 && <><br />{t("ui.taintLine", { n: Math.round(a.corruption) })}</>}{others.filter((o) => bondOf(g, a.id, o) >= BOND_FRIEND).map((o) => <span key={o}><br />{t("ui.friendsWith", { name: first(g.roster.find((x) => x.id === o)!.name) })}</span>)}</>}>
-              <button type="button" className={`mini ${n >= 0 ? "on" : ""}`} disabled={!!a.questId || !q} aria-pressed={n >= 0} onClick={() => toggle(a.id)}>
+            <Tip key={a.id} content={<><b>{a.name}</b><br />{what(a)}<br />{t("ui.hpLine", { n: Math.round(hpLeft(a)), of: maxHp(a) })}{stays && <><br />{t("ui.keeperStays")}</>}{a.corruption >= 40 && <><br />{t("ui.taintLine", { n: Math.round(a.corruption) })}</>}{others.filter((o) => bondOf(g, a.id, o) >= BOND_FRIEND).map((o) => <span key={o}><br />{t("ui.friendsWith", { name: first(g.roster.find((x) => x.id === o)!.name) })}</span>)}</>}>
+              <button type="button" className={`mini ${n >= 0 ? "on" : ""} ${isKeeper(a) ? "you" : ""}`} disabled={!!a.questId || !q || stays} aria-pressed={n >= 0} onClick={() => toggle(a.id)}>
                 <Portrait a={face(a)} size={4} />
                 <span>{first(a.name)}</span>
                 <Bar kind="hp" n={hpLeft(a)} of={maxHp(a)} />
@@ -186,7 +188,7 @@ function Detail({ g, q, party, onBack, onBest, onGo }: { g: Game; q: Quest; part
       {danger && <p className={`danger d-${danger}`}><b>{t(`danger.${danger}`)}</b><span>{t("ui.beforeEmbers")}</span></p>}
       {q.kind === "delve" && people.length > 0 && <p className="hint">{t("ui.delveBest")} {STATS.map((s) => [s, Math.max(...people.map((a) => checkBonus(a, s)))] as const).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s, n]) => `${t(`stat.${s}`)} +${n}`).join(", ")}</p>}
       {active.length > 0 && <p className="hint">{active.map((b) => t(`banner.${b}`)).join(", ")}</p>}
-      {hero && <p className={party.includes(hero.id) ? "hint" : "warn"}>{t(party.includes(hero.id) ? "ui.taleTheirs" : "ui.taleNeeds", { name: first(hero.name) })}{people.length === 1 && party.includes(hero.id) && <> <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></>}</p>}
+      {hero && <p className={party.includes(hero.id) ? "hint" : "warn"}>{isKeeper(hero) ? t("ui.siegeYou") : t(party.includes(hero.id) ? "ui.taleTheirs" : "ui.taleNeeds", { name: first(hero.name) })}{people.length === 1 && party.includes(hero.id) && <> <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></>}</p>}
       {late && <p className="warn">{t("ui.tooLate", { day: LONG_NIGHT })}</p>}
       <Button look="ember" sound={null} disabled={!people.length || late || (!!hero && !party.includes(hero.id))} onClick={onGo}>{q.kind === "siege" ? t("ui.stand") : t("ui.sendThem")}</Button>
     </div>

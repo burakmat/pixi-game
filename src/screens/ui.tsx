@@ -4,15 +4,17 @@ import { CAST } from "../content/cast";
 import { BANNERS, ITEMS, RARITY } from "../content/items";
 import { MOVES } from "../content/moves";
 import { SKILLS, TRAITS } from "../content/people";
+import { ORIGIN } from "../content/keeper";
 import { raw, t } from "../locale";
 import type { CastText } from "../locale/cast/types";
+import { unpackFace, type OriginId } from "../pixel/face";
 import { adventurerFigure, enemyFigure, hollowed, type Figure } from "../pixel/doll";
 import { frame } from "../pixel/furniture";
 import { bannerPx, icon } from "../pixel/icons";
 import { portrait } from "../pixel/portrait";
 import type { Px } from "../pixel/px";
 import { kitOf } from "../rules/battle";
-import { derive, itemMods, levelOf, maxHp } from "../rules/people";
+import { derive, isKeeper, itemMods, levelOf, maxHp } from "../rules/people";
 import type { Adventurer, Item } from "../rules/types";
 import { toCanvas } from "../scenes/pix";
 import { modLines, moveDoes, moveFacts, moveName } from "./say";
@@ -157,13 +159,18 @@ export function Gifts({ a }: { a: Adventurer }) {
   const own = a.cast ? (raw(`cast.${a.cast}`) as CastText) : undefined;
   return (
     <>
+      {isKeeper(a) && <dl className="gifts"><div><dt>{t("opening.gift")}</dt><dd>{giftOf(unpackFace(a.look).origin)}.</dd></div></dl>}
       {own && <dl className="gifts"><div><dt>{own.quirk}</dt><dd>{modLines(CAST[a.cast!].quirk).join(". ")}.</dd></div></dl>}
       <Kit a={a} />
     </>
   );
 }
 export const first = (name: string) => name.split(" ")[0];
-export const what = (a: Adventurer) => t("ui.levelClass", { n: levelOf(a), cls: t(`cls.${a.cls}`).toLowerCase() });
+/** What the keeper brings to a house: in words when it is not only a number. */
+export const giftOf = (o: OriginId) => (raw(`origin.${o}`) as { gift?: string }).gift ?? modLines(ORIGIN[o].mods).join(". ");
+/** You are what you were. Everybody else is what they do. */
+export const trade = (a: Adventurer) => (isKeeper(a) ? t(`origin.${unpackFace(a.look).origin}.name`) : t(`cls.${a.cls}`)).toLowerCase();
+export const what = (a: Adventurer) => t("ui.levelClass", { n: levelOf(a), cls: trade(a) });
 export const hpLeft = (a: Adventurer) => Math.max(0, maxHp(a) - a.wounds);
 export const woundPct = (a: Adventurer) => (a.wounds / maxHp(a)) * 100;
 export const face = (a: Adventurer) => ({ ...a, wounds: woundPct(a) });

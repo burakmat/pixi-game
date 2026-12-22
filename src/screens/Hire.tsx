@@ -3,11 +3,13 @@ import { play } from "../audio/audio";
 import { act, getState, set, useStore } from "../game/store";
 import { t } from "../locale";
 import { askingPrice, hire, rosterCap } from "../rules/guild";
-import { derive, levelOf, wageOf } from "../rules/people";
+import { unpackFace } from "../pixel/face";
+import { others } from "../rules/keeper";
+import { derive, isKeeper, levelOf, wageOf } from "../rules/people";
 import type { Adventurer } from "../rules/types";
 import { Button, first, Gifts, Icon, Panel, Portrait, Tip, Trait, useKeys, what } from "./ui";
 
-export const story = (a: Adventurer) => (a.cast ? t(`cast.${a.cast}.story`) : t(`ui.stranger.${Math.abs(a.look) % 4}`));
+export const story = (a: Adventurer) => (isKeeper(a) ? t(`origin.${unpackFace(a.look).origin}.was`) : a.cast ? t(`cast.${a.cast}.story`) : t(`ui.stranger.${Math.abs(a.look) % 4}`));
 
 export function Hire() {
   const s = useStore();
@@ -15,7 +17,7 @@ export function Hire() {
   const [hired, setHired] = useState<Adventurer>();
   const close = () => set({ panel: undefined });
   useKeys({ Escape: close });
-  const full = g.roster.length >= rosterCap(g);
+  const full = others(g).length >= rosterCap(g);
   const last = useRef(0);
   const take = (a: Adventurer) => {
     // A double click is one decision.
@@ -34,7 +36,7 @@ export function Hire() {
   const d = a && derive(a);
   const said = hired && (hired.cast ? `${first(hired.name)}: ${t(`cast.${hired.cast}.arrive`)}` : t("news.joined", { name: hired.name }));
   return (
-    <Panel title={t("ui.barTitle")} onClose={close} className="wood hire" side={<p className="aside">{t("ui.beds", { n: g.roster.length, of: rosterCap(g) })}</p>}>
+    <Panel title={t("ui.barTitle")} onClose={close} className="wood hire" side={<p className="aside">{t("ui.beds", { n: others(g).length, of: rosterCap(g) })}</p>}>
       {!a || !d ? <p className="empty">{said ?? t("ui.barEmpty")}</p> : (
         <div className="stranger">
           <ul className="stools">

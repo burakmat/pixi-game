@@ -1,6 +1,6 @@
 # Guild Game
 
-Single-player guild manager: hire adventurers, pay their wages, send parties on quests, watch the automatic fight, react to story events. It ships as a browser game; a desktop build may follow, so everything runs client-side.
+Single-player guild RPG: you are the keeper of the last house. Hire adventurers, pay and befriend them, send parties on quests or go with them, fight in turns on a small board, react to story events. It ships as a browser game; a desktop build may follow, so everything runs client-side.
 
 The design, and why it differs from the old projects, is in `docs/design.md`. The plot is in `docs/story.md` (full of spoilers): read it before writing any player-facing text, and keep the tone it sets. The owner wants it dark, mysterious and serious, never cute.
 

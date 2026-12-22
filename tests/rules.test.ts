@@ -1,10 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { EVENTS, type EventDef } from "../src/content/events";
 import { CLUES, CLUES_NEEDED, DOORS } from "../src/content/story";
-import { finish, odds, order, ordersLeft, recall, startBattle, step } from "../src/rules/battle";
+import { KITS, MOVES, ORIGIN_KIT } from "../src/content/moves";
+import { at, dist, TILES } from "../src/rules/field";
+import { alive, autoTurn, canStand, ember, endTurn, finish, forecast, heroes, odds, ordersLeft, preview, reach, recall, startBattle, targets, unit, unitAt, use, walk, type Battle } from "../src/rules/battle";
+import { ORIGINS, unpackFace } from "../src/pixel/face";
+import { anyKeeper, canSit, firstNight, keeperOf, learnFrom, lessonOf, makeKeeper, mayGo, originOf, others, setKeeper } from "../src/rules/keeper";
+import { KEEPER } from "../src/rules/people";
 import { playDay, playGame } from "../src/rules/bot";
 import { answer, isOpen, light } from "../src/rules/story";
-import { canEndDay, endDay, finishBattle, newGame, payroll, send } from "../src/rules/days";
+import { canEndDay, endDay, finishBattle, newGame, payroll, send, sitWith } from "../src/rules/days";
 import { castEvent, partyOf, resolveEvent } from "../src/rules/events";
 import { cleanse, dismiss, equip, hire, turnHollow } from "../src/rules/guild";
 import { giveXp, hireCost, maxHp, wageOf } from "../src/rules/people";
@@ -28,25 +33,89 @@ describe("battle", () => {
     const run = () => {
       const b = fight(fresh());
       const log: unknown[] = [];
-      while (!b.over) {
-        log.push(...step(b));
-        if (b.tick === 30) log.push(...order(b, "smite"));
-      }
+      while (!b.over) log.push(...autoTurn(b), ...endTurn(b));
       return JSON.stringify([log, b]);
     };
     expect(run()).toBe(run());
   });
+  it("does what it said it would do, if nobody gets out of the way", () => {
+    for (let s = 1; s < 40; s++) {
+      const b = fight(fresh(s), 3);
+      const soon = forecast(b);
+      const before = new Map(heroes(b).map((u) => [u.id, u.hp]));
+      endTurn(b);
+      // What burns and bleeds comes on top, and nothing is ever worse than it looked by more than that.
+      for (const u of heroes(b)) if (u.hp > 0) expect(u.hp, `seed ${s}`).toBeLessThanOrEqual(before.get(u.id)!);
+      expect(soon.hp.size).toBeGreaterThan(0);
+    }
+  });
+  it("shows the same number that the blow then does", () => {
+    const b = fight(fresh(3), 2);
+    for (const u of heroes(b)) {
+      const id = u.kit.find((k) => MOVES[k].aim === "foe" && MOVES[k].does.length === 1 && MOVES[k].does[0].e === "hit")!;
+      const r = reach(b, u);
+      const spot = [...r.values()].find((x) => canStand(r, x.tile) && targets(b, u, id, x.tile).length);
+      if (!spot) continue;
+      if (spot.tile !== u.tile) walk(b, u.id, spot.tile);
+      const to = targets(b, u, id)[0];
+      const foe = unitAt(b, to)!;
+      const said = preview(b, u.id, id, to).get(foe.id)!;
+      const had = foe.hp + foe.shield;
+      use(b, u.id, id, to);
+      expect(had - foe.hp - foe.shield).toBe(said.n);
+      return;
+    }
+    throw new Error("nobody could reach anybody");
+  });
+  it("lets everyone walk once and act once a round", () => {
+    const b = fight(fresh());
+    const u = heroes(b)[0];
+    const to = [...reach(b, u).values()].find((x) => x.tile !== u.tile && canStand(reach(b, u), x.tile))!.tile;
+    expect(walk(b, u.id, to).length).toBeGreaterThan(0);
+    expect(u.tile).toBe(to);
+    const free = Array.from({ length: TILES }, (_, i) => i).find((i) => !unitAt(b, i) && i !== to)!;
+    expect(walk(b, u.id, free)).toEqual([]);
+    endTurn(b);
+    if (!b.over) expect(unit(b, u.id).steps).toBeGreaterThan(0);
+  });
+  it("hurts people who are pushed into a wall", () => {
+    const g = fresh();
+    setKeeper(g, { ...anyKeeper(1), origin: "deserter" });
+    const b = startBattle({ ...setupFor(g, makeQuest(g, "road", "hunt", { level: 1, enemies: ["boar"] }), g.roster) });
+    const [me, foe] = [heroes(b)[0], alive(b, 1)[0]];
+    b.tiles.forEach((k) => (k.k = "open"));
+    for (const u of heroes(b).slice(1)) u.tile = at(0, 4);
+    [me.tile, foe.tile] = [at(5, 1), at(6, 1)];
+    b.tiles[at(7, 1)].k = "rock";
+    const had = foe.hp;
+    const out = use(b, me.id, "shove", foe.tile);
+    expect(out.some((e) => e.k === "shoved" && e.crash)).toBe(true);
+    expect(foe.hp).toBeLessThan(had);
+  });
   it("spends an ember per order and refuses when there are none", () => {
     const b = fight(fresh());
-    const had = ordersLeft(b);
-    for (let i = 0; i < had; i++) expect(order(b, "ward").length).toBeGreaterThan(0);
+    const u = heroes(b)[0];
+    for (let i = ordersLeft(b); i > 0; i--) {
+      u.hp = 1;
+      expect(ember(b, "mend", u.id).length).toBeGreaterThan(0);
+    }
+    u.hp = 1;
     expect(ordersLeft(b)).toBe(0);
-    expect(order(b, "ward")).toEqual([]);
+    expect(ember(b, "mend", u.id)).toEqual([]);
   });
-  it("recall ends the fight without a win", () => {
-    const b = fight(fresh(), 1);
-    recall(b);
-    expect(finish(b).over).toBe("recalled");
+  it("takes a round to get away, and does not count as a win", () => {
+    const b: Battle = fight(fresh(), 1);
+    expect(recall(b)).toBe(true);
+    if (!b.over) endTurn(b);
+    expect(["recalled", "loss"]).toContain(b.over);
+  });
+  it("starts nobody on top of anybody", () => {
+    for (let s = 1; s < 40; s++) {
+      const tiles = fight(fresh(s), 5).units.map((u) => u.tile);
+      expect(new Set(tiles).size).toBe(tiles.length);
+      expect(Math.min(...tiles)).toBeGreaterThanOrEqual(0);
+    }
+    expect(dist(at(0, 0), at(2, 1))).toBe(3);
   });
   it("always ends", () => {
     for (let s = 1; s < 60; s++) expect(finish(fight(fresh(s), 1 + (s % 12))).over).toBeTruthy();
@@ -54,11 +123,11 @@ describe("battle", () => {
   it("gets harder with level", () => {
     const g = fresh();
     const at = (level: number) => odds(setupFor(g, makeQuest(g, "wood", "hunt", { level, enemies: ["wolf", "boar"] }), g.roster));
-    expect(at(1)).toBeGreaterThan(at(6));
+    expect(at(1)).toBeGreaterThan(at(14));
   });
   it("brings the lost back with their own gear in the last siege", () => {
     const g = fresh();
-    const lost = g.roster[0];
+    const lost = others(g)[0];
     turnHollow(g, lost);
     const b = startBattle(setupFor(g, makeQuest(g, "deep", "siege", { enemies: ["hollow"] }), g.roster));
     expect(b.units.some((u) => u.side === 1 && u.who === lost.id)).toBe(true);
@@ -66,10 +135,53 @@ describe("battle", () => {
   });
 });
 
+describe("the keeper", () => {
+  it("can be anyone, and the first night can be lost or won", () => {
+    for (const origin of ORIGINS) {
+      const k = makeKeeper({ ...anyKeeper(3), origin });
+      expect(unpackFace(k.look).origin).toBe(origin);
+      const b = finish(startBattle(firstNight(k)), true);
+      expect(b.over, origin).toBe("win");
+      expect(ORIGIN_KIT[origin].kit.every((m) => MOVES[m]), origin).toBe(true);
+    }
+  });
+  it("is never sent further than a night away", () => {
+    const g = fresh();
+    const q = makeQuest(g, "marsh", "hunt", { level: 1 });
+    expect([mayGo(keeperOf(g), { ...q, days: 1 }), mayGo(keeperOf(g), { ...q, days: 2 })]).toEqual([true, false]);
+    g.board.push({ ...q, id: "far", days: 2 });
+    expect(send(g, "far", [KEEPER])).toBe(false);
+  });
+  it("writes the first night down", () => {
+    const g = fresh();
+    const n = g.roster.length;
+    setKeeper(g, { ...anyKeeper(2), name: "Ash", origin: "witch", lost: "mother" });
+    expect([g.roster.length, keeperOf(g).name, originOf(g), g.flags["lost:mother"], g.flags["origin:witch"]]).toEqual([n, "Ash", "witch", 1, 1]);
+    expect(payroll(g)).toBe(others(g).reduce((s, a) => s + wageOf(a), 0));
+  });
+  it("sits with one of them a night, and learns one thing at a time", () => {
+    const g = fresh();
+    const a = others(g).find((x) => x.cast && lessonOf(g, x))!;
+    const before = a.loyalty;
+    expect(sitWith(g, a.id)).toBe(true);
+    expect(a.loyalty).toBeGreaterThan(before);
+    expect(canSit(g, a)).toBe(false);
+    a.loyalty = 40;
+    expect(learnFrom(g, a.id)).toBe(false);
+    a.loyalty = 90;
+    expect(learnFrom(g, a.id)).toBe(true);
+    expect(KITS[a.cast!]).toContain(keeperOf(g).learned);
+    expect(learnFrom(g, a.id)).toBe(false);
+  });
+  it("comes home whatever happens", () => {
+    for (let s = 0; s < 12; s++) expect(playGame(s * 31 + 5, "grim", 0).roster.some((a) => a.id === KEEPER), `seed ${s}`).toBe(true);
+  }, 60_000);
+});
+
 describe("story", () => {
   it("opens the house one step at a time", () => {
     const g = newGame(5, "Test");
-    expect(g.roster.length).toBe(2);
+    expect(g.roster.length).toBe(3);
     g.pending.shift();
     expect([canEndDay(g), hire(g, g.candidates[0].id), light(g), light(g)]).toEqual([false, false, true, false]);
     resolveEvent(g, 0);
@@ -174,7 +286,7 @@ describe("guild", () => {
     const had = g.gold;
     expect(hire(g, c.id)).toBe(true);
     expect(g.gold).toBe(had - hireCost(c));
-    const w = g.roster.find((a) => a.cls === "warrior")!;
+    const w = others(g).find((a) => a.cls === "warrior")!;
     expect(equip(g, w.id, g.stash[0].uid)).toBe(true);
     expect(g.stash.length).toBe(0);
     dismiss(g, w.id);
@@ -188,7 +300,7 @@ describe("guild", () => {
   });
   it("levels bring points, health and a bigger wage", () => {
     const g = fresh();
-    const a = g.roster[0];
+    const a = others(g)[0];
     const [hp, wage] = [maxHp(a), wageOf(a)];
     giveXp(g, a, 300);
     expect(a.points).toBe(6);
@@ -221,6 +333,7 @@ describe("events", () => {
             : [{ t: "event", event: id, hero: hero.id, other: g.roster.find((a) => a !== hero)!.id, questId }];
         // The endings and the hard answers are only there for those who earned them.
         g.flags.truth = 1;
+        for (const o of ORIGINS) g.flags[`origin:${o}`] = 1;
         if (id === "bargainBorrowed") g.fallen.push({ who: g.roster.splice(g.roster.indexOf(hero), 1)[0], day: 3, cause: "battle" });
         const r = resolveEvent(g, i);
         expect(r, `${id} choice ${i}`).toBeTruthy();
@@ -236,7 +349,7 @@ describe("events", () => {
 
 describe("across guilds", () => {
   it("sends the last guild's best back as the fallen keeper", () => {
-    const old = { ...fresh(3).roster[0], name: "Hild" };
+    const old = { ...others(fresh(3))[0], name: "Hild" };
     let g = newGame(12, "Next", "true", { who: old, guild: "Before" });
     for (const d of DOORS) g.flags[`open:${d}`] = 1;
     for (let i = 0; i < 40 && g.day < 12 && !g.over; i++) {

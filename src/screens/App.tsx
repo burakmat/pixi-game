@@ -1,22 +1,25 @@
 import { useEffect, useRef, useState } from "react";
-import { wake } from "../audio/audio";
-import { getState, kindle, score, set, useStore } from "../game/store";
+import { play, wake } from "../audio/audio";
+import { getState, kindle, score, set, useStore, type Panel } from "../game/store";
 import { t } from "../locale";
+import { KEEPER } from "../rules/people";
 import { isOpen } from "../rules/story";
+import type { Door } from "../content/story";
 import { stage } from "../scenes/stage";
-import { Tavern, type Bubble } from "../scenes/tavern";
+import { Tavern, type Bubble, type Tag } from "../scenes/tavern";
 import { Board } from "./Board";
 import { Book } from "./Book";
 import { End } from "./End";
 import { Fight } from "./Fight";
 import { Hall } from "./Hall";
 import { Hire } from "./Hire";
-import { goalText, Hud } from "./Hud";
+import { Hud } from "./Hud";
 import { Moment } from "./Moments";
 import { Night } from "./Night";
 import { Opening } from "./Opening";
 import { Settings } from "./Settings";
 import { Chapter } from "./Tale";
+import { Talk } from "./Talk";
 import { Title } from "./Title";
 import { TipLayer } from "./ui";
 
@@ -64,6 +67,7 @@ function Game() {
           {s.panel === "bar" && <Hire />}
           {s.panel === "book" && <Book />}
           {s.panel === "hall" && <Hall />}
+          {s.panel === "talk" && s.focus && <Talk key={s.focus} id={s.focus} />}
         </>
       )}
     </>
@@ -74,14 +78,15 @@ function Game() {
 function Room() {
   const s = useStore();
   const [bubble, setBubble] = useState<Bubble>();
-  const [name, setName] = useState<{ x: number; y: number; text: string }>();
+  const [name, setName] = useState<Tag>();
   const tavern = useRef<Tavern>(undefined);
   useEffect(() => {
     const scene = new Tavern({
-      pick: (id) => !getState().panel && isOpen(getState().game!, "book") && set({ panel: "book", focus: id }),
+      // Clicking on yourself opens your own page.
+      pick: (id) => !getState().panel && (id === KEEPER ? isOpen(getState().game!, "book") && set({ panel: "book", focus: id }) : set({ panel: "talk", focus: id })),
+      open: (panel) => !getState().panel && isOpen(getState().game!, panel as Door) && (play("click"), set({ panel: panel as Panel, focus: undefined })),
       stranger: (id) => !getState().panel && isOpen(getState().game!, "bar") && set({ panel: "bar", focus: id }),
       light: kindle,
-      marra: () => goalText(getState().game!),
       bubble: setBubble,
       name: setName,
     });
@@ -92,12 +97,14 @@ function Room() {
   }, []);
   useEffect(() => tavern.current?.sync(s.game!), [s.game]);
   useEffect(() => tavern.current?.setSleep(s.night), [s.night]);
-  useEffect(() => tavern.current?.attend(s.panel), [s.panel]);
+  useEffect(() => tavern.current?.attend(s.panel, s.focus), [s.panel, s.focus]);
+  const free = !s.panel && !s.night && !s.result && !s.game!.pending.length && !s.game!.over && !!s.game!.flags.lit;
+  useEffect(() => { if (tavern.current) tavern.current.awake = free; }, [free]);
   const at = (p: { x: number; y: number }) => ({ left: `${(p.x / 1024) * 100}%`, top: `${(p.y / 576) * 100}%` });
   return (
     <div className="over-room" aria-hidden="true">
       {bubble && !s.panel && !s.night && !s.result && !s.game!.pending.length && <p key={bubble.id} className={`bubble ${bubble.x > 840 ? "left" : ""}`} style={at(bubble)}>{bubble.text}</p>}
-      {name && !s.panel && !s.game!.pending.length && <span className="name-tag" style={at(name)}>{name.text}</span>}
+      {name && !s.panel && !s.game!.pending.length && <span className="name-tag" style={at(name)}>{name.key && <kbd>E</kbd>}{name.text}</span>}
     </div>
   );
 }

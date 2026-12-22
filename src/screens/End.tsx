@@ -3,6 +3,7 @@ import { play } from "../audio/audio";
 import { toTitle, useStore } from "../game/store";
 import { raw, t } from "../locale";
 import { MARRA } from "../pixel/doll";
+import { isKeeper } from "../rules/people";
 import type { Adventurer, Game } from "../rules/types";
 import { Chronicle } from "./Book";
 import { useVigil } from "./Tale";
@@ -10,6 +11,7 @@ import { Button, Portrait, useKeys } from "./ui";
 
 /** What became of them, in a line or two each. */
 const fate = (g: Game, a: Adventurer, alive: boolean, i = 0) => {
+  if (isKeeper(a)) return t(`story.fate.you.${g.over!.ending ?? (g.over!.win ? "burn" : g.over!.reason === "ruin" ? "ruin" : "lost")}`);
   // Nobody died of this. They went, that is all.
   if (g.over!.reason === "ruin" && g.roster.includes(a)) return (raw("story.fate.left") as string[])[i % 6];
   if (g.hollows.some((h) => h.id === a.id)) return t("story.fate.walks");

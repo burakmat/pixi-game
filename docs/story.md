@@ -34,6 +34,10 @@ lifted from the inside, nobody home. This is the fortieth. Nobody lives further 
 - **You** came to the thirty-ninth hearth last autumn. On the longest night you lifted the bar. Marra took the last
   ember out of the fire, put it in your hands and turned you round. You remember walking away alone. There were two
   sets of footprints.
+- **The household of the thirty-ninth** was fourteen people. The player meets three: old **Bertram**, who does the wood;
+  **Birgit**, who cooks; **Tobias**, who lights the lamps. On day 31 they come to the door, and they know the keeper.
+- **What the keeper was** (deserter, sexton, poacher, hedge witch, lamplighter, fiddler) and **whom they lost** (a daughter, a
+  brother, the one they married, a mother) are the player's answers. The Whisper knows the second, and says so at night.
 - The Whisper is not cruel. She takes people in so that nobody is out there alone. Those she takes are **Hollow**:
   they keep their face, their weapon and their habits, and they are not cold any more.
 
@@ -52,6 +56,7 @@ is empty. She is frightening because she is right. She never threatens. She neve
 
 | Day | Beat | Opens |
 |---|---|---|
+| Before | Last winter, the thirty-ninth. The talk by the fire, the wolves running from something, three knocks. "You do not remember what you did then." | who you are |
 | 1 | One ember, a dark hall. You light the fire. Marra is already there. Strangers at the bar, one job on the board. First night: the knock. | bar, board, guild book (day 2) |
 | 3 | Someone is hurt. Marra unlocks the shut rooms, and knows every key. | beds, hearth, Thornwood |
 | 5 | A smith trades work for a roof. | forge, training yard |

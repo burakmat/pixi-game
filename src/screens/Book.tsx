@@ -5,13 +5,14 @@ import { SKILL_LEVELS, SKILL_TREE } from "../content/people";
 import { ANSWERS, CLUES, CLUES_NEEDED } from "../content/story";
 import { act, getState, set, useStore } from "../game/store";
 import { list, raw, t } from "../locale";
-import { canWear, cleanse, dismiss, equip, learn, rosterCap, sell, setPay, spendPoint, unequip } from "../rules/guild";
-import { bondOf, BOND_FRIEND, BOND_SWORN, derive, LEVEL_XP, levelOf, maxHp, openSkillTier, totalStats, wageOf } from "../rules/people";
+import { canWear, cleanse, cleanseBy, dismiss, equip, learn, rosterCap, sell, setPay, spendPoint, unequip } from "../rules/guild";
+import { bondOf, BOND_FRIEND, BOND_SWORN, derive, isKeeper, LEVEL_XP, levelOf, maxHp, openSkillTier, totalStats, wageOf } from "../rules/people";
+import { others } from "../rules/keeper";
 import { sellPrice } from "../rules/quests";
 import { answer, hasClue, isOpen } from "../rules/story";
 import { SLOTS, STATS, type Adventurer, type Game, type Item } from "../rules/types";
 import { story } from "./Hire";
-import { Bar, Button, Doll, face, first, Gifts, hpLeft, Icon, ItemIcon, itemName, ItemText, Panel, Portrait, SkillText, Tip, Trait, useKeys, what } from "./ui";
+import { Bar, Button, Doll, face, first, Gifts, hpLeft, Icon, ItemIcon, itemName, ItemText, Panel, Portrait, SkillText, Tip, trade, Trait, useKeys, what } from "./ui";
 
 type Side = "who" | "kit";
 type Tab = "people" | "stash" | "fallen" | "chronicle" | "question";
@@ -44,7 +45,7 @@ export function Book() {
                 </button></li>
               ))}
             </ul>
-            <p className="meta">{t("ui.beds", { n: g.roster.length, of: rosterCap(g) })}</p>
+            <p className="meta">{t("ui.beds", { n: others(g).length, of: rosterCap(g) })}</p>
           </div>
           <Person key={a.id} g={g} a={a} side={side} onSide={setSide} />
         </div>
@@ -66,6 +67,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
   const floor = LEVEL_XP[level - 1];
   const next = LEVEL_XP[level];
   const away = !!a.questId;
+  const you = isKeeper(a);
   const tier = openSkillTier(a);
   const bonds = g.roster.filter((b) => b.id !== a.id).map((b) => ({ b, n: bondOf(g, a.id, b.id) })).filter((x) => x.n >= 10).sort((x, y) => y.n - x.n).slice(0, 4);
   const fits = (i: Item) => ITEMS[i.base].slot === slot && canWear(a, i);
@@ -74,8 +76,8 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
       <div className="who">
         <div className="stand"><Doll a={a} scale={0.098} /></div>
         <div>
-          <h3>{a.name}</h3>
-          <p className="meta">{t("ui.whoIs", { race: t(`race.${a.race}`), cls: t(`cls.${a.cls}`).toLowerCase(), n: level })}{away && <>, <b>{t("ui.awayTag").toLowerCase()}</b></>}</p>
+          <h3>{a.name}{you && <small className="yours">{t("ui.you")}</small>}</h3>
+          <p className="meta">{t("ui.whoIs", { race: t(`race.${a.race}`), cls: trade(a), n: level })}{away && <>, <b>{t("ui.awayTag").toLowerCase()}</b></>}</p>
           <div className="traits">{a.traits.map((x) => <Trait key={x} k={x} />)}</div>
           <div className="sides" role="tablist">
             {(["who", "kit"] as const).map((k) => <button key={k} type="button" role="tab" aria-selected={side === k} className={side === k ? "on" : ""} onClick={() => { play("page"); onSide(k); }}>{t(`ui.${k}`)}{k === "kit" && (a.points > 0 || tier !== undefined) && <em className="hot">!</em>}</button>)}
@@ -87,7 +89,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
           <p className="prose">{story(a)}</p>
           <Gifts a={a} />
           <div className="gauges two">
-            <Tip content={t("ui.loyalTip")}><span tabIndex={0}><b>{t("ui.loyalty")}</b><Bar kind="loyal" n={a.loyalty} /><i>{Math.round(a.loyalty)}</i></span></Tip>
+            {!you && <Tip content={t("ui.loyalTip")}><span tabIndex={0}><b>{t("ui.loyalty")}</b><Bar kind="loyal" n={a.loyalty} /><i>{Math.round(a.loyalty)}</i></span></Tip>}
             <Tip content={t("ui.taintTip")}><span tabIndex={0}><b>{t("ui.corruption")}</b><Bar kind="taint" n={a.corruption} /><i>{Math.round(a.corruption)}</i></span></Tip>
           </div>
           <div className="cols">
@@ -96,14 +98,14 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
           {bonds.length ? <ul className="bonds">{bonds.map(({ b, n }) => <li key={b.id}><Tip content={n >= BOND_SWORN ? t("ui.swornTip", { name: first(b.name) }) : n >= BOND_FRIEND ? t("ui.friendTip") : t("ui.knowTip")}><span tabIndex={0}><Portrait a={face(b)} size={2.4} /><b>{first(b.name)}</b><small>{n >= BOND_SWORN ? t("ui.sworn") : n >= BOND_FRIEND ? t("ui.friend") : t("ui.know")}</small></span></Tip></li>)}</ul> : <p className="meta">{t("ui.noFriends")}</p>}
             </section>
             <section>
-          <h4>{t("ui.pay")}</h4>
-          <div className="pay" role="radiogroup" aria-label={t("ui.pay")}>
+          {!you && <h4>{t("ui.pay")}</h4>}
+          {!you && <div className="pay" role="radiogroup" aria-label={t("ui.pay")}>
             {([-1, 0, 1] as const).map((p) => <Tip key={p} content={t(`ui.payTip.${p + 1}`)}><button type="button" role="radio" aria-checked={a.pay === p} className={a.pay === p ? "on" : ""} onClick={() => act((x) => setPay(x, a.id, p)) && play("coin")}>{t(`ui.payName.${p + 1}`)}</button></Tip>)}
             <small>{t("ui.aNight", { n: wageOf(a) })}</small>
-          </div>
+          </div>}
           <div className="row">
-            {a.corruption > 0 && isOpen(g, "cleanse") && <Tip content={t("ui.cleanseTip")}><Button sound={null} disabled={away || g.embers < 1} onClick={() => act((x) => cleanse(x, a.id)) && play("ember")}><Icon kind="ember" size={1.2} />{t("ui.cleanse")}</Button></Tip>}
-            {g.roster.length > 1 && <Button look="plain" disabled={away} onClick={() => (sure ? act((x) => dismiss(x, a.id)) : setSure(true))}>{sure ? t("ui.dismissSure") : t("ui.dismiss")}</Button>}
+            {a.corruption > 0 && isOpen(g, "cleanse") && <Tip content={t("ui.cleanseTip", { n: cleanseBy(g) })}><Button sound={null} disabled={away || g.embers < 1} onClick={() => act((x) => cleanse(x, a.id)) && play("ember")}><Icon kind="ember" size={1.2} />{t("ui.cleanse")}</Button></Tip>}
+            {!you && <Button look="plain" disabled={away} onClick={() => (sure ? act((x) => dismiss(x, a.id)) : setSure(true))}>{sure ? t("ui.dismissSure") : t("ui.dismiss")}</Button>}
           </div>
             </section>
           </div>

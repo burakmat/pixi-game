@@ -1,0 +1,119 @@
+import { useState, type ReactNode } from "react";
+import { play } from "../audio/audio";
+import { act, getState, set, useStore } from "../game/store";
+import { list, raw, t } from "../locale";
+import { talk } from "../locale/cast/talk";
+import { MARRA } from "../pixel/doll";
+import { sitWith } from "../rules/days";
+import { canSit, keeperOf, learnFrom, lessonOf, TEACH_AT } from "../rules/keeper";
+import { derive, maxHp } from "../rules/people";
+import { isOpen } from "../rules/story";
+import type { Adventurer, Game } from "../rules/types";
+import { goalText } from "./Hud";
+import { Bar, Button, face, Icon, MoveText, moveName, Portrait, Tip, useKeys, what } from "./ui";
+
+interface Ask {
+  label: string;
+  note?: ReactNode;
+  icon?: string;
+  shut?: boolean;
+  go(): string | void;
+}
+const any = (key: string) => { const l = list(key); return l[Math.floor(Math.random() * l.length)]; };
+const close = () => set({ panel: undefined, focus: undefined });
+
+/** An evening in the hall: you pull up a chair, and ask. */
+export function Talk({ id }: { id: string }) {
+  const g = useStore().game!;
+  const a = g.roster.find((x) => x.id === id);
+  if (id === "marra") return <Marra g={g} />;
+  return a ? <Person g={g} a={a} /> : null;
+}
+
+const mood = (g: Game, a: Adventurer) => {
+  if (a.corruption > 45) return "corrupt";
+  if (a.wounds > maxHp(a) * 0.25) return "hurt";
+  if (g.fallen.some((f) => f.cause !== "left" && f.day > 0 && g.day - f.day < 4)) return "grief";
+  if (a.loyalty < 35) return "unhappy";
+  if (g.day - a.joined < 2) return "new";
+  return a.loyalty > 78 ? "happy" : "fine";
+};
+function Person({ g, a }: { g: Game; a: Adventurer }) {
+  const [said, say] = useState(() => (a.cast ? `"${any(`cast.${a.cast}.barks`)}"` : t(`ui.stranger.${Math.abs(a.look) % 4}`)));
+  const [asked, setAsked] = useState<string[]>([]);
+  const own = a.cast ? talk[a.cast] : undefined;
+  const move = lessonOf(g, a);
+  const has = keeperOf(g).learned === move;
+  const once = (k: string, text: () => string) => () => { setAsked([...asked, k]); return text(); };
+  const asks: Ask[] = [
+    { label: t("chat.ask.mood"), go: once("mood", () => any(`chat.mood.${mood(g, a)}`)) },
+    ...(g.flags.marraGone ? [] : [{ label: t("chat.ask.marra"), go: once("marra", () => own?.marra ?? t("chat.stranger.marra")) }]),
+    ...(g.day > 1 ? [{ label: t("chat.ask.knock"), go: once("knock", () => own?.knock ?? t("chat.stranger.knock")) }] : []),
+    ...(move ? [{
+      label: t("chat.ask.teach"), icon: "book", shut: has || a.loyalty < TEACH_AT,
+      note: has ? t("chat.teachHave", { move: moveName(move) }) : a.loyalty < TEACH_AT ? t("chat.teachWait", { n: Math.round(a.loyalty), of: TEACH_AT }) : <Tip content={<MoveText k={move} atk={derive(keeperOf(g)).atk} />}>{t("chat.teachTip", { move: moveName(move) })}</Tip>,
+      go: () => { if (!act((x) => learnFrom(x, a.id))) return; play("learn"); return own?.teach; },
+    }] : []),
+    {
+      label: t("chat.ask.sit"), icon: "ember", shut: !canSit(g, a), note: canSit(g, a) ? t("chat.sitTip") : t("chat.sitDone"),
+      go: () => {
+        if (!act((x) => sitWith(x, a.id))) return;
+        play("heal");
+        // Now and then this is when they tell you.
+        if (getState().game!.pending.length) return close();
+        return any("chat.sat");
+      },
+    },
+    ...(isOpen(g, "book") ? [{ label: t("chat.ask.book"), go: () => { play("page"); set({ panel: "book", focus: a.id }); } }] : []),
+  ];
+  return (
+    <Box name={a.name} under={what(a)} portrait={<Portrait a={face(a)} size={13} />} said={said} say={say} asks={asks} bye={t("chat.bye")}
+      meter={<Tip content={t("ui.loyalTip")}><span className="trust" tabIndex={0}><b>{t("ui.loyalty")}</b><Bar kind="loyal" n={a.loyalty} /></span></Tip>} />
+  );
+}
+
+/** What she will say depends on what you have found out. */
+function Marra({ g }: { g: Game }) {
+  const [said, say] = useState(goalText(g));
+  const far = g.seen.includes("whatYouDid") ? 2 : g.flags["clue:hand"] ? 1 : 0;
+  const lost = Object.keys(g.flags).find((k) => k.startsWith("lost:"))?.slice(5);
+  const asks: Ask[] = [
+    { label: t("chat.marra.goal"), go: () => goalText(g) },
+    ...(["learn", "hand", "bird"] as const).map((k) => ({ label: t(`chat.marra.${k}`), go: () => (raw(`chat.marraSays.${k}`) as string[])[far] })),
+    ...(lost && g.day > 2 ? [{ label: t("chat.marra.lost"), go: () => t(`chat.marraSays.${lost}`) }] : []),
+  ];
+  return <Box name={MARRA.name} under={t("story.steward")} portrait={<Portrait a={MARRA} size={13} />} said={said} say={say} asks={asks} bye={t("chat.byeMarra")} />;
+}
+
+function Box({ name, under, portrait, said, say, asks, bye, meter }: { name: string; under: string; portrait: ReactNode; said: string; say(s: string): void; asks: Ask[]; bye: string; meter?: ReactNode }) {
+  const go = (x: Ask) => {
+    if (x.shut) return play("no");
+    play("page");
+    const out = x.go();
+    if (out) say(out);
+  };
+  useKeys({ Escape: close, ...Object.fromEntries(asks.map((x, i) => [String(i + 1), () => go(x)])) });
+  return (
+    <div className="talk" role="dialog" aria-modal="true" aria-label={name} onClick={(e) => e.target === e.currentTarget && close()}>
+      <section>
+        <figure>{portrait}</figure>
+        <div className="speech">
+          <h2>{name}</h2>
+          <p className="meta">{under}</p>
+          {meter}
+          <p className="prose" key={said} aria-live="polite">{said}</p>
+        </div>
+        <div className="asks">
+          <ol>
+            {asks.map((x, i) => (
+              <li key={x.label}><button type="button" aria-disabled={x.shut} onClick={() => go(x)}>
+                <kbd>{i + 1}</kbd><span>{x.label}{x.note && <small>{x.note}</small>}</span>{x.icon && <Icon kind={x.icon} size={1.5} />}
+              </button></li>
+            ))}
+          </ol>
+          <Button look="plain" onClick={close}>{bye}</Button>
+        </div>
+      </section>
+    </div>
+  );
+}

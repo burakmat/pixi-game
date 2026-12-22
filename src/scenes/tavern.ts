@@ -1,7 +1,6 @@
 import { Container, Graphics, Sprite, Texture } from "pixi.js";
 import { LONG_NIGHT } from "../content/world";
-import { list } from "../locale";
-import { fill } from "../locale";
+import { fill, list, t } from "../locale";
 import { adventurerFigure, DOLL_H, DOLL_W, hollowed, MARRA } from "../pixel/doll";
 import { cat, plainTable, plainTavern, roundTable } from "../pixel/furniture";
 import { Px } from "../pixel/px";
@@ -10,13 +9,13 @@ import { bannerPx, icon } from "../pixel/icons";
 import { frost } from "../pixel/scenery";
 import { steps } from "../rules/story";
 import { emberMax } from "../rules/guild";
-import { bondOf, BOND_FRIEND, maxHp } from "../rules/people";
+import { bondOf, BOND_FRIEND, isKeeper, maxHp } from "../rules/people";
 import type { Adventurer, Game } from "../rules/types";
 import { Motes } from "./motes";
 import { artTexture, glow, tex } from "./pix";
 import { calm, H, rand, W, type Scene } from "./stage";
+import { Ways, type P } from "./ways";
 
-type P = [number, number];
 const FIRE: P = [530, 132];
 const DOOR: P = [741, 168];
 const COLUMNS = [520, 690, 858];
@@ -29,6 +28,18 @@ const POST: P = [676, 200];
 /** How far in the wet prints have come, one bargain at a time. */
 const TRAIL: P[] = [[738, 184], [722, 194], [704, 200], [688, 208], [668, 209], [650, 212], [630, 211], [612, 208], [596, 204], [580, 200], [566, 194], [554, 187]];
 const STRANGERS: P[] = [[262, 322], [334, 322], [262, 398], [334, 398]];
+
+/** Nobody walks through a table. */
+const WAYS = new Ways([52, 176, 972, 452], [
+  ...ROWS.flatMap((y) => COLUMNS.map((x): [number, number, number, number] => [x - 4, y + 4, x + 102, y + 64])),
+  ...STRANGERS.map(([x, y]): [number, number, number, number] => [x - 27, y - 14, x + 27, y + 14]),
+  [0, 330, 214, 440],
+]);
+/** Where you stand to look at each of the things in the room. */
+const STANDS: Record<string, P> = { board: [150, 190], bar: [232, 330], book: [908, 190], hall: [530, 186] };
+const KEYS: Record<string, string> = { a: "left", d: "right", w: "up", s: "down", arrowleft: "left", arrowright: "right", arrowup: "up", arrowdown: "down" };
+const START: P = [470, 214];
+const REACH = 46;
 
 /** People are drawn bigger than the furniture was. This brings a human to the height of the bar door. */
 const SIZE = 0.8;
@@ -43,6 +54,7 @@ class Walker {
   private then?: () => void;
   private stride = 0;
   private breath = Math.random() * 9;
+  pace = 78;
   seated = true;
   gone = false;
 
@@ -71,6 +83,22 @@ class Walker {
   face(dir: 1 | -1) {
     this.body.scale.x = dir * SIZE;
   }
+  /** Under somebody's own hand, a step at a time. */
+  drive(dx: number, dy: number, dt: number) {
+    this.path = [];
+    this.then = undefined;
+    const go = (dt / 1000) * this.pace;
+    const n = Math.hypot(dx, dy) || 1;
+    if (dx) this.face(dx > 0 ? 1 : -1);
+    this.root.position.set(...WAYS.slide([this.root.x, this.root.y], (dx / n) * go, (dy / n) * go * 0.8));
+    this.root.zIndex = this.root.y;
+    this.driven = true;
+  }
+  private driven = false;
+  stop() {
+    this.path = [];
+    this.then = undefined;
+  }
   walk(path: P[], then?: () => void) {
     this.path = path;
     this.then = then;
@@ -78,6 +106,12 @@ class Walker {
   }
   update(dt: number) {
     const next = this.path[0];
+    if (this.driven) {
+      this.driven = false;
+      this.stride += dt;
+      this.pose();
+      return;
+    }
     if (!next) {
       this.breath += dt / 1000;
       this.body.y = Math.round(Math.sin(this.breath * 1.8) * 0.6);
@@ -87,7 +121,7 @@ class Walker {
     const dx = next[0] - this.root.x;
     const dy = next[1] - this.root.y;
     const far = Math.hypot(dx, dy);
-    const go = (dt / 1000) * 78;
+    const go = (dt / 1000) * this.pace;
     if (Math.abs(dx) > 1) this.face(dx > 0 ? 1 : -1);
     if (far <= go) {
       this.root.position.set(...next);
@@ -101,16 +135,26 @@ class Walker {
       }
     } else this.root.position.set(this.root.x + (dx / far) * go, this.root.y + (dy / far) * go);
     this.stride += dt;
-    const up = Math.floor(this.stride / 130) % 2;
+    this.pose();
+    this.root.zIndex = this.root.y;
+  }
+  private pose() {
+    const up = Math.floor(this.stride / (10400 / this.pace)) % 2;
     this.body.texture = up ? this.stepping : this.still;
     this.body.y = up ? -2 : 0;
-    this.root.zIndex = this.root.y;
   }
   get busy() {
     return this.path.length > 0;
   }
 }
 
+export interface Tag {
+  x: number;
+  y: number;
+  text: string;
+  /** Close enough to speak to without the mouse. */
+  key?: boolean;
+}
 export interface Bubble {
   x: number;
   y: number;
@@ -139,13 +183,12 @@ export class Tavern implements Scene {
   private sleeping = 0;
   private wantSleep = 0;
   private mantle = new Container();
-  private master?: Sprite;
-  /** The bought pictures are already the size of the room. */
-  private masterSize = 1;
-  private masterIdle: Texture[] = [];
-  private masterWalk: Texture[] = [];
-  private masterAt: P = [446, 214];
-  private masterGoal: P = [446, 214];
+  /** The one the player is. */
+  private you?: Walker;
+  private held = new Set<string>();
+  private nearest?: string;
+  private view = { x: W / 2, y: H / 2, z: 1 };
+  private wantView = { x: W / 2, y: H / 2, z: 1 };
   private catSprite?: Sprite;
   private game?: Game;
   private clock = 0;
@@ -156,7 +199,7 @@ export class Tavern implements Scene {
   private quiet = calm();
   private ended = false;
 
-  constructor(private on: { light(): void; marra(): string; pick(id: string): void; stranger(id: string): void; bubble(b: Bubble | undefined): void; name(n: { x: number; y: number; text: string } | undefined): void }) {
+  constructor(private on: { light(): void; pick(id: string): void; stranger(id: string): void; bubble(b: Bubble | undefined): void; open(panel: string): void; name(n: Tag | undefined): void }) {
     this.floor.sortableChildren = true;
     this.shade = new Graphics().rect(0, 0, W, H).fill(0xffffff);
     this.shade.blendMode = "multiply";
@@ -174,6 +217,86 @@ export class Tavern implements Scene {
     this.gloom.eventMode = "none";
     this.root.addChild(this.room, this.banners, this.mantle, this.prints, this.floor, this.shade, this.rime, this.gloom, this.lights, this.motes.root, this.dark);
     this.furnish();
+    // Point at the floor, and you go there.
+    const ground = new Container();
+    ground.eventMode = "static";
+    ground.hitArea = { contains: () => true };
+    this.root.addChildAt(ground, 0);
+    ground.on("pointertap", (e) => {
+      if (!this.you || this.you.gone || !this.awake) return;
+      const p = this.root.toLocal(e.global);
+      if (p.y > 168) this.you.walk(WAYS.path([this.you.root.x, this.you.root.y], [p.x, p.y]));
+    });
+    // For tools/hall.ts, which cannot see who is sitting where.
+    if (import.meta.env.DEV) Object.assign(window, { hall: { people: () => [...this.people, ...this.strangers, ...(this.marra ? [["marra", this.marra] as const] : []), ...(this.you ? [["you", this.you] as const] : [])].filter(([, w]) => !w.gone).map(([id, w]) => ({ id, x: w.root.x, y: w.root.y, seated: w.seated })) } });
+    addEventListener("keydown", this.press);
+    addEventListener("keyup", this.release);
+    addEventListener("blur", this.letGo);
+  }
+  /** The room listens to keys only while nothing else is open. */
+  awake = false;
+  private press = (e: KeyboardEvent) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || !this.awake || e.target instanceof HTMLInputElement) return;
+    const k = KEYS[e.key.toLowerCase()];
+    if (k) { this.held.add(k); e.preventDefault(); }
+    else if (e.key.toLowerCase() === "e" && !e.repeat && this.nearest) this.visit(this.nearest);
+  };
+  private release = (e: KeyboardEvent) => void this.held.delete(KEYS[e.key.toLowerCase()]);
+  private letGo = () => this.held.clear();
+
+  /** Go over to somebody, and speak to them when you get there. */
+  private visit(id: string) {
+    const w = id === "marra" ? this.marra : this.people.get(id) ?? this.strangers.get(id);
+    const there = () => {
+      if (w) this.you?.face(w.root.x > this.you.root.x ? 1 : -1);
+      if (id in STANDS) this.on.open(id);
+      else if (this.strangers.has(id)) this.on.stranger(id);
+      else if (w && !w.gone) this.on.pick(id);
+    };
+    this.on.name(undefined);
+    if (!this.you || this.you.gone) return there();
+    const to = this.spot(id);
+    if (!to) return;
+    if (Math.hypot(to[0] - this.you.root.x, to[1] - this.you.root.y) < 14) return there();
+    this.you.walk(WAYS.path([this.you.root.x, this.you.root.y], to), there);
+  }
+  private spot(id: string): P | undefined {
+    if (id in STANDS) return STANDS[id];
+    if (id === "marra") return this.marra && [this.marra.root.x - 38, this.marra.root.y + 4];
+    const s = this.strangers.get(id);
+    if (s) return [s.root.x + (s.root.x < 300 ? -36 : 38), s.root.y + 6];
+    const w = this.people.get(id);
+    if (!w) return undefined;
+    const seat = this.seats.get(id);
+    // At a table you come round to their end of it.
+    return w.seated && seat !== undefined ? [w.root.x + (seat % 2 ? 42 : -40), w.root.y + 6] : [w.root.x - 34, w.root.y + 4];
+  }
+  private watch(dt: number) {
+    const you = this.you;
+    if (!you || you.gone) return;
+    if (!this.awake) this.held.clear();
+    const dx = +this.held.has("right") - +this.held.has("left");
+    const dy = +this.held.has("down") - +this.held.has("up");
+    if (dx || dy) you.drive(dx, dy, dt);
+    you.update(dt);
+    if (!this.awake) return void (this.nearest = undefined);
+    let best: string | undefined;
+    let far = REACH;
+    for (const id of [...this.people.keys(), ...this.strangers.keys(), ...(this.marra ? ["marra"] : []), ...Object.keys(STANDS)]) {
+      const p = this.spot(id);
+      const d = p ? Math.hypot(p[0] - you.root.x, p[1] - you.root.y) + (id in STANDS ? 8 : 0) : Infinity;
+      if (d < far) [best, far] = [id, d];
+    }
+    if (best === this.nearest) return;
+    this.nearest = best;
+    const w = best === "marra" ? this.marra : best ? this.people.get(best) ?? this.strangers.get(best) : undefined;
+    this.on.name(w ? { x: w.root.x, y: w.root.y - w.tall - 4, text: w.who.name, key: true } : best ? { x: STANDS[best][0], y: STANDS[best][1] - you.tall - 6, text: t(`ui.${best}`), key: true } : undefined);
+  }
+  /** Close in on somebody while you talk to them. */
+  attend(panel: string | undefined, id?: string) {
+    const w = panel === "talk" && id ? (id === "marra" ? this.marra : this.people.get(id)) : undefined;
+    this.wantView = w ? { x: w.root.x, y: w.root.y + 28, z: 2 } : { x: W / 2, y: H / 2, z: 1 };
+    if (panel && panel in STANDS && this.you && !this.you.gone) this.you.walk(WAYS.path([this.you.root.x, this.you.root.y], STANDS[panel]), () => this.you?.face(panel === "board" || panel === "bar" ? -1 : 1));
   }
 
   private light(x: number, y: number, color: number, scale: number, alpha: number) {
@@ -238,26 +361,6 @@ export class Tavern implements Scene {
       s.zIndex = y + 10;
       this.floor.addChild(s);
     }
-    const [idle, walk] = await Promise.all([
-      Promise.all([1, 2, 3, 4].map((n) => artTexture(`characters/guildmaster/idle/${n}.png`))),
-      Promise.all([1, 2, 3, 4, 5, 6, 7].map((n) => artTexture(`characters/guildmaster/walk/${n}.png`))),
-    ]);
-    if (this.ended) return;
-    this.masterIdle = idle.filter((t) => !!t);
-    this.masterWalk = walk.filter((t) => !!t);
-    if (!this.masterIdle.length) {
-      this.masterSize = SIZE;
-      const f = adventurerFigure({ look: 90210, race: "human", cls: "mage" });
-      this.masterIdle = [tex("keeper", () => f.body)];
-      this.masterWalk = [tex("keeper", () => f.body), tex("keeper-step", () => f.step)];
-    }
-    if (this.masterIdle.length) {
-      this.master = new Sprite(this.masterIdle[0]);
-      this.master.anchor.set(0.5, 1);
-      this.master.scale.set(this.masterSize);
-      this.master.eventMode = "none";
-      this.floor.addChild(this.master);
-    }
   }
 
   /** Bring the room in line with the game: people come and go, they never just blink. */
@@ -266,7 +369,8 @@ export class Tavern implements Scene {
     this.game = g;
     if (first && g.flags.lit) this.kindled = 1;
     this.house(g);
-    const home = g.roster.filter((a) => !a.questId);
+    this.yourself(g, first);
+    const home = g.roster.filter((a) => !a.questId && !isKeeper(a));
     for (const [id, w] of this.people) {
       if (w.gone || home.some((a) => a.id === id)) continue;
       w.gone = true;
@@ -282,7 +386,7 @@ export class Tavern implements Scene {
       if (n === undefined) continue;
       this.seats.set(a.id, n);
       const s = SEATS[n];
-      const w = this.person(a, first ? [s.x, s.y] : DOOR, () => this.on.pick(a.id));
+      const w = this.person(a, first ? [s.x, s.y] : DOOR, () => this.visit(a.id));
       this.people.set(a.id, w);
       if (!first) {
         w.root.visible = false;
@@ -298,7 +402,7 @@ export class Tavern implements Scene {
       if (this.strangers.has(c.id)) return;
       const spot = STRANGERS.find((s) => ![...this.strangers.values()].some((w) => w.root.x === s[0] && w.root.y === s[1]));
       if (!spot) return;
-      const w = this.person(c, spot, () => this.on.stranger(c.id));
+      const w = this.person(c, spot, () => this.visit(c.id));
       this.strangers.set(c.id, w);
     });
 
@@ -341,11 +445,34 @@ export class Tavern implements Scene {
       this.floor.addChild(this.catSprite);
     }
   }
+  /** You, wherever you had got to. Your coat and what you carry change with the game. */
+  private yourself(g: Game, first: boolean) {
+    const a = g.roster.find(isKeeper);
+    const old = this.you;
+    const at: P = old && !old.gone ? [old.root.x, old.root.y] : first ? START : DOOR;
+    if (!a || a.questId) {
+      if (old && !old.gone) {
+        old.gone = true;
+        old.walk(WAYS.path(at, [DOOR[0], DOOR[1] + 10]), () => { old.root.destroy({ children: true }); if (this.you === old) this.you = undefined; });
+      }
+      return;
+    }
+    const key = `${a.look}:${a.race}:${a.gear.weapon?.tier ?? 0}`;
+    if (old && !old.gone && this.youKey === key) return;
+    if (old && !old.root.destroyed) old.root.destroy({ children: true });
+    this.youKey = key;
+    const w = this.person(a, at, () => this.on.pick(a.id));
+    w.pace = 165;
+    w.face(1);
+    this.you = w;
+    if (!old && !first || old?.gone) w.walk(WAYS.path(DOOR, START));
+  }
+  private youKey = "";
   /** Marra, and what the bargains have left on the floor. */
   private house(g: Game) {
     const here = !!g.flags.lit && !g.flags.marraGone;
     if (here && !this.marra) {
-      const w = new Walker({ ...MARRA, id: "marra" }, "marra", POST, () => this.speak(w, this.on.marra()), (on) => this.on.name(on && !w.busy ? { x: w.root.x, y: w.root.y - w.tall - 4, text: MARRA.name } : undefined));
+      const w = new Walker({ ...MARRA, id: "marra" }, "marra", POST, () => this.visit("marra"), (on) => this.on.name(on && !w.busy ? { x: w.root.x, y: w.root.y - w.tall - 4, text: MARRA.name } : undefined));
       w.face(-1);
       this.marra = w;
       this.floor.addChild(w.root);
@@ -360,12 +487,6 @@ export class Tavern implements Scene {
       n.rotation = 0.15;
       this.prints.addChild(n);
     });
-  }
-  private speak(w: Walker, text: string) {
-    this.on.name(undefined);
-    this.on.bubble({ x: w.root.x, y: w.root.y - w.tall - 2, text, id: Math.random() });
-    setTimeout(() => !this.ended && this.on.bubble(undefined), 5200);
-    this.nextBark = Math.max(this.nextBark, 7000);
   }
   private person(a: Adventurer, at: P, pick: () => void) {
     const key = `${a.look}:${a.race}:${a.cls}:${a.gear.weapon?.base ?? ""}:${a.gear.weapon?.tier ?? 0}`;
@@ -392,11 +513,6 @@ export class Tavern implements Scene {
   setSleep(on: boolean) {
     this.wantSleep = on ? 1 : 0;
   }
-  /** The guildmaster drifts to whatever you are looking at. */
-  attend(panel: string | undefined) {
-    this.masterGoal = panel === "board" ? [150, 206] : panel === "bar" ? [212, 300] : panel === "book" ? [908, 212] : panel === "hall" ? [600, 212] : [446, 214];
-  }
-
   private bark(g: Game) {
     const sitting = [...this.people.values()].filter((w) => w.seated && !w.gone);
     if (!sitting.length) return;
@@ -446,22 +562,12 @@ export class Tavern implements Scene {
     }
     this.motes.update(dt);
 
-    if (this.master) {
-      const [gx, gy] = this.masterGoal;
-      const dx = gx - this.masterAt[0];
-      const dy = gy - this.masterAt[1];
-      const far = Math.hypot(dx, dy);
-      const moving = far > 3 && this.masterWalk.length > 0;
-      if (moving) {
-        const go = Math.min(far, (dt / 1000) * 190);
-        this.masterAt = [this.masterAt[0] + (dx / far) * go, this.masterAt[1] + (dy / far) * go];
-        if (Math.abs(dx) > 2) this.master.scale.x = (dx > 0 ? 1 : -1) * this.masterSize;
-      }
-      const set = moving ? this.masterWalk : this.masterIdle;
-      this.master.texture = set[Math.floor(this.clock / (moving ? 90 : 260)) % set.length];
-      this.master.position.set(Math.round(this.masterAt[0]), Math.round(this.masterAt[1]));
-      this.master.zIndex = this.masterAt[1];
-    }
+    this.watch(dt);
+    const e = this.quiet ? 1 : Math.min(1, dt / 190);
+    for (const k of ["x", "y", "z"] as const) this.view[k] += (this.wantView[k] - this.view[k]) * e;
+    const { x, y, z } = this.view;
+    this.root.scale.set(z);
+    this.root.position.set(Math.min(0, Math.max(W - W * z, W / 2 - x * z)), Math.min(0, Math.max(H - H * z, H * (z > 1.01 ? 0.36 + 0.14 * (2 - z) : 0.5) - y * z)));
 
     this.sleeping += (this.wantSleep - this.sleeping) * Math.min(1, dt / 170);
     this.dark.alpha = this.sleeping * 0.93;
@@ -493,6 +599,9 @@ export class Tavern implements Scene {
   }
   destroy() {
     this.ended = true;
+    removeEventListener("keydown", this.press);
+    removeEventListener("keyup", this.release);
+    removeEventListener("blur", this.letGo);
     this.on.bubble(undefined);
     this.on.name(undefined);
     this.root.destroy({ children: true });

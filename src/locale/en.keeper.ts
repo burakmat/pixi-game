@@ -39,8 +39,23 @@ export const origin: Record<string, { name: string; said: string; was: string; s
 };
 export const chat = {
   you: "You", ask: { mood: "How are you holding up?", marra: "What do you make of Marra?", knock: "What do you think it is, at the door?", teach: "Show me how you do that", sit: "Stay a while", book: "Look them up in the book" },
-  sitTip: "Once a night, with one of them. Loyalty rises, and you grow closer. If there is something they have been meaning to tell you, this is when they do.",
+  sitTip: "Once a night. They trust you more for it, and some nights they tell you things.",
   sitDone: "You have sat up with somebody tonight already.", teachTip: "{move}. You can keep one of these at a time.", teachHave: "You can do this now: {move}.", teachWait: "They would have to trust you more. Loyalty {n} of {of}.",
+  yes: "Ask", bye: "Leave them to it", byeMarra: "Let her get on", away: "They are not here tonight.",
+  marra: {
+    goal: "What needs doing?", learn: "Where did you learn to keep a house?", hand: "What happened to your hand?", bird: "What are you carving?", lost: "Tell her who you lost",
+  },
+  /** She says a little more once you have seen the ledger, and again once she has told you about the footprints. */
+  marraSays: {
+    learn: ["\"In one,\" says Marra. She waits, to see whether that will do.", "\"You have seen the books,\" says Marra. \"First you learn which stair creaks. The last thing you learn is how to pack.\"", "\"My mother kept a good one,\" says Marra. \"Everything had its own hook. I could still find you anything in it, in the dark.\""],
+    hand: ["\"I picked up something hot.\" She has turned it over before you have finished looking.", "\"I picked up something hot,\" she says, exactly as she said it the last time. Then she says, \"More than once.\"", "\"That one is yours,\" says Marra. \"Last winter's. I took it out of the grate, and put it in your hands, and shut them. You never felt it. I did.\""],
+    bird: ["\"Kindling,\" says Marra. It has a beak.", "\"It keeps my hands still.\" There are three more on the sill behind her. She has forgotten about them, or she would have put them away.", "\"The small brown one,\" says Marra. \"It stays, in the winter. It only goes quiet. People see an empty hedge, and think that it has gone.\""],
+    child: "\"How old?\" says Marra. You tell her. She does not say anything for so long that you think she has not heard. \"That is a good age,\" she says. \"They still believe that you will come.\"",
+    brother: "\"You let him,\" says Marra. \"Yes. And he would have gone anyway. They are both true, and you have to carry both of them. It is easier with two hands.\"",
+    spouse: "\"About nothing,\" says Marra. \"It always is. The ones who argue about something get to finish.\" She moves your chair a little nearer to the fire, as if it had been in her way.",
+    mother: "The knife stops. \"And did she wait up?\" says Marra. Then she goes on carving, quite quickly, and it does not seem that she wants to know.",
+  },
+  stranger: { marra: "\"She is good with a broom,\" they say. \"I have not seen her sit down. Have you?\"", knock: "\"My gran said that you must never count the knocks. Everybody counts them.\"" },
   sat: [
     "You stay until the fire is low. Not much is said. It is easier to get up afterwards than it was to sit down.",
     "They tell you about a dog they had. It takes most of the evening. You would not have missed it.",

@@ -67,7 +67,7 @@ export const fightUi = {
   end: "End the round", endKey: "Space", undo: "Step back", auto: "Let them", autoTip: "They fight on their own, and well enough. Press again to take over.", skip: "Skip to the end", retreat: "Fall back", stay: "Stay after all",
   retreatTip: "They take one more round of blows, and then everyone still standing goes home. The job is lost.", retreatNo: "There is nowhere to fall back to.",
   mend: ["Mend", "Spend an ember: one of yours heals 40% and is rid of whatever ails them."], again: ["Again", "Spend an ember: someone who has had their turn gets another one."],
-  round: "Round {n}", mine: "Your turn", theirs: "Their turn", hold: "Hold out for {n} more {n|round|rounds}", holdLast: "Last round. Hold.", door: "The door must stand", waves: "{n} more {n|wave|waves} on the way",
+  round: "Round {n}", mine: "Your turn", theirs: "Their turn", hold: "Hold out for {n} more {n|round|rounds}", holdLast: "Last round. Hold", door: "The door must stand", waves: "{n} more {n|wave|waves} on the way",
   hp: "{n} of {of}", means: "Means to", onWhom: "{move}, on {who}", onGround: "{move}, on the marked ground", helps: "{move}, on {who}", nothing: "Can do nothing next round", tooFar: "Will not get there this round", takes: "{who} is about to lose {n}", falls: "{who} is about to fall",
   steps: "{n} {n|step|steps}", armor: "{n}% off blows up close", dodge: "{n}% off arrows and spells", shield: "{n} shield", bones: "Gets up again next round, unless someone stands on the bones",
   smart: { near: "Goes for whoever is nearest", alone: "Goes for whoever stands alone", frail: "Goes for the weakest", hurt: "Goes for whoever is hurt worst", door: "Goes for the door" },

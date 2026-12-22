@@ -3,6 +3,7 @@ import { play } from "../audio/audio";
 import { EVENTS } from "../content/events";
 import { act, set, useStore } from "../game/store";
 import { raw, t } from "../locale";
+import { others } from "../rules/keeper";
 import { delveDeeper, delveLeave } from "../rules/days";
 import { bonusFor, checkDc, checker, checkOdds, choiceOpen, resolveEvent, type Change, type EventResult } from "../rules/events";
 import type { Adventurer, Game, Pending } from "../rules/types";
@@ -46,7 +47,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
   const who = pronouns(hero);
   // A scene that never names them is not about them, so it does not show their face. Their own stories say the name outright.
   const named = /(Confide|Ask|End)$/.test(id) || JSON.stringify(words).includes("{hero}") || !!r?.roll;
-  const say = (text: string) => text.replace(/\{their\}/g, who.their).replace(/\{Their\}/g, who.their[0].toUpperCase() + who.their.slice(1)).replace(/\{them\}/g, who.them).replace(/\{first\}/g, first(g.roster[0]?.name ?? "")).replace(/\{second\}/g, first(g.roster[1]?.name ?? "")).replace(/\{hero\}/g, names.hero).replace(/\{other\}/g, names.other).replace(/\{guild\}/g, g.legacy?.guild ?? "").replace(/\{before\}/g, g.legacy?.who.name ?? "");
+  const say = (text: string) => text.replace(/\{their\}/g, who.their).replace(/\{Their\}/g, who.their[0].toUpperCase() + who.their.slice(1)).replace(/\{them\}/g, who.them).replace(/\{first\}/g, first(others(g)[0]?.name ?? "")).replace(/\{second\}/g, first(others(g)[1]?.name ?? "")).replace(/\{hero\}/g, names.hero).replace(/\{other\}/g, names.other).replace(/\{guild\}/g, g.legacy?.guild ?? "").replace(/\{before\}/g, g.legacy?.who.name ?? "");
   const [rolled, setRolled] = useState(!r?.roll);
   const delve = p?.t === "delve" ? p : g.pending[0]?.t === "delve" ? (g.pending[0] as DelveP) : undefined;
   const defs = EVENTS[id].choices;
@@ -74,7 +75,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
       <section className="letter" role="dialog" aria-modal="true" aria-label={words.title} ref={ref} tabIndex={-1}>
         <div className="cast">
           {speaker === "marra" && <figure><Portrait a={MARRA} size={8} /><figcaption>{t("story.marra")}</figcaption></figure>}
-          {id === "marraFire" && <div className="pair">{g.roster.slice(0, 2).map((a) => <figure key={a.id}><Portrait a={a} size={3.8} /><figcaption>{first(a.name)}</figcaption></figure>)}</div>}
+          {id === "marraFire" && <div className="pair">{others(g).slice(0, 2).map((a) => <figure key={a.id}><Portrait a={a} size={3.8} /><figcaption>{first(a.name)}</figcaption></figure>)}</div>}
           {speaker === "whisper" && <Pix k={`door:${steps(g)}`} make={() => door(steps(g))} size={11} />}
           {hero && named && !speaker && <figure><Portrait a={face(hero)} turned={g.hollows.some((h) => h.id === hero.id)} size={8} /><figcaption>{first(hero.name)}</figcaption></figure>}
           {other && EVENTS[id].two && <figure><Portrait a={face(other)} size={8} /><figcaption>{first(other.name)}</figcaption></figure>}
@@ -104,6 +105,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
                     <kbd>{n + 1}</kbd>
                     <span>{say(words.c[i][0])}
                       {who && <small>{t("ui.checkLine", { who: first(who.name), stat: t(`stat.${c.check!.stat}`).toLowerCase(), bonus, dc })}</small>}
+                      {c.origin && <small className="mine">{t(`origin.${c.origin}.name`)}</small>}
                       {c.cls && <small>{t("ui.needsCls", { cls: t(`cls.${c.cls}`).toLowerCase() })}</small>}
                     </span>
                     {c.gold ? <i>{c.gold}<Icon kind="gold" size={1.2} /></i> : null}

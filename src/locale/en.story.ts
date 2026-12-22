@@ -119,7 +119,7 @@ export const storyEvents: Record<string, Scene> = {
   thirtyNinth: { title: "The household of the thirty-ninth", text: "They come up the road in the last light, in their shirtsleeves, carrying nothing. There are fourteen of them. You know Birgit, who cooked. You know Tobias, who did the lamps, and old Bertram with his axe. You kept their fire, from the first frost to the longest night. They stop where your light stops and they stand facing your door, and they wait, as they waited for you then. \"Keeper,\" says Birgit, very kindly. \"We stayed up.\"", c: [
     ["Go out to them, with everyone", "You take the bar down with your own hands. Your hands seem to know how."],
     ["Tell your people who they are, and then go out", "You say it plainly. It is a bad thing to have to hear, and nobody looks away. They go out in front of you, and not behind."]] },
-  whatYouDid: { title: "Two sets of footprints", text: "Afterwards you sit on the step. Marra sits down one step higher. \"You don't remember it,\" she says. \"I do. It knocked, and it asked, and you thought of someone. I don't know who. You put your coat on. You had the bar up, and you were halfway into the snow, and you were smiling.\" She looks at her burned hand. \"I'm not brave. I have watched it happen thirty-eight times. I took what was left of the fire, and I put it in your hands, and turned you round.\"", c: [
+  whatYouDid: { title: "Two sets of footprints", text: "Afterwards you sit on the step. Marra sits down one step higher. \"You don't remember it,\" she says. \"I do. It knocked, and it asked, and you thought of someone. You put your coat on. You had the bar up, and you were halfway into the snow, and you were smiling.\" She looks at her burned hand. \"I'm not brave. I have watched it happen thirty-eight times. I took what was left of the fire, and I put it in your hands, and turned you round.\"", c: [
     ["\"Why me?\"", "\"I was tired,\" says Marra. After a while she says, \"You had fixed the step. At the thirty-ninth. Nobody had asked you to.\""],
     ["\"I left them sitting there.\"", "\"Yes,\" says Marra. \"So did I. Every year.\" She does not tell you that it is all right. She stays on the step until you go in."]] },
 
@@ -212,7 +212,15 @@ export const story = {
     dark: ["By the hand", "They kept the hearth without you. It burns there still. On the longest night the people of the house sit up, and leave the bar on its hooks, and put a light in the window low enough for a child to see. Sometimes there are two sets of footprints in the yard."],
   },
   epilogue: "What became of them", marra: "Marra",
+  steward: "She looks after the house",
   fate: {
+    you: {
+      burn: "Still goes round the shutters every night, and puts one hand flat on the door. It is cold, in the way that wood is cold.",
+      dark: "Walks a little way in front, and holds the light. They ask at every house. They only ever ask one thing, and they always thank people.",
+      name: "Keeps the fortieth house. The step is mended. There is a light in the window all night, and it can be seen from the whole of the road.",
+      lost: "Was not in the house in the morning. The bar had been lifted from the inside.",
+      ruin: "Hung the keys on their hook, and shut the door, and went on down the road with one ember in both hands.",
+    },
     lived: "Stayed the winter, and the one after it. Nobody ever did find out their first name.",
     died: "There is a stone for them by the road, with a lamp on it. It is somebody's job to light it.",
     left: [

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { fire, music, play } from "../audio/audio";
-import { LOST, ORIGIN } from "../content/keeper";
+import { LOST } from "../content/keeper";
+import { CAST } from "../content/cast";
 import { NAMES, RACE } from "../content/people";
 import { act } from "../game/store";
 import { raw, t } from "../locale";
@@ -12,11 +13,14 @@ import { Kitchen, type KitchenView } from "../scenes/kitchen";
 import { stage } from "../scenes/stage";
 import { Bout } from "./Fight";
 import { useVigil } from "./Tale";
-import { Button, Kit, modLines, Portrait, useKeys } from "./ui";
+import { Button, giftOf, Kit, modLines, Portrait, useKeys } from "./ui";
 
 type Beat = "night" | "wolves" | "ask" | "mirror" | "shutters" | "fight" | "after" | "knock" | "her" | "think" | "road";
 const VIEW: Record<Exclude<Beat, "fight" | "road">, KitchenView> = { night: "night", wolves: "wolves", ask: "who", mirror: "who", shutters: "wolves", after: "after", knock: "knock", her: "alone", think: "alone" };
 const pick = <T,>(of: readonly T[]) => of[Math.floor(Math.random() * of.length)];
+/** The twenty-four have first claim on their own names. */
+const taken = new Set(Object.values(CAST).map((c) => c.name.split(" ")[0]));
+const nameFor = (race: RaceId) => pick(NAMES[race].filter((n) => !taken.has(n)));
 const faceFor = () => FACE_SIZES.map((n) => Math.floor(Math.random() * n)) as FaceBits;
 /** What people look at first comes first. The numbers are places in FaceBits. */
 const PARTS: [string, number][] = [["fem", 0], ["skin", 1], ["style", 4], ["hair", 2], ["beard", 5], ["brow", 6], ["eyes", 7], ["mark", 8], ["garb", 3]];
@@ -25,7 +29,7 @@ const PARTS: [string, number][] = [["fem", 0], ["skin", 1], ["style", 4], ["hair
 export function Opening() {
   const [beat, setBeat] = useState<Beat>("night");
   const [won, setWon] = useState(true);
-  const [who, setWho] = useState<Omit<KeeperChoice, "lost">>(() => ({ name: pick(NAMES.human), origin: "deserter", race: "human", face: faceFor() }));
+  const [who, setWho] = useState<Omit<KeeperChoice, "lost">>(() => ({ name: nameFor("human"), origin: "deserter", race: "human", face: faceFor() }));
   const lost = useRef<KeeperChoice["lost"]>("child");
   const you = useMemo(() => makeKeeper(who), [who]);
   useEffect(() => {
@@ -124,7 +128,6 @@ function Indoors({ beat, go, won, who, setWho, you, say }: Inside) {
     </div>
   );
 }
-const giftOf = (o: OriginId) => { const own = (raw(`origin.${o}`) as { gift?: string }).gift; return own ?? modLines(ORIGIN[o].mods).join(". "); };
 
 function Mirror({ who, setWho, back, done }: { who: Inside["who"]; setWho: Inside["setWho"]; back(): void; done(): void }) {
   const you = makeKeeper(who);
@@ -136,7 +139,7 @@ function Mirror({ who, setWho, back, done }: { who: Inside["who"]; setWho: Insid
   };
   // A name that was only ever dealt out is dealt again with the people it belongs to.
   const dealt = Object.values(NAMES).some((of) => of.includes(who.name));
-  const born = (race: RaceId) => { play("click"); setWho({ ...who, race, name: dealt ? pick(NAMES[race]) : who.name }); };
+  const born = (race: RaceId) => { play("click"); setWho({ ...who, race, name: dealt ? nameFor(race) : who.name }); };
   return (
     <form className="reply mirror" onSubmit={(e) => { e.preventDefault(); done(); }}>
       <p className="prose">{t("opening.mirror")}</p>
@@ -162,7 +165,7 @@ function Mirror({ who, setWho, back, done }: { who: Inside["who"]; setWho: Insid
       <label className="called" htmlFor="you">{t("opening.name")}<input id="you" type="text" value={who.name} maxLength={16} onChange={(e) => setWho({ ...who, name: e.target.value })} /></label>
       <div className="row end-row">
         <Button look="plain" onClick={back}>{t("opening.back")}</Button>
-        <Button onClick={() => { const race = pick(RACES); setWho({ ...who, race, face: faceFor(), name: dealt ? pick(NAMES[race]) : who.name }); }}>{t("opening.someone")}</Button>
+        <Button onClick={() => { const race = pick(RACES); setWho({ ...who, race, face: faceFor(), name: dealt ? nameFor(race) : who.name }); }}>{t("opening.someone")}</Button>
         <Button look="ember" type="submit" sound={null}>{t("opening.more")}</Button>
       </div>
     </form>

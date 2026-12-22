@@ -195,6 +195,31 @@ em.hot { background: var(--ember); color: #35110a; }
 @keyframes pop { from { opacity: 0; scale: .8; } }
 .name-tag { position: absolute; transform: translate(-50%, -100%); padding: .1rem .5rem; background: #120d16e0; white-space: nowrap; }
 
+.name-tag kbd { margin-right: .4rem; background: var(--ember); color: #35110a; }
+
+/* ---- talking ---- */
+.talk { position: absolute; inset: 0; z-index: 5; cursor: pointer; background: linear-gradient(#0c081200 45%, #0c0812e0 74%); animation: fade .25s; }
+.talk section { position: absolute; inset: auto 1.6rem 1.4rem; height: 21rem; display: grid; grid-template-columns: 13rem 1fr 30rem; gap: 1.6rem; align-items: stretch; cursor: default; padding: 1.2rem 1.3rem; border: .5rem solid #0000; border-image: var(--night-frame) 8 fill / .7rem; image-rendering: pixelated; animation: rise .25s; }
+.talk figure { align-self: end; }
+.talk figure .portrait { box-shadow: 0 0 0 .2rem #150d14, 0 0 0 .4rem #6a4a3a; }
+.speech { display: grid; grid-template-rows: auto auto auto 1fr; gap: .25rem; align-content: start; min-width: 0; }
+.speech h2 { font: 400 2.6rem/1 var(--display); color: #ffd9a0; }
+.speech .prose { font-size: 1.45rem; line-height: 1.38; color: #efe4d0; margin-top: .6rem; overflow-y: auto; animation: fade .3s; }
+.trust { display: flex; gap: .7rem; align-items: center; max-width: 16rem; font-size: .95rem; color: var(--chalk-soft); }
+.trust .bar { flex: 1; }
+.asks { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; min-height: 0; }
+.asks ol { width: 100%; display: grid; gap: .3rem; }
+.asks li button { width: 100%; display: flex; gap: .6rem; align-items: center; padding: .38rem .6rem .45rem; text-align: left; background: #2a1d26; color: var(--chalk); transition: background .12s; }
+.asks li button:hover, .asks li button:focus-visible { background: #4a2c28; color: #ffe6c0; }
+.asks li button > span { flex: 1; font-size: 1.08rem; line-height: 1.2; }
+.asks li small { display: block; font-size: .86rem; line-height: 1.2; color: var(--chalk-soft); }
+.asks [aria-disabled="true"] { opacity: .6; }
+.asks kbd { font-size: .82rem; line-height: 1.3rem; min-width: 1.3rem; background: #120d16; }
+.yours { font: 700 .95rem/1 var(--ui); margin-left: .7rem; padding: .15rem .5rem .2rem; background: var(--ember); color: #35110a; vertical-align: middle; }
+.choices small.mine { color: var(--oxblood); font-weight: 700; opacity: 1; }
+.hers .choices small.mine { color: var(--ember); }
+.mini.you { box-shadow: inset 0 -.2rem var(--ember); }
+
 /* ---- panels ---- */
 .veil { position: absolute; inset: 0; display: grid; place-items: center; background: #0c0812a8; z-index: 5; animation: fade .18s; }
 @keyframes fade { from { opacity: 0; } }

@@ -2,6 +2,7 @@ import { shoot } from "./shoot";
 
 /** Plays a whole game through the real buttons, to catch anything that only breaks on screen. */
 const dir = process.argv[2] ?? ".";
+const BY_HAND = Number(process.env.HAND ?? 4);
 await shoot(async (page, snap) => {
   await page.click(".title-menu .btn >> nth=-2");
   await page.click(".found .choice >> nth=0");
@@ -10,7 +11,10 @@ await shoot(async (page, snap) => {
   const seen = new Set<string>();
   const once = async (k: string) => { if (!seen.has(k)) { seen.add(k); await page.waitForTimeout(700); await snap(`play-${k}`); } };
   let day = "";
-  const purse = async () => page.evaluate(() => { const g = (window as any).hearth.getState().game; return { gold: g.gold as number, people: g.roster.length as number }; });
+  let fights = 0;
+  let sat = "";
+  let seats = 0;
+  const purse = async () => page.evaluate(() => { const g = (window as any).hearth.getState().game; return { gold: g.gold as number, people: (g.roster.length - 1) as number }; });
   /** Points, skills, gear and rooms, the way anybody would after a good night. */
   const grow = async () => {
     if (await has(".spot-book")) {
@@ -45,7 +49,35 @@ await shoot(async (page, snap) => {
       return;
     }
     const step = async () => {
-      if (await has(".face-off")) { const n = await page.locator(".face-off h2").innerText(); await once(`fight-${n.replace(/\W+/g, "")}`); if (n === "The Long Night") { await page.click(".face-off .btn"); await page.waitForTimeout(9000); await snap("play-siege1"); } return page.click(".fight-top .btn >> nth=-1"); }
+      if (await has(".face-off")) { const n = await page.locator(".face-off h2").innerText(); await once(`fight-${n.replace(/\W+/g, "")}`); if (await has(".face-off .btn")) await page.click(".face-off .btn"); await page.waitForTimeout(2400); return; }
+      if (await has(".fight")) {
+        // The first few are played by hand for a round or two, then left to them.
+        const mine = page.locator(".end-round:not([disabled])");
+        if (fights < BY_HAND && (await mine.count())) {
+          for (let n = 0; n < 6 && (await has(".fighter:not([disabled]):not(.spent)")); n++) {
+            await page.locator(".fighter:not([disabled]):not(.spent)").nth(n % (await page.locator(".fighter:not([disabled]):not(.spent)").count())).click();
+            const foes = await page.evaluate(() => (window as any).fight.b().units.filter((u: any) => u.side === 1 && u.hp > 0).map((u: any) => u.tile as number));
+            for (const f of foes.slice(0, 3)) {
+              if (!(await has(".tile:not([disabled])"))) break;
+              await page.locator(".tile").nth(f).hover();
+              await page.waitForTimeout(120);
+              if (await has(".chip.dealt")) { await once(`aim${fights}`); await page.locator(".tile").nth(f).click(); await page.waitForTimeout(1300); break; }
+            }
+            if (!(await has(".fight"))) return;
+          }
+          await once(`round${fights}`);
+        }
+        if (fights++ < BY_HAND && (await mine.count())) {
+          await mine.first().click();
+          await page.waitForTimeout(200);
+          if (await has(".end-round:not([disabled])")) await page.click(".end-round");
+          return page.waitForTimeout(3500);
+        }
+        return page.click(".fight-top .btn >> nth=-1");
+      }
+      if (await has(".said")) { await page.locator(".said button").nth(Math.floor(Math.random() * 6)).click(); return page.click(".end-row .ember"); }
+      if (await has(".likeness")) { await once("mirror"); return page.click(".end-row .ember"); }
+      if (await has(".losses")) return page.locator(".losses button").nth(1).click();
       if (await has(".vigil")) { await once(`vigil-${(await page.locator(".telling-line").innerText()).slice(0, 14).replace(/\W+/g, "")}`); return page.locator(".vigil-foot .btn").last().click(); }
       if (await has(".unlit")) return page.keyboard.press(" ");
       if (await has(".omen")) { await once(`omen${seen.size}`); return page.click(".omen .btn"); }
@@ -83,10 +115,25 @@ await shoot(async (page, snap) => {
         await page.keyboard.press("Escape");
         return grow();
       }
+      // An evening with whoever is nearest.
+      if (sat !== day && seats++ < 5 && (await has(".hud .end"))) {
+        sat = day;
+        const near = await page.evaluate(() => (window as any).hall?.people().filter((p: any) => !["marra", "you"].includes(p.id) && p.seated && p.x > 400)[0]);
+        if (near) {
+          const box = (await page.locator(".scene canvas").boundingBox())!;
+          await page.mouse.click(box.x + (near.x / 1024) * box.width, box.y + ((near.y - 20) / 576) * box.height);
+          await page.waitForSelector(".talk", { timeout: 4000 }).catch(async (e) => { await snap(`no-talk-${day}`); throw e; });
+          await once("talk");
+          await page.locator(".asks li button").nth((await page.locator(".asks li").count()) - 2).click();
+          await page.waitForTimeout(300);
+          if (await has(".talk")) await page.keyboard.press("Escape");
+        }
+        return;
+      }
       await page.keyboard.press(" ");
       return page.waitForTimeout(400);
     };
-    await step().catch((e: Error) => console.log(day, e.message.split("\n")[0]));
+    await step().catch((e: Error) => console.log(day, e.message.split("\n").slice(0, 4).join(" | ").slice(0, 300)));
   }
   await snap("play-stuck");
   console.log("did not finish", day);

@@ -5,6 +5,7 @@ import { kindle, set, sleep, useStore, type Panel as PanelId } from "../game/sto
 import { t } from "../locale";
 import { canEndDay, payroll, TITHE_EVERY, UNPAID_LIMIT } from "../rules/days";
 import { emberMax, guildLevel, REP_LEVELS, rosterCap } from "../rules/guild";
+import { others } from "../rules/keeper";
 import { openSkillTier, wageOf } from "../rules/people";
 import { isOpen } from "../rules/story";
 import type { Game } from "../rules/types";
@@ -23,13 +24,13 @@ export function goalText(g: Game): string {
   if (boss) return say(`boss.${boss}`);
   const next = Object.entries(BOSSES).find(([k, b]) => k !== "whisper" && b.day > g.day && b.day - g.day <= 3);
   if (next) return t(`story.goal.coming.${next[0]}`, { n: next[1].day - g.day });
-  if (g.day < 8 && g.roster.length < 4) return say("party");
+  if (g.day < 8 && others(g).length < 3) return say("party");
   if (g.board.some((q) => q.kind === "hollow" && g.hollows.find((h) => h.id === q.hollowId)?.joined === 0)) return say("captain");
   return say("main");
 }
 /** Something small that is worth doing now. */
 function errand(g: Game): string | undefined {
-  if (g.day === 1) return undefined;
+  if (g.day === 1) return isOpen(g, "board") ? undefined : t("goal.walk");
   const home = g.roster.filter((a) => !a.questId);
   const eager = home.find((a) => a.points >= 3 || openSkillTier(a) !== undefined);
   if (eager && isOpen(g, "book") && g.day <= 20) return t("goal.learn", { name: first(eager.name) });
@@ -60,14 +61,14 @@ function Candle({ g }: { g: Game }) {
 }
 
 export function Hud({ busy }: { busy: boolean }) {
-  const { game, dawn, night } = useStore();
+  const { game, dawn, night, panel } = useStore();
   const g = game!;
   const [sure, setSure] = useState(false);
   const wages = payroll(g);
   const short = wages - g.gold;
   const siege = g.board.some((q) => q.kind === "siege");
   const level = guildLevel(g);
-  const can = { board: isOpen(g, "board"), bar: isOpen(g, "bar"), book: isOpen(g, "book"), hall: isOpen(g, "hall"), settings: true };
+  const can = { board: isOpen(g, "board"), bar: isOpen(g, "bar"), book: isOpen(g, "book"), hall: isOpen(g, "hall"), settings: true, talk: false };
   const open = (panel: PanelId) => {
     if (!can[panel]) return play("no"); play(panel === "book" ? "page" : "click");
     set({ panel, focus: undefined });
@@ -85,7 +86,7 @@ export function Hud({ busy }: { busy: boolean }) {
   const nextTithe = TITHE_EVERY - (g.day % TITHE_EVERY);
   if (!g.flags.lit) return <Dark busy={busy} />;
   return (
-    <div className={`hud ${night ? "night" : ""}`} inert={busy || night}>
+    <div className={`hud ${night || panel === "talk" ? "night" : ""}`} inert={busy || night}>
       <div className="top">
         <div className="day"><b>{t("ui.day", { day: g.day })}</b><span>{g.day >= LONG_NIGHT ? t("ui.tonight") : t("ui.nights", { n: LONG_NIGHT - g.day })}</span></div>
         <Candle g={g} />
@@ -111,7 +112,7 @@ export function Hud({ busy }: { busy: boolean }) {
       <div className="bottom">
         <nav>
           {can.board && <Button onClick={() => open("board")} title="Q"><Icon kind="board" /><span>{t("ui.board")}</span>{g.board.length > 0 && <em>{g.board.length}</em>}</Button>}
-          {can.bar && <Button onClick={() => open("bar")} title="H" className={can.board ? "" : "call"}><Icon kind="bar" /><span>{t("ui.bar")}</span>{g.candidates.length > 0 && g.roster.length < rosterCap(g) && <em>{g.candidates.length}</em>}</Button>}
+          {can.bar && <Button onClick={() => open("bar")} title="H" className={can.board ? "" : "call"}><Icon kind="bar" /><span>{t("ui.bar")}</span>{g.candidates.length > 0 && others(g).length < rosterCap(g) && <em>{g.candidates.length}</em>}</Button>}
           {can.book && <Button sound="page" onClick={() => open("book")} title="B"><Icon kind="book" /><span>{t("ui.book")}</span>{news && <em className="hot">!</em>}</Button>}
           {can.hall && <Button onClick={() => open("hall")} title="R"><Icon kind="hall" /><span>{t("ui.hall")}</span></Button>}
           <Button onClick={() => open("settings")} title="Esc" className="cog" aria-label={t("ui.settings")}><span>{t("ui.settings")}</span></Button>
