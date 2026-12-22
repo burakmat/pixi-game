@@ -102,6 +102,7 @@ function Box({ name, under, portrait, said, say, asks, bye, meter }: { name: str
           <p className="meta">{under}</p>
           {meter}
           <p className="prose" key={said} aria-live="polite">{said}</p>
+          <Button look="plain" onClick={close}>{bye}</Button>
         </div>
         <div className="asks">
           <ol>
@@ -111,7 +112,6 @@ function Box({ name, under, portrait, said, say, asks, bye, meter }: { name: str
               </button></li>
             ))}
           </ol>
-          <Button look="plain" onClick={close}>{bye}</Button>
         </div>
       </section>
     </div>

@@ -32,7 +32,7 @@ await shoot(async (page, snap) => {
   await snap("talk");
   await page.click(".asks li:nth-child(4) button"); await page.waitForTimeout(500);
   await snap("talk-teach");
-  await page.click(".asks .btn.plain"); await page.waitForTimeout(900);
+  await page.click(".speech .btn.plain"); await page.waitForTimeout(900);
   await tap(seated.find((p: any) => p.id === "marra"));
   await page.waitForSelector(".talk"); await page.waitForTimeout(900);
   await page.click(".asks li:nth-child(3) button"); await page.waitForTimeout(600);

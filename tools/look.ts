@@ -1,16 +1,20 @@
 /** Straight into a fight: `npx vite-node tools/look.ts dir marsh goblin,goblinShield,slinger halla,sabine,maud,joss [level]` */
+import type { OriginId } from "../src/pixel/face";
+import { anyKeeper, setKeeper } from "../src/rules/keeper";
 import { DOORS } from "../src/content/story";
 import { newGame } from "../src/rules/days";
 import { autoSpend, giveXp, LEVEL_XP, newcomer } from "../src/rules/people";
 import { bossQuest, makeQuest, siegeQuest } from "../src/rules/quests";
 import type { QuestKind, RegionId } from "../src/rules/types";
 import { shoot } from "./shoot";
-const [dir, region = "marsh", foes = "goblin,goblinShield,slinger,goblin", who = "halla,sabine,maud,joss", level = "3", kind = "hunt"] = process.argv.slice(2).filter((x) => x !== "--");
+const [dir, region = "marsh", foes = "goblin,goblinShield,slinger,goblin", who = "halla,sabine,maud", level = "3", kind = "hunt"] = process.argv.slice(2).filter((x) => x !== "--");
 const g = newGame(11, "The Lantern Company", "true");
 g.day = 9;
 g.flags.lit = 1;
 for (const d of DOORS) g.flags[`open:${d}`] = 1;
-g.roster = []; g.candidates = [];
+g.roster = g.roster.slice(0, 1); g.candidates = [];
+setKeeper(g, { ...anyKeeper(11), origin: (process.env.PAST ?? "deserter") as OriginId });
+for (const a of g.roster) { giveXp(g, a, LEVEL_XP[+level - 1]); autoSpend(a); }
 for (const c of who.split(",")) { const a = newcomer(g, { among: [c] }); giveXp(g, a, LEVEL_XP[+level - 1]); autoSpend(a); g.roster.push(a); }
 const q = kind === "boss" ? bossQuest(g, foes) : kind === "siege" ? siegeQuest(g) : makeQuest(g, region as RegionId, kind as QuestKind, { level: +level, enemies: foes.split(",") });
 q.party = g.roster.map((a) => a.id);

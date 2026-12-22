@@ -64,16 +64,16 @@ export const area: Record<string, string> = {
 };
 export const fightUi = {
   reach: "Reach {lo} to {hi}", close: "Up close", self: "No target", cd: "Every {n} rounds", once: "Once a fight", free: "Does not use their turn", key: "Key {key}", wait: "{n} more {n|round|rounds}", used: "Used", first: "From the third round",
-  end: "End the round", endKey: "Space", undo: "Step back", auto: "Let them", autoTip: "They fight on their own, and well enough. Press again to take over.", skip: "Skip to the end", retreat: "Fall back", stay: "Stay after all",
-  retreatTip: "They take one more round of blows, and then everyone still standing goes home. The job is lost.", retreatNo: "There is nowhere to fall back to.",
+  end: "End the round", undo: "Step back", auto: "Let them", autoTip: "They fight on their own, and well enough. Press again to take over.", skip: "Skip to the end", retreat: "Fall back", stay: "Stay after all",
+  retreatTip: "They take one more round of blows, and then everyone still standing goes home. The job is lost.", 
   mend: ["Mend", "Spend an ember: one of yours heals 40% and is rid of whatever ails them."], again: ["Again", "Spend an ember: someone who has had their turn gets another one."],
   round: "Round {n}", mine: "Your turn", theirs: "Their turn", hold: "Hold out for {n} more {n|round|rounds}", holdLast: "Last round. Hold", door: "The door must stand", waves: "{n} more {n|wave|waves} on the way",
-  hp: "{n} of {of}", means: "Means to", onWhom: "{move}, on {who}", onGround: "{move}, on the marked ground", helps: "{move}, on {who}", nothing: "Can do nothing next round", tooFar: "Will not get there this round", takes: "{who} is about to lose {n}", falls: "{who} is about to fall",
+  hp: "{n} of {of}", onWhom: "{move}, on {who}", onGround: "{move}, on the marked ground", nothing: "Can do nothing next round", tooFar: "Will not get there this round", 
   steps: "{n} {n|step|steps}", armor: "{n}% off blows up close", dodge: "{n}% off arrows and spells", shield: "{n} shield", bones: "Gets up again next round, unless someone stands on the bones",
   smart: { near: "Goes for whoever is nearest", alone: "Goes for whoever stands alone", frail: "Goes for the weakest", hurt: "Goes for whoever is hurt worst", door: "Goes for the door" },
-  who: "Whose turn?", what: "{name}: walk, or choose a move", where: "{move}: choose where", whoMend: "Who needs it?", whoAgain: "Who goes again?", doneAll: "Everyone has had their turn", noTarget: "Nobody in reach", skipTurn: "Done",
+  who: "Whose turn?", what: "{name}: walk, or choose a move", where: "{move}: choose where", whoMend: "Who needs it?", whoAgain: "Who goes again?", doneAll: "Everyone has had their turn", noTarget: "Nobody in reach", 
   class: { warrior: "Nobody walks past a warrior.", mage: "A mage who has not moved hits 25% harder.", cleric: "Whoever stands beside a cleric mends a little every round.", rogue: "A rogue may walk again after striking, and a kill gives them their legs back." },
-  stillTurn: "{n} can still act. End?", begin: "To it", lossSure: "This round loses the fight", winSure: "This round ends it",
+  stillTurn: "{n} can still act. End?", begin: "To it", 
 };
 /** One at a time, the first time each of them matters. */
 export const coach: Record<string, string> = {

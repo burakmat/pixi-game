@@ -394,7 +394,7 @@ export function Bout({ setup, name, where, horn, again = false, done: tell }: Bo
       )}
       {!begun && !intro && <div className="face-off"><h2>{name}</h2><p>{where}</p></div>}
       {banner && !cut && !line && begun && <p key={banner.key} className={`round-banner s${banner.side}`}>{banner.text}</p>}
-      {lesson && !line ? <p className="coach" key={lesson}>{t(`coach.${lesson}`)}</p> : hint && <p className="aim-text">{hint}</p>}
+      {lesson && !line ? <p className={`coach ${boss ? "low" : ""}`} key={lesson}>{t(`coach.${lesson}`)}</p> : hint && <p className="aim-text">{hint}</p>}
       {mine && !busy && <Plate b={b} tile={hover} name={nameOf} soon={soon} />}
       {cry && !cut && <p key={cry.key} className="bubble cry" style={{ left: `${cry.x}%`, top: `${cry.y}%` }}>{cry.text}</p>}
       {line && <div key={line.key} className="boss-line"><b>{line.who}</b><p className="prose">{line.text}</p></div>}
@@ -493,7 +493,7 @@ function Plate({ b, tile, name, soon }: { b: Battle; tile?: number; name(u: Unit
   if (tile === undefined) return null;
   const u = unitAt(b, tile);
   const g = b.tiles[tile];
-  const side = xOf(tile) > 4 ? "left" : "right";
+  const side = xOf(tile) > 6 ? "left" : "right";
   const under = g.fire ? "fire" : g.trap ? "trap" : g.k;
   const land = under !== "open" && <p className="land"><b>{t(`ground.${under}.0`)}.</b> {t(`ground.${under}.1`, { n: g.fire ?? 0 })}</p>;
   if (!u) return land ? <div className={`plate ${side}`}>{land}</div> : null;

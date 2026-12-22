@@ -41,7 +41,7 @@ export const chat = {
   you: "You", ask: { mood: "How are you holding up?", marra: "What do you make of Marra?", knock: "What do you think it is, at the door?", teach: "Show me how you do that", sit: "Stay a while", book: "Look them up in the book" },
   sitTip: "Once a night. They trust you more for it, and some nights they tell you things.",
   sitDone: "You have sat up with somebody tonight already.", teachTip: "{move}. You can keep one of these at a time.", teachHave: "You can do this now: {move}.", teachWait: "They would have to trust you more. Loyalty {n} of {of}.",
-  yes: "Ask", bye: "Leave them to it", byeMarra: "Let her get on", away: "They are not here tonight.",
+  bye: "Leave them to it", byeMarra: "Let her get on", 
   marra: {
     goal: "What needs doing?", learn: "Where did you learn to keep a house?", hand: "What happened to your hand?", bird: "What are you carving?", lost: "Tell her who you lost",
   },
