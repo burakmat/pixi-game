@@ -6,7 +6,8 @@ import { finish, odds, startBattle } from "./battle";
 import { canEndDay, delveDeeper, delveLeave, endDay, finishBattle, newGame, payroll, send } from "./days";
 import { checkBonus, checkDc, checker, checkOdds, choiceOpen, partyOf, resolveEvent } from "./events";
 import { bannerSlots, build, buy, canWear, cleanse, equip, hang, hire, learn, roomCost, rosterCap } from "./guild";
-import { autoSpend, hireCost, itemMods, levelOf, maxHp, openSkillTier } from "./people";
+import { mayGo, others } from "./keeper";
+import { autoSpend, hireCost, isKeeper, itemMods, levelOf, maxHp, openSkillTier } from "./people";
 import { canSend, priceOf, setupFor } from "./quests";
 import { pick } from "./rng";
 import { answer, isOpen, light } from "./story";
@@ -35,7 +36,7 @@ export function playDay(g: Game, skill = 1) {
 
   const reserve = payroll(g) * 3;
   const want: ("mage" | "cleric" | "warrior" | "rogue")[] = ["mage", "cleric", "warrior", "rogue"];
-  if (g.roster.length < Math.min(rosterCap(g), 4 + Math.floor(g.day / 7))) {
+  if (others(g).length < Math.min(rosterCap(g), 4 + Math.floor(g.day / 7))) {
     const count = (c: string) => g.roster.filter((a) => a.cls === c).length;
     const best = [...g.candidates].sort((a, b) => count(a.cls) - count(b.cls) || want.indexOf(a.cls) - want.indexOf(b.cls) || levelOf(b) - levelOf(a))[0];
     if (best && g.gold - hireCost(best) > reserve * 0.6) hire(g, best.id);
@@ -52,13 +53,13 @@ export function playDay(g: Game, skill = 1) {
 
   const siege = g.board.find((q) => q.kind === "siege");
   if (siege) {
-    send(g, siege.id, [...g.roster].sort((a, b) => levelOf(b) - levelOf(a)).slice(0, 6).map((a) => a.id));
+    send(g, siege.id, [...g.roster].sort((a, b) => Number(isKeeper(b)) - Number(isKeeper(a)) || levelOf(b) - levelOf(a)).slice(0, 6).map((a) => a.id));
     while (g.pending.length && !g.over) resolve(g, skill);
     return;
   }
   const rank = (q: Quest) => (q.kind === "boss" ? 500 : q.kind === "hollow" ? 260 : q.kind === "reclaim" ? 200 : q.kind === "truth" ? 400 : q.kind === "tale" ? 300 : 0) + q.gold / q.days + g.regions[q.region].threat + (q.kind === "delve" ? 70 : 0);
   for (const q of [...g.board].sort((a, b) => rank(b) - rank(a))) {
-    const party = pickParty(g, q.hero);
+    const party = pickParty(g, q);
     if (q.hero && !party.some((a) => a.id === q.hero)) continue;
     if (party.length < 3 || !canSend(g, q)) continue;
     const risk = q.kind === "delve" ? 1 : odds(setupFor(g, q, party), 4);
@@ -66,9 +67,9 @@ export function playDay(g: Game, skill = 1) {
   }
 }
 
-function pickParty(g: Game, must?: string): Adventurer[] {
-  const free = g.roster.filter((a) => !a.questId && a.wounds < maxHp(a) * 0.4).sort((a, b) => levelOf(b) - levelOf(a));
-  const out: Adventurer[] = free.filter((a) => a.id === must);
+function pickParty(g: Game, q: Quest): Adventurer[] {
+  const free = g.roster.filter((a) => mayGo(a, q) && a.wounds < maxHp(a) * 0.4).sort((a, b) => levelOf(b) - levelOf(a));
+  const out: Adventurer[] = free.filter((a) => a.id === q.hero || isKeeper(a));
   for (const cls of ["warrior", "cleric", "mage", "rogue"]) {
     const a = free.find((x) => x.cls === cls && !out.includes(x));
     if (a && out.length < 4 && !out.some((x) => x.cls === cls)) out.push(a);
@@ -93,7 +94,7 @@ function outfit(g: Game) {
 
 function resolve(g: Game, skill: number) {
   const p = g.pending[0];
-  if (p.t === "outcome" || p.t === "omen" || p.t === "chapter") return void g.pending.shift();
+  if (p.t === "outcome" || p.t === "omen" || p.t === "chapter" || p.t === "opening") return void g.pending.shift();
   if (p.t === "battle") {
     const q = g.active.find((x) => x.id === p.questId)!;
     const last = q.kind === "boss" || q.kind === "siege" || q.kind === "truth";

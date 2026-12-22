@@ -110,7 +110,10 @@ const BLANK = { shield: 0, ward: false, cds: {}, used: [], st: {}, steps: 0, wal
 const fresh = () => structuredClone(BLANK) as typeof BLANK;
 
 /** What somebody can do, before anything they carry. The last one is theirs alone. */
-export const kitOf = (a: Pick<Adventurer, "cast" | "cls" | "look">): string[] => (isKeeperLook(a.look) ? ORIGIN_KIT[unpackFace(a.look).origin].kit : (a.cast && KITS[a.cast]) || CLASS_KIT[a.cls]);
+export const kitOf = (a: Pick<Adventurer, "cast" | "cls" | "look" | "learned">): string[] => {
+  const kit = isKeeperLook(a.look) ? ORIGIN_KIT[unpackFace(a.look).origin].kit : (a.cast && KITS[a.cast]) || CLASS_KIT[a.cls];
+  return a.learned ? [...kit.slice(0, -1), a.learned, kit.at(-1)!] : kit;
+};
 
 export function unitFromAdventurer(a: Adventurer, mods: Mods, id: number, side: 0 | 1): Unit {
   const d = derive(a, mods);
@@ -120,7 +123,7 @@ export function unitFromAdventurer(a: Adventurer, mods: Mods, id: number, side: 
     atk: d.atk, armor: d.armor, dodge: d.dodge, flank: d.flank, move: d.move, mods, kit: kitOf(a),
   };
 }
-export const enemyScale = (level: number) => ({ hp: 1.55 + 0.58 * (level - 1), atk: 1.9 + 0.66 * (level - 1) });
+export const enemyScale = (level: number) => ({ hp: 1.6 + 0.62 * (level - 1), atk: 2 + 0.72 * (level - 1) });
 function unitFromEnemy(key: string, level: number, id: number, tougher = 1): Unit {
   const e = ENEMIES[key];
   const s = enemyScale(level);
@@ -132,10 +135,11 @@ function unitFromEnemy(key: string, level: number, id: number, tougher = 1): Uni
 }
 /** Someone you lost, wearing what they wore and fighting how they fought. */
 function unitFromHollow(h: Adventurer, level: number, id: number): Unit {
+  const kin = h.id.startsWith("house");
   const lvl = Math.max(level, levelOf(h));
   const u = unitFromAdventurer({ ...h, wounds: 0 }, partyMods(h, [h], { hung: [], bonds: {} }), id, 1);
-  u.hp = u.maxHp = Math.round(u.maxHp * (1.5 + lvl * 0.07));
-  u.boss = true;
+  u.hp = u.maxHp = Math.round(u.maxHp * (kin ? 0.9 + lvl * 0.03 : 1.5 + lvl * 0.07));
+  u.boss = !kin;
   u.faction = "whisper";
   u.phases = HOLLOW_PHASES;
   return u;
@@ -191,7 +195,7 @@ export function startBattle(s: BattleSetup): Battle {
   const order = [2, 1, 3, 0, 4];
   b.units.filter((u) => !u.door).forEach((u, i) => {
     const a = s.party[i];
-    const front = a.cls === "warrior" || (a.cls === "rogue" && !u.kit.includes("shot"));
+    const front = isKeeperLook(a.look) ? !!ORIGIN_KIT[unpackFace(a.look).origin].row : a.cls === "warrior" || (a.cls === "rogue" && !u.kit.includes("shot"));
     u.tile = standing(b, 1 + (front ? 1 : 0), order[i % 5]);
   });
   for (const u of first) b.units.push(enter(b, u));

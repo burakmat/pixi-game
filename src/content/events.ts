@@ -1,4 +1,5 @@
 import type { ClassId, Ending, RegionId, StatKey } from "../rules/types";
+import type { OriginId } from "../pixel/face";
 import { CAST } from "./cast";
 import type { CLUES, Door } from "./story";
 
@@ -19,6 +20,8 @@ export type Effect =
   | { k: "redeem" }
   /** `house` is the household you left behind. */
   | { k: "raid"; house?: true }
+  /** She comes one step nearer to the fire. */
+  | { k: "step" }
   | { k: "tale"; tale: string }
   | { k: "bargain"; id: "quiet" | "borrowed" | "lighten" | "woman" }
   | { k: "ending"; ending: Ending }
@@ -32,6 +35,8 @@ export interface Choice {
   cls?: ClassId;
   /** Only for those who found something out. */
   needs?: string;
+  /** Something only a keeper with this past would think of. They have to be there. */
+  origin?: OriginId;
   /** Flags that close it for good. */
   unless?: string[];
   check?: { stat: StatKey; dc: number };
@@ -316,7 +321,34 @@ export const EVENTS: Record<string, EventDef> = {
   ] },
   answerRight: { at: "story", speaker: "whisper", choices: [{ win: [{ k: "embers", n: 2 }] }, { win: [{ k: "loyalty", who: "all", n: 10 }] }] },
   answerWrong: { at: "story", speaker: "whisper", repeat: true, choices: [{ win: [] }, { win: [] }] },
+  carriedHome: { at: "story", speaker: "whisper", repeat: true, choices: [{ win: [{ k: "corruption", who: "hero", n: 20 }, { k: "step" }] }, { embers: 1, win: [{ k: "corruption", who: "hero", n: 5 }, { k: "step" }] }] },
   thirtyNinth: { at: "story", hero: "any", choices: [{ win: [{ k: "embers", n: 1 }, { k: "raid", house: true }] }, { win: [{ k: "loyalty", who: "all", n: 8 }, { k: "raid", house: true }] }] },
   whatYouDid: { at: "story", speaker: "marra", clues: ["door"], choices: [{ win: [{ k: "loyalty", who: "all", n: 5 }] }, { win: [{ k: "embers", n: 1 }] }] },
 };
 for (const id of Object.keys(CAST)) Object.assign(EVENTS, personal(id));
+
+/** What the keeper would do because of what they were. No roll: this is what they are good at. */
+const ORIGIN_CHOICES: Record<string, [OriginId, Effect[]][]> = {
+  dice: [["deserter", [{ k: "bond", who: "other", n: 20 }, { k: "loyalty", who: "all", n: 3 }]]],
+  brawl: [["fiddler", [{ k: "bond", who: "other", n: 20 }, { k: "loyalty", who: "all", n: 5 }]]],
+  minstrel: [["fiddler", [{ k: "rep", n: 14 }, { k: "loyalty", who: "all", n: 8 }]]],
+  peddler: [["poacher", [{ k: "gold", n: 45 }]]],
+  orphan: [["poacher", [{ k: "loyalty", who: "all", n: 6 }, { k: "follow", event: "orphanGrown", days: 6 }]]],
+  fever: [["witch", [{ k: "wound", who: "hero", n: -60 }, { k: "loyalty", who: "hero", n: 8 }]]],
+  nightmare: [["witch", [{ k: "corruption", who: "hero", n: -28 }]], ["lamplighter", [{ k: "corruption", who: "hero", n: -22 }, { k: "loyalty", who: "hero", n: 5 }]]],
+  taxman: [["deserter", [{ k: "rep", n: 8 }]]],
+  prophet: [["sexton", [{ k: "embers", n: 1 }, { k: "threat", n: -15, region: "barrows" }]]],
+  firstGrave: [["sexton", [{ k: "loyalty", who: "all", n: 14 }]]],
+  marraTower: [["lamplighter", [{ k: "threat", n: -16, region: "wood" }, { k: "embers", n: 1 }]]],
+  laidToRest: [["sexton", [{ k: "embers", n: 2 }, { k: "loyalty", who: "all", n: 8 }, { k: "corruption", who: "all", n: -10 }]]],
+  raid: [["deserter", [{ k: "xp", who: "all", n: 15 }, { k: "raid" }]], ["poacher", [{ k: "embers", n: 1 }, { k: "raid" }]]],
+  marraShrine: [["witch", [{ k: "corruption", who: "hero", n: -30 }, { k: "embers", n: 1 }]]],
+  toll: [["deserter", [{ k: "gold", n: 45 }, { k: "rep", n: 5 }]]],
+  campfire: [["fiddler", [{ k: "bond", who: "party", n: 16 }]]],
+  shrine: [["lamplighter", [{ k: "corruption", who: "party", n: -16 }, { k: "embers", n: 1 }]]],
+  mushrooms: [["witch", [{ k: "wound", who: "party", n: -40 }]]],
+  dTrap: [["poacher", [{ k: "gold", n: 40 }]]],
+  dRunes: [["lamplighter", [{ k: "xp", who: "party", n: 25 }, { k: "gold", n: 18 }]]],
+  dGhost: [["sexton", [{ k: "gold", n: 40 }, { k: "corruption", who: "party", n: -5 }]]],
+};
+for (const [id, extra] of Object.entries(ORIGIN_CHOICES)) for (const [origin, win] of extra) EVENTS[id].choices.push({ needs: `origin:${origin}`, origin, win });

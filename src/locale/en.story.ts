@@ -113,7 +113,10 @@ export const storyEvents: Record<string, Scene> = {
   firstGrave: { title: "A cup turned over", text: "Marra takes {hero}'s cup down from the shelf. She washes it, and dries it, and puts it back upside down. There are other cups on that shelf standing upside down. You had thought it was how she kept the dust out.\n\n\"You should say something,\" she says. \"It does not much matter what. They like to be able to say afterwards that something was said.\"", c: [
     ["Say the name, and what {hero} did here", "You say it plainly. Somebody adds a thing that you had not known. Somebody else laughs, once, and is ashamed of it, and then there is work to do."],
     ["\"How many cups is that?\"", "\"In this house?\" says Marra. She looks along the shelf as though it went on for longer than it does. \"I have washed a good many shelves,\" she says. She puts another log on, for {hero}, and it burns until morning."]] },
-  thirtyNinth: { title: "The household of the thirty-ninth", text: "They come up the road in the last light, in their shirtsleeves, carrying nothing. There are fourteen of them. You know the cook. You know the boy who did the lamps. You kept their fire, from the first frost to the longest night. They stop where your light stops and they stand facing your door, and they wait, as they waited for you then. \"Keeper,\" says the cook, very kindly. \"We stayed up.\"", c: [
+  carriedHome: { title: "Somebody carried you", text: "You wake on your own step, in the dark, with your coat done up to the chin. There is one set of tracks in the snow, coming and going. They are barefoot. Inside they have seen you, and somebody is already lifting the bar.\n\n\"You fell,\" says a voice, close to your ear. \"I could not leave you lying there. You would have been cold.\"", c: [
+    ["\"Thank you,\" you say, before you can stop yourself", "\"You are welcome,\" she says. She sounds so pleased. She has never stood as near to the door as this."],
+    ["Get inside, and hold your hands in the fire", "You hold them there for longer than you should. It takes days before you stop feeling where her arms were. The footprints have come one step nearer, and they stay."]] },
+  thirtyNinth: { title: "The household of the thirty-ninth", text: "They come up the road in the last light, in their shirtsleeves, carrying nothing. There are fourteen of them. You know Birgit, who cooked. You know Tobias, who did the lamps, and old Bertram with his axe. You kept their fire, from the first frost to the longest night. They stop where your light stops and they stand facing your door, and they wait, as they waited for you then. \"Keeper,\" says Birgit, very kindly. \"We stayed up.\"", c: [
     ["Go out to them, with everyone", "You take the bar down with your own hands. Your hands seem to know how."],
     ["Tell your people who they are, and then go out", "You say it plainly. It is a bad thing to have to hear, and nobody looks away. They go out in front of you, and not behind."]] },
   whatYouDid: { title: "Two sets of footprints", text: "Afterwards you sit on the step. Marra sits down one step higher. \"You don't remember it,\" she says. \"I do. It knocked, and it asked, and you thought of someone. I don't know who. You put your coat on. You had the bar up, and you were halfway into the snow, and you were smiling.\" She looks at her burned hand. \"I'm not brave. I have watched it happen thirty-eight times. I took what was left of the fire, and I put it in your hands, and turned you round.\"", c: [
@@ -129,14 +132,7 @@ export const storyEvents: Record<string, Scene> = {
 
 export const story = {
   /** The opening, one page at a time. */
-  prologue: [
-    "There were forty hearths on this road once. One for every night's walk, from the sea to the mountains.",
-    "Every winter has one night that is longer than the rest. And on that night, every winter, something knocks at one of the doors.",
-    "In the morning that house is cold. The wood is stacked. There is food on the table. The bar has been lifted from the inside.",
-    "Last winter it was the thirty-ninth. You were its keeper. You remember the knock. You remember walking away, alone, with one ember in your hands.",
-    "This is the fortieth. There is no other house after it.",
-  ],
-  /** Title, and what it says under it. The first is the prologue's. */
+  /** Title, and what it says under it. Nothing is said over the first one. */
   chapter: [
     ["The Last Hearth", ""],
     ["Chapter Two: The Question", "Somebody lifted those fires out of their hearths and carried them away. The book has room for an answer."],
@@ -186,6 +182,10 @@ export const story = {
     away: ["There are some of yours on the road tonight. I am near them.", "I walked beside your people for a while. They did not look round."],
     late: ["Not long now.", "I have such a good feeling about your house.", "You look tired. I will not keep you long, when I come.", "Everyone is always so kind on the last night."],
     steps: ["Your floor is warm.", "I am only just inside. You would hardly notice.", "I can almost see the fire from here."],
+    child: ["What was she called? You have not said her name to me.", "Yours was six. I remember that you told me."],
+    brother: ["I look for your brother, when I am out.", "He had your gloves on. You told me that."],
+    spouse: ["You were arguing, you said. It cannot matter now.", "I am sure that you were forgiven. People usually are."],
+    mother: ["You told her that you would be home before the spring.", "She will have kept your bed made. We do."],
     truth: ["You have been in my house.", "Was it tidy? I left in such a hurry.", "There was a small bed. Did you see a small bed?"],
   },
   /** Who they are, and what they say when you meet. */

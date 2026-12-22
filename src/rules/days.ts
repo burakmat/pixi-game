@@ -5,7 +5,9 @@ import { BOSSES, LONG_NIGHT, REGIONS, REGION_IDS, ROOM_IDS } from "../content/wo
 import { type Battle } from "./battle";
 import { castEvent, delveRoom, partyOf, rollEvent, worstRegion } from "./events";
 import { emberMax, hollowsStir, log, refreshShop, turnHollow } from "./guild";
-import { addBond, bondOf, BOND_FRIEND, giveXp, levelOf, makeAdventurer, maxHp, newcomer, ownMods, partyMods, wageOf } from "./people";
+import { anyKeeper, mayGo, others, setKeeper, sit, type KeeperChoice } from "./keeper";
+import { ORIGIN } from "../content/keeper";
+import { addBond, bondOf, BOND_FRIEND, giveXp, isKeeper, KEEPER, levelOf, makeAdventurer, maxHp, newcomer, ownMods, partyMods, taint, wageOf } from "./people";
 import { bossQuest, canSend, DIFFICULTY, makeItem, newBanner, openRegions, partyLimit, reclaimQuest, refillBoard, siegeQuest, titleKey, truthQuest } from "./quests";
 import { chance, next, pick, shuffle } from "./rng";
 import { isBorrowed, isOpen, tellStory } from "./story";
@@ -14,19 +16,20 @@ import { CLASSES, type Adventurer, type DayReport, type Difficulty, type Game, t
 export const UNPAID_LIMIT = 3;
 export const TITHE_EVERY = 6;
 
-export function newGame(seed: number, guild: string, difficulty: Difficulty = "true", legacy?: Legacy): Game {
+export function newGame(seed: number, guild: string, difficulty: Difficulty = "true", legacy?: Legacy, keeper: KeeperChoice = anyKeeper(seed)): Game {
   const g: Game = {
-    v: 2, legacy, guild, difficulty, rng: seed | 0, nextId: 1, day: 1, gold: 240, rep: 0, embers: 3, unpaid: 0,
+    v: 3, legacy, guild, difficulty, rng: seed | 0, nextId: 1, day: 1, gold: 240, rep: 0, embers: 3, unpaid: 0,
     roster: [], fallen: [], hollows: [], candidates: [], board: [], active: [],
     regions: Object.fromEntries(REGION_IDS.map((r) => [r, { threat: r === "marsh" ? 28 : r === "wood" ? 18 : 10, lost: false }])) as Game["regions"],
     stash: [], shop: [], rooms: Object.fromEntries(ROOM_IDS.map((r) => [r, 0])) as Record<RoomId, number>,
-    banners: [], hung: [], bonds: {}, bosses: [], flags: {}, seen: [], pending: [{ t: "chapter", n: 0 }], chronicle: [],
+    banners: [], hung: [], bonds: {}, bosses: [], flags: {}, seen: [], pending: [{ t: "opening" }], chronicle: [],
     totals: { quests: 0, lost: 0, gold: 0, kills: 0 },
   };
   // Two people came up the road behind you. The third is yours to choose.
   g.roster.push(newcomer(g, { among: FIRST_WARRIOR, quality: 1 }), newcomer(g, { among: FIRST_CLERIC, quality: 1 }));
   addBond(g, g.roster[0].id, g.roster[1].id, 20);
-  g.stash.push(makeItem(g, "common", { base: "sword", tier: 1 }));
+  setKeeper(g, keeper);
+  g.stash.push(makeItem(g, "common", { base: ORIGIN[keeper.origin].gear, tier: 1 }));
   for (const cls of ["mage", "rogue", "mage"] as const) g.candidates.push(newcomer(g, { cls }));
   refillBoard(g);
   log(g, "founded", { guild });
@@ -45,7 +48,7 @@ export const payroll = (g: Game) => g.roster.reduce((sum, a) => sum + wageOf(a),
 export function send(g: Game, questId: string, party: string[]): boolean {
   const q = g.board.find((x) => x.id === questId);
   const people = party.map((id) => g.roster.find((a) => a.id === id));
-  if (!q || !isOpen(g, "board") || !party.length || party.length > partyLimit(q) || !canSend(g, q) || people.some((a) => !a || a.questId) || (q.hero && !party.includes(q.hero))) return false;
+  if (!q || !isOpen(g, "board") || !party.length || party.length > partyLimit(q) || !canSend(g, q) || people.some((a) => !a || !mayGo(a, q)) || (q.hero && !party.includes(q.hero))) return false;
   g.board = g.board.filter((x) => x !== q);
   q.party = [...party];
   q.started = g.day;
@@ -82,7 +85,7 @@ export function endDay(g: Game): boolean {
   g.day++;
 
   for (const a of g.roster) overnight(g, a, report);
-  for (const a of [...g.roster]) if (a.loyalty <= 0 && !a.questId) walkOut(g, a);
+  for (const a of others(g)) if (a.loyalty <= 0 && !a.questId) walkOut(g, a);
   g.embers = Math.min(emberMax(g), g.embers + (g.day % 2 === 0 || g.rooms.hearth >= 2 ? 1 : 0));
 
   spreadThreat(g, report);
@@ -112,11 +115,10 @@ export function endDay(g: Game): boolean {
   hollowsStir(g);
 
   // One a night. More than that would be a list, not a loss.
-  const called = g.roster.find((a) => a.corruption >= 100 && !a.questId);
+  const called = others(g).find((a) => a.corruption >= 100 && !a.questId);
   if (called) g.pending.push({ t: "event", event: "turning", hero: called.id });
 
   if (g.day >= LONG_NIGHT) {
-    if (!g.roster.length && g.gold < 75) return end(g, false, "empty");
     // Everyone still out turns round and runs for home. The borrowed go home too, which is not here.
     for (const a of g.roster) a.questId = undefined;
     for (const a of g.roster.filter(isBorrowed)) {
@@ -147,7 +149,6 @@ export function endDay(g: Game): boolean {
   refillBoard(g);
   if (g.day % 4 === 0) refreshCandidates(g);
   if (g.rooms.forge && (g.day % 4 === 0 || !g.shop.length)) refreshShop(g);
-  if (!g.roster.length && g.gold < 75) return end(g, false, "empty");
   return true;
 }
 
@@ -167,14 +168,14 @@ function raid(g: Game): boolean {
   return true;
 }
 /** Someone who trusts you tells you what happened to them, and later asks you to help them end it. One thing at a time. */
-function confide(g: Game, back?: Adventurer[]): boolean {
-  if (g.day < 4 || g.day > LONG_NIGHT - 3 || g.flags.talked === g.day || (!back && g.pending.length > 1) || !chance(g, back ? 75 : 45)) return false;
+function confide(g: Game, back?: Adventurer[], sure = false): boolean {
+  if (g.day < 4 || g.day > LONG_NIGHT - 3 || g.flags.talked === g.day || (!back && g.pending.length > 1) || (!sure && !chance(g, back ? 75 : 45))) return false;
   const busy = [...g.board, ...g.active].filter((q) => q.tale).length > 1 || g.day > LONG_NIGHT - 5;
   const ready: string[][] = (back ?? g.roster).flatMap((a) => {
     if (!g.roster.includes(a) || a.questId || !a.cast || isBorrowed(a) || a.corruption >= 100) return [];
     const said = g.seen.includes(`${a.cast}Confide`);
     const where = CAST[a.cast].tale.region;
-    if (!said) return a.loyalty >= 52 && a.quests >= 2 ? [[`${a.cast}Confide`, a.id]] : [];
+    if (!said) return a.loyalty >= 52 && a.quests >= (sure ? 1 : 2) ? [[`${a.cast}Confide`, a.id]] : [];
     const can = !busy && a.loyalty >= 58 && levelOf(a) >= 3 && g.day >= (g.flags[`said:${a.cast}`] ?? 0) + 2 && !g.regions[where].lost && g.day >= REGIONS[where].from;
     return can && !g.seen.includes(`${a.cast}Ask`) ? [[`${a.cast}Ask`, a.id]] : [];
   });
@@ -186,6 +187,13 @@ function confide(g: Game, back?: Adventurer[]): boolean {
   g.flags.talked = g.day;
   g.flags[`said:${event.replace(/(Confide|Ask)$/, "")}`] = g.day;
   g.pending.splice(back ? 1 : g.pending.length, 0, { t: "event", event, hero });
+  return true;
+}
+
+/** An evening with one of them. If there is something they have been meaning to say, they say it. */
+export function sitWith(g: Game, id: string): boolean {
+  if (!sit(g, id)) return false;
+  confide(g, g.roster.filter((a) => a.id === id), true);
   return true;
 }
 
@@ -210,7 +218,7 @@ function oldCaptain(g: Game) {
 function overnight(g: Game, a: Adventurer, report: DayReport) {
   const mods = ownMods(a);
   const away = !!a.questId;
-  a.loyalty = clamp(a.loyalty + [-2, 0, 2][a.pay + 1] + (mods.loyaltyDay ?? 0) + (away ? 0 : g.rooms.bar * 0.5) + (g.flags.cat && !away ? 0.25 : 0));
+  a.loyalty = clamp(a.loyalty + [-2, 0, 2][a.pay + 1] + (mods.loyaltyDay ?? 0) + (away ? 0 : g.rooms.bar * 0.5) + (g.flags.cat && !away ? 0.25 : 0) + (g.flags["origin:fiddler"] ? 0.7 : 0));
   if (away) return;
   if (a.wounds > 0) {
     a.wounds = Math.max(0, a.wounds - Math.ceil(maxHp(a) * (0.15 + g.rooms.beds * 0.09 + (mods.healDay ?? 0) / 100)));
@@ -336,6 +344,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   g.stash.push(...r.items);
   const foul = q.kind === "siege" || q.kind === "raid" ? 0 : REGIONS[q.region].corrupt * (g.flags.answered ? 0.75 : 1) * (q.kind === "delve" ? 0.6 : 1) + (q.kind === "hollow" ? 8 : 0);
 
+  let carried = false;
   const dead: Adventurer[] = [];
   const people = r.people.map((p) => p.a);
   // The first job is for learning on. They come home from it, whatever it did to them.
@@ -347,10 +356,12 @@ function conclude(g: Game, q: Quest, r: Result) {
     a.kills += p.kills;
     g.totals.kills += p.kills;
     const max = maxHp(a);
-    const died = p.down && q.kind !== "siege" && !first && chance(g, r.win ? DIFFICULTY[g.difficulty].death * 0.3 : DIFFICULTY[g.difficulty].death);
+    const lost = p.down && q.kind !== "siege" && !first && chance(g, r.win ? DIFFICULTY[g.difficulty].death * 0.3 : DIFFICULTY[g.difficulty].death);
+    const died = lost && !isKeeper(a);
+    if (lost && !died) carried = true;
     a.wounds = Math.min(max - 1, Math.round((1 - Math.min(1, p.hp + (r.win && !p.down && q.kind !== "delve" ? 0.12 : 0))) * max));
     const corruption = Math.round(foul * (0.7 + next(g) * 0.6) * Math.max(0.1, 1 + (partyMods(a, people, g).corruptPct ?? 0) / 100) * (r.win ? 1 : 1.5));
-    a.corruption = clamp(a.corruption + corruption);
+    taint(a, a.corruption + corruption);
     a.loyalty = clamp(a.loyalty + (r.win ? 4 : -5));
     const levels = died ? 0 : giveXp(g, a, r.xp);
     if (died) dead.push(a);
@@ -377,6 +388,8 @@ function conclude(g: Game, q: Quest, r: Result) {
   // After the last night nobody counts the takings.
   if (q.kind === "siege") return void (r.win ? g.pending.unshift({ t: "event", event: "reckoning" }) : end(g, false, "siege"));
   g.pending.unshift({ t: "outcome", outcome: out });
+  // You do not die out there. Somebody always brings you home, and it is never one of yours.
+  if (carried) g.pending.splice(1, 0, { t: "event", event: "carriedHome", hero: KEEPER });
 
   if (r.win && q.boss) {
     g.bosses.push(q.boss);
@@ -415,19 +428,18 @@ function conclude(g: Game, q: Quest, r: Result) {
   }
   if (q.kind === "hunt" || q.kind === "delve") g.flags[titleKey(q.kind, q.region, q.title)] = g.day;
   const buried = dead.find((a) => g.fallen.some((f) => f.who.id === a.id && f.cause === "battle"));
-  if (buried && !g.seen.includes("firstGrave") && !g.flags.marraGone && g.roster.length) {
+  if (buried && !g.seen.includes("firstGrave") && !g.flags.marraGone) {
     g.seen.push("firstGrave");
     g.pending.push({ t: "event", event: "firstGrave", hero: buried.id });
   }
   // The road loosens tongues, and the good ones are never at home for long. The night they come back is the night they talk.
   if (r.win && !dead.length && ["hunt", "delve", "reclaim"].includes(q.kind)) confide(g, people);
-  if (!g.roster.length && g.gold < 75) end(g, false, "empty");
 }
 
 function mourn(g: Game, a: Adventurer, q: Quest, foul: number) {
   g.roster = g.roster.filter((x) => x !== a);
   // Where the Whisper is thick, the dead do not always stay down.
-  if (foul >= 9 && chance(g, 45 + a.corruption / 2)) turnHollow(g, a, q.region);
+  if (foul >= 9 && !g.flags["origin:sexton"] && chance(g, 45 + a.corruption / 2)) turnHollow(g, a, q.region);
   else {
     for (const i of Object.values(a.gear)) if (i) g.stash.push(i);
     g.fallen.push({ who: { ...a, gear: {} }, day: g.day, cause: "battle", region: q.region });

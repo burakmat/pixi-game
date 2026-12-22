@@ -1,8 +1,16 @@
 import { AFFIXES, BANNERS, ITEMS, RARITY, type BannerCond } from "../content/items";
 import { CAST } from "../content/cast";
+import { ORIGIN } from "../content/keeper";
 import { CLASS, NAMES, RACE, ROLLED_BAD, ROLLED_GOOD, SKILLS, SKILL_LEVELS, SKILL_TREE, TRAITS } from "../content/people";
+import { isKeeperLook, unpackFace } from "../pixel/face";
 import { chance, int, pick, weighted } from "./rng";
 import { CLASSES, RACES, STATS, type Adventurer, type ClassId, type Game, type Item, type ModKey, type Mods, type Stats } from "./types";
+
+/** You are in the book like everybody else, under this. */
+export const KEEPER = "keeper";
+export const isKeeper = (a: { id: string }) => a.id === KEEPER;
+/** You can be taken a long way, but not all of it. */
+export const taint = (a: Adventurer, n: number) => void (a.corruption = Math.max(0, Math.min(isKeeper(a) ? 90 : 100, Math.round(n))));
 
 export const LEVEL_XP = [0, 100, 250, 450, 720, 1060, 1480, 2000, 2650, 3400];
 export const POINTS_PER_LEVEL = 3;
@@ -38,6 +46,7 @@ export function ownMods(a: Adventurer): Mods {
   addMods(out, RACE[a.race]);
   addMods(out, CLASS[a.cls].gift);
   if (a.cast) addMods(out, CAST[a.cast]?.quirk);
+  if (isKeeperLook(a.look)) addMods(out, ORIGIN[unpackFace(a.look).origin].mods);
   for (const t of a.traits) addMods(out, TRAITS[t].mods);
   for (const s of a.skills) addMods(out, SKILLS[s]);
   for (const item of Object.values(a.gear)) if (item) addMods(out, itemMods(item));
@@ -120,6 +129,7 @@ export const WAGE_PAY = { "-1": 0.75, "0": 1, "1": 1.3 } as const;
 
 /** Daily wage. Grows with level, not with points spent, so building someone up is never a trap. */
 export function wageOf(a: Adventurer): number {
+  if (isKeeper(a)) return 0;
   const mods = ownMods(a);
   const base = 7 + levelOf(a) * 3;
   return Math.max(0, Math.round(base * Math.max(0, 1 + (mods.wagePct ?? 0) / 100) * WAGE_PAY[`${a.pay}`]));

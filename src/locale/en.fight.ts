@@ -95,7 +95,7 @@ export const mod: Record<string, string> = {
   burn: "Hits set enemies on fire", poison: "Hits poison", slow: "Hits slow", cleave: "Blows also catch a second enemy for {u}%", taunt: "Enemies within three steps go for them first", lastStand: "Survives one killing blow each fight",
   dive: "Walks through enemies, and always strikes from the flank", healShield: "Healing also leaves a shield, {u}% as big", revive: "Once a fight, stops someone from falling", soloPct: "{n}% damage and health when sent alone",
   vsUndead: "{n}% damage to the undead and the Hollow", vsBeast: "{n}% damage to beasts and things of the frost", vsBoss: "{n}% damage to bosses", still: "{n}% damage if they have not walked", jolt: "{n}% hurt from shoving people into things",
-  partyRegen: "The whole party heals {u}% every round", partyDodge: "The whole party takes {u}% less from arrows and spells", freeOrder: "One free ember each fight", frenzy: "Up close, catches friends beside them too",
+  partyRegen: "The whole party heals {u}% every round", partyDmg: "The whole party deals {u}% more", partyDodge: "The whole party takes {u}% less from arrows and spells", freeOrder: "One free ember each fight", frenzy: "Up close, catches friends beside them too",
   pack: "{n}% damage for every friend beside the same target", guards: "Whoever stands beside it takes {u}% less", ghost: "Walks through anything", rises: "Gets up again, unless someone stands on the bones or it burned",
   goldPct: "{n}% quest gold", xpPct: "{n}% experience", wagePct: "{n}% wages", check: "{n} to dice rolls", corruptPct: "{n}% corruption taken", loyaltyDay: "{n} loyalty a day", luck: "{n} luck",
 };

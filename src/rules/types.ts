@@ -56,6 +56,8 @@ export interface Adventurer {
   corruption: number;
   wounds: number;
   questId?: string;
+  /** A move somebody showed them. Only the keeper learns this way. */
+  learned?: string;
   joined: number;
   quests: number;
   kills: number;
@@ -127,7 +129,9 @@ export type Pending =
   | { t: "delve"; questId: string; depth: number; gold: number; xp: number; items: Item[]; event: string; hero: string; seen: string[] }
   | { t: "outcome"; outcome: Outcome }
   | { t: "omen"; boss: string }
-  | { t: "chapter"; n: number };
+  | { t: "chapter"; n: number }
+  /** The first night, before there is anybody to play. */
+  | { t: "opening" };
 
 export interface ChronicleEntry {
   day: number;
@@ -157,7 +161,7 @@ export interface Legacy {
 export type Ending = "burn" | "name" | "dark";
 
 export interface Game {
-  v: 2;
+  v: 3;
   legacy?: Legacy;
   guild: string;
   difficulty: Difficulty;
@@ -187,6 +191,6 @@ export interface Game {
   pending: Pending[];
   chronicle: ChronicleEntry[];
   report?: DayReport;
-  over?: { win: boolean; reason: "siege" | "ruin" | "empty"; day: number; ending?: Ending };
+  over?: { win: boolean; reason: "siege" | "ruin"; day: number; ending?: Ending };
   totals: { quests: number; lost: number; gold: number; kills: number };
 }

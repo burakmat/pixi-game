@@ -1,3 +1,4 @@
+import { keeperOf, others } from "./keeper";
 import { levelOf } from "./people";
 import type { Game, Legacy } from "./types";
 
@@ -11,7 +12,7 @@ export function decode(text: string | null | undefined): Game | undefined {
   if (!text) return undefined;
   try {
     const g = JSON.parse(text) as Game;
-    return g?.v === 2 && Array.isArray(g.roster) ? g : undefined;
+    return g?.v === 3 && Array.isArray(g.roster) ? g : undefined;
   } catch {
     return undefined;
   }
@@ -44,7 +45,9 @@ export function remember(g: Game) {
   const entry: PastGuild = { guild: g.guild, day: g.day, win: !!g.over?.win, difficulty: g.difficulty, quests: g.totals.quests };
   try {
     store()?.setItem(PAST, JSON.stringify([entry, ...pastGuilds()].slice(0, 12)));
-    const best = [...g.roster, ...g.fallen.filter((f) => f.day > 0).map((f) => f.who)].sort((a, b) => levelOf(b) - levelOf(a) || b.kills - a.kills)[0];
+    // A keeper who lost the house is the one who walks. Otherwise it is the best of the people they had.
+    const lost = !g.over?.win || g.over.ending === "dark";
+    const best = lost ? keeperOf(g) : [...others(g), ...g.fallen.filter((f) => f.day > 0).map((f) => f.who)].sort((a, b) => levelOf(b) - levelOf(a) || b.kills - a.kills)[0];
     if (best && g.day > 10) store()?.setItem(LEGACY, JSON.stringify({ who: best, guild: g.guild } satisfies Legacy));
   } catch {
     // See save().

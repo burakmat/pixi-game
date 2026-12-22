@@ -1,6 +1,7 @@
 import { REGIONS } from "../content/world";
 import { EVENTS, type Choice, type Effect, type EventDef, type Who } from "../content/events";
-import { addBond, bondOf, BOND_FRIEND, giveXp, levelOf, newcomer, maxHp, ownMods, partyMods, totalStats } from "./people";
+import { others } from "./keeper";
+import { addBond, bondOf, BOND_FRIEND, giveXp, isKeeper, KEEPER, levelOf, newcomer, maxHp, ownMods, partyMods, taint, totalStats } from "./people";
 import { houseQuest, makeItem, makeQuest, newBanner, raidQuest, taleQuest } from "./quests";
 import { int, pick, shuffle, weighted } from "./rng";
 import type { Adventurer, Game, Item, Pending, Quest, RegionId, StatKey } from "./types";
@@ -28,7 +29,9 @@ export interface Change {
   id?: string;
 }
 
-const home = (g: Game) => g.roster.filter((a) => !a.questId);
+/** The scenes are told to you, so none of them is about you. */
+const home = (g: Game) => others(g).filter((a) => !a.questId);
+const yours = (from: Adventurer[]) => { const rest = from.filter((a) => !isKeeper(a)); return rest.length ? rest : from; };
 export const partyOf = (g: Game, q: Quest) => q.party.map((id) => g.roster.find((a) => a.id === id)).filter((a): a is Adventurer => !!a);
 
 function heroFor(g: Game, def: EventDef, from: Adventurer[]): Adventurer | undefined {
@@ -48,6 +51,7 @@ function heroFor(g: Game, def: EventDef, from: Adventurer[]): Adventurer | undef
 }
 
 export function castEvent(g: Game, id: string, from: Adventurer[], questId?: string): EventPending | undefined {
+  from = from.filter((a) => !isKeeper(a));
   const def = EVENTS[id];
   const hero = heroFor(g, def, from);
   if (def.hero && !hero) return undefined;
@@ -61,7 +65,7 @@ export function castEvent(g: Game, id: string, from: Adventurer[], questId?: str
 }
 
 export function rollEvent(g: Game, at: "tavern" | "road", quest?: Quest): EventPending | undefined {
-  const from = quest ? partyOf(g, quest) : home(g);
+  const from = quest ? partyOf(g, quest).filter((a) => !isKeeper(a)) : home(g);
   if (!from.length) return undefined;
   const pool = shuffle(g, Object.keys(EVENTS).filter((id) => {
     const e = EVENTS[id];
@@ -86,7 +90,7 @@ export function delveRoom(g: Game, d: DelvePending) {
   const rooms = Object.keys(EVENTS).filter((e) => EVENTS[e].at === "delve" && e !== "dHeart" && !d.seen.includes(e));
   d.event = d.depth >= 5 ? "dHeart" : pick(g, rooms);
   d.seen.push(d.event);
-  d.hero = pick(g, partyOf(g, q)).id;
+  d.hero = pick(g, yours(partyOf(g, q))).id;
 }
 
 /** Where trouble comes from, when it comes to you. */
@@ -104,7 +108,7 @@ export function bonusFor(g: Game, p: EventPending | DelvePending, a: Adventurer,
 /** Away from home the best person for the job steps up. */
 export function checker(g: Game, p: EventPending | DelvePending, stat: StatKey): Adventurer | undefined {
   const q = p.questId ? g.active.find((x) => x.id === p.questId) : undefined;
-  const from = q ? partyOf(g, q) : g.roster.filter((a) => a.id === p.hero);
+  const from = q ? yours(partyOf(g, q)) : g.roster.filter((a) => a.id === p.hero);
   const pool = from.length ? from : home(g);
   // If the scene is about one of them, it is theirs to get right or wrong.
   const theirs = p.t === "event" && EVENTS[p.event].hero ? pool.find((a) => a.id === p.hero) : undefined;
@@ -119,6 +123,7 @@ export const checkOdds = (bonus: number, dc: number) => Math.max(5, Math.min(95,
 
 export function choiceOpen(g: Game, p: EventPending | DelvePending, c: Choice): boolean {
   if ((c.needs && !g.flags[c.needs]) || c.unless?.some((f) => g.flags[f])) return false;
+  if (c.origin && p.questId && !g.active.find((x) => x.id === p.questId)?.party.includes(KEEPER)) return false;
   if ((c.gold ?? 0) > g.gold || (c.embers ?? 0) > g.embers) return false;
   // With nobody home there is nobody to try it.
   if (c.check && !checker(g, p, c.check.stat)) return false;
@@ -236,7 +241,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       r.changes.push({ k: "loyalty", n: e.n, who: nameFor(g, p, e.who) });
       break;
     case "corruption":
-      for (const a of people(g, p, e.who)) a.corruption = clamp(a.corruption + (e.n > 0 ? e.n * (1 + (ownMods(a).corruptPct ?? 0) / 100) : e.n));
+      for (const a of people(g, p, e.who)) taint(a, a.corruption + (e.n > 0 ? e.n * (1 + (ownMods(a).corruptPct ?? 0) / 100) : e.n));
       r.changes.push({ k: "corruption", n: e.n, who: nameFor(g, p, e.who) });
       break;
     case "wound":
@@ -274,7 +279,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       break;
     }
     case "recruit": {
-      if (g.roster.length >= rosterCap(g)) {
+      if (others(g).length >= rosterCap(g)) {
         g.rep += 8;
         r.changes.push({ k: "full" }, { k: "rep", n: 8 });
         break;
@@ -322,8 +327,9 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       break;
     }
     case "raid": {
-      const able = home(g).filter((a) => a.wounds < maxHp(a) * 0.75).sort((a, b) => levelOf(b) - levelOf(a)).slice(0, 6);
-      const party = able.length ? able : home(g).slice(0, 6);
+      const here = g.roster.filter((a) => !a.questId);
+      const able = here.filter((a) => a.wounds < maxHp(a) * 0.75).sort((a, b) => Number(isKeeper(b)) - Number(isKeeper(a)) || levelOf(b) - levelOf(a)).slice(0, 5);
+      const party = able.length ? able : here.slice(0, 5);
       const q = e.house ? houseQuest(g, party.map((a) => a.id)) : raidQuest(g, worstRegion(g), party.map((a) => a.id));
       for (const a of party) a.questId = q.id;
       g.active.push(q);
@@ -342,6 +348,10 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       strike(g, e.id, p.hero);
       r.changes.push({ k: "step" });
       log(g, "bargain");
+      break;
+    case "step":
+      g.flags.steps = (g.flags.steps ?? 0) + 1;
+      r.changes.push({ k: "step" });
       break;
     case "tale": g.board.unshift(taleQuest(g, e.tale, p.hero!)); break;
     case "ending":

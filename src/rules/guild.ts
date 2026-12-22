@@ -1,7 +1,8 @@
 import { BANNERS, ITEMS } from "../content/items";
 import { SKILL_TREE } from "../content/people";
 import { ROOMS } from "../content/world";
-import { hireCost, openSkillTier } from "./people";
+import { originOf, others } from "./keeper";
+import { hireCost, isKeeper, openSkillTier } from "./people";
 import { hollowQuest, makeItem, priceOf, sellPrice } from "./quests";
 import { chance } from "./rng";
 import { isOpen } from "./story";
@@ -11,7 +12,7 @@ export const REP_LEVELS = [0, 40, 100, 180, 280, 400];
 export const guildLevel = (g: Pick<Game, "rep">) => REP_LEVELS.filter((r) => g.rep >= r).length;
 export const rosterCap = (g: Game) => 5 + guildLevel(g) - 1;
 export const bannerSlots = (g: Game) => 1 + Math.floor(guildLevel(g) / 2);
-export const emberMax = (g: Pick<Game, "rooms" | "flags">) => 3 + g.rooms.hearth - (g.flags.lostCoal ?? 0);
+export const emberMax = (g: Pick<Game, "rooms" | "flags">) => 3 + g.rooms.hearth + (g.flags["origin:lamplighter"] ? 1 : 0) - (g.flags.lostCoal ?? 0);
 
 export function log(g: Game, k: string, p?: Record<string, string | number>) {
   g.chronicle.push({ day: g.day, k, p });
@@ -39,7 +40,7 @@ const find = (g: Game, id: string) => g.roster.find((a) => a.id === id);
 export const askingPrice = (g: Game, a: Adventurer) => (isOpen(g, "board") ? hireCost(a) : 0);
 export function hire(g: Game, id: string): boolean {
   const a = g.candidates.find((c) => c.id === id);
-  if (!a || !isOpen(g, "bar") || g.gold < askingPrice(g, a) || g.roster.length >= rosterCap(g)) return false;
+  if (!a || !isOpen(g, "bar") || g.gold < askingPrice(g, a) || others(g).length >= rosterCap(g)) return false;
   g.gold -= askingPrice(g, a);
   if (!isOpen(g, "board")) g.pending.push({ t: "event", event: "marraBoard" });
   g.candidates = g.candidates.filter((c) => c !== a);
@@ -51,7 +52,7 @@ export function hire(g: Game, id: string): boolean {
 
 export function dismiss(g: Game, id: string): boolean {
   const a = find(g, id);
-  if (!a || a.questId || g.roster.length <= 1) return false;
+  if (!a || a.questId || isKeeper(a)) return false;
   for (const slot of Object.keys(a.gear) as Slot[]) unequip(g, id, slot);
   g.roster = g.roster.filter((x) => x !== a);
   g.fallen.push({ who: a, day: g.day, cause: "left" });
@@ -124,12 +125,13 @@ export function setPay(g: Game, id: string, pay: Adventurer["pay"]): boolean {
   a.pay = pay;
   return true;
 }
+export const cleanseBy = (g: Game) => (originOf(g) === "witch" ? 34 : 22);
 /** An ember burned over someone eats into what the Whisper has of them. */
 export function cleanse(g: Game, id: string): boolean {
   const a = find(g, id);
   if (!a || !isOpen(g, "cleanse") || a.questId || g.embers < 1 || a.corruption <= 0) return false;
   g.embers--;
-  a.corruption = Math.max(0, a.corruption - 22);
+  a.corruption = Math.max(0, a.corruption - cleanseBy(g));
   return true;
 }
 

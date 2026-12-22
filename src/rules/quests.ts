@@ -2,7 +2,8 @@ import { AFFIXES, BANNERS, ITEMS, RARITY } from "../content/items";
 import { CAST } from "../content/cast";
 import { BOSSES, ENEMIES, LONG_NIGHT, REGIONS, REGION_IDS } from "../content/world";
 import type { BattleSetup } from "./battle";
-import { levelOf } from "./people";
+import { household } from "./keeper";
+import { KEEPER, levelOf } from "./people";
 import { chance, int, next, pick, weighted } from "./rng";
 import { isOpen } from "./story";
 import type { Adventurer, Game, Item, Quest, QuestKind, Rarity, RegionId } from "./types";
@@ -115,12 +116,12 @@ export function refillBoard(g: Game) {
 
 export function bossQuest(g: Game, boss: string): Quest {
   const b = BOSSES[boss];
-  return makeQuest(g, b.region, "boss", { boss, level: b.level, enemies: [boss, ...b.guard], gold: b.gold, xp: 120 + b.level * 38, rep: 40, loot: b.loot, days: 2, expires: 999 });
+  return makeQuest(g, b.region, "boss", { boss, level: b.level, enemies: [boss, ...b.guard], gold: b.gold, xp: 120 + b.level * 38, rep: 40, loot: b.loot, days: 1, expires: 999 });
 }
 
 export function hollowQuest(g: Game, who: Adventurer, region: RegionId): Quest {
   const level = Math.max(2, Math.min(levelOf(who) + 1, Math.round(dayLevel(g.day) + 0.5)));
-  return makeQuest(g, region, "hollow", { hollowId: who.id, level, enemies: ["cultist", "hollow"], gold: 60, xp: 90 + level * 26, rep: 15, days: 2, expires: 999 });
+  return makeQuest(g, region, "hollow", { hollowId: who.id, level, enemies: ["cultist", "hollow"], gold: 60, xp: 90 + level * 26, rep: 15, days: 1, expires: 999 });
 }
 
 export function reclaimQuest(g: Game, region: RegionId): Quest {
@@ -142,14 +143,14 @@ export function raidQuest(g: Game, region: RegionId, party: string[]): Quest {
 /** The people you kept the last house with. They would like you to come home. */
 export function houseQuest(g: Game, party: string[]): Quest {
   const q = raidQuest(g, "deep", party);
-  return { ...q, title: 1, gold: 0, enemies: ["hollow", "hollow", "cultist", "hollow", "cultist"].slice(0, Math.max(3, party.length + 1)) };
+  return { ...q, title: 1, gold: 0, enemies: ["cultist", "hollow"].slice(0, Math.max(1, party.length - 3)) };
 }
 export function truthQuest(g: Game): Quest {
-  return makeQuest(g, "deep", "truth", { level: 9, enemies: ["warden", "gazer", "hollow", "cultist"], gold: 0, xp: 420, rep: 60, loot: "rare", days: 2, expires: 999 });
+  return makeQuest(g, "deep", "truth", { level: 9, enemies: ["warden", "gazer", "hollow", "cultist"], gold: 0, xp: 420, rep: 60, loot: "rare", days: 1, expires: 999 });
 }
 
 export function siegeQuest(g: Game): Quest {
-  return makeQuest(g, "deep", "siege", { level: 21, enemies: ["hollow", "cultist", "hollow", "ghoul", "cultist"], days: 0, gold: 0, xp: 0, rep: 0, expires: 999 });
+  return makeQuest(g, "deep", "siege", { hero: KEEPER, level: 16, enemies: ["hollow", "cultist", "hollow", "ghoul", "cultist"], days: 0, gold: 0, xp: 0, rep: 0, expires: 999 });
 }
 
 export const lostRegions = (g: Game) => REGION_IDS.filter((r) => g.regions[r].lost);
@@ -178,6 +179,7 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
     const h = g.hollows.find((a) => a.id === q.hollowId);
     if (h) base.hollows = [h];
   }
+  if (q.kind === "raid" && q.region === "deep") base.hollows = household(q.level);
   if (q.kind === "raid") Object.assign(base, { noRecall: true, door: DOOR.raid + q.level * 5 });
   if (q.kind === "siege") {
     base.tougher = DIFFICULTY[g.difficulty].tougher * siegeStrength(g);

@@ -79,7 +79,7 @@ export const world = {
     quest: "{title}: done. {name} led.", failed: "{title}: it went badly for {name}'s party.",
     founded: "{guild} lit the last hearth.", joined: "{name} joined the guild.", left: "{name} left for good.", dismissed: "{name} was let go.", fell: "{name} fell in {region}.", turned: "{name} walked into the dark and did not come back.",
     held: "{name} was held to the fire until morning, and stayed.", returned: "{name} came home.", freed: "{name} was laid to rest.", vengeful: "{name} swore to avenge {friend}.", unpaid: "Nobody was paid.", omen: "{boss} was sighted.",
-    boss: "{boss} was defeated.", lost: "{region} went dark.", reclaimed: "{region} was taken back.", built: "Work on the hall: {room}.", won: "Morning came. {guild} had kept the fire.", siege: "The hearth went out.", ruin: "The guild broke up. There was no money left to keep the fire.", empty: "The hall stood empty.",
+    boss: "{boss} was defeated.", lost: "{region} went dark.", reclaimed: "{region} was taken back.", built: "Work on the hall: {room}.", won: "Morning came. {guild} had kept the fire.", siege: "The hearth went out.", ruin: "The guild broke up. There was no money left to keep the fire.",
   },
   omen: {
     grukthak: ["Drums in the marsh", "Gruk'thak Bone-Eater has come down to Grubfang with a warband and made his den in the thirty-seventh hall. There are gnawed bones on the step. People say that settles what happened there. The bar of the door is whole, and leaning against the wall inside. While he lives, the marsh will fall faster. Your people should be ready before they go."],
@@ -91,7 +91,6 @@ export const world = {
     winTitle: "Morning", winText: "The longest night is over. Grey light comes in under the shutters, and there is a fire burning to meet it. Thirty-nine halls never saw this.",
     siegeTitle: "The hearth went out", siegeText: "They held for as long as they could. In the morning the wood was stacked and the ash was cold. There are no more hearths on the road.",
     ruinTitle: "The guild broke up", ruinText: "Three nights without wages. They left one at a time, and each of them looked back at the smoke. The last one banked the fire and shut the door. It was cold by evening.",
-    emptyTitle: "Nobody left", emptyText: "The chairs are still pulled out from the table. The fire burned down with no one to feed it, and the snow has covered the step.",
     stood: "Still standing", gone: "Gone", again: "Light another hearth", story: "Read the chronicle", stats: "{quests} quests done, {lost} lost, {kills} foes put down, {gold} gold earned.",
   },
 };

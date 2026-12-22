@@ -8,7 +8,7 @@ const runs = Array.from({ length: +n }, (_, i) => playGame(1000 + i * 77, diffic
 const avg = (f: (g: (typeof runs)[number]) => number) => (runs.reduce((s, g) => s + f(g), 0) / runs.length).toFixed(1);
 const count = (f: (g: (typeof runs)[number]) => boolean) => runs.filter(f).length;
 console.log(`${n} games on ${difficulty}, skill ${skill}`);
-console.log("won", count((g) => !!g.over?.win), "| lost siege", count((g) => g.over?.reason === "siege" && !g.over.win), "| ruin", count((g) => g.over?.reason === "ruin"), "| empty", count((g) => g.over?.reason === "empty"), "| unfinished", count((g) => !g.over));
+console.log("won", count((g) => !!g.over?.win), "| lost siege", count((g) => g.over?.reason === "siege" && !g.over.win), "| ruin", count((g) => g.over?.reason === "ruin"), "| unfinished", count((g) => !g.over));
 console.log("end day", avg((g) => g.day), "gold", avg((g) => g.gold), "earned", avg((g) => g.totals.gold), "rep", avg((g) => g.rep));
 console.log("quests won", avg((g) => g.totals.quests), "lost", avg((g) => g.totals.lost), "bosses", avg((g) => g.bosses.length), "regions lost", avg((g) => Object.values(g.regions).filter((r) => r.lost).length));
 console.log("dead", avg((g) => g.fallen.filter((f) => f.cause === "battle").length), "turned", avg((g) => g.fallen.filter((f) => f.cause === "hollow").length), "left", avg((g) => g.fallen.filter((f) => f.cause === "left").length));

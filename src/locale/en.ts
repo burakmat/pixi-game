@@ -2,15 +2,19 @@ import { clerics } from "./cast/clerics";
 import { mages } from "./cast/mages";
 import { rogues } from "./cast/rogues";
 import { warriors } from "./cast/warriors";
+import { talk } from "./cast/talk";
 import type { CastText } from "./cast/types";
 import { events } from "./en.events";
 import { area, coach, does, fightUi, ground, mod, move, status } from "./en.fight";
+import { chat, face, lost, opening, origin, originLines } from "./en.keeper";
 import { jobs } from "./en.quests";
 import { story, storyEvents } from "./en.story";
 import { world } from "./en.world";
 
 const cast: Record<string, CastText> = { ...warriors, ...mages, ...clerics, ...rogues };
 const theirs = Object.fromEntries(Object.entries(cast).flatMap(([id, c]) => [[`${id}Confide`, c.confide], [`${id}Ask`, c.ask], [`${id}End`, c.end]]));
+const said: Record<string, { title: string; text: string; c: [string, string, string?][] }> = { ...events, ...storyEvents, ...theirs };
+for (const [id, lines] of Object.entries(originLines)) said[id] = { ...said[id], c: [...said[id].c, ...lines] };
 
 export const en = {
   title: "The Last Hearth",
@@ -114,6 +118,7 @@ export const en = {
   end: { ...world.end },
   story,
   cast,
-  events: { ...events, ...storyEvents, ...theirs },
+  talk, opening, lost, face, origin, chat,
+  events: said,
 };
 export type Locale = typeof en;
