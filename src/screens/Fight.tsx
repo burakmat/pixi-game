@@ -6,7 +6,7 @@ import { ENEMIES } from "../content/world";
 import { concludeBattle, useStore } from "../game/store";
 import { raw, t } from "../locale";
 import type { CastText } from "../locale/cast/types";
-import { alive, autoTurn, canStand, caught, cooldown, ember, endTurn, forecast, heroes, mayWalk, ordersLeft, preview, reach, ready, recall, spentMove, startBattle, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type Unit } from "../rules/battle";
+import { alive, autoTurn, canStand, caught, cooldown, ember, endTurn, finish, forecast, heroes, mayWalk, ordersLeft, preview, reach, ready, recall, spentMove, startBattle, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Unit } from "../rules/battle";
 import { partyOf } from "../rules/events";
 import { TILES, xOf } from "../rules/field";
 import { setupFor } from "../rules/quests";
@@ -37,10 +37,26 @@ function rush(b: Battle, u: Unit, foe: Unit) {
   return spot && { id, tile: spot.tile };
 }
 
+/** Any fight, whoever asked for it. */
+export interface Bout {
+  setup: BattleSetup;
+  name: string;
+  /** Said as it begins. */
+  where: string;
+  horn?: boolean;
+  /** Can an ember give someone a second turn yet? */
+  again?: boolean;
+  done(b: Battle): void;
+}
 export function Fight({ questId }: { questId: string }) {
   const g = useRef(useStore().game!).current;
   const q = g.active.find((x) => x.id === questId)!;
-  const people = useRef([...g.roster, ...g.hollows]).current;
+  const setup = useRef(setupFor(g, q, partyOf(g, q))).current;
+  return <Bout setup={setup} name={questName(g, q)} horn={q.kind === "hunt" || q.kind === "tale"} again={isOpen(g, "again")} done={(b) => concludeBattle(questId, b)}
+    where={q.kind === "siege" ? t("ui.siegeOpen") : q.kind === "raid" ? t("ui.raidOpen") : t("ui.arrived", { region: t(`region.${q.region}`) })} />;
+}
+export function Bout({ setup, name, where, horn, again = false, done: tell }: Bout) {
+  const people = useRef([...setup.party, ...(setup.reserve ?? []), ...[setup, ...(setup.later ?? [])].flatMap((w) => w.hollows ?? [])]).current;
   const [version, redraw] = useReducer((n: number) => n + 1, 0);
   const [begun, setBegun] = useState(false);
   const [sel, setSel] = useState<number>();
@@ -58,7 +74,7 @@ export function Fight({ questId }: { questId: string }) {
   const [banner, setBanner] = useState<{ text: string; side: 0 | 1; key: number }>();
   const [learned, setLearned] = useState<Lesson[]>(() => JSON.parse(kept(LEARNED) ?? "[]") as Lesson[]);
   const at = useRef<Battle>(undefined);
-  at.current ??= startBattle(setupFor(g, q, partyOf(g, q)));
+  at.current ??= startBattle(setup);
   const b = at.current;
   const past = useRef<Battle[]>([]);
   const scene = useRef<BattleScene>(undefined);
@@ -73,7 +89,7 @@ export function Fight({ questId }: { questId: string }) {
   const conclude = () => {
     if (done.current) return;
     done.current = true;
-    concludeBattle(questId, at.current!);
+    tell(finish(at.current!));
   };
   const person = (id: number) => people.find((a) => a.id === at.current!.units.find((u) => u.id === id)?.who);
   const words = (a?: Adventurer) => (a?.cast ? (raw(`cast.${a.cast}`) as CastText) : undefined);
@@ -228,7 +244,7 @@ export function Fight({ questId }: { questId: string }) {
   };
   const bid = (o: Order) => {
     if (!mine) return;
-    if (ordersLeft(b) <= 0 || (o === "again" && !isOpen(g, "again"))) return play("no");
+    if (ordersLeft(b) <= 0 || (o === "again" && !again)) return play("no");
     setMove(undefined);
     setOrder(order === o ? undefined : o);
     play("click");
@@ -269,7 +285,7 @@ export function Fight({ questId }: { questId: string }) {
   };
   const go = () => {
     if (begun) return;
-    play(q.kind === "hunt" || q.kind === "tale" ? "send" : "boom");
+    play(horn ? "send" : "boom");
     setBegun(true);
     scene.current!.home();
     setSel(pickNext());
@@ -359,9 +375,9 @@ export function Fight({ questId }: { questId: string }) {
       {begun && !busy && !b.over && <div className="chips" aria-hidden="true">{later.units.filter((u) => u.hp > 0).map((u) => <Chip key={u.id} b={later} u={u} soon={soon} head={scene.current?.headOf(u.id)} seen={plan?.seen?.get(u.id)} moved={b.units.find((x) => x.id === u.id)?.tile !== u.tile} />)}</div>}
 
       <div className="fight-top">
-        <div className="fight-name"><b>{questName(g, q)}</b>
+        <div className="fight-name"><b>{name}</b>
           {begun && <span>{t("fightUi.round", { n: b.round })}{b.hold ? `. ${t(until > 1 ? "fightUi.hold" : "fightUi.holdLast", { n: until })}` : ""}{b.waves.length ? `. ${t("fightUi.waves", { n: b.waves.length })}` : ""}</span>}
-          {begun && b.units.some((u) => u.door) && <span className="warn">{t("fightUi.door")}</span>}
+          {begun && b.units.some((u) => u.door) && <span className="warn"> {t("fightUi.door")}</span>}
         </div>
         {boss && begun && <div className="boss-bar"><b>{nameOf(boss)}</b><span><i style={{ transform: `scaleX(${boss.hp / boss.maxHp})` }} />{boss.phases.map((p, i) => <u key={i} style={{ left: `${p.at * 100}%` }} />)}</span></div>}
         <div className="row">
@@ -376,7 +392,7 @@ export function Fight({ questId }: { questId: string }) {
           <Button look="ember" sound={null} onClick={go} autoFocus>{t("fightUi.begin")}</Button>
         </div>
       )}
-      {!begun && !intro && <div className="face-off"><h2>{questName(g, q)}</h2><p>{q.kind === "siege" ? t("ui.siegeOpen") : q.kind === "raid" ? t("ui.raidOpen") : t("ui.arrived", { region: t(`region.${q.region}`) })}</p></div>}
+      {!begun && !intro && <div className="face-off"><h2>{name}</h2><p>{where}</p></div>}
       {banner && !cut && !line && begun && <p key={banner.key} className={`round-banner s${banner.side}`}>{banner.text}</p>}
       {lesson && !line ? <p className="coach" key={lesson}>{t(`coach.${lesson}`)}</p> : hint && <p className="aim-text">{hint}</p>}
       {mine && !busy && <Plate b={b} tile={hover} name={nameOf} soon={soon} />}
@@ -428,7 +444,7 @@ export function Fight({ questId }: { questId: string }) {
         <div className="orders">
           <div className="ember-count" aria-label={`${t("ui.embers")}: ${left}`}>{Array.from({ length: Math.max(b.embers + b.freeOrders, left) }, (_, i) => <Icon key={i} kind={i < left ? "ember" : "emberOut"} size={1.4} />)}</div>
           <div className="row">
-            {(["mend", "again"] as const).filter((o) => o === "mend" || isOpen(g, "again")).map((o) => <Tip key={o} content={<><b>{t(`fightUi.${o}.0`)}</b><span className="line">{t(`fightUi.${o}.1`)}</span><small>{t("fightUi.key", { key: o === "mend" ? "Q" : "W" })}</small></>}><button type="button" className={`move ${order === o ? "on" : ""}`} disabled={!mine || left <= 0} onClick={() => bid(o)}><Icon kind={o === "mend" ? "m:mend" : "m:again"} size={2.4} /><span>{t(`fightUi.${o}.0`)}</span></button></Tip>)}
+            {(["mend", "again"] as const).filter((o) => o === "mend" || again).map((o) => <Tip key={o} content={<><b>{t(`fightUi.${o}.0`)}</b><span className="line">{t(`fightUi.${o}.1`)}</span><small>{t("fightUi.key", { key: o === "mend" ? "Q" : "W" })}</small></>}><button type="button" className={`move ${order === o ? "on" : ""}`} disabled={!mine || left <= 0} onClick={() => bid(o)}><Icon kind={o === "mend" ? "m:mend" : "m:again"} size={2.4} /><span>{t(`fightUi.${o}.0`)}</span></button></Tip>)}
           </div>
         </div>
         <div className="ends">

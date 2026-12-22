@@ -162,6 +162,7 @@ export interface BattleSetup {
   guild: Pick<Game, "hung" | "bonds" | "embers">;
 }
 
+const LINE: Record<number, number[]> = { 1: [2], 2: [1, 3], 3: [2, 0, 4] };
 export function startBattle(s: BattleSetup): Battle {
   const boss = !!s.hollows?.length || [s, ...(s.later ?? [])].some((w) => w.enemies.some((e) => ENEMIES[e].boss));
   const b: Battle = {
@@ -192,12 +193,20 @@ export function startBattle(s: BattleSetup): Battle {
   const first = wave(s);
   b.waves = (s.later ?? []).map(wave);
   b.reserve = (s.reserve ?? []).map((a) => unitFromAdventurer(a, partyMods(a, s.party, s.guild, boss), b.nextId++, 0));
-  const order = [2, 1, 3, 0, 4];
-  b.units.filter((u) => !u.door).forEach((u, i) => {
-    const a = s.party[i];
-    const front = isKeeperLook(a.look) ? !!ORIGIN_KIT[unpackFace(a.look).origin].row : a.cls === "warrior" || (a.cls === "rogue" && !u.kit.includes("shot"));
-    u.tile = standing(b, 1 + (front ? 1 : 0), order[i % 5]);
-  });
+  const isFront = (a: Adventurer, u: Unit) => isKeeperLook(a.look) ? !!ORIGIN_KIT[unpackFace(a.look).origin].row : a.cls === "warrior" || (a.cls === "rogue" && !u.kit.includes("shot"));
+  const ours = b.units.filter((u) => !u.door).map((u, i) => [u, isFront(s.party[i], u)] as const);
+  // A line with gaps in it: nobody hides anybody, and one blow does not reach two.
+  const taken = new Set<number>();
+  for (const line of [true, false]) {
+    const those = ours.filter(([, f]) => f === line);
+    const rows = line ? (LINE[those.length] ?? [2, 1, 3, 0, 4]) : [2, 1, 3, 0, 4].sort((p, q) => +taken.has(p) - +taken.has(q));
+    those.forEach(([u], i) => {
+      const want = at(line ? 2 : 1, rows[i % 5]);
+      const under = (k: number) => [k - COLS, k + COLS].filter((n) => unitAt(b, n)).length;
+      u.tile = Array.from({ length: TILES }, (_, k) => k).filter((k) => xOf(k) < 4 && free(b, k) && b.tiles[k].k !== "pit").sort((p, q) => dist(p, want) + under(p) * 1.6 - dist(q, want) - under(q) * 1.6 || p - q)[0];
+      taken.add(yOf(u.tile));
+    });
+  }
   for (const u of first) b.units.push(enter(b, u));
   // What somebody is known for takes a moment to come to.
   for (const u of b.units) if (u.kit.length && MOVES[u.kit.at(-1)!].once) u.cds[u.kit.at(-1)!] = 3;

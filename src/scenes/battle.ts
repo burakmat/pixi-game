@@ -24,6 +24,9 @@ const foot = (tile: number): [number, number] => [BOARD_X + xOf(tile) * TW + TW 
 /** A box around a tile, as shares of the picture. The menus lay their buttons over it. */
 export const tileBox = (tile: number) => ({ left: ((BOARD_X + xOf(tile) * TW) / ARENA_W) * 100, top: ((BOARD_Y + yOf(tile) * TH) / ARENA_H) * 100, width: (TW / ARENA_W) * 100, height: (TH / ARENA_H) * 100 });
 
+/** People are drawn two tiles tall. On the board they are a little less, so whoever stands behind can be seen. */
+const SIZE = 0.8;
+
 interface Look {
   key: string;
   make: () => Figure;
@@ -87,7 +90,7 @@ class Body {
     [this.hp, this.maxHp, this.shield, this.ward, this.st] = [u.hp, u.maxHp, u.shield, u.ward, { ...u.st }];
     this.still = tex(`f:${look.key}`, () => f.body);
     this.stepping = tex(`fs:${look.key}`, () => f.step);
-    this.shadow = new Graphics().ellipse(0, 0, 14 * look.size, 5 * look.size).fill({ color: 0x05030a, alpha: 0.42 });
+    this.shadow = new Graphics().ellipse(0, 0, 19 * look.size, 6 * look.size).fill({ color: 0x05030a, alpha: 0.42 });
     const h = f.body.h;
     this.height = h * look.size;
     this.top = (h - topOf(f.body)) * look.size;
@@ -387,18 +390,18 @@ export class BattleScene implements Scene {
 
   // ---- people ----
   private look(u: Unit): Look {
-    if (u.door) return { key: "door", size: 1, make: () => { const p = groundPiece("door", this.region, 0); return { body: p, step: p, hand: [0, 0], grip: [0, 0] }; } };
+    if (u.door) return { key: "door", size: 0.7, make: () => enemyFigure("door") };
     if (u.who) {
       const a = this.people.find((p) => p.id === u.who)!;
       const w = a.gear.weapon;
       const key = `${a.look}:${a.race}:${a.cls}:${w?.base ?? ""}:${w?.tier ?? 0}:${w?.rarity ?? ""}`;
-      if (u.side === 0) return { key, size: 1, make: () => adventurerFigure(a) };
-      return { key: `h:${key}`, size: 1.2, make: () => {
+      if (u.side === 0) return { key, size: SIZE, make: () => adventurerFigure(a) };
+      return { key: `h:${key}`, size: SIZE * 1.15, make: () => {
         const f = adventurerFigure(a);
         return { ...f, body: hollowed(f.body), step: hollowed(f.step), weapon: f.weapon && hollowed(f.weapon) };
       } };
     }
-    return { key: `e:${u.enemy}`, size: ENEMIES[u.enemy!].boss ? 1.25 : 1, make: () => enemyFigure(u.enemy!) };
+    return { key: `e:${u.enemy}`, size: ENEMIES[u.enemy!].boss ? 1 : SIZE, make: () => enemyFigure(u.enemy!) };
   }
   private enter(u: Unit, from: -1 | 0 | 1) {
     const old = this.bodies.get(u.id);

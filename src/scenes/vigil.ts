@@ -75,16 +75,16 @@ export class Vigil implements Scene {
       if (now) l.on = l.want;
     });
     if (v.k === "prologue") {
-      // From the mountains down: the first page has them all, and each page after takes some.
-      const out = [0, 7, 24, 39, 40][v.page] ?? 40;
+      // From the mountains down: the first page has them all, and then it does not.
+      const out = [38, 39, 39, 40][v.page] ?? 40;
       if (v.page === 0) all(() => true);
       let after = 500;
       for (let i = 39; i >= 0; i--) {
         if (39 - i >= out || !this.lamps[i].want) continue;
         this.light(i, false, after);
-        after += v.page === 1 ? 420 : i === 1 ? 1600 : 130;
+        after += 90 + i * 4;
       }
-      if (v.page === 3) this.walk(1, 0, 5200, 0xffb050, after + 200);
+      if (v.page === 1) this.walk(1, 0, 5200, 0xffb050, after + 200);
     } else if (v.k === "chapter") {
       all((i) => i === 0);
       // The others are on their way too, and each chapter they are nearer.

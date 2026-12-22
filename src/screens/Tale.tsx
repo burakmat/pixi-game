@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { play } from "../audio/audio";
 import { act, useStore } from "../game/store";
 import { raw, t } from "../locale";
@@ -17,32 +17,6 @@ export function useVigil(view: VigilView) {
   return scene;
 }
 const move = () => act((g) => { g.pending.shift(); return true; });
-
-/** The road, the forty houses, and what happened to them. Then you are standing in the last one. */
-export function Prologue() {
-  const pages = raw("story.prologue") as string[];
-  const [page, setPage] = useState(0);
-  const scene = useVigil({ k: "prologue", page: 0 });
-  const last = page === pages.length - 1;
-  const enter = () => { play("step"); move(); };
-  const next = () => {
-    if (last) return enter();
-    if (page === 0) play("knock");
-    else play("page");
-    scene.current?.show({ k: "prologue", page: page + 1 });
-    setPage(page + 1);
-  };
-  useKeys({ " ": next, Enter: next, ArrowRight: next, Escape: enter });
-  return (
-    <div className="vigil" role="dialog" aria-modal="true" aria-label={t("title")} onClick={next}>
-      <p key={page} className="prose telling-line" aria-live="polite">{pages[page]}</p>
-      <div className="vigil-foot">
-        <Button look="plain" sound={null} onClick={(e) => { e.stopPropagation(); enter(); }}>{t("story.skip")}</Button>
-        <Button look={last ? "ember" : "timber"} sound={null} autoFocus onClick={(e) => { e.stopPropagation(); next(); }}>{t(last ? "story.enter" : "story.next")}</Button>
-      </div>
-    </div>
-  );
-}
 
 export function Chapter({ n }: { n: number }) {
   const g = useStore().game!;

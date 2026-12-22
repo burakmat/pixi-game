@@ -123,6 +123,8 @@ export function score(s: State) {
   const p = g.pending[0];
   const q = p && "questId" in p ? g.active.find((x) => x.id === p.questId) : undefined;
   setDread(Math.min(1, g.day / LONG_NIGHT));
+  // The first night looks after its own music.
+  if (p?.t === "opening") return;
   const fighting = p?.t === "battle" && !s.night;
   fire(!fighting && !!g.flags.lit && p?.t !== "chapter");
   if (g.over) return music(!g.over.win ? "dark" : g.over.ending === "dark" ? "whisper" : "dawn");

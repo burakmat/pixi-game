@@ -21,8 +21,8 @@ export const LOST = ["child", "brother", "spouse", "mother"] as const;
 export type LostId = (typeof LOST)[number];
 
 /** The household of the thirty-ninth. You see them on the first night, and once more. */
-export const HOUSEHOLD: { id: string; name: string; race: RaceId; cls: ClassId; look: number; fem?: true }[] = [
-  { id: "house1", name: "Bertram", race: "human", cls: "warrior", look: 4117 },
-  { id: "house2", name: "Birgit", race: "dwarf", cls: "cleric", look: 7331 },
-  { id: "house3", name: "Tobias", race: "human", cls: "rogue", look: 9203 },
+export const HOUSEHOLD: { id: string; name: string; race: RaceId; cls: ClassId; look: number }[] = [
+  { id: "house1", name: "Bertram", race: "human", cls: "warrior", look: 593947170 },
+  { id: "house2", name: "Birgit", race: "dwarf", cls: "cleric", look: 63365393 },
+  { id: "house3", name: "Tobias", race: "human", cls: "rogue", look: 102961048 },
 ];

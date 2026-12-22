@@ -2,7 +2,7 @@
 export const opening = {
   night: "The thirty-ninth house on the road. Fourteen people are asleep under its roof, or say that they are, and you keep the fire.\n\nThe wood is stacked. The bar is on its hooks. This morning you mended the front step, though nobody had asked you to.",
   wolves: "Since dusk the wolves have been going past the window. They do not look at the house. They are not hunting. They are running from something, and it is behind them on the road.",
-  ask: "Old Bertram does the wood. He has the chair across from yours, and an axe over his knees. \"Half a winter,\" he says, \"and you have never told us what you were. Before you kept a fire.\"",
+  ask: "Old Bertram does the wood. Tonight he has kept the axe by him, and he is standing on the other side of the fire from you. \"Half a winter,\" he says, \"and you have never told us what you were. Before you kept a fire.\"",
   mirror: "What does he see, across the fire?",
   shutters: "\"Well,\" says Bertram. \"That will be of some use.\" He is getting up as he says it. Then the shutters come in.",
   held: "Then they go. All of them at once, the way birds leave a field. The snow is filling in their tracks before you have put the bar back.\n\nBirgit, who cooks, finds that she is laughing. Tobias goes round and lights the lamps again. Nobody is dead. Somebody remembers that there is soup.",
@@ -12,14 +12,14 @@ export const opening = {
   think: "She does not say who. It makes no difference. You have already thought of someone.",
   blank: "You do not remember what you did then.",
   road: [
-    "In the morning the thirty-ninth house was cold. The wood was stacked. There was soup on the table. The bar had been lifted from the inside.",
-    "There were forty hearths on this road once. Each winter, on that one night, something knocks at a door, and there is one fewer.",
+    "There were forty hearths on this road once. Each winter, on that one night, something knocks at a door, and in the morning there is one fewer.",
+    "Last winter it was yours. The wood was stacked. There was soup on the table. The bar had been lifted from the inside.",
     "You remember the knock. You remember walking away, alone, with one ember in your hands, and that it burned.",
     "It is autumn. This is the fortieth house. There is no other after it.",
   ],
   title: "The thirty-ninth house", fight: "The longest night, last winter. Hold the door until they are gone.",
   answer: "Say so", more: "That is me", back: "Something else", name: "They call you", someone: "Someone else", skipNight: "Skip the first night", go: "To the window",
-  gift: "What you bring", fightsLike: "In a fight",
+  gift: "What you bring.", unnamed: "Rowan", before: "{part}, back", after: "{part}, on",
 };
 export const lost: Record<string, [string, string]> = {
   child: ["Your daughter", "She was six. It was a fever, and a fast one."],

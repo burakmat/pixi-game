@@ -14,8 +14,9 @@ import { Hire } from "./Hire";
 import { goalText, Hud } from "./Hud";
 import { Moment } from "./Moments";
 import { Night } from "./Night";
+import { Opening } from "./Opening";
 import { Settings } from "./Settings";
-import { Chapter, Prologue } from "./Tale";
+import { Chapter } from "./Tale";
 import { Title } from "./Title";
 import { TipLayer } from "./ui";
 
@@ -46,12 +47,13 @@ function Game() {
   const g = s.game!;
   const p = g.pending[0];
   const fighting = !s.night && !s.result && p?.t === "battle" ? p.questId : undefined;
-  const page = !s.night && !s.result && p?.t === "chapter" ? p.n : undefined;
+  const opening = p?.t === "opening";
+  const page = opening ? -1 : !s.night && !s.result && p?.t === "chapter" ? p.n : undefined;
   const ended = !s.night && !!g.over && !p && !s.result;
   const busy = !!s.panel || !!s.result || (!!p && !s.night) || !!g.over;
   return (
     <>
-      {fighting ? <Fight key={fighting} questId={fighting} /> : page === 0 ? <Prologue /> : page !== undefined ? <Chapter key={page} n={page} /> : ended ? <End /> : <Room />}
+      {fighting ? <Fight key={fighting} questId={fighting} /> : opening ? <Opening /> : page !== undefined ? <Chapter key={page} n={page} /> : ended ? <End /> : <Room />}
       {!fighting && page === undefined && !ended && <Hud busy={busy} />}
       <div key={`curtain-${fighting ?? page ?? (ended ? "end" : "room")}`} className="curtain" />
       {!s.night && !fighting && page === undefined && (p || s.result) && <Moment />}
