@@ -1,0 +1,152 @@
+import { AFFIXES, BANNERS, ITEMS, RARITY } from "../content/items";
+import { BOSSES, ENEMIES, LONG_NIGHT, REGIONS, REGION_IDS } from "../content/world";
+import type { BattleSetup } from "./battle";
+import { levelOf } from "./people";
+import { chance, int, next, pick, weighted } from "./rng";
+import type { Adventurer, Game, Item, Quest, QuestKind, Rarity, RegionId } from "./types";
+
+export const MAX_PARTY = 4;
+export const SIEGE_PARTY = 6;
+export const partyLimit = (q: Quest) => (q.kind === "siege" ? SIEGE_PARTY : MAX_PARTY);
+
+export function makeItem(g: Game, rarity: Rarity, opts: { base?: string; tier?: number } = {}): Item {
+  const pool = Object.keys(ITEMS).filter((k) => !!ITEMS[k].legendary === (rarity === "legendary"));
+  const base = opts.base ?? pick(g, pool);
+  const tier = opts.tier ?? Math.min(4, 1 + Math.floor((g.day + int(g, -3, 5)) / 9));
+  const item: Item = { uid: `i${g.nextId++}`, base, rarity, tier: Math.max(1, tier) };
+  if (RARITY[rarity].affix) {
+    const slot = ITEMS[base].slot;
+    item.affix = pick(g, Object.keys(AFFIXES).filter((a) => !AFFIXES[a].slots || AFFIXES[a].slots!.includes(slot)));
+  }
+  return item;
+}
+export const priceOf = (i: Item) => Math.round(RARITY[i.rarity].price * (0.7 + i.tier * 0.4));
+export const sellPrice = (i: Item) => Math.round(priceOf(i) * 0.4);
+
+export function newBanner(g: Game): string | undefined {
+  const left = Object.keys(BANNERS).filter((b) => !g.banners.includes(b));
+  if (!left.length) return undefined;
+  const b = pick(g, left);
+  g.banners.push(b);
+  return b;
+}
+
+/** Quests are about this hard on a given day. */
+export const dayLevel = (day: number) => 1 + (day - 1) * 0.27;
+
+function enemiesFor(g: Game, region: RegionId, level: number): string[] {
+  const pool = REGIONS[region].pool;
+  let budget = 6 + level * 0.6 + next(g) * 2;
+  const out: string[] = [];
+  while (out.length < 5) {
+    const can = pool.filter((e) => ENEMIES[e].cost <= budget && (level > 1 || ENEMIES[e].cost < 4));
+    if (!can.length) break;
+    const e = pick(g, can);
+    out.push(e);
+    budget -= ENEMIES[e].cost;
+  }
+  if (!out.some((e) => ENEMIES[e].row === "front")) out[0] = pool.find((e) => ENEMIES[e].row === "front") ?? out[0];
+  return out;
+}
+
+export function makeQuest(g: Game, region: RegionId, kind: QuestKind = "hunt", over: Partial<Quest> = {}): Quest {
+  const r = REGIONS[region];
+  const level = over.level ?? Math.max(1, Math.round(dayLevel(g.day) + pick(g, [-1, -0.5, 0, 0, 0.6, 1.2])));
+  const days = int(g, r.days[0], r.days[1]);
+  const hard = 1 + g.regions[region].threat / 250;
+  const q: Quest = {
+    id: `q${g.nextId++}`,
+    kind,
+    region,
+    title: int(g, 0, kind === "delve" ? 5 : r.titles - 1),
+    level,
+    days,
+    enemies: kind === "delve" ? [] : enemiesFor(g, region, level),
+    gold: Math.round(((84 + level * 17) * (0.75 + days * 0.3) * hard * (0.9 + next(g) * 0.25)) / 5) * 5,
+    xp: Math.round(40 + level * 17),
+    rep: 5 + level * 2,
+    expires: g.day + int(g, 3, 6),
+    seed: int(g, 1, 2 ** 30),
+    party: [],
+    ...over,
+  };
+  if (kind === "delve") {
+    q.gold = 0;
+    q.xp = Math.round(q.xp * 0.6);
+    q.rep = Math.round(q.rep / 2);
+  } else if (!q.loot && chance(g, 28 + level * 3)) q.loot = chance(g, 18 + level * 2) ? "rare" : chance(g, 60) ? "uncommon" : "common";
+  return q;
+}
+
+export const openRegions = (g: Game) => REGION_IDS.filter((r) => g.day >= REGIONS[r].from && !g.regions[r].lost);
+
+export function boardSize(g: Game) {
+  return 3 + Math.min(2, Math.floor(g.day / 9)) + (g.rooms.tower >= 2 ? 1 : 0);
+}
+
+export function refillBoard(g: Game) {
+  const open = openRegions(g);
+  const plain = () => g.board.filter((q) => q.kind === "hunt" || q.kind === "delve");
+  while (open.length && plain().length < boardSize(g)) {
+    const region = weighted(g, open, (r) => (15 + g.regions[r].threat) / (1 + g.board.filter((q) => q.region === r).length * 1.5));
+    const delve = g.day > 2 && !g.board.some((q) => q.kind === "delve") && chance(g, 30);
+    g.board.push(makeQuest(g, region, delve ? "delve" : "hunt"));
+  }
+  // There is always something a fresh or battered party could try.
+  if (!plain().some((q) => q.level <= dayLevel(g.day)) && open.length)
+    g.board.push(makeQuest(g, open[0], "hunt", { level: Math.max(1, Math.floor(dayLevel(g.day)) - 1) }));
+}
+
+export function bossQuest(g: Game, boss: string): Quest {
+  const b = BOSSES[boss];
+  return makeQuest(g, b.region, "boss", { boss, level: b.level, enemies: [boss, ...b.guard], gold: b.gold, xp: 120 + b.level * 38, rep: 40, loot: b.loot, days: 2, expires: 999 });
+}
+
+export function hollowQuest(g: Game, who: Adventurer, region: RegionId): Quest {
+  const level = Math.max(2, Math.min(levelOf(who) + 1, Math.round(dayLevel(g.day) + 0.5)));
+  return makeQuest(g, region, "hollow", { hollowId: who.id, level, enemies: ["cultist", "hollow"], gold: 60, xp: 90 + level * 26, rep: 15, days: 2, expires: 999 });
+}
+
+export function reclaimQuest(g: Game, region: RegionId): Quest {
+  const level = Math.round(dayLevel(g.day)) + 2;
+  return makeQuest(g, region, "reclaim", { level, gold: 180 + level * 30, rep: 30, loot: "rare", expires: 999 });
+}
+
+export function siegeQuest(g: Game): Quest {
+  return makeQuest(g, "deep", "siege", { level: 21, enemies: ["hollow", "cultist", "hollow", "ghoul", "cultist"], days: 0, gold: 0, xp: 0, rep: 0, expires: 999 });
+}
+
+export const lostRegions = (g: Game) => REGION_IDS.filter((r) => g.regions[r].lost);
+/** How strong the Long Night is, 1 being neither helped nor hurt by what you did. */
+export const siegeStrength = (g: Game) => 1 + lostRegions(g).length * 0.09 - g.bosses.length * 0.08;
+
+export const DIFFICULTY = {
+  gentle: { tougher: 0.85, death: 18, gold: 1.15 },
+  true: { tougher: 1, death: 35, gold: 1 },
+  grim: { tougher: 1.12, death: 55, gold: 0.92 },
+} as const;
+
+/** The same setup feeds the real fight and the odds shown before you commit. */
+export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
+  const base: BattleSetup = {
+    seed: q.seed, level: q.level, enemies: q.enemies, party, guild: g,
+    tougher: DIFFICULTY[g.difficulty].tougher * (q.boss ? 0.92 : 1),
+  };
+  if (q.hollowId) {
+    const h = g.hollows.find((a) => a.id === q.hollowId);
+    if (h) base.hollows = [h];
+  }
+  if (q.kind === "siege") {
+    base.tougher = DIFFICULTY[g.difficulty].tougher * siegeStrength(g);
+    base.noRecall = true;
+    // Whoever you lost and never laid to rest comes with it.
+    base.hollows = g.hollows.slice(0, 1);
+    base.later = [
+      { enemies: ["raider", "yeti", "frostWitch", "boneArcher"], hollows: g.hollows.slice(1, 2) },
+      { enemies: ["whisper", "gazer", "hollow"], hollows: g.hollows.slice(2, 3) },
+    ];
+  }
+  return base;
+}
+
+export const canSend = (g: Game, q: Quest) => q.kind === "siege" || g.day + q.days < LONG_NIGHT;

@@ -1,0 +1,195 @@
+import { AFFIXES, BANNERS, ITEMS, RARITY, type BannerCond } from "../content/items";
+import { CLASS, NAMES, ORIGINS, EPITHETS, RACE, ROLLED_BAD, ROLLED_GOOD, SKILLS, SKILL_LEVELS, SKILL_TREE, TRAITS } from "../content/people";
+import { chance, int, pick, weighted } from "./rng";
+import { CLASSES, RACES, STATS, type Adventurer, type ClassId, type Game, type Item, type ModKey, type Mods, type Stats } from "./types";
+
+export const LEVEL_XP = [0, 100, 250, 450, 720, 1060, 1480, 2000, 2650, 3400];
+export const POINTS_PER_LEVEL = 3;
+
+export const levelOf = (a: { xp: number }) => {
+  let level = 1;
+  while (level < LEVEL_XP.length && a.xp >= LEVEL_XP[level]) level++;
+  return level;
+};
+
+export function addMods(into: Mods, from: Mods | undefined, scale = 1): Mods {
+  for (const key in from) {
+    const k = key as ModKey;
+    into[k] = (into[k] ?? 0) + from[k]! * scale;
+  }
+  return into;
+}
+
+export function itemMods(item: Item): Mods {
+  const def = ITEMS[item.base];
+  if (def.legendary) return def.mods;
+  const scale = item.tier * RARITY[item.rarity].scale;
+  const out: Mods = {};
+  for (const key in def.mods) out[key as ModKey] = Math.round(def.mods[key as ModKey]! * scale);
+  // Affixes grow more slowly than the base, so an old one is not dead weight.
+  if (item.affix) addMods(out, AFFIXES[item.affix].mods, 1);
+  return out;
+}
+
+/** What someone brings on their own, before banners and friends. */
+export function ownMods(a: Adventurer): Mods {
+  const out: Mods = {};
+  addMods(out, RACE[a.race]);
+  for (const t of a.traits) addMods(out, TRAITS[t].mods);
+  for (const s of a.skills) addMods(out, SKILLS[s]);
+  for (const item of Object.values(a.gear)) if (item) addMods(out, itemMods(item));
+  return out;
+}
+
+export const bondKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
+export const bondOf = (g: Pick<Game, "bonds">, a: string, b: string) => g.bonds[bondKey(a, b)] ?? 0;
+export const BOND_FRIEND = 30;
+export const BOND_SWORN = 70;
+
+export function addBond(g: Game, a: string, b: string, n: number) {
+  if (a === b) return;
+  const key = bondKey(a, b);
+  g.bonds[key] = Math.max(0, Math.min(100, (g.bonds[key] ?? 0) + n));
+}
+
+export function bannerActive(cond: BannerCond, party: Adventurer[], bonds: Record<string, number>, boss: boolean): boolean {
+  switch (cond) {
+    case "always": return true;
+    case "solo": return party.length === 1;
+    case "duo": return party.length === 2;
+    case "twoClerics": return party.filter((a) => a.cls === "cleric").length >= 2;
+    case "allClasses": return new Set(party.map((a) => a.cls)).size === 4;
+    case "kin": return party.length > 1 && new Set(party.map((a) => a.race)).size === 1;
+    case "wounded": return party.some((a) => a.wounds > 0);
+    case "bonded": return party.some((a) => party.some((b) => a.id < b.id && (bonds[bondKey(a.id, b.id)] ?? 0) >= BOND_FRIEND));
+    case "boss": return boss;
+  }
+}
+
+/** Everything that applies to one member of a party. */
+export function partyMods(a: Adventurer, party: Adventurer[], g: Pick<Game, "hung" | "bonds">, boss = false): Mods {
+  const out = ownMods(a);
+  for (const b of g.hung) if (bannerActive(BANNERS[b].cond, party, g.bonds, boss)) addMods(out, BANNERS[b].mods);
+  for (const other of party) {
+    if (other.id === a.id) continue;
+    const bond = bondOf(g, a.id, other.id);
+    if (bond >= BOND_SWORN) addMods(out, { dmgPct: 8, armor: 4 });
+    else if (bond >= BOND_FRIEND) addMods(out, { dmgPct: 4 });
+  }
+  if (party.length === 1) addMods(out, { dmgPct: out.soloPct ?? 0, hpPct: out.soloPct ?? 0 });
+  return out;
+}
+
+export function totalStats(a: Adventurer, mods: Mods = ownMods(a)): Stats {
+  const out = { ...a.stats };
+  for (const s of STATS) out[s] = Math.max(0, out[s] + Math.round(mods[s] ?? 0));
+  return out;
+}
+
+export interface Derived {
+  hp: number;
+  atk: number;
+  interval: number;
+  crit: number;
+  dodge: number;
+  armor: number;
+  stun: number;
+}
+
+export function derive(a: Adventurer, mods: Mods = ownMods(a)): Derived {
+  const c = CLASS[a.cls];
+  const s = totalStats(a, mods);
+  const level = levelOf(a);
+  return {
+    hp: Math.max(10, Math.round((40 + c.hp + s.con * 7 + level * 5) * (1 + (mods.hpPct ?? 0) / 100))),
+    atk: Math.max(1, Math.round((5 + s[c.main] * 0.95 + s[c.second] * 0.25) * (1 + (mods.dmgPct ?? 0) / 100) * 10) / 10),
+    interval: Math.max(5, Math.round(c.interval / (1 + ((mods.haste ?? 0) + s.dex * 0.4) / 100))),
+    crit: 3 + s.dex * 0.7 + (mods.crit ?? 0),
+    dodge: Math.min(55, s.dex * 0.35 + (mods.dodge ?? 0)),
+    armor: Math.min(65, c.armor + (mods.armor ?? 0)),
+    stun: (a.cls === "warrior" ? 2 + s.str * 0.25 : 0) + (mods.stun ?? 0),
+  };
+}
+
+export const maxHp = (a: Adventurer) => derive(a).hp;
+export const WAGE_PAY = { "-1": 0.75, "0": 1, "1": 1.3 } as const;
+
+/** Daily wage. Grows with level, not with points spent, so building someone up is never a trap. */
+export function wageOf(a: Adventurer): number {
+  const mods = ownMods(a);
+  const base = 7 + levelOf(a) * 3;
+  return Math.max(0, Math.round(base * Math.max(0, 1 + (mods.wagePct ?? 0) / 100) * WAGE_PAY[`${a.pay}`]));
+}
+export const hireCost = (a: Adventurer) => 40 + levelOf(a) * 35 + a.traits.filter((t) => TRAITS[t].good).length * 15;
+
+export function growStats(g: { rng: number }, a: Adventurer, times: number) {
+  const weights = CLASS[a.cls].base;
+  for (let i = 0; i < times; i++) a.stats[weighted(g, STATS, (s) => weights[s])]++;
+}
+
+/** Points go to what the class fights with, two to one over staying alive. */
+export function autoSpend(a: Adventurer) {
+  const c = CLASS[a.cls];
+  while (a.points > 0) {
+    a.stats[a.points % 3 === 0 ? "con" : c.main]++;
+    a.points--;
+  }
+}
+
+export const openSkillTier = (a: Adventurer): number | undefined => {
+  const tier = a.skills.length;
+  return tier < SKILL_LEVELS.length && levelOf(a) >= SKILL_LEVELS[tier] ? tier : undefined;
+};
+
+export function giveXp(g: { rng: number }, a: Adventurer, amount: number): number {
+  const before = levelOf(a);
+  a.xp += Math.round(amount * (1 + (ownMods(a).xpPct ?? 0) / 100));
+  const gained = levelOf(a) - before;
+  a.points += gained * POINTS_PER_LEVEL;
+  growStats(g, a, gained * 2);
+  return gained;
+}
+
+export function makeAdventurer(g: Game, opts: { cls?: ClassId; level?: number; quality?: number } = {}): Adventurer {
+  const cls = opts.cls ?? pick(g, CLASSES);
+  const race = weighted(g, RACES, (r) => (r === "human" ? 5 : 2));
+  const taken = new Set([...g.roster, ...g.candidates, ...g.hollows, ...g.fallen.map((f) => f.who)].map((a) => a.name.split(" ")[0]));
+  const free = NAMES[race].filter((n) => !taken.has(n));
+  const first = pick(g, free.length ? free : NAMES[race]);
+  const a: Adventurer = {
+    id: `a${g.nextId++}`,
+    name: first,
+    race,
+    cls,
+    look: int(g, 1, 2 ** 30),
+    origin: int(g, 0, ORIGINS - 1) * 100 + int(g, 0, EPITHETS - 1),
+    traits: [],
+    stats: { ...CLASS[cls].base },
+    xp: 0,
+    points: 0,
+    skills: [],
+    gear: {},
+    pay: 0,
+    loyalty: 55,
+    corruption: 0,
+    wounds: 0,
+    joined: g.day,
+    quests: 0,
+    kills: 0,
+  };
+  growStats(g, a, 6 + int(g, 0, 3) + (opts.quality ?? 0));
+  a.traits.push(pick(g, ROLLED_GOOD));
+  if (!chance(g, 25 + (opts.quality ?? 0) * 10)) {
+    const bad = ROLLED_BAD.filter((t) => TRAITS[t].clash !== a.traits[0]);
+    a.traits.push(pick(g, bad));
+  }
+  const level = opts.level ?? 1;
+  if (level > 1) {
+    a.xp = LEVEL_XP[level - 1];
+    growStats(g, a, (level - 1) * 2);
+    a.points = (level - 1) * POINTS_PER_LEVEL;
+    autoSpend(a);
+    for (let t = openSkillTier(a); t !== undefined; t = openSkillTier(a)) a.skills.push(pick(g, SKILL_TREE[cls][t]));
+  }
+  return a;
+}

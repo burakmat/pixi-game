@@ -1,0 +1,361 @@
+import { BOSS_AFTERMATH } from "../content/events";
+import { BOSSES, LONG_NIGHT, REGIONS, REGION_IDS, ROOM_IDS } from "../content/world";
+import { type Battle } from "./battle";
+import { delveRoom, partyOf, rollEvent } from "./events";
+import { emberMax, hollowsStir, log, turnHollow } from "./guild";
+import { addBond, bondOf, BOND_FRIEND, giveXp, makeAdventurer, maxHp, ownMods, wageOf } from "./people";
+import { bossQuest, canSend, DIFFICULTY, makeItem, newBanner, openRegions, partyLimit, reclaimQuest, refillBoard, siegeQuest } from "./quests";
+import { chance, next } from "./rng";
+import type { Adventurer, DayReport, Difficulty, Game, Item, Outcome, Pending, Quest, RegionId, RoomId } from "./types";
+
+export const UNPAID_LIMIT = 3;
+export const TITHE_EVERY = 6;
+const OLD_CAPTAIN_DAY = 12;
+
+export function newGame(seed: number, guild: string, difficulty: Difficulty = "true"): Game {
+  const g: Game = {
+    v: 1, guild, difficulty, rng: seed | 0, nextId: 1, day: 1, gold: 240, rep: 0, embers: 3, unpaid: 0,
+    roster: [], fallen: [], hollows: [], candidates: [], board: [], active: [],
+    regions: Object.fromEntries(REGION_IDS.map((r) => [r, { threat: r === "marsh" ? 28 : r === "wood" ? 18 : 10, lost: false }])) as Game["regions"],
+    stash: [], shop: [], rooms: Object.fromEntries(ROOM_IDS.map((r) => [r, 0])) as Record<RoomId, number>,
+    banners: [], hung: [], bonds: {}, bosses: [], flags: {}, seen: [], pending: [], chronicle: [],
+    totals: { quests: 0, lost: 0, gold: 0, kills: 0 },
+  };
+  g.roster.push(makeAdventurer(g, { cls: "warrior", quality: 1 }), makeAdventurer(g, { cls: "cleric" }), makeAdventurer(g, { cls: "rogue" }));
+  addBond(g, g.roster[0].id, g.roster[1].id, 20);
+  g.stash.push(makeItem(g, "common", { base: "sword", tier: 1 }));
+  refreshCandidates(g);
+  if (!g.candidates.some((c) => c.cls === "mage")) g.candidates[0] = makeAdventurer(g, { cls: "mage" });
+  refillBoard(g);
+  log(g, "founded", { guild });
+  return g;
+}
+
+function refreshCandidates(g: Game) {
+  g.candidates = [];
+  const level = Math.max(1, Math.round(g.day / 8 + g.rooms.bar * 0.5));
+  for (let i = 0; i < 3 + Math.min(1, g.rooms.bar); i++) g.candidates.push(makeAdventurer(g, { level: Math.max(1, level - (chance(g, 40) ? 1 : 0)), quality: g.rooms.bar }));
+}
+function refreshShop(g: Game) {
+  g.shop = Array.from({ length: 3 + g.rooms.forge }, () => makeItem(g, chance(g, 6 + g.rooms.forge * 7) ? "rare" : chance(g, 45) ? "uncommon" : "common"));
+}
+
+export const payroll = (g: Game) => g.roster.reduce((sum, a) => sum + wageOf(a), 0);
+
+export function send(g: Game, questId: string, party: string[]): boolean {
+  const q = g.board.find((x) => x.id === questId);
+  const people = party.map((id) => g.roster.find((a) => a.id === id));
+  if (!q || !party.length || party.length > partyLimit(q) || !canSend(g, q) || people.some((a) => !a || a.questId)) return false;
+  g.board = g.board.filter((x) => x !== q);
+  q.party = [...party];
+  q.started = g.day;
+  q.arrives = g.day + q.days;
+  for (const a of people) a!.questId = q.id;
+  g.active.push(q);
+  if (q.kind === "siege") g.pending = [{ t: "battle", questId: q.id }];
+  return true;
+}
+
+export const canEndDay = (g: Game) => !g.over && !g.pending.length && !g.board.some((q) => q.kind === "siege");
+
+export function endDay(g: Game): boolean {
+  if (!canEndDay(g)) return false;
+  const report: DayReport = { day: g.day, wages: payroll(g), tithe: 0, unpaid: false, healed: [], lost: [] };
+
+  if (g.gold >= report.wages) {
+    g.gold -= report.wages;
+    g.unpaid = 0;
+  } else {
+    // Pay what there is. It buys no goodwill.
+    report.unpaid = true;
+    report.wages = g.gold;
+    g.gold = 0;
+    g.unpaid++;
+    for (const a of g.roster) a.loyalty = Math.max(0, a.loyalty - 12);
+    log(g, "unpaid", { left: UNPAID_LIMIT - g.unpaid });
+    if (g.unpaid >= UNPAID_LIMIT) return end(g, false, "ruin");
+    if (g.unpaid === 1 && !g.seen.includes("lender")) {
+      g.seen.push("lender");
+      g.pending.push({ t: "event", event: "lender" });
+    }
+  }
+  g.day++;
+
+  for (const a of g.roster) overnight(g, a, report);
+  for (const a of [...g.roster]) if (a.loyalty <= 0 && !a.questId) walkOut(g, a);
+  g.embers = Math.min(emberMax(g), g.embers + (g.day % 2 === 0 || g.rooms.hearth >= 2 ? 1 : 0));
+
+  spreadThreat(g, report);
+  if (g.day % TITHE_EVERY === 0) {
+    for (const r of REGION_IDS) if (g.day >= REGIONS[r].from && !g.regions[r].lost) report.tithe += Math.round(REGIONS[r].tithe * (1 - g.regions[r].threat / 100));
+    g.gold += report.tithe;
+  }
+  g.report = report;
+
+  for (const id of Object.keys(BOSSES)) {
+    if (BOSSES[id].day !== g.day) continue;
+    g.board.unshift(bossQuest(g, id));
+    g.pending.push({ t: "omen", boss: id });
+    log(g, "omen", { boss: id });
+  }
+
+  g.board = g.board.filter((q) => {
+    if (q.expires >= g.day) return true;
+    g.regions[q.region].threat = Math.min(99, g.regions[q.region].threat + 4);
+    return false;
+  });
+  if (g.day === OLD_CAPTAIN_DAY) oldCaptain(g);
+  hollowsStir(g);
+
+  for (const a of [...g.roster]) if (a.corruption >= 100 && !a.questId) g.pending.push({ t: "event", event: "turning", hero: a.id });
+
+  if (g.day >= LONG_NIGHT) {
+    // Everyone still out turns round and runs for home.
+    for (const a of g.roster) a.questId = undefined;
+    g.active = [];
+    g.board = [siegeQuest(g)];
+    g.pending.push({ t: "omen", boss: "whisper" });
+    return true;
+  }
+
+  travel(g);
+  for (const key of Object.keys(g.flags)) {
+    if (!key.startsWith("follow:") || g.flags[key] !== g.day) continue;
+    delete g.flags[key];
+    g.pending.push({ t: "event", event: key.slice(7) });
+  }
+  if (g.day > 2 && g.pending.length < 2 && chance(g, 42)) {
+    const e = rollEvent(g, "tavern");
+    if (e) g.pending.push(e);
+  }
+
+  refillBoard(g);
+  if (g.day % 4 === 0) refreshCandidates(g);
+  if (g.rooms.forge && (g.day % 4 === 0 || !g.shop.length)) refreshShop(g);
+  if (!g.roster.length && g.gold < 75) return end(g, false, "empty");
+  return true;
+}
+
+/** Every guild meets the Hollow at least once: whoever kept this hall before you is still out there. */
+function oldCaptain(g: Game) {
+  const who = makeAdventurer(g, { cls: "warrior", level: 4 });
+  who.gear.weapon = makeItem(g, "rare", { base: "sword", tier: 2 });
+  who.corruption = 100;
+  who.joined = 0;
+  g.hollows.push(who);
+  g.fallen.push({ who, day: 0, cause: "hollow", region: "wood" });
+  g.flags.captain = 1;
+  g.pending.push({ t: "event", event: "oldCaptain", hero: who.id });
+}
+
+function overnight(g: Game, a: Adventurer, report: DayReport) {
+  const mods = ownMods(a);
+  const away = !!a.questId;
+  a.loyalty = clamp(a.loyalty + [-2, 0, 2][a.pay + 1] + (mods.loyaltyDay ?? 0) + (away ? 0 : g.rooms.bar * 0.5) + (g.flags.cat && !away ? 0.25 : 0));
+  if (away) return;
+  if (a.wounds > 0) {
+    a.wounds = Math.max(0, a.wounds - Math.ceil(maxHp(a) * (0.15 + g.rooms.beds * 0.09 + (mods.healDay ?? 0) / 100)));
+    if (!a.wounds) report.healed.push(a.name);
+  }
+  if (a.corruption > 0 && a.corruption < 100) a.corruption = Math.max(0, a.corruption - 1 - g.rooms.shrine * 2);
+  if (g.rooms.yard) giveXp(g, a, 4 + g.rooms.yard * 6 + Math.floor(g.day / 4));
+}
+
+function walkOut(g: Game, a: Adventurer) {
+  g.roster = g.roster.filter((x) => x !== a);
+  g.fallen.push({ who: a, day: g.day, cause: "left" });
+  for (const i of Object.values(a.gear)) if (i) g.stash.push(i);
+  log(g, "left", { name: a.name });
+}
+
+export const threatPerDay = (g: Game, r: RegionId) =>
+  (2.3 + g.day * 0.045 + (g.board.some((q) => q.boss && q.region === r) ? 1.8 : 0)) * (1 - g.rooms.tower * 0.14);
+
+function spreadThreat(g: Game, report: DayReport) {
+  for (const r of openRegions(g)) {
+    const region = g.regions[r];
+    if (r === "deep") continue;
+    region.threat += threatPerDay(g, r);
+    if (region.threat < 100) continue;
+    region.threat = 100;
+    region.lost = true;
+    report.lost.push(r);
+    g.board = g.board.filter((q) => q.region !== r || q.kind === "boss" || q.kind === "hollow");
+    g.board.unshift(reclaimQuest(g, r));
+    log(g, "lost", { region: r });
+  }
+}
+
+function travel(g: Game) {
+  for (const q of g.active) {
+    const midway = q.days === 1 ? q.arrives! : q.started! + 1;
+    if (!q.roadDone && g.day >= midway) {
+      q.roadDone = true;
+      if (chance(g, q.days === 1 ? 30 : 65)) {
+        const e = rollEvent(g, "road", q);
+        if (e) g.pending.push(e);
+      }
+    }
+    if (g.day >= q.arrives!) arrive(g, q);
+  }
+}
+
+function arrive(g: Game, q: Quest) {
+  if (q.kind !== "delve") return void g.pending.push({ t: "battle", questId: q.id });
+  const d: Extract<Pending, { t: "delve" }> = { t: "delve", questId: q.id, depth: 1, gold: 0, xp: 0, items: [], event: "", hero: "", seen: [] };
+  delveRoom(g, d);
+  g.pending.push(d);
+}
+
+export function delveDeeper(g: Game): boolean {
+  const d = g.pending[0];
+  if (d?.t !== "delve" || d.event || d.depth >= 5 || g.flags.delveHurt) return false;
+  d.depth++;
+  delveRoom(g, d);
+  return true;
+}
+
+export function delveLeave(g: Game): boolean {
+  const d = g.pending[0];
+  if (d?.t !== "delve" || d.event) return false;
+  const q = g.active.find((x) => x.id === d.questId)!;
+  const hurt = !!g.flags.delveHurt;
+  delete g.flags.delveHurt;
+  // Carrying someone out means leaving half of it behind.
+  const gold = Math.round(d.gold * (hurt ? 0.5 : 1));
+  const xp = Math.round(q.xp * (0.4 + d.depth * 0.25));
+  conclude(g, q, { win: !hurt, recalled: hurt, gold, xp, items: hurt ? [] : d.items, people: partyOf(g, q).map((a) => ({ a, hp: 1 - a.wounds / maxHp(a), dealt: 0, healed: 0, kills: 0, down: false })) });
+  return true;
+}
+
+interface Result {
+  win: boolean;
+  recalled: boolean;
+  gold: number;
+  xp: number;
+  items: Item[];
+  people: { a: Adventurer; hp: number; dealt: number; healed: number; kills: number; down: boolean }[];
+}
+
+/** Called once, when the fight on screen (or skipped) is over. */
+export function finishBattle(g: Game, questId: string, b: Battle): boolean {
+  const q = g.active.find((x) => x.id === questId);
+  const p = g.pending[0];
+  if (!q || !b.over || p?.t !== "battle" || p.questId !== questId) return false;
+  const win = b.over === "win";
+  const party = partyOf(g, q);
+  const luck = party.reduce((sum, a) => sum + (ownMods(a).luck ?? 0), 0);
+  g.embers = Math.max(0, g.embers - b.spent);
+  let gold = 0;
+  const items: Item[] = [];
+  if (win) {
+    const bonus = party.reduce((sum, a) => sum + (ownMods(a).goldPct ?? 0), 0) + (g.hung.includes("coin") ? 15 : 0);
+    gold = Math.round(q.gold * DIFFICULTY[g.difficulty].gold * (1 + bonus / 100));
+    if (q.boss) items.push(makeItem(g, "legendary", { base: BOSSES[q.boss].legendary }));
+    else if (q.loot) items.push(makeItem(g, q.loot));
+    else if (chance(g, luck * 7)) items.push(makeItem(g, "common"));
+  }
+  conclude(g, q, {
+    win, recalled: b.over === "recalled", gold, xp: win ? q.xp : Math.round(q.xp * 0.3), items,
+    people: party.map((a) => {
+      const u = b.units.find((x) => x.who === a.id && x.side === 0)!;
+      return { a, hp: Math.max(0, u.hp / u.maxHp), dealt: Math.round(u.dealt), healed: Math.round(u.healed), kills: u.kills, down: u.hp <= 0 };
+    }),
+  });
+  return true;
+}
+
+function conclude(g: Game, q: Quest, r: Result) {
+  g.pending.shift();
+  g.active = g.active.filter((x) => x !== q);
+  const region = g.regions[q.region];
+  const out: Outcome = { questId: q.id, kind: q.kind, region: q.region, title: q.title, win: r.win, recalled: r.recalled, gold: r.gold, xp: r.xp, rep: r.win ? q.rep : 0, item: r.items[0], people: [] };
+  g.gold += r.gold;
+  g.totals.gold += r.gold;
+  g.stash.push(...r.items);
+  const foul = q.kind === "siege" ? 0 : REGIONS[q.region].corrupt * (q.kind === "delve" ? 0.6 : 1) + (q.kind === "hollow" ? 8 : 0);
+
+  const dead: Adventurer[] = [];
+  for (const p of r.people) {
+    const a = p.a;
+    a.questId = undefined;
+    a.quests++;
+    a.kills += p.kills;
+    g.totals.kills += p.kills;
+    const max = maxHp(a);
+    const died = p.down && q.kind !== "siege" && chance(g, r.win ? DIFFICULTY[g.difficulty].death * 0.2 : DIFFICULTY[g.difficulty].death);
+    a.wounds = Math.min(max - 1, Math.round((1 - Math.min(1, p.hp + (r.win && !p.down && q.kind !== "delve" ? 0.12 : 0))) * max));
+    const corruption = Math.round(foul * (0.7 + next(g) * 0.6) * Math.max(0.1, 1 + (ownMods(a).corruptPct ?? 0) / 100) * (r.win ? 1 : 1.5));
+    a.corruption = clamp(a.corruption + corruption);
+    a.loyalty = clamp(a.loyalty + (r.win ? 4 : -5));
+    const levels = died ? 0 : giveXp(g, a, r.xp);
+    if (died) dead.push(a);
+    out.people.push({ id: a.id, name: a.name, dealt: p.dealt, healed: p.healed, wounds: Math.round((a.wounds / max) * 100), died, down: p.down, levels, corruption });
+  }
+  for (const x of r.people) for (const y of r.people) if (x.a.id < y.a.id) addBond(g, x.a.id, y.a.id, r.win ? 8 : 11);
+  for (const a of dead) mourn(g, a, q, foul);
+
+  if (r.win) {
+    g.rep += q.rep;
+    g.totals.quests++;
+    region.threat = Math.max(0, region.threat - (q.kind === "delve" ? 10 : q.kind === "boss" ? 45 : 24));
+    if (q.kind === "reclaim") {
+      region.lost = false;
+      region.threat = 45;
+      log(g, "reclaimed", { region: q.region });
+    }
+  } else if (q.kind !== "delve") {
+    g.totals.lost++;
+    region.threat = Math.min(99, region.threat + 6);
+    if (q.kind === "boss" || q.kind === "reclaim") g.board.unshift({ ...q, party: [], started: undefined, arrives: undefined, roadDone: false, seed: q.seed + 1 });
+  }
+  g.pending.unshift({ t: "outcome", outcome: out });
+
+  if (r.win && q.boss) {
+    g.bosses.push(q.boss);
+    const banner = BOSSES[q.boss].banner;
+    if (!g.banners.includes(banner)) g.banners.push(banner);
+    else newBanner(g);
+    out.banner = banner;
+    log(g, "boss", { boss: q.boss });
+    g.pending.splice(1, 0, { t: "event", event: BOSS_AFTERMATH[q.boss] });
+  }
+  if (r.win && q.hollowId) {
+    const h = g.hollows.find((a) => a.id === q.hollowId);
+    g.hollows = g.hollows.filter((a) => a.id !== q.hollowId);
+    if (h) {
+      g.stash.push(...Object.values(h.gear).filter((i): i is Item => !!i));
+      log(g, "freed", { name: h.name });
+      g.pending.splice(1, 0, { t: "event", event: "laidToRest", hero: h.id });
+    }
+  }
+  if (q.kind === "siege") end(g, r.win, "siege");
+  else if (!g.roster.length && g.gold < 75) end(g, false, "empty");
+}
+
+function mourn(g: Game, a: Adventurer, q: Quest, foul: number) {
+  g.roster = g.roster.filter((x) => x !== a);
+  // Where the Whisper is thick, the dead do not always stay down.
+  if (foul >= 9 && chance(g, 45 + a.corruption / 2)) turnHollow(g, a, q.region);
+  else {
+    for (const i of Object.values(a.gear)) if (i) g.stash.push(i);
+    g.fallen.push({ who: { ...a, gear: {} }, day: g.day, cause: "battle", region: q.region });
+    log(g, "fell", { name: a.name, region: q.region });
+  }
+  for (const b of g.roster) {
+    const bond = bondOf(g, a.id, b.id);
+    if (bond < BOND_FRIEND) continue;
+    b.loyalty = clamp(b.loyalty - Math.round(bond / 6));
+    if (bond >= 60 && !b.traits.includes("vengeful")) {
+      b.traits.push("vengeful");
+      log(g, "vengeful", { name: b.name, friend: a.name });
+    }
+  }
+}
+
+function end(g: Game, win: boolean, reason: NonNullable<Game["over"]>["reason"]): true {
+  g.over = { win, reason, day: g.day };
+  log(g, win ? "won" : reason, { guild: g.guild });
+  return true;
+}
+const clamp = (n: number) => Math.max(0, Math.min(100, n));

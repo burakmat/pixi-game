@@ -1,0 +1,170 @@
+export const STATS = ["str", "dex", "con", "int", "fai", "cha"] as const;
+export type StatKey = (typeof STATS)[number];
+export type Stats = Record<StatKey, number>;
+
+export const CLASSES = ["warrior", "mage", "cleric", "rogue"] as const;
+export type ClassId = (typeof CLASSES)[number];
+export const RACES = ["human", "elf", "dwarf", "halforc"] as const;
+export type RaceId = (typeof RACES)[number];
+
+export type Slot = "weapon" | "armor" | "trinket";
+export const SLOTS: Slot[] = ["weapon", "armor", "trinket"];
+export type Rarity = "common" | "uncommon" | "rare" | "legendary";
+
+/**
+ * Every effect in the game is a number under one of these keys. Skills, gear, traits, bonds and
+ * banners all add up into one Mods object, which is why any of them can be saved and compared.
+ * Percentages are whole numbers: 10 means 10%.
+ */
+export type ModKey =
+  | StatKey
+  | "hpPct" | "dmgPct" | "armor" | "crit" | "critDmg" | "dodge" | "haste" | "lifesteal" | "regen"
+  | "stun" | "thorns" | "healPct" | "startShield" | "mana" | "stunResist"
+  | "shieldBreak" | "rage" | "payback" | "execute" | "opening" | "burn" | "poison" | "slow" | "cleave"
+  | "taunt" | "lastStand" | "dive" | "healShield" | "revive" | "soloPct" | "vsUndead" | "vsBeast" | "vsBoss"
+  | "partyRegen" | "partyDodge" | "partyDmg" | "freeOrder" | "frenzy"
+  | "goldPct" | "xpPct" | "wagePct" | "healDay" | "check" | "corruptPct" | "loyaltyDay" | "luck";
+export type Mods = Partial<Record<ModKey, number>>;
+
+export interface Item {
+  uid: string;
+  base: string;
+  rarity: Rarity;
+  tier: number;
+  affix?: string;
+}
+
+export interface Adventurer {
+  id: string;
+  name: string;
+  race: RaceId;
+  cls: ClassId;
+  look: number;
+  origin: number;
+  traits: string[];
+  stats: Stats;
+  xp: number;
+  points: number;
+  skills: string[];
+  gear: Partial<Record<Slot, Item>>;
+  /** -1 frugal, 0 fair, 1 generous. */
+  pay: -1 | 0 | 1;
+  loyalty: number;
+  corruption: number;
+  wounds: number;
+  questId?: string;
+  joined: number;
+  quests: number;
+  kills: number;
+}
+
+export interface Fallen {
+  who: Adventurer;
+  day: number;
+  cause: "battle" | "left" | "hollow" | "event";
+  region?: RegionId;
+}
+
+export type RegionId = "marsh" | "wood" | "barrows" | "road" | "pass" | "deep";
+export interface Region {
+  threat: number;
+  lost: boolean;
+}
+
+export type QuestKind = "hunt" | "delve" | "boss" | "hollow" | "reclaim" | "siege";
+export interface Quest {
+  id: string;
+  kind: QuestKind;
+  region: RegionId;
+  title: number;
+  level: number;
+  days: number;
+  enemies: string[];
+  gold: number;
+  xp: number;
+  rep: number;
+  loot?: Rarity;
+  boss?: string;
+  hollowId?: string;
+  expires: number;
+  seed: number;
+  party: string[];
+  started?: number;
+  /** Day the party reaches its goal. */
+  arrives?: number;
+  roadDone?: boolean;
+}
+
+export interface Outcome {
+  questId: string;
+  kind: QuestKind;
+  region: RegionId;
+  title: number;
+  win: boolean;
+  recalled: boolean;
+  gold: number;
+  xp: number;
+  rep: number;
+  item?: Item;
+  banner?: string;
+  people: { id: string; name: string; dealt: number; healed: number; wounds: number; died: boolean; down: boolean; levels: number; corruption: number }[];
+}
+
+export type Pending =
+  | { t: "event"; event: string; hero?: string; other?: string; questId?: string }
+  | { t: "battle"; questId: string }
+  | { t: "delve"; questId: string; depth: number; gold: number; xp: number; items: Item[]; event: string; hero: string; seen: string[] }
+  | { t: "outcome"; outcome: Outcome }
+  | { t: "omen"; boss: string };
+
+export interface ChronicleEntry {
+  day: number;
+  k: string;
+  p?: Record<string, string | number>;
+}
+
+export interface DayReport {
+  day: number;
+  wages: number;
+  tithe: number;
+  unpaid: boolean;
+  healed: string[];
+  lost: RegionId[];
+}
+
+export type RoomId = "hearth" | "beds" | "yard" | "bar" | "forge" | "shrine" | "tower";
+export type Difficulty = "gentle" | "true" | "grim";
+
+export interface Game {
+  v: 1;
+  guild: string;
+  difficulty: Difficulty;
+  rng: number;
+  nextId: number;
+  day: number;
+  gold: number;
+  rep: number;
+  embers: number;
+  unpaid: number;
+  roster: Adventurer[];
+  fallen: Fallen[];
+  hollows: Adventurer[];
+  candidates: Adventurer[];
+  board: Quest[];
+  active: Quest[];
+  regions: Record<RegionId, Region>;
+  stash: Item[];
+  shop: Item[];
+  rooms: Record<RoomId, number>;
+  banners: string[];
+  hung: string[];
+  bonds: Record<string, number>;
+  bosses: string[];
+  flags: Record<string, number>;
+  seen: string[];
+  pending: Pending[];
+  chronicle: ChronicleEntry[];
+  report?: DayReport;
+  over?: { win: boolean; reason: "siege" | "ruin" | "empty"; day: number };
+  totals: { quests: number; lost: number; gold: number; kills: number };
+}
