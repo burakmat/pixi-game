@@ -23,4 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 
-public
+
+# Licensed asset packs, and this repo is public. See CLAUDE.md.
+/art

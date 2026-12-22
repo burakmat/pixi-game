@@ -1,0 +1,36 @@
+{
+  "1": [
+    {
+      "id": "banner001",
+      "name": "İnanç Birliği Sancağı",
+      "description": "2 veya daha fazla Cleric varsa, onların Faith statı ×2 olur.",
+      "effects": ["doubleFaithIfTwoClerics"],
+      "type": "banner",
+      "rarity": "rare"
+    },
+    {
+      "id": "banner002",
+      "name": "Yalnız Kahraman Sancağı",
+      "description": "Görevde sadece bir maceracı varsa, tüm statlarına +10 eklenir.",
+      "effects": ["soloBoostBanner"],
+      "type": "banner",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "banner003",
+      "name": "Savaş Lordu Sancağı",
+      "description": "Combat görevlerinde başarı için gereken puan %10 azaltılır.",
+      "effects": ["combatDifficultyDrop"],
+      "type": "banner",
+      "rarity": "rare"
+    },
+    {
+      "id": "banner004",
+      "name": "Adalet Sancağı",
+      "description": "Tüm sınıflar görevdeyse herkesin Empathy statı +5.",
+      "effects": ["fullClassEmpathyBoost"],
+      "type": "banner",
+      "rarity": "legendary"
+    }
+  ]
+}

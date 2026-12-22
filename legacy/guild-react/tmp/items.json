@@ -1,0 +1,86 @@
+{
+  "1": [
+    {
+      "id": "item001",
+      "name": "Yalnız Ruh Kolyesi",
+      "description": "Tek başına görev yapanlara tüm statlarda +10 buff verir.",
+      "effects": ["soloBoost"],
+      "type": "accessory",
+      "rarity": "rare"
+    },
+    {
+      "id": "item002",
+      "name": "Altın Zırh",
+      "description": "Görev sonunda +100 altın verir (sadece level 3+ görevlerde).",
+      "effects": ["questRewardBonus"],
+      "type": "armor",
+      "rarity": "rare"
+    },
+    {
+      "id": "item003",
+      "name": "Paslı Kılıç",
+      "description": "Çevik olanlara ekstra bonus sağlar.",
+      "effects": ["dexteritySurge"],
+      "type": "weapon",
+      "rarity": "common"
+    },
+    {
+      "id": "item004",
+      "name": "Cleric Tılsımı",
+      "description": "Cleric sınıfı için Faith ×2 bonusu sağlar.",
+      "effects": ["clericFaithAmp"],
+      "type": "accessory",
+      "rarity": "rare"
+    },
+    {
+      "id": "item005",
+      "name": "Kırık Kalkan",
+      "description": "Savaş görevlerinde başarı oranını artırır.",
+      "effects": ["battleSuccessBoost"],
+      "type": "armor",
+      "rarity": "common"
+    }
+  ],
+  "2": [
+    {
+      "id": "item006",
+      "name": "Bilgelik Asası",
+      "description": "Mage'ler için Intelligence bonusu sağlar.",
+      "effects": ["mageWisdom"],
+      "type": "weapon",
+      "rarity": "rare"
+    },
+    {
+      "id": "item007",
+      "name": "Empati Muskası",
+      "description": "Empathy yüksekse Constitution artışı sağlar.",
+      "effects": ["empathyHealBoost"],
+      "type": "accessory",
+      "rarity": "rare"
+    },
+    {
+      "id": "item008",
+      "name": "Karizmatik Miğfer",
+      "description": "Charisma yüksekse fiziksel bonus verir.",
+      "effects": ["charismaInspire"],
+      "type": "armor",
+      "rarity": "uncommon"
+    },
+    {
+      "id": "item009",
+      "name": "Kutsal Asa",
+      "description": "Cleric'ler için yüksek seviye görevlerde bonus verir.",
+      "effects": ["holyBlessing"],
+      "type": "weapon",
+      "rarity": "rare"
+    },
+    {
+      "id": "item010",
+      "name": "Hırsızın Hilesi",
+      "description": "Rogue'lar için çeviklik ve algı artışı sağlar.",
+      "effects": ["rogueTrick"],
+      "type": "accessory",
+      "rarity": "legendary"
+    }
+  ]
+}
