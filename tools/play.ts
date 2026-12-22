@@ -14,6 +14,7 @@ await shoot(async (page, snap) => {
   let fights = 0;
   let sat = "";
   let seats = 0;
+  let idle = 0;
   const purse = async () => page.evaluate(() => { const g = (window as any).hearth.getState().game; return { gold: g.gold as number, people: (g.roster.length - 1) as number }; });
   /** Points, skills, gear and rooms, the way anybody would after a good night. */
   const grow = async () => {
@@ -91,6 +92,7 @@ await shoot(async (page, snap) => {
       const now = await page.locator(".day b").innerText();
       if (now !== day) {
         day = now;
+        idle = 0;
         if (!(await has(".spot-board"))) {
           day = "";
           if (!(await has(".spot-bar"))) return page.waitForTimeout(300);
@@ -129,6 +131,16 @@ await shoot(async (page, snap) => {
           await asks.nth(Math.max(0, (await asks.count()) - 2)).click();
         }
         return;
+      }
+      // The day will not end while something is open, and nothing above knew what it was.
+      if (++idle > 12) {
+        idle = 0;
+        const open = await page.evaluate(() => { const s = (window as any).hearth.getState(); return JSON.stringify({ panel: s.panel, focus: s.focus, night: s.night, day: s.game.day, gold: s.game.gold, unpaid: s.game.unpaid, pending: s.game.pending, inert: !!document.querySelector(".hud[inert]"), veil: document.querySelector(".veil,.vigil,.talk,.panel")?.className }); });
+        console.log(day, "nothing happens:", open.slice(0, 400));
+        await snap(`idle-${day}`);
+        await page.keyboard.press("Escape"); await page.waitForTimeout(400);
+        if (await has(".settings")) await page.keyboard.press("Escape");
+        return page.waitForTimeout(300);
       }
       await page.keyboard.press(" ");
       return page.waitForTimeout(400);

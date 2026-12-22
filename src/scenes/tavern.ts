@@ -389,6 +389,7 @@ export class Tavern implements Scene {
       const w = this.person(a, first ? [s.x, s.y] : DOOR, () => this.visit(a.id));
       this.people.set(a.id, w);
       if (!first) {
+        w.seated = false;
         w.root.visible = false;
         setTimeout(() => {
           if (w.root.destroyed) return;
@@ -462,7 +463,7 @@ export class Tavern implements Scene {
     if (old && !old.root.destroyed) old.root.destroy({ children: true });
     this.youKey = key;
     const w = this.person(a, at, () => this.on.pick(a.id));
-    w.pace = 165;
+    w.pace = 215;
     w.face(1);
     this.you = w;
     if (!old && !first || old?.gone) w.walk(WAYS.path(DOOR, START));
