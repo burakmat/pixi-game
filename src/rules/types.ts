@@ -2,6 +2,7 @@ import type { PowerId, RivalId } from "../content/powers";
 import type { StaffId } from "../content/staff";
 import type { PathId } from "../content/paths";
 import type { MoodId, PromiseId } from "../content/promises";
+import type { NodeId, TrophyId } from "../content/guild";
 
 export const STATS = ["str", "dex", "con", "int", "fai", "cha"] as const;
 export type StatKey = (typeof STATS)[number];
@@ -12,8 +13,11 @@ export type ClassId = (typeof CLASSES)[number];
 export const RACES = ["human", "elf", "dwarf", "halforc"] as const;
 export type RaceId = (typeof RACES)[number];
 
-export type Slot = "weapon" | "armor" | "trinket";
-export const SLOTS: Slot[] = ["weapon", "armor", "trinket"];
+/** What a thing is, and the places there are for it. There are two for small things. */
+export type Kind = "weapon" | "helm" | "armor" | "boots" | "trinket";
+export type Slot = Kind | "trinket2";
+export const SLOTS: Slot[] = ["weapon", "helm", "armor", "boots", "trinket", "trinket2"];
+export const kindOf = (s: Slot): Kind => (s === "trinket2" ? "trinket" : s);
 export type Rarity = "common" | "uncommon" | "rare" | "legendary";
 
 /**
@@ -53,6 +57,8 @@ export interface Adventurer {
   stats: Stats;
   xp: number;
   points: number;
+  /** Where the points of this level went so far. No more than three may go to one thing. */
+  put?: Partial<Stats>;
   skills: string[];
   /** Which of the two ways their calling went. */
   path?: PathId;
@@ -65,6 +71,12 @@ export interface Adventurer {
   /** Slept, ate and was looked at by Braneth: the share of their health they set out with on top. */
   rested?: number;
   questId?: string;
+  /** What they are working on in the yard, and for how many nights. */
+  train?: { stat: StatKey; nights: number };
+  /** What the yard has given them so far. */
+  drilled?: number;
+  /** Whose people they were until last week. */
+  from?: RivalId;
   /** A move somebody showed them. Only the keeper learns this way. */
   learned?: string;
   joined: number;
@@ -127,6 +139,8 @@ export interface Outcome {
   sponsor?: PowerId;
   rival?: RivalId;
   win: boolean;
+  /** Better or worse than it had to be. */
+  grade?: "great" | "ruin";
   recalled: boolean;
   gold: number;
   /** What they carried off, when it was your door. */
@@ -135,11 +149,12 @@ export interface Outcome {
   rep: number;
   item?: Item;
   banner?: string;
+  trophy?: TrophyId;
   people: { id: string; name: string; dealt: number; healed: number; wounds: number; died: boolean; down: boolean; levels: number; corruption: number }[];
 }
 
 export type Pending =
-  | { t: "event"; event: string; hero?: string; other?: string; questId?: string }
+  | { t: "event"; event: string; hero?: string; other?: string; questId?: string; rival?: RivalId }
   | { t: "battle"; questId: string }
   | { t: "delve"; questId: string; depth: number; gold: number; xp: number; items: Item[]; event: string; hero: string; seen: string[] }
   | { t: "outcome"; outcome: Outcome }
@@ -170,6 +185,9 @@ export interface DayReport {
   lost: RegionId[];
   /** What the Crown paid, and for which place. */
   prize?: { place: number; n: number };
+  /** Whose work in the yard has come to something. */
+  drilled?: { name: string; stat: StatKey; n: number }[];
+  brewed?: boolean;
   /** Notices the Red Wolf got to first. */
   taken?: number;
 }
@@ -223,9 +241,14 @@ export interface Game {
   vows?: Vow[];
   /** What the house is talking about, through this day. */
   mood?: { id: MoodId; until: number };
+  /** What the guild has learned, and what it has over the fire. */
+  tree?: NodeId[];
+  trophies?: TrophyId[];
+  /** On Braneth's shelf. */
+  potions?: number;
   pending: Pending[];
   chronicle: ChronicleEntry[];
   report?: DayReport;
-  over?: { win: boolean; reason: "siege" | "ruin"; day: number; ending?: Ending };
+  over?: { win: boolean; reason: "siege" | "ruin" | "year"; day: number; ending?: Ending };
   totals: { quests: number; lost: number; gold: number; kills: number };
 }

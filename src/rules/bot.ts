@@ -8,13 +8,15 @@ import { checkBonus, checkDc, checker, checkOdds, choiceOpen, partyOf, resolveEv
 import { askingPrice, bannerSlots, build, buy, canWear, cleanse, equip, hang, hire, learn, roomCost, takePath, rosterCap, shopPrice } from "./guild";
 import { mayGo, others } from "./keeper";
 import { autoSpend, isKeeper, itemMods, levelOf, maxHp, openPath, openSkillTier } from "./people";
-import { canSend, setupFor } from "./quests";
+import { canSend, partyLimit, setupFor } from "./quests";
+import { agentCost, agentIn, grow, hearthCost, inYard, relight, nextNodes, spy, train, treePoints } from "./lodge";
+import { CLASS } from "../content/people";
 import { here, promote, staffCost } from "./company";
 import { pick } from "./rng";
 import { answer, isOpen, light } from "./story";
 import type { Adventurer, Difficulty, Game, Quest, RoomId } from "./types";
 
-/** A sensible but unremarkable player, used to measure balance and to prove a run can be finished. Below skill 0 it says anything to anyone, to see what breaks. */
+/** A sensible but unremarkable player, used to measure balance and to prove a run can be finished. At skill 0 it uses neither embers nor bottles nor the yard, and sends people out on an even chance. Below that it says anything to anyone, to see what breaks. */
 export function playDay(g: Game, skill = 1) {
   let guard = 0;
   while (g.pending.length && !g.over && guard++ < 60) resolve(g, skill);
@@ -30,9 +32,13 @@ export function playDay(g: Game, skill = 1) {
     if (tier !== undefined) learn(g, a.id, SKILL_TREE[a.cls][tier][Math.abs(a.look + tier) % 2]);
     const ways = openPath(a);
     if (ways) takePath(g, a.id, ways[Math.abs(a.look) % 2]);
-    a.pay = a.loyalty < 35 ? 1 : 0;
+    a.pay = a.loyalty < 45 ? 1 : 0;
     if (a.corruption > 55 && g.embers > 1) cleanse(g, a.id);
   }
+  if (treePoints(g) > 0) for (const n of nextNodes(g)) grow(g, n);
+  if (skill > 0 && g.rooms.yard) for (const a of [...others(g)].sort((x, y) => levelOf(y) - levelOf(x))) if (!a.train && inYard(g).length < 3) train(g, a.id, CLASS[a.cls].main);
+  if (skill > 0 && g.gold > payroll(g) * 4 && !agentIn(g) && g.gold > agentCost(g)) spy(g, "wolf", g.day % 8 < 4 ? "spoil" : "look");
+  while (g.flags.after && g.gold - (hearthCost(g) ?? Infinity) > payroll(g) * 4 && relight(g));
   if (skill < 0 && answer(g, pick(g, [...ANSWERS]))) return playDay(g, skill);
   outfit(g);
   while (isOpen(g, "banners") && g.hung.length < bannerSlots(g) && g.banners.some((b) => !g.hung.includes(b))) hang(g, g.banners.find((b) => !g.hung.includes(b))!);
@@ -69,18 +75,19 @@ export function playDay(g: Game, skill = 1) {
     if (q.hero && !party.some((a) => a.id === q.hero)) continue;
     if (party.length < 3 || !canSend(g, q)) continue;
     const risk = q.kind === "delve" ? 1 : odds(setupFor(g, q, party), 4);
-    if (risk >= (q.kind === "boss" ? 0.45 : 0.75)) send(g, q.id, party.map((a) => a.id));
+    if (risk >= (q.kind === "boss" ? 0.45 : skill > 0 ? 0.75 : 0.5)) send(g, q.id, party.map((a) => a.id));
   }
 }
 
 function pickParty(g: Game, q: Quest): Adventurer[] {
   const free = g.roster.filter((a) => mayGo(a, q) && a.wounds < maxHp(a) * 0.4).sort((a, b) => levelOf(b) - levelOf(a));
+  const most = partyLimit(g, q);
   const out: Adventurer[] = free.filter((a) => a.id === q.hero || isKeeper(a));
   for (const cls of ["warrior", "cleric", "mage", "rogue"]) {
     const a = free.find((x) => x.cls === cls && !out.includes(x));
-    if (a && out.length < 4 && !out.some((x) => x.cls === cls)) out.push(a);
+    if (a && out.length < most && !out.some((x) => x.cls === cls)) out.push(a);
   }
-  for (const a of free) if (out.length < 4 && !out.includes(a)) out.push(a);
+  for (const a of free) if (out.length < most && !out.includes(a)) out.push(a);
   return out;
 }
 
@@ -92,8 +99,10 @@ function outfit(g: Game) {
   for (const a of g.roster) {
     if (a.questId) continue;
     for (const i of [...g.stash]) {
-      const now = a.gear[ITEMS[i.base].slot];
-      if (canWear(a, i) && (!now || worth(a, i.uid, g) > worth(a, now.uid, g))) equip(g, a.id, i.uid);
+      const kind = ITEMS[i.base].slot;
+      const slot = kind === "trinket" && a.gear.trinket && (!a.gear.trinket2 || worth(a, a.gear.trinket2.uid, g) < worth(a, a.gear.trinket.uid, g)) ? "trinket2" : kind;
+      const now = a.gear[slot];
+      if (canWear(a, i) && (!now || worth(a, i.uid, g) > worth(a, now.uid, g))) equip(g, a.id, i.uid, slot);
     }
   }
 }

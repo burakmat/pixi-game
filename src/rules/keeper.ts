@@ -40,7 +40,7 @@ export function setKeeper(g: Game, c: KeeperChoice): true {
 export const anyKeeper = (seed: number): KeeperChoice => ({ name: "Kael", origin: ORIGINS[Math.abs(seed) % ORIGINS.length], race: "human", face: [0, 1, 2, 0, 1, 1, 0, 2, 0], lost: LOST[Math.abs(seed) % LOST.length] });
 
 /** Under this they will not walk out of the door for you, except for their own reasons. */
-export const WONT_GO = 20;
+export const WONT_GO = 26;
 export const wontGo = (a: Adventurer, q: Pick<Quest, "kind" | "hero">) => !isKeeper(a) && a.loyalty < WONT_GO && q.kind !== "siege" && q.kind !== "raid" && q.hero !== a.id;
 /** The fire has to be kept, so you are never more than a night from it. */
 export const mayGo = (a: Adventurer, q: Quest) => !a.questId && (!isKeeper(a) || q.days <= 1) && !wontGo(a, q);
@@ -50,7 +50,7 @@ export const household = (level: number): Adventurer[] =>
   HOUSEHOLD.map((h, i) => {
     const a = blank(h.id, h.name, h.race, h.cls, h.look);
     a.xp = LEVEL_XP[Math.min(LEVEL_XP.length, level) - 1];
-    growStats({ rng: 100 + i }, a, 7 + (level - 1) * 2);
+    growStats({ rng: 100 + i }, a, 7);
     a.points = (level - 1) * POINTS_PER_LEVEL;
     autoSpend(a);
     return a;
@@ -63,7 +63,7 @@ export function companion(id: CompanyId, level: number): Adventurer {
 export function seasoned(a: Adventurer, level: number): Adventurer {
   const rng = { rng: 100 + Math.abs(a.look % 97) };
   a.xp = LEVEL_XP[Math.min(LEVEL_XP.length, level) - 1];
-  growStats(rng, a, (a.look <= -2000 ? 0 : 9) + (level - 1) * 2);
+  growStats(rng, a, a.look <= -2000 ? 0 : 9);
   a.points = (level - 1) * POINTS_PER_LEVEL;
   autoSpend(a);
   for (let t = openSkillTier(a); t !== undefined; t = openSkillTier(a)) a.skills.push(SKILL_TREE[a.cls][t][0]);

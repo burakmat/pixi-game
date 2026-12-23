@@ -56,7 +56,7 @@ export const world = {
   room: {
     hearth: ["The Hearth", ["Hold 3 embers. One returns every other day.", "Hold 4 embers.", "Hold 5 embers. One returns every day.", "Hold 6 embers. One returns every day."]],
     beds: ["Beds", ["The wounded heal 15% a day.", "The wounded heal 24% a day.", "The wounded heal 33% a day.", "The wounded heal 42% a day."]],
-    yard: ["Training yard", ["No training yet.", "Anyone at home gains a little experience.", "Anyone at home gains experience.", "Anyone at home gains a lot of experience."]],
+    yard: ["Training yard", ["No training yet.", "Anyone at home gains a little experience. Three can train one thing each.", "Anyone at home gains experience. Three can train one thing each.", "Anyone at home gains a lot of experience. Three can train one thing each."]],
     bar: ["The bar", ["Three strangers looking for work.", "Four strangers, better ones. People like it here more.", "Seasoned strangers. People like it here a lot.", "The best in the land come here for work."]],
     forge: ["Forge", ["No smith yet.", "Buy gear. Temper it to Honest.", "Better stock. Temper to Fine.", "The best stock. Temper to Masterwork."]],
     shrine: ["Shrine", ["Corruption fades by 1 a day at home.", "Corruption fades by 3 a day at home.", "Corruption fades by 5 a day at home.", "Corruption fades by 7 a day at home."]],
@@ -75,6 +75,7 @@ export const world = {
     cat: ["That grey cat came in with no snow on it.", "The cat has not looked away from the north wall.", "The cat will not sleep. It watches the north wall."],
   },
   news: {
+    relit: "{n} hearths are burning on the road.", grew: "The guild chose: {node}.", year: "{guild} saw out the thirteenth month.",
     robbed: "The hall was broken into.", bargain: "Something was agreed at the door.", wentHome: "{name} went home.",
     won_burn: "She went out like a candle. {guild} saw the morning.", won_name: "The first fire was lit again, and {guild} saw every one of them come home.", won_dark: "The keeper of {guild} went out by the hand.",
     quest: "{title}: done. {name} led.", failed: "{title}: it went badly for {name}'s party.",

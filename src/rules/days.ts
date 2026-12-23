@@ -7,12 +7,14 @@ import { castEvent, delveRoom, partyOf, rollEvent, worstRegion } from "./events"
 import { emberMax, hollowsStir, log, refreshShop, turnHollow } from "./guild";
 import { anyKeeper, mayGo, others, setKeeper, sit, type KeeperChoice } from "./keeper";
 import { ORIGIN } from "../content/keeper";
-import { FAVOR, newFavor, newRivals, POWER_IDS, POWERS, RING } from "../content/powers";
+import { FAVOR, newFavor, newRivals, POWER_IDS, POWERS } from "../content/powers";
 import { HEALER, SCOUT, TAPROOM, TEACHER } from "../content/staff";
 import { here, rankOf, seeking } from "./company";
-import { isCold, please, powersCall, ringQuest, rivalsWork, standsBy, takenByWolf } from "./outside";
+import { isCold, please, powersCall, ringQuest, ringToday, rivalsWork, standsBy, takenByWolf } from "./outside";
 import { addBond, bondOf, BOND_FRIEND, cleanest, giveXp, isKeeper, KEEPER, levelOf, makeAdventurer, maxHp, newcomer, ownMods, partyMods, taint, wageOf } from "./people";
 import { bossQuest, canSend, DIFFICULTY, makeItem, newBanner, openRegions, partyLimit, reclaimQuest, refillBoard, siegeQuest, titleKey, truthQuest } from "./quests";
+import { FAME_PAY, HEARTHS, monthOf, dayOfMonth, NODE, POTION, TROPHY, YEAR, type TrophyId } from "../content/guild";
+import { agentBack, drill, has, hearths, mount, trophies } from "./lodge";
 import { settle, watched } from "./promises";
 import { chance, next, pick, shuffle } from "./rng";
 import { isBorrowed, isOpen, tellStory } from "./story";
@@ -46,7 +48,7 @@ export function newGame(seed: number, guild: string, difficulty: Difficulty = "t
 
 function refreshCandidates(g: Game) {
   g.candidates = [];
-  const better = SCOUT.quality[rankOf(g, "kirel")];
+  const better = SCOUT.quality[rankOf(g, "kirel")] + (has(g, "word") ? NODE.word.quality : 0);
   const level = Math.max(1, Math.round(g.day / 8 + (g.rooms.bar + better) * 0.5));
   // One of each calling before any calling twice, so there is always a choice worth making.
   const kinds = shuffle(g, CLASSES);
@@ -54,14 +56,14 @@ function refreshCandidates(g: Game) {
   const asked = seeking(g);
   if (asked) kinds.splice(0, 4, asked, asked, ...kinds.filter((c) => c !== asked).slice(0, 2));
   delete g.flags.seek;
-  for (let i = 0; i < 3 + Math.min(1, g.rooms.bar) + SCOUT.strangers[rankOf(g, "kirel")]; i++) g.candidates.push(newcomer(g, { cls: kinds[i % 4], level: Math.max(1, level - (chance(g, 40) ? 1 : 0)), quality: g.rooms.bar + better }));
+  for (let i = 0; i < 3 + Math.min(1, g.rooms.bar) + SCOUT.strangers[rankOf(g, "kirel")] + (has(g, "word") ? NODE.word.strangers : 0); i++) g.candidates.push(newcomer(g, { cls: kinds[i % 4], level: Math.max(1, level - (chance(g, 40) ? 1 : 0)), quality: g.rooms.bar + better }));
 }
-export const payroll = (g: Game) => g.roster.reduce((sum, a) => sum + wageOf(a), 0);
+export const payroll = (g: Game) => Math.round(g.roster.reduce((sum, a) => sum + wageOf(a), 0) * (has(g, "table") ? 1 - NODE.table / 100 : 1) * (g.flags.after ? 1 + FAME_PAY * (monthOf(g.day) - monthOf(LONG_NIGHT)) : 1));
 
 export function send(g: Game, questId: string, party: string[]): boolean {
   const q = g.board.find((x) => x.id === questId);
   const people = party.map((id) => g.roster.find((a) => a.id === id));
-  if (!q || !isOpen(g, "board") || !party.length || party.length > partyLimit(q) || !canSend(g, q) || people.some((a) => !a || !mayGo(a, q)) || (q.hero && !party.includes(q.hero))) return false;
+  if (!q || !isOpen(g, "board") || !party.length || party.length > partyLimit(g, q) || !canSend(g, q) || people.some((a) => !a || !mayGo(a, q)) || (q.hero && !party.includes(q.hero))) return false;
   g.board = g.board.filter((x) => x !== q);
   q.party = [...party];
   q.started = g.day;
@@ -105,6 +107,11 @@ export function endDay(g: Game): boolean {
     g.gold += TAPROOM.gold[rankOf(g, "aeris")];
     g.rep += TAPROOM.rep[rankOf(g, "aeris")];
   }
+  report.drilled = drill(g);
+  if (rankOf(g, "braneth") && g.day % POTION.every === 0 && (g.potions ?? 0) < POTION.most) {
+    g.potions = (g.potions ?? 0) + 1;
+    report.brewed = true;
+  }
   rivalsWork(g, report);
   g.embers = Math.min(emberMax(g), g.embers + (g.day % 2 === 0 || g.rooms.hearth >= 2 ? 1 : 0));
 
@@ -115,6 +122,17 @@ export function endDay(g: Game): boolean {
     g.gold += report.tithe;
   }
   g.report = report;
+
+  if (g.flags.after && g.day > YEAR) {
+    g.over = { win: true, reason: "year", day: g.day - 1, ending: g.flags.after === 2 ? "name" : "burn" };
+    log(g, "year", { guild: g.guild });
+    return true;
+  }
+  // Every month has one thing in it that has to be done.
+  if (g.flags.after && dayOfMonth(g.day) === 1 && !g.board.some((q) => q.kind === "boss")) {
+    g.board.unshift(bossQuest(g, Object.keys(BOSSES)[monthOf(g.day) % Object.keys(BOSSES).length], true));
+    g.pending.push({ t: "event", event: "monthsWork" });
+  }
 
   const chapter = CHAPTER_DAYS.indexOf(g.day);
   if (chapter >= 0) g.pending.push({ t: "chapter", n: chapter + 1 });
@@ -137,7 +155,7 @@ export function endDay(g: Game): boolean {
     g.regions[q.region].threat = Math.min(99, g.regions[q.region].threat + 4);
     return false;
   });
-  const ring = RING.findIndex((r) => r.day === g.day);
+  const ring = ringToday(g);
   if (ring >= 0 && g.flags.lucan) g.board.unshift(ringQuest(g, ring));
   if (g.day === OLD_CAPTAIN_DAY) oldCaptain(g);
   hollowsStir(g);
@@ -146,7 +164,7 @@ export function endDay(g: Game): boolean {
   const called = others(g).find((a) => a.corruption >= 100 && !a.questId);
   if (called) g.pending.push({ t: "event", event: "turning", hero: called.id });
 
-  if (g.day >= LONG_NIGHT) {
+  if (g.day >= LONG_NIGHT && !g.flags.after) {
     // Everyone still out turns round and runs for home. The borrowed go home too, which is not here.
     for (const a of g.roster) a.questId = undefined;
     for (const a of g.roster.filter(isBorrowed)) {
@@ -178,7 +196,34 @@ export function endDay(g: Game): boolean {
 
   refillBoard(g);
   if (g.day % 4 === 0) refreshCandidates(g);
+  const back = agentBack(g);
+  if (back) {
+    if (back.event === "agentCaught") please(g, "crown", -4);
+    g.pending.push({ t: "event", ...back });
+  }
   if (g.rooms.forge && (g.day % 4 === 0 || !g.shop.length)) refreshShop(g);
+  return true;
+}
+
+/** The morning after the last night. Not everybody goes home: this is where they live. */
+export function carryOn(g: Game): boolean {
+  if (!g.over?.win || g.over.reason === "year" || g.over.ending === "dark") return false;
+  g.flags.after = g.over.ending === "name" ? 2 : 1;
+  if (g.over.ending === "name") g.flags.marraGone = 1;
+  delete g.over;
+  delete g.mood;
+  g.vows = [];
+  g.active = [];
+  g.hollows = [];
+  for (const a of g.roster) {
+    a.questId = undefined;
+    a.wounds = Math.round(a.wounds / 2);
+  }
+  g.embers = emberMax(g);
+  g.board = [];
+  refillBoard(g);
+  refreshCandidates(g);
+  g.pending = [{ t: "event", event: "carryOn" }];
   return true;
 }
 
@@ -199,8 +244,9 @@ function raid(g: Game): boolean {
 }
 /** Someone who trusts you tells you what happened to them, and later asks you to help them end it. One thing at a time. */
 function confide(g: Game, back?: Adventurer[], sure = false): boolean {
-  if (g.day < 4 || g.day > LONG_NIGHT - 3 || g.flags.talked === g.day || (!back && g.pending.length > 1) || (!sure && !chance(g, back ? 75 : 45))) return false;
-  const busy = [...g.board, ...g.active].filter((q) => q.tale).length > 1 || g.day > LONG_NIGHT - 5;
+  const late = g.flags.after ? -99 : g.day;
+  if (g.day < 4 || late > LONG_NIGHT - 3 || g.flags.talked === g.day || (!back && g.pending.length > 1) || (!sure && !chance(g, back ? 75 : 45))) return false;
+  const busy = [...g.board, ...g.active].filter((q) => q.tale).length > 1 || late > LONG_NIGHT - 5;
   const ready: string[][] = (back ?? g.roster).flatMap((a) => {
     if (!g.roster.includes(a) || a.questId || !a.cast || isBorrowed(a) || a.corruption >= 100) return [];
     const said = g.seen.includes(`${a.cast}Confide`);
@@ -250,15 +296,17 @@ function overnight(g: Game, a: Adventurer, report: DayReport) {
   const away = !!a.questId;
   a.loyalty = clamp(a.loyalty + [-2, 0, 2][a.pay + 1] + (mods.loyaltyDay ?? 0) + (away ? 0 : g.rooms.bar * 0.5) + (g.flags.cat && !away ? 0.25 : 0) + (g.flags["origin:fiddler"] ? 0.7 : 0) + (away ? 0 : TAPROOM.loyalty[rankOf(g, "aeris")])
     - (POWER_IDS.some((p) => POWERS[p].sends === a.cls && isCold(g, p)) ? 1 : 0));
+  // Once it is in, it grows by one a day. Somewhere to kneel is what turns it round.
+  if (a.corruption > cleanest(a) && a.corruption < 100) taint(a, a.corruption + 1 - (away ? 0 : g.rooms.shrine * 3));
   if (away) return;
   a.rested = !a.wounds && a.questId === undefined ? HEALER.rested[rankOf(g, "braneth")] || undefined : undefined;
   if (a.wounds > 0) {
-    a.wounds = Math.max(0, a.wounds - Math.ceil(maxHp(a) * (0.15 + g.rooms.beds * 0.09 + HEALER.heal[rankOf(g, "braneth")] + (mods.healDay ?? 0) / 100)));
+    a.wounds = Math.max(0, a.wounds - Math.ceil(maxHp(a) * (0.15 + g.rooms.beds * 0.09 + HEALER.heal[rankOf(g, "braneth")] + (has(g, "rest") ? NODE.rest.heal : 0) + (mods.healDay ?? 0) / 100)));
     if (!a.wounds) report.healed.push(a.name);
   }
-  if (a.corruption > cleanest(a) && a.corruption < 100) taint(a, a.corruption - 1 - g.rooms.shrine * 2);
-  const lessons = (g.rooms.yard ? 4 + g.rooms.yard * 6 + Math.floor(g.day / 4) : 0) + TEACHER.xp[rankOf(g, "solira")];
-  if (lessons) giveXp(g, a, lessons);
+  // The three in the yard get most of it. The rest watch.
+  const lessons = Math.round((g.rooms.yard ? 4 + g.rooms.yard * 6 + Math.floor(Math.min(g.day, 40) / 4) : 0) * (a.train ? 1.6 : 0.6)) + TEACHER.xp[rankOf(g, "solira")];
+  if (lessons) giveXp(a, lessons);
 }
 
 function walkOut(g: Game, a: Adventurer) {
@@ -269,7 +317,7 @@ function walkOut(g: Game, a: Adventurer) {
 }
 
 export const threatPerDay = (g: Game, r: RegionId) =>
-  (3 + g.day * 0.05 + (g.board.some((q) => q.boss && q.region === r) ? 1.8 : 0)) * (1 - g.rooms.tower * 0.14);
+  (3 + Math.min(g.day, 45) * 0.05 + (g.board.some((q) => q.boss && q.region === r) ? 1.8 : 0)) * (1 - g.rooms.tower * 0.14) * (g.flags.after ? 1 - hearths(g) * HEARTHS.calm : 1);
 
 function spreadThreat(g: Game, report: DayReport) {
   for (const r of openRegions(g)) {
@@ -348,12 +396,13 @@ export function finishBattle(g: Game, questId: string, b: Battle): boolean {
   const party = partyOf(g, q);
   const luck = party.reduce((sum, a) => sum + (ownMods(a).luck ?? 0), 0);
   g.embers = Math.max(0, g.embers - b.spent);
+  g.potions = Math.max(0, (g.potions ?? 0) - b.drunk);
   let gold = 0;
   const items: Item[] = [];
   if (win) {
-    const bonus = party.reduce((sum, a) => sum + (ownMods(a).goldPct ?? 0), 0) + (g.hung.includes("coin") ? 15 : 0);
+    const bonus = party.reduce((sum, a) => sum + (ownMods(a).goldPct ?? 0), 0) + (g.hung.includes("coin") ? 15 : 0) + trophies(g).reduce((n, t) => n + ((TROPHY[t].mods as { goldPct?: number }).goldPct ?? 0), 0) * (has(g, "glory") ? NODE.glory : 1);
     gold = Math.round(q.gold * DIFFICULTY[g.difficulty].gold * (1 + bonus / 100));
-    if (q.boss) items.push(makeItem(g, "legendary", { base: BOSSES[q.boss].legendary }));
+    if (q.boss) items.push(g.flags.after ? makeItem(g, "rare", { tier: 4 }) : makeItem(g, "legendary", { base: BOSSES[q.boss].legendary }));
     else if (q.loot) items.push(makeItem(g, q.loot));
     else if (chance(g, luck * 7)) items.push(makeItem(g, "common"));
   }
@@ -370,8 +419,17 @@ export function finishBattle(g: Game, questId: string, b: Battle): boolean {
 function conclude(g: Game, q: Quest, r: Result) {
   g.pending.shift();
   g.active = g.active.filter((x) => x !== q);
+  // Nobody down and hardly a scratch is worth a good deal. Everybody down is talked about for as long.
+  const fought = q.kind !== "delve" && q.kind !== "siege";
+  const grade: Outcome["grade"] = !fought ? undefined : r.win ? (r.people.every((p) => !p.down) && r.people.reduce((n, p) => n + p.hp, 0) / r.people.length >= 0.72 ? "great" : undefined) : r.people.every((p) => p.down) ? "ruin" : undefined;
+  const rep = Math.round((r.win ? q.rep * (grade === "great" ? 1.4 : 1) : grade === "ruin" ? -q.rep / 2 : 0) * (r.win && has(g, "crest") ? 1 + NODE.crest / 100 : 1));
+  if (grade === "great") {
+    r.gold = Math.round(r.gold * 1.15);
+    if (!r.items.length && chance(g, 30)) r.items.push(makeItem(g, "common"));
+  }
+  if (grade === "ruin") g.rep = Math.max(0, g.rep + rep);
   const region = g.regions[q.region];
-  const out: Outcome = { questId: q.id, kind: q.kind, region: q.region, title: q.title, boss: q.boss, hollowId: q.hollowId, tale: q.tale, sponsor: q.sponsor, rival: q.rival, win: r.win, recalled: r.recalled, gold: r.gold, xp: r.xp, rep: r.win ? q.rep : 0, item: r.items[0], people: [] };
+  const out: Outcome = { questId: q.id, kind: q.kind, region: q.region, title: q.title, boss: q.boss, hollowId: q.hollowId, tale: q.tale, sponsor: q.sponsor, rival: q.rival, win: r.win, grade, recalled: r.recalled, gold: r.gold, xp: r.xp, rep, item: r.items[0], people: [] };
   g.gold += r.gold;
   g.totals.gold += r.gold;
   g.stash.push(...r.items);
@@ -399,9 +457,11 @@ function conclude(g: Game, q: Quest, r: Result) {
     delete a.rested;
     const corruption = Math.round(foul * (0.7 + next(g) * 0.6) * Math.max(0.1, 1 + (partyMods(a, people, g).corruptPct ?? 0) / 100) * (r.win ? 1 : 1.5));
     taint(a, a.corruption + corruption);
-    a.loyalty = clamp(a.loyalty + (r.win ? 4 : -5));
+    a.loyalty = clamp(a.loyalty + (r.win ? 4 : grade === "ruin" ? -8 : -5));
+    // The order can see it on them, and does not like who is sending them out.
+    if (r.win && a.corruption >= 50 && !isKeeper(a)) please(g, "temple", -1);
     // Watching you do it is worth a good deal more than being told.
-    const levels = died ? 0 : giveXp(g, a, Math.round(r.xp * (mentor && !isKeeper(a) ? MENTOR : 1)));
+    const levels = died ? 0 : giveXp(a, Math.round(r.xp * (mentor && !isKeeper(a) ? MENTOR : 1)));
     if (died) dead.push(a);
     out.people.push({ id: a.id, name: a.name, dealt: p.dealt, healed: p.healed, wounds: Math.round((a.wounds / max) * 100), died, down: p.down, levels, corruption });
   }
@@ -411,13 +471,15 @@ function conclude(g: Game, q: Quest, r: Result) {
   if (q.sponsor) please(g, q.sponsor, r.win ? FAVOR.win : FAVOR.lose);
   if (r.win && q.boss) please(g, "crown", 8);
   if (ring) {
+    delete g.flags[`eye:${q.rival}`];
     if (r.win) {
-      g.rep += q.rep;
+      g.rep += rep;
       g.rivals[q.rival!] = Math.max(0, g.rivals[q.rival!] - q.rep);
+      if (mount(g, q.rival!)) out.trophy = q.rival!;
     } else g.rivals[q.rival!] += q.rep;
     log(g, r.win ? "ringWon" : "ringLost", { rival: q.rival! });
   } else if (r.win) {
-    g.rep += q.rep;
+    g.rep += rep;
     g.totals.quests++;
     region.threat = Math.max(0, region.threat - (q.kind === "delve" ? 9 : q.kind === "boss" ? 45 : 22));
     if (q.kind === "reclaim") {
@@ -439,13 +501,15 @@ function conclude(g: Game, q: Quest, r: Result) {
   if (carried) g.pending.splice(1, 0, { t: "event", event: "carriedHome", hero: KEEPER });
 
   if (r.win && q.boss) {
-    g.bosses.push(q.boss);
+    if (!g.flags.after) g.bosses.push(q.boss);
+    if (mount(g, q.boss as TrophyId)) out.trophy = q.boss as TrophyId;
     const banner = BOSSES[q.boss].banner;
-    if (!g.banners.includes(banner)) g.banners.push(banner);
-    else newBanner(g);
-    out.banner = banner;
+    if (!g.banners.includes(banner)) {
+      g.banners.push(banner);
+      out.banner = banner;
+    } else out.banner = newBanner(g);
     log(g, "boss", { boss: q.boss });
-    g.pending.splice(1, 0, { t: "event", event: BOSS_AFTERMATH[q.boss] });
+    if (!g.flags.after) g.pending.splice(1, 0, { t: "event", event: BOSS_AFTERMATH[q.boss] });
   }
   if (r.win && q.hollowId) {
     const h = g.hollows.find((a) => a.id === q.hollowId);
@@ -456,7 +520,7 @@ function conclude(g: Game, q: Quest, r: Result) {
       g.pending.splice(1, 0, { t: "event", event: "laidToRest", hero: h.id });
     }
   }
-  if (r.win && q.boss) {
+  if (r.win && q.boss && !g.flags.after) {
     // Only somebody who was there can tell it, and two of them end with Marra in the room.
     const memory = BOSS_MEMORY[q.boss];
     const cast = g.flags.marraGone ? undefined : castEvent(g, memory, people.filter((a) => g.roster.includes(a)));

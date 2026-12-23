@@ -1,4 +1,5 @@
-import { FAVOR, POWER_IDS, POWERS, PRIZE_EVERY, PRIZES, RING, RIVAL_IDS, RIVALS, type PowerId, type RivalId, gainOn } from "../content/powers";
+import { dayOfMonth, MONTH, monthOf } from "../content/guild";
+import { FAVOR, POWER_IDS, POWERS, PRIZE_EVERY, PRIZES, RING, RING_DAY, RIVAL_IDS, RIVALS, type PowerId, type RivalId, gainOn } from "../content/powers";
 import { LONG_NIGHT } from "../content/world";
 import { companyOf } from "../content/company";
 import { log } from "./log";
@@ -42,7 +43,7 @@ export const yourPlace = (g: Pick<Game, "rivals" | "rep">) => ladder(g).find((r)
 export const prizeIn = (g: Pick<Game, "day">) => PRIZE_EVERY - (g.day % PRIZE_EVERY);
 export function rivalsWork(g: Game, report: DayReport) {
   for (const id of RIVAL_IDS) g.rivals[id] += gainOn(id, g.day) * (0.5 + next(g));
-  if (g.day % PRIZE_EVERY || !isOpen(g, "world") || g.day >= LONG_NIGHT) return;
+  if (g.day % PRIZE_EVERY || !isOpen(g, "world") || (g.day >= LONG_NIGHT && !g.flags.after)) return;
   const place = yourPlace(g);
   const n = PRIZES[place - 1];
   g.gold += n;
@@ -57,7 +58,13 @@ export function takenByWolf(g: Game, q: Quest): boolean {
 }
 
 // ---- the ring ----
-export const nextRing = (g: Pick<Game, "day">) => RING.find((r) => r.day >= g.day);
+export const nextRing = (g: Pick<Game, "day" | "flags">): { day: number; rival: RivalId } | undefined => {
+  if (!g.flags.after) return RING.find((r) => r.day >= g.day);
+  const day = g.day + ((RING_DAY - dayOfMonth(g.day) + MONTH) % MONTH);
+  return { day, rival: RING[monthOf(day) % RING.length].rival };
+};
+/** Which ring is roped off today, if any is. */
+export const ringToday = (g: Pick<Game, "day" | "flags">) => (g.flags.after ? (dayOfMonth(g.day) === RING_DAY ? monthOf(g.day) % RING.length : -1) : RING.findIndex((r) => r.day === g.day));
 export function ringQuest(g: Game, n: number): Quest {
   const r = RING[n];
   // They send their best, and the Red Wolf has better.
@@ -67,7 +74,7 @@ export function ringQuest(g: Game, n: number): Quest {
 /** Theirs, and then anybody of yours that they have bought. */
 export function ringTeam(g: Game, q: Quest): Adventurer[] {
   const bought = q.rival === "wolf" ? g.fallen.filter((f) => g.flags[`wolf:${f.who.id}`]).map((f) => f.who) : [];
-  const own = RIVALS[q.rival!].team.map((m, i) => {
+  const own = RIVALS[q.rival!].team.filter((m) => !g.flags[`took:${m.name}`]).map((m, i) => {
     const as = companyOf(m.look);
     const a = as ? companion(as, q.level) : seasoned(blank("", m.name, m.race, m.cls, m.look), q.level);
     return { ...a, id: `rival:${i}` };

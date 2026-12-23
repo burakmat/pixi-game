@@ -1,7 +1,7 @@
-import type { ClassId, Mods, Rarity, Slot } from "../rules/types";
+import type { ClassId, Kind, Mods, Rarity } from "../rules/types";
 
 /** `mods` are per tier (1 to 4) and scale with rarity. */
-export const ITEMS: Record<string, { slot: Slot; classes?: ClassId[]; mods: Mods; icon: string; legendary?: true; /** Not yours to sell. */ keep?: true }> = {
+export const ITEMS: Record<string, { slot: Kind; classes?: ClassId[]; mods: Mods; icon: string; legendary?: true; /** Not yours to sell. */ keep?: true }> = {
   sword: { slot: "weapon", classes: ["warrior", "rogue"], mods: { dmgPct: 7, crit: 2 }, icon: "sword" },
   axe: { slot: "weapon", classes: ["warrior"], mods: { dmgPct: 9 }, icon: "axe" },
   hammer: { slot: "weapon", classes: ["warrior", "cleric"], mods: { dmgPct: 6, jolt: 14 }, icon: "hammer" },
@@ -17,7 +17,12 @@ export const ITEMS: Record<string, { slot: Slot; classes?: ClassId[]; mods: Mods
   ring: { slot: "trinket", mods: { crit: 3, dmgPct: 2 }, icon: "ring" },
   amulet: { slot: "trinket", mods: { hpPct: 6 }, icon: "amulet" },
   charm: { slot: "trinket", mods: { corruptPct: -12, check: 1 }, icon: "charm" },
-  boots: { slot: "trinket", mods: { haste: 5, dodge: 1 }, icon: "boots" },
+  cap: { slot: "helm", mods: { hpPct: 3 }, icon: "cap" },
+  greathelm: { slot: "helm", classes: ["warrior", "cleric"], mods: { armor: 2, hpPct: 2 }, icon: "greathelm" },
+  hood: { slot: "helm", classes: ["rogue", "mage"], mods: { dodge: 2, crit: 2 }, icon: "hood" },
+  circlet: { slot: "helm", classes: ["mage", "cleric"], mods: { dmgPct: 2, still: 2 }, icon: "circlet" },
+  boots: { slot: "boots", mods: { haste: 4, dodge: 1 }, icon: "boots" },
+  greaves: { slot: "boots", classes: ["warrior", "cleric"], mods: { armor: 2, hpPct: 2 }, icon: "greaves" },
   // One of each exists. `tier` does not scale these.
   lonesoul: { slot: "trinket", mods: { soloPct: 60 }, icon: "amulet", legendary: true },
   gravetooth: { slot: "weapon", classes: ["warrior", "rogue"], mods: { dmgPct: 30, lifesteal: 14, corruptPct: 25 }, icon: "sword", legendary: true },
@@ -26,21 +31,21 @@ export const ITEMS: Record<string, { slot: Slot; classes?: ClassId[]; mods: Mods
   wolfmantle: { slot: "armor", mods: { move: 2, hpPct: 14, lifesteal: 6 }, icon: "cloak", legendary: true },
   paidcoin: { slot: "trinket", mods: { goldPct: 25, luck: 3, wagePct: -100 }, icon: "ring", legendary: true },
   /** It is looking for the rest of itself. */
-  gourdhead: { slot: "trinket", mods: { stunResist: 60, vsUndead: 15, hpPct: 6, cha: -2 }, icon: "gourd", legendary: true, keep: true },
+  gourdhead: { slot: "helm", mods: { stunResist: 60, vsUndead: 15, hpPct: 6, cha: -2 }, icon: "gourd", legendary: true, keep: true },
   gourdplate: { slot: "armor", classes: ["warrior", "cleric"], mods: { armor: 12, hpPct: 14, thorns: 15 }, icon: "plate", legendary: true },
-  goblincrown: { slot: "trinket", mods: { dmgPct: 14, crit: 14, cha: -2 }, icon: "ring", legendary: true },
+  goblincrown: { slot: "helm", mods: { dmgPct: 14, crit: 14, cha: -2 }, icon: "ring", legendary: true },
 };
-export const AFFIXES: Record<string, { mods: Mods; slots?: Slot[] }> = {
+export const AFFIXES: Record<string, { mods: Mods; slots?: Kind[] }> = {
   keen: { mods: { crit: 7 }, slots: ["weapon", "trinket"] },
   brutal: { mods: { dmgPct: 8 }, slots: ["weapon"] },
   burning: { mods: { burn: 18 }, slots: ["weapon"] },
   venomous: { mods: { poison: 20 }, slots: ["weapon"] },
   thirsty: { mods: { lifesteal: 7 }, slots: ["weapon"] },
   swift: { mods: { haste: 7 } },
-  stout: { mods: { hpPct: 9 }, slots: ["armor", "trinket"] },
+  stout: { mods: { hpPct: 9 }, slots: ["armor", "helm", "trinket"] },
   spiked: { mods: { thorns: 14 }, slots: ["armor"] },
-  warded: { mods: { startShield: 14 }, slots: ["armor", "trinket"] },
-  blessed: { mods: { corruptPct: -20, regen: 1 }, slots: ["armor", "trinket"] },
+  warded: { mods: { startShield: 14 }, slots: ["armor", "helm", "trinket"] },
+  blessed: { mods: { corruptPct: -20, regen: 1 }, slots: ["armor", "boots", "trinket"] },
   gravebane: { mods: { vsUndead: 22 }, slots: ["weapon"] },
   slayers: { mods: { vsBoss: 18 }, slots: ["weapon", "trinket"] },
 };

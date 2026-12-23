@@ -58,12 +58,12 @@ export function Hire() {
             <div className="tells">
               <h3>{a.name}</h3>
               <p className="meta"><Tip content={t(`clsText.${a.cls}`)}><span tabIndex={0}>{t("ui.whoIs", { race: t(`race.${a.race}`), cls: low(t(`cls.${a.cls}`)), n: levelOf(a) })}, {t("ui.fightLine", { hp: about("hp", d.hp), atk: about("atk", d.atk), move: d.move })}</span></Tip>{rankOf(g, "kirel") < 4 && isOpen(g, "board") && <em className="kirel">{t("staff.guess")}</em>}</p>
-              <p className="prose">{story(a)}</p>
+              <p className="prose">{a.from ? t("agent.over", { rival: t(`outside.rival.${a.from}.0`) }) : story(a)}</p>
               <Gifts a={a} />
               <div className="row spread-out">
                 <div className="traits">{a.traits.filter(known).map((x) => <Trait key={x} k={x} />)}{a.traits.some((x) => !known(x)) && <Tip content={t("staff.hidden")}><span className="trait unknown" tabIndex={0}>?</span></Tip>}</div>
                 <span className="meta">{t("ui.aNight", { n: wageOf(a) })}</span>
-                <Button look="ember" sound={null} disabled={full || g.gold < cost} onClick={() => take(a)}>{cost ? <>{t("ui.hireFor", { n: cost })}<Icon kind="gold" size={1.2} /></> : t("ui.marraPays")}</Button>
+                <Button look="ember" sound={null} disabled={full || g.gold < cost} onClick={() => take(a)}>{cost ? <>{t("ui.hireFor", { n: cost })}<Icon kind="gold" size={1.2} /></> : t("ui.kirelPays")}</Button>
               </div>
             </div>
           </article>

@@ -1,7 +1,7 @@
 import { REGIONS } from "../content/world";
 import { EVENTS, type Choice, type Effect, type EventDef, type Who } from "../content/events";
 import { others } from "./keeper";
-import { addBond, bondOf, BOND_FRIEND, giveXp, growStats, isKeeper, KEEPER, LEVEL_XP, levelOf, POINTS_PER_LEVEL, newcomer, maxHp, ownMods, partyMods, taint, totalStats } from "./people";
+import { addBond, bondOf, BOND_FRIEND, giveXp, isKeeper, KEEPER, LEVEL_XP, levelOf, POINTS_PER_LEVEL, newcomer, maxHp, ownMods, partyMods, taint, totalStats } from "./people";
 import { bandQuest, houseQuest, makeItem, makeQuest, newBanner, raidQuest, taleQuest } from "./quests";
 import { int, pick, shuffle, weighted } from "./rng";
 import { SLOTS, type Adventurer, type Game, type Item, type Pending, type Quest, type RegionId, type StatKey } from "./types";
@@ -77,7 +77,7 @@ export function rollEvent(g: Game, at: "tavern" | "road", quest?: Quest): EventP
   if (!from.length) return undefined;
   const pool = shuffle(g, Object.keys(EVENTS).filter((id) => {
     const e = EVENTS[id];
-    return e.at === at && (e.repeat || !g.seen.includes(id)) && g.day >= (e.from ?? 1) && (!e.needs || !!g.flags[e.needs]) && (!e.when || e.when(g)) && (!e.regions || (quest && e.regions.includes(quest.region))) && g.flags.lastEvent !== hash(id);
+    return e.at === at && !(g.flags.after && e.speaker === "whisper") && (e.repeat || !g.seen.includes(id)) && g.day >= (e.from ?? 1) && (!e.needs || !!g.flags[e.needs]) && (!e.when || e.when(g)) && (!e.regions || (quest && e.regions.includes(quest.region))) && g.flags.lastEvent !== hash(id);
   }));
   while (pool.length) {
     const id = weighted(g, pool, (e) => (EVENTS[e].weight ?? 1) * (EVENTS[e].repeat ? 0.6 : 1));
@@ -173,6 +173,7 @@ export function resolveEvent(g: Game, index: number): EventResult | undefined {
   }
   for (const id of EVENTS[p.event].brings ?? []) if (!g.staff[id]) {
     g.staff[id] = 1;
+    if (id === "braneth") g.potions = 1;
     g.flags[`here:${id}`] = 1;
     result.changes.push({ k: "joins", who: COMPANY[id].name });
     log(g, "came", { name: COMPANY[id].name });
@@ -264,7 +265,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       break;
     case "xp": {
       const n = Math.round(e.n * (1 + g.day / 24));
-      for (const a of people(g, p, e.who)) giveXp(g, a, n);
+      for (const a of people(g, p, e.who)) giveXp(a, n);
       r.changes.push({ k: "xp", n, who: nameFor(g, p, e.who) });
       break;
     }
@@ -320,7 +321,6 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
         if (next === undefined) continue;
         a.xp = Math.max(next, a.xp);
         a.points += POINTS_PER_LEVEL;
-        growStats(g, a, 2);
         r.changes.push({ k: "level", who: a.name });
       }
       break;

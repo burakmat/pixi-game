@@ -558,6 +558,7 @@ const SOUNDS = {
   },
   bad: (t: number, o: Out) => { drum("B", t, 1, 0.45, o.room); for (const n of ["D3", "G#2"]) bow(n, t, 0.7, 0.22, o.room); for (const n of ["C#3", "G2"]) bow(n, t + 0.75, 1.3, 0.24, o.room); },
   send: (t: number, o: Out) => { drum("D", t, 1, 0.4, o.room); drum("D", t + 0.26, 1, 0.5, o.room); gut("D2", t + 0.26, 1, 0.55, o.room); gut("A2", t + 0.3, 1, 0.4, o.room); },
+  pour: (t: number, o: Out) => { for (let i = 0; i < 5; i++) osc("sine", 300 + i * 70, 420 + i * 90, t + i * 0.055, 0.07, env(t + i * 0.055, 0.08, 0.01, 0.01, 0.05, o.dry)); },
   heal: (t: number, o: Out) => { breath("i", t, 0.35, 0.05, o.room); for (const [f, d] of [[220, 0], [329.6, 0.08]]) osc("sine", f, f, t + d, 0.6, env(t + d, 0.13, 0.12, 0.06, 0.4, o.room)); },
   shield: (t: number, o: Out) => { wood(t, 190, 0.22, o.room); for (const f of [146.8, 220]) osc("triangle", f * 0.94, f, t, 0.4, env(t, 0.16, 0.05, 0.06, 0.28, o.room)); },
   save: (t: number, o: Out) => { breath("i", t, 0.45, 0.24, o.room); drum("D", t + 0.4, 1, 0.55, o.room); gut("D2", t + 0.42, 1, 0.6, o.room); bow("A3", t + 0.42, 0.9, 0.16, o.room); },

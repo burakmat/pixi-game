@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { play } from "../audio/audio";
-import { toTitle, useStore } from "../game/store";
+import { act, toTitle, useStore } from "../game/store";
 import { raw, t } from "../locale";
 import { COMPANY } from "../content/company";
 import { here } from "../rules/company";
+import { carryOn } from "../rules/days";
+import { hearths } from "../rules/lodge";
+import { yourPlace } from "../rules/outside";
 import { MARRA } from "../pixel/doll";
 import { isKeeper } from "../rules/people";
 import type { Adventurer, Game } from "../rules/types";
@@ -25,12 +28,13 @@ const fate = (g: Game, a: Adventurer, alive: boolean, i = 0) => {
 export function End() {
   const g = useStore().game!;
   const over = g.over!;
+  const year = over.reason === "year";
   const ending = over.ending ?? (over.win ? "burn" : undefined);
   const [page, setPage] = useState<"tell" | "after" | "chronicle">("tell");
-  useVigil({ k: ending ?? "lost" });
+  useVigil(year ? { k: "year", lit: hearths(g) } : { k: ending ?? "lost" });
   useEffect(() => play(ending ? "good" : "boom"), []);
-  const title = ending ? t(`story.end.${ending}.0`) : t(`end.${over.reason}Title`);
-  const text = ending ? t(`story.end.${ending}.1`) : t(`end.${over.reason}Text`);
+  const title = year ? t("story.year.0", { guild: g.guild }) : ending ? t(`story.end.${ending}.0`) : t(`end.${over.reason}Title`);
+  const text = year ? t("story.year.1", { place: yourPlace(g), quests: g.totals.quests, lit: hearths(g), guild: g.guild }) : ending ? t(`story.end.${ending}.1`) : t(`end.${over.reason}Text`);
   const after = () => { play("page"); setPage("after"); };
   useKeys({ " ": () => page === "tell" && after(), Enter: () => page === "tell" && after() }, page === "tell");
   const gone = g.fallen.filter((f) => f.cause !== "left" && f.day > 0).map((f) => f.who);
@@ -55,7 +59,7 @@ export function End() {
         )}
         <p className="meta">{t("ui.day", { day: over.day })}. {t("end.stats", { ...g.totals })}</p>
       </div>
-      <div className="vigil-foot"><Button onClick={() => setPage(page === "after" ? "chronicle" : "after")}>{t(page === "after" ? "end.story" : "ui.back")}</Button><Button look="ember" onClick={toTitle}>{t("end.again")}</Button></div>
+      <div className="vigil-foot"><Button onClick={() => setPage(page === "after" ? "chronicle" : "after")}>{t(page === "after" ? "end.story" : "ui.back")}</Button>{over.win && !year && ending !== "dark" && <Button look="ember" onClick={() => act(carryOn)}>{t("end.carryOn")}</Button>}<Button look={over.win && !year && ending !== "dark" ? "timber" : "ember"} onClick={toTitle}>{t("end.again")}</Button></div>
     </div>
   );
 }

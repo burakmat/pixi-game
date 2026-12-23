@@ -82,7 +82,8 @@ person. It is what walks in front of her. It takes the shape of whatever you are
 
 Fifty-two, grey braid, burned left hand, a knife for carving. Never sits with her back to the fire, never touches
 it either. Knows where every key is though she says she came last week. Practical, short, kind by doing and not by
-saying. Lies about small things. The game's guide: every room and tool is opened by her, with a reason.
+saying. Lies about small things. She opens rooms and doors, and knows every key. She does not explain the guild: that is Kirel,
+who wanted it, and who does not trust her.
 
 ## The Whisper
 
@@ -94,11 +95,12 @@ is empty. She is frightening because she is right. She never threatens. She neve
 | Day | Beat | Opens |
 |---|---|---|
 | Before | Four winters ago, the thirty-ninth. The talk by the fire, the wolves running from something, four shapes with your faces, three knocks. "You do not remember what you did then." Then an inn at Harl, Aeris, Kirel's letter, supper, and the fortieth house. | who you are |
-| 1 | One ember, a dark hall. You light the fire. Marra is already there: "I come with the house." Strangers at the bar, one job on the board. First night: the knock, the first in four years. | bar, board, guild book (day 2) |
+| 1 | One ember, a dark hall. You light the fire. Marra is already there: "I come with the house." Strangers at the bar, one job on the board. **Kirel** explains the bar, the board and the book. First night: the knock, the first in four years. | bar, board, guild book (day 2) |
 | 4 | Marra unlocks the shut rooms, and knows every key. **Braneth** is at the gate with a goat. | beds, hearth, old friends |
 | 5 | **Mavren** brings a smith who will trade work for a roof. | forge, training yard |
 | 6 | **Oswald**, and the licence. | the world outside |
 | 6-16 | First bargain: the Quiet Road. | the bargains |
+| 7+ | With 40 renown the Crown writes the guild down in ink, and Kirel brings the sheet. **Lucan** comes a few days sooner. | the guild's own tree |
 | 7 | Somebody is found at the door with their hand on the bar. | shrine, burning out corruption |
 | 8 | **Gruk'thak** has made his den in the thirty-seventh hall. Wrong answer one: beasts did it. He found it open, and cold, with food on the table. | banners, after him |
 | 9 | Chapter two. | places in the line (front and back) |
@@ -121,6 +123,13 @@ is empty. She is frightening because she is right. She never threatens. She neve
 | 31 | Third raid: the household of the thirty-ninth. They know you. | |
 | 33 | Last bargain: "Give her to me and I will come with half my house." Marra's bag is packed. | |
 | 36 | The Long Night. When the door opens for the last time, the old party comes out of it. | |
+
+## The rest of the year
+
+After the first and third ending the player may keep the guild open. She does not come back and nobody knocks. If Wren was given her name, Marra is
+gone. Kirel has nothing planned, there are two people at the gate with one sword, and thirty-nine houses down the road with the table laid. Old
+names come back with new people under them. The year ends in the thirteenth month, with the keeper on the step and somebody else teaching.
+Nothing new is told about the Whisper here.
 
 ## The endings
 

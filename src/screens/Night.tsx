@@ -10,7 +10,7 @@ const pick = <T,>(l: T[]) => l[Math.floor(Math.random() * l.length)];
 
 /** What she says into the dark, picked from what is true tonight. */
 export function murmur(g: Game): string | undefined {
-  if (g.day < 2 || g.over) return undefined;
+  if (g.day < 2 || g.over || g.flags.after) return undefined;
   const lines: { text: string; w: number }[] = [];
   const add = (kind: string, w: number, p = {}) => lines.push({ text: t(`story.murmur.${kind}.${Math.floor(Math.random() * list(`story.murmur.${kind}`).length)}`, p), w });
   add("any", 3);

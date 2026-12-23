@@ -23,10 +23,11 @@ await shoot(async (page, snap) => {
       for (let who = 0; who < (await page.locator(".roll button").count()); who++) {
         await page.locator(".roll button").nth(who).click();
         await page.locator(".sides button").nth(1).click();
-        for (let n = 0; n < 12 && (await has(".stats.grow button")); n++) {
-          const best = await page.locator(".stats.grow dd").evaluateAll((all) => { const v = all.map((e) => +e.textContent!); return v.indexOf(Math.max(...v)); });
+        for (let n = 0; n < 12 && (await has(".stats.grow button:not([disabled])")); n++) {
+          const best = await page.locator(".stats.grow > .has-tip > div").evaluateAll((all) => { const v = all.map((e) => (e.querySelector("button:not([disabled])") ? +e.querySelector("dd")!.textContent! : -1)); return v.indexOf(Math.max(...v)); });
           await page.locator(".stats.grow button").nth(best).click();
         }
+        if (await has(".drill button:not([disabled]):not(.on)") && !(await has(".drill .on"))) { await page.locator(".drill button:not([disabled])").nth(2).click(); await once("yard"); }
         if (await has(".skills .open button")) await page.locator(".skills .open button").first().click();
         for (let n = 0; n < 3 && (await has(".gear-slot:not([disabled]):has(.hot)")); n++) { await page.locator(".gear-slot:not([disabled]):has(.hot)").first().click(); await page.locator(".picker button[aria-label]").first().click(); }
       }
@@ -40,20 +41,23 @@ await shoot(async (page, snap) => {
       if ((await page.locator(".tabs button").count()) > 1) {
         await friends.click();
         if ((await has(".friends")) && (await build.count())) { await build.first().click(); await once(`friends-${await page.locator(".rank").count()}`); }
+        const guild = page.locator(".tabs button:has(.hot)");
+        if (await guild.count()) { await guild.first().click(); while (await has(".branches .btn")) await page.locator(".branches .btn").last().click(); await once(`guild-${await page.locator(".branches .got").count()}`); }
       }
       await page.keyboard.press("Escape");
     }
     await page.keyboard.press("g"); await page.waitForTimeout(200);
-    if (await has(".world")) { await once(`world-${Math.floor((parseInt(day.replace(/\D/g, "")) || 0) / 9)}`); await page.keyboard.press("Escape"); }
+    if (await has(".world")) { await once(`world-${Math.floor((parseInt(day.replace(/\D/g, "")) || 0) / 9)}`); if (await has(".agent button:not([disabled])")) { await page.locator(".agent button:not([disabled])").first().click(); await once("agent"); } if (await has(".relight .btn:not([disabled])")) { await page.click(".relight .btn"); await once("relight"); } await page.keyboard.press("Escape"); }
   };
-  for (let i = 0; i < 1500; i++) {
+  for (let i = 0; i < (process.env.YEAR ? 6000 : 1500); i++) {
     if (await has(".finale")) {
       await page.waitForTimeout(2600);
       await snap("play-end");
       console.log("ended:", (await page.locator(".finale").innerText()).split("\n").slice(0, 2).join(" / "));
       await page.click(".finale .btn"); await page.waitForTimeout(500); await snap("play-after");
       await page.click(".aftermath .vigil-foot .btn >> nth=0"); await page.waitForTimeout(300); await snap("play-chronicle");
-      await page.click(".aftermath .vigil-foot .btn >> nth=1"); await page.waitForSelector(".title"); await page.waitForTimeout(500); await snap("play-title");
+      if (process.env.YEAR && (await has(".aftermath .vigil-foot .btn.ember + .btn"))) { await page.click(".aftermath .vigil-foot .btn.ember"); day = ""; await page.waitForTimeout(1500); continue; }
+      await page.locator(".aftermath .vigil-foot .btn").last().click(); await page.waitForSelector(".title"); await page.waitForTimeout(500); await snap("play-title");
       return;
     }
     const step = async () => {

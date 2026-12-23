@@ -39,6 +39,15 @@ export function icon(kind: string, tier = 2, glow = false): Px {
     case "amulet": p.paint(line(line(m(), 5, 2, 12, 12, 1), 19, 2, 12, 12, 1), R.gold, { depth: 0 }).paint(ellipse(m(), 12, 15, 5, 6), R.gold, { depth: 2 }).paint(ellipse(m(), 12, 15, 2.6, 3.4), glow ? R.cold : cloth); break;
     case "charm": p.paint(line(m(), 12, 2, 12, 7, 1), R.leather, { depth: 0 }).paint(ellipse(m(), 12, 11, 5, 5), R.bone, { depth: 2 }).paint(poly(m(), [9, 15], [11, 22], [12, 16], [15, 21], [15, 15]), cloth); p.dots(R.blood[2], [12, 9], [12, 10], [12, 11], [12, 12], [11, 10], [13, 10]); break;
     case "boots": p.paint(poly(m(), [7, 3], [14, 3], [14, 13], [20, 16], [20, 20], [6, 20]), cloth, { depth: 2 }).paint(rect(m(), 6, 20, 15, 2), R.dark); break;
+    case "cap": p.paint(poly(m(), [4, 14], [6, 7], [12, 3], [18, 7], [20, 14]), cloth, { depth: 2 }).paint(rect(m(), 3, 13, 18, 4), metal, { depth: 1 }); break;
+    case "greathelm": p.paint(poly(m(), [5, 5], [12, 2], [19, 5], [19, 18], [12, 22], [5, 18]), metal, { depth: 2 }).paint(rect(rect(m(), 6, 9, 13, 2), 11, 10, 3, 9), ramp("#1c1420"), { rim: false, depth: 0 }); break;
+    case "hood": p.paint(poly(m(), [3, 22], [5, 9], [12, 2], [19, 9], [21, 22]), cloth, { depth: 2 }).paint(ellipse(m(), 12, 13, 5, 6), ramp("#1c1420"), { rim: false, depth: 0 }); break;
+    case "circlet": p.paint(poly(m(), [2, 10], [12, 14], [22, 10], [21, 15], [12, 19], [3, 15]), R.gold, { depth: 1 }).paint(poly(m(), [9, 12], [12, 6], [15, 12], [12, 18]), glow ? R.cold : cloth); break;
+    case "greaves": p.paint(poly(m(), [7, 2], [15, 2], [14, 13], [20, 16], [20, 21], [6, 21]), metal, { depth: 2 }).paint(line(line(m(), 7, 8, 14, 8, 1), 7, 13, 14, 13, 1), R.dark, { rim: false, depth: 0 }); break;
+    // Over the fire, and on the shelf
+    case "scales": p.paint(rect(rect(m(), 11, 3, 2, 17), 7, 20, 10, 2), R.gold).paint(line(m(), 3, 6, 21, 6, 2), R.gold).paint(poly(poly(m(), [1, 13], [8, 13], [6, 17], [3, 17]), [16, 13], [23, 13], [21, 17], [18, 17]), R.gold, { depth: 2 }).paint(line(line(line(line(m(), 4, 7, 2, 13, 1), 4, 7, 7, 13, 1), 20, 7, 17, 13, 1), 20, 7, 22, 13, 1), R.iron, { rim: false, depth: 0 }); break;
+    case "cup": p.paint(ellipse(ellipse(m(), 5, 8, 4, 4), 19, 8, 4, 4), R.gold, { depth: 0 }).paint(poly(m(), [5, 3], [19, 3], [17, 11], [13, 14], [13, 18], [17, 21], [7, 21], [11, 18], [11, 14], [7, 11]), R.gold, { depth: 2 }); break;
+    case "bottle": p.paint(poly(m(), [10, 6], [14, 6], [14, 10], [19, 15], [18, 21], [6, 21], [5, 15], [10, 10]), ramp("#4c9c64", 0.7), { depth: 2 }).paint(rect(m(), 9, 2, 6, 5), ramp("#a8845c")).paint(rect(m(), 8, 15, 8, 3), R.white, { rim: false, onto: true }); break;
     // Interface
     case "ember": p.paint(poly(m(), [12, 1], [18, 10], [18, 17], [14, 22], [9, 22], [5, 17], [6, 11], [9, 12]), R.fire, { depth: 2 }).paint(poly(m(), [12, 10], [15, 16], [12, 21], [9, 16]), ramp("#ffe28a", 0.8), { rim: false }); break;
     case "crown": p.paint(poly(m(), [3, 20], [2, 6], [7, 12], [12, 3], [17, 12], [22, 6], [21, 20]), R.gold, { depth: 2 }).paint(rect(m(), 3, 18, 19, 3), R.gold); p.dots(R.blood[2], [7, 19], [12, 19], [17, 19], [12, 5]); break;

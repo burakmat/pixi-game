@@ -74,7 +74,7 @@ export const fightUi = {
   hp: "{of} candan {n}", onWhom: "{move}, hedef: {who}", onGround: "{move}, işaretli zemine", nothing: "Sıradaki tur bir şey yapamaz", tooFar: "Bu tur yetişemez",
   steps: "{n} adım", armor: "yakın darbelerden %{n} az", dodge: "ok ve büyüden %{n} az", shield: "{n} kalkan", bones: "Biri kemiklerin üstünde durmazsa sıradaki tur yeniden kalkar",
   smart: { near: "En yakındakine gider", alone: "Yalnız duranın üstüne gider", frail: "En çelimsize gider", hurt: "En ağır yaralıya gider", door: "Kapıya gider" },
-  who: "Sıra kimde?", what: "{name}: yürüt ya da bir hamle seç", where: "{move}: yerini seç", whoMend: "Kimin ihtiyacı var?", whoAgain: "Kim bir daha oynasın?", doneAll: "Herkes hamlesini yaptı", noTarget: "Menzilde kimse yok",
+  who: "Sıra kimde?", what: "{name}: yürüt ya da bir hamle seç", where: "{move}: yerini seç", whoMend: "Kimin ihtiyacı var?", whoAgain: "Kim bir daha oynasın?", whoDrink: "Kim içsin?", doneAll: "Herkes hamlesini yaptı", noTarget: "Menzilde kimse yok",
   class: { warrior: "Bir savaşçının yanından kimse yürüyüp geçemez.", mage: "Yerinden kıpırdamamış büyücü %25 daha sert vurur.", cleric: "Rahibin yanında duran her tur biraz iyileşir.", rogue: "Düzenbaz vurduktan sonra yine yürüyebilir. Birini öldürürse adımları tazelenir." },
   stillTurn: "{n} kişinin hamlesi var. Bitsin mi?", begin: "Başla",
 };

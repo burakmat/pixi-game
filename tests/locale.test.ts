@@ -3,6 +3,7 @@ import { POWER_IDS, RING, RIVAL_IDS } from "../src/content/powers";
 import { RANKS, STAFF_IDS } from "../src/content/staff";
 import { PATH } from "../src/content/paths";
 import { MOOD_IDS, PROMISE_IDS } from "../src/content/promises";
+import { BRANCH_IDS, TREE, TROPHY } from "../src/content/guild";
 import { LOST } from "../src/content/keeper";
 import { MOVES } from "../src/content/moves";
 import { ORIGINS } from "../src/pixel/face";
@@ -13,6 +14,7 @@ import { CAST } from "../src/content/cast";
 import { ANSWERS, CLUES, DOORS } from "../src/content/story";
 import { SKILLS, TRAITS } from "../src/content/people";
 import { BOSSES, ENEMIES, REGIONS, ROOMS } from "../src/content/world";
+import { SLOTS } from "../src/rules/types";
 import type { CastText } from "../src/locale/cast/types";
 import { cap, fill, list, low, raw, setLanguage, t } from "../src/locale";
 import { en } from "../src/locale/en";
@@ -57,6 +59,14 @@ describe("text", () => {
     POWER_IDS.forEach((k) => expect(list(`outside.power.${k}`).length).toBe(5));
     RIVAL_IDS.forEach((k) => has(`outside.rival.${k}`));
     expect(list("ring.quest").length).toBe(RING.length);
+    for (const b of BRANCH_IDS) {
+      has(`tree.branch.${b}`);
+      TREE[b].forEach((k) => expect(list(`tree.${k}`).length, k).toBe(2));
+    }
+    Object.keys(TROPHY).forEach((k) => has(`trophy.${k}`));
+    SLOTS.forEach((k) => has(`slot.${k}`));
+    ["str", "dex", "con", "int", "fai", "cha"].forEach((k) => has(`ui.short.${k}`));
+    ["standing", "standingTip"].forEach((k) => expect(list(`ui.${k}`).length).toBe(4));
     PROMISE_IDS.forEach((k) => has(`vow.${k}`));
     MOOD_IDS.forEach((k) => has(`mood.${k}`));
     Object.keys(PATH).forEach((k) => has(`path.${k}`));

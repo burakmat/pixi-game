@@ -14,8 +14,8 @@ g.flags.lit = 1;
 for (const d of DOORS) g.flags[`open:${d}`] = 1;
 g.roster = g.roster.slice(0, 1); g.candidates = [];
 setKeeper(g, { ...anyKeeper(11), origin: (process.env.PAST ?? "deserter") as OriginId });
-for (const a of g.roster) { giveXp(g, a, LEVEL_XP[+level - 1]); autoSpend(a); }
-for (const c of who.split(",")) { const a = newcomer(g, { among: [c] }); giveXp(g, a, LEVEL_XP[+level - 1]); autoSpend(a); g.roster.push(a); }
+for (const a of g.roster) { giveXp(a, LEVEL_XP[+level - 1]); autoSpend(a); }
+for (const c of who.split(",")) { const a = newcomer(g, { among: [c] }); giveXp(a, LEVEL_XP[+level - 1]); autoSpend(a); g.roster.push(a); }
 const q = kind === "boss" ? bossQuest(g, foes) : kind === "siege" ? siegeQuest(g) : makeQuest(g, region as RegionId, kind as QuestKind, { level: +level, enemies: foes.split(",") });
 q.party = g.roster.map((a) => a.id);
 g.active = [q]; g.board = []; g.pending = [{ t: "battle", questId: q.id }];

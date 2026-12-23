@@ -56,7 +56,7 @@ export const world = {
   room: {
     hearth: ["Ocak", ["3 kor tutar. Gün aşırı biri geri gelir.", "4 kor tutar.", "5 kor tutar. Her gün biri geri gelir.", "6 kor tutar. Her gün biri geri gelir."]],
     beds: ["Yataklar", ["Yaralılar günde %15 iyileşir.", "Yaralılar günde %24 iyileşir.", "Yaralılar günde %33 iyileşir.", "Yaralılar günde %42 iyileşir."]],
-    yard: ["Talim avlusu", ["Henüz talim yok.", "Evde kalan biraz tecrübe kazanır.", "Evde kalan tecrübe kazanır.", "Evde kalan çok tecrübe kazanır."]],
+    yard: ["Talim avlusu", ["Henüz talim yok.", "Evde kalan biraz tecrübe kazanır. Üç kişi birer şeye çalışabilir.", "Evde kalan tecrübe kazanır. Üç kişi birer şeye çalışabilir.", "Evde kalan çok tecrübe kazanır. Üç kişi birer şeye çalışabilir."]],
     bar: ["Tezgâh", ["İş arayan üç yabancı.", "Dört yabancı, hem daha iyileri. Burası daha çok seviliyor.", "Görmüş geçirmiş yabancılar. Burası çok seviliyor.", "Ülkenin en iyileri iş için buraya gelir."]],
     forge: ["Demirhane", ["Henüz demirci yok.", "Donanım satın al. Eli yüzü düzgün olana dek döv.", "Daha iyi mal. İyi işçiliğe dek döv.", "En iyi mal. Usta işi olana dek döv."]],
     shrine: ["Sunak", ["Evde karanlık günde 1 azalır.", "Evde karanlık günde 3 azalır.", "Evde karanlık günde 5 azalır.", "Evde karanlık günde 7 azalır."]],
@@ -75,6 +75,7 @@ export const world = {
     cat: ["Şu gri kedi geldi, üstünde hiç kar yoktu.", "Kedi gözünü kuzey duvarından ayırmadı.", "Kedi uyumuyor. Kuzey duvarına bakıyor."],
   },
   news: {
+    relit: "Yolda {n} ocak yanıyor.", grew: "Loncanın seçtiği: {node}.", year: "{guild} on üçüncü ayın sonunu gördü.",
     robbed: "Konağa hırsız girdi.", bargain: "Kapıda bir şeye razı olundu.", wentHome: "{name} evine gitti.",
     won_burn: "Bir mum gibi söndü. {guild} sabahı gördü.", won_name: "İlk ateş yeniden yakıldı ve {guild} hepsinin eve döndüğünü gördü.", won_dark: "{guild} bekçisiz kaldı. İkisi el ele çıktı.",
     quest: "{title}: tamam. Başlarında {name} vardı.", failed: "{title}: {name'in} ekibi için kötü gitti.",

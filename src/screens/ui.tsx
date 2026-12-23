@@ -144,7 +144,7 @@ export function ItemText({ i, vs }: { i: Item; vs?: Item }) {
 export const ItemIcon = ({ i, size = 3 }: { i: Item; size?: number }) => (
   <span className={`item r-${i.rarity}`} style={{ width: `${size}rem`, height: `${size}rem` }}><Icon kind={ITEMS[i.base].icon} tier={i.tier} glow={i.rarity === "legendary"} size={size * 0.78} /></span>
 );
-const Lines = ({ of }: { of: string[] }) => <>{of.map((l) => <span className="line" key={l}>{l}</span>)}</>;
+export const Lines = ({ of }: { of: string[] }) => <>{of.map((l) => <span className="line" key={l}>{l}</span>)}</>;
 export const Trait = ({ k }: { k: string }) => (
   <Tip content={<><b>{t(`trait.${k}`)}</b><Lines of={modLines(TRAITS[k].mods)} /></>}><span className={`trait t-${k}`} tabIndex={0}>{t(`trait.${k}`)}</span></Tip>
 );

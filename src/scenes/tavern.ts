@@ -442,7 +442,7 @@ export class Tavern implements Scene {
       s.position.set(x, y);
       this.banners.addChild(s);
     }
-    const late01 = g.day / LONG_NIGHT;
+    const late01 = g.flags.after ? 0.1 : g.day / LONG_NIGHT;
     // From candle-warm to moon-cold as the nights go by.
     const mix = (a: number, b: number) => Math.round(a + (b - a) * late01);
     this.shade.tint = (mix(196, 112) << 16) | (mix(170, 112) << 8) | mix(164, 150);

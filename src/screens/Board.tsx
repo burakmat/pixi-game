@@ -44,7 +44,7 @@ export function Board() {
   };
   const back = () => { play("click"); pick(undefined); setParty([]); };
   useKeys({ Escape: () => (q && q.kind !== "siege" ? back() : close()) });
-  const limit = q ? partyLimit(q) : 0;
+  const limit = q ? partyLimit(g, q) : 0;
   const toggle = (id: string) => {
     if (!q) return;
     if (id === q.hero) return play("no");
@@ -189,9 +189,9 @@ function Detail({ g, q, party, onBack, onBest, onGo }: { g: Game; q: Quest; part
       )}
       {q.sponsor && <p className="hint sealed"><Icon kind={POWERS[q.sponsor].icon} size={1.3} />{t("outside.sponsor", { power: t(`outside.power.${q.sponsor}.0`) })}</p>}
       <div className="slots" aria-label={t("ui.partyLabel")}>
-        {Array.from({ length: partyLimit(q) }, (_, i) => <span key={i} className="slot">{people[i] && <Portrait a={face(people[i])} size={2.9} />}</span>)}
+        {Array.from({ length: partyLimit(g, q) }, (_, i) => <span key={i} className="slot">{people[i] && <Portrait a={face(people[i])} size={2.9} />}</span>)}
       </div>
-      {!people.length && <p className="hint">{t("ui.pickParty", { n: partyLimit(q) })} <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></p>}
+      {!people.length && <p className="hint">{t("ui.pickParty", { n: partyLimit(g, q) })} <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></p>}
       {danger && <p className={`danger d-${danger}`}><b>{t(`danger.${danger}`)}</b><span>{t("ui.beforeEmbers")}</span></p>}
       {q.kind === "delve" && people.length > 0 && <p className="hint">{t("ui.delveBest")} {STATS.map((s) => [s, Math.max(...people.map((a) => checkBonus(a, s)))] as const).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s, n]) => `${t(`stat.${s}`)} +${n}`).join(", ")}</p>}
       {active.length > 0 && <p className="hint">{active.map((b) => t(`banner.${b}`)).join(", ")}</p>}

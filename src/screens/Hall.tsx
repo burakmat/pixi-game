@@ -7,23 +7,26 @@ import { COMPANY } from "../content/company";
 import { RANKS, STAFF_IDS } from "../content/staff";
 import { promote, rankOf, staffCost } from "../rules/company";
 import { bannerSlots, build, buy, canTemper, hang, roomCost, shopPrice, temper, temperCost } from "../rules/guild";
+import { BRANCH_IDS, REP_LEVELS, TREE, TROPHY, type TrophyId } from "../content/guild";
+import { grow, guildLevel, has, nextNodes, treePoints, trophies } from "../rules/lodge";
 import { isOpen } from "../rules/story";
 import type { Game } from "../rules/types";
-import { BannerCloth, BannerText, Button, first, Icon, ItemIcon, itemName, ItemText, Panel, Portrait, Tip, useKeys } from "./ui";
+import { BannerCloth, BannerText, Button, first, Icon, ItemIcon, itemName, ItemText, Panel, Lines, modLines, Portrait, Tip, useKeys } from "./ui";
 
-type Tab = "rooms" | "company" | "smith" | "banners";
+type Tab = "rooms" | "company" | "tree" | "smith" | "banners";
 export function Hall() {
   const { game, focus } = useStore();
   const g = game!;
-  const [tab, setTab] = useState<Tab>(focus === "company" ? "company" : "rooms");
+  const [tab, setTab] = useState<Tab>(focus === "company" || focus === "tree" ? focus : "rooms");
   const close = () => set({ panel: undefined });
   useKeys({ Escape: close });
   return (
     <Panel title={t("ui.hallTitle")} onClose={close} className="wood hall" side={
-      <div className="tabs" role="tablist">{(["rooms", "company", "smith", "banners"] as const).filter((k) => k === "rooms" || (k === "company" ? isOpen(g, "company") : k === "smith" ? isOpen(g, "room-forge") : isOpen(g, "banners") || g.banners.length > 0)).map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => { play("click"); setTab(k); }}>{t(`ui.tab.${k}`)}</button>)}<span className="gold-now"><Icon kind="gold" size={1.3} />{g.gold}</span></div>
+      <div className="tabs" role="tablist">{(["rooms", "company", "tree", "smith", "banners"] as const).filter((k) => k === "rooms" || (k === "company" ? isOpen(g, "company") : k === "tree" ? isOpen(g, "tree") : k === "smith" ? isOpen(g, "room-forge") : isOpen(g, "banners") || g.banners.length > 0)).map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => { play("click"); setTab(k); }}>{t(`ui.tab.${k}`)}{k === "tree" && treePoints(g) > 0 && <em className="hot">!</em>}</button>)}<span className="gold-now"><Icon kind="gold" size={1.3} />{g.gold}</span></div>
     }>
       {tab === "rooms" && <Rooms g={g} />}
       {tab === "company" && <Friends g={g} />}
+      {tab === "tree" && <Lodge g={g} />}
       {tab === "smith" && <Smith g={g} />}
       {tab === "banners" && <Banners g={g} />}
     </Panel>
@@ -80,6 +83,46 @@ function Friends({ g }: { g: Game }) {
       </ul>
       <p className="meta over">{t("staff.last")}</p>
     </>
+  );
+}
+
+/** What the guild has become: its name, what it has learned, and what is nailed up over the fire. */
+function Lodge({ g }: { g: Game }) {
+  const level = guildLevel(g);
+  const [from, to] = [REP_LEVELS[level - 1], REP_LEVELS[level]];
+  const points = treePoints(g);
+  const next = nextNodes(g);
+  const mine = trophies(g);
+  return (
+    <div className="lodge">
+      <header className="vellum">
+        <b>{t("ui.guildLevel", { n: level })}</b>
+        <div className="favor" role="img" aria-label={to ? t("ui.nextLevel", { n: to - g.rep }) : t("ui.topLevel")}><i style={{ width: `${to ? ((g.rep - from) / (to - from)) * 100 : 100}%` }} /></div>
+        <span>{to ? t("ui.nextLevel", { n: to - g.rep }) : t("ui.topLevel")}</span>
+        {points > 0 && <em>{t("tree.points", { n: points })}</em>}
+      </header>
+      <div className="branches">
+        {BRANCH_IDS.map((b) => (
+          <section key={b} className="vellum">
+            <h3>{t(`tree.branch.${b}`)}</h3>
+            <ol>
+              {TREE[b].map((n) => {
+                const got = has(g, n);
+                const can = next.includes(n) && points > 0;
+                const [name, does] = raw(`tree.${n}`) as string[];
+                return <li key={n} className={got ? "got" : can ? "can" : ""}><div><b>{name}</b><p>{does}</p></div>{can && <Button look="ember" sound={null} onClick={() => act((x) => grow(x, n)) && play("level")}>{t("tree.take")}</Button>}</li>;
+              })}
+            </ol>
+          </section>
+        ))}
+      </div>
+      <section className="vellum wall">
+        <h3>{t("tree.wall")}</h3>
+        <ul>{(Object.keys(TROPHY) as TrophyId[]).filter((k) => k !== "widow").map((k) => mine.includes(k)
+          ? <li key={k}><Tip content={<><b>{t(`trophy.${k}`)}</b><Lines of={modLines(TROPHY[k].mods)} /></>}><span tabIndex={0}><Icon kind={TROPHY[k].icon} size={3} /><b>{t(`trophy.${k}`)}</b></span></Tip></li>
+          : <li key={k} className="bare" aria-label={t("tree.bare")}><i /></li>)}</ul>
+      </section>
+    </div>
   );
 }
 

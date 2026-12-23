@@ -1,4 +1,5 @@
 import type { Game } from "../rules/types";
+import { REP_LEVELS } from "./guild";
 
 /**
  * The main story, as a list of things that happen on or after a day, once, if they still can.
@@ -26,7 +27,9 @@ export const BEATS: Beat[] = [
   { event: "marraStair", day: 10 },
   // Only when you have kept a house before this one.
   { event: "marraAgain", day: 11, when: (g) => !!g.legacy?.who.cast },
-  { event: "lucanComes", day: 11 },
+  { event: "secondRank", day: 7, when: (g) => g.rep >= REP_LEVELS[1] },
+  // He comes to look at whoever is climbing. By the eleventh he comes anyway: there is a ring to fill.
+  { event: "lucanComes", day: 8, when: (g) => g.day >= 11 || g.seen.includes("secondRank") },
   { event: "marraTower", day: 14 },
   { event: "kirelSledge", day: 16 },
   { event: "bargainBorrowed", day: 15, until: 30, hero: "dead" },
@@ -48,7 +51,7 @@ export const BOSS_MEMORY: Record<string, string> = { grukthak: "memoryMarsh", re
 export const BOSS_AFTERMATH: Record<string, string> = { grukthak: "shamanFire", redLedger: "ledgerBook", barrowKing: "kingsCrown" };
 
 /** Parts of the game that stay shut until the story opens them. */
-export const DOORS = ["bar", "board", "book", "question", "hall", "room-beds", "room-hearth", "room-bar", "room-forge", "room-yard", "room-shrine", "room-tower", "cleanse", "again", "delve", "banners", "company", "world"] as const;
+export const DOORS = ["bar", "board", "book", "question", "hall", "room-beds", "room-hearth", "room-bar", "room-forge", "room-yard", "room-shrine", "room-tower", "cleanse", "again", "delve", "banners", "company", "world", "tree"] as const;
 export type Door = (typeof DOORS)[number];
 
 export const CLUES = ["knock", "ash", "den", "birds", "captain", "log", "debts", "hand", "hill", "door", "house"] as const;

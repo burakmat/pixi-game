@@ -1,4 +1,5 @@
 import { keeperOf, others } from "./keeper";
+import { TROPHY, type TrophyId } from "../content/guild";
 import { newFavor, newRivals } from "../content/powers";
 import { levelOf } from "./people";
 import type { Game, Legacy } from "./types";
@@ -22,6 +23,9 @@ export function decode(text: string | null | undefined): Game | undefined {
     // And before there was anybody to run the house with, or anything outside the door.
     const fresh = { staff: { kirel: 1, aeris: 1, braneth: +(g.day >= 4), mavren: +(g.day >= 5), solira: +(g.day >= 10) }, favor: newFavor(), rivals: newRivals(g.day) };
     for (const k of ["staff", "favor", "rivals"] as const) Object.assign(g, { [k]: { ...fresh[k], ...g[k] } });
+    // Or anything over the fire.
+    g.trophies ??= g.bosses.filter((b): b is TrophyId => b in TROPHY);
+    if (g.seen.includes("lucanComes")) g.flags["open:tree"] ??= 1;
     if (g.day > 6) for (const d of ["company", "world"]) g.flags[`open:${d}`] ??= 1;
     return g;
   } catch {

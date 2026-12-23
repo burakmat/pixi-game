@@ -331,14 +331,22 @@ export const EVENTS: Record<string, EventDef> = {
 
   // ---- Marra opens the house, one door at a time ----
   marraFire: { at: "story", speaker: "marra", opens: ["bar"], choices: [{ win: [] }, { win: [] }] },
-  marraBoard: { at: "story", speaker: "marra", opens: ["board"], choices: [{ win: [] }, { win: [] }] },
+  marraBoard: { at: "story", speaker: "kirel", opens: ["board"], choices: [{ win: [] }, { win: [] }] },
   firstKnock: { at: "story", speaker: "whisper", choices: [{ win: [] }, { win: [] }] },
-  marraBook: { at: "story", speaker: "marra", opens: ["book", "question"], clues: ["knock"], choices: [{ win: [] }, { win: [] }] },
+  marraBook: { at: "story", speaker: "kirel", opens: ["book", "question"], clues: ["knock"], choices: [{ win: [] }, { win: [] }] },
   marraBeds: { at: "story", speaker: "marra", brings: ["braneth"], opens: ["hall", "company", "room-beds", "room-hearth", "room-bar"], choices: [{ win: [{ k: "loan", n: 40 }] }, { win: [{ k: "wound", who: "all", n: -20 }] }] },
   marraSmith: { at: "story", speaker: "mavren", brings: ["mavren"], opens: ["room-forge", "room-yard"], clues: ["ash"], choices: [{ win: [{ k: "item", rarity: "common" }] }, { win: [{ k: "item", rarity: "common" }] }] },
   marraShrine: { at: "story", hero: "any", speaker: "marra", opens: ["cleanse", "room-shrine"], choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "corruption", who: "all", n: -8 }] }] },
   marraLine: { at: "story", speaker: "marra", opens: ["again"], choices: [{ win: [{ k: "xp", who: "all", n: 12 }] }, { win: [{ k: "bond", who: "all", n: 6 }] }] },
   marraStair: { at: "story", speaker: "marra", brings: ["solira"], opens: ["delve"], choices: [{ win: [] }, { win: [] }] },
+  /** The guild has a name now, and a name is something to spend. */
+  secondRank: { at: "story", speaker: "kirel", opens: ["tree"], choices: [{ win: [{ k: "rep", n: 6 }] }, { win: [{ k: "loyalty", who: "all", n: 4 }] }] },
+  agentCaught: { at: "story", speaker: "kirel", choices: [{ gold: 60, win: [{ k: "loyalty", who: "all", n: 5 }] }, { win: [{ k: "loyalty", who: "all", n: -5 }] }] },
+  agentSpoiled: { at: "story", speaker: "kirel", choices: [{ win: [] }, { win: [{ k: "gold", n: 12 }] }] },
+  agentLooked: { at: "story", speaker: "kirel", choices: [{ win: [] }, { win: [{ k: "xp", who: "all", n: 8 }] }] },
+  // ---- the months after ----
+  carryOn: { at: "story", speaker: "kirel", choices: [{ win: [{ k: "loyalty", who: "all", n: 10 }] }, { win: [{ k: "rep", n: 30 }] }] },
+  monthsWork: { at: "story", speaker: "kirel", choices: [{ win: [] }, { win: [{ k: "xp", who: "all", n: 10 }] }] },
   marraAgain: { at: "story", speaker: "marra", choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "loyalty", who: "all", n: 5 }] }] },
   marraTower: { at: "story", opens: ["room-tower"], clues: ["log"], choices: [{ win: [{ k: "threat", n: -8, region: "wood" }] }, { win: [{ k: "loyalty", who: "all", n: 4 }] }] },
   lastEvening: { at: "story", choices: [{ win: [{ k: "embers", n: 2 }] }, { win: [{ k: "loyalty", who: "all", n: 20 }, { k: "bond", who: "all", n: 15 }] }, { win: [{ k: "wound", who: "all", n: -60 }] }] },

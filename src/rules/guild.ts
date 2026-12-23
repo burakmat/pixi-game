@@ -1,23 +1,25 @@
 import { BANNERS, ITEMS } from "../content/items";
 import { SKILL_TREE } from "../content/people";
 import { ROOMS } from "../content/world";
+import { AGENT, NODE, REP_LEVELS } from "../content/guild";
 import { originOf, others } from "./keeper";
+import { guildLevel, has } from "./lodge";
 import { SCOUT, TEACHER, TRADER } from "../content/staff";
 import { rankOf } from "./company";
 import { log } from "./log";
 import { standsBy } from "./outside";
-import { cleanest, hireCost, isKeeper, openPath, openSkillTier } from "./people";
+import { cleanest, hireCost, isKeeper, openPath, openSkillTier, raise } from "./people";
 import { hollowQuest, makeItem, priceOf, sellPrice } from "./quests";
 import { chance } from "./rng";
 import { isOpen } from "./story";
-import type { Adventurer, Game, Item, RegionId, RoomId, Slot, StatKey } from "./types";
+import { kindOf, type Adventurer, type Game, type Item, type RegionId, type RoomId, type Slot, type StatKey } from "./types";
 
-export const REP_LEVELS = [0, 40, 100, 180, 280, 400];
-export const guildLevel = (g: Pick<Game, "rep">) => REP_LEVELS.filter((r) => g.rep >= r).length;
-export const rosterCap = (g: Game) => 5 + guildLevel(g) - 1;
-export const bannerSlots = (g: Game) => 1 + Math.floor(guildLevel(g) / 2);
+export { REP_LEVELS };
+export { guildLevel };
+export const rosterCap = (g: Pick<Game, "rep" | "tree">) => 4 + Math.min(6, guildLevel(g)) + (has(g, "rest") ? NODE.rest.beds : 0);
+export const bannerSlots = (g: Game) => 1 + Math.floor(Math.min(6, guildLevel(g)) / 2);
 export { log };
-export const emberMax = (g: Pick<Game, "rooms" | "flags" | "favor">) => 3 + g.rooms.hearth + (standsBy(g, "college") ? 1 : 0) + (g.flags["origin:lamplighter"] ? 1 : 0) - (g.flags.lostCoal ?? 0);
+export const emberMax = (g: Pick<Game, "rooms" | "flags" | "favor" | "tree">) => 3 + g.rooms.hearth + (has(g, "coals") ? NODE.coals : 0) + (standsBy(g, "college") ? 1 : 0) + (g.flags["origin:lamplighter"] ? 1 : 0) - (g.flags.lostCoal ?? 0);
 
 export function turnHollow(g: Game, a: Adventurer, region: RegionId = "deep") {
   g.roster = g.roster.filter((x) => x !== a);
@@ -38,7 +40,7 @@ export function hollowsStir(g: Game) {
 const find = (g: Game, id: string) => g.roster.find((a) => a.id === id);
 
 /** Marra pays for the first one. After that Kirel does the talking. */
-export const askingPrice = (g: Game, a: Adventurer) => (isOpen(g, "board") ? Math.round(hireCost(a) * (1 - SCOUT.haggle[rankOf(g, "kirel")] / 100)) : 0);
+export const askingPrice = (g: Game, a: Adventurer) => (isOpen(g, "board") ? Math.round(hireCost(a) * (a.from ? AGENT.fee : 1) * (1 - SCOUT.haggle[rankOf(g, "kirel")] / 100)) : 0);
 /** Mavren stands at the counter for you, both ways. */
 export const shopPrice = (g: Game, i: Item) => Math.round(priceOf(i) * (1 - TRADER.off[rankOf(g, "mavren")] / 100));
 export const saleValue = (g: Game, i: Item) => Math.round(sellPrice(i) * (1 + TRADER.sells[rankOf(g, "mavren")] / 100));
@@ -49,6 +51,11 @@ export function hire(g: Game, id: string): boolean {
   if (!isOpen(g, "board")) g.pending.push({ t: "event", event: "marraBoard" });
   g.candidates = g.candidates.filter((c) => c !== a);
   a.joined = g.day;
+  if (a.from) {
+    g.flags[`took:${a.name}`] = 1;
+    g.rivals[a.from] = Math.max(0, g.rivals[a.from] - 10);
+    delete a.from;
+  }
   g.roster.push(a);
   log(g, "joined", { name: a.name });
   return true;
@@ -66,11 +73,13 @@ export function dismiss(g: Game, id: string): boolean {
 
 export const canWear = (a: Adventurer, i: Item) => !ITEMS[i.base].classes || ITEMS[i.base].classes!.includes(a.cls);
 
-export function equip(g: Game, id: string, uid: string): boolean {
+export function equip(g: Game, id: string, uid: string, into?: Slot): boolean {
   const a = find(g, id);
   const item = g.stash.find((i) => i.uid === uid);
   if (!a || !item || a.questId || !canWear(a, item)) return false;
-  const slot = ITEMS[item.base].slot;
+  const kind = ITEMS[item.base].slot;
+  if (into && kindOf(into) !== kind) return false;
+  const slot: Slot = into ?? (kind === "trinket" && a.gear.trinket && !a.gear.trinket2 ? "trinket2" : kind);
   unequip(g, id, slot);
   g.stash = g.stash.filter((i) => i !== item);
   a.gear[slot] = item;
@@ -111,10 +120,7 @@ export function temper(g: Game, uid: string): boolean {
 
 export function spendPoint(g: Game, id: string, stat: StatKey): boolean {
   const a = find(g, id);
-  if (!a || a.points <= 0) return false;
-  a.stats[stat]++;
-  a.points--;
-  return true;
+  return !!a && raise(a, stat);
 }
 export function learn(g: Game, id: string, skill: string): boolean {
   const a = find(g, id);

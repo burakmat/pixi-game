@@ -6,7 +6,7 @@ The design, and why it differs from the old projects, is in `docs/design.md`. Th
 
 ## Order of work
 
-The game is complete in English and Turkish, from the opening to its three endings. Next: new features.
+The game is complete in English and Turkish, from the opening to its three endings and the rest of the year after them. Next: new features.
 
 ## Decisions
 
@@ -18,8 +18,9 @@ The game is complete in English and Turkish, from the opening to its three endin
 - **Two languages, always**: player-facing text lives in `src/locale` (`en.*`, `tr.*`, `cast/`, `cast/tr/`), never in screens or rules, and a line added to one is added to the other; `tests/locale.test.ts` fails until it is. Read `docs/turkish.md` before writing Turkish: tone, glossary, and how name endings work (`{hero'in}`).
 - **New art, music and sound are generated in code** (`src/pixel`, `src/audio`), in one shared pixel style. The game must keep running without `art/`.
 - **People are told apart by outline first**: race, then trade, then person. After touching `src/pixel`, run `npx vite-node tools/sheet.ts <dir>` and look at the black sheets.
-- **Balance is measured, not guessed**: after changing numbers, run `npm run balance -- 160 true 1` (careful player, wins about 88%) and `npm run balance -- 160 true 0` (careless, about 73%).
-- `npm run play -- <dir>` plays a whole game through the real buttons in Chrome, with the dev server running, and reports console errors.
+- **Balance is measured, not guessed**: after changing numbers, run `npm run balance -- 160 true 1` (careful player, wins about 84%) and `npm run balance -- 160 true 0` (careless, about 77%).
+- The owner's first design file (a PDF and a Canva board) wins over what was invented later. What was taken from it, and what was not and why, is in `docs/design.md`.
+- `npm run play -- <dir>` (`YEAR=1` to go on after a win) plays a whole game through the real buttons in Chrome, with the dev server running, and reports console errors.
 
 ## `legacy/`
 

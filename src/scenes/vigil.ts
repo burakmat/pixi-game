@@ -5,7 +5,7 @@ import { Motes } from "./motes";
 import { glow, tex } from "./pix";
 import { calm, rand, W, type Scene } from "./stage";
 
-export type VigilView = { k: "prologue"; page: number } | { k: "chapter"; n: number } | { k: "burn" | "name" | "dark" | "lost" };
+export type VigilView = { k: "prologue"; page: number } | { k: "chapter"; n: number } | { k: "burn" | "name" | "dark" | "lost" } | { k: "year"; lit: number };
 
 interface Lamp {
   halo: Sprite;
@@ -96,6 +96,10 @@ export class Vigil implements Scene {
       for (let k = 0; k < 5 + v.n * 3; k++) this.walk(39, head + k * 1.3 + rand(-0.3, 0.3), 9000 + k * 500, 0x7fe0cc, 200 + k * 160);
     } else {
       all((i) => i === 0 && v.k !== "lost");
+      if (v.k === "year") {
+        this.warm = 0.1 + v.lit * 0.006;
+        for (let i = 1; i < v.lit; i++) this.light(i, true, 900 + i * 200);
+      }
       if (v.k === "burn") this.warm = 0.34;
       if (v.k === "name") {
         this.warm = 0.14;

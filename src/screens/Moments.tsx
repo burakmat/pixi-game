@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { play } from "../audio/audio";
 import { EVENTS } from "../content/events";
-import { FAVOR, POWERS } from "../content/powers";
+import { TROPHY } from "../content/guild";
+import { FAVOR, POWERS, type RivalId } from "../content/powers";
 import { act, set, useStore } from "../game/store";
 import { fill, low, raw, t } from "../locale";
 import { keeperOf, others } from "../rules/keeper";
@@ -41,15 +42,16 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
   const id = r?.event ?? p!.event;
   const words = raw(`events.${id}`) as Words;
   // The cast can die or leave through their own event, so names are kept from the first sight of it.
-  const cast = useRef<{ hero?: Adventurer; other?: Adventurer }>({});
+  const cast = useRef<{ hero?: Adventurer; other?: Adventurer; rival?: RivalId }>({});
   const hero = lookup(g, r?.hero ?? p?.hero) ?? cast.current.hero;
   const other = lookup(g, r?.other ?? (p?.t === "event" ? p.other : undefined)) ?? cast.current.other;
-  cast.current = { hero, other };
+  const rival = (p?.t === "event" ? p.rival : undefined) ?? cast.current.rival;
+  cast.current = { hero, other, rival };
   const names = { hero: first(hero?.name ?? ""), other: first(other?.name ?? "") };
   const who = pronouns(hero);
   // A scene that never names them is not about them, so it does not show their face. Their own stories say the name outright.
   const named = /(Confide|Ask|End)$/.test(id) || /\{hero['}]/.test(JSON.stringify(words)) || !!r?.roll;
-  const say = (text: string) => fill(text, { ...names, you: first(keeperOf(g).name), their: who.their, them: who.them, first: first(others(g)[0]?.name ?? ""), second: first(others(g)[1]?.name ?? ""), guild: g.legacy?.guild ?? "", before: g.legacy?.who.name ?? "" });
+  const say = (text: string) => fill(text, { ...names, you: first(keeperOf(g).name), their: who.their, them: who.them, first: first(others(g)[0]?.name ?? ""), second: first(others(g)[1]?.name ?? ""), guild: g.legacy?.guild ?? "", before: g.legacy?.who.name ?? "", rival: rival ? t(`outside.rival.${rival}.0`) : "" });
   const [rolled, setRolled] = useState(!r?.roll);
   const delve = p?.t === "delve" ? p : g.pending[0]?.t === "delve" ? (g.pending[0] as DelveP) : undefined;
   const defs = EVENTS[id].choices;
@@ -243,7 +245,7 @@ function Outcome({ g }: { g: Game }) {
   const p = g.pending[0];
   if (p?.t !== "outcome") return null;
   const o = p.outcome;
-  const title = o.kind === "tourney" ? t(o.win ? "ring.win" : "ring.loss") : o.kind === "delve" ? t(o.win ? "outcome.delveWin" : "outcome.delveLoss") : t(o.win ? (o.people.some((x) => x.died) ? "outcome.price" : "outcome.win") : o.recalled ? "outcome.recalled" : "outcome.loss");
+  const title = o.grade && o.kind !== "tourney" && !o.people.some((x) => x.died) ? t(`outcome.${o.grade}`) : o.kind === "tourney" ? t(o.win ? "ring.win" : "ring.loss") : o.kind === "delve" ? t(o.win ? "outcome.delveWin" : "outcome.delveLoss") : t(o.win ? (o.people.some((x) => x.died) ? "outcome.price" : "outcome.win") : o.recalled ? "outcome.recalled" : "outcome.loss");
   const go = () => { play("click"); act((x) => x.pending.shift()); };
   useKeys({ " ": go, Enter: go, Escape: go });
   useEffect(() => {
@@ -253,14 +255,16 @@ function Outcome({ g }: { g: Game }) {
   }, []);
   return (
     <div className="veil">
-      <section className={`letter outcome ${o.win ? "won" : "lost"}`} role="dialog" aria-modal="true" aria-label={title}>
+      <section className={`letter outcome ${o.win ? "won" : "lost"} ${o.grade ?? ""}`} role="dialog" aria-modal="true" aria-label={title}>
         <h2>{title}</h2>
         <p className="meta">{questName(g, o)}</p>
         {o.win && (o.kind === "hunt" || o.kind === "delve") && <p className="prose">{t(`jobs.${o.kind === "delve" ? "delve" : o.region}.${o.title}.1`)}</p>}
+        {o.grade && <p className="meta">{t(`outcome.${o.grade}Why`)}</p>}
         {!!o.taken && <p className="warn">{t("outcome.taken", { n: o.taken })}</p>}
         <div className="spoils">
           {o.gold > 0 && <span><Icon kind="gold" size={2} /><b>+{o.gold}</b></span>}
-          {o.rep > 0 && <span><Icon kind="rep" size={2} /><b>+{o.rep}</b></span>}
+          {o.rep !== 0 && <span className={o.rep < 0 ? "bad" : ""}><Icon kind="rep" size={2} /><b>{o.rep > 0 ? "+" : "\u2212"}{Math.abs(o.rep)}</b></span>}
+          {o.trophy && <span><Icon kind={TROPHY[o.trophy].icon} size={2.4} /><b>{t(`trophy.${o.trophy}`)}</b></span>}
           {o.sponsor && <span className={o.win ? "good" : "bad"}><Icon kind={POWERS[o.sponsor].icon} size={2} /><b>{o.win ? "+" : "\u2212"}{Math.abs(o.win ? FAVOR.win : FAVOR.lose)}</b></span>}
           {o.xp > 0 && <span className="xp"><b>+{o.xp}</b> {t("ui.xpEach")}</span>}
           {o.item && <Tip content={<ItemText i={o.item} />}><span tabIndex={0}><ItemIcon i={o.item} size={3} /><b className={`r-${o.item.rarity}`}>{itemName(o.item)}</b></span></Tip>}

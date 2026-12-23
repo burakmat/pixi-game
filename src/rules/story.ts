@@ -19,6 +19,7 @@ export function light(g: Game): boolean {
 
 /** At most one scene of the main story a day, in the order they are written. */
 export function tellStory(g: Game): boolean {
+  if (g.flags.after) return false;
   for (const b of BEATS) {
     if (g.day < b.day || g.seen.includes(b.event) || (b.until && g.day > b.until) || (b.when && !b.when(g))) continue;
     const e: Extract<Pending, { t: "event" }> = { t: "event", event: b.event };

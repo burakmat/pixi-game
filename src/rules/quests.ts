@@ -2,7 +2,9 @@ import { AFFIXES, BANNERS, ITEMS, RARITY } from "../content/items";
 import { CAST } from "../content/cast";
 import { BOSSES, ENEMIES, LONG_NIGHT, REGIONS, REGION_IDS } from "../content/world";
 import type { BattleSetup } from "./battle";
+import { NODE } from "../content/guild";
 import { household } from "./keeper";
+import { has, known } from "./lodge";
 import { KEEPER, levelOf } from "./people";
 import { chance, int, next, pick, weighted } from "./rng";
 import { isOpen } from "./story";
@@ -13,7 +15,7 @@ import type { Adventurer, Game, Item, Quest, QuestKind, Rarity, RegionId } from 
 
 export const MAX_PARTY = 4;
 export const SIEGE_PARTY = 6;
-export const partyLimit = (q: Quest) => (q.kind === "siege" ? SIEGE_PARTY : MAX_PARTY);
+export const partyLimit = (g: Pick<Game, "tree">, q: Quest) => (q.kind === "siege" ? SIEGE_PARTY : has(g, "five") ? NODE.five : MAX_PARTY);
 
 export function makeItem(g: Game, rarity: Rarity, opts: { base?: string; tier?: number } = {}): Item {
   const pool = Object.keys(ITEMS).filter((k) => !!ITEMS[k].legendary === (rarity === "legendary"));
@@ -37,8 +39,8 @@ export function newBanner(g: Game): string | undefined {
   return b;
 }
 
-/** Quests are about this hard on a given day. */
-export const dayLevel = (day: number) => 1 + (day - 1) * 0.27;
+/** Quests are about this hard on a given day. After the last night it still gets harder, but nobody is in a hurry. */
+export const dayLevel = (day: number) => 1 + (Math.min(day, LONG_NIGHT) - 1) * 0.27 + Math.max(0, day - LONG_NIGHT) * 0.23;
 
 function enemiesFor(g: Game, region: RegionId, level: number): string[] {
   const pool = REGIONS[region].pool;
@@ -60,7 +62,8 @@ export const titleKey = (kind: string, region: string, title: number) => `done:$
 export function makeQuest(g: Game, region: RegionId, kind: QuestKind = "hunt", over: Partial<Quest> = {}): Quest {
   const r = REGIONS[region];
   const level = over.level ?? Math.max(1, Math.round(dayLevel(g.day) + pick(g, [-1, -0.5, 0, 0, 0.6, 1.2])));
-  const days = int(g, r.days[0], r.days[1]);
+  const far = int(g, r.days[0], r.days[1]);
+  const days = far > 1 && has(g, "horses") ? far - NODE.horses : far;
   // Two notices with the same headline look like a mistake.
   const used = [...g.board, ...g.active].filter((x) => (kind === "delve" ? x.kind === kind : x.region === region && x.kind === kind)).map((x) => x.title);
   const titles = Array.from({ length: kind === "delve" ? 6 : r.titles }, (_, i) => i);
@@ -79,9 +82,9 @@ export function makeQuest(g: Game, region: RegionId, kind: QuestKind = "hunt", o
     level,
     days,
     enemies: kind === "delve" ? [] : enemiesFor(g, region, level),
-    gold: Math.round(((84 + level * 17) * (0.75 + days * 0.3) * hard * (0.9 + next(g) * 0.25)) / 5) * 5,
+    gold: Math.round(((84 + Math.min(level, 12) * 17 + Math.max(0, level - 12) * 4) * (0.75 + far * 0.3) * hard * (has(g, "maps") ? 1 + NODE.maps.gold / 100 : 1) * (0.9 + next(g) * 0.25)) / 5) * 5,
     xp: Math.round(40 + level * 17),
-    rep: 5 + level * 2,
+    rep: 5 + Math.round(level * 1.6),
     expires: g.day + int(g, 3, 6),
     seed: int(g, 1, 2 ** 30),
     party: [],
@@ -98,7 +101,7 @@ export function makeQuest(g: Game, region: RegionId, kind: QuestKind = "hunt", o
 export const openRegions = (g: Game) => REGION_IDS.filter((r) => g.day >= REGIONS[r].from && !g.regions[r].lost);
 
 export function boardSize(g: Game) {
-  return 3 + Math.min(2, Math.floor(g.day / 9)) + (g.rooms.tower >= 2 ? 1 : 0);
+  return 3 + Math.min(2, Math.floor(g.day / 9)) + (g.rooms.tower >= 2 ? 1 : 0) + (has(g, "maps") ? NODE.maps.notices : 0);
 }
 
 export function refillBoard(g: Game) {
@@ -119,8 +122,9 @@ export function refillBoard(g: Game) {
     g.board.push(makeQuest(g, open[0], "hunt", { level: Math.max(1, Math.floor(dayLevel(g.day)) - 1) }));
 }
 
-export function bossQuest(g: Game, boss: string): Quest {
-  const b = BOSSES[boss];
+/** `again` is somebody new under the old name, in one of the months after. */
+export function bossQuest(g: Game, boss: string, again = false): Quest {
+  const b = again ? { ...BOSSES[boss], level: Math.round(dayLevel(g.day)) + 1, gold: 700 + g.day * 4 } : BOSSES[boss];
   return makeQuest(g, b.region, "boss", { boss, level: b.level, enemies: [boss, ...b.guard], gold: b.gold, xp: 120 + b.level * 38, rep: 40, loot: b.loot, days: 1, expires: 999 });
 }
 
@@ -189,7 +193,7 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
     const h = g.hollows.find((a) => a.id === q.hollowId);
     if (h) base.hollows = [h];
   }
-  if (q.kind === "tourney") base.hollows = ringTeam(g, q);
+  if (q.kind === "tourney") Object.assign(base, { hollows: ringTeam(g, q), watched: known(g, q.rival!) });
   if (q.kind === "raid" && q.region === "deep") base.hollows = household(q.level);
   if (q.kind === "raid") Object.assign(base, { noRecall: true, door: DOOR.raid + q.level * 5 });
   if (q.kind === "siege") {
@@ -211,4 +215,4 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   return base;
 }
 
-export const canSend = (g: Game, q: Quest) => q.kind === "siege" || g.day + q.days < LONG_NIGHT;
+export const canSend = (g: Game, q: Quest) => q.kind === "siege" || !!g.flags.after || g.day + q.days < LONG_NIGHT;

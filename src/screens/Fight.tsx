@@ -6,7 +6,7 @@ import { ENEMIES } from "../content/world";
 import { concludeBattle, useStore } from "../game/store";
 import { raw, t } from "../locale";
 import type { CastText } from "../locale/cast/types";
-import { alive, autoTurn, canStand, caught, cooldown, ember, endTurn, finish, forecast, heroes, mayWalk, ordersLeft, preview, reach, ready, recall, spentMove, startBattle, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Unit } from "../rules/battle";
+import { alive, autoTurn, canStand, caught, cooldown, bottlesLeft, drink, ember, endTurn, finish, forecast, heroes, mayWalk, ordersLeft, preview, reach, ready, recall, spentMove, startBattle, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Unit } from "../rules/battle";
 import { partyOf } from "../rules/events";
 import { TILES, xOf } from "../rules/field";
 import { setupFor } from "../rules/quests";
@@ -23,7 +23,7 @@ const SPEED = "last-hearth.speed";
 const AUTO = "last-hearth.auto";
 const LEARNED = "last-hearth.learned";
 type Lesson = "walk" | "strike" | "intent" | "marked" | "end" | "shove" | "flank" | "ember";
-type Order = "mend" | "again";
+type Order = "mend" | "again" | "drink";
 
 const doneFor = (b: Battle, u: Unit) => u.hp <= 0 || (!mayWalk(b, u) && !u.kit.some((id) => ready(b, u, id) && targets(b, u, id).length > 0));
 /** The plainest way of hitting something: walk up if need be, and strike. */
@@ -244,7 +244,7 @@ export function Bout({ setup, name, where, horn, again = false, done: tell }: Bo
   };
   const bid = (o: Order) => {
     if (!mine) return;
-    if (ordersLeft(b) <= 0 || (o === "again" && !again)) return play("no");
+    if (o === "drink" ? bottlesLeft(b) <= 0 || b.sip === b.round : ordersLeft(b) <= 0 || (o === "again" && !again)) return play("no");
     setMove(undefined);
     setOrder(order === o ? undefined : o);
     play("click");
@@ -254,10 +254,10 @@ export function Bout({ setup, name, where, horn, again = false, done: tell }: Bo
     const u = unitAt(b, tile);
     if (order) {
       if (!u || u.side !== 0) return setOrder(undefined);
-      const out = ember(b, order, u.id);
+      const out = order === "drink" ? drink(b, u.id) : ember(b, order, u.id);
       if (!out.length) return play("no");
       past.current = [];
-      learn("ember");
+      if (order !== "drink") learn("ember");
       setOrder(undefined);
       setSel(u.id);
       return show(out);
@@ -320,7 +320,7 @@ export function Bout({ setup, name, where, horn, again = false, done: tell }: Bo
   useKeys({
     " ": () => (begun ? finishRound() : go()), Enter: () => (begun ? undefined : go()),
     ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((n) => [String(n), () => kit[n - 1] && arm(kit[n - 1])])),
-    Tab: next, q: () => bid("mend"), w: () => bid("again"), z: undo, r: retreat, a: () => setAuto(!auto), f: swift,
+    Tab: next, q: () => bid("mend"), w: () => bid("again"), e: () => b.potions > 0 && bid("drink"), z: undo, r: retreat, a: () => setAuto(!auto), f: swift,
     Escape: () => (move || order ? (setMove(undefined), setOrder(undefined)) : setSel(undefined)),
   });
 
@@ -358,7 +358,7 @@ export function Bout({ setup, name, where, horn, again = false, done: tell }: Bo
     : dying?.length && left > 0 && !learned.includes("ember") ? "ember"
     : !idle.length && !learned.includes("end") ? "end"
     : me?.kit.includes("shove") && !me.acted && b.round > 1 && !learned.includes("shove") ? "shove" : undefined;
-  const hint = !mine || busy ? undefined : order ? t(order === "mend" ? "fightUi.whoMend" : "fightUi.whoAgain") : move && me ? (aims.length ? t("fightUi.where", { move: moveName(move) }) : t("fightUi.noTarget")) : undefined;
+  const hint = !mine || busy ? undefined : order ? t(`fightUi.${{ mend: "whoMend", again: "whoAgain", drink: "whoDrink" }[order]}`) : move && me ? (aims.length ? t("fightUi.where", { move: moveName(move) }) : t("fightUi.noTarget")) : undefined;
   const until = b.hold ? b.hold - b.round + 1 : 0;
   const pct = (n: number) => `${n}%`;
   const box = (tile: number): CSSProperties => { const r = tileBox(tile); return { left: pct(r.left), top: pct(r.top), width: pct(r.width), height: pct(r.height) }; };
@@ -445,6 +445,7 @@ export function Bout({ setup, name, where, horn, again = false, done: tell }: Bo
           <div className="ember-count" aria-label={`${t("ui.embers")}: ${left}`}>{Array.from({ length: Math.max(b.embers + b.freeOrders, left) }, (_, i) => <Icon key={i} kind={i < left ? "ember" : "emberOut"} size={1.4} />)}</div>
           <div className="row">
             {(["mend", "again"] as const).filter((o) => o === "mend" || again).map((o) => <Tip key={o} content={<><b>{t(`fightUi.${o}.0`)}</b><span className="line">{t(`fightUi.${o}.1`)}</span><small>{t("fightUi.key", { key: o === "mend" ? "Q" : "W" })}</small></>}><button type="button" className={`move ${order === o ? "on" : ""}`} disabled={!mine || left <= 0} onClick={() => bid(o)}><Icon kind={o === "mend" ? "m:mend" : "m:again"} size={2.4} /><span>{t(`fightUi.${o}.0`)}</span></button></Tip>)}
+            {b.potions > 0 && <Tip content={<><b>{t("fightUi.drink.0")}</b><span className="line">{t("fightUi.drink.1", { n: Math.round(b.brew * 100) })}</span><small>{t("fightUi.key", { key: "E" })}</small></>}><button type="button" className={`move ${order === "drink" ? "on" : ""}`} disabled={!mine || bottlesLeft(b) <= 0 || b.sip === b.round} onClick={() => bid("drink")}><Icon kind="bottle" size={2.4} /><span>{t("fightUi.drink.0")}</span><em>{bottlesLeft(b)}</em></button></Tip>}
           </div>
         </div>
         <div className="ends">

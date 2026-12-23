@@ -1,5 +1,6 @@
 import { COMPANY, companyOf } from "../content/company";
 import { CLASS_KIT, COMPANY_KIT, KITS, MOVES, ORIGIN_KIT, type Effect, type Status } from "../content/moves";
+import { POTION } from "../content/guild";
 import { PATH } from "../content/paths";
 import { ENEMIES, HOLLOW_PHASES, PHASES, type Faction, type Phase } from "../content/world";
 import { isKeeperLook, unpackFace } from "../pixel/face";
@@ -73,6 +74,11 @@ export interface Battle {
   embers: number;
   freeOrders: number;
   spent: number;
+  /** Braneth's bottles: how many came, how many are empty, what one mends, and the round the last was opened in. */
+  potions: number;
+  drunk: number;
+  brew: number;
+  sip?: number;
   /** Fire, thorns and falling hurt about this much here. */
   sting: number;
   /** Lasting this many rounds is enough. */
@@ -101,6 +107,7 @@ export type BattleEvent =
   | { k: "broken"; id: number }
   | { k: "again"; id: number }
   | { k: "ember"; order: "mend" | "again"; to: number }
+  | { k: "drink"; to: number }
   | { k: "save"; to: number; by?: number; how: "laststand" | "notyet" | "sworn" }
   | { k: "down"; id: number }
   | { k: "rise"; id: number; hp: number }
@@ -126,7 +133,7 @@ export function unitFromAdventurer(a: Adventurer, mods: Mods, id: number, side: 
     atk: d.atk, armor: d.armor, dodge: d.dodge, flank: d.flank, move: d.move, mods, kit: kitOf(a),
   };
 }
-export const enemyScale = (level: number) => ({ hp: 1.6 + 0.62 * (level - 1), atk: 2 + 0.72 * (level - 1) });
+export const enemyScale = (level: number) => ({ hp: 1.6 + 0.84 * (level - 1), atk: 2 + 1.0 * (level - 1) });
 function unitFromEnemy(key: string, level: number, id: number, tougher = 1): Unit {
   const e = ENEMIES[key];
   const s = enemyScale(level);
@@ -137,7 +144,7 @@ function unitFromEnemy(key: string, level: number, id: number, tougher = 1): Uni
   };
 }
 /** Someone you lost, wearing what they wore and fighting how they fought. */
-function unitFromHollow(h: Adventurer, level: number, id: number): Unit {
+function unitFromHollow(h: Adventurer, level: number, id: number, watched = false): Unit {
   // Those who come under a name of their own are not the last stand of anybody: a neighbour, a rival, a shape.
   const kin = h.id.includes(":");
   const [as] = h.id.split(":");
@@ -145,7 +152,7 @@ function unitFromHollow(h: Adventurer, level: number, id: number): Unit {
   const u = unitFromAdventurer({ ...h, wounds: 0 }, partyMods(h, [h], { hung: [], bonds: {} }), id, 1);
   u.hp = u.maxHp = Math.round(u.maxHp * (as === "rival" ? 2.4 + lvl * 0.22 : as === "shade" ? 1 : kin ? 0.9 + lvl * 0.03 : 1.5 + lvl * 0.07));
   // They have one action a turn where yours have two, so each has to count for more.
-  if (as === "rival") u.atk = Math.round(u.atk * 2.2);
+  if (as === "rival") u.atk = Math.round(u.atk * (watched ? 1.9 : 2.2));
   u.boss = !kin;
   u.faction = as === "rival" ? "human" : "whisper";
   u.phases = kin ? [] : HOLLOW_PHASES;
@@ -166,7 +173,9 @@ export interface BattleSetup {
   door?: number;
   hold?: number;
   reserve?: Adventurer[];
-  guild: Pick<Game, "hung" | "bonds" | "embers" | "mood">;
+  /** Somebody has had a look at them first, and yours know what is coming. */
+  watched?: boolean;
+  guild: Pick<Game, "hung" | "bonds" | "embers" | "mood" | "trophies" | "tree" | "potions"> & { staff?: Game["staff"] };
 }
 
 const LINE: Record<number, number[]> = { 1: [2], 2: [1, 3], 3: [2, 0, 4] };
@@ -174,6 +183,7 @@ export function startBattle(s: BattleSetup): Battle {
   const boss = !!s.hollows?.length || [s, ...(s.later ?? [])].some((w) => w.enemies.some((e) => ENEMIES[e].boss));
   const b: Battle = {
     rng: s.seed, round: 1, region: s.region, tiles: [], units: [], nextId: 0, embers: s.guild.embers, freeOrders: 0, spent: 0,
+    potions: s.guild.potions ?? 0, drunk: 0, brew: POTION.heals[s.guild.staff?.braneth ?? 0],
     sting: Math.round(4 + s.level * 0.9), hold: s.hold, waves: [], reserve: [], noRecall: s.noRecall,
   };
   b.tiles = makeField(b, s.region);
@@ -182,8 +192,8 @@ export function startBattle(s: BattleSetup): Battle {
   for (const m of all) addMods(shared, { regen: m.partyRegen ?? 0, dodge: m.partyDodge ?? 0, dmgPct: m.partyDmg ?? 0 });
   s.party.forEach((a, i) => {
     const mods = addMods(all[i], shared);
-    // Living with the Whisper is a bargain: stronger, and less in control.
-    if (a.corruption >= 40) addMods(mods, { dmgPct: Math.round(a.corruption / 5), frenzy: a.corruption >= 70 ? 8 : 4 });
+    // Living with the Whisper is a bargain. What it gives is in darkMods, and this is what it takes.
+    if (a.corruption >= 40) addMods(mods, { frenzy: a.corruption >= 70 ? 8 : 4 });
     b.units.push(unitFromAdventurer(a, mods, b.nextId++, 0));
     b.freeOrders += mods.freeOrder ?? 0;
   });
@@ -194,7 +204,7 @@ export function startBattle(s: BattleSetup): Battle {
     b.units.push(d);
   }
   const wave = (w: { enemies: string[]; hollows?: Adventurer[] }) => [
-    ...(w.hollows ?? []).map((h) => unitFromHollow(h, s.level, b.nextId++)),
+    ...(w.hollows ?? []).map((h) => unitFromHollow(h, s.level, b.nextId++, s.watched)),
     ...w.enemies.map((e) => unitFromEnemy(e, s.level, b.nextId++, s.tougher)),
   ];
   const first = wave(s);
@@ -792,6 +802,19 @@ export function ember(b: Battle, order: "mend" | "again", id: number): BattleEve
   }
   return out;
 }
+export const bottlesLeft = (b: Battle) => b.potions - b.drunk;
+/** One a round. It costs nobody their turn, and there are never many. */
+export function drink(b: Battle, id: number): BattleEvent[] {
+  const u = unit(b, id);
+  const out: Out = [];
+  if (b.over || bottlesLeft(b) <= 0 || !b.brew || b.sip === b.round || !u || u.side !== 0 || u.door || u.hp <= 0 || u.hp === u.maxHp) return out;
+  b.drunk++;
+  b.sip = b.round;
+  out.push({ k: "drink", to: id });
+  heal(undefined, u, u.maxHp * b.brew, out);
+  delete u.st.poison;
+  return out;
+}
 /** They will go at the end of this round. Everyone still standing gets away. */
 export function recall(b: Battle): boolean {
   if (b.noRecall || b.over) return false;
@@ -1139,6 +1162,11 @@ const FIRST: ClassId[] = ["warrior", "mage", "rogue", "cleric"];
 /** One round of yours, played for you. `careful` spends embers on whoever is about to fall. */
 export function autoTurn(b: Battle, careful = false, keep = 0): BattleEvent[] {
   const out: Out = [];
+  if (careful && bottlesLeft(b)) {
+    const f = forecast(b);
+    const going = heroes(b).filter((u) => u.hp > 0 && ((f.hp.get(u.id) ?? 1) <= 0 || u.hp < u.maxHp * 0.3) && u.hp < u.maxHp * 0.6)[0];
+    if (going) out.push(...drink(b, going.id));
+  }
   for (const u of [...heroes(b)].sort((x, y) => FIRST.indexOf(x.cls!) - FIRST.indexOf(y.cls!))) if (u.hp > 0 && !b.over) out.push(...autoHero(b, u));
   if (careful && !b.over && ordersLeft(b) > keep) {
     const f = forecast(b);

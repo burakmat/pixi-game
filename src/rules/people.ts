@@ -1,12 +1,13 @@
 import { AFFIXES, BANNERS, ITEMS, RARITY, type BannerCond } from "../content/items";
 import { CAST } from "../content/cast";
 import { MASTER_LEVEL, PATH, PATH_LEVEL, PATHS, type PathId } from "../content/paths";
+import { NODE, TROPHY } from "../content/guild";
 import { ORIGIN } from "../content/keeper";
 import { CLASS, NAMES, RACE, ROLLED_BAD, ROLLED_GOOD, SKILLS, SKILL_LEVELS, SKILL_TREE, TRAITS } from "../content/people";
 import { isKeeperLook, unpackFace } from "../pixel/face";
 import type { MoodId } from "../content/promises";
 import { chance, int, pick, weighted } from "./rng";
-import { CLASSES, RACES, STATS, type Adventurer, type ClassId, type Game, type Item, type ModKey, type Mods, type Stats } from "./types";
+import { CLASSES, RACES, STATS, type Adventurer, type ClassId, type Game, type Item, type ModKey, type Mods, type StatKey, type Stats } from "./types";
 
 /** You are in the book like everybody else, under this. */
 export const KEEPER = "keeper";
@@ -17,8 +18,22 @@ export const cleanest = (a: { id: string }) => (isKeeper(a) ? BLACK_LEG : 0);
 /** You can be taken a long way, but not all of it, and you cannot be brought all the way back. */
 export const taint = (a: Adventurer, n: number) => void (a.corruption = Math.max(cleanest(a), Math.min(isKeeper(a) ? 90 : 100, Math.round(n))));
 
-export const LEVEL_XP = [0, 100, 250, 450, 720, 1060, 1480, 2000, 2650, 3400];
-export const POINTS_PER_LEVEL = 3;
+export const LEVEL_XP = [0, 100, 250, 480, 820, 1280, 1880, 2650, 3600, 4750];
+export const POINTS_PER_LEVEL = 5;
+/** Of those five, no more than this into any one thing. */
+export const POINTS_IN_ONE = 3;
+export const mayRaise = (a: Adventurer, stat: StatKey) => {
+  const spent = Object.values(a.put ?? {}).reduce((x, y) => x + y, 0);
+  return a.points > 0 && (a.put?.[stat] ?? 0) < POINTS_IN_ONE * Math.ceil((a.points + spent) / POINTS_PER_LEVEL);
+};
+export function raise(a: Adventurer, stat: StatKey): boolean {
+  if (!mayRaise(a, stat)) return false;
+  a.stats[stat]++;
+  a.points--;
+  if (a.points) (a.put ??= {})[stat] = (a.put[stat] ?? 0) + 1;
+  else delete a.put;
+  return true;
+}
 
 export const levelOf = (a: { xp: number }) => {
   let level = 1;
@@ -45,6 +60,14 @@ export function itemMods(item: Item): Mods {
   return out;
 }
 
+/** For every ten of it, two more of whatever they are best at, and one less of what keeps them standing. The Hollow are past all that. */
+export function darkMods(a: Pick<Adventurer, "corruption" | "stats">): Mods {
+  const n = a.corruption >= 100 ? 0 : Math.floor(a.corruption / 10);
+  if (!n) return {};
+  const best = STATS.filter((s) => s !== "con").reduce((x, y) => (a.stats[y] > a.stats[x] ? y : x));
+  return { [best]: n * 2, con: -n };
+}
+
 /** What someone brings on their own, before banners and friends. */
 export function ownMods(a: Adventurer): Mods {
   const out: Mods = {};
@@ -60,6 +83,7 @@ export function ownMods(a: Adventurer): Mods {
   }
   for (const item of Object.values(a.gear)) if (item) addMods(out, itemMods(item));
   if (a.rested) addMods(out, { startShield: a.rested });
+  addMods(out, darkMods(a));
   return out;
 }
 
@@ -98,8 +122,10 @@ export function moodMods(id: MoodId, a: Adventurer, party: Adventurer[]): Mods {
 }
 
 /** Everything that applies to one member of a party. */
-export function partyMods(a: Adventurer, party: Adventurer[], g: Pick<Game, "hung" | "bonds" | "mood">, boss = false): Mods {
+export function partyMods(a: Adventurer, party: Adventurer[], g: Pick<Game, "hung" | "bonds" | "mood" | "trophies" | "tree">, boss = false): Mods {
   const out = ownMods(a);
+  // Everybody has walked past what is over the fire.
+  for (const t of g.trophies ?? []) addMods(out, TROPHY[t].mods, g.tree?.includes("glory") ? NODE.glory : 1);
   if (g.mood) addMods(out, moodMods(g.mood.id, a, party));
   for (const b of g.hung) if (bannerActive(BANNERS[b].cond, party, g.bonds, boss)) addMods(out, BANNERS[b].mods);
   for (const other of party) {
@@ -145,6 +171,9 @@ export function derive(a: Adventurer, mods: Mods = ownMods(a)): Derived {
 }
 
 export const maxHp = (a: Adventurer) => derive(a).hp;
+/** What they think of you, in four steps: dear friends ask for less, and people who have had enough ask for more, and then will not go. */
+export const standing = (a: Pick<Adventurer, "loyalty">): 0 | 1 | 2 | 3 => (a.loyalty > 75 ? 3 : a.loyalty > 50 ? 2 : a.loyalty > 25 ? 1 : 0);
+export const STANDING_PAY = [1.15, 1.15, 1, 0.9];
 export const WAGE_PAY = { "-1": 0.75, "0": 1, "1": 1.3 } as const;
 
 /** Daily wage. Grows with level, not with points spent, so building someone up is never a trap. */
@@ -152,7 +181,7 @@ export function wageOf(a: Adventurer): number {
   if (isKeeper(a)) return 0;
   const mods = ownMods(a);
   const base = 7 + levelOf(a) * 3;
-  return Math.max(0, Math.round(base * Math.max(0, 1 + (mods.wagePct ?? 0) / 100) * WAGE_PAY[`${a.pay}`]));
+  return Math.max(0, Math.round(base * Math.max(0, 1 + (mods.wagePct ?? 0) / 100) * WAGE_PAY[`${a.pay}`] * STANDING_PAY[standing(a)]));
 }
 export const hireCost = (a: Adventurer) => 40 + levelOf(a) * 35 + a.traits.filter((t) => TRAITS[t].good).length * 15;
 
@@ -161,12 +190,12 @@ export function growStats(g: { rng: number }, a: Adventurer, times: number) {
   for (let i = 0; i < times; i++) a.stats[weighted(g, STATS, (s) => weights[s])]++;
 }
 
-/** Points go to what the class fights with, two to one over staying alive. */
+/** Points go to what the class fights with first, then to staying alive. */
 export function autoSpend(a: Adventurer) {
   const c = CLASS[a.cls];
   while (a.points > 0) {
-    a.stats[a.points % 3 === 0 ? "con" : c.main]++;
-    a.points--;
+    const want = ([c.main, "con", c.main, c.second, c.main] as const)[a.points % POINTS_PER_LEVEL];
+    if (!raise(a, want) && !raise(a, "con") && !raise(a, c.second) && !raise(a, "cha")) break;
   }
 }
 
@@ -180,12 +209,11 @@ export const openPath = (a: Adventurer): readonly PathId[] | undefined => (!a.pa
 /** Something to be decided in the book. */
 export const undecided = (a: Adventurer) => openSkillTier(a) !== undefined || !!openPath(a);
 
-export function giveXp(g: { rng: number }, a: Adventurer, amount: number): number {
+export function giveXp(a: Adventurer, amount: number): number {
   const before = levelOf(a);
   a.xp += Math.round(amount * (1 + (ownMods(a).xpPct ?? 0) / 100));
   const gained = levelOf(a) - before;
   a.points += gained * POINTS_PER_LEVEL;
-  growStats(g, a, gained * 2);
   return gained;
 }
 
@@ -246,7 +274,6 @@ export function makeAdventurer(g: Game, opts: Wanted = {}): Adventurer {
   const level = opts.level ?? 1;
   if (level > 1) {
     a.xp = LEVEL_XP[level - 1];
-    growStats(g, a, (level - 1) * 2);
     a.points = (level - 1) * POINTS_PER_LEVEL;
     autoSpend(a);
     for (let t = openSkillTier(a); t !== undefined; t = openSkillTier(a)) a.skills.push(pick(g, SKILL_TREE[cls][t]));

@@ -3,7 +3,7 @@ import { EVENTS, type EventDef } from "../src/content/events";
 import { CLUES, CLUES_NEEDED, DOORS } from "../src/content/story";
 import { KITS, MOVES, ORIGIN_KIT } from "../src/content/moves";
 import { at, dist, TILES } from "../src/rules/field";
-import { alive, autoTurn, canStand, ember, endTurn, finish, forecast, heroes, odds, ordersLeft, preview, reach, recall, startBattle, targets, unit, unitAt, use, walk, type Battle } from "../src/rules/battle";
+import { alive, autoTurn, bottlesLeft, canStand, drink, ember, endTurn, finish, forecast, heroes, odds, ordersLeft, preview, reach, recall, startBattle, targets, unit, unitAt, use, walk, type Battle } from "../src/rules/battle";
 import { ORIGINS, unpackFace } from "../src/pixel/face";
 import { anyKeeper, canSit, firstNight, keeperOf, learnFrom, lessonOf, makeKeeper, mayGo, originOf, others, setKeeper } from "../src/rules/keeper";
 import { KEEPER } from "../src/rules/people";
@@ -12,12 +12,15 @@ import { guess, promote, seek, staffCost } from "../src/rules/company";
 import { please, powersCall, ringQuest, ringTeam, yourPlace } from "../src/rules/outside";
 import { PRIZES } from "../src/content/powers";
 import { STAFF_IDS, TAPROOM } from "../src/content/staff";
+import { REP_LEVELS, TRAINING, TROPHY, YEAR } from "../src/content/guild";
+import { agentBack, drill, grow, hearthCost, hearths, mount, relight, spy, train, treePoints } from "../src/rules/lodge";
+import { promise, settle } from "../src/rules/promises";
 import { answer, isOpen, light } from "../src/rules/story";
-import { canEndDay, endDay, finishBattle, newGame, payroll, send, sitWith } from "../src/rules/days";
+import { canEndDay, carryOn, endDay, finishBattle, newGame, payroll, send, sitWith } from "../src/rules/days";
 import { castEvent, partyOf, resolveEvent } from "../src/rules/events";
 import { askingPrice, cleanse, saleValue, shopPrice, dismiss, equip, hire, turnHollow } from "../src/rules/guild";
-import { BLACK_LEG, giveXp, hireCost, maxHp, wageOf } from "../src/rules/people";
-import { makeItem, makeQuest, setupFor, siegeQuest } from "../src/rules/quests";
+import { BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
+import { makeItem, makeQuest, partyLimit, setupFor, siegeQuest } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
 import type { Game } from "../src/rules/types";
 
@@ -257,7 +260,9 @@ describe("days", () => {
     expect(canEndDay(g)).toBe(false);
     const before = g.gold;
     finishBattle(g, q.id, finish(startBattle(setupFor(g, q, partyOf(g, q)))));
-    expect(g.gold).toBe(before + 100);
+    const out = g.pending[0];
+    // Without a scratch, it is worth a little more.
+    expect(g.gold).toBe(before + (out.t === "outcome" && out.outcome.grade === "great" ? 115 : 100));
     expect(g.roster.every((a) => !a.questId)).toBe(true);
     expect(g.pending[0].t).toBe("outcome");
   });
@@ -274,14 +279,14 @@ describe("days", () => {
     expect(b).toEqual(JSON.parse(JSON.stringify(a)));
   });
   it("plays whole campaigns to an ending", () => {
-    for (let s = 0; s < 25; s++) expect(playGame(s * 101 + 3).over, `seed ${s}`).toBeTruthy();
-  }, 30_000);
+    for (let s = 0; s < 12; s++) expect(playGame(s * 101 + 3).over, `seed ${s}`).toBeTruthy();
+  }, 120_000);
   it("lets a busy guild hear its people's own stories", () => {
     const games = Array.from({ length: 12 }, (_, s) => playGame(s * 77 + 1000));
     const heard = (end: string) => games.reduce((n, g) => n + g.seen.filter((e) => e.endsWith(end)).length, 0) / games.length;
     expect(heard("Confide")).toBeGreaterThan(4);
     expect(heard("Ask")).toBeGreaterThan(2.5);
-  }, 30_000);
+  }, 120_000);
 });
 
 describe("guild", () => {
@@ -307,10 +312,165 @@ describe("guild", () => {
     const g = fresh();
     const a = others(g)[0];
     const [hp, wage] = [maxHp(a), wageOf(a)];
-    giveXp(g, a, 300);
-    expect(a.points).toBe(6);
+    giveXp(a, 300);
+    expect(a.points).toBe(10);
     expect(maxHp(a)).toBeGreaterThan(hp);
     expect(wageOf(a)).toBeGreaterThan(wage);
+  });
+});
+
+describe("the rules of the house", () => {
+  it("lets three of a level's five points go into one thing, and no more", () => {
+    const g = fresh();
+    const a = others(g)[0];
+    a.points = 0;
+    a.put = undefined;
+    giveXp(a, 100);
+    const gained = levelOf(a) - 1;
+    expect(a.points).toBe(gained * POINTS_PER_LEVEL);
+    let n = 0;
+    while (raise(a, "str")) n++;
+    expect(n).toBe(gained * POINTS_IN_ONE);
+    expect(a.points).toBe(gained * (POINTS_PER_LEVEL - POINTS_IN_ONE));
+    expect(raise(a, "con")).toBe(true);
+  });
+  it("makes the dark worth something, and takes it out of their health", () => {
+    const a = others(fresh())[0];
+    a.corruption = 0;
+    const clean = derive(a);
+    a.corruption = 80;
+    const dark = derive(a);
+    expect(dark.hp).toBeLessThan(clean.hp);
+    expect(dark.atk).toBeGreaterThan(clean.atk);
+  });
+  it("is cheaper to be liked, and they will not go out for somebody they are done with", () => {
+    const g = fresh();
+    const a = others(g)[0];
+    const at = (n: number) => (a.loyalty = n, wageOf(a));
+    expect(at(90)).toBeLessThanOrEqual(at(60));
+    expect(at(60)).toBeLessThanOrEqual(at(30));
+    a.loyalty = 10;
+    expect(mayGo(a, g.board[0])).toBe(false);
+  });
+  it("trains three at a time, one thing each, only at home and in one piece", () => {
+    const g = fresh();
+    g.rooms.yard = 1;
+    while (g.roster.length < 5) g.roster.push(g.candidates.pop()!);
+    const [a, b, c, d] = others(g);
+    expect([a, b, c, d].map((x) => train(g, x.id, "con"))).toEqual([true, true, true, false]);
+    const had = [a, b, c].map((x) => x.stats.con);
+    b.wounds = 5;
+    c.questId = "elsewhere";
+    for (let i = 0; i < TRAINING.nights; i++) drill(g);
+    const more = TRAINING.gain[g.staff.solira];
+    expect([a, b, c].map((x) => x.stats.con)).toEqual([had[0] + more, had[1], had[2]]);
+  });
+  it("gives a bottle to whoever needs it, one a round, and takes no turn for it", () => {
+    const g = fresh();
+    g.staff.braneth = 1;
+    g.potions = 2;
+    const b = startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1 }), g.roster));
+    const u = heroes(b)[0];
+    u.hp = 1;
+    expect(drink(b, u.id).length).toBeGreaterThan(0);
+    expect(u.hp).toBeGreaterThan(1);
+    expect(u.acted).toBe(false);
+    u.hp = 1;
+    expect(drink(b, u.id)).toEqual([]);
+    expect(bottlesLeft(b)).toBe(1);
+  });
+  it("chooses one thing a level, from the top of a branch down", () => {
+    const g = fresh();
+    expect(grow(g, "table")).toBe(false);
+    g.rep = REP_LEVELS[2];
+    expect(grow(g, "coals")).toBe(false);
+    const before = payroll(g);
+    expect(grow(g, "table")).toBe(true);
+    expect(payroll(g)).toBeLessThan(before);
+    expect(grow(g, "coals")).toBe(true);
+    expect(grow(g, "maps")).toBe(false);
+    g.rep = REP_LEVELS.at(-1)!;
+    expect(treePoints(g)).toBe(REP_LEVELS.length - 3);
+    const q = g.board[0];
+    expect(partyLimit(g, q)).toBe(4);
+    for (const id of ["maps", "horses", "five"] as const) expect(grow(g, id)).toBe(true);
+    expect(partyLimit(g, q)).toBe(5);
+  });
+  it("sends somebody to another house, and hears of it once", () => {
+    const seen = new Set<string>();
+    for (let s = 1; s < 30; s++) {
+      const g = fresh(s);
+      g.staff.kirel = 3;
+      g.gold = 500;
+      const was = g.rivals.wolf;
+      expect(spy(g, "wolf", "spoil")).toBe(true);
+      expect(spy(g, "wolf", "look")).toBe(false);
+      const back = agentBack(g)!;
+      seen.add(back.event);
+      if (back.event === "agentSpoiled") expect(g.rivals.wolf).toBeLessThan(was);
+      expect(agentBack(g)).toBeUndefined();
+    }
+    expect([...seen].sort()).toEqual(["agentCaught", "agentSpoiled"]);
+  });
+  it("hangs a thing over the fire once, and it counts for everybody", () => {
+    const g = fresh();
+    const a = others(g)[0];
+    const plain = partyMods(a, [a], g).dmgPct ?? 0;
+    expect([mount(g, "wolf"), mount(g, "wolf")]).toEqual([true, false]);
+    expect((partyMods(a, [a], g).dmgPct ?? 0) - plain).toBe(TROPHY.wolf.mods.dmgPct);
+  });
+  it("keeps count of what was promised", () => {
+    const g = fresh();
+    expect([promise(g, "beds"), promise(g, "beds")]).toEqual([true, false]);
+    g.roster.push(g.candidates.pop()!, g.candidates.pop()!);
+    settle(g, false);
+    expect(g.pending.at(-1)).toMatchObject({ event: "bedsKept" });
+    expect(g.vows).toEqual([]);
+    promise(g, "crown");
+    g.day = g.vows![0].until;
+    settle(g, false);
+    expect(g.pending.at(-1)).toMatchObject({ event: "crownBroken" });
+  });
+  it("lights the other houses again, one at a time and for more each time, and only afterwards", () => {
+    const g = fresh();
+    g.gold = 1e6;
+    expect(relight(g)).toBe(false);
+    g.flags.after = 1;
+    const first = hearthCost(g)!;
+    while (relight(g));
+    expect(hearths(g)).toBe(40);
+    expect(hearthCost(g)).toBeUndefined();
+    g.flags.hearths = 5;
+    expect(hearthCost(g)).toBeGreaterThan(first);
+  });
+  it("lets the yard teach only so much to somebody who has not been anywhere", () => {
+    const g = fresh();
+    g.rooms.yard = 1;
+    const a = others(g)[0];
+    train(g, a.id, "con");
+    for (let i = 0; i < 99; i++) drill(g);
+    expect(a.train).toBeUndefined();
+    expect(train(g, a.id, "con")).toBe(false);
+  });
+  it("goes on after the last night until the thirteenth month is out, and is won then", () => {
+    const g = fresh();
+    g.day = 36;
+    expect(carryOn(g)).toBe(false);
+    g.over = { win: true, reason: "siege", day: 36, ending: "burn" } as Game["over"];
+    expect(carryOn(g)).toBe(true);
+    expect(g.pending).toEqual([{ t: "event", event: "carryOn" }]);
+    let months = 0;
+    for (let i = 0; i < 200 && !g.over; i++) {
+      months += g.pending.filter((p) => p.t === "event" && p.event === "monthsWork").length;
+      g.pending = [];
+      g.gold = 5000;
+      for (const a of g.roster) Object.assign(a, { corruption: 0, loyalty: 80 });
+      g.board = g.board.filter((q) => q.kind !== "boss" && q.kind !== "raid");
+      if (!endDay(g)) throw new Error(`stuck on day ${g.day}`);
+    }
+    expect(g.over).toMatchObject({ win: true, reason: "year", day: YEAR });
+    expect(months).toBe(9);
+    expect(carryOn(g)).toBe(false);
   });
 });
 

@@ -60,6 +60,12 @@ People's names stay as they are. Places and things are translated:
 | the Crown, Saint Orrin's, the Winter College | Taht, Aziz Orrin Tarikatı, Kış Akademisi |
 | favour | itibar |
 | licence | ruhsat |
+| the guild's tree: the house, the road, the name | Ev, Yol, Ad |
+| over the fire (the trophy wall) | ateşin üstü |
+| the yard, to train | avlu, talim |
+| bottle (potion) | şişe |
+| month | ay |
+| helm, cap, great helm, hood, circlet, greaves | başlık, takke, miğfer, kukuleta, alınlık, baldırlık |
 | the Red Wolf, the Ninth Bell, the Salt Road Company, the Widow's Lantern | Kızılkurt, Dokuzuncu Çan, Tuz Yolu Bölüğü, Dulun Feneri |
 | the ladder (of guilds) | sıralama |
 | the ring at Harl (tournament) | Harl meydanı; turnuva |

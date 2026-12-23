@@ -61,6 +61,30 @@ the three who can still fight come out before anybody else.
 
 Whoever goes out with the keeper learns a quarter more. The black in the keeper's leg never goes below twelve.
 
+## The guild
+
+Taken from the first design file and its board, so that the house is a guild and not only a roof (`src/content/guild.ts`, `src/rules/lodge.ts`):
+
+- **Levels and a tree.** Renown makes the guild level up, nine levels in all. From the second one on (day 7) each gives one choice out of
+  three branches: the house, the road, the name. Nobody can have all of it before the Long Night.
+- **Over the fire.** Bosses and rings leave something to hang up, and it helps whoever walks past it on the way out.
+- **Five points a level, three at most into one thing.** The player shapes a person, and cannot make a one-number one.
+- **The yard.** Three can train at a time, one thing each, four nights for a point or more. It teaches only so much per level.
+- **Six places for gear**: weapon, helm, armour, boots, two trinkets.
+- **Bottles.** Braneth makes one every fourth day, three at most. In a fight, one a round, for no turn and no ember.
+- **How they stand with you.** Four steps of loyalty. Over 75 they ask for a tenth less, under 50 for more, under 26 they stay in, at 0 they leave.
+- **Corruption is a bargain.** Every ten of it is +2 to their best and -1 Constitution. It grows by itself, clouds the aim from 40, and costs
+  you with Saint Orrin's from 50. At 100 they walk out.
+- **How well it went.** Nobody down and hardly a scratch is worth more gold and renown. Everybody down costs renown.
+- **Kirel's people** look into another house, or do it harm, for gold and at a risk.
+- **Callings part in two at level 3**, promises have a day on them, and the house talks (`src/content/paths.ts`, `src/content/promises.ts`).
+
+## After the last night
+
+A month is nine nights, and a year thirteen of them. Whoever wins may keep the guild open until day 117. Every month has a boss under an
+old name, a ring on its fifth day and a count at its end; enemies and wages go on growing. What the gold is for is the road: the other
+thirty-nine houses can be lit again, one after another, and the last picture shows how many you got to.
+
 ## Beyond the door
 
 - **Three powers** (Crown, temple, college) seal some of the quests. Each has a favour from 0 to 100: at 60 it sends somebody, at
@@ -85,8 +109,10 @@ board, the map, travel by days, Grubfang and its shaman, warrior skills (Shield 
 | Eight units taking turns, one by one | Your whole side, in any order, then theirs all at once | Turns are only slow when they are waited for |
 | You are a cursor | You are the keeper, with a face, a past and a place in the party | A manager watches a story. A person is in it |
 | Every quest is a fight | Hunts, and delves that push your luck | Gives Dexterity, Faith, Charisma and the rest a use |
-| Open-ended | 36 nights and a final siege | An ending gives every day weight |
-| 9 gear slots | Weapon, armour, trinket | Less busywork, same choices |
+| Open-ended, by months and years | 36 nights and a final siege, then the rest of the year for whoever wants it | An ending gives every day weight |
+| Health, damage and hit formulas from the file | Its ideas (steps, places, points), with numbers of our own | Theirs were written for lines that hit each other by turns, and these fights are on a board |
+| The guild is run by one helper | Kirel explains, Marra has the keys and the secret | The first file's guide is a friend; the story needs one person whom nobody asked in |
+| 9 gear slots | Six: weapon, helm, armour, boots, two trinkets | Nine was busywork, three was nothing to look for |
 | Broke = nothing happens | Three unpaid days in a row ends the guild | Clear stakes, with room to recover |
 | Corruption 100 = TODO | They walk out at night and become the Hollow | See pillar 2 |
 

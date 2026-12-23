@@ -122,7 +122,7 @@ export function score(s: State) {
   }
   const p = g.pending[0];
   const q = p && "questId" in p ? g.active.find((x) => x.id === p.questId) : undefined;
-  setDread(Math.min(1, g.day / LONG_NIGHT));
+  setDread(g.flags.after ? 0.1 : Math.min(1, g.day / LONG_NIGHT));
   // The first night looks after its own music.
   if (p?.t === "opening") return;
   const fighting = p?.t === "battle" && !s.night;
@@ -135,6 +135,6 @@ export function score(s: State) {
   const scene = s.result?.event ?? (p?.t === "event" ? p.event : undefined);
   if (scene && EVENTS[scene]?.speaker === "whisper") return music("whisper");
   if (p?.t === "delve" || p?.t === "omen") return music("dark");
-  music(g.day > 18 ? "tavernLate" : "tavern");
+  music(g.day > 18 && !g.flags.after ? "tavernLate" : "tavern");
 }
 subscribe(() => score(state));

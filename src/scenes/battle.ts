@@ -615,6 +615,12 @@ export class BattleScene implements Scene {
         this.flourish.ring(x.root.x, x.root.y, 0xffd890, 30, 420);
         return 40;
       }
+      case "drink": {
+        const x = this.bodies.get(e.to);
+        play("pour");
+        if (x) this.flourish.column(x.root.x, x.root.y, 0x9cf08c, 14, 520);
+        return 180;
+      }
       case "ember": {
         const x = this.bodies.get(e.to);
         play("ember");

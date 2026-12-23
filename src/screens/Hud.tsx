@@ -2,9 +2,12 @@ import { useState } from "react";
 import { play } from "../audio/audio";
 import { BOSSES, LONG_NIGHT } from "../content/world";
 import { kindle, set, sleep, useStore, type Panel as PanelId } from "../game/store";
-import { t } from "../locale";
+import { low, t } from "../locale";
 import { canEndDay, payroll, TITHE_EVERY, UNPAID_LIMIT } from "../rules/days";
 import { emberMax, guildLevel, REP_LEVELS, rosterCap } from "../rules/guild";
+import { dayOfMonth, monthOf, POTION, YEAR } from "../content/guild";
+import { treePoints } from "../rules/lodge";
+import { rankOf } from "../rules/company";
 import { PROMISES } from "../content/promises";
 import { others } from "../rules/keeper";
 import { progress } from "../rules/promises";
@@ -20,6 +23,7 @@ export function goalText(g: Game): string {
   if (!g.flags.lit) return say("light");
   if (!isOpen(g, "board")) return say("hire");
   if (g.day === 1) return say(g.active.length ? "end" : "send");
+  if (g.flags.after) return say(g.board.some((q) => q.kind === "boss") ? "month" : "after");
   if (g.day >= LONG_NIGHT - 2) return say("last");
   if (g.board.some((q) => q.kind === "truth")) return say("truth");
   const boss = g.board.find((q) => q.kind === "boss")?.boss;
@@ -35,7 +39,7 @@ function errand(g: Game): string | undefined {
   if (g.day === 1) return isOpen(g, "board") ? undefined : t("goal.walk");
   const home = g.roster.filter((a) => !a.questId);
   if (g.board.some((q) => q.kind === "tourney")) return t("ui.ringSoon");
-  const eager = home.find((a) => a.points >= 3 || undecided(a));
+  const eager = home.find((a) => a.points > 0 || undecided(a));
   if (eager && isOpen(g, "book") && g.day <= 20) return t("goal.learn", { name: first(eager.name) });
   if (isOpen(g, "hall") && g.day <= 14 && Object.values(g.rooms).every((r) => !r) && g.gold > 200) return t("goal.build");
   if (home.length >= 3 && g.board.length) return t("ui.idle", { n: home.length });
@@ -44,6 +48,7 @@ function errand(g: Game): string | undefined {
 
 /** Thirty-six nights as a taper burning down. */
 function Candle({ g }: { g: Game }) {
+  if (g.flags.after) return <Year g={g} />;
   const at = (day: number) => `${((day - 1) / (LONG_NIGHT - 1)) * 100}%`;
   return (
     <div className="candle" role="img" aria-label={t("ui.nights", { n: Math.max(0, LONG_NIGHT - g.day) })}>
@@ -59,6 +64,18 @@ function Candle({ g }: { g: Game }) {
         );
       })}
       <Tip className="notch" content={t("ui.longNight")}><span className="last" style={{ left: "100%" }}><Icon kind="moon" size={2.1} /></span></Tip>
+    </div>
+  );
+}
+
+/** And after them, thirteen months, one notch for each. */
+function Year({ g }: { g: Game }) {
+  const at = `${((g.day - LONG_NIGHT) / (YEAR - LONG_NIGHT)) * 100}%`;
+  return (
+    <div className="candle" role="img" aria-label={t("ui.month", { n: monthOf(g.day) })}>
+      <div className="wax" style={{ left: at }} />
+      <div className="flame" style={{ left: at }} />
+      {Array.from({ length: 9 }, (_, i) => <Tip key={i} className="notch" content={t("ui.monthEnd", { n: i + 5 })}><span className={monthOf(g.day) > i + 5 ? "done" : ""} style={{ left: `${((i + 1) / 9) * 100}%` }}><Icon kind={i === 8 ? "rep" : "crown"} size={1.3} /></span></Tip>)}
     </div>
   );
 }
@@ -85,13 +102,13 @@ export function Hud({ busy }: { busy: boolean }) {
   };
   useKeys({ " ": end, q: () => open("board"), h: () => open("bar"), b: () => open("book"), r: () => open("hall"), g: () => open("world"), Escape: () => open("settings") }, !busy && !night);
   const tip = errand(g);
-  const news = g.roster.some((a) => a.points >= 3 || undecided(a));
+  const news = g.roster.some((a) => a.points > 0 || undecided(a));
   const nextTithe = TITHE_EVERY - (g.day % TITHE_EVERY);
   if (!g.flags.lit) return <Dark busy={busy} />;
   return (
     <div className={`hud ${night || panel === "talk" ? "night" : ""}`} inert={busy || night}>
       <div className="top">
-        <div className="day"><b>{t("ui.day", { day: g.day })}</b><span>{g.day >= LONG_NIGHT ? t("ui.tonight") : t("ui.nights", { n: LONG_NIGHT - g.day })}</span></div>
+        <div className="day"><b>{t("ui.day", { day: g.day })}</b><span>{t("ui.month", { n: monthOf(g.day) })}, {g.flags.after ? t("ui.monthDay", { n: dayOfMonth(g.day) }) : g.day >= LONG_NIGHT ? t("ui.tonight") : t("ui.nights", { n: LONG_NIGHT - g.day })}</span></div>
         <Candle g={g} />
         <div className="purse">
           <Tip content={<>{t("ui.wagesTip", { n: wages })}<br />{t("ui.tithe", { n: nextTithe })}</>}>
@@ -100,6 +117,9 @@ export function Hud({ busy }: { busy: boolean }) {
           <Tip content={t("ui.emberTip")}>
             <span className="embers" tabIndex={0} aria-label={`${t("ui.embers")}: ${g.embers} / ${emberMax(g)}`}>{Array.from({ length: emberMax(g) }, (_, i) => <Icon key={i} kind={i < g.embers ? "ember" : "emberOut"} size={1.35} />)}</span>
           </Tip>
+          {!!g.potions && <Tip content={t("ui.potionTip", { n: Math.round(POTION.heals[rankOf(g, "braneth")] * 100) })}>
+            <span className="coin" tabIndex={0}><Icon kind="bottle" /><b>{g.potions}</b></span>
+          </Tip>}
           <Tip content={<>{t("ui.guildLevel", { n: level })}<br />{level < REP_LEVELS.length ? t("ui.nextLevel", { n: REP_LEVELS[level] - g.rep }) : t("ui.topLevel")}</>}>
             <span className="coin" tabIndex={0}><Icon kind="rep" /><b>{g.rep}</b></span>
           </Tip>
@@ -118,7 +138,7 @@ export function Hud({ busy }: { busy: boolean }) {
           {can.board && <Button onClick={() => open("board")} title="Q"><Icon kind="board" /><span>{t("ui.board")}</span>{g.board.length > 0 && <em>{g.board.length}</em>}</Button>}
           {can.bar && <Button onClick={() => open("bar")} title="H" className={can.board ? "" : "call"}><Icon kind="bar" /><span>{t("ui.bar")}</span>{g.candidates.length > 0 && others(g).length < rosterCap(g) && <em>{g.candidates.length}</em>}</Button>}
           {can.book && <Button sound="page" onClick={() => open("book")} title="B"><Icon kind="book" /><span>{t("ui.book")}</span>{news && <em className="hot">!</em>}</Button>}
-          {can.hall && <Button onClick={() => open("hall")} title="R"><Icon kind="hall" /><span>{t("ui.hall")}</span></Button>}
+          {can.hall && <Button onClick={() => open("hall")} title="R"><Icon kind="hall" /><span>{t("ui.hall")}</span>{isOpen(g, "tree") && treePoints(g) > 0 && <em className="hot">!</em>}</Button>}
           {can.world && <Button onClick={() => open("world")} title="G"><Icon kind="world" /><span>{t("ui.world")}</span></Button>}
           <Button onClick={() => open("settings")} title="Esc" className="cog" aria-label={t("ui.settings")}><span>{t("ui.settings")}</span></Button>
         </nav>
@@ -135,7 +155,7 @@ export function Hud({ busy }: { busy: boolean }) {
 
 /** What you have promised, and what they are all talking about. */
 function Word({ g }: { g: Game }) {
-  const vows = g.day >= LONG_NIGHT ? [] : g.vows ?? [];
+  const vows = g.day >= LONG_NIGHT && !g.flags.after ? [] : g.vows ?? [];
   if (!vows.length && !g.mood) return null;
   return (
     <ul className="word">
@@ -168,6 +188,8 @@ function Dawn() {
       {d.tithe > 0 && <span className="good">{t("ui.tithed", { n: d.tithe })}</span>}
       {d.prize && <span className="good">{t("ui.prize", d.prize)}</span>}
       {!!d.taken && <span className="bad">{t("ui.wolfTook", { n: d.taken })}</span>}
+      {d.drilled?.map((x) => <span key={x.name} className="good">{t("ui.drilled", { who: first(x.name), stat: low(t(`stat.${x.stat}`)), n: x.n })}</span>)}
+      {d.brewed && <span className="good">{t("ui.brewed")}</span>}
       {d.healed.length > 0 && <span className="good">{t("ui.healed", { names: d.healed.map(first).join(", ") })}</span>}
       {d.lost.map((r) => <span key={r} className="bad">{t("news.lost", { region: t(`region.${r}`) })}</span>)}
       {away > 0 && <span>{t("ui.away", { n: away })}</span>}
