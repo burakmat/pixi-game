@@ -38,6 +38,8 @@ const topOf = (p: Px) => {
   return 0;
 };
 
+/** One of yours going down, a boss turning, somebody's one great move: never hurried past. */
+const weighty = (e: BattleEvent, b: Battle) => ["phase", "despair", "awaken", "given", "save", "rise", "over"].includes(e.k) || (e.k === "down" && unit(b, e.id).side === 0) || (e.k === "use" && (!!MOVES[e.move].once || unit(b, e.id).boss));
 /** Someone on the board. It shows what has been played so far, which may be a little behind the rules. */
 class Body {
   readonly root = new Container();
@@ -346,6 +348,10 @@ export class BattleScene implements Scene {
   private stackAt = -999;
   private playing = false;
   speed = 1;
+  /** Asked to get on with it, until it is your turn again. */
+  hurried = false;
+  /** What is on now is worth watching at its own pace. */
+  private grave = false;
   private region: Battle["region"];
 
   constructor(public battle: Battle, private people: Adventurer[], private on: SceneWatcher) {
@@ -363,7 +369,7 @@ export class BattleScene implements Scene {
     this.world.addChild(back, plate, this.floor, this.grid, this.air.root, this.night, this.lines, this.field, this.bars, this.flourish.root, this.motes.root, this.over);
     this.root.addChild(this.world);
     this.laid(battle);
-    for (const u of battle.units) this.enter(u, u.side === 0 ? -1 : 1);
+    for (const u of battle.units) if (u.hp > 0) this.enter(u, u.side === 0 ? -1 : 1);
   }
 
   // ---- the ground ----
@@ -512,6 +518,17 @@ export class BattleScene implements Scene {
   }
   get busy() {
     return this.playing;
+  }
+  /** Somebody has got up because they were told to. */
+  answer(id: number) {
+    const x = this.bodies.get(id);
+    if (!x) return;
+    play("ignite");
+    this.dim = 2.2;
+    this.shake = 12;
+    this.watch(id, 1.5, 1500);
+    for (const [i, r] of [60, 140].entries()) this.wait(i * 170, () => this.flourish.ring(x.root.x, x.root.y, 0xffd890, r, 1000));
+    this.motes.burst(70, () => ({ x: x.pos[0] + rand(-10, 10), y: x.pos[1] - rand(0, 40), vx: rand(-150, 150), vy: rand(-150, 10), gravity: 60, life: rand(500, 1500), size: rand(1.5, 3), color: Math.random() > 0.4 ? 0xffc050 : 0xfff0c0, add: true }));
   }
   /** Taking back a step: no show, just as it was. */
   reset(b: Battle) {
@@ -722,7 +739,7 @@ export class BattleScene implements Scene {
         x.put(u.tile);
         x.rise();
         this.flourish.column(x.root.x, x.root.y, x.side === 0 ? 0xffe6a0 : 0x7fe0cc, 22, 900);
-        this.say(t(x.side === 0 ? "fight.rise" : "fight.bones"), x.chest[0], x.chest[1] - 30, x.side === 0 ? 0xffe6a0 : 0x9cffe8, 12, 1300);
+        if (b.called !== u.who || !u.who) this.say(t(x.side === 0 ? "fight.rise" : "fight.bones"), x.chest[0], x.chest[1] - 30, x.side === 0 ? 0xffe6a0 : 0x9cffe8, 12, 1300);
         return 320;
       }
       case "spawn": {
@@ -920,17 +937,21 @@ export class BattleScene implements Scene {
       this.night.alpha = Math.min(0.86, this.night.alpha + raw / 900);
       return;
     }
-    const dt = raw * this.speed;
+    const dt = raw * this.speed * (this.hurried && !this.grave ? 5 : 1);
     this.clock += dt;
     this.using -= dt;
     this.busyFor -= dt;
     let guard = 0;
     while (this.queue.length && this.busyFor <= 0 && guard++ < 40) {
       const { e, b } = this.queue.shift()!;
+      this.grave = weighty(e, b);
       this.busyFor = this.show(e, b);
+      // They do not wait for each other to arrive.
+      const next = this.queue[0]?.e;
+      if (e.k === "walk" && next?.k === "walk" && next.id !== e.id) this.busyFor = Math.min(this.busyFor, 90);
     }
     if (this.playing && !this.queue.length && this.busyFor <= 0) {
-      this.playing = false;
+      this.playing = this.hurried = this.grave = false;
       // Whatever wore off without a sound.
       for (const x of this.bodies.values()) { const u = this.battle.units.find((v) => v.id === x.id); if (u) { x.st = { ...u.st }; x.shield = u.shield; x.ward = u.ward; if (!x.dead) x.hp = u.hp; } }
       this.laid(this.battle);

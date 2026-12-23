@@ -38,3 +38,9 @@ export function adventurerFigure(a: { look: number; race: RaceId; cls: ClassId; 
   const f = dress(l, o);
   return turned ? { ...f, body: hollowed(f.body), step: hollowed(f.step), weapon: f.weapon && hollowed(f.weapon) } : f;
 }
+/** With nothing in their hands. Aeris has put the lute down too. */
+export function unarmed(a: Parameters<typeof adventurerFigure>[0]): Figure {
+  const l = lookOf(a);
+  const o = outfitOf(l);
+  return { ...dress(l, l.who === "aeris" ? { ...o, front: undefined } : o), weapon: undefined };
+}

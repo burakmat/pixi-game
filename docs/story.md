@@ -91,7 +91,7 @@ the Crown's list: each has a piece, and in the ninth month they are on one table
 
 | Night | Beat | Opens |
 |---|---|---|
-| Before | The farm in the Vale. Tobias asks who you are. Wolves that do not stop for you. Four shapes with your four faces. A fifth, late, with hers. "You remember kneeling." Four years. An inn at Harl, Aeris at your sleeve, Kirel's letter, supper, the wounds on the table, her hand, the house. | who you are |
+| Before | The farm in the Vale. Tobias asks who you are. Wolves that do not stop for you. Four shapes with your four faces. A fifth, late, with hers. "You remember kneeling." Thirteen lights in the sky, and then twelve. An inn at Harl, Aeris at your sleeve, supper with Kirel, the house. | who you are |
 | 1 | You light the fire. There is no wood in it. Kirel: the bar, the board. | bar, board |
 | 2 | Deer, wolves and hares go by together in the dark, out of the Vale, and do not look at each other. | |
 | 3 | Kirel and the book. The page at the back. | book, question |
@@ -106,9 +106,10 @@ the Crown's list: each has a piece, and in the ninth month they are on one table
 | 15 | Someone who has not left the house in a month has black under the nails. | |
 | 16 | **The Barrow King** (month 3): the dead cannot sleep. "There was one who kept it for us." | |
 | 17 | Aeris sings. She cannot find the last verse. | |
-| 15 to 40 | **Second wish.** "Get up." One of the dead does. | |
+| 15 on | **"Get up", in a fight**, the first time one of yours goes down in front of you. They do. You may also say nothing. It is asked once. | |
+| 26 to 45 | **Second wish**, if you have not said it by then. "Get up." One of the dead does. | |
 | 19, 21 | Kirel goes out with a spade. Somebody follows him, and it is you. | |
-| 22 | **The Digger** (month 4): Kirel's fear, with earth to the elbows. Then the stone. **Tells:** she is buried here. | |
+| 22 | **The Digger** (month 4): Kirel's fear, with earth to the elbows. Then the stone, in a place of its own: at first there is only the name. **Tells:** she is buried here. | |
 | 26 | At your own door. Tell her, or do not. | |
 | 27 | Four at one table, and each says what they kept. | their banner |
 | 28 | **The Lamplighter** (month 5), in the crypt of Saint Orrin's. He was feeding people to the thirteenth lamp, to make it burn. | |
@@ -120,7 +121,7 @@ the Crown's list: each has a piece, and in the ninth month they are on one table
 | 44 | The black is over the knee. | |
 | 46 | **The One Before** (month 8), who held a flame, and dropped it. In his tongue the two words are one word. | |
 | 50 | Lucan has been drinking the dark, and is winning. | |
-| 52 | **Tells:** what you killed, and what you are. | |
+| 52 | They ask you what you killed, and you say it. If you are wrong, somebody pushes a thing you found across the table. **Tells:** what you are. If Aeris was told, she is in the room. | |
 | 53 | **Lucan** (month 9). Give him your hand, or leave him in the snow. | |
 | 56 | The first star goes out. | beacons on the hills |
 | 57 | The household from the Vale is at the door. | |
@@ -128,12 +129,13 @@ the Crown's list: each has a piece, and in the ninth month they are on one table
 | 62 | One table for all of them. Who comes depends on how you have treated them. | |
 | 64 | **The Choir** (month 11). It has the last verse. | |
 | 68 | She asks, because you told her. Or she finds out, because you did not. She goes to see the stone. | |
-| 70 | **Her** (month 12): your fear, wearing her face, on the grave. Bring the real one home. (She is the real one.) | |
+| 70 | **Her** (month 12): your fear, wearing her face, on the grave. Then there are two of her beside the stone, and you have to take one by the hand. The false one breathes in the cold. She does not. (She is the real one.) If you never went, she walks home by herself on 73. | |
 | 74 | The twelfth star. Nothing left but you. | |
 | 77 | The last evening. | |
 | 78 | The Long Night. | |
 
-A month's quest stays on the board until it is done. The story does not wait for it: every scene has to make sense if it was never beaten.
+A month's quest stays on the board until it is done. The story does not wait for it. What only a beaten boss could tell (the paper of the Candidate, the one word,
+the last verse, the count of the days, bringing her home) is told on the night that boss falls, and every other scene has to make sense if it never did.
 
 ## The last night
 

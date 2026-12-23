@@ -39,21 +39,21 @@ export const COMPANY_DRESS: Record<string, (l: Look) => Outfit> = {
       hat: (d) => { moustache(d, 2, 0.6); const { hx, hy, hr } = d.r; d.poly(d.l.hair, [[hx - hr, hy - 2], [hx - hr - 1.6, hy + 4], [hx - hr + 1, hy + 3], [hx - hr + 2, hy - 1]], { grain: 0.2, edge: false }); },
     };
   },
-  /** Red and gold and too bright for this road. She does it on purpose. */
+  /** Blue and gold and too bright for this road. She does it on purpose, and you would know the sleeve anywhere. */
   aeris: (l) => {
-    const [red, blue, gold] = [ramp("#8c2c30", 0.45), ramp("#2f5470", 0.45), ramp("#c89a44", 0.6)];
+    const [blue, red, gold] = [ramp("#2c5c8c", 0.5), ramp("#7c2c30", 0.45), ramp("#c89a44", 0.6)];
     return {
-      rig: { off: [-6, 4], hand: [9, 1] }, cloth: red, long: true, sleeve: red, bell: 3, arms: {},
-      back: (d) => { G.cape(d, blue, { hem: 74, wide: 3, blow: 2 }); },
-      mid: (d) => { G.skirt(d, red, { hem: 81, flare: 6, folds: 5, trim: gold }); },
-      body: (d) => { const { cx, sh, waist } = d.r; d.poly(l.skin, [[cx - 2, sh], [cx + 5, sh], [cx + 2, sh + 6]], { ...flat, edge: false }); d.seam(gold[3], [cx - 3, sh], [cx + 2, sh + 7]).seam(gold[3], [cx + 6, sh], [cx + 2, sh + 7]); d.seam(gold[2], [cx + 2, sh + 7], [cx + 2, waist]); G.belt(d, gold, blue); },
+      rig: { off: [-6, 4], hand: [9, 1] }, cloth: blue, long: true, sleeve: blue, bell: 3, arms: {},
+      back: (d) => { G.cape(d, red, { hem: 74, wide: 3, blow: 2 }); },
+      mid: (d) => { G.skirt(d, blue, { hem: 81, flare: 6, folds: 5, trim: gold }); },
+      body: (d) => { const { cx, sh, waist } = d.r; d.poly(l.skin, [[cx - 2, sh], [cx + 5, sh], [cx + 2, sh + 6]], { ...flat, edge: false }); d.seam(gold[3], [cx - 3, sh], [cx + 2, sh + 7]).seam(gold[3], [cx + 6, sh], [cx + 2, sh + 7]); d.seam(gold[2], [cx + 2, sh + 7], [cx + 2, waist]); G.belt(d, gold, red); },
       hat: (d) => { // Half of her is elf, and it is this half.
         const { hx, hy, hr, sh } = d.r; const x = d.view ? hx - hr * 0.6 : at(hx - 2);
         for (const [dx, dy, w] of [[-1, 6, 4], [-3, 12, 4.4], [-1, 18, 3.4]]) d.oval(l.hair, hx - hr + dx, hy + dy, w * 0.7, w * 0.8, { grain: 0.25 });
         d.limb(l.hair, [[hx - hr, hy, 3], [hx - hr - 1, sh + 4, 3.6], [hx - hr + 1, sh + 12, 2.4]], { grain: 0.25 });
         d.poly(l.skin, [[x + 1, hy + 2], [x - 1, hy + 2], [x - 5, hy - 3.4], [x + 0.6, hy - 1]], flat); d.dots(gold[4], [at(x), at(hy + 3)]);
       },
-      over: (d) => { const { cx, sh, sw } = d.r; d.limb(blue, [[cx - sw - 1, sh + 3, 5], [cx - sw + 1, sh + 9, 5]]); d.limb(gold, [[cx - sw - 1, sh + 7, 1.4], [cx - sw + 4, sh + 1, 1.4]], flat); },
+      over: (d) => { const { cx, sh, sw } = d.r; d.limb(red, [[cx - sw - 1, sh + 3, 5], [cx - sw + 1, sh + 9, 5]]); d.limb(gold, [[cx - sw - 1, sh + 7, 1.4], [cx - sw + 4, sh + 1, 1.4]], flat); },
       front: (d) => { // The lute.
         const { cx, waist } = d.r; const w = ramp("#b07838", 0.5); d.limb(R.wood, [[cx + 2, waist + 1, 2.4], [cx + 17, waist - 16, 2]]); d.limb(R.wood, [[cx + 17, waist - 16, 2.4], [cx + 15, waist - 20, 2]], flat);
         d.oval(w, cx - 1, waist + 5, 7, 6, { round: 2 }); d.oval(ramp("#3a2420"), cx + 0.6, waist + 3.4, 1.8, 1.8, mark); d.seam(C.linen[4], [cx - 4, waist + 8], [cx + 16, waist - 15]); d.limb(l.skin, [[cx + 6, waist + 5, 3], [cx + 3, waist + 5, 2.4]], flat); d.limb(l.skin, [[cx + 11, waist - 8, 2.6], [cx + 12, waist - 10, 2]], flat);

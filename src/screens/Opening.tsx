@@ -3,13 +3,13 @@ import { fire, music, play } from "../audio/audio";
 import { CAST } from "../content/cast";
 import { NAMES, RACE } from "../content/people";
 import { act } from "../game/store";
-import { fill, raw, t } from "../locale";
+import { fill, t } from "../locale";
 import { FACE_SIZES, ORIGINS_SHOWN, type FaceBits, type OriginId } from "../pixel/face";
 import type { Battle } from "../rules/battle";
 import { firstNight, KAEL, makeKeeper, setKeeper, type KeeperChoice } from "../rules/keeper";
 import { RACES, type RaceId } from "../rules/types";
 import { Den, type DenView } from "../scenes/den";
-import { Inn, type InnView } from "../scenes/inn";
+import { Inn } from "../scenes/inn";
 import { Kitchen, type KitchenView } from "../scenes/kitchen";
 import { stage } from "../scenes/stage";
 import { Bout } from "./Fight";
@@ -17,9 +17,9 @@ import { useVigil } from "./Tale";
 import { Button, giftOf, Kit, modLines, Portrait, useKeys } from "./ui";
 
 /** In order. What happens in the den is not up to you, and neither is the fight before it. */
-type Beat = "night" | "wolves" | "ask" | "mirror" | "shutters" | "fight" | "after" | "den" | "road" | "later";
+type Beat = "night" | "ask" | "mirror" | "fight" | "after" | "den" | "road" | "later";
 type AtFarm = Exclude<Beat, "fight" | "den" | "road" | "later">;
-const VIEW: Record<AtFarm, KitchenView> = { night: "night", wolves: "wolves", ask: "who", mirror: "who", shutters: "wolves", after: "after" };
+const VIEW: Record<AtFarm, KitchenView> = { night: "wolves", ask: "who", mirror: "who", after: "after" };
 const pick = <T,>(of: readonly T[]) => of[Math.floor(Math.random() * of.length)];
 /** The twenty-four have first claim on their own names. */
 const taken = new Set(Object.values(CAST).map((c) => c.name.split(" ")[0]));
@@ -40,7 +40,7 @@ export function Opening() {
   }, [beat]);
   const name = who.name.trim() || t("opening.unnamed");
   if (beat === "fight") {
-    return <Bout setup={firstNight({ ...you, name })} name={t("opening.title")} where={t("opening.fight")} horn
+    return <Bout setup={firstNight({ ...you, name })} name={t("opening.title")} where={t("opening.fight")} wait={3000}
       done={(b: Battle) => { setWon(b.over === "win"); setBeat("after"); }} />;
   }
   if (beat === "den") return <Dark you={you} name={name} done={() => setBeat("road")} />;
@@ -61,7 +61,7 @@ function Indoors({ beat, go, won, who, setWho, you }: Inside) {
   const scene = useRef<Kitchen>(undefined);
   const [told, setTold] = useState(false);
   // You are a shape by the fire until you answer.
-  const known = beat !== "night" && beat !== "wolves" && (beat !== "ask" || told);
+  const known = beat !== "night" && (beat !== "ask" || told);
   useEffect(() => {
     const s = (scene.current = new Kitchen(VIEW[beat]));
     if (known) s.wear(you, beat !== "ask");
@@ -70,12 +70,10 @@ function Indoors({ beat, go, won, who, setWho, you }: Inside) {
   }, []);
   useEffect(() => scene.current?.show(VIEW[beat]), [beat]);
   useEffect(() => { if (known) scene.current?.wear(you, beat !== "ask"); }, [you, known, beat]);
-  useEffect(() => {
-    if (beat === "wolves") play("wind");
-    if (beat === "shutters") play("boom");
-  }, [beat]);
+  useEffect(() => { if (beat === "night") play("wind"); }, [beat]);
+  const fight = () => { play("boom"); go("fight"); };
 
-  const next: Partial<Record<Beat, Beat>> = { night: "wolves", wolves: "ask", shutters: "fight", after: "den" };
+  const next: Partial<Record<Beat, Beat>> = { night: "ask", after: "den" };
   const on = () => { play("page"); go(next[beat]!); };
   useKeys({ " ": on, Enter: on, ArrowRight: on }, !!next[beat]);
 
@@ -99,10 +97,11 @@ function Indoors({ beat, go, won, who, setWho, you }: Inside) {
               </div>
             )}
             <div className="row end-row">
-              <Button look="ember" disabled={!told} onClick={() => go("mirror")}>{t("opening.answer")}</Button>
+              <Button look="plain" disabled={!told} onClick={() => go("mirror")}>{t("opening.closer")}</Button>
+              <Button look="ember" sound={null} disabled={!told} onClick={fight}>{t("opening.more")}</Button>
             </div>
           </div>
-        ) : <Mirror who={who} setWho={setWho} back={() => go("ask")} done={() => { play("send"); go("shutters"); }} />}
+        ) : <Mirror who={who} setWho={setWho} back={() => go("ask")} done={fight} />}
       </div>
     );
   }
@@ -112,9 +111,8 @@ function Indoors({ beat, go, won, who, setWho, you }: Inside) {
       <div key={beat} className="prose telling-line" aria-live="polite">{text.split("\n\n").map((p) => <p key={p}>{p}</p>)}</div>
       <div className="vigil-foot">
         <span />
-        <Button look={beat === "shutters" ? "ember" : "timber"} sound={null} autoFocus onClick={(e) => { e.stopPropagation(); on(); }}>{t(beat === "shutters" ? "opening.go" : "story.next")}</Button>
+        <Button sound={null} autoFocus onClick={(e) => { e.stopPropagation(); on(); }}>{t("story.next")}</Button>
       </div>
-      {beat === "shutters" && <Button look="plain" className="skip" sound={null} onClick={(e) => { e.stopPropagation(); go("after"); }}>{t("opening.skipNight")}</Button>}
     </div>
   );
 }
@@ -187,31 +185,28 @@ function Dark({ you, name, done }: { you: ReturnType<typeof makeKeeper>; name: s
     scene.current?.show("face");
   };
   if (struck) return <div className="vigil struck" />;
-  return <Page key={view} text={fill(t(`opening.${view}`), { you: name })} next={next} go={view === "face" ? "opening.strike" : undefined} className="inside den" />;
+  return <Page key={view} text={fill(t(`opening.${view}`), { you: name })} next={next} go={view === "face" ? "opening.strike" : undefined} still={view === "face"} className="inside den" />;
 }
 
 /** What you do not remember, and what the sky did about it. */
 function Road({ done }: { done(): void }) {
-  const pages = [t("opening.blank"), ...(raw("opening.road") as string[])];
-  const [page, setPage] = useState(0);
-  const scene = useVigil({ k: "prologue", page: 0 });
-  const next = () => {
-    play("page");
-    if (page === pages.length - 1) return done();
-    if (page > 0) scene.current?.show({ k: "prologue", page });
-    setPage(page + 1);
-  };
-  return <Page key={page} text={pages[page]} next={next} className={page === 0 ? "blank" : ""} />;
+  const [down, setDown] = useState(false);
+  const next = () => { play("page"); return down ? done() : setDown(true); };
+  return (
+    <>
+      {down && <Sky k="prologue" />}
+      <Page key={`${down}`} text={t(`opening.${down ? "road" : "blank"}`)} next={next} className={down ? "" : "blank"} />
+    </>
+  );
 }
 
-type Evening = "inn" | "aeris" | "letter" | "dinner" | "offer" | "hand" | "buy";
-const EVENINGS: Evening[] = ["inn", "aeris", "letter", "dinner", "offer", "hand", "buy"];
-const AT_HOME: Partial<Record<Evening, KitchenView>> = { letter: "letter", dinner: "supper", offer: "supper", hand: "hand" };
+type Evening = "aeris" | "dinner" | "buy";
+const EVENINGS: Evening[] = ["aeris", "dinner", "buy"];
 /** Four winters on: the inn, your own kitchen, and the last house on the road. */
 function Later({ you, name, done }: { you: ReturnType<typeof makeKeeper>; name: string; done(): void }) {
   const [n, setN] = useState(0);
   const at = EVENINGS[n];
-  const place = at in AT_HOME ? "home" : at === "buy" ? "road" : "inn";
+  const place = { aeris: "inn", dinner: "home", buy: "road" }[at];
   const last = n === EVENINGS.length - 1;
   const next = () => {
     if (last) { play("step"); return done(); }
@@ -221,45 +216,43 @@ function Later({ you, name, done }: { you: ReturnType<typeof makeKeeper>; name: 
   const text = fill(t(`opening.${at}`), { you: name });
   return (
     <>
-      {place === "inn" ? <InnRoom view={at as InnView} you={you} /> : place === "home" ? <HomeRoom view={AT_HOME[at]!} you={you} /> : <LastHouse />}
+      {place === "inn" ? <InnRoom you={you} /> : place === "home" ? <HomeRoom you={you} /> : <Sky k="house" />}
       <Page key={at} text={text} next={next} go={last ? "story.enter" : undefined} className={place === "road" ? "" : "inside"} />
     </>
   );
 }
-function InnRoom({ view, you }: { view: InnView; you: ReturnType<typeof makeKeeper> }) {
-  const scene = useRef<Inn>(undefined);
+function InnRoom({ you }: { you: ReturnType<typeof makeKeeper> }) {
   useEffect(() => {
-    const s = (scene.current = new Inn(view, you));
+    const s = new Inn("inn", you);
     stage.show(s);
-    return () => { if (stage.is(s)) stage.show(undefined); };
+    const x = setTimeout(() => s.show("aeris"), 2200);
+    return () => { clearTimeout(x); if (stage.is(s)) stage.show(undefined); };
   }, []);
-  useEffect(() => scene.current?.show(view), [view]);
   return null;
 }
-function HomeRoom({ view, you }: { view: KitchenView; you: ReturnType<typeof makeKeeper> }) {
-  const scene = useRef<Kitchen>(undefined);
+function HomeRoom({ you }: { you: ReturnType<typeof makeKeeper> }) {
   useEffect(() => {
-    const s = (scene.current = new Kitchen(view, true));
+    const s = new Kitchen("supper", true);
     s.wear(you, true);
     stage.show(s);
     fire(true);
     return () => { if (stage.is(s)) stage.show(undefined); };
   }, []);
-  useEffect(() => scene.current?.show(view), [view]);
   return null;
 }
-/** The inn on the road, with nothing burning in it. */
-function LastHouse() {
-  useVigil({ k: "house" });
+/** The Vale under its lights: the road down, and later the inn with nothing burning in it. */
+function Sky({ k }: { k: "prologue" | "house" }) {
+  useVigil({ k });
   return null;
 }
 
-function Page({ text, next, go, className }: { text: string; next(): void; go?: string; className: string }) {
-  useKeys({ " ": next, Enter: next, ArrowRight: next });
+/** `still`: this one is only done by meaning it. */
+function Page({ text, next, go, still, className }: { text: string; next(): void; go?: string; still?: boolean; className: string }) {
+  useKeys({ " ": next, Enter: next, ArrowRight: next }, !still);
   return (
-    <div className={`vigil ${className}`} role="dialog" aria-modal="true" aria-label={t("title")} onClick={next}>
+    <div className={`vigil ${className}`} role="dialog" aria-modal="true" aria-label={t("title")} onClick={still ? undefined : next}>
       <div className="prose telling-line" aria-live="polite">{text.split("\n\n").map((p) => <p key={p}>{p}</p>)}</div>
-      <div className="vigil-foot"><span /><Button look={go ? "ember" : "timber"} sound={null} autoFocus onClick={(e) => { e.stopPropagation(); next(); }}>{t(go ?? "story.next")}</Button></div>
+      <div className="vigil-foot"><span /><Button look={go ? "ember" : "timber"} sound={null} autoFocus={!still} onClick={(e) => { e.stopPropagation(); next(); }}>{t(go ?? "story.next")}</Button></div>
     </div>
   );
 }

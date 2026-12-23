@@ -1,6 +1,6 @@
 import { Container, Graphics, Sprite } from "pixi.js";
 import { COMPANY } from "../content/company";
-import { adventurerFigure } from "../pixel/doll";
+import { adventurerFigure, unarmed } from "../pixel/doll";
 import { den, VIEW_H, VIEW_W } from "../pixel/scenery";
 import { Someone, type Who } from "./kitchen";
 import { Motes } from "./motes";
@@ -38,8 +38,7 @@ export class Den implements Scene {
     body.tint = 0x020206;
     this.it.addChild(body, new Graphics().rect(-4, -34, 2, 2).rect(0, -34, 2, 2).fill(0xb8d8e8));
     this.it.position.set(306, 186);
-    const f = adventurerFigure(COMPANY.aeris);
-    this.her.wear("den:her", { ...f, weapon: undefined });
+    this.her.wear("den:her", unarmed(COMPANY.aeris));
     this.you.wear(`den:${you.look}:${you.race}`, adventurerFigure(you));
     this.you.tint(0x6c7898);
     this.her.root.alpha = 0;

@@ -126,6 +126,10 @@ export interface Quest {
   /** Day the party reaches its goal. */
   arrives?: number;
   roadDone?: boolean;
+  /** You have said that you want to see to this one yourself, however plain it looks. */
+  own?: boolean;
+  /** It was going to be news, and then it was not. You come in where it goes wrong. */
+  late?: true;
 }
 
 export interface Outcome {
@@ -192,6 +196,14 @@ export interface DayReport {
   taken?: number;
   /** Somebody who has never been out, and has black under the nails. */
   stained?: string;
+  /** The month that began tonight, when it is not worth stopping for. */
+  /** Mavren has paid them himself. */
+  lent?: boolean;
+  month?: number;
+  /** Kirel's person is back, and it went as it did the last time. */
+  spied?: { event: string; rival: RivalId };
+  /** Jobs that went the way everybody had thought they would, while you slept. */
+  back?: Outcome[];
 }
 
 export type RoomId = "hearth" | "beds" | "yard" | "bar" | "forge" | "shrine" | "tower";

@@ -1,6 +1,6 @@
 import { Container, Graphics, Sprite } from "pixi.js";
 import { COMPANY } from "../content/company";
-import { adventurerFigure } from "../pixel/doll";
+import { adventurerFigure, unarmed } from "../pixel/doll";
 import { innTable, LAMPS, stool, taproom } from "../pixel/house";
 import { VIEW_H, VIEW_W } from "../pixel/scenery";
 import { Someone, type Who } from "./kitchen";
@@ -47,7 +47,7 @@ export class Inn implements Scene {
       return s;
     };
     const table = put("inn:table", innTable, 69, 156);
-    this.aeris.wear("aeris", adventurerFigure(COMPANY.aeris));
+    this.aeris.wear("aeris", unarmed(COMPANY.aeris));
     this.world.addChild(
       new Sprite(tex("inn:room", taproom)), back,
       ...GOSSIPS.map(([who, x, dir], i) => someone(who, x, 182, dir, `gossip${i}`)), table,

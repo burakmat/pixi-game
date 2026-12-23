@@ -15,7 +15,8 @@ import { undecided, wageOf } from "../rules/people";
 import { isOpen } from "../rules/story";
 import type { Game } from "../rules/types";
 import { murmur } from "./Night";
-import { Button, first, Icon, Tip, useKeys } from "./ui";
+import { questName } from "./Board";
+import { Button, face, first, Icon, ItemIcon, Portrait, Tip, useKeys } from "./ui";
 
 /** The next step, and why. There is always one. */
 export function goalText(g: Game): string {
@@ -168,17 +169,25 @@ function Dawn() {
   const d = dawn!;
   const away = g.active.length;
   return (
-    <aside className="dawn" key={d.day} onAnimationEnd={(e) => e.animationName === "dawn-out" && set({ dawn: undefined })}>
+    <aside className={`dawn ${d.back ? "news" : ""}`} key={d.day} onAnimationEnd={(e) => e.animationName === "dawn-out" && set({ dawn: undefined })}>
       <b>{t("ui.day", { day: g.day })}</b>
-      <span className={d.unpaid ? "bad" : ""}>{d.unpaid ? t("ui.unpaid", { left: UNPAID_LIMIT - g.unpaid }) : t("ui.paid", { n: d.wages })}</span>
+      <span className={d.unpaid ? "bad" : ""}>{d.lent ? t("ui.lent") : d.unpaid ? t("ui.unpaid", { left: UNPAID_LIMIT - g.unpaid }) : t("ui.paid", { n: d.wages })}</span>
       {d.tithe > 0 && <span className="good">{t("ui.tithed", { n: d.tithe })}</span>}
       {d.prize && <span className="good">{t("ui.prize", d.prize)}</span>}
       {!!d.taken && <span className="bad">{t("ui.wolfTook", { n: d.taken })}</span>}
+      {d.spied && <span className="good">{t(`ui.${d.spied.event}`, { rival: t(`outside.rival.${d.spied.rival}.0`) })}</span>}
       {d.drilled?.map((x) => <span key={x.name} className="good">{t("ui.drilled", { who: first(x.name), stat: low(t(`stat.${x.stat}`)), n: x.n })}</span>)}
       {d.brewed && <span className="good">{t("ui.brewed")}</span>}
       {d.healed.length > 0 && <span className="good">{t("ui.healed", { names: d.healed.map(first).join(", ") })}</span>}
       {d.stained && <span className="bad">{t("ui.stained", { who: first(d.stained) })}</span>}
       {d.lost.map((r) => <span key={r} className="bad">{t("news.lost", { region: t(`region.${r}`) })}</span>)}
+      {d.back?.map((o) => (
+        <div key={o.questId} className="back">
+          <span className="who">{o.people.map((p) => { const a = g.roster.find((x) => x.id === p.id); return a && <Portrait key={p.id} a={face(a)} size={2.5} />; })}</span>
+          <span><b>{questName(g, o)}</b>{t(o.grade ? "ui.cameWell" : "ui.cameBack")}</span>
+          <i>+{o.gold}<Icon kind="gold" size={1.1} />{o.item && <ItemIcon i={o.item} size={1.6} />}</i>
+        </div>
+      ))}
       {away > 0 && <span>{t("ui.away", { n: away })}</span>}
     </aside>
   );

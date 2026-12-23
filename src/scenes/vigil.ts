@@ -8,7 +8,7 @@ import { Motes } from "./motes";
 import { glow, silhouette, tex } from "./pix";
 import { calm, rand, W, type Scene } from "./stage";
 
-export type VigilView = { k: "prologue"; page: number } | { k: "house" } | { k: "chapter"; n: number; hills?: number } | { k: Ending | "lost" };
+export type VigilView = { k: "prologue" } | { k: "house" } | { k: "chapter"; n: number; hills?: number } | { k: Ending | "lost" };
 
 /** Something that burns, or did. */
 interface Light {
@@ -90,19 +90,11 @@ export class Vigil implements Scene {
     });
     const alone = (on: number) => { this.set(this.inn, on); if (now) this.inn.on = on; };
     if (v.k === "prologue") {
-      // The first page is a road. On the second somebody counts. On the third it is four winters later.
-      if (v.page <= 1) {
-        all(this.flames, () => 0.8);
-        all(this.farms, (i) => (i % 3 === 1 ? 1 : 0));
-        this.set(this.flames[LAST], 0, 2600);
-        this.sledge();
-      } else if (v.page === 2) {
-        all(this.flames, (i) => (i === LAST ? 0 : 0.8));
-        FLAMES.forEach((_, i) => { if (i < LAST) this.set(this.flames[i], 1.05, 500 + i * 260); });
-      } else {
-        all(this.flames, (i) => (i === LAST ? 0 : 0.6));
-        this.farms.forEach((l, i) => l.want && this.set(l, 0, 700 + i * 420));
-      }
+      // They bring you down the road, and one of the lights does not wait for you.
+      all(this.flames, () => 0.8);
+      all(this.farms, (i) => (i % 3 === 1 ? 1 : 0));
+      this.set(this.flames[LAST], 0, 3600);
+      this.sledge();
     } else if (v.k === "chapter") {
       alone(1);
       all(this.hills, (i) => (i < (v.hills ?? 0) ? 1 : 0));

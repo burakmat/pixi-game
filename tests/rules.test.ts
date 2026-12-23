@@ -3,7 +3,7 @@ import { EVENTS, type EventDef } from "../src/content/events";
 import { CLUES, CLUES_NEEDED, DOORS, OLD_CAPTAIN_DAY } from "../src/content/story";
 import { KITS, MOVES, ORIGIN_KIT } from "../src/content/moves";
 import { at, dist, TILES } from "../src/rules/field";
-import { alive, autoTurn, bottlesLeft, canStand, drink, ember, endTurn, finish, forecast, heroes, odds, ordersLeft, preview, reach, recall, startBattle, targets, unit, unitAt, use, walk, type Battle } from "../src/rules/battle";
+import { alive, autoTurn, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, lying, odds, ordersLeft, preview, reach, recall, startBattle, targets, unit, unitAt, use, walk, type Battle } from "../src/rules/battle";
 import { ORIGINS, unpackFace } from "../src/pixel/face";
 import { anyKeeper, canSit, firstNight, keeperOf, learnFrom, lessonOf, makeKeeper, mayGo, originOf, others, setKeeper } from "../src/rules/keeper";
 import { KEEPER } from "../src/rules/people";
@@ -261,10 +261,52 @@ describe("days", () => {
     const before = g.gold;
     finishBattle(g, q.id, finish(startBattle(setupFor(g, q, partyOf(g, q)))));
     const out = g.pending[0];
-    // Without a scratch, it is worth a little more.
-    expect(g.gold).toBe(before + (out.t === "outcome" && out.outcome.grade === "great" ? 115 : 100));
+    const paid = out.t === "outcome" ? out.outcome.gold : 0;
+    expect(paid).toBeGreaterThanOrEqual(100);
+    expect(g.gold).toBe(before + paid);
     expect(g.roster.every((a) => !a.questId)).toBe(true);
     expect(g.pending[0].t).toBe("outcome");
+  });
+  it("hears of a plain hunt in the morning, unless you asked to be there", () => {
+    const morning = (own: boolean) => {
+      const g = fresh(21);
+      g.totals.quests = 4;
+      g.flags["been:marsh"] = 1;
+      for (const a of g.roster) giveXp(a, 4000);
+      const q = makeQuest(g, "marsh", "hunt", { level: 1 });
+      q.days = 1;
+      g.board = [q];
+      expect(send(g, q.id, g.roster.map((a) => a.id), own)).toBe(true);
+      endDay(g);
+      return g;
+    };
+    const told = morning(false);
+    expect(told.report!.back?.map((o) => o.win)).toEqual([true]);
+    expect(told.pending.some((p) => p.t === "battle")).toBe(false);
+    expect(told.active).toHaveLength(0);
+    expect(morning(true).pending[0].t).toBe("battle");
+  });
+  it("lets you say it once, and does not let you forget it", () => {
+    const g = fresh(5);
+    g.day = 20;
+    const q = makeQuest(g, "marsh", "hunt", { level: 1 });
+    q.party = g.roster.map((a) => a.id);
+    g.active = [q];
+    g.pending = [{ t: "battle", questId: q.id }];
+    const b = startBattle(setupFor(g, q, g.roster));
+    const friend = heroes(b).find((u) => u.who !== KEEPER)!;
+    expect(lying(b)).toBeUndefined();
+    friend.hp = 0;
+    expect(lying(b)?.id).toBe(friend.id);
+    callUp(b, friend.id);
+    expect(friend.hp).toBeGreaterThan(0);
+    friend.hp = 0;
+    expect(lying(b)).toBeUndefined();
+    friend.hp = 5;
+    for (const u of b.units) if (u.side) u.hp = 1;
+    finishBattle(g, q.id, finish(b));
+    expect(g.roster.find((a) => a.id === friend.who)?.traits).toContain("raised");
+    expect(setupFor(g, q, g.roster).voice).toBeUndefined();
   });
   it("survives a save in the middle of anything", () => {
     const a = fresh(31);

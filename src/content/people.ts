@@ -46,7 +46,7 @@ export const TRAITS: Record<string, { mods: Mods; good: boolean; clash?: string 
   hearthsworn: { mods: { corruptPct: -50, loyaltyDay: 1 }, good: true },
   legend: { mods: { legend: 1, dmgPct: 10, hpPct: 10 }, good: true },
   /** You told them to get up. */
-  raised: { mods: { dmgPct: 14, hpPct: 10, corruptPct: -100, wagePct: -100, stunResist: 40 }, good: false },
+  raised: { mods: { lastStand: 1, dmgPct: 14, hpPct: 10, corruptPct: -100, wagePct: -100, stunResist: 40 }, good: false },
   touched: { mods: { dmgPct: 18, frenzy: 6 }, good: false },
 };
 export const ROLLED_GOOD = Object.keys(TRAITS).filter((t) => TRAITS[t].good && !["vengeful", "scarred", "hearthsworn", "legend"].includes(t));

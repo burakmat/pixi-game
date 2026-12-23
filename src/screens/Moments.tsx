@@ -18,8 +18,8 @@ import { BannerCloth, Bar, Button, face, first, Foe, Icon, ItemIcon, itemName, I
 
 type EventP = Extract<Pending, { t: "event" }>;
 type DelveP = Extract<Pending, { t: "delve" }>;
-interface Words { title: string; text: string; c: [string, string, string?][] }
-const Prose = ({ text }: { text: string }) => <>{text.split("\n\n").map((x, i) => <p key={i} className="prose">{x}</p>)}</>;
+export interface Words { title: string; text: string; c: [string, string, string?][] }
+export const Prose = ({ text }: { text: string }) => <>{text.split("\n\n").map((x, i) => <p key={i} className="prose">{x}</p>)}</>;
 
 const lookup = (g: Game, id?: string): Adventurer | undefined => g.roster.find((a) => a.id === id) ?? g.hollows.find((a) => a.id === id) ?? g.fallen.findLast((f) => f.who.id === id)?.who;
 
@@ -87,12 +87,12 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
         </div>
         <div className="telling">
           <h2>{say(words.title)}</h2>
-          {!r && <Prose text={say(words.text)} />}
+          {!r && <Prose text={say(words.text) + (id === "lastEvening" && g.flags.knewHer ? `\n\n${t(`story.two.evening.${g.flags.knewHer > 0 ? "knew" : "wrong"}`)}` : "")} />}
           {r?.roll && <Die g={g} r={r} done={() => setRolled(true)} />}
           {r && rolled && (
             <div className="result" aria-live="polite">
               <Prose text={say((r.win ? words.c[r.choice][1] : words.c[r.choice][2]) ?? words.c[r.choice][1])} />
-              <Changes g={g} list={r.changes} />
+              <Changes list={r.changes} />
               <Button look="ember" onClick={next}>{t("ui.continueBtn")}</Button>
             </div>
           )}
@@ -159,7 +159,7 @@ function Die({ g, r, done }: { g: Game; r: EventResult; done(): void }) {
   );
 }
 
-function Changes({ list }: { g: Game; list: Change[] }) {
+export function Changes({ list }: { list: Change[] }) {
   if (!list.length) return null;
   const doors = list.filter((c) => c.k === "open");
   const clues = list.filter((c) => c.k === "clue");

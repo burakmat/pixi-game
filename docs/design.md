@@ -25,8 +25,8 @@ of them the Long Night comes to your door. Take in strangers, sit up with them, 
 ## The first night
 
 The game opens four winters ago, in a farm kitchen in the Vale, with you and your old party at full strength on the night before the job. A boy asks who
-you are, and that is where the character is made. The wolves at the shutters are the first fight. Then the player strikes the last blow in the dark, with
-one button, and is not told what it hit. The people of that farm come to the door on night 57.
+you are, and one answer is enough: how you look can be changed there too, and nobody has to. What comes in at the shutters is the first fight, two pages into
+the game. Then the player strikes the last blow in the dark, with one button that no key presses for them, and is not told what it hit. The people of that farm come to the door on night 57.
 
 ## Seven pasts
 
@@ -82,14 +82,28 @@ Taken from the first design file and its board, so that the house is a guild and
 
 ## A year
 
-Thirteen months of six nights: 78, and about two hours. Every month has a page (`MONTHS` in the text files), a named enemy on its fourth night, and a count
-of the ladder at its end. Bosses stay on the board until they are beaten and the story does not wait for them.
+Thirteen months of six nights: 78, and three to four hours. Every month has a name that passes over the night, a named enemy on its fourth night, and a count
+of the ladder at its end; the three that turn the year (5, 10, 13) have a page of their own. Bosses stay on the board until they are beaten and the story does not
+wait for them, but what only a dead boss could have told you is told when it is dead.
+
+- **Three things a morning, at most** (`endDay` in `src/rules/days.ts`). Fights, the story, and one person who wants to talk. Everything else gives way, waits a
+  night, or is a line in the morning's news. After any change to the days, count how many screens a morning has.
+- **A plain hunt comes home as news.** Once the player has seen four jobs through and been in a country before, a hunt that the party would win every time without
+  them is a line at breakfast. If somebody would not have come home from it, it is not news: the player comes in at the last moment before that (`startLate`), so those fights are
+  short and already bad. The quest sheet says which it will be, and "Go and see" keeps it. So a fight on the screen is always a new place, somebody with a name, or a close thing.
 
 - **The question at the back of the book.** Twelve clues can be found: in quests, at the fire, in people's own stories. With five of them the player may write
   an answer down, one a day. The right one makes the last night a little weaker and opens choices.
 - **Three wishes.** On some nights the player may say a thing in that voice, and it happens: a quiet road, somebody back from the dead, the dark out of
   everybody at once. All three really work, and are worth having. Each makes the flame stronger, which is counted (`flame` in `src/rules/story.ts`): it
   feeds what is coming, and it is also exactly as strong as you will be when it is your turn.
+- **Once, on the board.** From day 15, the first time somebody goes down in front of you, the fight stops and you know what to say. "Get up", or say nothing: it is
+  asked once in a game. They do get up, with everything that comes with it, and it takes the place of the second wish. Whoever you called outlives one killing blow in every fight after it. The odds never count on any of this (`callUp` in `src/rules/battle.ts`).
+- **The answer is said out loud.** On the night the friends tell what they kept, the player says what they killed, and wrong answers push something across the
+  table instead of failing. That night, the grave and the end of month twelve have places of their own
+  (`src/screens/Staged.tsx`, `src/scenes/reveal.ts`) and not a letter over the hall.
+- **Two of her.** After the fight on the grave there are two, and the player takes one of them by the hand. Nothing says how to tell them apart: one of them breathes, and Aeris
+  has never been cold. Both ways she comes home. If you took the wrong hand she saw it, and says so on the last evening.
 - **Lights on the hills.** From the tenth month the stars go out, and what gold is for is twelve fires, one hill after another. Each weakens the last night.
 
 ## Beyond the door
@@ -113,7 +127,7 @@ board, the map, travel by days, Grubfang and its shaman, warrior skills (Shield 
 | Fight is only watched | Turns on a board, with every enemy blow announced | Watching gets dull by the third fight, and pressing a button when a bar fills up is still watching |
 | Everything open at once | One new thing every day or two, each opened by a scene | A new player had no idea what to do, or why |
 | Random names and faces | 24 written people, each with a quirk, a move, a secret and an ending | A person you cannot tell from the next is not worth losing |
-| Eight units taking turns, one by one | Your whole side, in any order, then theirs all at once | Turns are only slow when they are waited for |
+| Eight units taking turns, one by one | Your whole side, in any order, then theirs all at once, overlapping, and faster still if you press anything | Turns are only slow when they are waited for |
 | You are a cursor | You are the keeper, with a face, a past and a place in the party | A manager watches a story. A person is in it |
 | Every quest is a fight | Hunts, and delves that push your luck | Gives Dexterity, Faith, Charisma and the rest a use |
 | Open-ended, by months and years | The one year of thirteen months that the first file has, and a last night | An ending gives every day weight |

@@ -1,7 +1,7 @@
 import { CAST, FIRST_CLERIC, FIRST_WARRIOR } from "../content/cast";
-import { CHAPTER_DAYS, OLD_CAPTAIN_DAY, RAID_DAYS } from "../content/story";
+import { CHAPTER_DAYS, GRAND_MONTHS, OLD_CAPTAIN_DAY, RAID_DAYS } from "../content/story";
 import { BOSSES, LAST, LONG_NIGHT, REGIONS, REGION_IDS, ROOM_IDS } from "../content/world";
-import { type Battle } from "./battle";
+import { certain, finish, heroes, startBattle, type Battle } from "./battle";
 import { castEvent, delveRoom, partyOf, rollEvent, worstRegion } from "./events";
 import { emberMax, hollowsStir, log, refreshShop, turnHollow } from "./guild";
 import { anyKeeper, mayGo, others, setKeeper, sit, type KeeperChoice } from "./keeper";
@@ -11,12 +11,12 @@ import { HEALER, SCOUT, TAPROOM, TEACHER } from "../content/staff";
 import { here, rankOf, seeking } from "./company";
 import { isCold, please, powersCall, ringQuest, ringToday, rivalsWork, standsBy, takenByWolf } from "./outside";
 import { addBond, bondOf, BOND_FRIEND, cleanest, giveXp, isKeeper, KEEPER, levelOf, makeAdventurer, maxHp, newcomer, ownMods, partyMods, taint, wageOf } from "./people";
-import { bossQuest, canSend, DIFFICULTY, makeItem, newBanner, openRegions, partyLimit, reclaimQuest, refillBoard, siegeQuest, titleKey } from "./quests";
+import { bossQuest, canSend, DIFFICULTY, makeItem, newBanner, openRegions, partyLimit, reclaimQuest, refillBoard, setupFor, siegeQuest, titleKey } from "./quests";
 import { FAME_PAY, monthOf, NODE, POTION, TROPHY, type TrophyId } from "../content/guild";
 import { agentBack, drill, has, mount, trophies } from "./lodge";
 import { settle, watched } from "./promises";
 import { chance, next, pick, shuffle } from "./rng";
-import { hands, HANDS, isOpen, isRaised, tellStory } from "./story";
+import { calledUp, hands, HANDS, isOpen, isRaised, tellStory } from "./story";
 import { CLASSES, type Adventurer, type DayReport, type Difficulty, type Game, type Item, type Legacy, type Outcome, type Pending, type Quest, type RegionId, type RoomId } from "./types";
 
 export const UNPAID_LIMIT = 3;
@@ -59,12 +59,13 @@ function refreshCandidates(g: Game) {
 }
 export const payroll = (g: Game) => Math.round(g.roster.reduce((sum, a) => sum + wageOf(a), 0) * (has(g, "table") ? 1 - NODE.table / 100 : 1) * (1 + FAME_PAY * Math.max(0, monthOf(g.day) - 4)));
 
-export function send(g: Game, questId: string, party: string[]): boolean {
+export function send(g: Game, questId: string, party: string[], own = false): boolean {
   const q = g.board.find((x) => x.id === questId);
   const people = party.map((id) => g.roster.find((a) => a.id === id));
   if (!q || !isOpen(g, "board") || !party.length || party.length > partyLimit(g, q) || !canSend(g, q) || people.some((a) => !a || !mayGo(a, q)) || (q.hero && !party.includes(q.hero))) return false;
   g.board = g.board.filter((x) => x !== q);
   q.party = [...party];
+  q.own = own;
   q.started = g.day;
   q.arrives = g.day + q.days;
   for (const a of people) a!.questId = q.id;
@@ -83,6 +84,11 @@ export function endDay(g: Game): boolean {
   if (g.gold >= report.wages) {
     g.gold -= report.wages;
     g.unpaid = 0;
+  } else if (g.unpaid === UNPAID_LIMIT - 1 && g.staff.mavren && !g.flags.mavrenPaid) {
+    // The one who is afraid of being poor. He does it once.
+    g.flags.mavrenPaid = 1;
+    g.unpaid = 0;
+    report.lent = true;
   } else {
     // Pay what there is. It buys no goodwill.
     report.unpaid = true;
@@ -122,7 +128,10 @@ export function endDay(g: Game): boolean {
   }
   g.report = report;
 
-  if (CHAPTER_DAYS.includes(g.day)) g.pending.push({ t: "chapter", n: monthOf(g.day) });
+  if (CHAPTER_DAYS.includes(g.day)) {
+    report.month = monthOf(g.day);
+    if (GRAND_MONTHS.includes(report.month)) g.pending.push({ t: "chapter", n: report.month });
+  }
   for (const id of Object.keys(BOSSES)) {
     if (BOSSES[id].day !== g.day) continue;
     g.board.unshift(bossQuest(g, id));
@@ -162,15 +171,21 @@ export function endDay(g: Game): boolean {
 
   if (g.mood && g.mood.until < g.day) delete g.mood;
   settle(g, guarded);
-  travel(g);
+  // What the story has to say comes first, though it is told last: small things keep out of its way.
+  const before = g.pending;
+  g.pending = [];
+  const raided = RAID_DAYS.includes(g.day) && raid(g);
+  const told = raided || tellStory(g) || powersCall(g) || (before.length < 2 && confide(g));
+  const tale = g.pending;
+  g.pending = before;
+  travel(g, !told && !before.length);
   for (const key of Object.keys(g.flags)) {
     if (!key.startsWith("follow:") || g.flags[key] !== g.day) continue;
     delete g.flags[key];
     g.pending.push({ t: "event", event: key.slice(7) });
   }
-  const raided = RAID_DAYS.includes(g.day) && raid(g);
-  const told = raided || tellStory(g) || powersCall(g) || confide(g);
-  if (!told && g.day > 2 && g.pending.length < 2 && chance(g, 42)) {
+  g.pending.push(...tale);
+  if (g.day > 2 && !g.pending.length && chance(g, 42)) {
     const e = rollEvent(g, "tavern");
     if (e) g.pending.push(e);
   }
@@ -180,7 +195,12 @@ export function endDay(g: Game): boolean {
   const back = agentBack(g);
   if (back) {
     if (back.event === "agentCaught") please(g, "crown", -4);
-    g.pending.push({ t: "event", ...back });
+    // The first time he tells you how it was done. After that he only nods.
+    if (back.event !== "agentCaught" && g.seen.includes(back.event)) report.spied = back;
+    else {
+      g.seen.push(back.event);
+      g.pending.push({ t: "event", ...back });
+    }
   }
   if (g.rooms.forge && (g.day % 4 === 0 || !g.shop.length)) refreshShop(g);
   return true;
@@ -202,7 +222,7 @@ function raid(g: Game): boolean {
 }
 /** Someone who trusts you tells you what happened to them, and later asks you to help them end it. One thing at a time. */
 function confide(g: Game, back?: Adventurer[], sure = false): boolean {
-  if (g.day < 4 || g.day > LONG_NIGHT - 3 || g.flags.talked === g.day || (!back && g.pending.length > 1) || (!sure && !chance(g, back ? 75 : 45))) return false;
+  if (g.day < 4 || g.day > LONG_NIGHT - 3 || g.flags.talked === g.day || (!sure && g.pending.length > 1) || (!sure && !chance(g, back ? 75 : 45))) return false;
   const busy = [...g.board, ...g.active].filter((q) => q.tale).length > 1 || g.day > LONG_NIGHT - 5;
   const ready: string[][] = (back ?? g.roster).flatMap((a) => {
     if (!g.roster.includes(a) || a.questId || !a.cast || isRaised(a) || a.corruption >= 100) return [];
@@ -297,13 +317,14 @@ function spreadThreat(g: Game, report: DayReport) {
   }
 }
 
-function travel(g: Game) {
+function travel(g: Game, quiet: boolean) {
   for (const q of g.active) {
     const midway = q.days === 1 ? q.arrives! : q.started! + 1;
     if (!q.roadDone && g.day >= midway) {
       q.roadDone = true;
       // The first of them walk straight into their fight.
-      if (g.day > 2 && chance(g, q.days === 1 ? 30 : 65)) {
+      // Nor does anybody hear about the road from somebody who is already home.
+      if (quiet && g.day > 2 && !g.pending.some((p) => p.t === "event") && chance(g, q.days === 1 ? 30 : 65) && !(g.day >= q.arrives! && !q.own && plain(g, q, partyOf(g, q)))) {
         const e = rollEvent(g, "road", q);
         if (e) g.pending.push(e);
       }
@@ -313,10 +334,31 @@ function travel(g: Game) {
 }
 
 function arrive(g: Game, q: Quest) {
-  if (q.kind !== "delve") return void g.pending.push({ t: "battle", questId: q.id });
+  if (q.kind !== "delve") return void (settled(g, q) || g.pending.push({ t: "battle", questId: q.id }));
   const d: Extract<Pending, { t: "delve" }> = { t: "delve", questId: q.id, depth: 1, gold: 0, xp: 0, items: [], event: "", hero: "", seen: [] };
   delveRoom(g, d);
   g.pending.push(d);
+}
+
+/** Until they have done a few, and once in every new country, you see for yourself. */
+const TAUGHT = 4;
+/** They do not spend what is yours. */
+const alone = (g: Game, q: Quest, party: Adventurer[]) => { const s = setupFor(g, q, party); return { ...s, guild: { ...s.guild, embers: 0, potions: 0 } }; };
+/** Would they manage this without you, every time? The quest sheet says so, and then nobody has to watch it. */
+export const plain = (g: Game, q: Quest, party: Adventurer[]) => q.kind === "hunt" && g.totals.quests + g.totals.lost >= TAUGHT && !!g.flags[`been:${q.region}`] && certain(alone(g, q, party), 8);
+/** A plain job comes home as news. If somebody would not have come home from it, you get there while there is still something to be done. */
+function settled(g: Game, q: Quest): boolean {
+  const party = partyOf(g, q);
+  const known = !q.own && plain(g, q, party);
+  g.flags[`been:${q.region}`] = 1;
+  if (!known) return false;
+  const b = finish(startBattle(alone(g, q, party)));
+  if (b.over !== "win" || heroes(b).some((u) => u.hp <= 0)) { q.late = true; return false; }
+  g.pending.unshift({ t: "battle", questId: q.id });
+  finishBattle(g, q.id, b);
+  const p = g.pending.shift();
+  if (p?.t === "outcome") (g.report!.back ??= []).push(p.outcome);
+  return true;
 }
 
 export function delveDeeper(g: Game): boolean {
@@ -348,6 +390,8 @@ interface Result {
   items: Item[];
   /** You gave yourself for it. */
   given?: boolean;
+  /** And whom you told to get up. */
+  called?: string;
   people: { a: Adventurer; hp: number; dealt: number; healed: number; kills: number; down: boolean }[];
 }
 
@@ -357,6 +401,9 @@ export function finishBattle(g: Game, questId: string, b: Battle): boolean {
   const p = g.pending[0];
   if (!q || !b.over || p?.t !== "battle" || p.questId !== questId) return false;
   const win = b.over === "win";
+  if (b.called) calledUp(g, b.called);
+  // You are only asked once whether you will say it.
+  else if (b.hushed) g.flags.calledUp = -1;
   const party = partyOf(g, q);
   const luck = party.reduce((sum, a) => sum + (ownMods(a).luck ?? 0), 0);
   g.embers = Math.max(0, g.embers - b.spent);
@@ -371,7 +418,7 @@ export function finishBattle(g: Game, questId: string, b: Battle): boolean {
     else if (chance(g, luck * 7)) items.push(makeItem(g, "common"));
   }
   conclude(g, q, {
-    win, given: !!b.given, recalled: b.over === "recalled", gold, xp: win ? q.xp : Math.round(q.xp * 0.3), items,
+    win, given: !!b.given, called: b.called, recalled: b.over === "recalled", gold, xp: win ? q.xp : Math.round(q.xp * 0.3), items,
     people: party.map((a) => {
       const u = b.units.find((x) => x.who === a.id && x.side === 0)!;
       return { a, hp: Math.max(0, u.hp / u.maxHp), dealt: Math.round(u.dealt), healed: Math.round(u.healed), kills: u.kills, down: u.hp <= 0 };
@@ -481,12 +528,15 @@ function conclude(g: Game, q: Quest, r: Result) {
       out.banner = banner;
     } else if (banner) out.banner = newBanner(g);
     log(g, "boss", { boss: q.boss });
-    // Unless the calendar has told it already.
-    if (!g.seen.includes(after)) {
+    // Unless the calendar has told it already, or she has not waited for you.
+    if (!g.seen.includes(after) && !(q.boss === "her" && g.seen.includes("sheWalksHome"))) {
       g.seen.push(after);
       g.pending.splice(1, 0, { t: "event", event: after });
     }
   }
+  // Before anything else that is waiting to be told: they have all just heard you.
+  const up = r.called && g.roster.find((a) => a.id === r.called);
+  if (up) g.pending.splice(1, 0, { t: "event", event: "gotUp", hero: up.id });
   if (r.win && q.hollowId) {
     const h = g.hollows.find((a) => a.id === q.hollowId);
     g.hollows = g.hollows.filter((a) => a.id !== q.hollowId);

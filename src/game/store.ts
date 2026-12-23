@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { fire, music, play, setDread } from "../audio/audio";
+import { CHAPTER_DAYS, GRAND_MONTHS } from "../content/story";
 import { LONG_NIGHT } from "../content/world";
 import { finish, type Battle } from "../rules/battle";
 import { endDay, finishBattle, newGame } from "../rules/days";
@@ -54,7 +55,8 @@ export function begin(guild: string, difficulty: Difficulty) {
   save(g);
   set({ game: g, view: "game", panel: undefined, result: undefined, dawn: undefined });
 }
-export const resume = () => set({ view: "game", panel: undefined });
+/** What came home this morning is said again, in case you left before it was. */
+export const resume = () => set({ view: "game", panel: undefined, dawn: state.game?.report?.back && state.game.report });
 export const toTitle = () => set({ view: "title", panel: undefined, result: undefined, dawn: undefined, game: state.game?.over ? leave() : state.game });
 function leave() {
   wipe();
@@ -90,6 +92,7 @@ export function kindle() {
 
 const NIGHT_MS = 1500;
 const MURMUR_MS = 4600;
+const MONTH_MS = 4200;
 /** The rules run at the darkest moment, so the room is different when the light comes back. */
 let wakeUp: (() => void) | undefined;
 let slept = false;
@@ -99,6 +102,8 @@ export function sleep(murmur?: string) {
   if (state.night) return;
   play("night");
   slept = false;
+  // The first night of a month belongs to the month.
+  if (CHAPTER_DAYS.includes(state.game!.day + 1)) murmur = undefined;
   if (murmur) setTimeout(() => play("whisper"), 700);
   set({ night: true, panel: undefined, dawn: undefined, murmur });
   let rest: ReturnType<typeof setTimeout>;
@@ -112,7 +117,12 @@ export function sleep(murmur?: string) {
     act((g) => endDay(g));
     if (state.game!.day === LONG_NIGHT && !state.game!.over) keepDusk(state.game!);
     slept = true;
-    set({ dawn: state.game!.report });
+    const { report } = state.game!;
+    set({ dawn: report });
+    if (report?.month && !GRAND_MONTHS.includes(report.month)) {
+      clearTimeout(rest);
+      rest = setTimeout(() => wakeUp?.(), MONTH_MS);
+    }
   }, NIGHT_MS * 0.5);
   rest = setTimeout(() => wakeUp?.(), murmur ? MURMUR_MS : NIGHT_MS);
 }
@@ -123,7 +133,7 @@ export function concludeBattle(questId: string, b: Battle) {
 }
 
 /** Scenes in which nobody would want a tune. */
-const HUSHED = new Set(["towerLog", "aerisSong", "whoFollows", "theGrave", "oneTable", "wishQuiet", "wishRaise", "wishLighten", "whatYouKilled", "lastVerse", "aerisAsks", "aerisFinds", "bringHerHome", "lastEvening"]);
+const HUSHED = new Set(["towerLog", "aerisSong", "whoFollows", "theGrave", "oneTable", "wishQuiet", "wishRaise", "wishLighten", "whatYouKilled", "lastVerse", "aerisAsks", "aerisFinds", "bringHerHome", "sheWalksHome", "lastEvening"]);
 
 /** What should be playing follows from the state, so no screen has to remember to change it. */
 export function score(s: State) {

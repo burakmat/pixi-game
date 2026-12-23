@@ -1,7 +1,8 @@
 import { useMemo } from "react";
+import { GRAND_MONTHS } from "../content/story";
 import { LONG_NIGHT } from "../content/world";
 import { hurry, useStore } from "../game/store";
-import { list, t } from "../locale";
+import { list, raw, t } from "../locale";
 import { flame } from "../rules/story";
 import type { Game } from "../rules/types";
 import { first, useKeys } from "./ui";
@@ -32,8 +33,9 @@ export function murmur(g: Game): string | undefined {
 }
 
 export function Night() {
-  const { murmur: text } = useStore();
+  const { murmur: text, dawn } = useStore();
+  const month = dawn?.month && !GRAND_MONTHS.includes(dawn.month) ? (raw("story.chapter") as string[][])[dawn.month] : undefined;
   const key = useMemo(() => Math.random(), []);
   useKeys({ " ": hurry, Enter: hurry, Escape: hurry });
-  return <div className="night-words" key={key} aria-live="polite" onClick={hurry}>{text && <p className="prose">{text}</p>}</div>;
+  return <div className="night-words" key={key} aria-live="polite" onClick={hurry}>{month ? <div className="month"><h2>{month[0]}</h2><p className="prose">{month[1]}</p></div> : text && <p className="prose">{text}</p>}</div>;
 }

@@ -99,6 +99,11 @@ export interface Battle {
   awake?: number;
   /** You gave yourself for it. */
   given?: true;
+  /** You could say it here, and it has not been said yet. Then: to whom you did. */
+  voice?: true;
+  called?: string;
+  /** You knew what to say, and did not. */
+  hushed?: true;
   /** Looking ahead: a forecast does not promise miracles. */
   blind?: true;
   noRecall?: boolean;
@@ -198,6 +203,7 @@ export interface BattleSetup {
   watched?: boolean;
   /** See Battle. */
   flame?: number;
+  voice?: true;
   guild: Pick<Game, "hung" | "bonds" | "embers" | "mood" | "trophies" | "tree" | "potions"> & { staff?: Game["staff"] };
 }
 
@@ -207,7 +213,7 @@ export function startBattle(s: BattleSetup): Battle {
   const b: Battle = {
     rng: s.seed, round: 1, region: s.region, tiles: [], units: [], nextId: 0, embers: s.guild.embers, freeOrders: 0, spent: 0,
     potions: s.guild.potions ?? 0, drunk: 0, brew: POTION.heals[s.guild.staff?.braneth ?? 0],
-    sting: Math.round(4 + s.level * 0.9), hold: s.hold, waves: [], reserve: [], noRecall: s.noRecall, clock: 1, flame: s.flame,
+    sting: Math.round(4 + s.level * 0.9), hold: s.hold, waves: [], reserve: [], noRecall: s.noRecall, clock: 1, flame: s.flame, voice: s.voice,
   };
   b.tiles = makeField(b, s.region);
   const all = s.party.map((a) => partyMods(a, s.party, s.guild, boss));
@@ -865,6 +871,25 @@ export function drink(b: Battle, id: number): BattleEvent[] {
   delete u.st.poison;
   return out;
 }
+/** Whoever has just gone down, if you are still standing to see it, and it is that night. */
+export const lying = (b: Battle): Unit | undefined => (b.voice && !b.over && heroes(b).some((u) => u.who === KEEPER && u.hp > 0) ? heroes(b).find((u) => u.hp <= 0 && u.who !== KEEPER) : undefined);
+/** Two words, in that voice. It works once, and nobody plays it for you: the odds do not know about it. */
+export function callUp(b: Battle, id: number): BattleEvent[] {
+  const u = lying(b);
+  const out: Out = [];
+  if (u?.id !== id) return out;
+  delete b.voice;
+  b.called = u.who;
+  if (!free(b, u.tile)) u.tile = standing(b, xOf(u.tile), yOf(u.tile));
+  u.hp = Math.round(u.maxHp * 0.6);
+  Object.assign(u, { st: {}, steps: u.move, walked: false, acted: false, bones: undefined });
+  out.push({ k: "rise", id, hp: u.hp });
+  return out;
+}
+export function hush(b: Battle) {
+  delete b.voice;
+  b.hushed = true;
+}
 /** They will go at the end of this round. Everyone still standing gets away. */
 export function recall(b: Battle): boolean {
   if (b.noRecall || b.over) return false;
@@ -1294,9 +1319,20 @@ export function finish(b: Battle, careful = false, keep = 0, heedless = false): 
   }
   return b;
 }
-/** Share of fights a party would win without you, 0 to 1. */
-export function odds(s: BattleSetup, runs = 6): number {
-  let wins = 0;
-  for (let i = 0; i < runs; i++) if (finish(startBattle({ ...s, seed: s.seed + 7919 * (i + 1) })).over === "win") wins++;
-  return wins / runs;
+/** The same fight, from the last moment at which nobody is lost yet. */
+export function startLate(s: BattleSetup): Battle {
+  let b = startBattle(s);
+  for (;;) {
+    const x = structuredClone(b);
+    autoTurn(x);
+    endTurn(x);
+    if (x.over || heroes(x).some((u) => u.hp <= 0)) return b;
+    b = x;
+    if (heroes(b).some((u) => u.hp < u.maxHp * 0.35)) return b;
+  }
 }
+const tried = (s: BattleSetup, i: number) => finish(startBattle({ ...s, seed: s.seed + 7919 * (i + 1) })).over === "win";
+/** Share of fights a party would win without you, 0 to 1. */
+export const odds = (s: BattleSetup, runs = 6) => Array.from({ length: runs }).filter((_, i) => tried(s, i)).length / runs;
+/** Every time, and not nearly every time. It stops at the first one that goes wrong. */
+export const certain = (s: BattleSetup, runs: number) => Array.from({ length: runs }).every((_, i) => tried(s, i));

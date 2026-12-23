@@ -18,6 +18,7 @@ import { Moment } from "./Moments";
 import { Night } from "./Night";
 import { Opening } from "./Opening";
 import { Settings } from "./Settings";
+import { placeOf, Staged } from "./Staged";
 import { Chapter } from "./Tale";
 import { Talk } from "./Talk";
 import { Title } from "./Title";
@@ -53,14 +54,15 @@ function Game() {
   const fighting = !s.night && !s.result && p?.t === "battle" ? p.questId : undefined;
   const opening = p?.t === "opening";
   const page = opening ? -1 : !s.night && !s.result && p?.t === "chapter" ? p.n : undefined;
+  const place = s.night ? undefined : placeOf(g, s.result);
   const ended = !s.night && !!g.over && !p && !s.result;
   const busy = !!s.panel || !!s.result || (!!p && !s.night) || !!g.over;
   return (
     <>
-      {fighting ? <Fight key={fighting} questId={fighting} /> : opening ? <Opening /> : page !== undefined ? <Chapter key={page} n={page} /> : ended ? <End /> : <Room />}
-      {!fighting && page === undefined && !ended && <Hud busy={busy} />}
-      <div key={`curtain-${fighting ?? page ?? (ended ? "end" : "room")}`} className="curtain" />
-      {!s.night && !fighting && page === undefined && (p || s.result) && <Moment />}
+      {fighting ? <Fight key={fighting} questId={fighting} /> : opening ? <Opening /> : page !== undefined ? <Chapter key={page} n={page} /> : ended ? <End /> : place ? <Staged key={place} place={place} /> : <Room />}
+      {!fighting && page === undefined && !ended && !place && <Hud busy={busy} />}
+      <div key={`curtain-${fighting ?? page ?? (ended ? "end" : place ?? "room")}`} className="curtain" />
+      {!s.night && !fighting && !place && page === undefined && (p || s.result) && <Moment />}
       {s.night && <Night />}
       {!s.night && !p && !s.result && !g.over && (
         <>

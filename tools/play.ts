@@ -61,7 +61,7 @@ await shoot(async (page, snap) => {
     }
     const step = async () => {
       if (await has(".face-off")) { const n = await page.locator(".face-off h2").innerText(); await once(`fight-${n.replace(/\W+/g, "")}`); if (await has(".face-off .btn")) await page.click(".face-off .btn"); await page.waitForTimeout(2400); return; }
-      if (await has(".moment .btn")) { await page.waitForTimeout(4500); await once("awaken"); return page.click(".moment .btn"); }
+      if (await has(".moment .btn")) { const down = (await page.locator(".moment .btn").count()) > 1; await page.waitForTimeout(down ? 1500 : 4500); await once(down ? "fallen" : "awaken"); return page.click(".moment .btn >> nth=0"); }
       if (await has(".fight")) {
         // Nobody can skip the last one, and it goes on for a while.
         if (await page.evaluate(() => (window as any).fight?.b().flame !== undefined)) {
@@ -93,9 +93,10 @@ await shoot(async (page, snap) => {
         }
         return page.click(".fight-top .btn >> nth=-1");
       }
-      if (await has(".said")) { await page.locator(".said button").nth(Math.floor(Math.random() * 7)).click(); return page.click(".end-row .ember"); }
+      if (await has(".said")) { await page.locator(".said button").nth(Math.floor(Math.random() * 7)).click(); return page.click(`.end-row .btn >> nth=${seen.has("mirror") ? 1 : 0}`); }
       if (await has(".likeness")) { await once("mirror"); return page.click(".end-row .ember"); }
       if (await has(".struck")) return page.waitForTimeout(400);
+      if (await has(".staged .choices")) { await once(`staged-${(await page.locator(".staged .prose").first().innerText()).slice(0, 14).replace(/\W+/g, "")}`); return page.locator(".staged .choices button").last().click(); }
       if (await has(".vigil")) { await once(`vigil-${(await page.locator(".telling-line").innerText()).slice(0, 14).replace(/\W+/g, "")}`); return page.locator(".vigil-foot .btn").last().click(); }
       if (await has(".unlit")) return page.keyboard.press(" ");
       if (await has(".omen")) { await once(`omen${seen.size}`); return page.click(".omen .btn"); }

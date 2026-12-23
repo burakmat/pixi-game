@@ -2,7 +2,7 @@ import { Container, Graphics, Sprite, Texture } from "pixi.js";
 import { play } from "../audio/audio";
 import { COMPANY } from "../content/company";
 import { HOUSEHOLD } from "../content/keeper";
-import { adventurerFigure, enemyFigure, type Figure } from "../pixel/doll";
+import { adventurerFigure, enemyFigure, unarmed, type Figure } from "../pixel/doll";
 import { FRONT, frontDoor, GRATE, hearthFire, kitchen, longTable, PANE, windowNight } from "../pixel/house";
 import { VIEW_H, VIEW_W } from "../pixel/scenery";
 import type { Adventurer } from "../rules/types";
@@ -11,7 +11,7 @@ import { glow, tex } from "./pix";
 import { calm, rand, W, type Scene } from "./stage";
 
 export type Who = Pick<Adventurer, "look" | "race" | "cls">;
-export type KitchenView = "night" | "wolves" | "who" | "after" | "letter" | "supper" | "hand";
+export type KitchenView = "wolves" | "who" | "after" | "supper";
 
 /** One person standing in the firelight. */
 export class Someone {
@@ -67,7 +67,7 @@ export class Kitchen implements Scene {
   private snow = new Motes(60);
   private people: Someone[] = [];
   private you = new Someone(186, 178, -1);
-  private view: KitchenView = "night";
+  private view: KitchenView = "wolves";
   private cam = { x: VIEW_W / 2, y: VIEW_H / 2, z: 1 };
   private clock = 0;
   private shade = 0;
@@ -94,9 +94,8 @@ export class Kitchen implements Scene {
     this.world.addChild(this.outside, room, front, this.flames);
     for (const [who, x, y, dir, front] of home ? HOME : FARM) {
       const s = new Someone(x, y, dir);
-      const f = adventurerFigure(who);
-      // Nobody brings a knife to this table.
-      s.wear(`${who.name}${home}`, home ? { ...f, weapon: undefined } : f);
+      // Nobody brings a knife to your table.
+      s.wear(`${who.name}${home}`, (home ? unarmed : adventurerFigure)(who));
       s.front = !!front;
       this.people.push(s);
     }
@@ -130,14 +129,13 @@ export class Kitchen implements Scene {
   }
   /** Before you have said it you are only a shape by the fire. */
   wear(a: Who, sure: boolean) {
-    const f = adventurerFigure(a);
-    this.you.wear(`${a.look}:${a.race}`, this.home ? { ...f, weapon: undefined } : f);
+    this.you.wear(`${a.look}:${a.race}`, (this.home ? unarmed : adventurerFigure)(a));
     this.you.tint(sure ? 0xffffff : 0xa08c94);
   }
   update(dt: number) {
     this.clock += dt;
     const near = this.view === "who";
-    const goal = this.view === "hand" ? { x: 168, y: 142, z: 2 } : near ? { x: 232, y: 146, z: 2.1 } : { x: VIEW_W / 2, y: VIEW_H / 2, z: 1 };
+    const goal = near ? { x: 232, y: 146, z: 2.1 } : { x: VIEW_W / 2, y: VIEW_H / 2, z: 1 };
     const e = this.quiet ? 1 : Math.min(1, dt / (near ? 420 : 900));
     this.cam.x += (goal.x - this.cam.x) * e;
     this.cam.y += (goal.y - this.cam.y) * e;
@@ -146,8 +144,7 @@ export class Kitchen implements Scene {
     this.world.position.set(VIEW_W / 2 - this.cam.x * this.cam.z, VIEW_H / 2 - this.cam.y * this.cam.z);
     for (const p of this.people) {
       p.update(dt);
-      const gone = this.home ? this.view === "letter" && p !== this.people[0] : near;
-      p.root.alpha += ((gone ? 0 : 1) - p.root.alpha) * Math.min(1, dt / 500);
+      p.root.alpha += ((near ? 0 : 1) - p.root.alpha) * Math.min(1, dt / 500);
     }
     this.you.update(dt);
     // It burns lower after they have been.
@@ -165,8 +162,8 @@ export class Kitchen implements Scene {
     this.motes.update(dt);
     this.snow.update(dt);
     this.nextWolf -= dt;
-    if (this.nextWolf < 0 && (this.view === "night" || this.view === "wolves")) {
-      this.nextWolf = this.view === "wolves" ? rand(260, 800) : rand(2400, 4200);
+    if (this.nextWolf < 0 && this.view === "wolves") {
+      this.nextWolf = rand(260, 800);
       const s = new Sprite(tex("k:wolf", () => enemyFigure(Math.random() > 0.3 ? "wolf" : "boar").body));
       s.anchor.set(0.5, 1);
       s.scale.set(-0.42, 0.42);
@@ -174,7 +171,7 @@ export class Kitchen implements Scene {
       s.position.set(PANE.x + PANE.w + 20, PANE.y + rand(24, 31));
       this.outside.addChild(s);
       this.wolves.push({ s, at: 0 });
-      if (this.view === "wolves" && Math.random() < 0.4) play("step");
+      if (Math.random() < 0.4) play("step");
     }
     this.wolves = this.wolves.filter((w) => {
       w.at += dt;

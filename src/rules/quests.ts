@@ -5,9 +5,9 @@ import type { BattleSetup } from "./battle";
 import { BEACONS, NODE } from "../content/guild";
 import { companion, household, keeperOf, seasoned } from "./keeper";
 import { beacons, has, known } from "./lodge";
-import { KEEPER, levelOf } from "./people";
+import { isKeeper, KEEPER, levelOf } from "./people";
 import { chance, int, next, pick, weighted } from "./rng";
-import { flame, isOpen } from "./story";
+import { flame, isOpen, mayCall } from "./story";
 import { veterans } from "./company";
 import { ringTeam, sponsorFor, standsBy } from "./outside";
 import { POWER_IDS } from "../content/powers";
@@ -179,7 +179,7 @@ export const siegeStrength = (g: Game) => 1.3 + lostRegions(g).length * 0.05 - g
 
 export const DIFFICULTY = {
   gentle: { tougher: 0.85, death: 18, gold: 1.15 },
-  true: { tougher: 1, death: 35, gold: 1 },
+  true: { tougher: 1, death: 35, gold: 1.08 },
   grim: { tougher: 1.17, death: 55, gold: 0.92 },
 } as const;
 
@@ -203,6 +203,7 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   if (q.kind === "tourney") Object.assign(base, { hollows: ringTeam(g, q), watched: known(g, q.rival!) });
   if (q.kind === "raid" && q.region === "deep") base.hollows = household(q.level);
   if (q.kind === "raid") Object.assign(base, { noRecall: true, door: DOOR.raid + q.level * 5 });
+  if (mayCall(g) && !["siege", "raid", "tourney"].includes(q.kind) && party.some(isKeeper)) base.voice = true;
   if (q.kind === "siege") {
     base.tougher = DIFFICULTY[g.difficulty].tougher * siegeStrength(g);
     base.noRecall = true;

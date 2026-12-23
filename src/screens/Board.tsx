@@ -6,7 +6,7 @@ import { act, set, useStore } from "../game/store";
 import { low, raw, t } from "../locale";
 import { worldMap } from "../pixel/scenery";
 import { odds } from "../rules/battle";
-import { send, threatPerDay } from "../rules/days";
+import { plain, send, threatPerDay } from "../rules/days";
 import { checkBonus } from "../rules/events";
 import { mayGo, wontGo, WONT_GO } from "../rules/keeper";
 import { POWERS } from "../content/powers";
@@ -33,6 +33,8 @@ export function Board() {
   const g = useStore().game!;
   const [pickedId, pick] = useState<string | undefined>(() => g.board.find((q) => q.kind === "siege")?.id);
   const [party, setParty] = useState<string[]>([]);
+  /** You want to see to it yourself, sure thing or not. */
+  const [own, setOwn] = useState(false);
   const q = g.board.find((x) => x.id === pickedId);
   const close = () => set({ panel: undefined });
   const home = g.roster.filter((a) => (q ? mayGo(a, q) : !a.questId));
@@ -40,6 +42,7 @@ export function Board() {
   const choose = (x: Quest) => {
     play("click");
     pick(x.id);
+    setOwn(false);
     setParty(x.hero && g.roster.some((a) => a.id === x.hero && mayGo(a, x)) ? [x.hero] : []);
   };
   const back = () => { play("click"); pick(undefined); setParty([]); };
@@ -63,7 +66,7 @@ export function Board() {
     setParty(chosen);
   };
   const go = () => {
-    if (!q || !act((x) => send(x, q.id, party))) return;
+    if (!q || !act((x) => send(x, q.id, party, own))) return;
     play("send");
     if (q.kind === "siege") return set({ panel: undefined });
     pick(undefined);
@@ -126,7 +129,7 @@ export function Board() {
       </div>
 
       <div className="side vellum">
-        {q ? <Detail g={g} q={q} party={party} onBack={q.kind === "siege" ? undefined : back} onBest={best} onGo={go} /> : (
+        {q ? <Detail g={g} q={q} party={party} own={own} setOwn={setOwn} onBack={q.kind === "siege" ? undefined : back} onBest={best} onGo={go} /> : (
           <>
             <h3>{t("ui.posted")}</h3>
             {!g.board.length && <p>{t("ui.boardEmpty")}</p>}
@@ -148,7 +151,7 @@ export function Board() {
   );
 }
 
-function Detail({ g, q, party, onBack, onBest, onGo }: { g: Game; q: Quest; party: string[]; onBack?: () => void; onBest(): void; onGo(): void }) {
+function Detail({ g, q, party, own, setOwn, onBack, onBest, onGo }: { g: Game; q: Quest; party: string[]; own: boolean; setOwn(v: boolean): void; onBack?: () => void; onBest(): void; onGo(): void }) {
   const people = party.map((id) => g.roster.find((a) => a.id === id)!).filter(Boolean);
   const chance = useMemo(() => {
     if (!people.length || q.kind === "delve") return undefined;
@@ -159,6 +162,8 @@ function Detail({ g, q, party, onBack, onBest, onGo }: { g: Game; q: Quest; part
   const active = g.hung.filter((b) => people.length && bannerActive(BANNERS[b].cond, people, g.bonds, !!q.boss || !!q.hollowId || q.kind === "siege"));
   const late = !canSend(g, q);
   const hero = q.hero ? g.roster.find((a) => a.id === q.hero) : undefined;
+  // They would win it every time, and this one is not news until you say so.
+  const news = useMemo(() => danger === "sure" && plain(g, q, people), [danger, g, q, party.join()]);
   const team = useMemo(() => (q.kind === "tourney" ? ringTeam(g, q) : []), [q]);
   const hollow = q.hollowId ? g.hollows.find((h) => h.id === q.hollowId) : undefined;
   const counts = Object.entries(q.enemies.reduce<Record<string, number>>((m, e) => ({ ...m, [e]: (m[e] ?? 0) + 1 }), {}));
@@ -192,7 +197,8 @@ function Detail({ g, q, party, onBack, onBest, onGo }: { g: Game; q: Quest; part
         {Array.from({ length: partyLimit(g, q) }, (_, i) => <span key={i} className="slot">{people[i] && <Portrait a={face(people[i])} size={2.9} />}</span>)}
       </div>
       {!people.length && <p className="hint">{t("ui.pickParty", { n: partyLimit(g, q) })} <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></p>}
-      {danger && <p className={`danger d-${danger}`}><b>{t(`danger.${danger}`)}</b><span>{t("ui.beforeEmbers")}</span></p>}
+      {danger && !news && <p className={`danger d-${danger}`}><b>{t(`danger.${danger}`)}</b><span>{t("ui.beforeEmbers")}</span></p>}
+      {news && <button type="button" className={`danger own ${own ? "on" : ""}`} aria-pressed={own} onClick={() => { play("click"); setOwn(!own); }}><b>{t(own ? "ui.own.1" : "ui.own.0")}</b><span>{t(own ? "ui.owned.1" : "ui.owned.0")}</span></button>}
       {q.kind === "delve" && people.length > 0 && <p className="hint">{t("ui.delveBest")} {STATS.map((s) => [s, Math.max(...people.map((a) => checkBonus(a, s)))] as const).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s, n]) => `${t(`stat.${s}`)} +${n}`).join(", ")}</p>}
       {active.length > 0 && <p className="hint">{active.map((b) => t(`banner.${b}`)).join(", ")}</p>}
       {hero && <p className={party.includes(hero.id) ? "hint" : "warn"}>{isKeeper(hero) ? t("ui.siegeYou") : t(party.includes(hero.id) ? "ui.taleTheirs" : "ui.taleNeeds", { name: first(hero.name) })}{people.length === 1 && party.includes(hero.id) && <> <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></>}</p>}

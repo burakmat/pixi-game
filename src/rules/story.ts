@@ -37,13 +37,27 @@ export function tellStory(g: Game): boolean {
 /** Those who died and stayed dead. */
 export const lendable = (g: Game): Adventurer[] => g.fallen.filter((f) => f.cause === "battle" && f.day > 0).map((f) => f.who);
 
-export type WishId = "quiet" | "raise" | "lighten";
-/** You say it, in that voice, and it is so. */
-export function wish(g: Game, id: WishId, hero?: string) {
+/** From this night on, if one of yours falls and you are there, you will find that you know what to say. */
+const VOICE_FROM = 15;
+export const mayCall = (g: Game) => g.day >= VOICE_FROM && !g.flags.calledUp && !g.seen.includes("wishRaise");
+/** What it costs, each time. */
+function spoken(g: Game) {
   g.flags.flame = flame(g) + 1;
   // The order feels it in its lamps. The College measures it.
   please(g, "temple", -8);
   please(g, "college", 6);
+}
+const gotUp = (a: Adventurer): Adventurer => ({ ...a, traits: [...a.traits.filter((t) => TRAITS[t]?.good), "raised"], loyalty: 100, corruption: 0 });
+/** You said it in the middle of a fight, in front of everybody. */
+export function calledUp(g: Game, id: string) {
+  spoken(g);
+  g.flags.calledUp = 1;
+  g.roster = g.roster.map((a) => (a.id === id ? gotUp(a) : a));
+}
+export type WishId = "quiet" | "raise" | "lighten";
+/** You say it, in that voice, and it is so. */
+export function wish(g: Game, id: WishId, hero?: string) {
+  spoken(g);
   if (id === "lighten") {
     // It has to go somewhere.
     for (const a of g.roster) taint(a, isKeeper(a) ? a.corruption + 35 : 0);
@@ -51,8 +65,7 @@ export function wish(g: Game, id: WishId, hero?: string) {
     const f = g.fallen.findLast((x) => x.who.id === hero);
     if (!f) return;
     g.fallen = g.fallen.filter((x) => x !== f);
-    const traits = [...f.who.traits.filter((t) => TRAITS[t]?.good), "raised"];
-    g.roster.push({ ...f.who, traits, loyalty: 100, corruption: 0, wounds: 0, questId: undefined, gear: {}, pay: 0 });
+    g.roster.push({ ...gotUp(f.who), wounds: 0, questId: undefined, gear: {}, pay: 0 });
   }
 }
 export const isRaised = (a: Adventurer) => a.traits.includes("raised");

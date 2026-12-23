@@ -4,7 +4,7 @@ import { MONTHS, night, REP_LEVELS } from "./guild";
 /**
  * The main story, as a list of things that happen on or after a night, once, if they still can.
  * The writing is in locale/en.story.ts, and why it goes like this is in docs/story.md.
- * A scene that comes of a fight is here too, a month later: the story does not wait for anybody to win.
+ * What comes of a fight is not here, unless it would be true without the fight: that is told on the day it is won (`after` in world.ts).
  */
 export interface Beat {
   event: string;
@@ -35,7 +35,7 @@ export const BEATS: Beat[] = [
   // Only when you have kept a house before this one.
   { event: "oldWage", day: 14, when: (g) => !!g.legacy?.who.cast },
   { event: "atHome", day: 15, hero: "home" },
-  { event: "wishRaise", day: 15, until: 45, hero: "dead" },
+  { event: "wishRaise", day: 26, until: 45, hero: "dead", when: (g) => !(g.flags.calledUp > 0) },
   { event: "aerisSong", day: 17 },
   { event: "kirelGone", day: 19 },
   { event: "whoFollows", day: 21 },
@@ -46,28 +46,26 @@ export const BEATS: Beat[] = [
   { event: "thirteenthLamp", day: night(6, 1) },
   { event: "shortDays", day: night(6, 2) },
   { event: "wishLighten", day: night(6, 3), until: 60, hero: "touched" },
-  { event: "dayCount", day: night(7, 1) },
   { event: "oswaldPaper", day: night(7, 2) },
   { event: "legGrows", day: night(8, 2) },
-  { event: "candidate", day: night(8, 1) },
-  { event: "oneWord", day: night(9, 1) },
   { event: "lucanDrinks", day: night(9, 2) },
   { event: "whatYouKilled", day: night(9, 4) },
   // Three. The going out.
   { event: "starsOut", day: night(10, 2) },
   { event: "greatTable", day: night(11, 2) },
-  { event: "lastVerse", day: night(12, 1) },
   { event: "aerisAsks", day: night(12, 2), when: (g) => !!g.flags.told },
   { event: "aerisFinds", day: night(12, 2), when: (g) => !g.flags.told },
-  { event: "bringHerHome", day: night(13, 1) },
+  { event: "sheWalksHome", day: night(13, 1), when: (g) => !g.bosses.includes("her") && !g.active.some((q) => q.boss === "her") },
   { event: "twelfth", day: night(13, 2) },
   { event: "fears", day: night(13, 4), hero: "home" },
   { event: "lastEvening", day: night(13, 5) },
 ];
 /** Days on which something comes to your own door, if the roads are bad enough to let it. The last is no accident. */
 export const RAID_DAYS = [13, 23, 37, 57];
-/** A page is turned on the first night of every month. */
+/** The first night of every month but the first. */
 export const CHAPTER_DAYS = Array.from({ length: MONTHS - 1 }, (_, i) => night(i + 2, 1));
+/** Months that get a page to themselves: where an act begins, and the one with no name. The others are said into the dark. */
+export const GRAND_MONTHS = [5, 10, 13];
 export const OLD_CAPTAIN_DAY = 13;
 
 /** Parts of the game that stay shut until the story opens them. */
