@@ -76,6 +76,13 @@ Taken from the first design file and its board, so that the house is a guild and
 - **Six places for gear**: weapon, helm, armour, boots, two trinkets.
 - **Bottles.** Braneth makes one every fourth day, three at most. In a fight, one a round, for no turn and no ember.
 - **How they stand with you.** Four steps of loyalty. Over 75 they ask for a tenth less, under 50 for more, under 26 they stay in, at 0 they leave.
+  It is easy to win over and hard to keep (`warm` in `src/rules/people.ts`): the higher it is, the less a good night adds, and a tenth of what is over fifty goes again
+  every night. After three nights at home with nothing to do it wears away faster. Mending and the yard are something to do. There is no pay to set: whom you take, and whom you sit up with, is the pay.
+- **Who carries the lantern** (`src/content/lantern.ts`). When you are not with them somebody else leads, and everybody has one of three ways of doing it: they bring them home (nobody dies, a quarter less gold),
+  they do not stop (a third more gold, and everybody hurt), or they walk ahead (sometimes a find, and no friendships). You see which after they have led once, or after they have told you who they are.
+- **An evening with one of them**: once a night. The first is about Aeris, the second about what they are afraid of, and after that they may tell you the rest. The first blow of their next fight does not land.
+- **The empty place.** The morning after one of the twenty-four dies, their last lines are read out, and you say what happens to the weapon and the bed. Their cup stands upside down on the table for six nights.
+- **Let them see to it**: one button puts every point and the best of the chest where it belongs. Skills and paths are never chosen for you.
 - **Corruption is a trade.** Every ten of it is +2 to their best and -1 Constitution. It grows by itself, clouds the aim from 40, and costs
   you with Saint Orrin's from 50. At 100 they walk out.
 - **How well it went.** Nobody down and hardly a scratch is worth more gold and renown. Everybody down costs renown.

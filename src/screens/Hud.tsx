@@ -14,6 +14,7 @@ import { progress } from "../rules/promises";
 import { maxHp, undecided, wageOf } from "../rules/people";
 import { isOpen } from "../rules/story";
 import type { Game } from "../rules/types";
+import { ledText } from "./Moments";
 import { murmur } from "./Night";
 import { questName } from "./Board";
 import { Button, face, first, Icon, ItemIcon, Portrait, Tip, useKeys } from "./ui";
@@ -189,7 +190,7 @@ function Dawn() {
       {d.back?.map((o) => (
         <div key={o.questId} className="back">
           <span className="who">{o.people.map((p) => { const a = g.roster.find((x) => x.id === p.id); return a && <Portrait key={p.id} a={face(a)} size={2.5} />; })}</span>
-          <span><b>{questName(g, o)}</b>{t(o.grade ? "ui.cameWell" : "ui.cameBack")}</span>
+          <span><b>{questName(g, o)}</b>{o.led ? ledText(o) : t(o.grade ? "ui.cameWell" : "ui.cameBack")}</span>
           <i>+{o.gold}<Icon kind="gold" size={1.1} />{o.item && <ItemIcon i={o.item} size={1.6} />}</i>
         </div>
       ))}

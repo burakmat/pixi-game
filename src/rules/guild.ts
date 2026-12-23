@@ -8,7 +8,7 @@ import { SCOUT, TEACHER, TRADER } from "../content/staff";
 import { rankOf } from "./company";
 import { log } from "./log";
 import { standsBy } from "./outside";
-import { cleanest, hireCost, isKeeper, openPath, openSkillTier, raise } from "./people";
+import { autoSpend, cleanest, hireCost, isKeeper, openPath, openSkillTier, raise } from "./people";
 import { hollowQuest, makeItem, priceOf, sellPrice } from "./quests";
 import { chance } from "./rng";
 import { isOpen } from "./story";
@@ -40,7 +40,7 @@ export function hollowsStir(g: Game) {
 const find = (g: Game, id: string) => g.roster.find((a) => a.id === id);
 
 /** Aeris stands the first one a drink. After that Kirel does the talking. */
-export const askingPrice = (g: Game, a: Adventurer) => (isOpen(g, "board") ? Math.round(hireCost(a) * (a.from ? AGENT.fee : 1) * (1 - SCOUT.haggle[rankOf(g, "kirel")] / 100)) : 0);
+export const askingPrice = (g: Game, a: Adventurer) => (isOpen(g, "board") && !g.flags.freeBed ? Math.round(hireCost(a) * (a.from ? AGENT.fee : 1) * (1 - SCOUT.haggle[rankOf(g, "kirel")] / 100)) : 0);
 /** Mavren stands at the counter for you, both ways. */
 export const shopPrice = (g: Game, i: Item) => Math.round(priceOf(i) * (1 - TRADER.off[rankOf(g, "mavren")] / 100));
 export const saleValue = (g: Game, i: Item) => Math.round(sellPrice(i) * (1 + TRADER.sells[rankOf(g, "mavren")] / 100));
@@ -48,6 +48,7 @@ export function hire(g: Game, id: string): boolean {
   const a = g.candidates.find((c) => c.id === id);
   if (!a || !isOpen(g, "bar") || g.gold < askingPrice(g, a) || others(g).length >= rosterCap(g)) return false;
   g.gold -= askingPrice(g, a);
+  delete g.flags.freeBed;
   if (!isOpen(g, "board")) g.pending.push({ t: "event", event: "theBoard" });
   g.candidates = g.candidates.filter((c) => c !== a);
   a.joined = g.day;
@@ -136,11 +137,34 @@ export function takePath(g: Game, id: string, path: string): boolean {
   a.path = way;
   return true;
 }
-export function setPay(g: Game, id: string, pay: Adventurer["pay"]): boolean {
-  const a = find(g, id);
-  if (!a) return false;
-  a.pay = pay;
+/** Worth more than what they have on. That is all anybody asks who has to choose for ten others. */
+const better = (a: Adventurer, i: Item): Slot | undefined => {
+  const kind = ITEMS[i.base].slot;
+  if (a.questId || !canWear(a, i)) return undefined;
+  const slots: Slot[] = kind === "trinket" ? ["trinket", "trinket2"] : [kind as Slot];
+  const slot = slots.find((k) => !a.gear[k]) ?? slots.reduce((x, y) => (priceOf(a.gear[y]!) < priceOf(a.gear[x]!) ? y : x));
+  return !a.gear[slot] || priceOf(i) > priceOf(a.gear[slot]!) ? slot : undefined;
+};
+/** Whether there is anything lying about that somebody could be using. */
+export const untidy = (g: Game) => g.roster.some((a) => a.points > 0 || g.stash.some((i) => better(a, i)));
+/** They see to themselves: every point where their trade needs it, and the best of what is in the chest. */
+export function tidy(g: Game): boolean {
+  if (!untidy(g)) return false;
+  const all = [...g.roster].sort((a, b) => b.xp - a.xp);
+  for (const a of all) autoSpend(a);
+  // What one of them puts down, somebody else picks up.
+  for (let n = 0; n < 4; n++) for (const a of all) for (const i of [...g.stash].sort((x, y) => priceOf(y) - priceOf(x))) {
+    const slot = better(a, i);
+    if (slot) equip(g, a.id, i.uid, slot);
+  }
   return true;
+}
+/** What nobody in the house would put on. */
+export const spare = (g: Game) => g.stash.filter((i) => i.rarity !== "legendary" && !ITEMS[i.base].keep && !g.roster.some((a) => better({ ...a, questId: undefined }, i)));
+export function sellSpare(g: Game): boolean {
+  const all = spare(g);
+  for (const i of all) sell(g, i.uid);
+  return all.length > 0;
 }
 export const cleanseBy = (g: Game) => (originOf(g) === "witch" ? 34 : 22) + TEACHER.cleanse[rankOf(g, "solira")] + (standsBy(g, "temple") ? 10 : 0);
 /** An ember burned over someone eats into what the dark has of them. */

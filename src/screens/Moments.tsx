@@ -9,7 +9,7 @@ import { fill, low, raw, t } from "../locale";
 import { keeperOf, others } from "../rules/keeper";
 import { delveDeeper, delveLeave } from "../rules/days";
 import { bonusFor, checkDc, checker, checkOdds, choiceOpen, resolveEvent, type Change, type EventResult } from "../rules/events";
-import type { Adventurer, Game, Pending } from "../rules/types";
+import type { Adventurer, Game, Outcome as OutcomeOf, Pending } from "../rules/types";
 import { COMPANY, type CompanyId } from "../content/company";
 import { pronouns } from "../pixel/doll";
 import { calm } from "../scenes/stage";
@@ -49,7 +49,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
   const names = { hero: first(hero?.name ?? ""), other: first(other?.name ?? "") };
   const who = pronouns(hero);
   // A scene that never names them is not about them, so it does not show their face. Their own stories say the name outright.
-  const named = /(Confide|Ask|End)$/.test(id) || /\{hero['}]/.test(JSON.stringify(words)) || !!r?.roll;
+  const named = id === "emptyPlace" || /(Confide|Ask|End)$/.test(id) || /\{hero['}]/.test(JSON.stringify(words)) || !!r?.roll;
   const say = (text: string) => fill(text, { ...names, you: first(keeperOf(g).name), their: who.their, them: who.them, first: first(others(g)[0]?.name ?? ""), second: first(others(g)[1]?.name ?? ""), guild: g.legacy?.guild ?? "", before: g.legacy?.who.name ?? "", rival: rival ? t(`outside.rival.${rival}.0`) : "" });
   const [rolled, setRolled] = useState(!r?.roll);
   const delve = p?.t === "delve" ? p : g.pending[0]?.t === "delve" ? (g.pending[0] as DelveP) : undefined;
@@ -87,7 +87,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
         </div>
         <div className="telling">
           <h2>{say(words.title)}</h2>
-          {!r && <Prose text={say(words.text) + (id === "lastEvening" && g.flags.knewHer ? `\n\n${t(`story.two.evening.${g.flags.knewHer > 0 ? "knew" : "wrong"}`)}` : "") + (id === "lastEvening" && (g.flags.ate || g.flags.leftIt) ? `\n\n${t(`story.supper.${g.flags.ate ? "ate" : "leftIt"}`)}` : "") + (id === "greatTable" && g.flags.sentBack ? `\n\n${t("story.newArmour")}` : "")} />}
+          {!r && <Prose text={(id === "emptyPlace" ? `${t(`cast.${hero?.cast}.lost`)}${other ? `\n\n${say(words.text)}` : ""}` : say(words.text)) + (id === "lastEvening" && g.flags.knewHer ? `\n\n${t(`story.two.evening.${g.flags.knewHer > 0 ? "knew" : "wrong"}`)}` : "") + (id === "lastEvening" && (g.flags.ate || g.flags.leftIt) ? `\n\n${t(`story.supper.${g.flags.ate ? "ate" : "leftIt"}`)}` : "") + (id === "greatTable" && g.flags.sentBack ? `\n\n${t("story.newArmour")}` : "")} />}
           {r?.roll && <Die g={g} r={r} done={() => setRolled(true)} />}
           {r && rolled && (
             <div className="result" aria-live="polite">
@@ -237,6 +237,8 @@ function Omen({ boss }: { boss: string }) {
   );
 }
 
+/** How it went under whoever carried the lantern. */
+export const ledText = (o: OutcomeOf) => (o.led ? t(`led.${o.led.way}.${o.led.way === "alone" ? (o.led.found ? "found" : "quiet") : o.win ? "win" : "loss"}`, { name: first(o.led.name) }) : "");
 function Outcome({ g }: { g: Game }) {
   const p = g.pending[0];
   if (p?.t !== "outcome") return null;
@@ -255,6 +257,7 @@ function Outcome({ g }: { g: Game }) {
         <h2>{title}</h2>
         <p className="meta">{questName(g, o)}</p>
         {o.win && (o.kind === "hunt" || o.kind === "delve") && <p className="prose">{t(`jobs.${o.kind === "delve" ? "delve" : o.region}.${o.title}.1`)}</p>}
+        {o.led && <p className="prose">{ledText(o)}</p>}
         {o.grade && <p className="meta">{t(`outcome.${o.grade}Why`)}</p>}
         {!!o.taken && <p className="warn">{t("outcome.taken", { n: o.taken })}</p>}
         <div className="spoils">

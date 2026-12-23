@@ -4,7 +4,7 @@ import { KITS, ORIGIN_KIT } from "../content/moves";
 import { CLASS, SKILL_TREE } from "../content/people";
 import { ORIGINS, packFace, unpackFace, type FaceBits, type OriginId } from "../pixel/face";
 import type { BattleSetup } from "./battle";
-import { addBond, autoSpend, BLACK_LEG, growStats, isKeeper, KEEPER, LEVEL_XP, openSkillTier, POINTS_PER_LEVEL } from "./people";
+import { addBond, autoSpend, BLACK_LEG, growStats, isKeeper, KEEPER, LEVEL_XP, openSkillTier, POINTS_PER_LEVEL, warm } from "./people";
 import type { Adventurer, Game, Quest, RaceId } from "./types";
 
 /** You. One of the people in the book like any other, except that you are not paid and cannot leave. */
@@ -20,7 +20,7 @@ export const others = (g: Pick<Game, "roster">): Adventurer[] => g.roster.filter
 export const originOf = (g: Pick<Game, "roster">): OriginId => unpackFace(keeperOf(g).look).origin;
 
 export function blank(id: string, name: string, race: RaceId, cls: Adventurer["cls"], look: number): Adventurer {
-  return { id, name, race, cls, look, traits: [], stats: { ...CLASS[cls].base }, xp: 0, points: 0, skills: [], gear: {}, pay: 0, loyalty: 100, corruption: 0, wounds: 0, joined: 1, quests: 0, kills: 0 };
+  return { id, name, race, cls, look, traits: [], stats: { ...CLASS[cls].base }, xp: 0, points: 0, skills: [], gear: {}, loyalty: 100, corruption: 0, wounds: 0, joined: 1, quests: 0, kills: 0 };
 }
 export function makeKeeper(c: Pick<KeeperChoice, "name" | "origin" | "race" | "face">): Adventurer {
   const a = blank(KEEPER, c.name, c.race, ORIGIN_KIT[c.origin].cls, packFace(c.origin, c.face));
@@ -92,7 +92,8 @@ export function sit(g: Game, id: string): boolean {
   const a = g.roster.find((x) => x.id === id);
   if (!a || !canSit(g, a)) return false;
   g.flags.sat = g.day;
-  a.loyalty = Math.min(100, a.loyalty + 7);
+  warm(a, 12);
+  a.sat = true;
   a.corruption = Math.max(0, a.corruption - 3);
   addBond(g, KEEPER, id, 12);
   return true;

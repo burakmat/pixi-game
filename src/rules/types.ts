@@ -1,3 +1,4 @@
+import type { Way } from "../content/lantern";
 import type { PowerId, RivalId } from "../content/powers";
 import type { StaffId } from "../content/staff";
 import type { PathId } from "../content/paths";
@@ -63,8 +64,6 @@ export interface Adventurer {
   /** Which of the two ways their calling went. */
   path?: PathId;
   gear: Partial<Record<Slot, Item>>;
-  /** -1 frugal, 0 fair, 1 generous. */
-  pay: -1 | 0 | 1;
   loyalty: number;
   corruption: number;
   wounds: number;
@@ -79,6 +78,10 @@ export interface Adventurer {
   from?: RivalId;
   /** A move somebody showed them. Only the keeper learns this way. */
   learned?: string;
+  /** Nights at home with nothing to do. Mending and the yard are something to do. */
+  idle?: number;
+  /** You sat up with them. The first thing that comes at them does not get there. */
+  sat?: true;
   joined: number;
   quests: number;
   kills: number;
@@ -89,6 +92,8 @@ export interface Fallen {
   day: number;
   cause: "battle" | "left" | "hollow" | "event";
   region?: RegionId;
+  /** What they had in their hand. */
+  weapon?: string;
 }
 
 export type RegionId = "marsh" | "wood" | "barrows" | "road" | "pass" | "deep";
@@ -130,6 +135,8 @@ export interface Quest {
   own?: boolean;
   /** Whom it killed, what it was, and what it took off them. */
   owed?: Debt;
+  /** Who carries the lantern, when it is not you. */
+  lead?: string;
   /** Aeris has asked to come. */
   guest?: true;
   /** It was going to be news, and then it was not. You come in where it goes wrong. */
@@ -170,6 +177,8 @@ export interface Outcome {
   item?: Item;
   banner?: string;
   trophy?: TrophyId;
+  /** Who went in front, and whether they came back with something. */
+  led?: { name: string; way: Way; found?: true };
   people: { id: string; name: string; dealt: number; healed: number; wounds: number; died: boolean; down: boolean; levels: number; corruption: number; /** Held the road for the rest. */ stayed?: true }[];
 }
 

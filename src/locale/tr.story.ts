@@ -186,6 +186,10 @@ export const storyEvents: Record<string, Scene> = {
     ["Ayakta duran herkes kapıya", "Kim yaptı diye soran yok. O sonra gelecek. Açık kapıdan sırayla çıkıyorlar, çünkü tutulacak bir kapı kalmadı."],
     ["Para sandığını at, arkasından sürgüle", "Yere düşünce yarılıyor. Tek tek topladıklarını duyuyorsun. Sonra sürgü kancalarına dönüyor. O gece iki kişi sürgüyü bekliyor, bir üçüncü de o ikisini."],
     ["Ateşi gürleyene kadar besle", "Işık avluyu bir anda baştan başa geçiyor. Sabah, ışığın durduğu yerde ayak izleri var. Basamağa çok yaklaşmışlar."]] },
+  emptyPlace: { title: "Boş yer", text: "{other} o günden beri oturmadı. Sırada artık yer var, bunu söyleyen yok.", c: [
+    ["Silahını da yanına göm", "Bu evde yalnız onun olan tek şey oydu. Kaç para ederdi, soran yok."],
+    ["Silahı {other'e} ver", "{other} ağırlığını tartıyor, bir şey demiyor. Sabaha bilenmiş."],
+    ["Yatağını kapıyı ilk çalana ver", "Kirel kapıya yazıyor. Bir sonraki bedavaya gelecek. Ötekiler önce battaniyeye bakıyor, sonra sana."]] },
   firstGrave: { title: "Ters çevrilmiş bir bardak", text: "Mezarı Kirel kazdı. Yardım istemedi. Derin, köşeleri dümdüz. {hero'in} adını tahtaya bıçakla oymuş, çabucak, bunu daha önce yapmış biri gibi. Aeris elleri yenlerinde, mezarın başında duruyor. \"Ne kadar küçük bir yer,\" diyor. Kirel bıçağı düşürüyor.\n\nİçeride biri {hero'in} bardağını yıkayıp ters koymuş. \"Bir şey söylesen iyi olur,\" diyor Kirel. \"Ne dediğin pek önemli değil. Sonradan, bir şey söylendi diyebilmek istiyorlar.\"", c: [
     ["{hero'in} adını söyle, burada ne yaptığını anlat", "Açıkça söylüyorsun. Biri senin bilmediğin bir şey ekliyor. Biri bir kere gülüyor, sonra utanıyor, sonra yapılacak işler var."],
     ["\"Bunu daha önce de yapmışsın.\"", "\"Adam gömdüm,\" diyor Kirel. \"Kim gömmedi?\" Ellerini yıkamaya gidiyor. Uzun uzun yıkıyor, dirseklerine kadar, sağlam kolu da, ötekini de."]] },

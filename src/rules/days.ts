@@ -4,14 +4,16 @@ import { CHAPTER_DAYS, GRAND_MONTHS, OLD_CAPTAIN_DAY, RAID_DAYS } from "../conte
 import { BOSSES, LAST, LONG_NIGHT, REGIONS, REGION_IDS, ROOM_IDS } from "../content/world";
 import { certain, finish, heroes, startBattle, type Battle } from "./battle";
 import { castEvent, delveRoom, partyOf, rollEvent, worstRegion } from "./events";
-import { emberMax, hollowsStir, log, refreshShop, turnHollow } from "./guild";
+import { canWear, emberMax, hollowsStir, log, refreshShop, turnHollow } from "./guild";
+import { LANTERN } from "../content/lantern";
+import { carrier, wayOf } from "./lantern";
 import { anyKeeper, mayGo, others, setKeeper, sit, type KeeperChoice } from "./keeper";
 import { ORIGIN } from "../content/keeper";
 import { FAVOR, newFavor, newRivals, POWER_IDS, POWERS } from "../content/powers";
 import { HEALER, SCOUT, TAPROOM, TEACHER } from "../content/staff";
 import { here, rankOf, seeking } from "./company";
 import { isCold, please, powersCall, ringQuest, ringToday, rivalsWork, standsBy, takenByWolf } from "./outside";
-import { addBond, bondOf, BOND_FRIEND, cleanest, giveXp, isKeeper, KEEPER, levelOf, makeAdventurer, maxHp, newcomer, ownMods, partyMods, taint, wageOf } from "./people";
+import { addBond, bondOf, BOND_FRIEND, cleanest, giveXp, isKeeper, KEEPER, levelOf, makeAdventurer, maxHp, newcomer, ownMods, partyMods, taint, wageOf, warm } from "./people";
 import { bossQuest, owedQuest, canSend, DIFFICULTY, makeItem, newBanner, openRegions, partyLimit, reclaimQuest, refillBoard, setupFor, siegeQuest, titleKey } from "./quests";
 import { FAME_PAY, monthOf, NODE, POTION, TROPHY, type TrophyId } from "../content/guild";
 import { agentBack, drill, has, mount, trophies } from "./lodge";
@@ -60,13 +62,14 @@ function refreshCandidates(g: Game) {
 }
 export const payroll = (g: Game) => Math.round(g.roster.reduce((sum, a) => sum + wageOf(a), 0) * (has(g, "table") ? 1 - NODE.table / 100 : 1) * (1 + FAME_PAY * Math.max(0, monthOf(g.day) - 4)));
 
-export function send(g: Game, questId: string, party: string[], own = false): boolean {
+export function send(g: Game, questId: string, party: string[], own = false, lead?: string): boolean {
   const q = g.board.find((x) => x.id === questId);
   const people = party.map((id) => g.roster.find((a) => a.id === id));
   if (!q || !isOpen(g, "board") || !party.length || party.length > partyLimit(g, q) || !canSend(g, q) || people.some((a) => !a || !mayGo(a, q)) || (q.hero && !party.includes(q.hero))) return false;
   g.board = g.board.filter((x) => x !== q);
   q.party = [...party];
   q.own = own;
+  q.lead = lead;
   q.started = g.day;
   q.arrives = g.day + q.days;
   for (const a of people) a!.questId = q.id;
@@ -189,6 +192,7 @@ export function endDay(g: Game): boolean {
     const dead = event === "firstGrave" ? g.fallen.find((f) => f.cause === "battle")?.who.id : undefined;
     if (dead || event !== "firstGrave") g.pending.push({ t: "event", event, hero: dead });
   }
+  emptyPlace(g);
   g.pending.push(...tale);
   if (g.day > 2 && !g.pending.length && chance(g, 42)) house(g);
 
@@ -213,6 +217,22 @@ export function endDay(g: Game): boolean {
   return true;
 }
 
+/** The morning after. Whoever they were, it was written down when they came, and somebody in the house was fond of them. */
+function emptyPlace(g: Game) {
+  delete g.flags.theirs;
+  delete g.flags.heir;
+  if (g.pending.length > 1) return;
+  const friend = (a: Adventurer) => others(g).filter((b) => bondOf(g, a.id, b.id) >= BOND_FRIEND).sort((x, y) => bondOf(g, a.id, y.id) - bondOf(g, a.id, x.id))[0];
+  // One a night. The first of them has been told already, over the grave.
+  const f = g.fallen.filter((x) => x.cause === "battle" && x.who.cast && g.day - x.day <= 2 && !g.flags[`told:${x.who.id}`] && !g.pending.some((p) => p.t === "event" && p.hero === x.who.id)).sort((x, y) => (friend(y.who) ? 1 : 0) - (friend(x.who) ? 1 : 0))[0];
+  if (!f) return;
+  g.flags[`told:${f.who.id}`] = 1;
+  const other = friend(f.who);
+  const weapon = g.stash.find((i) => i.uid === f.weapon);
+  if (weapon) g.flags.theirs = 1;
+  if (weapon && other && !other.questId && canWear(other, weapon)) g.flags.heir = 1;
+  g.pending.push({ t: "event", event: "emptyPlace", hero: f.who.id, other: other?.id });
+}
 /** Something that happens to the house, and to nobody in particular. */
 function house(g: Game): boolean {
   const e = g.day > 2 ? rollEvent(g, "tavern") : undefined;
@@ -222,7 +242,7 @@ function house(g: Game): boolean {
   return true;
 }
 /** Nights that belong to something else. */
-const SPOKEN_FOR = [27, 52, 56, 62, 68, 74];
+const SPOKEN_FOR = [23, 27, 36, 43, 52, 56, 62, 68, 74];
 function raid(g: Game): boolean {
   const last = g.day === RAID_DAYS.at(-1);
   // Safe roads let nothing through, and that is worth knowing. The last time they have not come for the silver.
@@ -263,7 +283,9 @@ function confide(g: Game, back?: Adventurer[], sure = false): boolean {
 /** An evening with one of them. If there is something they have been meaning to say, they say it. */
 export function sitWith(g: Game, id: string): boolean {
   if (!sit(g, id)) return false;
-  confide(g, g.roster.filter((a) => a.id === id), true);
+  // The first evening is for finding out what to talk about.
+  const n = g.flags[`sat:${id}`] ?? 0;
+  if (!n || !confide(g, g.roster.filter((a) => a.id === id), true)) g.flags[`sat:${id}`] = n + 1;
   return true;
 }
 
@@ -285,11 +307,18 @@ function oldCaptain(g: Game) {
   g.pending.push({ t: "event", event: old ? "captainYours" : "oldCaptain", hero: who.id });
 }
 
+/** The share of the warmth over fifty that goes again every night, and how long anybody sits by a fire before they ask what they were hired for. */
+const COOLS = 0.1;
+const RESTLESS = { after: 3, most: 5 };
 function overnight(g: Game, a: Adventurer, report: DayReport) {
   const mods = ownMods(a);
   const away = !!a.questId;
-  a.loyalty = clamp(a.loyalty + [-2, 0, 2][a.pay + 1] + (mods.loyaltyDay ?? 0) + (away ? 0 : g.rooms.bar * 0.5) + (g.flags.cat && !away ? 0.25 : 0) + (g.flags["origin:fiddler"] ? 0.7 : 0) + (away ? 0 : TAPROOM.loyalty[rankOf(g, "aeris")])
+  warm(a, (mods.loyaltyDay ?? 0) + (away ? 0 : g.rooms.bar * 0.5) + (g.flags.cat && !away ? 0.25 : 0) + (g.flags["origin:fiddler"] ? 0.7 : 0) + (away ? 0 : TAPROOM.loyalty[rankOf(g, "aeris")])
     - (POWER_IDS.some((p) => POWERS[p].sends === a.cls && isCold(g, p)) ? 1 : 0));
+  if (!isKeeper(a)) {
+    a.idle = away || a.train || a.wounds > 0 ? 0 : (a.idle ?? 0) + 1;
+    a.loyalty = clamp(a.loyalty - Math.max(0, a.loyalty - 50) * COOLS - Math.min(RESTLESS.most, Math.max(0, a.idle - RESTLESS.after)));
+  }
   // Once it is in, it grows by one a day. Somewhere to kneel is what turns it round.
   if (a.corruption > cleanest(a) && a.corruption < 100) taint(a, a.corruption + 1 - (away ? 0 : g.rooms.shrine * 3));
   if (away) return;
@@ -452,6 +481,13 @@ export function finishBattle(g: Game, questId: string, b: Battle): boolean {
 function conclude(g: Game, q: Quest, r: Result) {
   g.pending.shift();
   g.active = g.active.filter((x) => x !== q);
+  const lead = carrier(q, r.people.map((p) => p.a));
+  const way = lead && wayOf(lead);
+  if (way) {
+    r.gold = Math.round(r.gold * LANTERN[way].gold);
+    if (r.win && !r.items.length && chance(g, LANTERN[way].find)) r.items.push(makeItem(g, chance(g, 40) ? "uncommon" : "common"));
+    g.flags[`led:${lead.id}`] = 1;
+  }
   // Nobody down and hardly a scratch is worth a good deal. Everybody down is talked about for as long.
   const fought = q.kind !== "delve" && q.kind !== "siege";
   const grade: Outcome["grade"] = !fought ? undefined : r.win ? (r.people.every((p) => !p.down) && r.people.reduce((n, p) => n + p.hp, 0) / r.people.length >= 0.72 ? "great" : undefined) : r.people.every((p) => p.down) ? "ruin" : undefined;
@@ -463,6 +499,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   if (grade === "ruin") g.rep = Math.max(0, g.rep + rep);
   const region = g.regions[q.region];
   const out: Outcome = { questId: q.id, kind: q.kind, region: q.region, title: q.title, boss: q.boss, hollowId: q.hollowId, tale: q.tale, owed: q.owed, sponsor: q.sponsor, rival: q.rival, win: r.win, grade, recalled: r.recalled, gold: r.gold, xp: r.xp, rep, item: r.items[0], people: [] };
+  if (lead) out.led = { name: lead.name, way: way!, found: way === "alone" && !!r.items.length || undefined };
   g.gold += r.gold;
   g.totals.gold += r.gold;
   g.stash.push(...r.items);
@@ -483,15 +520,16 @@ function conclude(g: Game, q: Quest, r: Result) {
     a.kills += p.kills;
     g.totals.kills += p.kills;
     const max = maxHp(a);
-    const lost = p.down && q.kind !== "siege" && !first && !ring && chance(g, DIFFICULTY[g.difficulty].death * (r.win ? 0.3 : 1) * (1 - HEALER.saves[rankOf(g, "braneth")]));
+    const lost = p.down && way !== "home" && q.kind !== "siege" && !first && !ring && chance(g, DIFFICULTY[g.difficulty].death * (r.win ? 0.3 : 1) * (1 - HEALER.saves[rankOf(g, "braneth")]));
     const stayed = r.stays === a.id;
     const died = stayed || (lost && !isKeeper(a));
     if (lost && !died) carried = true;
-    a.wounds = Math.min(max - 1, Math.round((1 - Math.min(1, p.hp + (r.win && !p.down && q.kind !== "delve" ? 0.12 : 0))) * max * (ring ? 0.4 : 1)));
+    a.wounds = Math.min(max - 1, Math.round((1 - Math.min(1, p.hp + (r.win && !p.down && q.kind !== "delve" ? 0.12 : 0) - (way ? LANTERN[way].spent : 0))) * max * (ring ? 0.4 : 1)));
     delete a.rested;
     const corruption = Math.round(foul * (0.7 + next(g) * 0.6) * Math.max(0.1, 1 + (partyMods(a, people, g).corruptPct ?? 0) / 100) * (r.win ? 1 : 1.5)) + (r.rose ? SEEN_HER : 0);
     taint(a, a.corruption + corruption);
-    a.loyalty = clamp(a.loyalty + (r.win ? 4 : grade === "ruin" ? -8 : -5));
+    warm(a, r.win ? 5 : grade === "ruin" ? -8 : -5);
+    delete a.sat;
     // The order can see it on them, and does not like who is sending them out.
     if (r.win && a.corruption >= 50 && !isKeeper(a)) please(g, "temple", -1);
     // Watching you do it is worth a good deal more than being told.
@@ -499,7 +537,7 @@ function conclude(g: Game, q: Quest, r: Result) {
     if (died) dead.push(a);
     out.people.push({ id: a.id, name: a.name, dealt: p.dealt, healed: p.healed, wounds: Math.round((a.wounds / max) * 100), died, down: p.down, levels, corruption, ...(stayed && { stayed }) });
   }
-  for (const x of r.people) for (const y of r.people) if (x.a.id < y.a.id) addBond(g, x.a.id, y.a.id, r.win ? 8 : 11);
+  if (way !== "alone") for (const x of r.people) for (const y of r.people) if (x.a.id < y.a.id) addBond(g, x.a.id, y.a.id, r.win ? 8 : 11);
   for (const a of dead) mourn(g, a, q, r.stays === a.id ? 99 : foul);
   // Whatever did it took what was in their hand. In a few nights somebody will have seen it.
   const by = r.win || ["raid", "siege", "tourney"].includes(q.kind) || g.debt || g.board.some((x) => x.owed) ? undefined : r.people.find((p) => p.by && p.by !== q.owed?.enemy && g.fallen.some((f) => f.who.id === p.a.id && f.cause === "battle"));
@@ -595,6 +633,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   const buried = dead.find((a) => g.fallen.some((f) => f.who.id === a.id && f.cause === "battle"));
   if (buried && !g.seen.includes("firstGrave")) {
     g.seen.push("firstGrave");
+    g.flags[`told:${buried.id}`] = 1;
     // It is not told in the same breath as somebody else's news. He digs, and it waits for the morning.
     if (g.pending.some((p, i) => i > 0 && p.t === "event" && EVENTS[p.event].at === "story")) g.flags["follow:firstGrave"] = g.day + 1;
     else g.pending.push({ t: "event", event: "firstGrave", hero: buried.id });
@@ -611,7 +650,7 @@ function mourn(g: Game, a: Adventurer, q: Quest, foul: number) {
   if (foul >= 9 && !g.flags["origin:sexton"] && (foul === 99 || chance(g, 45 + a.corruption / 2))) turnHollow(g, a, q.region);
   else {
     for (const i of Object.values(a.gear)) if (i) g.stash.push(i);
-    g.fallen.push({ who: { ...a, gear: {} }, day: g.day, cause: "battle", region: q.region });
+    g.fallen.push({ who: { ...a, gear: {} }, day: g.day, cause: "battle", region: q.region, weapon: a.gear.weapon?.uid });
     log(g, "fell", { name: a.name, region: q.region });
   }
   // Everybody has somebody. Hers was a mage.

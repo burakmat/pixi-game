@@ -28,8 +28,8 @@ export const origin: Record<string, { name: string; said: string; was: string; s
   sellsword: { name: "Kiralık kılıç", said: "\"Kılıcımı kiraya verirdim. Büyük bir kılıçtı.\"", was: "Babanın demirhanesinden boyuna uzun gelen bir kılıçla çıktın. Birkaç yıla kalmadı, uzun gelmez oldu.", style: "Önde durur, geniş savurur. Üçüne birden yetişir, ötekileri de harekete geçirir." },
 };
 export const chat = {
-  you: "Sen", ask: { mood: "Nasılsın, idare ediyor musun?", aeris: "Aeris hakkında ne düşünüyorsun?", fear: "Neden korkuyorsun?", teach: "Şunu nasıl yaptığını göster", sit: "Yanında biraz otur", book: "Deftere bak" },
-  sitTip: "Gecede bir kez. Sana daha çok güvenirler, bazı geceler bir şeyler de anlatırlar.",
+  you: "Sen", ask: { mood: "Nasılsın, idare ediyor musun?", aeris: "Aeris hakkında ne düşünüyorsun?", teach: "Şunu nasıl yaptığını göster", sit: "Yanında biraz otur", book: "Deftere bak" },
+  sitTip: "Gecede bir kez. Sana daha çok güvenirler, bir sonraki dövüşte yiyecekleri ilk darbe de boşa gider.",
   sitDone: "Bu gece zaten biriyle oturdun.", teachTip: "{move}. Bunlardan yalnız birini aklında tutabilirsin.", teachHave: "Bunu artık yapabiliyorsun: {move}.", teachWait: "Sana daha çok güvenmesi gerek. Sadakat {n}, gereken {of}.",
   bye: "Kendi haline bırak",
   friend: { goal: "Yapılacak ne var?", work: "İşler nasıl?", night: "O geceden ne hatırlıyorsun?", kirel: "Kirel hakkında ne düşünüyorsun?", better: "Daha iyisi için neye ihtiyacın var?" },
@@ -44,6 +44,7 @@ export const chat = {
     fine: ["\"İyi sayılırım,\" diyor, buna kendi de şaşmış gibi.", "\"Karnım tok. Bir yanım sıcak.\" Dönüyor, öbür yanı da ısınsın diye."],
     new: ["\"Hangi basamak gıcırdıyor, onu öğreniyorum daha,\" diyor. \"Bana bir iki gün ver.\""],
     hurt: ["\"İdare eder,\" diyor, sargıyı görmeyesin diye yan dönüyor."],
+    restless: ["\"Bu evin bütün basamaklarını ezberledim,\" diyor. \"Sor birini.\"", "Silahını bileye bileye inceltmiş. \"Yarın mı artık?\" diyor."],
     unhappy: ["Sana değil ateşe bakıyor. \"Nereye giderdim, onu düşünüyordum,\" diyor. \"Hepsi bu. Düşünüyordum.\""],
     corrupt: ["Cevap vermeden önce biraz fazla bekliyor. \"Affedersin,\" diyor. \"Bunu bana zaten sordun sanıyordum.\""],
     happy: ["\"Uyudum,\" diyor, haber verir gibi. \"Hiç uyanmadan. Bu evde bu en son kimin başına geldi?\""],

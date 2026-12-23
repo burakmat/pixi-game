@@ -198,6 +198,7 @@ export class Tavern implements Scene {
   private nextBark = 3500;
   private nextStroll = 9000;
   private seats = new Map<string, number>();
+  private cups: Sprite[] = [];
   private banners = new Container();
   private quiet = calm();
   private ended = false;
@@ -403,6 +404,20 @@ export class Tavern implements Scene {
         }, late++ * 450 + 300);
       }
     }
+    // Nobody sits there for a while. Somebody has washed the cup, and put it back upside down.
+    for (const c of this.cups.splice(0)) c.destroy();
+    const taken = [...this.seats.values()];
+    g.fallen.filter((f) => f.cause === "battle" && f.day > 0 && g.day - f.day < 7).slice(-3).forEach((_, i) => {
+      const n = SEAT_ORDER.filter((s) => !taken.includes(s))[i];
+      if (n === undefined) return;
+      const s = new Sprite(tex("i:cup", () => icon("cup")));
+      s.anchor.set(0.5);
+      s.scale.set(0.9, -0.9);
+      s.position.set(SEATS[n].x, SEATS[n].row + 24);
+      s.zIndex = SEATS[n].row + 61;
+      this.floor.addChild(s);
+      this.cups.push(s);
+    });
     for (const [id] of this.strangers) if (!g.candidates.some((c) => c.id === id)) this.drop(this.strangers, id);
     g.candidates.forEach((c) => {
       if (this.strangers.has(c.id)) return;

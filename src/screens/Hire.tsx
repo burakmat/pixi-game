@@ -3,6 +3,7 @@ import { play } from "../audio/audio";
 import { act, getState, set, useStore } from "../game/store";
 import { low, t } from "../locale";
 import { guess, rankOf, seek, seeking, vouches } from "../rules/company";
+import { ORRIN } from "../content/cast";
 import { TRAITS } from "../content/people";
 import { CLASSES, type Adventurer } from "../rules/types";
 import { askingPrice, hire, rosterCap } from "../rules/guild";
@@ -12,7 +13,7 @@ import { derive, isKeeper, levelOf, wageOf } from "../rules/people";
 import { isOpen } from "../rules/story";
 import { Button, first, Gifts, Icon, Panel, Portrait, Tip, Trait, useKeys, what } from "./ui";
 
-export const story = (a: Adventurer) => (isKeeper(a) ? t(`origin.${unpackFace(a.look).origin}.was`) : a.cast ? t(`cast.${a.cast}.story`) : t(`ui.stranger.${Math.abs(a.look) % 4}`));
+export const story = (a: Adventurer) => (isKeeper(a) ? t(`origin.${unpackFace(a.look).origin}.was`) : a.cast ? t(`cast.${a.cast}.story`) : a.look === ORRIN ? t("ui.orrin") : t(`ui.stranger.${Math.abs(a.look) % 4}`));
 
 export function Hire() {
   const s = useStore();

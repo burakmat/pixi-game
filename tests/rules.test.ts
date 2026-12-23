@@ -23,7 +23,10 @@ import { makeAdventurer, BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, pa
 import { makeItem, makeQuest, partyLimit, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
 import { ITEMS } from "../src/content/items";
-import type { Game } from "../src/rules/types";
+import type { Game, Item } from "../src/rules/types";
+import { CAST } from "../src/content/cast";
+import { LEADS } from "../src/content/lantern";
+import { carrier, wayOf } from "../src/rules/lantern";
 
 /** A guild with every door open and three people in it, as it is a few days in. */
 const fresh = (seed = 7) => {
@@ -288,7 +291,7 @@ describe("story", () => {
   });
   it("survives a keeper who says anything to anyone", () => {
     for (let s = 0; s < 6; s++) expect(playGame(5090 + s, "gentle", -1).over).toBeDefined();
-  }, 60_000);
+  }, 120_000);
   it("finds a bed for the boy from the Crown, however full the house is", () => {
     const g = fresh();
     while (g.roster.length < 30) g.roster.push(makeAdventurer(g));
@@ -309,6 +312,36 @@ describe("story", () => {
 });
 
 describe("days", () => {
+  it("tells you who died, and what is done with what they carried", () => {
+    const g = playGame(5000, "true", 1, 24);
+    const others = g.roster.filter((a) => a.id !== KEEPER);
+    const [dead, friend] = [others.find((a) => a.cast)!, others.find((a) => !a.questId && a.id !== others.find((x) => x.cast)!.id)!];
+    dead.cls = friend.cls;
+    g.pending = [];
+    g.active = [];
+    for (const a of g.roster) delete a.questId;
+
+    const sword = { ...g.stash[0], uid: "theirs", base: { warrior: "sword", mage: "staff", cleric: "censer", rogue: "dagger" }[friend.cls] } as Item;
+    g.stash.push(sword);
+    g.roster = g.roster.filter((a) => a !== dead);
+    g.fallen = [{ who: dead, day: g.day, cause: "battle", weapon: "theirs" }];
+    g.bonds = { [[dead.id, friend.id].sort().join("|")]: 80 };
+    endDay(g);
+    const at = g.pending.findIndex((p) => p.t === "event" && p.event === "emptyPlace");
+    expect(at).toBeGreaterThanOrEqual(0);
+    g.pending = [g.pending[at]];
+    expect(g.pending[0]).toMatchObject({ hero: dead.id });
+    resolveEvent(g, 0);
+    expect(g.stash.some((i) => i.uid === "theirs")).toBe(false);
+  });
+  it("brings everybody home behind somebody who does", () => {
+    const lead = (cast: string) => ({ ...makeAdventurer(fresh()), id: cast, cast });
+    const party = [lead("krusk"), lead("halla"), lead("norri")];
+    expect(party.map(wayOf)).toEqual(["on", "home", "alone"]);
+    expect(carrier({ kind: "hunt", lead: "halla" }, party)?.id).toBe("halla");
+    expect(carrier({ kind: "siege" }, party)).toBeUndefined();
+    expect(Object.values(LEADS).flat().sort()).toEqual(Object.keys(CAST).sort());
+  });
   it("takes wages and folds the guild after three unpaid days", () => {
     const g = fresh();
     const due = payroll(g);

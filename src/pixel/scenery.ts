@@ -379,11 +379,17 @@ export function skyFlame(): Px {
   rows.forEach((w, y) => { for (let x = -w + 1; x < w; x++) p.dot(4 + x + (y < 4 && y % 2 ? 1 : 0), y, c[Math.min(3, Math.abs(x) + (y < 5 ? 1 : 0))]); });
   return p;
 }
+/** The small ones, that nobody ever gave a name to. They are apart, because they can go out as well. */
+export function specks(): Px {
+  const p = new Px(VIEW_W, VIEW_H);
+  // Nothing low enough to stand in front of the hills.
+  for (let i = 0; i < 130; i++) p.dot(noise(i, 1, 77) * VIEW_W, noise(i, 2, 77) ** 1.4 * 70, noise(i, 3, 77) > 0.9 ? "#7c88a4" : "#343a54");
+  return p;
+}
 /** The Vale by night: most of it is sky. The ground is dark, because that is where the words go. */
 export function vale(): Px {
   const p = new Px(VIEW_W, VIEW_H);
   gradient(p, 0, 112, ["#06050f", "#090814", "#0e0c1e", "#15152a", "#1e2440", "#2c3858"]);
-  for (let i = 0; i < 130; i++) p.dot(noise(i, 1, 77) * VIEW_W, noise(i, 2, 77) ** 1.4 * 92, noise(i, 3, 77) > 0.9 ? "#7c88a4" : "#343a54");
   horizon = 108;
   ridge(p, 104, 40, 74, 31, "#12162a", "#343e5c", 3);
   ridge(p, 110, 20, 46, 12, "#171d32", "#46526e", 2);

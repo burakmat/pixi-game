@@ -178,7 +178,7 @@ export function unitFromAdventurer(a: Adventurer, mods: Mods, id: number, side: 
   return {
     ...fresh(), id, side, who: a.id, cls: a.cls, cast: a.cast, name: a.name, level: levelOf(a), boss: false, tile: -1,
     hp: Math.max(1, d.hp - a.wounds), maxHp: d.hp, shield: Math.round((d.hp * (mods.startShield ?? 0)) / 100),
-    atk: d.atk, armor: d.armor, dodge: d.dodge, flank: d.flank, move: d.move, mods, kit: kitOf(a),
+    atk: d.atk, armor: d.armor, dodge: d.dodge, flank: d.flank, move: d.move, mods, kit: kitOf(a), ward: !!a.sat,
   };
 }
 /** What yours carry adds up faster than their levels do, so what comes against them has to as well. */

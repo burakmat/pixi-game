@@ -20,6 +20,17 @@ export const trophy = {
   grukthak: "Gruk'thak's jaw", redLedger: "The Ledger's scales", barrowKing: "The Barrow King's crown",
   salt: "The Salt Road cup", bell: "The Ninth Bell cup", wolf: "The painted shield", widow: "The Widow's cup",
 };
+export const way = {
+  home: ["Brings them home", "Nobody who goes down is left there. A quarter less gold: they drop what is heavy."],
+  on: ["Does not stop", "A third more gold. Everybody comes back the worse for it."],
+  alone: ["Walks ahead", "Now and then there is something extra. Nobody gets to know anybody."],
+  unknown: "You have not seen {name} lead anybody yet.",
+};
+export const led = {
+  home: { win: "{name} turned them round as soon as it was done. Everybody is here. Some of the gold is not.", loss: "{name} would not leave anybody. It took all night." },
+  on: { win: "{name} did not stop when it was done. They are all limping, and the purse is heavy.", loss: "{name} gave the word to go on, and then gave it again." },
+  alone: { found: "{name} came in by the other door, with something that nobody had asked about.", quiet: "{name} walked a hundred steps ahead the whole way. Nobody talked." },
+};
 export const agent = {
   look: ["Have somebody look", "If it goes well you meet them better prepared in the ring at Harl, and once Kirel is silver, somebody of theirs may be willing to change houses."],
   spoil: ["Have something go wrong", "If it goes well they lose renown. If it does not, you do, and the Crown hears about it."],
@@ -40,7 +51,8 @@ export const ui = {
   owed: "What killed {name} has been seen.",
   stained: "{who} has the dark in their hands, and has not once left the house.",
   kirelPays: "Hire. It is paid for",
-  loyalTip: "At zero they pack and leave. Pay, wins and a good bar raise it.",
+  loyalTip: "At zero they pack and leave. Wins, evenings with you and a good bar raise it. Nights with nothing to do wear it away.",
+  restless: "{n} nights at home", lantern: "Who carries the lantern?", tidy: "Let them see to it", tidyTip: "Everybody works on what their trade needs, and takes the best there is in the chest. Skills and paths stay yours to choose.", sellRest: "Mavren sells the {count} that nobody would wear, for {n}", orrin: "He was raised to be a month. He folds his blanket square every morning, and asks whom he should give it back to.",
   taintTip: "For every 10 they have 2 more of what they are best at, and 1 less Constitution. It grows by one a day until something is done about it. From 40 they sometimes hit friends, and Saint Orrin's takes it badly from 50. At 100 they walk out into the dark, and come back as something else.",
 };
 export const outcome = {

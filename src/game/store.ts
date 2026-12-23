@@ -133,7 +133,7 @@ export function concludeBattle(questId: string, b: Battle) {
 }
 
 /** Scenes in which nobody would want a tune. */
-const HUSHED = new Set(["towerLog", "aerisSong", "whoFollows", "theGrave", "oneTable", "wishQuiet", "wishRaise", "wishLighten", "whatYouKilled", "lastVerse", "aerisAsks", "aerisFinds", "bringHerHome", "sheWalksHome", "lastEvening"]);
+const HUSHED = new Set(["towerLog", "aerisSong", "whoFollows", "theGrave", "atTheDoor", "supperForTwo", "starsOut", "twelfth", "emptyPlace", "oneTable", "wishQuiet", "wishRaise", "wishLighten", "whatYouKilled", "lastVerse", "aerisAsks", "aerisFinds", "bringHerHome", "sheWalksHome", "lastEvening"]);
 
 /** What should be playing follows from the state, so no screen has to remember to change it. */
 export function score(s: State) {

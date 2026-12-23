@@ -34,6 +34,8 @@ export type Effect =
   | { k: "gift" | "lose"; base: string }
   /** Three things out of the stash go into the fire, and one comes out. */
   | { k: "forge" }
+  /** What the dead one carried: into the ground, or on somebody else's back. */
+  | { k: "bury" | "inherit" }
   | { k: "promise"; id: PromiseId }
   | { k: "mood"; id: MoodId }
   | { k: "leave" }
@@ -302,6 +304,11 @@ export const EVENTS: Record<string, EventDef> = {
     { win: [{ k: "raid" }] },
     { gold: 130, win: [{ k: "rep", n: -6 }] },
     { embers: 2, win: [{ k: "loyalty", who: "all", n: 5 }] },
+  ] },
+  emptyPlace: { at: "story", hero: "any", choices: [
+    { needs: "theirs", win: [{ k: "bury" }, { k: "loyalty", who: "all", n: 8 }] },
+    { needs: "heir", win: [{ k: "inherit" }] },
+    { win: [{ k: "flag", flag: "freeBed" }, { k: "loyalty", who: "all", n: -4 }] },
   ] },
   firstGrave: { at: "story", hero: "any", speaker: "kirel", choices: [{ win: [{ k: "loyalty", who: "all", n: 6 }] }, { win: [{ k: "embers", n: 1 }] }] },
   shamanFire: { at: "story", opens: ["banners"], clues: ["flee"], choices: [

@@ -37,6 +37,7 @@ const mood = (g: Game, a: Adventurer) => {
   if (g.fallen.some((f) => f.cause !== "left" && f.day > 0 && g.day - f.day < 4)) return "grief";
   if (a.loyalty < 35) return "unhappy";
   if (g.day - a.joined < 2) return "new";
+  if ((a.idle ?? 0) > 3) return "restless";
   return a.loyalty > 78 ? "happy" : "fine";
 };
 function Person({ g, a }: { g: Game; a: Adventurer }) {
@@ -48,7 +49,6 @@ function Person({ g, a }: { g: Game; a: Adventurer }) {
   const once = (k: string, text: () => string) => () => { setAsked([...asked, k]); return text(); };
   const asks: Ask[] = [
     { label: t("chat.ask.mood"), go: once("mood", () => any(`chat.mood.${mood(g, a)}`)) },
-    ...(["aeris", "fear"] as const).filter(() => g.day > 1).map((k) => ({ label: t(`chat.ask.${k}`), go: once(k, () => own?.[k] ?? t(`chat.stranger.${k}`)) })),
     ...(move ? [{
       label: t("chat.ask.teach"), icon: "book", shut: has || a.loyalty < TEACH_AT,
       note: has ? t("chat.teachHave", { move: moveName(move) }) : a.loyalty < TEACH_AT ? t("chat.teachWait", { n: Math.round(a.loyalty), of: TEACH_AT }) : <Tip content={<MoveText k={move} atk={derive(keeperOf(g)).atk} />}>{t("chat.teachTip", { move: moveName(move) })}</Tip>,
@@ -61,7 +61,9 @@ function Person({ g, a }: { g: Game; a: Adventurer }) {
         play("heal");
         // Now and then this is when they tell you.
         if (getState().game!.pending.length) return close();
-        return any("chat.sat");
+        // The first evening it is about her, the second about themselves. After that you know each other.
+        const k = (["aeris", "fear"] as const)[getState().game!.flags[`sat:${a.id}`] - 1];
+        return k ? own?.[k] ?? t(`chat.stranger.${k}`) : any("chat.sat");
       },
     },
     ...(isOpen(g, "book") ? [{ label: t("chat.ask.book"), go: () => { play("page"); set({ panel: "book", focus: a.id }); } }] : []),

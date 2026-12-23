@@ -1,7 +1,8 @@
 import { REGIONS } from "../content/world";
 import { EVENTS, type Choice, type Effect, type EventDef, type Who } from "../content/events";
+import { ORRIN } from "../content/cast";
 import { others } from "./keeper";
-import { addBond, bondOf, BOND_FRIEND, giveXp, isKeeper, KEEPER, LEVEL_XP, levelOf, POINTS_PER_LEVEL, newcomer, makeAdventurer, maxHp, ownMods, partyMods, taint, totalStats } from "./people";
+import { addBond, bondOf, BOND_FRIEND, giveXp, isKeeper, KEEPER, LEVEL_XP, levelOf, POINTS_PER_LEVEL, newcomer, makeAdventurer, maxHp, ownMods, partyMods, taint, totalStats, warm } from "./people";
 import { bandQuest, houseQuest, makeItem, makeQuest, newBanner, raidQuest, taleQuest } from "./quests";
 import { int, pick, shuffle, weighted } from "./rng";
 import { SLOTS, type Adventurer, type Game, type Item, type Pending, type Quest, type RegionId, type StatKey } from "./types";
@@ -12,7 +13,7 @@ import { promise } from "./promises";
 import { MOODS } from "../content/promises";
 import { CLASS } from "../content/people";
 import { RARITY } from "../content/items";
-import { emberMax, log, rosterCap, turnHollow } from "./guild";
+import { emberMax, equip, log, rosterCap, turnHollow } from "./guild";
 
 type EventPending = Extract<Pending, { t: "event" }>;
 type DelvePending = Extract<Pending, { t: "delve" }>;
@@ -209,6 +210,8 @@ function dropEarlyArrivals(g: Game) {
   });
 }
 
+/** What the one it is about had in their hand. */
+const theirs = (g: Game, p: EventPending | DelvePending) => { const f = g.fallen.find((x) => x.who.id === p.hero); return g.stash.find((i) => i.uid === f?.weapon); };
 function spend(g: Game, n: number, r: EventResult) {
   g.gold -= n;
   r.changes.push({ k: "gold", n: -n });
@@ -255,7 +258,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       break;
     }
     case "loyalty":
-      for (const a of people(g, p, e.who)) a.loyalty = clamp(a.loyalty + e.n);
+      for (const a of people(g, p, e.who)) warm(a, e.n);
       r.changes.push({ k: "loyalty", n: e.n, who: nameFor(g, p, e.who) });
       break;
     case "corruption":
@@ -304,8 +307,10 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
         break;
       }
       const want = { cls: e.cls, level: Math.min(LEVEL_XP.length - 2, 1 + Math.floor(g.day / 9)) + (e.up ?? 0), quality: 1 };
-      const a = e.named ? { ...makeAdventurer(g, { ...want, race: "human" }), name: e.named } : newcomer(g, want);
+      // Nineteen, hardly any beard, and black to the hairline.
+      const a = e.named ? { ...makeAdventurer(g, { ...want, race: "human" }), name: e.named, look: ORRIN, traits: ["ironwill"], corruption: 45 } : newcomer(g, want);
       a.loyalty = 65;
+      a.joined = g.day;
       g.roster.push(a);
       r.changes.push({ k: "recruit", who: a.name, id: a.id });
       log(g, "joined", { name: a.name });
@@ -348,6 +353,19 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       g.stash = g.stash.filter((i) => i.base !== e.base);
       for (const a of g.roster) for (const slot of SLOTS) if (a.gear[slot]?.base === e.base) delete a.gear[slot];
       r.changes.push({ k: "lost", id: e.base });
+      break;
+    }
+    case "bury": {
+      const i = theirs(g, p);
+      if (i) g.stash = g.stash.filter((x) => x !== i);
+      break;
+    }
+    case "inherit": {
+      const i = theirs(g, p);
+      const to = people(g, p, "other")[0];
+      if (!i || !to || !equip(g, to.id, i.uid)) break;
+      if (!to.traits.includes("vengeful")) to.traits.push("vengeful");
+      r.changes.push({ k: "item", item: i }, { k: "trait", who: to.name, id: "vengeful" });
       break;
     }
     case "forge": {

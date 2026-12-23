@@ -12,7 +12,7 @@ import { story, storyEvents } from "./tr.story";
 import { world } from "./tr.world";
 import { weave } from "./weave";
 import { companyEvents, companyFate, companyTalk, outside, ring, staff } from "./tr.company";
-import { agent, beacons, door, drink, guildEvents, outcome, tree, trophy, ui as guildUi } from "./tr.guild";
+import { agent, beacons, door, drink, guildEvents, led, outcome, tree, trophy, ui as guildUi, way } from "./tr.guild";
 import { houseEvents, mood, path, vow } from "./tr.house";
 
 const cast: Record<string, CastText> = { ...warriors, ...mages, ...clerics, ...rogues };
@@ -51,7 +51,7 @@ export const tr = {
     hpTip: "Evde günde yaklaşık %{n} iyileşir.", xpTip: "Sonraki seviyeye {n} kaldı.", xpTop: "Öğrenecek bir şeyi kalmadı.",
     health: "Can", experience: "Tecrübe", loyalty: "Sadakat", corruption: "Karanlık", lv: "Seviye {n}", abilities: "Yetenekler", points: "{n} puan", raise: "Artır: {stat}", gear: "Donanım", emptySlot: "Boş: {slot}", takeOff: "Çıkar", nothingFits: "Sandıkta uyan bir şey yok.",
     skills: "Beceriler", pickPath: "Mesleği burada ikiye ayrılıyor. Hangi yola girerse orada kalır.", master: "{n}. seviyede: {what}", daysLeft: "{n} gün", pickSkill: "Birini seç. Öteki temelli gider.", friends: "Dostlar", noFriends: "Henüz yakını yok. Birlikte işe gönder.", sworn: "Can dostu", friend: "Dost", know: "Isınıyorlar", swornTip: "Birlikte daha sert dövüşürler. Dövüşte bir kez, biri öldürücü darbeyi ötekinin yerine alır.", friendTip: "Birlikte dövüşünce %4 fazla hasar verirler.", knowTip: "Henüz dost değiller.",
-    pay: "Yevmiye", payName: ["Kısık", "Hakkı", "Cömert"], payTip: ["Dörtte bir az. Sadakat günde 2 düşer.", "Ne konuşulduysa o.", "Üçte bir fazla. Sadakat günde 2 artar."],
+    pay: "Yevmiye",
     cleanse: "Yakıp çıkar", cleanseTip: "Bir kor harca, karanlığı {n} azalt.", dismiss: "Yol ver", dismissSure: "Vedalaşılsın mı?",
     stashText: "Donanımı herkese kendi sayfasında verirsin.", stashEmpty: "Boş. İşler, inişler ve demirci doldurur.", sellFor: "Sat, {n}", noFallen: "Henüz kimse. Böyle kalsın.", isHollow: "Dışarıda, kendi yüzüyle geziyor", didLeave: "{day}. gün gitti", atRest: "Huzura kavuştu", didFall: "{region}, {day}. gün",
     hallTitle: "Konak", ofThree: "3 üzerinden {n}", next: "Sonraki:", improve: "Geliştir, {n}", build: "Yap, {n}", finished: "Tamam", noSmith: "Demircinin örsü var, koyacak yeri yok. Odalar'dan demirhaneyi yap.", forSale: "Satılık", buyFor: "Satın al, {n}", shopEmpty: "Hepsi satıldı.", shopNext: "{n} gün sonra yeni mal.",
@@ -113,7 +113,7 @@ export const tr = {
   },
   path, vow, mood,
   aim, jobs, staff, companyTalk, companyFate, outside, ring,
-  tree, trophy, agent, beacons,
+  tree, trophy, agent, beacons, way, led,
   outcome: {
     ...outcome,
     win: "Başardılar", price: "Bedeli oldu", taken: "{n} altın aldılar, kırabildiklerini de kırdılar", loss: "Kötü gitti", recalled: "Eve çağrıldılar", delveWin: "Çıktılar, cepleri dolu", delveLoss: "Taşınarak çıktılar", died: "Öldü", down: "Ağır yaralı", hurt: "%{n} yaralı", fine: "Yarasız", stayed: "Yolu tuttu",

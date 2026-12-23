@@ -172,16 +172,19 @@ export function derive(a: Adventurer, mods: Mods = ownMods(a)): Derived {
 
 export const maxHp = (a: Adventurer) => derive(a).hp;
 /** What they think of you, in four steps: dear friends ask for less, and people who have had enough ask for more, and then will not go. */
+/** Easy to win over, and hard to keep. The better somebody thinks of you, the less one more good night is worth. */
+export function warm(a: Adventurer, n: number) {
+  a.loyalty = Math.max(0, Math.min(100, a.loyalty + (n > 0 ? n * Math.min(1, ((100 - a.loyalty) / 50) ** 2) : n)));
+}
 export const standing = (a: Pick<Adventurer, "loyalty">): 0 | 1 | 2 | 3 => (a.loyalty > 75 ? 3 : a.loyalty > 50 ? 2 : a.loyalty > 25 ? 1 : 0);
 export const STANDING_PAY = [1.15, 1.15, 1, 0.9];
-export const WAGE_PAY = { "-1": 0.75, "0": 1, "1": 1.3 } as const;
 
 /** Daily wage. Grows with level, not with points spent, so building someone up is never a trap. */
 export function wageOf(a: Adventurer): number {
   if (isKeeper(a)) return 0;
   const mods = ownMods(a);
   const base = 7 + levelOf(a) * 3;
-  return Math.max(0, Math.round(base * Math.max(0, 1 + (mods.wagePct ?? 0) / 100) * WAGE_PAY[`${a.pay}`] * STANDING_PAY[standing(a)]));
+  return Math.max(0, Math.round(base * Math.max(0, 1 + (mods.wagePct ?? 0) / 100) * STANDING_PAY[standing(a)]));
 }
 export const hireCost = (a: Adventurer) => 40 + levelOf(a) * 35 + a.traits.filter((t) => TRAITS[t].good).length * 15;
 
@@ -258,7 +261,6 @@ export function makeAdventurer(g: Game, opts: Wanted = {}): Adventurer {
     points: 0,
     skills: [],
     gear: {},
-    pay: 0,
     loyalty: 55,
     corruption: 0,
     wounds: 0,

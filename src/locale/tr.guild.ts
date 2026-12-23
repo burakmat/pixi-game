@@ -20,6 +20,17 @@ export const trophy = {
   grukthak: "Gruk'thak'ın çene kemiği", redLedger: "Kızıl Defter'in terazisi", barrowKing: "Höyük Kralı'nın tacı",
   salt: "Tuz Yolu kupası", bell: "Dokuzuncu Çan kupası", wolf: "Boyalı kalkan", widow: "Dul'un kupası",
 };
+export const way = {
+  home: ["Eve getirir", "Düşen orada bırakılmaz. Dörtte bir az altın: ağır ne varsa atarlar."],
+  on: ["Durmaz", "Üçte bir fazla altın. Herkes daha kötü halde döner."],
+  alone: ["Önden yürür", "Arada bir fazladan bir şey çıkar. Kimse kimseyi tanımaz."],
+  unknown: "{name'in} başa geçtiğini daha görmedin.",
+};
+export const led = {
+  home: { win: "{name} iş biter bitmez hepsini geri çevirmiş. Herkes burada. Altının bir kısmı değil.", loss: "{name} kimseyi bırakmamış. Bütün gece sürmüş." },
+  on: { win: "{name} iş bitince durmamış. Hepsi topallıyor, kese ağır.", loss: "{name} devam demiş, sonra bir daha demiş." },
+  alone: { found: "{name} öbür kapıdan girmiş, elinde kimsenin sormadığı bir şeyle.", quiet: "{name} bütün yol yüz adım önden yürümüş. Konuşan olmamış." },
+};
 export const agent = {
   look: ["Birine baktır", "İyi giderse Harl meydanında karşılarına daha hazırlıklı çıkarsın. Kirel gümüş olduktan sonra, oradan biri ev değiştirmeye razı da olabilir."],
   spoil: ["Bir işleri ters gitsin", "İyi giderse onlar nam kaybeder. Gitmezse sen kaybedersin, Taht'ın da kulağına gider."],
@@ -40,7 +51,8 @@ export const ui = {
   owed: "{name'i} öldüren görülmüş.",
   stained: "{who'in} eline karanlık bulaşmış, oysa evden hiç çıkmadı.",
   kirelPays: "İşe al. Parası ödendi",
-  loyalTip: "Sıfırda toplanıp gider. Yevmiye, zafer ve iyi bir tezgâh artırır.",
+  loyalTip: "Sıfırda toplanıp gider. Zafer, seninle geçen akşamlar ve iyi bir tezgâh artırır. Boş geçen geceler eksiltir.",
+  restless: "{n} gecedir evde", lantern: "Feneri kim taşısın?", tidy: "Kendileri halletsin", tidyTip: "Herkes işine ne lazımsa ona çalışır, sandıktaki en iyisini alır. Yetenekleri ve yolları yine sen seçersin.", sellRest: "Mavren kimsenin takmayacağı {count} parçayı satsın, {n}", orrin: "Bir ay olsun diye büyütmüşler. Her sabah battaniyesini dört köşe katlıyor, kime geri vereceğini soruyor.",
   taintTip: "Her 10 karanlık, en iyi olduğu şeye 2 ekler, Dayanıklılığından 1 alır. Bir şey yapılmazsa günde bir artar. 40'tan sonra bazen dosta vurur, 50'den sonra Aziz Orrin bunu hoş görmez. 100 olunca karanlığa yürür, başka bir şey olup döner.",
 };
 export const outcome = {

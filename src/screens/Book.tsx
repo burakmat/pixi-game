@@ -6,7 +6,7 @@ import { SKILL_LEVELS, SKILL_TREE } from "../content/people";
 import { ANSWERS, CLUES, CLUES_NEEDED, RIGHT_ANSWER } from "../content/story";
 import { act, getState, set, useStore } from "../game/store";
 import { list, low, raw, t } from "../locale";
-import { canWear, cleanse, cleanseBy, dismiss, equip, learn, rosterCap, saleValue, sell, setPay, spendPoint, takePath, unequip } from "../rules/guild";
+import { canWear, cleanse, cleanseBy, dismiss, equip, learn, rosterCap, saleValue, sell, sellSpare, spare, spendPoint, takePath, tidy, unequip, untidy } from "../rules/guild";
 import { BLACK_LEG, cleanest, bondOf, BOND_FRIEND, BOND_SWORN, derive, isKeeper, LEVEL_XP, levelOf, maxHp, mayRaise, openPath, openSkillTier, standing, totalStats, undecided, wageOf } from "../rules/people";
 import { others } from "../rules/keeper";
 import { answer, hasClue, isOpen } from "../rules/story";
@@ -48,6 +48,7 @@ export function Book() {
                 </button></li>
               ))}
             </ul>
+            {untidy(g) && <Tip content={t("ui.tidyTip")}><Button sound={null} onClick={() => act(tidy) && play("equip")}>{t("ui.tidy")}</Button></Tip>}
             <p className="meta">{t("ui.beds", { n: others(g).length, of: rosterCap(g) })}</p>
           </div>
           <Person key={a.id} g={g} a={a} side={side} onSide={setSide} />
@@ -105,10 +106,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
             </section>
             <section>
           {!you && <h4>{t("ui.pay")}</h4>}
-          {!you && <div className="pay" role="radiogroup" aria-label={t("ui.pay")}>
-            {([-1, 0, 1] as const).map((p) => <Tip key={p} content={t(`ui.payTip.${p + 1}`)}><button type="button" role="radio" aria-checked={a.pay === p} className={a.pay === p ? "on" : ""} onClick={() => act((x) => setPay(x, a.id, p)) && play("coin")}>{t(`ui.payName.${p + 1}`)}</button></Tip>)}
-            <small>{t("ui.aNight", { n: wageOf(a) })}</small>
-          </div>}
+          {!you && <p className="meta">{t("ui.aNight", { n: wageOf(a) })}</p>}
           <div className="row">
             {a.corruption > cleanest(a) && isOpen(g, "cleanse") && <Tip content={t("ui.cleanseTip", { n: cleanseBy(g) })}><Button sound={null} disabled={away || g.embers < 1} onClick={() => act((x) => cleanse(x, a.id)) && play("ember")}><Icon kind="ember" size={1.2} />{t("ui.cleanse")}</Button></Tip>}
             {!you && <Button look="plain" disabled={away} onClick={() => (sure ? act((x) => dismiss(x, a.id)) : setSure(true))}>{sure ? t("ui.dismissSure") : t("ui.dismiss")}</Button>}
@@ -190,9 +188,11 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
 const doing = (a: Adventurer) => (a.questId ? "out" : a.wounds > maxHp(a) * 0.2 ? "rest" : a.train ? "train" : "idle");
 
 function Stash({ g }: { g: Game }) {
+  const rest = g.staff.mavren ? spare(g) : [];
   return (
     <div className="page wide scroll">
       <p className="meta">{t("ui.stashText")}</p>
+      {rest.length > 0 && <Button sound={null} onClick={() => act(sellSpare) && play("coin")}>{t("ui.sellRest", { n: rest.reduce((n, i) => n + saleValue(g, i), 0), count: rest.length })}<Icon kind="gold" size={1.2} /></Button>}
       {!g.stash.length && <p className="empty">{t("ui.stashEmpty")}</p>}
       <ul className="stash">
         {g.stash.map((i) => (

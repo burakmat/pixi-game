@@ -28,8 +28,8 @@ export const origin: Record<string, { name: string; said: string; was: string; s
   sellsword: { name: "Sellsword", said: "\"I was for hire. I had a big sword.\"", was: "You left your father's smithy with a sword that was too long for you. After some years it was not.", style: "Stands in front and swings wide. Catches three at a time, and gets everybody else moving." },
 };
 export const chat = {
-  you: "You", ask: { mood: "How are you holding up?", aeris: "What do you make of Aeris?", fear: "What are you afraid of?", teach: "Show me how you do that", sit: "Stay a while", book: "Look them up in the book" },
-  sitTip: "Once a night. They trust you more for it, and some nights they tell you things.",
+  you: "You", ask: { mood: "How are you holding up?", aeris: "What do you make of Aeris?", teach: "Show me how you do that", sit: "Stay a while", book: "Look them up in the book" },
+  sitTip: "Once a night. They trust you more for it, and the first blow of their next fight does not land.",
   sitDone: "You have sat up with somebody tonight already.", teachTip: "{move}. You can keep one of these at a time.", teachHave: "You can do this now: {move}.", teachWait: "They would have to trust you more. Loyalty {n} of {of}.",
   bye: "Leave them to it",
   friend: { goal: "What needs doing?", work: "How is the work?", night: "What do you remember of that night?", kirel: "What do you make of Kirel?", better: "What would you need, to do it better?" },
@@ -44,6 +44,7 @@ export const chat = {
     fine: ["\"Well enough,\" they say, and sound surprised by it.", "\"Fed. Warm on one side.\" They turn round, to do the other."],
     new: ["\"I am still finding out which stair creaks,\" they say. \"Give me a day or two.\""],
     hurt: ["\"It will do,\" they say, and move so that you cannot see the bandage."],
+    restless: ["\"I have learned every stair in this house,\" they say. \"Ask me one.\"", "They have sharpened it until there is less of it. \"Tomorrow, then?\" they say."],
     unhappy: ["They look at the fire and not at you. \"I have been thinking about where I would go,\" they say. \"That is all it is. Thinking.\""],
     corrupt: ["They wait a little too long before they answer. \"I am sorry,\" they say. \"I thought that you had already asked me that.\""],
     happy: ["\"I slept,\" they say, as though it were news. \"All the way through. When did that last happen to anyone here?\""],

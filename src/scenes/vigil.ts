@@ -2,7 +2,7 @@ import { Container, Graphics, Sprite } from "pixi.js";
 import { play } from "../audio/audio";
 import { COMPANY } from "../content/company";
 import { adventurerFigure } from "../pixel/doll";
-import { FARMS, FLAMES, HILLS, INN, skyFlame, vale, VIEW_H, VIEW_W } from "../pixel/scenery";
+import { FARMS, FLAMES, HILLS, INN, skyFlame, specks, vale, VIEW_H, VIEW_W } from "../pixel/scenery";
 import type { Ending } from "../rules/types";
 import { Motes } from "./motes";
 import { glow, silhouette, tex } from "./pix";
@@ -46,6 +46,7 @@ export class Vigil implements Scene {
   private pilgrims: { root: Container; halo: Sprite; at: number }[] = [];
   private motes = new Motes(260);
   private dawn: Graphics;
+  private specks: Sprite;
   private clock = 0;
   private quiet = calm();
   private warm = 0;
@@ -55,6 +56,8 @@ export class Vigil implements Scene {
   constructor(view: VigilView) {
     this.root.scale.set(W / VIEW_W);
     this.root.addChild(new Sprite(tex("bg:vale", vale)));
+    this.specks = new Sprite(tex("bg:specks", specks));
+    this.root.addChild(this.specks);
     this.dawn = new Graphics();
     // It comes up from behind the ridge, and does not reach the top.
     for (let y = 0; y < 128; y += 4) this.dawn.rect(0, y, VIEW_W, 4).fill({ color: 0xffb678, alpha: (y / 128) ** 1.4 });
@@ -221,6 +224,7 @@ export class Vigil implements Scene {
     });
     this.grown += (this.grow - this.grown) * Math.min(1, dt / 2600);
     if (this.grown > 0.01) {
+      this.specks.alpha = 1 - this.grown;
       this.inn.halo.scale.set(this.inn.halo.scale.x * (1 + this.grown * 2.6));
       this.inn.halo.alpha = Math.min(1, this.inn.halo.alpha + this.grown * 0.15);
       this.dawn.alpha = this.grown * 0.12;

@@ -73,3 +73,5 @@ export type CastId = keyof typeof CAST;
 /** The two who came up the road behind you. */
 export const FIRST_WARRIOR = ["halla", "torga", "edmund"];
 export const FIRST_CLERIC = ["maud", "leof", "kelda", "yorick"];
+/** Not one of them. There were forty, and this is what the Crown had left: a boy of nineteen in white armour. */
+export const ORRIN = 2348624;

@@ -292,6 +292,7 @@ em.hot { background: var(--ember); color: #35110a; }
 .mini:disabled { opacity: .55; }
 .mini:disabled:has(i:not(.bar i)) { opacity: .4; }
 .mini > i { position: absolute; top: 1.4rem; left: 0; right: 0; font-style: normal; background: #120d16cc; }
+.mini .idle { position: absolute; top: 2.6rem; left: 0; right: 0; font: 700 .72rem/1.05 var(--ui); color: #ffd070; background: #120d16cc; }
 .mini .lv { position: absolute; top: .15rem; left: .15rem; min-width: 1.1rem; background: #120d16; font-size: .82rem; }
 .mini.on { transform: translateY(-.3rem); box-shadow: 0 0 0 .18rem var(--ember); }
 .side { grid-column: 2; grid-row: 2 / 4; padding: .6rem .5rem; overflow-y: auto; display: flex; flex-direction: column; gap: .6rem; scrollbar-width: thin; }
@@ -321,6 +322,12 @@ em.hot { background: var(--ember); color: #35110a; }
 .hint { font-size: .95rem; }
 .goal { padding: .45rem .6rem .5rem; font-weight: 700; line-height: 1.25; background: #a8875844; box-shadow: inset .25rem 0 var(--oxblood); }
 .goal.unlit { background: #1c1a2c; color: #ccd0f0; box-shadow: inset .25rem 0 #7c84c8; font-weight: 400; }
+.lantern { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
+.lantern > span { flex: 1; font-weight: 700; line-height: 1.1; }
+.lantern > small { flex: 1 0 100%; line-height: 1.2; }
+.lantern button { position: relative; padding: .15rem; background: #3a2c34; }
+.lantern button.on { box-shadow: 0 0 0 .2rem var(--ember), 0 0 1rem .2rem #ff9a3c80; }
+.lantern button > :last-child { position: absolute; right: -.25rem; bottom: -.35rem; min-width: 1.2rem; padding: 0 .1rem; background: var(--ink); color: var(--vellum); font-size: .9rem; text-align: center; }
 .danger { display: flex; justify-content: space-between; align-items: baseline; padding: .35rem .6rem; background: #5c7a3c; color: #fff8e4; }
 .danger b { font-size: 1.15rem; }
 .own { gap: .8rem; align-items: center; width: 100%; text-align: left; }
@@ -391,10 +398,6 @@ em.hot { background: var(--ember); color: #35110a; }
 .bonds { display: flex; flex-wrap: wrap; gap: .5rem; }
 .bonds .has-tip > span { display: grid; grid-template-columns: auto auto; column-gap: .4rem; align-items: center; line-height: 1.1; }
 .bonds .portrait { grid-row: 1 / 3; background: #3a2c34; }
-.pay { display: flex; align-items: center; gap: .3rem; }
-.pay button { padding: .25rem .8rem .35rem; background: #c8a86c70; }
-.pay button.on { background: var(--ink); color: var(--vellum); }
-.pay small { margin-left: .6rem; }
 .stash { display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: .4rem 1.6rem; margin-top: .6rem; }
 .stash li { display: flex; align-items: center; gap: .7rem; }
 .stash li > span:nth-of-type(2), .stash li > span:last-of-type { flex: 1; }

@@ -1,13 +1,12 @@
 import { EVENTS } from "../content/events";
-import { ITEMS } from "../content/items";
 import { SKILL_TREE } from "../content/people";
 import { ANSWERS, RIGHT_ANSWER } from "../content/story";
 import { finish, odds, startBattle, startLate } from "./battle";
-import { canEndDay, delveDeeper, delveLeave, endDay, finishBattle, newGame, payroll, send } from "./days";
+import { canEndDay, delveDeeper, delveLeave, endDay, finishBattle, newGame, payroll, send, sitWith } from "./days";
 import { checkBonus, checkDc, checker, checkOdds, choiceOpen, partyOf, resolveEvent } from "./events";
-import { askingPrice, bannerSlots, build, buy, canWear, cleanse, equip, hang, hire, learn, roomCost, takePath, rosterCap, shopPrice } from "./guild";
+import { askingPrice, bannerSlots, build, buy, cleanse, hang, hire, learn, roomCost, takePath, tidy, rosterCap, shopPrice } from "./guild";
 import { mayGo, others } from "./keeper";
-import { autoSpend, isKeeper, itemMods, levelOf, maxHp, openPath, openSkillTier } from "./people";
+import { isKeeper, levelOf, maxHp, openPath, openSkillTier } from "./people";
 import { canSend, partyLimit, setupFor } from "./quests";
 import { agentCost, agentIn, beacon, beaconCost, grow, inYard, nextNodes, spy, train, treePoints } from "./lodge";
 import { CLASS } from "../content/people";
@@ -27,12 +26,10 @@ export function playDay(g: Game, skill = 1) {
     return playDay(g, skill);
   }
   for (const a of g.roster) {
-    autoSpend(a);
     const tier = openSkillTier(a);
     if (tier !== undefined) learn(g, a.id, SKILL_TREE[a.cls][tier][Math.abs(a.look + tier) % 2]);
     const ways = openPath(a);
     if (ways) takePath(g, a.id, ways[Math.abs(a.look) % 2]);
-    a.pay = a.loyalty < 45 ? 1 : 0;
     if (a.corruption > 55 && g.embers > 1) cleanse(g, a.id);
   }
   if (treePoints(g) > 0) for (const n of nextNodes(g)) grow(g, n);
@@ -41,7 +38,11 @@ export function playDay(g: Game, skill = 1) {
   while (g.flags.beacons && g.gold - (beaconCost(g) ?? Infinity) > payroll(g) * 4 && beacon(g));
   if (skill < 0 && answer(g, pick(g, [...ANSWERS]))) return playDay(g, skill);
   if (skill > 0 && answer(g, RIGHT_ANSWER)) return playDay(g, skill);
-  outfit(g);
+  tidy(g);
+  if (skill > 0) {
+    const low = others(g).filter((a) => !a.questId).sort((x, y) => x.loyalty - y.loyalty)[0];
+    if (low && sitWith(g, low.id) && g.pending.length) return playDay(g, skill);
+  }
   while (isOpen(g, "banners") && g.hung.length < bannerSlots(g) && g.banners.some((b) => !g.hung.includes(b))) hang(g, g.banners.find((b) => !g.hung.includes(b))!);
 
   const reserve = payroll(g) * 3;
@@ -90,22 +91,6 @@ function pickParty(g: Game, q: Quest): Adventurer[] {
   }
   for (const a of free) if (out.length < most && !out.includes(a)) out.push(a);
   return out;
-}
-
-const worth = (a: Adventurer, uid: string, g: Game) => {
-  const i = g.stash.find((x) => x.uid === uid) ?? Object.values(a.gear).find((x) => x?.uid === uid);
-  return i ? Object.values(itemMods(i)).reduce((s, n) => s + Math.abs(n), 0) : 0;
-};
-function outfit(g: Game) {
-  for (const a of g.roster) {
-    if (a.questId) continue;
-    for (const i of [...g.stash]) {
-      const kind = ITEMS[i.base].slot;
-      const slot = kind === "trinket" && a.gear.trinket && (!a.gear.trinket2 || worth(a, a.gear.trinket2.uid, g) < worth(a, a.gear.trinket.uid, g)) ? "trinket2" : kind;
-      const now = a.gear[slot];
-      if (canWear(a, i) && (!now || worth(a, i.uid, g) > worth(a, now.uid, g))) equip(g, a.id, i.uid, slot);
-    }
-  }
 }
 
 function resolve(g: Game, skill: number) {

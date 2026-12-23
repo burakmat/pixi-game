@@ -6,7 +6,7 @@ import { talk } from "./cast/talk";
 import type { CastText } from "./cast/types";
 import { weave } from "./weave";
 import { companyEvents, companyFate, companyTalk, outside, ring, staff } from "./en.company";
-import { agent, beacons, door, drink, guildEvents, outcome, tree, trophy, ui as guildUi } from "./en.guild";
+import { agent, beacons, door, drink, guildEvents, led, outcome, tree, trophy, ui as guildUi, way } from "./en.guild";
 import { houseEvents, mood, path, vow } from "./en.house";
 import { events } from "./en.events";
 import { area, coach, does, fightUi, ground, mod, move, status } from "./en.fight";
@@ -50,7 +50,7 @@ export const en = {
     hpTip: "Heals about {n}% a day at home.", xpTip: "{n} more to the next level.", xpTop: "Nothing left to teach them.",
     health: "Health", experience: "Experience", loyalty: "Loyalty", corruption: "Corruption", lv: "Level {n}", abilities: "Abilities", points: "{n} to spend", raise: "Raise {stat}", gear: "Gear", emptySlot: "No {slot}", takeOff: "Take off", nothingFits: "Nothing in the stash fits.",
     skills: "Skills", pickPath: "Their calling parts here. Whichever way they go, they stay on it.", master: "At level {n}: {what}", daysLeft: "{n} {n|day|days}", pickSkill: "Pick one. The other is gone for good.", friends: "Friends", noFriends: "Nobody close yet. Send them out together.", sworn: "Sworn", friend: "Friends", know: "Getting on", swornTip: "Fight harder together. Once a fight, one takes a killing blow for the other.", friendTip: "4% more damage when they fight together.", knowTip: "Not friends yet.",
-    pay: "Pay", payName: ["Thin", "Fair", "Generous"], payTip: ["A quarter less. Loyalty drops 2 a day.", "What was agreed.", "A third more. Loyalty rises 2 a day."],
+    pay: "Pay",
     cleanse: "Burn it out", cleanseTip: "Spend one ember to take away {n} corruption.", dismiss: "Let go", dismissSure: "Say goodbye?",
     stashText: "Give gear to people on their own page.", stashEmpty: "Empty. Quests, delves and the smith fill it.", sellFor: "Sell for {n}", noFallen: "Nobody yet. Keep it that way.", isHollow: "Out there, wearing their own face", didLeave: "Left on day {day}", atRest: "Laid to rest", didFall: "{region}, day {day}",
     hallTitle: "The hall", ofThree: "{n} of 3", next: "Next:", improve: "Improve, {n}", build: "Build, {n}", finished: "Finished", noSmith: "The smith has an anvil, and nowhere to put it. Build the forge, under Rooms.", forSale: "For sale", buyFor: "Buy for {n}", shopEmpty: "Sold out.", shopNext: "New stock in {n} {n|day|days}.",
@@ -112,7 +112,7 @@ export const en = {
   },
   path, vow, mood,
   aim, jobs, staff, companyTalk, companyFate, outside, ring,
-  tree, trophy, agent, beacons,
+  tree, trophy, agent, beacons, way, led,
   outcome: {
     ...outcome,
     win: "They did it", price: "At a price", taken: "They took {n} gold, and broke what they could", loss: "It went badly", recalled: "Called home", delveWin: "Out, and richer", delveLoss: "Carried out", died: "Dead", down: "Badly hurt", hurt: "{n}% hurt", fine: "Unhurt", stayed: "Held the road",
