@@ -12,7 +12,13 @@ export function decode(text: string | null | undefined): Game | undefined {
   if (!text) return undefined;
   try {
     const g = JSON.parse(text) as Game;
-    return g?.v === 3 && Array.isArray(g.roster) ? g : undefined;
+    if (g?.v !== 3 || !Array.isArray(g.roster)) return undefined;
+    // Games begun before the Flamebearers had a sixth.
+    if (g.flags["lost:spouse"]) {
+      delete g.flags["lost:spouse"];
+      g.flags["lost:pupil"] = 1;
+    }
+    return g;
   } catch {
     return undefined;
   }

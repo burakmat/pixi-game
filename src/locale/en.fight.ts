@@ -16,6 +16,7 @@ export const move: Record<string, string> = {
   // You
   halberd: "Halberd", hook: "Hook them in", breakRanks: "Break Ranks", headstone: "Headstone", fillItIn: "Fill It In", pin: "Pin", openSeason: "Open Season", bramble: "Bramble", letItBurn: "Let It Burn",
   pole: "Lamp pole", setLamp: "Set down a lamp", allLamps: "Every Lamp in the Street", oneMoreVerse: "One more verse", sourNote: "Sour note", unfinishedSong: "The Unfinished Song",
+  wideSwing: "Wide swing", onMe: "On me", carryFlame: "Carry the Flame", bothHands: "Both Hands", highNoon: "High Noon", blueFlame: "The Blue Flame",
   // Them
   bite: "Attack", venomBite: "Poisoned bite", chill: "Freezing bite", sling: "Shot", darkBolt: "Dark bolt", touch: "Cold hand", gnaw: "Gnaw", mendAlly: "Bog medicine", web: "Web", hex: "Hex", beckon: "Beckon", hurl: "Hurl", cudgel: "Cudgel",
   charge: "Charge", slam: "Slam", sweep: "Great sweep", volley: "Volley", aimed: "Taking aim", blizzard: "Blizzard", gaze: "The gaze", warcry: "War cry", shadowstep: "Out of the dark", raiseDead: "\"Stand.\"", greatSweep: "Royal sweep",
@@ -67,7 +68,7 @@ export const fightUi = {
   end: "End the round", undo: "Step back", auto: "Let them", autoTip: "They fight on their own, and well enough. Press again to take over.", skip: "Skip to the end", retreat: "Fall back", stay: "Stay after all",
   retreatTip: "They take one more round of blows, and then everyone still standing goes home. The job is lost.", 
   mend: ["Mend", "Spend an ember: one of yours heals 40% and is rid of whatever ails them."], again: ["Again", "Spend an ember: someone who has had their turn gets another one."],
-  round: "Round {n}", mine: "Your turn", theirs: "Their turn", hold: "Hold out for {n} more {n|round|rounds}", holdLast: "Last round. Hold", door: "The door must stand", waves: "{n} more {n|wave|waves} on the way",
+  shade: "What looks like {name}", round: "Round {n}", mine: "Your turn", theirs: "Their turn", hold: "Hold out for {n} more {n|round|rounds}", holdLast: "Last round. Hold", door: "The door must stand", waves: "{n} more {n|wave|waves} on the way",
   hp: "{n} of {of}", onWhom: "{move}, on {who}", onGround: "{move}, on the marked ground", nothing: "Can do nothing next round", tooFar: "Will not get there this round", 
   steps: "{n} {n|step|steps}", armor: "{n}% off blows up close", dodge: "{n}% off arrows and spells", shield: "{n} shield", bones: "Gets up again next round, unless someone stands on the bones",
   smart: { near: "Goes for whoever is nearest", alone: "Goes for whoever stands alone", frail: "Goes for the weakest", hurt: "Goes for whoever is hurt worst", door: "Goes for the door" },

@@ -3,7 +3,7 @@ import { play } from "../audio/audio";
 import { MOVES, type Fx } from "../content/moves";
 import { ENEMIES } from "../content/world";
 import { t } from "../locale";
-import { adventurerFigure, enemyFigure, hollowed, type Figure } from "../pixel/doll";
+import { adventurerFigure, enemyFigure, hollowed, shaded, type Figure } from "../pixel/doll";
 import type { Px } from "../pixel/px";
 import { arena, ARENA_H, ARENA_W, groundPiece, SLIP_H } from "../pixel/scenery";
 import { unit, type Battle, type BattleEvent, type Unit } from "../rules/battle";
@@ -395,10 +395,11 @@ export class BattleScene implements Scene {
       const a = this.people.find((p) => p.id === u.who)!;
       const w = a.gear.weapon;
       const key = `${a.look}:${a.race}:${a.cls}:${w?.base ?? ""}:${w?.tier ?? 0}:${w?.rarity ?? ""}`;
-      if (u.side === 0) return { key, size: SIZE, make: () => adventurerFigure(a) };
-      return { key: `h:${key}`, size: SIZE * 1.15, make: () => {
+      if (u.side === 0 || a.id.startsWith("rival:")) return { key, size: SIZE, make: () => adventurerFigure(a) };
+      const worn = a.id.startsWith("shade:") ? shaded : hollowed;
+      return { key: `${worn.name}:${key}`, size: SIZE * 1.15, make: () => {
         const f = adventurerFigure(a);
-        return { ...f, body: hollowed(f.body), step: hollowed(f.step), weapon: f.weapon && hollowed(f.weapon) };
+        return { ...f, body: worn(f.body), step: worn(f.step), weapon: f.weapon && worn(f.weapon) };
       } };
     }
     return { key: `e:${u.enemy}`, size: ENEMIES[u.enemy!].boss ? 1 : SIZE, make: () => enemyFigure(u.enemy!) };

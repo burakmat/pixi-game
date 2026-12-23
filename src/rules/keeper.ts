@@ -1,9 +1,10 @@
+import { COMPANY, type CompanyId } from "../content/company";
 import { HOUSEHOLD, LOST, type LostId } from "../content/keeper";
 import { KITS, ORIGIN_KIT } from "../content/moves";
-import { CLASS } from "../content/people";
+import { CLASS, SKILL_TREE } from "../content/people";
 import { ORIGINS, packFace, unpackFace, type FaceBits, type OriginId } from "../pixel/face";
 import type { BattleSetup } from "./battle";
-import { addBond, autoSpend, growStats, isKeeper, KEEPER, LEVEL_XP, POINTS_PER_LEVEL } from "./people";
+import { addBond, autoSpend, growStats, isKeeper, KEEPER, LEVEL_XP, openSkillTier, POINTS_PER_LEVEL } from "./people";
 import type { Adventurer, Game, Quest, RaceId } from "./types";
 
 /** You. One of the people in the book like any other, except that you are not paid and cannot leave. */
@@ -35,7 +36,7 @@ export function setKeeper(g: Game, c: KeeperChoice): true {
   g.flags[`origin:${c.origin}`] = g.flags[`lost:${c.lost}`] = 1;
   return true;
 }
-export const anyKeeper = (seed: number): KeeperChoice => ({ name: "Rowan", origin: ORIGINS[Math.abs(seed) % ORIGINS.length], race: "human", face: [0, 1, 2, 0, 1, 1, 0, 2, 0], lost: LOST[Math.abs(seed) % LOST.length] });
+export const anyKeeper = (seed: number): KeeperChoice => ({ name: "Kael", origin: ORIGINS[Math.abs(seed) % ORIGINS.length], race: "human", face: [0, 1, 2, 0, 1, 1, 0, 2, 0], lost: LOST[Math.abs(seed) % LOST.length] });
 
 /** The fire has to be kept, so you are never more than a night from it. */
 export const mayGo = (a: Adventurer, q: Quest) => !a.questId && (!isKeeper(a) || q.days <= 1);
@@ -50,11 +51,30 @@ export const household = (level: number): Adventurer[] =>
     autoSpend(a);
     return a;
   });
-/** The first night: things that were not hunting, only running, until they saw a light. */
-export const firstNight = (keeper: Adventurer): BattleSetup => ({
-  seed: 39, level: 1, region: "siege", enemies: ["wolf", "wolf", "boar"], party: [keeper, ...household(1)], later: [{ enemies: ["wolf", "wolf", "wolf"] }],
-  tougher: 0.85, noRecall: true, door: 60, hold: 4, guild: { hung: [], bonds: {}, embers: 1 },
-});
+/** One of the old party, at the strength the songs give them. */
+export function companion(id: CompanyId, level: number): Adventurer {
+  const c = COMPANY[id];
+  return seasoned(blank(id, c.name, c.race, c.cls, c.look), level);
+}
+export function seasoned(a: Adventurer, level: number): Adventurer {
+  const rng = { rng: 100 + Math.abs(a.look % 97) };
+  a.xp = LEVEL_XP[Math.min(LEVEL_XP.length, level) - 1];
+  growStats(rng, a, (a.look <= -2000 ? 0 : 9) + (level - 1) * 2);
+  a.points = (level - 1) * POINTS_PER_LEVEL;
+  autoSpend(a);
+  for (let t = openSkillTier(a); t !== undefined; t = openSkillTier(a)) a.skills.push(SKILL_TREE[a.cls][t][0]);
+  return a;
+}
+const LEGEND = 6;
+/** The night they stopped being heroes. First what was running from it, and then what it was: four people they knew. */
+export function firstNight(keeper: Adventurer): BattleSetup {
+  const party = [seasoned(structuredClone(keeper), LEGEND), ...(["braneth", "kirel", "solira"] as const).map((c) => companion(c, LEGEND))];
+  return {
+    seed: 39, level: 4, region: "siege", enemies: ["wolf", "wolf", "boar"], party,
+    later: [{ enemies: [], hollows: party.map((a) => ({ ...structuredClone(a), id: `shade:${a.id}` })) }],
+    tougher: 0.8, noRecall: true, door: 120, guild: { hung: [], bonds: {}, embers: 3 },
+  };
+}
 
 // ---- the evenings ----
 export const TEACH_AT = 70;

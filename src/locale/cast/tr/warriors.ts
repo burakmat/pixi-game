@@ -169,7 +169,7 @@ export const warriors: Record<string, CastText> = {
       title: "Yolun höyükler tarafı",
       text: "Okçunun boğazında bir toka vardı, kılıçlılardan birinde de. Üçüncüsü Vaelis'in üstünde. İkisini düzgünce yatırmış, ellerinden ne kaldıysa kavuşturmuş. \"Burayı çok iyi beklemişler,\" diyor Vaelis. Kapının eşiği çukurlaşmış, iki kişi yıllarca aynı yerde dönmüş. Vaelis avucunu çukura koyuyor. \"Bekçi. Bir taşın bu hâle gelmesi ne kadar sürer?\"",
       c: [
-        ["Nöbetin bittiğini söyle", "Otuz dokuz kış geçtiğini, ilk ocağın soğuduğunu söylüyorsun. Vaelis seni sonuna kadar dinliyor, yoldan geçen herhangi birini dinler gibi, nezaketle. Sonra tokasını çözüp ötekilerin yanına bırakıyor. Dönüş yolunda adını soruyor. Bu sefer unutmuyor."],
+        ["Nöbetin bittiğini söyle", "Kırk üç kış geçtiğini, ilk ocağın soğuduğunu söylüyorsun. Vaelis seni sonuna kadar dinliyor, yoldan geçen herhangi birini dinler gibi, nezaketle. Sonra tokasını çözüp ötekilerin yanına bırakıyor. Dönüş yolunda adını soruyor. Bu sefer unutmuyor."],
         ["Yolu yine birinin beklemesi gerek, de", "\"Evet,\" diyor Vaelis. \"Ben de öyle düşünmüştüm.\" İkisinin üstünü temiz pelerinlerle örtüyor, üç tokayı da kendi pelerinine takıyor. Dönüşte geldiğinden hızlı yürüyor. Artık üç kişilik yolu var."],
       ],
     },

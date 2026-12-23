@@ -14,7 +14,7 @@ export const rogues: Record<string, CastText> = {
     },
     ask: {
       title: "Snares that somebody else has been emptying",
-      text: "\"There is a line of snares in Thornwood that I set last winter, on the way out,\" says Corin. \"I went by this week. They have been emptied, and set again. My knots.\" He turns his cup round. \"There were eleven of us in that house. I would like to know who is hungry.\"",
+      text: "\"There is a line of snares in Thornwood that I set five winters ago, on the way out,\" says Corin. \"I went by this week. They have been emptied, and set again. My knots.\" He turns his cup round. \"There were eleven of us in that house. I would like to know who is hungry.\"",
       c: [
         ["Go with him", "He nods, and goes to grease his boots. He greases yours as well."],
         ["Not now", "\"No,\" he agrees. \"It will keep. It has kept a year.\""],
@@ -29,7 +29,7 @@ export const rogues: Record<string, CastText> = {
         ["Let him take the snares down alone", "You hear him cut every one. When he comes back he has wound the wire round his fist, and he does not unwind it that day, or ever quite again."],
       ],
     },
-    barks: ["Whoever sat here last moved the chair.", "Snow by dark. I can smell it.", "Someone should oil that bar.", "I counted eleven of us once.", "You leave a light in the window. Why?", "That steward of yours. Where was she last winter?"],
+    barks: ["Whoever sat here last moved the chair.", "Snow by dark. I can smell it.", "Someone should oil that bar.", "I counted eleven of us once.", "You leave a light in the window. Why?", "That steward of yours. Where was she before this?"],
     late: ["If it knocks, look at me. Not at the door.", "I will take the woodshed side."],
     battle: ["Watch the tree line.", "I heard you knock.", "No. Not again."],
     whisper: "The trapper was in the shed. I knew that he was in the shed. He looked so cold that I did not like to ask.",
@@ -186,7 +186,7 @@ export const rogues: Record<string, CastText> = {
     quirk: "They Always Raced",
     confide: {
       title: "Five notes",
-      text: "Tamsin leans out into the dark, whistles five notes, and waits. \"Wil does the end part,\" she says. \"He got up one night last winter. He said there was somebody out there who had lost someone, and he would only be a minute. And at home we have a rule. After dark you do not open, whatever it says.\" She tries the five notes again. \"He was gone an hour,\" says Tamsin. \"Then there was a knock.\"",
+      text: "Tamsin leans out into the dark, whistles five notes, and waits. \"Wil does the end part,\" she says. \"He got up one night, four winters ago. He said there was somebody out there who had lost someone, and he would only be a minute. And at home we have a rule. After dark you do not open, whatever it says.\" She tries the five notes again. \"He was gone an hour,\" says Tamsin. \"Then there was a knock.\"",
       c: [
         ["Listen with her", "There is only the wind in the gutter. She falls asleep against your shoulder with the snow settling on you both, and you leave the window as it is."],
         ["Shut the window", "\"All right,\" says Tamsin. She waits until she thinks you are in bed. Then you hear the latch."],

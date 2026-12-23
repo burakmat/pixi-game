@@ -14,7 +14,7 @@ export const rogues: Record<string, CastText> = {
     },
     ask: {
       title: "Başkasının boşalttığı tuzaklar",
-      text: "\"Diken Ormanı'nda bir sıra tuzağım var. Geçen kış oradan çıkarken kurdum,\" diyor Corin. \"Bu hafta uğradım. Boşaltılmış, yeniden kurulmuş. Benim düğümümle.\" Bardağını çeviriyor. \"O evde on bir kişiydik. Aç olan kim, bilmek isterim.\"",
+      text: "\"Diken Ormanı'nda bir sıra tuzağım var. Beş kış önce oradan çıkarken kurdum,\" diyor Corin. \"Bu hafta uğradım. Boşaltılmış, yeniden kurulmuş. Benim düğümümle.\" Bardağını çeviriyor. \"O evde on bir kişiydik. Aç olan kim, bilmek isterim.\"",
       c: [
         ["Onunla git", "Başını sallıyor, çizmelerini yağlamaya gidiyor. Seninkileri de yağlıyor."],
         ["Şimdi olmaz", "\"Olmaz,\" diyor o da. \"Bekler. Bir yıl beklemiş.\""],
@@ -29,7 +29,7 @@ export const rogues: Record<string, CastText> = {
         ["Bırak, tuzakları kendi söksün", "Hepsini tek tek kestiğini duyuyorsun. Döndüğünde teli yumruğuna dolamış. O gün çözmüyor. Sonra da hiç tam çözmüyor."],
       ],
     },
-    barks: ["En son kim oturduysa sandalyeyi oynatmış.", "Akşama kar var. Kokusunu alıyorum.", "O sürgüyü biri yağlasın.", "Bir ara on bir kişiydik. Saymıştım.", "Pencerede ışık bırakıyorsun. Niye?", "Şu senin kâhya. Geçen kış neredeydi?"],
+    barks: ["En son kim oturduysa sandalyeyi oynatmış.", "Akşama kar var. Kokusunu alıyorum.", "O sürgüyü biri yağlasın.", "Bir ara on bir kişiydik. Saymıştım.", "Pencerede ışık bırakıyorsun. Niye?", "Şu senin kâhya. Bundan önce neredeydi?"],
     late: ["Çalınırsa bana bak. Kapıya değil.", "Odunluk tarafı bende."],
     battle: ["Ağaçlara dikkat.", "Çaldığını duydum.", "Yok. Bir daha olmaz."],
     whisper: "Tuzakçı odunluktaydı. Odunlukta olduğunu biliyordum. Öyle üşümüş görünüyordu ki sormaya çekindim.",
@@ -186,7 +186,7 @@ export const rogues: Record<string, CastText> = {
     quirk: "Hep Yarışırlardı",
     confide: {
       title: "Beş nota",
-      text: "Tamsin karanlığa sarkıyor, ıslıkla beş nota çalıyor, bekliyor. \"Sonunu Wil çalar,\" diyor. \"Geçen kış bir gece kalktı. Dışarıda birini kaybetmiş biri var, dedi, hemen dönerim. Bizim evde de bir kural vardır. Karanlık basınca açılmaz, ne derse desin.\" Beş notayı bir daha deniyor. \"Bir saat yoktu,\" diyor Tamsin. \"Sonra biri vurdu.\"",
+      text: "Tamsin karanlığa sarkıyor, ıslıkla beş nota çalıyor, bekliyor. \"Sonunu Wil çalar,\" diyor. \"Dört kış önce bir gece kalktı. Dışarıda birini kaybetmiş biri var, dedi, hemen dönerim. Bizim evde de bir kural vardır. Karanlık basınca açılmaz, ne derse desin.\" Beş notayı bir daha deniyor. \"Bir saat yoktu,\" diyor Tamsin. \"Sonra biri vurdu.\"",
       c: [
         ["Onunla birlikte dinle", "Olukta rüzgârdan başka ses yok. Omzunda uyuyakalıyor, kar ikinizin de üstünde birikiyor. Pencereyi olduğu gibi bırakıyorsun."],
         ["Pencereyi kapat", "\"Peki,\" diyor Tamsin. Seni yattı sanana kadar bekliyor. Sonra mandalın sesini duyuyorsun."],

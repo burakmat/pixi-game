@@ -51,6 +51,18 @@ People's names stay as they are. Places and things are translated:
 | shrine | türbe köşesi, short: sunak |
 | warrior, mage, cleric, rogue | savaşçı, büyücü, rahip, düzenbaz |
 | human, elf, dwarf, half-orc | insan, elf, cüce, yarı ork |
+| the Flamebearers | Alev Taşıyanlar |
+| sellsword | kiralık kılıç |
+| lute | lavta |
+| the song (about you) | türkü |
+| old friends (the staff) | eski yoldaşlar; ranks: bronz, gümüş, altın, elmas, platin |
+| scout, taproom, healer, merchant, teacher | izci, meyhane, şifacı, tüccar, hoca |
+| the Crown, Saint Orrin's, the Winter College | Taht, Aziz Orrin Tarikatı, Kış Akademisi |
+| favour | itibar |
+| licence | ruhsat |
+| the Red Wolf, the Ninth Bell, the Salt Road Company, the Widow's Lantern | Kızılkurt, Dokuzuncu Çan, Tuz Yolu Bölüğü, Dulun Feneri |
+| the ladder (of guilds) | sıralama |
+| the ring at Harl (tournament) | Harl meydanı; turnuva |
 | deserter, sexton, poacher, hedge witch, lamplighter, fiddler | kaçak asker, mezarcı, kaçak avcı, köy cadısı, fenerci, kemancı |
 | Grubfang Marsh / the Grubfang goblins | Grubfang Bataklığı / Grubfang goblinleri |
 | Thornwood | Diken Ormanı |

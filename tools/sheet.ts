@@ -3,6 +3,7 @@
  * Look at the black ones first. If you cannot tell who it is there, the clothes are not doing their work.
  */
 import { CAST } from "../src/content/cast";
+import { COMPANY } from "../src/content/company";
 import { ENEMIES } from "../src/content/world";
 import { adventurerFigure, DOLL_H, DOLL_W, enemyFigure, MARRA, type Figure } from "../src/pixel/doll";
 import { ORIGINS, packFace, type FaceBits } from "../src/pixel/face";
@@ -13,7 +14,7 @@ import { savePng } from "./png";
 
 type Who = Parameters<typeof portrait>[0];
 const [dir = ".", scale = "4"] = process.argv.slice(2);
-const cast: Who[] = [...Object.values(CAST).map((c, i) => ({ look: -1 - i, race: c.race, cls: c.cls })), MARRA];
+const cast: Who[] = [...Object.values(CAST).map((c, i) => ({ look: -1 - i, race: c.race, cls: c.cls })), MARRA, ...Object.values(COMPANY)];
 const keepers: Who[] = RACES.flatMap((race, r) => ORIGINS.map((o, i) => ({ look: packFace(o, [(i + r) % 2, i + r, i * 2 + r, i + r, i + r * 2, (i + r) % 2 ? 0 : 1 + ((i + r) % 3), r, i, i + 2 * r].map(Math.floor) as FaceBits), race, cls: "warrior" as const })));
 const strangers: Who[] = Array.from({ length: 32 }, (_, i) => ({ look: 1 + ((i * i * 104729 + i * 7919131 + 12345) % 2 ** 31), race: RACES[i % 4], cls: CLASSES[Math.floor(i / 4) % 4] }));
 

@@ -76,7 +76,7 @@ await shoot(async (page, snap) => {
         }
         return page.click(".fight-top .btn >> nth=-1");
       }
-      if (await has(".said")) { await page.locator(".said button").nth(Math.floor(Math.random() * 6)).click(); return page.click(".end-row .ember"); }
+      if (await has(".said")) { await page.locator(".said button").nth(Math.floor(Math.random() * 7)).click(); return page.click(".end-row .ember"); }
       if (await has(".likeness")) { await once("mirror"); return page.click(".end-row .ember"); }
       if (await has(".losses")) return page.locator(".losses button").nth(1).click();
       if (await has(".vigil")) { await once(`vigil-${(await page.locator(".telling-line").innerText()).slice(0, 14).replace(/\W+/g, "")}`); return page.locator(".vigil-foot .btn").last().click(); }

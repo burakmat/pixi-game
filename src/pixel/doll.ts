@@ -1,5 +1,6 @@
 import type { ClassId, RaceId } from "../rules/types";
 import { CAST_DRESS } from "./cast";
+import { COMPANY_DRESS } from "./company";
 import { dress, type Figure, type Outfit } from "./dress";
 import { KEEPER_DRESS } from "./keepers";
 import { lookOf, type Look } from "./look";
@@ -17,7 +18,7 @@ export { enemyFigure } from "./foes";
 export type { Figure } from "./dress";
 
 /** What somebody has on. The same clothes for the figure and for the portrait. */
-export const outfitOf = (l: Look): Outfit => (l.origin ? KEEPER_DRESS[l.origin](l) : l.who ? CAST_DRESS[l.who](l) : stranger(l));
+export const outfitOf = (l: Look): Outfit => (l.origin ? KEEPER_DRESS[l.origin](l) : l.who ? (CAST_DRESS[l.who] ?? COMPANY_DRESS[l.who])(l) : stranger(l));
 
 const TIER_METAL = ["#7c6858", "#7c6858", "#949ea8", "#bcc6ce", "#dccf9c"];
 export function adventurerFigure(a: { look: number; race: RaceId; cls: ClassId; gear?: { weapon?: { base: string; tier: number; rarity: string } } }, turned = false): Figure {
@@ -36,6 +37,16 @@ export function adventurerFigure(a: { look: number; race: RaceId; cls: ClassId; 
   return turned ? { ...f, body: hollowed(f.body), step: hollowed(f.step), weapon: f.weapon && hollowed(f.weapon) } : f;
 }
 
+/** Only the shape of somebody, and what is wrong with it. */
+export function shaded(src: Px): Px {
+  const p = new Px(src.w, src.h);
+  p.draw(src, 0, 0);
+  p.each((x, y, [r, g, b]) => {
+    const l = (r * 0.3 + g * 0.55 + b * 0.15) / 255;
+    return (x + y * 2) % 11 === 0 && l > 0.45 ? [58, 104, 104] : [9 + l * 22, 8 + l * 24, 18 + l * 34];
+  });
+  return p;
+}
 /** Drained of warmth, with the cold showing through the eyes. */
 export function hollowed(src: Px): Px {
   const p = new Px(src.w, src.h);

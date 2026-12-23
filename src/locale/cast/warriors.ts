@@ -169,7 +169,7 @@ export const warriors: Record<string, CastText> = {
       title: "The barrows end of the road",
       text: "The bowman had a clasp at its throat, and so did one of the swords. Vaelis is wearing the third. They have laid the two of them straight and folded what there is of their hands. \"They kept it very well,\" says Vaelis. In the threshold of the gate there is a hollow, where two people have turned on the same spot, over and over. They put their palm in it. \"Keeper. How long does it take to do that to a stone?\"",
       c: [
-        ["Tell them that the watch is over", "You say that it has been thirty-nine winters, and that the first hearth is cold. Vaelis hears you out with the courtesy they would show to any traveller. Then they unpin the clasp, and set it down beside the others. On the way home they ask your name, and they keep it."],
+        ["Tell them that the watch is over", "You say that it has been forty-three winters, and that the first hearth is cold. Vaelis hears you out with the courtesy they would show to any traveller. Then they unpin the clasp, and set it down beside the others. On the way home they ask your name, and they keep it."],
         ["Say that somebody must still guard the road", "\"Yes,\" says Vaelis. \"I had thought so.\" They cover the two with the clean cloaks and pin all three clasps to their own. They walk home faster than they came, having three beats to cover."],
       ],
     },

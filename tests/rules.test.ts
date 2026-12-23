@@ -122,7 +122,7 @@ describe("battle", () => {
   });
   it("gets harder with level", () => {
     const g = fresh();
-    const at = (level: number) => odds(setupFor(g, makeQuest(g, "wood", "hunt", { level, enemies: ["wolf", "boar"] }), g.roster));
+    const at = (level: number) => odds(setupFor(g, makeQuest(g, "wood", "hunt", { level }), g.roster));
     expect(at(1)).toBeGreaterThan(at(14));
   });
   it("brings the lost back with their own gear in the last siege", () => {

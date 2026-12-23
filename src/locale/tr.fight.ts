@@ -16,6 +16,7 @@ export const move: Record<string, string> = {
   // You
   halberd: "Teber", hook: "Kancayla çek", breakRanks: "Safı Boz", headstone: "Mezar taşı", fillItIn: "Üstünü Ört", pin: "Mıhla", openSeason: "Av Mevsimi", bramble: "Böğürtlen", letItBurn: "Bırak Yansın",
   pole: "Fener sırığı", setLamp: "Yere fener koy", allLamps: "Sokağın Bütün Fenerleri", oneMoreVerse: "Bir kıta daha", sourNote: "Bozuk nota", unfinishedSong: "Yarım Kalan Türkü",
+  wideSwing: "Geniş savuruş", onMe: "Bana gelin", carryFlame: "Alevi Taşı", bothHands: "İki Eliyle", highNoon: "Tam Öğle", blueFlame: "Mavi Alev",
   // Them
   bite: "Saldırı", venomBite: "Zehirli ısırık", chill: "Donduran ısırık", sling: "Atış", darkBolt: "Kara ok", touch: "Soğuk el", gnaw: "Kemirme", mendAlly: "Bataklık ilacı", web: "Ağ", hex: "Büyü", beckon: "Çağırma", hurl: "Fırlatma", cudgel: "Sopa",
   charge: "Hücum", slam: "Ezme", sweep: "Geniş savuruş", volley: "Ok yağmuru", aimed: "Nişan alıyor", blizzard: "Tipi", gaze: "Bakış", warcry: "Savaş narası", shadowstep: "Karanlıktan", raiseDead: "\"Kalk.\"", greatSweep: "Kral savuruşu",
@@ -67,7 +68,7 @@ export const fightUi = {
   end: "Turu bitir", undo: "Geri al", auto: "Onlara bırak", autoTip: "Kendileri dövüşür, fena da dövüşmezler. Yeniden basarsan yönetimi sen alırsın.", skip: "Sona geç", retreat: "Geri çekil", stay: "Yok, kal",
   retreatTip: "Bir tur daha darbe yerler, sonra ayakta kalan herkes eve döner. İş kaybedilir.",
   mend: ["Onar", "Bir kor harca: seninkilerden biri %40 iyileşir, üstündeki dertlerden kurtulur."], again: ["Bir daha", "Bir kor harca: hamlesini yapmış biri bir hamle daha yapar."],
-  round: "{n}. tur", mine: "Sıra sende", theirs: "Sıra onlarda", hold: "{n} tur daha dayan", holdLast: "Son tur. Dayan", door: "Kapı ayakta kalmalı", waves: "{n} dalga daha yolda",
+  shade: "{name'e} benzeyen", round: "{n}. tur", mine: "Sıra sende", theirs: "Sıra onlarda", hold: "{n} tur daha dayan", holdLast: "Son tur. Dayan", door: "Kapı ayakta kalmalı", waves: "{n} dalga daha yolda",
   hp: "{of} candan {n}", onWhom: "{move}, hedef: {who}", onGround: "{move}, işaretli zemine", nothing: "Sıradaki tur bir şey yapamaz", tooFar: "Bu tur yetişemez",
   steps: "{n} adım", armor: "yakın darbelerden %{n} az", dodge: "ok ve büyüden %{n} az", shield: "{n} kalkan", bones: "Biri kemiklerin üstünde durmazsa sıradaki tur yeniden kalkar",
   smart: { near: "En yakındakine gider", alone: "Yalnız duranın üstüne gider", frail: "En çelimsize gider", hurt: "En ağır yaralıya gider", door: "Kapıya gider" },

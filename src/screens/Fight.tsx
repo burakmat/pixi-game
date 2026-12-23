@@ -93,7 +93,7 @@ export function Bout({ setup, name, where, horn, again = false, done: tell }: Bo
   };
   const person = (id: number) => people.find((a) => a.id === at.current!.units.find((u) => u.id === id)?.who);
   const words = (a?: Adventurer) => (a?.cast ? (raw(`cast.${a.cast}`) as CastText) : undefined);
-  const nameOf = (u: Unit) => (u.door ? t("enemy.door") : u.who ? first(u.name) : t(`enemy.${u.enemy}`));
+  const nameOf = (u: Unit) => (u.door ? t("enemy.door") : u.who?.startsWith("shade:") ? t("fightUi.shade", { name: first(u.name) }) : u.who ? first(u.name) : t(`enemy.${u.enemy}`));
   const shout = (id: number, n: 0 | 2) => {
     const text = words(person(id))?.battle[n];
     const p = scene.current?.headOf(id);

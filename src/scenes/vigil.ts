@@ -24,6 +24,9 @@ interface Walker {
   to: number;
   t: number;
   ms: number;
+  /** On its way to going out. */
+  out?: boolean;
+  left?: number;
 }
 
 /** Forty houses on one road, and how many of them still have a light. It is told here, not in the text. */
@@ -84,7 +87,8 @@ export class Vigil implements Scene {
         this.light(i, false, after);
         after += 90 + i * 4;
       }
-      if (v.page === 1) this.walk(1, 0, 5200, 0xffb050, after + 200);
+      if (v.page === 1) this.walk(1, 0.5, 5200, 0xffb050, after + 200);
+      if (v.page === 3) for (const w of this.walkers) w.out = true;
     } else if (v.k === "chapter") {
       all((i) => i === 0);
       // The others are on their way too, and each chapter they are nearer.
@@ -129,7 +133,8 @@ export class Vigil implements Scene {
       const h = roadHouse(w.from + (w.to - w.from) * w.t);
       w.s.position.set(h.x + 3 * h.s, h.y - 1 * h.s);
       w.s.scale.set(0.025 + h.s * 0.11);
-      w.s.alpha = Math.min(0.95, w.t * 9) * (this.quiet ? 1 : 0.85 + Math.sin(this.clock / 160 + w.ms) * 0.15);
+      w.s.alpha = Math.min(0.95, w.t * 9) * (this.quiet ? 1 : 0.85 + Math.sin(this.clock / 160 + w.ms) * 0.15) * (w.left ?? 1);
+      if (w.out) w.left = Math.max(0, (w.left ?? 1) - dt / 1400);
     }
     this.dawn.alpha += (this.warm - this.dawn.alpha) * Math.min(1, dt / 4200);
     if (!this.quiet && Math.random() < dt / 40) this.motes.add({ x: rand(0, VIEW_W + 70), y: -3, vy: rand(14, 34), vx: rand(-18, -6), wave: 8, life: 13000, size: Math.random() > 0.75 ? 2 : 1, color: 0xc8d4e8, alpha: 0.75 });

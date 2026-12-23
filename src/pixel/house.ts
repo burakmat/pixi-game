@@ -87,3 +87,68 @@ export function hearthFire(): Px {
   fire(p, 26, 46, 17);
   return p;
 }
+
+export const COUNTER = { x: 214, y: 118 };
+export const LAMPS = [[70, 52], [190, 46], [318, 54]] as const;
+/** An inn by the main road, late. More bottles than people. */
+export function taproom(): Px {
+  const p = new Px(VIEW_W, VIEW_H);
+  const m = () => p.mask();
+  for (let y = 0; y < VIEW_H; y++)
+    for (let x = 0; x < VIEW_W; x++) {
+      if (y < FLOOR) {
+        const row = Math.floor(y / 9);
+        const bx = Math.floor((x + (row % 2) * 10) / 20);
+        const seam = y % 9 === 0 || (x + (row % 2) * 10) % 20 === 0;
+        p.dot(x, y, y > 104 ? ((x % 12 === 0 || y === 105) ? "#231619" : noise(x >> 1, y >> 4, 7) > 0.7 ? "#47302a" : "#3e2a26") : seam ? "#2a2228" : noise(bx, row, 5) > 0.6 ? "#40343a" : "#392e34");
+      } else {
+        const d = y - FLOOR;
+        const row = Math.floor(d / 9);
+        p.dot(x, y, d % 9 === 0 || (x + row * 61) % 94 === 0 ? "#22171a" : noise(x >> 3, row, 9) > 0.7 ? "#48342c" : "#3d2b27");
+      }
+    }
+  for (const x of [22, 140, 360]) p.paint(rect(m(), x, 0, 9, FLOOR), ramp("#52382c"), { depth: 2, grain: 0.25 });
+  for (const y of [4, 30]) p.paint(rect(m(), 0, y, VIEW_W, 8), ramp("#4a332c"), { depth: 2, grain: 0.25 });
+  // Shelves behind the counter, and what is on them.
+  for (const y of [66, 88]) {
+    p.paint(rect(m(), 206, y, 146, 4), ramp("#6c4630"), { depth: 2 });
+    for (let i = 0; i < 17; i++) {
+      const x = 209 + i * 8.4;
+      const n = noise(i, y, 3);
+      if (n < 0.12) continue;
+      const c = ramp(["#3f6c5c", "#7a3a34", "#8a6a34", "#4c5a74", "#a89878"][Math.floor(n * 5) % 5]);
+      const h = 7 + Math.floor(noise(i, y, 8) * 5);
+      p.paint(rect(m(), x, y - h, 5, h), c, { depth: 1 }).paint(rect(m(), x + 1.6, y - h - 3, 2, 3), c, { depth: 0, rim: false });
+    }
+  }
+  // The counter.
+  p.paint(rect(m(), COUNTER.x - 6, COUNTER.y + 6, 160, 42), ramp("#5c3c2c"), { depth: 2, grain: 0.15 });
+  for (let i = 0; i < 6; i++) p.paint(rect(m(), COUNTER.x + i * 26, COUNTER.y + 14, 20, 27), ramp("#4c3026"), { depth: 1 });
+  p.paint(rect(m(), COUNTER.x - 12, COUNTER.y, 172, 7), ramp("#7c5436"), { depth: 2, grain: 0.1 });
+  for (const x of [250, 312]) p.paint(rect(m(), x, COUNTER.y - 9, 7, 9), ramp("#9a8a6c"), { depth: 2 }).paint(line(m(), x + 8, COUNTER.y - 7, x + 8, COUNTER.y - 3, 2), ramp("#9a8a6c"), { depth: 0, rim: false });
+  // Barrels at the end of it.
+  for (const [x, y] of [[4, 132], [30, 134]]) {
+    p.paint(ellipse(m(), x + 12, y + 14, 13, 18), ramp("#6e4a30"), { depth: 3, grain: 0.2 });
+    for (const k of [6, 22]) p.paint(rect(m(), x, y + k, 25, 2), R.iron, { depth: 0, onto: true });
+  }
+  // A window with rain on it.
+  p.paint(rect(m(), 48, 60, 40, 34), ramp("#5a3e32"), { depth: 2 }).paint(rect(m(), 52, 64, 32, 26), ramp("#1a2234"), { depth: 0 });
+  for (let i = 0; i < 26; i++) { const [x, y] = [53 + noise(i, 1, 4) * 30, 65 + noise(i, 2, 5) * 20]; p.dot(x, y, "#3c4c64").dot(x, y + 1, "#2c3a50"); }
+  p.paint(rect(m(), 67, 64, 2, 26), ramp("#5a3e32"), { rim: false }).paint(rect(m(), 52, 76, 32, 2), ramp("#5a3e32"), { rim: false });
+  for (const [x, y] of LAMPS) p.paint(line(m(), x, 12, x, y - 6), R.iron, { depth: 0 }).paint(poly(m(), [x - 6, y - 5], [x + 6, y - 5], [x + 4, y + 5], [x - 4, y + 5]), ramp("#ffcf70"), { depth: 1 }).paint(rect(m(), x - 7, y - 7, 15, 3), R.iron);
+  return p;
+}
+/** Two people have been sitting at this one for some time. */
+export function innTable(): Px {
+  const p = new Px(60, 34);
+  const m = () => p.mask();
+  p.paint(rect(m(), 26, 12, 7, 18), ramp("#5c3c2c"), { depth: 2 }).paint(rect(m(), 14, 28, 32, 4), ramp("#5c3c2c"), { depth: 2 }).paint(ellipse(m(), 30, 10, 28, 6), ramp("#74503a"), { depth: 2, grain: 0.1 });
+  for (const x of [16, 38]) p.paint(rect(m(), x, 1, 6, 8), ramp("#9a8a6c"), { depth: 2 });
+  return p.outline();
+}
+export function stool(): Px {
+  const p = new Px(20, 26);
+  const m = () => p.mask();
+  p.paint(line(line(m(), 5, 6, 3, 24, 2), 14, 6, 16, 24, 2), ramp("#5c3c2c"), { depth: 1 }).paint(rect(m(), 2, 3, 16, 5), ramp("#7c5436"), { depth: 2 });
+  return p.outline();
+}

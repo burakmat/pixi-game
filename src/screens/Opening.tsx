@@ -4,48 +4,53 @@ import { LOST } from "../content/keeper";
 import { CAST } from "../content/cast";
 import { NAMES, RACE } from "../content/people";
 import { act } from "../game/store";
-import { raw, t } from "../locale";
-import { FACE_SIZES, ORIGINS, type FaceBits, type OriginId } from "../pixel/face";
+import { fill, raw, t } from "../locale";
+import { FACE_SIZES, ORIGINS_SHOWN, type FaceBits, type OriginId } from "../pixel/face";
 import type { Battle } from "../rules/battle";
 import { firstNight, makeKeeper, setKeeper, type KeeperChoice } from "../rules/keeper";
 import { RACES, type RaceId } from "../rules/types";
+import { Inn, type InnView } from "../scenes/inn";
 import { Kitchen, type KitchenView } from "../scenes/kitchen";
 import { stage } from "../scenes/stage";
 import { Bout } from "./Fight";
 import { useVigil } from "./Tale";
 import { Button, giftOf, Kit, modLines, Portrait, useKeys } from "./ui";
 
-type Beat = "night" | "wolves" | "ask" | "mirror" | "shutters" | "fight" | "after" | "knock" | "her" | "think" | "road";
-const VIEW: Record<Exclude<Beat, "fight" | "road">, KitchenView> = { night: "night", wolves: "wolves", ask: "who", mirror: "who", shutters: "wolves", after: "after", knock: "knock", her: "alone", think: "alone" };
+type Beat = "night" | "wolves" | "ask" | "mirror" | "shutters" | "fight" | "after" | "sledge" | "knock" | "her" | "think" | "road" | "later";
+const VIEW: Record<Exclude<Beat, "fight" | "road" | "later">, KitchenView> = { night: "night", wolves: "wolves", ask: "who", mirror: "who", shutters: "wolves", after: "after", sledge: "left", knock: "knock", her: "alone", think: "alone" };
 const pick = <T,>(of: readonly T[]) => of[Math.floor(Math.random() * of.length)];
 /** The twenty-four have first claim on their own names. */
 const taken = new Set(Object.values(CAST).map((c) => c.name.split(" ")[0]));
 const nameFor = (race: RaceId) => pick(NAMES[race].filter((n) => !taken.has(n)));
 const faceFor = () => FACE_SIZES.map((n) => Math.floor(Math.random() * n)) as FaceBits;
+/** The one in the song: big, red, and forty by now. */
+const KAEL: FaceBits = [0, 0, 4, 0, 0, 2, 1, 1, 0];
 /** What people look at first comes first. The numbers are places in FaceBits. */
 const PARTS: [string, number][] = [["fem", 0], ["skin", 1], ["style", 4], ["hair", 2], ["beard", 5], ["brow", 6], ["eyes", 7], ["mark", 8], ["garb", 3]];
 
-/** The night before the game: who you were, what you could do about it, and who came to the door. */
+/** Before the game: the night it ended, who came to the door afterwards, and how you were talked into it again. */
 export function Opening() {
   const [beat, setBeat] = useState<Beat>("night");
   const [won, setWon] = useState(true);
-  const [who, setWho] = useState<Omit<KeeperChoice, "lost">>(() => ({ name: nameFor("human"), origin: "deserter", race: "human", face: faceFor() }));
+  const [who, setWho] = useState<Omit<KeeperChoice, "lost">>(() => ({ name: "Kael", origin: "sellsword", race: "human", face: KAEL }));
   const lost = useRef<KeeperChoice["lost"]>("child");
   const you = useMemo(() => makeKeeper(who), [who]);
   useEffect(() => {
-    fire(beat !== "fight" && beat !== "road");
-    music(beat === "fight" ? "battle" : ["knock", "her", "think", "road"].includes(beat) ? "whisper" : beat === "after" ? "tavernLate" : undefined);
+    fire(beat !== "fight" && beat !== "road" && beat !== "later");
+    music(beat === "fight" ? "battle" : ["knock", "her", "think", "road"].includes(beat) ? "whisper" : beat === "later" ? "tavern" : beat === "after" || beat === "sledge" ? "tavernLate" : undefined);
   }, [beat]);
+  const name = who.name.trim() || t("opening.unnamed");
   if (beat === "fight") {
-    return <Bout setup={firstNight({ ...you, name: you.name.trim() || t("opening.unnamed") })} name={t("opening.title")} where={t("opening.fight")} horn
+    return <Bout setup={firstNight({ ...you, name })} name={t("opening.title")} where={t("opening.fight")} horn
       done={(b: Battle) => { setWon(b.over === "win"); setBeat("after"); }} />;
   }
-  if (beat === "road") return <Road done={() => act((g) => { setKeeper(g, { ...who, name: who.name.trim() || t("opening.unnamed"), lost: lost.current }); g.pending.shift(); return true; })} />;
+  if (beat === "road") return <Road done={() => setBeat("later")} />;
+  if (beat === "later") return <Later you={you} name={name} done={() => act((g) => { setKeeper(g, { ...who, name, lost: lost.current }); g.pending.shift(); return true; })} />;
   return <Indoors beat={beat} go={setBeat} won={won} who={who} setWho={setWho} you={you} say={(l) => { lost.current = l; setBeat("road"); }} />;
 }
 
 interface Inside {
-  beat: Exclude<Beat, "fight" | "road">;
+  beat: Exclude<Beat, "fight" | "road" | "later">;
   go(b: Beat): void;
   won: boolean;
   who: Omit<KeeperChoice, "lost">;
@@ -74,7 +79,7 @@ function Indoors({ beat, go, won, who, setWho, you, say }: Inside) {
     return () => clearTimeout(x);
   }, [beat]);
 
-  const next: Partial<Record<Beat, Beat>> = { night: "wolves", wolves: "ask", shutters: "fight", after: "knock", knock: "her", her: "think" };
+  const next: Partial<Record<Beat, Beat>> = { night: "wolves", wolves: "ask", shutters: "fight", after: "sledge", sledge: "knock", knock: "her", her: "think" };
   const on = () => { play("page"); go(next[beat]!); };
   useKeys({ " ": on, Enter: on, ArrowRight: on }, !!next[beat]);
 
@@ -86,7 +91,7 @@ function Indoors({ beat, go, won, who, setWho, you, say }: Inside) {
           <div className="reply">
             <p className="prose">{t("opening.ask")}</p>
             <div className="said" role="radiogroup" aria-label={t("opening.answer")}>
-              {ORIGINS.map((o) => <button type="button" key={o} role="radio" aria-checked={told && who.origin === o} className={told && who.origin === o ? "on" : ""} onClick={() => choose(o)}>{t(`origin.${o}.said`)}</button>)}
+              {ORIGINS_SHOWN.map((o) => <button type="button" key={o} role="radio" aria-checked={told && who.origin === o} className={told && who.origin === o ? "on" : ""} onClick={() => choose(o)}>{t(`origin.${o}.said`)}</button>)}
             </div>
             {told && (
               <div className="was" key={who.origin} aria-live="polite">
@@ -138,8 +143,8 @@ function Mirror({ who, setWho, back, done }: { who: Inside["who"]; setWho: Insid
     setWho({ ...who, face });
   };
   // A name that was only ever dealt out is dealt again with the people it belongs to.
-  const dealt = Object.values(NAMES).some((of) => of.includes(who.name));
-  const born = (race: RaceId) => { play("click"); setWho({ ...who, race, name: dealt ? nameFor(race) : who.name }); };
+  const dealt = who.name === "Kael" || Object.values(NAMES).some((of) => of.includes(who.name));
+  const born = (race: RaceId) => { play("click"); setWho({ ...who, race, name: dealt && who.name !== "Kael" ? nameFor(race) : who.name }); };
   return (
     <form className="reply mirror" onSubmit={(e) => { e.preventDefault(); done(); }}>
       <p className="prose">{t("opening.mirror")}</p>
@@ -172,23 +177,76 @@ function Mirror({ who, setWho, back, done }: { who: Inside["who"]; setWho: Insid
   );
 }
 
-/** What you do not remember, and then the road, and then the last house on it. */
+/** What you do not remember, and what they sing about it. */
 function Road({ done }: { done(): void }) {
   const pages = [t("opening.blank"), ...(raw("opening.road") as string[])];
   const [page, setPage] = useState(0);
   const scene = useVigil({ k: "prologue", page: 0 });
-  const last = page === pages.length - 1;
   const next = () => {
-    if (last) { play("step"); return done(); }
     play("page");
+    if (page === pages.length - 1) return done();
     if (page > 0) scene.current?.show({ k: "prologue", page });
     setPage(page + 1);
   };
+  return <Page key={page} text={pages[page]} next={next} className={page === 0 ? "blank" : ""} />;
+}
+
+type Evening = "inn" | "aeris" | "letter" | "dinner" | "offer" | "hand" | "buy";
+const EVENINGS: Evening[] = ["inn", "aeris", "letter", "dinner", "offer", "hand", "buy"];
+const AT_HOME: Partial<Record<Evening, KitchenView>> = { letter: "letter", dinner: "supper", offer: "supper", hand: "hand" };
+/** Four winters on: the inn, your own kitchen, and the last house on the road. */
+function Later({ you, name, done }: { you: ReturnType<typeof makeKeeper>; name: string; done(): void }) {
+  const [n, setN] = useState(0);
+  const at = EVENINGS[n];
+  const place = at in AT_HOME ? "home" : at === "buy" ? "road" : "inn";
+  const last = n === EVENINGS.length - 1;
+  const next = () => {
+    if (last) { play("step"); return done(); }
+    play("page");
+    setN(n + 1);
+  };
+  const text = fill(t(`opening.${at}`), { you: name });
+  return (
+    <>
+      {place === "inn" ? <InnRoom view={at as InnView} you={you} /> : place === "home" ? <HomeRoom view={AT_HOME[at]!} you={you} /> : <LastHouse />}
+      <Page key={at} text={text} next={next} go={last ? "story.enter" : undefined} className={place === "road" ? "" : "inside"} />
+    </>
+  );
+}
+function InnRoom({ view, you }: { view: InnView; you: ReturnType<typeof makeKeeper> }) {
+  const scene = useRef<Inn>(undefined);
+  useEffect(() => {
+    const s = (scene.current = new Inn(view, you));
+    stage.show(s);
+    return () => { if (stage.is(s)) stage.show(undefined); };
+  }, []);
+  useEffect(() => scene.current?.show(view), [view]);
+  return null;
+}
+function HomeRoom({ view, you }: { view: KitchenView; you: ReturnType<typeof makeKeeper> }) {
+  const scene = useRef<Kitchen>(undefined);
+  useEffect(() => {
+    const s = (scene.current = new Kitchen(view, true));
+    s.wear(you, true);
+    stage.show(s);
+    fire(true);
+    return () => { if (stage.is(s)) stage.show(undefined); };
+  }, []);
+  useEffect(() => scene.current?.show(view), [view]);
+  return null;
+}
+/** The whole road again, and no light on it. */
+function LastHouse() {
+  useVigil({ k: "lost" });
+  return null;
+}
+
+function Page({ text, next, go, className }: { text: string; next(): void; go?: string; className: string }) {
   useKeys({ " ": next, Enter: next, ArrowRight: next });
   return (
-    <div className={`vigil ${page === 0 ? "blank" : ""}`} role="dialog" aria-modal="true" aria-label={t("title")} onClick={next}>
-      <p key={page} className="prose telling-line" aria-live="polite">{pages[page]}</p>
-      <div className="vigil-foot"><span /><Button look={last ? "ember" : "timber"} sound={null} autoFocus onClick={(e) => { e.stopPropagation(); next(); }}>{t(last ? "story.enter" : "story.next")}</Button></div>
+    <div className={`vigil ${className}`} role="dialog" aria-modal="true" aria-label={t("title")} onClick={next}>
+      <div className="prose telling-line" aria-live="polite">{text.split("\n\n").map((p) => <p key={p}>{p}</p>)}</div>
+      <div className="vigil-foot"><span /><Button look={go ? "ember" : "timber"} sound={null} autoFocus onClick={(e) => { e.stopPropagation(); next(); }}>{t(go ?? "story.next")}</Button></div>
     </div>
   );
 }

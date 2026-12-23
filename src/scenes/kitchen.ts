@@ -1,5 +1,6 @@
 import { Container, Graphics, Sprite, Texture } from "pixi.js";
 import { play } from "../audio/audio";
+import { COMPANY } from "../content/company";
 import { HOUSEHOLD } from "../content/keeper";
 import { adventurerFigure, enemyFigure, type Figure } from "../pixel/doll";
 import { FRONT, frontDoor, GRATE, hearthFire, kitchen, longTable, PANE, windowNight } from "../pixel/house";
@@ -9,15 +10,17 @@ import { Motes } from "./motes";
 import { glow, tex } from "./pix";
 import { calm, rand, W, type Scene } from "./stage";
 
-export type KitchenView = "night" | "wolves" | "who" | "after" | "knock" | "alone" | "black";
-type Who = Pick<Adventurer, "look" | "race" | "cls">;
+export type Who = Pick<Adventurer, "look" | "race" | "cls">;
+export type KitchenView = "night" | "wolves" | "who" | "after" | "left" | "knock" | "alone" | "letter" | "supper" | "hand";
 
 /** One person standing in the firelight. */
-class Someone {
+export class Someone {
   readonly root = new Container();
   private body = new Sprite();
   private arm = new Sprite();
   private t = Math.random() * 9;
+  friend = false;
+  front = false;
   constructor(readonly x: number, readonly y: number, public dir: 1 | -1) {
     this.body.anchor.set(0.5, 1);
     this.root.addChild(new Graphics().ellipse(0, 0, 18, 4).fill({ color: 0, alpha: 0.4 }), this.arm, this.body);
@@ -44,7 +47,14 @@ class Someone {
   }
 }
 
-/** The last evening at the thirty-ninth house. */
+type Spot = [who: Who & { id?: string; name: string }, x: number, y: number, dir: 1 | -1, front?: true];
+const [Bertram, Birgit, Tobias] = HOUSEHOLD;
+/** Who is in the room, and where. Whoever is in front of the table is drawn after it. */
+const THIRTY_NINTH: Spot[] = [[COMPANY.braneth, 46, 180, 1], [Bertram, 240, 172, -1], [Birgit, 274, 172, -1], [COMPANY.solira, 322, 176, -1, true], [COMPANY.kirel, 356, 180, -1, true], [Tobias, 138, 182, 1, true]];
+/** Your own kitchen, four years on. It is a smaller house, but a kitchen is a kitchen. */
+const HOME: Spot[] = [[COMPANY.aeris, 138, 180, 1, true], [COMPANY.kirel, 262, 172, -1]];
+
+/** The last evening at the thirty-ninth house, and one at your own, when they came to ask you. */
 export class Kitchen implements Scene {
   readonly root = new Container();
   private world = new Container();
@@ -69,7 +79,7 @@ export class Kitchen implements Scene {
   private quiet = calm();
   private nextWolf = 1500;
 
-  constructor(view: KitchenView) {
+  constructor(view: KitchenView, private home = false) {
     this.root.scale.set(W / VIEW_W);
     const pane = new Graphics().rect(PANE.x, PANE.y, PANE.w, PANE.h).fill(0xffffff);
     const night = new Sprite(tex("k:night", windowNight));
@@ -85,14 +95,16 @@ export class Kitchen implements Scene {
     const table = new Sprite(tex("k:table", longTable));
     table.position.set(214, 158);
     this.world.addChild(this.outside, room, this.front, this.flames);
-    const spots: [number, number, 1 | -1][] = [[54, 180, 1], [246, 172, -1], [286, 174, -1]];
-    HOUSEHOLD.forEach((h, i) => {
-      const s = new Someone(...spots[i]);
-      s.wear(h.id, adventurerFigure(h));
+    for (const [who, x, y, dir, front] of home ? HOME : THIRTY_NINTH) {
+      const s = new Someone(x, y, dir);
+      const f = adventurerFigure(who);
+      // Nobody brings a knife to this table.
+      s.wear(`${who.name}${home}`, home ? { ...f, weapon: undefined } : f);
+      s.friend = Object.values(COMPANY).some((c) => c.name === who.name);
+      s.front = !!front;
       this.people.push(s);
-      this.world.addChild(s.root);
-    });
-    this.world.addChild(table, this.you.root);
+    }
+    this.world.addChild(...this.people.filter((p) => !p.front).map((p) => p.root), table, ...this.people.filter((p) => p.front).map((p) => p.root), this.you.root);
     this.you.wear("you0", adventurerFigure({ look: 90210, race: "human", cls: "cleric" }));
     this.you.tint(0x140e18);
     const lamp = (x: number, y: number, c: number, s: number) => {
@@ -122,19 +134,20 @@ export class Kitchen implements Scene {
     this.view = v;
     const there = v === "knock" || v === "alone";
     this.front.texture = tex(there ? "k:door1" : "k:door0", () => frontDoor(there));
-    for (const p of this.people) p.dir = there ? 1 : p.x < 100 ? 1 : -1;
-    this.you.dir = there ? 1 : v === "who" ? 1 : -1;
+    if (!this.home) for (const p of this.people) p.dir = there ? 1 : p.x < 150 ? 1 : -1;
+    this.you.dir = there || v === "who" || v === "supper" ? 1 : -1;
   }
   /** Before you have said it you are only a shape by the fire. */
   wear(a: Who, sure: boolean) {
-    this.you.wear(`${a.look}:${a.race}`, adventurerFigure(a));
+    const f = adventurerFigure(a);
+    this.you.wear(`${a.look}:${a.race}`, this.home ? { ...f, weapon: undefined } : f);
     this.you.tint(sure ? 0xffffff : 0xa08c94);
   }
   update(dt: number) {
     this.clock += dt;
     const near = this.view === "who";
     const door = this.view === "alone";
-    const goal = near ? { x: 232, y: 146, z: 2.1 } : door ? { x: 262, y: 128, z: 1.35 } : { x: VIEW_W / 2, y: VIEW_H / 2, z: 1 };
+    const goal = this.view === "hand" ? { x: 168, y: 142, z: 2 } : near ? { x: 232, y: 146, z: 2.1 } : door ? { x: 262, y: 128, z: 1.35 } : { x: VIEW_W / 2, y: VIEW_H / 2, z: 1 };
     const e = this.quiet ? 1 : Math.min(1, dt / (near ? 420 : 900));
     this.cam.x += (goal.x - this.cam.x) * e;
     this.cam.y += (goal.y - this.cam.y) * e;
@@ -143,7 +156,8 @@ export class Kitchen implements Scene {
     this.world.position.set(VIEW_W / 2 - this.cam.x * this.cam.z, VIEW_H / 2 - this.cam.y * this.cam.z);
     for (const p of this.people) {
       p.update(dt);
-      p.root.alpha += ((door || near ? 0 : 1) - p.root.alpha) * Math.min(1, dt / 500);
+      const gone = this.home ? this.view === "letter" && p !== this.people[0] : door || near || (p.friend && (this.view === "left" || this.view === "knock"));
+      p.root.alpha += ((gone ? 0 : 1) - p.root.alpha) * Math.min(1, dt / 500);
     }
     this.you.update(dt);
     // The fire lowers itself when she is at the door.
@@ -158,7 +172,7 @@ export class Kitchen implements Scene {
     this.flames.scale.set((this.quiet ? 1 : Math.sin(this.clock / 260) > 0 ? 1 : -1) * (1 - this.low * 0.4), (1 + beat * 1.6) * (1 - this.low * 0.55));
     this.cold.alpha += (((this.view === "knock" || door) ? 0.8 + beat * 2 : 0) - this.cold.alpha) * Math.min(1, dt / 700);
     if (!this.quiet && Math.random() < (dt / 150) * (1 - this.low)) this.motes.add({ x: GRATE.x + rand(-14, 14), y: GRATE.y - rand(6, 24), vy: rand(-34, -14), wave: 10, life: rand(600, 1500), size: 1, color: 0xffb040, add: true });
-    if (!this.quiet && Math.random() < dt / 90) this.snow.add({ x: rand(PANE.x, PANE.x + PANE.w + 14), y: PANE.y - 2, vy: rand(12, 26), vx: rand(-14, -4), life: 3200, size: 1, color: 0xd8e4f0 });
+    if (!this.home && !this.quiet && Math.random() < dt / 90) this.snow.add({ x: rand(PANE.x, PANE.x + PANE.w + 14), y: PANE.y - 2, vy: rand(12, 26), vx: rand(-14, -4), life: 3200, size: 1, color: 0xd8e4f0 });
     this.motes.update(dt);
     this.snow.update(dt);
     this.nextWolf -= dt;
@@ -181,7 +195,7 @@ export class Kitchen implements Scene {
       w.s.destroy();
       return false;
     });
-    this.shade += ((this.view === "black" ? 1 : 0) - this.shade) * Math.min(1, dt / (this.view === "black" ? 260 : 900));
+    this.shade += -this.shade * Math.min(1, dt / 900);
     this.dark.alpha = this.shade;
   }
   destroy() {

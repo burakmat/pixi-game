@@ -2,7 +2,9 @@
  * The keeper's face is packed into the one `look` number everybody has, so nothing that draws or saves
  * a person has to know that this one was chosen and not written.
  */
-export const ORIGINS = ["deserter", "sexton", "poacher", "witch", "lamplighter", "fiddler"] as const;
+export const ORIGINS = ["deserter", "sexton", "poacher", "witch", "lamplighter", "fiddler", "sellsword"] as const;
+/** The order they are offered in. The one above is the order they are packed in, and must not change. */
+export const ORIGINS_SHOWN: readonly (typeof ORIGINS)[number][] = ["sellsword", ...ORIGINS.slice(0, 6)];
 export type OriginId = (typeof ORIGINS)[number];
 /** [fem, skin, hair, garb, hairStyle, beard, brow, eyes, mark], the same order as a cast look. */
 export type FaceBits = [number, number, number, number, number, number, number, number, number];

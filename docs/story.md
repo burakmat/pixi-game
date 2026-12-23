@@ -15,8 +15,44 @@ em dashes. Never explain the mystery early: a scene may show, but only the scene
 **Who put out the thirty-nine hearths?** The guild book has a page for it, and clues are written there.
 
 There were forty hearths on the road, one for every night's walk. For thirty-nine winters, on the longest night,
-something has knocked at one of them, and in the morning it was cold: wood stacked, food on the table, the bar
-lifted from the inside, nobody home. This is the fortieth. Nobody lives further down the road.
+something knocked at one of them, and in the morning it was cold: wood stacked, food on the table, the bar
+lifted from the inside, nobody home. The thirty-ninth went four winters ago. The fortieth has stood empty and dark
+since, so there was nowhere left to knock. Now you have bought it, and lit it.
+
+## The Flamebearers
+
+You led them. By default you are **Kael**, a hired sword of forty with a red beard; the player may answer otherwise. Four of
+you went from house to house, and there is a song about it. The people of the thirty-ninth sold a cow to hire you for one
+night. What came out of the trees looked like the four of you, as you feared yourselves. You cut it down in the snow.
+Then came three knocks, and you do not remember what you did. The song says that you killed it. Each of you came away with
+a wound that is black and does not heal.
+
+| Who | What they are | Wound | In the house |
+|---|---|---|---|
+| **Kirel**, human, he | The knife. Dry, watchful, looks at doors. | The left arm, dead and black | Scout, from day 1. The guild is his idea. |
+| **Aeris**, half-elf, she | A bard, and the one you married. Was never in the party. | None. She has watched yours. | Runs the taproom, from day 1. |
+| **Braneth**, dwarf, he | Cleric of the noon. Loud, kind, vain about his beard. | Over the ribs. He says that it is the food. | Healer, day 4, with a goat. |
+| **Mavren**, human, he | Carried the packs, and was paid. Went into trade. | None. He was holding the horses. | Merchant, day 5, brings the smith. |
+| **Solira**, elf, she | Mage, seven hundred and fifty. Forgets the last ten years and not the first hundred. | The eyes, at night | Teacher, day 10, comes for the stair. |
+
+They do not leave, are not for hire and draw no wage. They are ranked bronze, silver, gold, diamond, platinum.
+
+**What the four of them keep from you.** On day 16 Kirel tells you: he looked back from the sledge. He saw you walk out of the
+thirty-ninth with an ember in your hands, alone, and the windows were already dark. He told the others that you had won. He has
+let the song be sung for four years. On day 19 Solira says the rest: what you fought was no more *her* than a shadow is a
+person. It is what walks in front of her. It takes the shape of whatever you are most afraid of being.
+
+## The world outside the door
+
+- **Oswald**, the Crown's man, round and out of breath, brings a licence on day 6. He is funny and does not know it, and he is
+  not a fool. Three powers take an interest, each has a use for the fire, and pleasing one costs you with another:
+  - **The Crown** wants the road open, and names in ledgers.
+  - **Saint Orrin's**, the order of the bell, wants the dead laid down and no dealings at the door. It hears about bargains.
+  - **The Winter College** opens only when it snows. It wants to know how it works, and would like to keep a piece.
+- **Lucan Verros**, master of the **Red Wolf**, comes on day 11 with a painted shield. He is vain, handsome and good company, he
+  has not been past the thirtieth house, and he is a better fighter than he looks. Four guilds are counted against yours: the Red Wolf, the Ninth Bell, the
+  Salt Road Company and the Widow's Lantern. Every ninth day the Crown pays by place. There is a ring at Harl for the rest of it.
+- They may be witty. The narrator still is not.
 
 ## The truth
 
@@ -27,23 +63,23 @@ lifted from the inside, nobody home. This is the fortieth. Nobody lives further 
   they think of their own, they lift the bar and go out with her to look. The household sits facing the open door
   until it freezes. The keepers put out the hearths. That is the answer to the question.
 - **Wren had come home.** The house was cold and empty. She waited three days and walked to the next hearth. She is
-  forty-eight now, she calls herself **Marra**, and she is your steward. Every year she works at another hearth,
+  fifty-two now, she calls herself **Marra**, and she is your steward. Every year she works at another hearth,
   and every year her mother follows. She carves small wooden birds, as she did as a child, and leaves them behind
   without meaning to. At thirteen she opened the door and said "It is me." Her mother said, "My daughter is smaller
   than you," and took the house.
-- **You** came to the thirty-ninth hearth last autumn. On the longest night you lifted the bar. Marra took the last
+- **You** were in the thirty-ninth on its longest night, four winters ago. After the fight you lifted the bar. Marra took the last
   ember out of the fire, put it in your hands and turned you round. You remember walking away alone. There were two
   sets of footprints.
 - **The household of the thirty-ninth** was fourteen people. The player meets three: old **Bertram**, who does the wood;
   **Birgit**, who cooks; **Tobias**, who lights the lamps. On day 31 they come to the door, and they know the keeper.
-- **What the keeper was** (deserter, sexton, poacher, hedge witch, lamplighter, fiddler) and **whom they lost** (a daughter, a
-  brother, the one they married, a mother) are the player's answers. The Whisper knows the second, and says so at night.
+- **What the keeper was** (sellsword, deserter, sexton, poacher, hedge witch, lamplighter, fiddler) and **whom they lost** (a daughter, a
+  brother, a pupil, a mother) are the player's answers. The Whisper knows the second, and says so at night.
 - The Whisper is not cruel. She takes people in so that nobody is out there alone. Those she takes are **Hollow**:
   they keep their face, their weapon and their habits, and they are not cold any more.
 
 ## Marra
 
-Forty-eight, grey braid, burned left hand, a knife for carving. Never sits with her back to the fire, never touches
+Fifty-two, grey braid, burned left hand, a knife for carving. Never sits with her back to the fire, never touches
 it either. Knows where every key is though she says she came last week. Practical, short, kind by doing and not by
 saying. Lies about small things. The game's guide: every room and tool is opened by her, with a reason.
 
@@ -56,29 +92,34 @@ is empty. She is frightening because she is right. She never threatens. She neve
 
 | Day | Beat | Opens |
 |---|---|---|
-| Before | Last winter, the thirty-ninth. The talk by the fire, the wolves running from something, three knocks. "You do not remember what you did then." | who you are |
-| 1 | One ember, a dark hall. You light the fire. Marra is already there. Strangers at the bar, one job on the board. First night: the knock. | bar, board, guild book (day 2) |
-| 3 | Someone is hurt. Marra unlocks the shut rooms, and knows every key. | beds, hearth, Thornwood |
-| 5 | A smith trades work for a roof. | forge, training yard |
-| 6 | First bargain: the Quiet Road. | the bargains |
+| Before | Four winters ago, the thirty-ninth. The talk by the fire, the wolves running from something, four shapes with your faces, three knocks. "You do not remember what you did then." Then an inn at Harl, Aeris, Kirel's letter, supper, and the fortieth house. | who you are |
+| 1 | One ember, a dark hall. You light the fire. Marra is already there: "I come with the house." Strangers at the bar, one job on the board. First night: the knock, the first in four years. | bar, board, guild book (day 2) |
+| 4 | Marra unlocks the shut rooms, and knows every key. **Braneth** is at the gate with a goat. | beds, hearth, old friends |
+| 5 | **Mavren** brings a smith who will trade work for a roof. | forge, training yard |
+| 6 | **Oswald**, and the licence. | the world outside |
+| 6-16 | First bargain: the Quiet Road. | the bargains |
 | 7 | Somebody is found at the door with their hand on the bar. | shrine, burning out corruption |
 | 8 | **Gruk'thak** has made his den in the thirty-seventh hall. Wrong answer one: beasts did it. He found it open, and cold, with food on the table. | banners, after him |
 | 9 | Chapter two. | places in the line (front and back) |
-| 10 | There is a stair behind the cellar shelves. | delves, the Old Barrows |
+| 10 | There is a stair behind the cellar shelves. **Solira** has come to look at it. | delves, the Old Barrows |
+| 11 | **Lucan Verros**, and the ladder. | the ring at Harl (days 12, 20, 29) |
 | 11 | Second run only: Marra reads out the wage of somebody from your last house. | |
 | 12 | The keeper before you is seen walking. | laying to rest |
 | 13 | The first raid. They knock before they break in. | watchtower |
 | 14 | Second bargain: the Borrowed. One of the dead comes back to work. On the last night they go home to her. | |
+| 16 | **Kirel** tells you what he saw from the sledge. Forgive him, or not. | |
 | 17 | **The Red Ledger**. Wrong answer two: greed did it. In her book the last accounts of many dead hearths are all in one hand. You know it from your own wage book. It is Marra's. Ask her alone, hide the page, or read it aloud. | |
 | 18 | Chapter three. | |
+| 19 | **Solira** tells you what it was that you killed. | |
 | 20 | Third bargain: the Lightening. She takes everyone's corruption, and one ember's worth of your fire for good. | |
 | 22 | Second raid. Someone inside lifts the bar. | |
+| 24 | The Flamebearers sit down at one table. | their banner |
 | 26 | **The Barrow King**. Wrong answer three: the dead did it. Thirty-eight households walked into his hill and sat down. No keepers among them. "They went out by the hand." | |
 | 27 | Chapter four. | |
 | 28+ | If all three fell: the first house, under Whisperdeep, held by the last keeper she took. A small bed. Notches on the doorpost. A flint. | |
 | 31 | Third raid: the household of the thirty-ninth. They know you. | |
 | 33 | Last bargain: "Give her to me and I will come with half my house." Marra's bag is packed. | |
-| 36 | The Long Night. | |
+| 36 | The Long Night. When the door opens for the last time, the old party comes out of it. | |
 
 ## The endings
 

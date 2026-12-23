@@ -3,7 +3,7 @@ import { play } from "../audio/audio";
 import { EVENTS } from "../content/events";
 import { act, set, useStore } from "../game/store";
 import { fill, low, raw, t } from "../locale";
-import { others } from "../rules/keeper";
+import { keeperOf, others } from "../rules/keeper";
 import { delveDeeper, delveLeave } from "../rules/days";
 import { bonusFor, checkDc, checker, checkOdds, choiceOpen, resolveEvent, type Change, type EventResult } from "../rules/events";
 import type { Adventurer, Game, Pending } from "../rules/types";
@@ -47,7 +47,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
   const who = pronouns(hero);
   // A scene that never names them is not about them, so it does not show their face. Their own stories say the name outright.
   const named = /(Confide|Ask|End)$/.test(id) || /\{hero['}]/.test(JSON.stringify(words)) || !!r?.roll;
-  const say = (text: string) => fill(text, { ...names, their: who.their, them: who.them, first: first(others(g)[0]?.name ?? ""), second: first(others(g)[1]?.name ?? ""), guild: g.legacy?.guild ?? "", before: g.legacy?.who.name ?? "" });
+  const say = (text: string) => fill(text, { ...names, you: first(keeperOf(g).name), their: who.their, them: who.them, first: first(others(g)[0]?.name ?? ""), second: first(others(g)[1]?.name ?? ""), guild: g.legacy?.guild ?? "", before: g.legacy?.who.name ?? "" });
   const [rolled, setRolled] = useState(!r?.roll);
   const delve = p?.t === "delve" ? p : g.pending[0]?.t === "delve" ? (g.pending[0] as DelveP) : undefined;
   const defs = EVENTS[id].choices;

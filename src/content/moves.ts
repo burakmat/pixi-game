@@ -1,5 +1,6 @@
 import type { OriginId } from "../pixel/face";
 import type { ClassId } from "../rules/types";
+import type { CompanyId } from "./company";
 
 export type Fx = "quake" | "fire" | "ice" | "light" | "shadow" | "blood" | "blades" | "bell" | "roots" | "storm";
 export type Status = "stun" | "root" | "slow" | "weak" | "mark" | "poison" | "burn" | "hidden" | "taunt" | "brace" | "roused";
@@ -135,6 +136,15 @@ export const MOVES: Record<string, Move> = {
   sourNote: { aim: "foe", range: [1, 4], does: [{ e: "hit", pow: 0.4 }, { e: "set", s: "weak", n: 1 }], cd: 1, free: true, fx: "bell", icon: "hush" },
   unfinishedSong: { aim: "self", area: "party", does: [{ e: "fleet", on: "allies" }, { e: "shield", pct: 0.2, on: "allies" }, { e: "again", on: "allies" }], once: true, fx: "bell", icon: "sig" },
 
+  wideSwing: { aim: "foe", range: near, area: "arc", melee: true, does: [{ e: "hit", pow: 0.85 }], fx: "blades", icon: "sword" },
+  onMe: { aim: "self", area: "party", does: [{ e: "set", s: "roused", n: 1, on: "allies" }, { e: "set", s: "taunt", n: 1, on: "self" }], cd: 3, free: true, fx: "fire", icon: "again" },
+  carryFlame: { aim: "foe", range: near, area: "line", len: 4, melee: true, does: [{ e: "hit", pow: 1.9 }, { e: "fire", n: 2 }, { e: "set", s: "burn", n: 2 }], once: true, fx: "fire", icon: "sig" },
+
+  // ---- the old party ----
+  bothHands: { aim: "self", area: "foes", most: 5, does: [{ e: "hit", pow: 1.1 }, { e: "set", s: "hidden", n: 1, on: "self" }], once: true, fx: "blades", icon: "sig" },
+  highNoon: { aim: "self", area: "party", does: [{ e: "raise", pct: 0.5, on: "allies" }, { e: "heal", pct: 0.4, on: "allies" }, { e: "clear", on: "allies" }, { e: "shield", pct: 0.15, on: "allies" }], once: true, fx: "light", icon: "sig" },
+  blueFlame: { aim: "spot", range: [1, 6], area: "square", does: [{ e: "hit", pow: 1.8 }, { e: "set", s: "slow", n: 2 }], once: true, fx: "ice", icon: "sig" },
+
   // ---- what comes against you ----
   bite: { aim: "foe", range: near, melee: true, does: [{ e: "hit", pow: 1 }], fx: "blades", icon: "sword" },
   venomBite: { aim: "foe", range: near, melee: true, does: [{ e: "hit", pow: 0.8 }, { e: "set", s: "poison", n: 2 }], fx: "roots", icon: "poison" },
@@ -199,6 +209,13 @@ export const CLASS_KIT: Record<ClassId, string[]> = {
   cleric: ["smite", "mend", "ward", "comeHome"],
   rogue: ["stab", "knife", "slip", "contract"],
 };
+/** The Flamebearers, and the man who would like to be one. */
+export const COMPANY_KIT: Partial<Record<CompanyId, string[]>> = {
+  kirel: ["stab", "knife", "slip", "politeWord", "bothHands"],
+  braneth: ["smite", "mend", "ward", "toll", "highNoon"],
+  solira: ["bolt", "burst", "frost", "otherDoor", "blueFlame"],
+  lucan: ["strike", "longBlade", "shove", "brace", "theOath"],
+};
 export const ORIGIN_KIT: Record<OriginId, { cls: ClassId; kit: string[]; row: number }> = {
   deserter: { cls: "warrior", kit: ["halberd", "shove", "hook", "brace", "breakRanks"], row: 1 },
   sexton: { cls: "warrior", kit: ["strike", "shove", "dig", "headstone", "fillItIn"], row: 1 },
@@ -206,4 +223,5 @@ export const ORIGIN_KIT: Record<OriginId, { cls: ClassId; kit: string[]; row: nu
   witch: { cls: "mage", kit: ["bolt", "burst", "bramble", "frost", "letItBurn"], row: 0 },
   lamplighter: { cls: "cleric", kit: ["pole", "mend", "setLamp", "ward", "allLamps"], row: 1 },
   fiddler: { cls: "rogue", kit: ["stab", "sourNote", "oneMoreVerse", "slip", "unfinishedSong"], row: 1 },
+  sellsword: { cls: "warrior", kit: ["wideSwing", "shove", "onMe", "brace", "carryFlame"], row: 1 },
 };

@@ -14,7 +14,7 @@ const at = (n: number) => Math.round(n);
 /** The chosen colour, with the winters it has been through. */
 export const worn = (c: Ramp, t = 0.3): Ramp => c.map((x) => x.map((v, i) => Math.round(v + ([52, 44, 50][i] - v) * t)) as Rgb) as Ramp;
 
-/** What the keeper was before the road. Six outlines nobody else in the hall has. */
+/** What the keeper was before the songs. Seven outlines nobody else in the hall has. */
 export const KEEPER_DRESS: Record<OriginId, (l: Look) => Outfit> = {
   /** An army coat, and a clean square where the badge was. */
   deserter: (l) => {
@@ -113,6 +113,18 @@ export const KEEPER_DRESS: Record<OriginId, (l: Look) => Outfit> = {
       },
       over: (d) => { const { cx, lean, sw, sh } = d.r; H.scarf(d, trim); for (const [k, c] of [[0, trim], [3, C.linen]] as [number, Ramp][]) d.limb(c, [[cx + lean - sw + 1, sh + 4, 2], [cx - sw - 4, sh + 10 + k, 2], [cx - sw - 7 - k - d.stride, sh + 17 + k, 1.6]], flat); },
       hat: (d) => { const { hx, hy, hr } = d.r; H.brim(d, C.hide, trim, { wide: hr + 5, lift: 6, tip: hr - 1, crook: 1, droop: -1 }); d.limb(R.bone, [[hx - 1, hy - 5, 2], [hx - hr - 4, hy - 14, 3], [hx - hr - 11, hy - 16, 2.4], [hx - hr - 15, hy - 12, 1]], flat); d.seam(R.bone[1], [hx - 2, hy - 6], [hx - hr - 4, hy - 14], [hx - hr - 12, hy - 15]); },
+    };
+  },
+  /** The one in the song. The tunic used to hang straight. */
+  sellsword: (l) => {
+    const [tunic, cloak] = [worn(l.garb[0], 0.1), ramp("#5a4030", 0.4)];
+    return {
+      rig: l.race === "human" ? { sw: 10, ww: 8.4, hw: 8, arm: 6 } : { arm: 6 }, belly: l.fem ? 0 : 3, cloth: tunic, legs: ramp("#4a4036", 0.35), boots: R.leather, bootTall: (GROUND - 57) * 0.6, bare: 0.7, sleeve: tunic, glove: R.leather, offGlove: R.leather, cuff: R.leather, arms: { kind: "greatsword", metal: ramp("#a8b0b4", 0.6), trim: C.brass },
+      back: (d) => G.cape(d, cloak, { hem: shin(d.r) + 2, wide: 5, torn: 4, blow: 2 }),
+      mid: (d) => { G.skirt(d, tunic, { hem: d.r.hip + 10, flare: 3, open: true, folds: 3, torn: 2 }); },
+      body: (d) => { const { cx, sh, waist, ww } = d.r; d.poly(l.skin, [[cx - 1, sh], [cx + 5, sh], [cx + 2.6, sh + 6]], { ...flat, edge: false }); G.strap(d, R.leather, { w: 3 }); for (const [x, y] of [[-2, 7], [1.5, 11]]) d.box(C.brass, cx + x, sh + y, 3, 3, flat); d.box(R.leather, cx - ww - 2, waist - 1, ww * 2 + 4, 5, { round: 2 }); d.box(C.brass, cx, waist - 2, 5, 6, flat); G.pouch(d, cx - ww - 1, waist + 4, C.hide, 1.2); },
+      over: (d) => { const { cx, sh, sw } = d.r; d.blob(cloak, [[cx - sw - 3, sh + 9], [cx - sw - 2, sh - 1], [cx - 2, sh - 2], [cx + 6, sh], [cx + 1, sh + 4], [cx - 3, sh + 9]]); d.oval(C.brass, cx + 4, sh + 1.6, 2, 2, { round: 2 }); },
+      hat: (d) => { const { hx, hy, hr, hh } = d.r; if (l.hairStyle === 5) return; for (const [x, y] of [[-hr - 1, -3], [-hr + 1, -hh], [0, -hh - 1.4], [hr - 1, -hh + 0.4]]) d.poly(l.hair, [[hx + x - 1.6, hy + y + 3], [hx + x - 1, hy + y - 1.4], [hx + x + 2, hy + y + 2.4]], { grain: 0.2, edge: false }); },
     };
   },
 };

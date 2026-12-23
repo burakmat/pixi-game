@@ -1,4 +1,5 @@
-import { CLASS_KIT, KITS, MOVES, ORIGIN_KIT, type Effect, type Status } from "../content/moves";
+import { companyOf } from "../content/company";
+import { CLASS_KIT, COMPANY_KIT, KITS, MOVES, ORIGIN_KIT, type Effect, type Status } from "../content/moves";
 import { ENEMIES, HOLLOW_PHASES, PHASES, type Faction, type Phase } from "../content/world";
 import { isKeeperLook, unpackFace } from "../pixel/face";
 import { around, at, beside, COLS, dist, inside, lit, makeField, ROWS, solid, TILES, xOf, yOf, type Tile } from "./field";
@@ -111,7 +112,7 @@ const fresh = () => structuredClone(BLANK) as typeof BLANK;
 
 /** What somebody can do, before anything they carry. The last one is theirs alone. */
 export const kitOf = (a: Pick<Adventurer, "cast" | "cls" | "look" | "learned">): string[] => {
-  const kit = isKeeperLook(a.look) ? ORIGIN_KIT[unpackFace(a.look).origin].kit : (a.cast && KITS[a.cast]) || CLASS_KIT[a.cls];
+  const kit = isKeeperLook(a.look) ? ORIGIN_KIT[unpackFace(a.look).origin].kit : (a.cast && KITS[a.cast]) || COMPANY_KIT[companyOf(a.look)!] || CLASS_KIT[a.cls];
   return a.learned ? [...kit.slice(0, -1), a.learned, kit.at(-1)!] : kit;
 };
 
@@ -135,13 +136,15 @@ function unitFromEnemy(key: string, level: number, id: number, tougher = 1): Uni
 }
 /** Someone you lost, wearing what they wore and fighting how they fought. */
 function unitFromHollow(h: Adventurer, level: number, id: number): Unit {
-  const kin = h.id.startsWith("house");
+  // Those who come under a name of their own are not the last stand of anybody: a neighbour, a rival, a shape.
+  const kin = h.id.includes(":");
+  const [as] = h.id.split(":");
   const lvl = Math.max(level, levelOf(h));
   const u = unitFromAdventurer({ ...h, wounds: 0 }, partyMods(h, [h], { hung: [], bonds: {} }), id, 1);
-  u.hp = u.maxHp = Math.round(u.maxHp * (kin ? 0.9 + lvl * 0.03 : 1.5 + lvl * 0.07));
+  u.hp = u.maxHp = Math.round(u.maxHp * (as === "rival" || as === "shade" ? 1 : kin ? 0.9 + lvl * 0.03 : 1.5 + lvl * 0.07));
   u.boss = !kin;
-  u.faction = "whisper";
-  u.phases = HOLLOW_PHASES;
+  u.faction = as === "rival" ? "human" : "whisper";
+  u.phases = kin ? [] : HOLLOW_PHASES;
   return u;
 }
 
