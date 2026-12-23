@@ -61,7 +61,7 @@ export const tr = {
     taleTheirs: "Bu {name'in} kendi işi. Yanında kim olursa olsun gidiyor.", keeperStays: "Bu bacak seni evden bir geceden uzağa götürmez.", siegeYou: "Bu senin kapın. Önünde sen duracaksın.", you: "Sen", taleNeeds: "Bu iş {name'i} bekliyor. Başkası olmaz.",
     who: "Kim olduğu", kit: "Nasıl dövüştüğü",
     raidOpen: "Avludalar. Çekilecek yer yok.",
-    fullscreen: "Tam ekran", keys: "Tuşlar", keyList: ["W A S D: konakta dolaş", "E: yakınındakiyle konuş", "Boşluk: günü bitir, turu bitir, devam et", "Q: işler", "H: işe al", "B: lonca defteri", "R: konak", "G: kapının ötesi", "1 - 7: seçenekler, dövüşte hamleler", "Tab: seninkilerden sıradaki", "Q W E: Onar, Bir daha, bir de şişe", "Z: bir adım geri al", "A: kendileri dövüşsün", "F: dövüş hızı", "Esc: kapat, ya da ayarlar"],
+    fullscreen: "Tam ekran", still: "Daha az hareket: sarsıntı yok, yakınlaşma yok", keys: "Tuşlar", keyList: ["W A S D: konakta dolaş", "E: yakınındakiyle konuş", "Boşluk: günü bitir, turu bitir, devam et", "Q: işler", "H: işe al", "B: lonca defteri", "R: konak", "G: kapının ötesi", "1 - 7: seçenekler, dövüşte hamleler", "Tab: seninkilerden sıradaki", "Q W E: Onar, Bir daha, bir de şişe", "Z: bir adım geri al", "A: kendileri dövüşsün", "F: dövüş hızı", "Esc: kapat, ya da ayarlar"],
   },
   lead: {
     hunt: ["Birinin sözü geçiyor. O kime giderse ötekiler de ona gidiyor.", "Başlarında {name} var. Hepsi tek kişiye"],

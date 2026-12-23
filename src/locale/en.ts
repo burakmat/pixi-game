@@ -60,7 +60,7 @@ export const en = {
     taleTheirs: "This is {name}'s business. They are going, whoever goes with them.", keeperStays: "The leg will not take you further than a night from the house.", siegeYou: "This is your door. You stand in it.", you: "You", taleNeeds: "This one waits for {name}. Nobody else will do.",
     who: "Who they are", kit: "How they fight",
     raidOpen: "They are in the yard. There is nowhere to fall back to.",
-    fullscreen: "Full screen", keys: "Keys", keyList: ["W A S D: walk about the hall", "E: speak to whoever is near", "Space: end the day, end the round, continue", "Q: quests", "H: hire", "B: guild book", "R: hall", "G: beyond the door", "1 to 7: choices, and moves in a fight", "Tab: next of yours", "Q W E: Mend, Again, and a bottle", "Z: take back a step", "A: let them fight on their own", "F: fight speed", "Esc: close, or settings"],
+    fullscreen: "Full screen", still: "Less movement: no shaking, no zoom", keys: "Keys", keyList: ["W A S D: walk about the hall", "E: speak to whoever is near", "Space: end the day, end the round, continue", "Q: quests", "H: hire", "B: guild book", "R: hall", "G: beyond the door", "1 to 7: choices, and moves in a fight", "Tab: next of yours", "Q W E: Mend, Again, and a bottle", "Z: take back a step", "A: let them fight on their own", "F: fight speed", "Esc: close, or settings"],
   },
   lead: {
     hunt: ["One of them leads, and the rest go for whoever it goes for.", "{name} leads. All of them on one"],

@@ -31,7 +31,7 @@ export function App() {
   const [ready, setReady] = useState(false);
   useEffect(() => {
     stage.mount(host.current!).then(() => setReady(true));
-    const first = () => { wake(); score(getState()); };
+    const first = () => void (wake() && score(getState()));
     addEventListener("pointerdown", first);
     addEventListener("keydown", first);
     return () => { removeEventListener("pointerdown", first); removeEventListener("keydown", first); };
@@ -87,9 +87,9 @@ function Room() {
   useEffect(() => {
     const scene = new Tavern({
       // Clicking on yourself opens your own page.
-      pick: (id) => !getState().panel && (id === KEEPER ? isOpen(getState().game!, "book") && set({ panel: "book", focus: id }) : set({ panel: "talk", focus: id })),
-      open: (panel) => !getState().panel && isOpen(getState().game!, panel as Door) && (play("click"), set({ panel: panel as Panel, focus: undefined })),
-      stranger: (id) => !getState().panel && isOpen(getState().game!, "bar") && set({ panel: "bar", focus: id }),
+      pick: (id) => !getState().panel && (id === KEEPER ? isOpen(getState().game!, "book") && set({ panel: "book", focus: id, dawn: undefined }) : set({ panel: "talk", focus: id, dawn: undefined })),
+      open: (panel) => !getState().panel && isOpen(getState().game!, panel as Door) && (play("click"), set({ panel: panel as Panel, focus: undefined, dawn: undefined })),
+      stranger: (id) => !getState().panel && isOpen(getState().game!, "bar") && set({ panel: "bar", focus: id, dawn: undefined }),
       light: kindle,
       bubble: setBubble,
       name: setName,

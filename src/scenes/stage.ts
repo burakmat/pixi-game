@@ -48,6 +48,17 @@ class Stage {
   is = (scene: Scene) => this.scene === scene;
 }
 export const stage = new Stage();
-export const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+const STILL = "thirteenth-flame.still";
+/** Asked for here, whatever the machine has been told. The stylesheet goes by the class. */
+export function still(on?: boolean): boolean {
+  const root = document.documentElement.classList;
+  if (on !== undefined) {
+    root.toggle("still", on);
+    try { localStorage.setItem(STILL, on ? "1" : ""); } catch { /* Blocked storage: it lasts until the page is closed. */ }
+  }
+  return root.contains("still");
+}
+try { if (localStorage.getItem(STILL)) still(true); } catch { /* The same. */ }
+export const calm = () => still() || matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const rand = (a: number, b: number) => a + Math.random() * (b - a);
 export const clamp01 = (n: number) => Math.max(0, Math.min(1, n));

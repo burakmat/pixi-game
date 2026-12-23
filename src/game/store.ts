@@ -133,7 +133,10 @@ export function concludeBattle(questId: string, b: Battle) {
 }
 
 /** Scenes in which nobody would want a tune. */
-const HUSHED = new Set(["towerLog", "aerisSong", "whoFollows", "theGrave", "atTheDoor", "supperForTwo", "starsOut", "twelfth", "emptyPlace", "oneTable", "wishQuiet", "wishRaise", "wishLighten", "whatYouKilled", "lastVerse", "aerisAsks", "aerisFinds", "bringHerHome", "sheWalksHome", "lastEvening"]);
+const HUSHED = new Set(["towerLog", "aerisSong", "whoFollows", "supperForTwo", "twelfth", "oneTable", "wishQuiet", "wishRaise", "wishLighten", "whatYouKilled", "lastVerse", "aerisAsks", "aerisFinds", "bringHerHome", "sheWalksHome", "lastEvening"]);
+
+/** And in these not even that. The hearth burns by itself. */
+const SILENT = new Set(["theGrave", "atTheDoor", "starsOut", "emptyPlace"]);
 
 /** What should be playing follows from the state, so no screen has to remember to change it. */
 export function score(s: State) {
@@ -156,6 +159,7 @@ export function score(s: State) {
   if (fighting) return music(q?.kind === "siege" ? "siege" : q && ["boss", "hollow", "tourney"].includes(q.kind) ? "boss" : "battle");
   if (s.night) return s.murmur ? music(undefined) : undefined;
   const scene = s.result?.event ?? (p?.t === "event" ? p.event : undefined);
+  if (scene && SILENT.has(scene)) return music(undefined);
   if (scene && HUSHED.has(scene)) return music("verse");
   if (p?.t === "delve" || p?.t === "omen") return music("dark");
   music(g.seen.includes("theGrave") ? "tavernLate" : "tavern");

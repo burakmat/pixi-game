@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ButtonHTMLAttributes, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { play, type Sound } from "../audio/audio";
 import { CAST } from "../content/cast";
 import { BANNERS, ITEMS, RARITY } from "../content/items";
@@ -97,23 +97,32 @@ export function Bar({ n, of = 100, kind, label }: { n: number; of?: number; kind
 }
 
 // ---- tooltips ----
-let showTip: ((tip: { content: ReactNode; box: DOMRect } | undefined) => void) | undefined;
+interface Told { content: ReactNode; box: DOMRect; of: HTMLElement }
+let showTip: ((tip: Told | undefined) => void) | undefined;
 export function Tip({ content, children, className = "" }: { content: ReactNode; children: ReactNode; className?: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const on = () => showTip?.({ content, box: (ref.current!.firstElementChild ?? ref.current!).getBoundingClientRect() });
+  const on = () => showTip?.({ content, of: ref.current!, box: (ref.current!.firstElementChild ?? ref.current!).getBoundingClientRect() });
   const off = () => showTip?.(undefined);
+  // A finger that has been lifted is still pointing at it, unless it was a button.
+  const lifted = (e: PointerEvent | MouseEvent) => (e.nativeEvent as globalThis.PointerEvent).pointerType === "touch" && !ref.current!.querySelector("button");
   useEffect(() => off, []);
   return (
-    <span ref={ref} className={`has-tip ${className}`} onPointerEnter={on} onPointerLeave={off} onFocus={on} onBlur={off} onClick={off}>
+    <span ref={ref} className={`has-tip ${className}`} onPointerEnter={on} onPointerLeave={(e) => lifted(e) || off()} onFocus={on} onBlur={off} onClick={(e) => lifted(e) || off()}>
       {children}
     </span>
   );
 }
 export function TipLayer() {
-  const [tip, set] = useState<{ content: ReactNode; box: DOMRect }>();
+  const [tip, set] = useState<Told>();
   const ref = useRef<HTMLDivElement>(null);
   const [at, move] = useState({ x: -9999, y: 0 });
   useEffect(() => void (showTip = set), []);
+  useEffect(() => {
+    if (!tip) return;
+    const elsewhere = (e: globalThis.PointerEvent) => e.pointerType === "touch" && !tip.of.contains(e.target as Node) && set(undefined);
+    addEventListener("pointerdown", elsewhere);
+    return () => removeEventListener("pointerdown", elsewhere);
+  }, [tip]);
   useEffect(() => {
     if (!tip || !ref.current) return move({ x: -9999, y: 0 });
     const me = ref.current.getBoundingClientRect();
@@ -216,8 +225,8 @@ export function useKeys(keys: Record<string, () => void>, on = true) {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       const typing = e.target instanceof HTMLInputElement && e.target.type === "text";
       if (typing && e.key !== "Escape") return;
-      // Space and Enter already press the focused button.
-      if ((e.key === " " || e.key === "Enter") && e.target instanceof HTMLButtonElement) return;
+      // Space and Enter already press the focused button. On the board only Enter does, because Space ends the round.
+      if ((e.key === " " || e.key === "Enter") && e.target instanceof HTMLButtonElement && !(e.key === " " && e.target.matches(".tile, .move, .fighter"))) return;
       const go = latest.current[e.key] ?? latest.current[e.key.toLowerCase()];
       if (!go) return;
       e.preventDefault();

@@ -12,7 +12,8 @@ export interface Song {
   rate: number;
   gain: number;
   /** `far` tracks are heard from another room, or from outside. */
-  tracks: { voice: Voice; gain: number; far?: boolean; play: string }[];
+  /** `heat` is how badly a fight has to be going before this is heard: see `heat` in audio.ts. With none, it is always there. */
+  tracks: { voice: Voice; gain: number; far?: boolean; heat?: 0 | 1 | 2; play: string }[];
 }
 
 const x = (n: number, bar: string) => Array(n).fill(bar).join(" | ");
@@ -80,13 +81,13 @@ export const SONGS: Record<string, Song> = {
   battle: {
     rate: 7.6, gain: 0.9,
     tracks: [
-      { voice: "drum", gain: 0.6, play: `${x(11, SEVEN)} | D . t . D . t . D . . t . . | B*6 t*2 B*3 t t t` },
+      { voice: "drum", gain: 0.6, heat: 0, play: `${x(11, SEVEN)} | D . t . D . t . D . . t . . | B*6 t*2 B*3 t t t` },
       { voice: "drum", gain: 0.5, play: `${x(5, "B*56")} | B*56` },
-      { voice: "dig", gain: 0.42, play: `${x(6, onD)} | ${onBb} | ${onA} | ${onD} | ${onD} | ${onBb} | ${onBb} | ${onG} | ${onG} | ${onA} | ${onA} |
+      { voice: "dig", gain: 0.42, heat: 1, play: `${x(6, onD)} | ${onBb} | ${onA} | ${onD} | ${onD} | ${onBb} | ${onBb} | ${onG} | ${onG} | ${onA} | ${onA} |
         ${onBb} | ${onBb} | ${onG} | ${onG} | ${x(3, onD)} | .*14` },
-      { voice: "bow", gain: 0.14, play: ".*56 | D4*14 D#4*14 | D4*14 C4*14 | A3*14 D4*14 | F4*28 | D4*14 A#3*14 | A3*14 C4*14 | D4*14 E4*14 | F4*28 | D#4*28 | D4*14 .*14" },
-      { voice: "horn", gain: 0.13, play: ".*112 | D3+A3*26 .*2 | A#2+F3*26 .*2 | G2+D3*26 .*2 | A2+E3*26 .*2 | A#2+F3*26 .*2 | G2+D3*26 .*2 | D3+A3*26 .*30" },
-      { voice: "drum", gain: 0.9, play: `.*224 | ${x(7, ".*8 i*6")} | .*14` },
+      { voice: "bow", gain: 0.14, heat: 1, play: ".*56 | D4*14 D#4*14 | D4*14 C4*14 | A3*14 D4*14 | F4*28 | D4*14 A#3*14 | A3*14 C4*14 | D4*14 E4*14 | F4*28 | D#4*28 | D4*14 .*14" },
+      { voice: "horn", gain: 0.17, heat: 2, play: "D3+A3*26 .*2 | C3+G3*26 .*2 | D3+A3*26 .*2 | D#3+A#3*26 .*2 | D3+A3*26 .*2 | A#2+F3*26 .*2 | G2+D3*26 .*2 | A2+E3*26 .*2 | A#2+F3*26 .*2 | G2+D3*26 .*2 | D3+A3*26 .*30" },
+      { voice: "drum", gain: 0.9, heat: 2, play: `.*224 | ${x(7, ".*8 i*6")} | .*14` },
     ],
   },
 
@@ -95,10 +96,11 @@ export const SONGS: Record<string, Song> = {
     rate: 5.6, gain: 0.85,
     tracks: [
       { voice: "drum", gain: 0.65, play: `${x(7, "B*6 B*2 t*4 D*4 | B*6 B*2 t*2 D*2 B*2 D t")} | B*6 B*2 t*4 D*4 | B*8 B*8` },
-      { voice: "dig", gain: 0.42, play: `${x(8, "D2*3 D2*3 D2*2 D#2*3 D#2*3 C2*2")} | ${x(2, "A#1*3 A#1*3 A#1*2 C2*3 A#1*3 F2*2")} | ${x(2, "G#1*3 G#1*3 G#1*2 A#1*3 G#1*3 D#2*2")} | ${x(3, "D2*3 D2*3 D2*2 D#2*3 D#2*3 C2*2")} | .*16` },
-      { voice: "choir", gain: 0.34, play: `D3+A3+D4*32 | D#3+A#3+D#4*16 D3+A3+D4*16 | F3+C4+F4*16 D#3+A#3+D#4*16 | D3+A3+D4*32 |
+      { voice: "dig", gain: 0.42, heat: 0, play: `${x(8, "D2*3 D2*3 D2*2 D#2*3 D#2*3 C2*2")} | ${x(2, "A#1*3 A#1*3 A#1*2 C2*3 A#1*3 F2*2")} | ${x(2, "G#1*3 G#1*3 G#1*2 A#1*3 G#1*3 D#2*2")} | ${x(3, "D2*3 D2*3 D2*2 D#2*3 D#2*3 C2*2")} | .*16` },
+      { voice: "choir", gain: 0.34, heat: 1, play: `D3+A3+D4*32 | D#3+A#3+D#4*16 D3+A3+D4*16 | F3+C4+F4*16 D#3+A#3+D#4*16 | D3+A3+D4*32 |
         A#2+F3+D4*32 | G#2+D#3+C4*32 | D3+A3+D4*8 D3+A3+E4*8 D3+A3+F4*16 | D3+G#3+F4*14 .*18` },
-      { voice: "bow", gain: 0.11, play: ".*64 | A4*32 | G4*8 F4*8 D#4*16 | D4*32 | D#4*32 | .*64" },
+      { voice: "bow", gain: 0.11, heat: 1, play: ".*64 | A4*32 | G4*8 F4*8 D#4*16 | D4*32 | D#4*32 | .*64" },
+      { voice: "horn", gain: 0.17, heat: 2, play: "D3+A3*30 .*2 | D#3+A#3*14 .*2 D3+A3*14 .*2 | F2+C3*14 .*2 D#2+A#2*14 .*2 | D3+A3*30 .*2 | A#2+F3*30 .*2 | G#2+D#3*30 .*2 | D3+A3*30 .*2 | D3+G#3*14 .*18" },
       { voice: "gurdy", gain: 0.1, play: "D2*126 .*66 D2*64" },
       { voice: "bell", gain: 0.4, far: true, play: "D3*128 | G#2*64 | D3*64" },
     ],

@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from "react";
-import { music, play } from "../audio/audio";
+import { heat, music, play, playing } from "../audio/audio";
 import { CAST } from "../content/cast";
 import { goalKey } from "../content/goals";
 import { MOVES } from "../content/moves";
 import { ENEMIES } from "../content/world";
-import { concludeBattle, getState, score, useStore } from "../game/store";
+import { concludeBattle, useStore } from "../game/store";
 import { fill, raw, t } from "../locale";
 import type { CastText } from "../locale/cast/types";
 import { alive, autoTurn, callUp, canStand, caught, cooldown, bottlesLeft, drink, ember, endTurn, finish, forecast, heroes, hush, known, leave, lying, mayWalk, ordersLeft, preview, reach, ready, recall, spentMove, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Seen, type Unit } from "../rules/battle";
@@ -16,6 +16,7 @@ import type { Adventurer, Mods } from "../rules/types";
 import { BattleScene, tileBox } from "../scenes/battle";
 import { stage } from "../scenes/stage";
 import { questName } from "./Board";
+import { moveDoes } from "./say";
 import { Button, first, Foe, Icon, modLines, moveName, MoveText, Portrait, Tip, useKeys } from "./ui";
 
 const keep = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* fine */ } };
@@ -127,7 +128,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
   still.current = () => {
     setBusy(false);
     if (at.current!.over) return;
-    if (lying(at.current!)) { music(undefined); play("whisper"); setLine(undefined); setCry(undefined); setMoment("fallen"); asked.current = performance.now(); }
+    if (lying(at.current!)) { before.current = playing(); music(undefined); play("whisper"); setLine(undefined); setCry(undefined); setMoment("fallen"); asked.current = performance.now(); }
     if (theirs) {
       setTheirs(false);
       setBanner({ text: t("fightUi.round", { n: at.current!.round }), side: 0, key: Math.random() });
@@ -181,6 +182,8 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
     scene.current!.wake();
   };
   const asked = useRef(0);
+  /** What was playing when everything stopped. */
+  const before = useRef<string>(undefined);
   /** With a key, only once there has been time to read it: the same keys choose a move. */
   const press = (say: boolean) => void (performance.now() - asked.current > 1600 && answer(say));
   const answer = (say: boolean) => {
@@ -188,7 +191,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
     if (moment !== "fallen" || !who) return;
     setMoment(undefined);
     past.current = [];
-    score(getState());
+    music(before.current);
     if (!say) { hush(b); return redraw(); }
     const text = fill((raw("story.fallen") as string[])[2], { hero: first(who.name) });
     show(callUp(b, who.id));
@@ -418,6 +421,10 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
   const left = ordersLeft(b);
   const us = heroes(b);
   const dying = soon && us.filter((u) => u.hp > 0 && (soon.hp.get(u.id) ?? 1) <= 0);
+  const last = boss && !boss.phases.some((p) => boss.hp / boss.maxHp > p.at);
+  const standing = us.filter((u) => u.hp > 0).length;
+  const mood = standing === 1 && us.length > 1 ? -1 : dying?.length || last ? 2 : b.round > 1 || b.units.some((u) => u.hp < u.maxHp) ? 1 : 0;
+  useEffect(() => heat(mood), [mood]);
   const marked = alive(b, 1).some((e) => e.intent?.tiles);
   // They strike where they said they would, whoever is standing there by then.
   const theirOwn = !learned.includes("own") && !!soon && foes(b).some((u) => soon.by.get(u.id)?.some((h) => unit(b, h.to)?.side === 1));
@@ -433,7 +440,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
     : dying?.length && left > 0 && !learned.includes("ember") ? "ember"
     : !idle.length && !learned.includes("end") ? "end"
     : me?.kit.includes("shove") && !me.acted && b.round > 1 && !learned.includes("shove") ? "shove" : undefined;
-  const hint = !mine || busy ? undefined : more ? t("fightUi.lastOfThese") : order ? t(`fightUi.${{ mend: "whoMend", again: "whoAgain", drink: "whoDrink" }[order]}`) : move && me ? (aims.length ? t(MOVES[move].aim === "self" ? "fightUi.onSelf" : "fightUi.where", { move: moveName(move) }) : t("fightUi.noTarget")) : undefined;
+  const hint = !mine || busy ? undefined : more ? t("fightUi.lastOfThese") : order ? t(`fightUi.${{ mend: "whoMend", again: "whoAgain", drink: "whoDrink" }[order]}`) : move && me ? (aims.length ? <>{t(MOVES[move].aim === "self" ? "fightUi.onSelf" : "fightUi.where", { move: moveName(move) })}<small>{moveDoes(move, me.atk)}</small></> : t("fightUi.noTarget")) : undefined;
   const until = b.hold ? b.hold - b.round + 1 : 0;
   const pct = (n: number) => `${n}%`;
   const box = (tile: number): CSSProperties => { const r = tileBox(tile); return { left: pct(r.left), top: pct(r.top), width: pct(r.width), height: pct(r.height) }; };

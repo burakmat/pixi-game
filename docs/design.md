@@ -131,6 +131,9 @@ wait for them, but what only a dead boss could have told you is told when it is 
   people: a dim colour for the country, darker every month, and a pool of light for each of yours, each brazier and each fire. Theirs is
   smaller and cold. A fight opens in the dark with yours lit one by one, and closes with only what your people are carrying. There is more light
   round you than round anybody else, and more of it every month. Nobody in the game says so.
+- **The music looks at the board.** A fight begins on its drums. The low strings come in with the first blood, the horns when somebody is
+  about to die or a boss is on its last strength, and when one of yours is left there is only the drum and a heart (`heat` in
+  `src/audio/audio.ts`). Some rooms get no music at all (`SILENT` in the store).
 - **Lights on the hills.** From the tenth month the stars go out, and what gold is for is twelve fires, one hill after another. Each weakens the last night, and every two give one country its light back.
 
 ## Beyond the door

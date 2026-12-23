@@ -1,5 +1,5 @@
 import { BitmapText, Container, Graphics, Sprite, Texture } from "pixi.js";
-import { play } from "../audio/audio";
+import { music, play } from "../audio/audio";
 import { MOVES, type Fx } from "../content/moves";
 import { ENEMIES } from "../content/world";
 import { t } from "../locale";
@@ -262,7 +262,7 @@ class Body {
     this.lean.alpha = (s.hidden ? 0.45 : 1) * this.veil;
     this.bubble.visible = this.ward && !this.dead;
     if (this.ward) this.bubble.alpha = 0.75 + Math.sin(clock / 260) * 0.25;
-    if (this.dead && this.fade) this.burn(dt);
+    if (this.dead && this.fade) this.burn(dt, real);
     else if (this.fall) {
       this.fall = Math.min(1, this.fall + dt / 380);
       const f = this.fall ** 2;
@@ -279,8 +279,9 @@ class Body {
     this.drawBar(dt, clock);
   }
   /** What the dark sends does not lie down. It goes, from the head to the feet, with its edges alight. */
-  private burn(dt: number) {
-    this.ash += dt;
+  private burn(dt: number, real: number) {
+    // The white of it is by the clock on the wall, however long everything else is held.
+    this.ash += this.ash < 60 ? real : dt;
     const step = Math.floor((this.ash - 60) / (this.boss ? 150 : 70));
     this.lean.rotation = 0;
     this.shadow.alpha = 1 - clamp01(this.ash / 420);
@@ -439,6 +440,7 @@ export class BattleScene implements Scene {
     this.root.addChild(this.world);
     this.laid(battle);
     for (const u of battle.units) if (u.hp > 0) this.enter(u, u.side === 0 ? -1 : 1);
+    if (!this.quiet) for (let i = 0; i < battle.units.filter((u) => u.side === 0 && u.hp > 0).length; i++) this.wait(i * 90, () => play("lamp"));
   }
 
   // ---- the ground ----
@@ -635,12 +637,11 @@ export class BattleScene implements Scene {
   private show(e: BattleEvent, b: Battle): number {
     switch (e.k) {
       case "round":
-        this.scorch.clear();
         this.on.round(e.n);
         return 0;
       case "turn":
         for (const x of this.bodies.values()) { const u = b.units.find((v) => v.id === x.id); if (u) x.st = { ...u.st }; }
-        if (e.side === 1) play("windup");
+        if (e.side === 1) { this.scorch.clear(); play("windup"); }
         return e.side === 1 ? 260 : 80;
       case "walk": {
         const x = this.bodies.get(e.id);
@@ -811,12 +812,14 @@ export class BattleScene implements Scene {
       case "down": {
         const x = this.bodies.get(e.id);
         if (!x || x.dead) return 0;
-        play("down");
         x.hp = 0;
         x.die();
         const u = b.units.find((v) => v.id === e.id);
         // In the ring nobody dies of it.
         x.fade = x.side === 1 && u?.bones === undefined && !u?.who?.startsWith("rival:");
+        play(x.side === 0 ? "fell" : x.fade ? "gone" : "down");
+        // It ends in the silence, and the horns have to wait for it.
+        if (x.boss && b.over === "win") music(undefined);
         const [cx, cy] = x.chest;
         const cold = x.cold;
         if (x.fade) this.shine.spark(cx, cy, cold ? 0x7fe0cc : 0xff8a34, x.boss ? 3 : 1.1, x.boss ? 1100 : 480);
@@ -849,7 +852,7 @@ export class BattleScene implements Scene {
         const x = this.bodies.get(e.id);
         const u = b.units.find((v) => v.id === e.id)!;
         if (!x) { this.enter(u, 0); return 200; }
-        play(x.side === 0 ? "rise" : "whisper");
+        play(x.side === 0 ? "rise" : x.faction === "undead" ? "bones" : "whisper");
         x.hp = e.hp;
         x.st = { ...u.st };
         x.put(u.tile);
@@ -1134,7 +1137,9 @@ export class BattleScene implements Scene {
       due.forEach((l) => l.f());
     }
     this.weather(raw);
-    let low = false;
+    // The last one standing hears it too.
+    const standing = this.playing || this.battle.over ? [] : [...this.bodies.values()].filter((b) => b.side === 0 && !b.dead);
+    let low = standing.length === 1 && this.battle.units.filter((u) => u.side === 0 && u.who).length > 1;
     const watched = [this.lights.chosen, this.under].map((id) => (id === undefined ? undefined : this.bodies.get(id))).filter((b) => b && !b.dead);
     for (const b of this.bodies.values()) {
       b.veiled = !watched.includes(b) && watched.some((w) => Math.abs(w!.pos[0] - b.pos[0]) < 26 && b.pos[1] - w!.pos[1] > 4 && b.pos[1] - w!.pos[1] < 40);

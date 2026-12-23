@@ -30,16 +30,21 @@ let sounds: Out;
 let bowSway: OscillatorNode, throatSway: OscillatorNode;
 let noiseBuf: AudioBuffer;
 let song: string | undefined;
-let songOut: { near: GainNode; far: GainNode } | undefined;
+let songOut: { near: GainNode; far: GainNode; heats: GainNode[] } | undefined;
+/** How a fight is going: -1 one of yours is left, 0 nobody has bled, 1 it is a fight, 2 somebody is about to die. */
+let hot = 0;
 let cursor = 0;
 let nextAt = 0;
 let fireOn = false;
 let fireGain: GainNode | undefined;
 let dread = 0;
 
-/** Browsers only allow sound after a click or key, so this is called from the first one. */
-export function wake() {
-  if (ctx) return void (ctx.state === "suspended" && ctx.resume());
+/** Browsers only allow sound after a click or key, so this is called from every one of them. Only the first starts anything, and says so. */
+export function wake(): boolean {
+  if (ctx) {
+    if (ctx.state === "suspended") void ctx.resume();
+    return false;
+  }
   ctx = new AudioContext();
   const gain = (value: number, ...to: AudioNode[]) => {
     const g = ctx!.createGain();
@@ -114,6 +119,7 @@ export function wake() {
     music(s);
   }
   if (fireOn) fire(true);
+  return true;
 }
 
 export function setVolumes(v: Partial<Volumes>) {
@@ -393,6 +399,7 @@ function knock(at: number, gain: number, out: AudioNode) {
   osc("sine", 243, 214, at, 0.09, env(at, gain * 0.45, 0.001, 0.008, 0.085, out));
   osc("triangle", 415, 390, at, 0.045, env(at, gain * 0.2, 0.001, 0.004, 0.04, out));
   hiss(at, 0.04, "lowpass", 2200, 500, 0.6, env(at, gain * 0.5, 0.001, 0.004, 0.035, out));
+  knuckle(at, gain * 0.3, out);
 }
 /** Small dry wood: a block, a latch, a bead on a table. */
 function wood(at: number, f: number, gain: number, out: AudioNode) {
@@ -406,7 +413,13 @@ function ring(at: number, f: number, len: number, gain: number, out: AudioNode) 
   hiss(at, 0.02, "bandpass", f * 5, f * 3, 1, env(at, gain * 0.6, 0.0005, 0.003, 0.016, out));
 }
 
-interface Track { voice: Voice; gain: number; far: boolean; length: number; at: Map<number, { tokens: string[]; len: number }> }
+/** What of a blow can be heard on something as small as a phone. */
+function knuckle(at: number, gain: number, out: AudioNode) {
+  osc("triangle", 620, 420, at, 0.06, env(at, gain, 0.001, 0.008, 0.05, out));
+  hiss(at, 0.04, "bandpass", 1800, 700, 0.8, env(at, gain * 1.3, 0.001, 0.005, 0.034, out));
+}
+
+interface Track { voice: Voice; gain: number; far: boolean; heat?: 0 | 1 | 2; length: number; at: Map<number, { tokens: string[]; len: number }> }
 const parsed = new Map<string, Track[]>();
 function sheet(name: string) {
   let s = parsed.get(name);
@@ -420,7 +433,7 @@ function sheet(name: string) {
         if (what !== ".") at.set(length, { tokens: what.split("+"), len: Number(times ?? 1) });
         length += Number(times ?? 1);
       }
-      return { voice: t.voice, gain: t.gain, far: !!t.far, length, at };
+      return { voice: t.voice, gain: t.gain, far: !!t.far, heat: t.heat, length, at };
     });
     parsed.set(name, s);
   }
@@ -433,7 +446,7 @@ function schedule() {
   while (nextAt < ctx.currentTime + 0.35) {
     for (const t of sheet(song)) {
       const s = t.at.get(cursor % t.length);
-      if (s) for (const token of s.tokens) VOICES[t.voice](token, nextAt, s.len * step, t.gain * 0.5 * (0.9 + Math.random() * 0.2), t.far ? songOut.far : songOut.near);
+      if (s) for (const token of s.tokens) VOICES[t.voice](token, nextAt, s.len * step, t.gain * 0.5 * (0.9 + Math.random() * 0.2), t.far ? songOut.far : t.heat === undefined ? songOut.near : songOut.heats[t.heat]);
     }
     cursor++;
     nextAt += step;
@@ -446,7 +459,7 @@ export function music(name: string | undefined) {
   if (!ctx) return;
   const old = songOut;
   if (old) {
-    for (const g of [old.near, old.far]) g.gain.setTargetAtTime(0, ctx.currentTime, 0.5);
+    for (const g of [old.near, old.far]) { g.gain.cancelScheduledValues(ctx.currentTime); g.gain.setTargetAtTime(0, ctx.currentTime, 0.5); }
     setTimeout(() => { old.near.disconnect(); old.far.disconnect(); }, 3500);
   }
   songOut = undefined;
@@ -459,10 +472,20 @@ export function music(name: string | undefined) {
     g.connect(to);
     return g;
   };
-  songOut = { near: start(musicBus), far: start(musicFar) };
+  const near = start(musicBus);
+  songOut = { near, far: start(musicFar), heats: [0, 1, 2].map((n) => { const g = ctx!.createGain(); g.gain.value = open(n); g.connect(near); return g; }) };
   cursor = 0;
   nextAt = ctx.currentTime + 0.5;
 }
+
+const open = (n: number) => (hot >= n ? 1 : 0.0001);
+/** The song stays the same and grows, or is stripped to its drum, by what is happening on the board. */
+export function heat(n: -1 | 0 | 1 | 2) {
+  if (hot === n) return;
+  hot = n;
+  if (ctx) songOut?.heats.forEach((g, i) => g.gain.setTargetAtTime(open(i), ctx!.currentTime, 0.25));
+}
+export const playing = () => song;
 
 /** The hearth. */
 export function fire(on: boolean) {
@@ -492,7 +515,7 @@ function spit(at: number, gain: number) {
 /** How far the music drops for a sound, and for how long. Everything else just sits on top of it. */
 const HUSH: Partial<Record<Sound, [number, number]>> = {
   knock: [0.12, 3], ignite: [0.2, 2.4], windup: [0.55, 1], interrupt: [0.3, 0.35], perfect: [0.3, 0.4], heroic: [0.35, 1.2], phase: [0.2, 1.8],
-  boom: [0.3, 1.2], ember: [0.5, 0.6], whisper: [0.35, 1.4], bad: [0.4, 1.2], good: [0.4, 1.4], horn: [0.5, 1.4], heartbeat: [0.6, 0.5], hit: [0.7, 0.1], crit: [0.6, 0.15], block: [0.7, 0.1], down: [0.6, 0.3], save: [0.35, 0.9], rise: [0.5, 1],
+  boom: [0.3, 1.2], ember: [0.5, 0.6], whisper: [0.35, 1.4], bad: [0.4, 1.2], good: [0.4, 1.4], horn: [0.5, 1.4], heartbeat: [0.6, 0.5], hit: [0.7, 0.1], crit: [0.6, 0.15], block: [0.7, 0.1], down: [0.6, 0.3], fell: [0.06, 1.6], gone: [0.7, 0.3], save: [0.35, 0.9], rise: [0.5, 1],
 };
 const last: Record<string, number> = {};
 export type Sound = keyof typeof SOUNDS;
@@ -560,7 +583,7 @@ const SOUNDS = {
   send: (t: number, o: Out) => { drum("D", t, 1, 0.4, o.room); drum("D", t + 0.26, 1, 0.5, o.room); gut("D2", t + 0.26, 1, 0.55, o.room); gut("A2", t + 0.3, 1, 0.4, o.room); },
   pour: (t: number, o: Out) => { for (let i = 0; i < 5; i++) osc("sine", 300 + i * 70, 420 + i * 90, t + i * 0.055, 0.07, env(t + i * 0.055, 0.08, 0.01, 0.01, 0.05, o.dry)); },
   heal: (t: number, o: Out) => { breath("i", t, 0.35, 0.05, o.room); for (const [f, d] of [[220, 0], [329.6, 0.08]]) osc("sine", f, f, t + d, 0.6, env(t + d, 0.13, 0.12, 0.06, 0.4, o.room)); },
-  shield: (t: number, o: Out) => { wood(t, 190, 0.22, o.room); for (const f of [146.8, 220]) osc("triangle", f * 0.94, f, t, 0.4, env(t, 0.16, 0.05, 0.06, 0.28, o.room)); },
+  shield: (t: number, o: Out) => { knuckle(t, 0.14, o.room); wood(t, 190, 0.22, o.room); for (const f of [146.8, 220]) osc("triangle", f * 0.94, f, t, 0.4, env(t, 0.16, 0.05, 0.06, 0.28, o.room)); },
   save: (t: number, o: Out) => { breath("i", t, 0.45, 0.24, o.room); drum("D", t + 0.4, 1, 0.55, o.room); gut("D2", t + 0.42, 1, 0.6, o.room); bow("A3", t + 0.42, 0.9, 0.16, o.room); },
   rise: (t: number, o: Out) => {
     hiss(t, 0.3, "bandpass", 420, 900, 1.2, env(t, 0.22, 0.12, 0.02, 0.15, o.room));
@@ -599,6 +622,7 @@ const SOUNDS = {
     for (const n of ["D3", "A3"]) bow(n, t + 1.3, 1.6, 0.13, o.room);
   },
   step: (t: number, o: Out) => {
+    knuckle(t, 0.09, o.room);
     osc("sine", 96, 55, t, 0.16, env(t, 0.42, 0.006, 0.02, 0.13, o.room));
     hiss(t, 0.05, "lowpass", 1200, 300, 0.6, env(t, 0.2, 0.002, 0.008, 0.04, o.room));
     // Boot full of snowmelt, then the board coming back up.
@@ -606,7 +630,7 @@ const SOUNDS = {
     osc("sawtooth", 96, 134, t + 0.34, 0.26, filter("bandpass", 720, 7, env(t + 0.34, 0.12, 0.09, 0.04, 0.12, o.room)));
     for (const [d, f] of [[0.46, 720], [0.71, 610]]) osc("sine", f, f * 1.5, t + d, 0.03, env(t + d, 0.035, 0.002, 0.004, 0.025, o.room));
   },
-  heartbeat: (t: number, o: Out) => { for (const [d, g, f] of [[0, 0.8, 74], [0.27, 0.6, 62]]) { osc("sine", f, 41, t + d, 0.22, env(t + d, g, 0.012, 0.03, 0.18, o.dry)); osc("triangle", f * 2, 82, t + d, 0.09, env(t + d, g * 0.45, 0.006, 0.01, 0.075, o.dry)); hiss(t + d, 0.09, "lowpass", 420, 160, 0.7, env(t + d, g * 0.7, 0.008, 0.01, 0.07, o.dry)); } },
+  heartbeat: (t: number, o: Out) => { for (const [d, g, f] of [[0, 0.8, 74], [0.27, 0.6, 62]]) { osc("triangle", f * 5, f * 3, t + d, 0.07, env(t + d, g * 0.2, 0.004, 0.01, 0.055, o.dry)); osc("sine", f, 41, t + d, 0.22, env(t + d, g, 0.012, 0.03, 0.18, o.dry)); osc("triangle", f * 2, 82, t + d, 0.09, env(t + d, g * 0.45, 0.006, 0.01, 0.075, o.dry)); hiss(t + d, 0.09, "lowpass", 420, 160, 0.7, env(t + d, g * 0.7, 0.008, 0.01, 0.07, o.dry)); } },
   whisper: (t: number, o: Out) => {
     // Not a word. Something like one.
     for (const [d, len, a, b] of [[0, 0.16, 1300, 2100], [0.2, 0.17, 700, 900], [0.42, 0.34, 2400, 1700], [0.82, 0.42, 1500, 900]]) {
@@ -616,12 +640,14 @@ const SOUNDS = {
     voice("D#4", t + 0.2, 1.1, 0.16, o.far);
   },
   // Blows.
-  swing: (t: number, o: Out) => hiss(t, 0.13, "bandpass", jitter(520), 1300, 1.2, env(t, 0.4, 0.05, 0.01, 0.07, o.dry)),
+  swing: (t: number, o: Out) => hiss(t, 0.13, "bandpass", jitter(520), 1300, 1.2, env(t, 1, 0.05, 0.01, 0.07, o.dry)),
   hit: (t: number, o: Out) => {
+    knuckle(t, 0.34, o.room);
     osc("sine", jitter(150), 46, t, 0.2, env(t, 0.62, 0.002, 0.02, 0.17, o.room));
     hiss(t, 0.09, "lowpass", jitter(2000), 350, 0.8, env(t, 0.42, 0.001, 0.012, 0.075, o.room));
   },
   crit: (t: number, o: Out) => {
+    knuckle(t, 0.42, o.room);
     osc("sine", 170, 36, t, 0.38, env(t, 0.8, 0.002, 0.04, 0.33, o.room));
     osc("sawtooth", 120, 40, t, 0.2, filter("lowpass", 900, 0.7, env(t, 0.4, 0.001, 0.02, 0.18, o.room)));
     hiss(t, 0.05, "bandpass", 2600, 1200, 0.7, env(t, 0.6, 0.001, 0.01, 0.04, o.room));
@@ -640,7 +666,28 @@ const SOUNDS = {
     for (let i = 0; i < 8; i++) spit(t + 0.1 + Math.random() * 0.9, 2);
   },
   stun: (t: number, o: Out) => { knock(t, 0.35, o.room); for (const f of [207, 219.5]) osc("sine", f, f * 0.94, t, 0.55, env(t, 0.12, 0.003, 0.05, 0.48, o.room)); },
+  /** What burned up. No weight in it: there is nothing left to fall. */
+  gone: (t: number, o: Out) => {
+    hiss(t, 0.42, "bandpass", 2400, 200, 0.9, env(t, 0.55, 0.012, 0.03, 0.36, o.room));
+    hiss(t + 0.05, 0.6, "lowpass", 900, 240, 0.6, env(t + 0.05, 0.16, 0.05, 0.08, 0.45, o.room));
+    for (let i = 0; i < 5; i++) spit(t + 0.04 + Math.random() * 0.5, 2);
+  },
+  /** One of yours. The body, then what they were carrying, and then nobody says anything. */
+  fell: (t: number, o: Out) => {
+    knuckle(t, 0.3, o.room);
+    osc("sine", 104, 34, t, 0.44, env(t, 0.8, 0.004, 0.05, 0.38, o.room));
+    hiss(t, 0.2, "lowpass", 900, 200, 0.7, env(t, 0.5, 0.004, 0.02, 0.17, o.room));
+    osc("sine", 78, 32, t + 0.3, 0.42, env(t + 0.3, 0.6, 0.004, 0.04, 0.36, o.room));
+    ring(t + 0.46, 520, 0.3, 0.12, o.room);
+    ring(t + 0.6, 470, 0.22, 0.06, o.room);
+    bow("D2", t + 0.55, 1.3, 0.16, o.far);
+  },
+  /** Somebody uncovers a light. */
+  lamp: (t: number, o: Out) => { spit(t, 2.4); hiss(t + 0.02, 0.24, "bandpass", 420, 900, 1, env(t + 0.02, 0.12, 0.07, 0.02, 0.14, o.room)); },
+  /** Bones, finding each other. */
+  bones: (t: number, o: Out) => { for (let i = 0; i < 8; i++) wood(t + i * 0.055 + Math.random() * 0.03, jitter(300 + i * 34), 0.12 + i * 0.02, o.room); knock(t + 0.56, 0.3, o.room); },
   down: (t: number, o: Out) => {
+    knuckle(t, 0.26, o.room);
     osc("sine", 110, 38, t, 0.34, env(t, 0.65, 0.004, 0.04, 0.3, o.room));
     hiss(t, 0.16, "lowpass", 800, 200, 0.7, env(t, 0.4, 0.004, 0.02, 0.13, o.room));
     osc("sine", 82, 34, t + 0.24, 0.36, env(t + 0.24, 0.5, 0.004, 0.04, 0.3, o.room));
@@ -685,5 +732,5 @@ const SOUNDS = {
     for (const n of ["D3", "D#3", "A3"]) choir(n, t + 0.55, 1.7, 0.26, o.room);
   },
   horn: (t: number, o: Out) => { horn("D3", t, 0.55, 0.4, o.far); horn("A3", t + 0.55, 1.3, 0.4, o.far); horn("D3", t + 0.55, 1.3, 0.3, o.far); },
-  boom: (t: number, o: Out) => { osc("sine", 90, 25, t, 1.4, env(t, 0.85, 0.003, 0.12, 1.25, o.room)); hiss(t, 0.7, "lowpass", 700, 80, 0.7, env(t, 0.65, 0.002, 0.06, 0.6, o.room)); },
+  boom: (t: number, o: Out) => { knuckle(t, 0.4, o.room); osc("sine", 90, 25, t, 1.4, env(t, 0.85, 0.003, 0.12, 1.25, o.room)); hiss(t, 0.7, "lowpass", 700, 80, 0.7, env(t, 0.65, 0.002, 0.06, 0.6, o.room)); },
 };
