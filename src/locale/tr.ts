@@ -95,7 +95,7 @@ export const tr = {
     goblin: "Goblin", goblinShield: "Kalkanlı goblin", slinger: "Sapancı goblin", shaman: "Bataklık şamanı", wolf: "Kurt", boar: "Azılı domuz", spider: "Diken örümceği", skeleton: "İskelet", boneArcher: "Kemik okçu", ghoul: "Gulyabani", wraith: "Tayf",
     bandit: "Haydut", crossbow: "Arbaletçi", brute: "İriyarı haydut", iceWolf: "Buz kurdu", raider: "Yağmacı", yeti: "Yeti", frostWitch: "Ayaz cadısı", cultist: "Mırıldanan", hollow: "Kovuk şövalye", gazer: "Bakan",
     grukthak: "Kemikyiyen Gruk'thak", barrowKing: "Höyük Kralı", redLedger: "Kızıl Defter", door: "Kapı",
-    digger: "Kazıcı", lampwright: "Fenerci", daykeeper: "Gün Sayan", chosen: "Aday", oldBearer: "Bir Önceki", lucan: "Lucan Verros", fourFaces: "Kendi dört yüzünüz", choir: "Koro", her: "Onun yüzünü takan", fear: "Dünyanın Korkusu", you: "Sen, olsaydın",
+    digger: "Kazıcı", lampwright: "Fenerci", daykeeper: "Gün Sayan", chosen: "Aday", oldBearer: "Bir Önceki", lucan: "Lucan Verros", fourFaces: "Dört yüzünüzü takan", choir: "Koro", her: "Onun yüzünü takan", fear: "Dünyanın Korkusu", you: "Sen, olsaydın",
   },
   danger: { sure: "Hakkından gelirler", good: "Şansları iyi", even: "Yarı yarıya", bad: "Şansları az", doom: "Umutsuz" },
   goal: { walk: "Yürümek için W A S D, ya da yere tıkla. E ile yakınındakiyle konuşursun.", learn: "{name} yeni bir şey öğrenebilir. Lonca defterini aç.", build: "Kasada altın var. Birazını konağa harca." },
