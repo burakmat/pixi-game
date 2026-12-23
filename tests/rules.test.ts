@@ -3,7 +3,7 @@ import { EVENTS, type EventDef } from "../src/content/events";
 import { CLUES, CLUES_NEEDED, DOORS, OLD_CAPTAIN_DAY } from "../src/content/story";
 import { KITS, MOVES, ORIGIN_KIT } from "../src/content/moves";
 import { at, dist, TILES } from "../src/rules/field";
-import { alive, autoTurn, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, lying, odds, ordersLeft, preview, reach, recall, startBattle, targets, unit, unitAt, use, walk, type Battle } from "../src/rules/battle";
+import { alive, autoTurn, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, preview, reach, recall, startBattle, stayers, targets, unit, unitAt, use, walk, type Battle } from "../src/rules/battle";
 import { ORIGINS, unpackFace } from "../src/pixel/face";
 import { anyKeeper, canSit, firstNight, keeperOf, learnFrom, lessonOf, makeKeeper, mayGo, originOf, others, setKeeper } from "../src/rules/keeper";
 import { KEEPER } from "../src/rules/people";
@@ -115,6 +115,29 @@ describe("battle", () => {
     expect(recall(b)).toBe(true);
     if (!b.over) endTurn(b);
     expect(["recalled", "loss"]).toContain(b.over);
+  });
+  it("is over when the one you came for falls, or when the one you came to keep does", () => {
+    const g = fresh();
+    const about = (region: "marsh" | "wood", title: number) => startBattle(setupFor(g, makeQuest(g, region, "hunt", { level: 1, title }), g.roster));
+    const named = about("marsh", 1);
+    const one = named.units.find((u) => u.mark)!;
+    one.hp = 0;
+    endTurn(named);
+    expect(named.over).toBe("win");
+    const kept = about("wood", 1);
+    kept.units.find((u) => u.kept)!.hp = 0;
+    endTurn(kept);
+    expect(kept.over).toBe("loss");
+  });
+  it("lets nobody off the road for nothing once the months are bad", () => {
+    const g = fresh();
+    g.day = 40;
+    const b = fight(g);
+    expect(recall(b)).toBe(false);
+    const last = stayers(b)[0];
+    expect(last.who).not.toBe(KEEPER);
+    leave(b, last.id);
+    expect([b.over, b.stays]).toEqual(["recalled", last.who]);
   });
   it("starts nobody on top of anybody", () => {
     for (let s = 1; s < 40; s++) {

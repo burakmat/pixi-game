@@ -130,6 +130,7 @@ the Crown's list: each has a piece, and in the ninth month they are on one table
 | 64 | **The Choir** (month 11). It has the last verse. | |
 | 68 | She asks, because you told her. Or she finds out, because you did not. She goes to see the stone. | |
 | 70 | **Her** (month 12): your fear, wearing her face, on the grave. Then there are two of her beside the stone, and you have to take one by the hand. The false one breathes in the cold. She does not. (She is the real one.) If you never went, she walks home by herself on 73. | |
+| 71-75 | Aeris takes her coat down and asks to go out with them, once. They are all after her, whoever else is there. If she falls, she gets up, and nobody had said anything to her, and all of them saw it. If she does not, she comes home knowing what they do all day. | one quest with her |
 | 74 | The twelfth star. Nothing left but you. | |
 | 77 | The last evening. | |
 | 78 | The Long Night. | |

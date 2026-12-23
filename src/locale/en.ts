@@ -11,7 +11,7 @@ import { houseEvents, mood, path, vow } from "./en.house";
 import { events } from "./en.events";
 import { area, coach, does, fightUi, ground, mod, move, status } from "./en.fight";
 import { chat, face, opening, origin, originLines } from "./en.keeper";
-import { jobs } from "./en.quests";
+import { aim, jobs } from "./en.quests";
 import { story, storyEvents } from "./en.story";
 import { world } from "./en.world";
 
@@ -37,11 +37,11 @@ export const en = {
     turnPhone: "Turn your phone on its side. The hall is wider than it is tall.",
     something: "Something is coming on day {day}", longNight: "The Long Night, on day {day}", wagesTip: "You pay {n} gold in wages at the end of today.", emberTip: "Embers let you step into a fight, or burn the dark out of someone. The hearth makes more, and nobody knows out of what.",
     choose: "Choose who stands", endAnyway: "End it anyway", lent: "Mavren has paid them out of his own money. Once, he says.", unpaid: "Nobody was paid. {left} {left|day|days} left.", paid: "{n} gold paid in wages.", tithed: "{n} gold in tithes from the safe roads.", healed: "{names} can walk again.", away: "{n} {n|party is|parties are} on the road.", prize: "The Crown's list: place {place}, {n} gold.", agentSpoiled: "{rival}: something went wrong for them.", agentLooked: "{rival}: we know where each of them stands.", wolfTook: "The Red Wolf got to {n} of your {n|notice|notices} first.", wontGo: "Will not go out for you. Loyalty is under {n}: pay them, sit with them, or win something.", mentorBy: "+25% learned", mentor: "You are going too. The others learn a quarter more.", ringSoon: "The ring at Harl is open. It is on the board, for a few days.", blackLeg: "The black in your leg does not come out. {n} is as clean as you get. Braneth has tried.",
-    boardTitle: "The blackboard", partyLabel: "Party", posted: "Work going", boardEmpty: "Nothing is posted today. The road is quiet, or there is nobody left on it to ask.", threatHint: "The bar under a place is how near it is to being lost. Work done there brings it down.", onRoad: "On the road", questLine: "Level {level}, {days} {days|day|days} away", expires: "gone in {n} {n|day|days}",
-    allQuests: "All quests", arrives: "Arrives in {n} {n|day|days}", awayTag: "Away", hpLine: "{n} of {of} health", taintLine: "{n} corrupted. Stronger, and harder to trust.", friendsWith: "Friends with {name}",
+    boardTitle: "The blackboard", partyLabel: "Party", posted: "Work going", boardEmpty: "Nothing is posted today. The road is quiet, or there is nobody left on it to ask.", threatHint: "The bar under a place is how near it is to being lost. Work done there brings it down.", onRoad: "On the road", questLine: "Level {level}, {days} {days|day|days} away", questNear: "Level {level}, tonight", expires: "gone in {n} {n|day|days}", expiresNow: "gone tomorrow",
+    allQuests: "All quests", arrives: "Arrives in {n} {n|day|days}", arrivesNow: "There by tonight", awayTag: "Away", hpLine: "{n} of {of} health", taintLine: "{n} corrupted. Stronger, and harder to trust.", friendsWith: "Friends with {name}",
     lostText: "Lost. No tithes, and it feeds the Long Night. Take it back.", deepText: "Nobody lives here to be threatened.", threatText: "Threat {n}, rising {d} a day. At 100 it is lost. Safe, it pays up to {gold} in tithes.", threatLabel: "Threat {n} of 100",
     siegeText: "Up to six, and nobody gets called home. Every two who stay inside keep the fire up, and give you one more ember.", siegeSum: "Regions lost: {lost}. Enemies of yours already in the ground: {won}. Faces you know, out there: {hollow}.",
-    asDeep: "as deep as you dare", lootOf: "{r} find", pickParty: "Pick up to {n} from the row below the map.", pickForMe: "Pick for me", beforeEmbers: "before any embers", cameBack: "Home, and nothing to tell", cameWell: "Home, with hardly a scratch", owned: ["They will manage. You will hear in the morning.", "You will be there when it begins."], own: ["Go and see", "Going to see"], delveBest: "Best at:", tooLate: "They would not be back before the Long Night on day {day}.", stand: "Bar the door", sendThem: "Send them",
+    asDeep: "as deep as you dare", lootOf: "{r} find", pickParty: "Pick up to {n} from the row below the map.", pickForMe: "Pick for me", beforeEmbers: "before any embers", cameBack: "Home, and nothing to tell", cameWell: "Home, with hardly a scratch", owned: ["They will manage. You will hear in the morning.", "You will be there when it begins."], own: ["Go and see", "Going to see"], risky: "They would win it. Not all of them might walk home.", withAeris: "Aeris is coming with them.", noStar: "There is no star over this place. Whoever ends a round outside the light is the worse for it.", spent: "{name} can hardly stand.", delveBest: "Best at:", tooLate: "They would not be back before the Long Night on day {day}.", stand: "Bar the door", sendThem: "Send them",
     stranger: ["Will not say where they are from. Has eaten everything put in front of them.", "Came in out of the snow and has not taken the coat off.", "Knows how to hold a weapon, and does not like to be asked who taught them.", "Says that any house will do, as long as there is a light in it."],
     barTitle: "Looking for work", beds: "{n} of {of} beds taken", whoIs: "{Race} {cls}, level {n}", levelClass: "Level {n} {cls}", fightLine: "{hp} health, {atk} damage, {move} {move|step|steps} a round", fightLine2: "{armor}% off blows up close, {dodge}% off arrows and spells, {flank}% more from the flank",
     hireFor: "Hire for {n}", aNight: "{n} gold a night", barEmpty: "The bar is empty tonight.", full: "Every bed is taken. Raise your renown for more room.", newFaces: "New faces in {n} {n|day|days}.",
@@ -105,11 +105,11 @@ export const en = {
     turned: "{who} walks out into the dark", returned: "{who} is home", nothing: "Nothing changes.", all: "everyone", party: "the party", open: "New: {door}", clue: "Written in the back of the book, under the question", quiet: "Nothing will move in {region} for a week", lightened: "It has gone out of everybody. It has not gone far", flame: "The fire leans a little closer to you", raised: "{who} got up",
   },
   path, vow, mood,
-  jobs, staff, companyTalk, companyFate, outside, ring,
+  aim, jobs, staff, companyTalk, companyFate, outside, ring,
   tree, trophy, agent, beacons,
   outcome: {
     ...outcome,
-    win: "They did it", price: "At a price", taken: "They took {n} gold, and broke what they could", loss: "It went badly", recalled: "Called home", delveWin: "Out, and richer", delveLoss: "Carried out", died: "Dead", down: "Badly hurt", hurt: "{n}% hurt", fine: "Unhurt",
+    win: "They did it", price: "At a price", taken: "They took {n} gold, and broke what they could", loss: "It went badly", recalled: "Called home", delveWin: "Out, and richer", delveLoss: "Carried out", died: "Dead", down: "Badly hurt", hurt: "{n}% hurt", fine: "Unhurt", stayed: "Held the road",
     level: "Level up!", dealt: "{n} damage", healed: "{n} healed", corrupt: "+{n} corruption", loot: "Loot", banner: "New banner",
   },
   delve: { depth: "Room {n} of 5", pot: "In the pot", deeper: "Go deeper", leave: "Climb out", hurt: "Someone cannot walk. You have to leave, and leave half of it behind.", hint: "The next room is harder, and pays more.", end: "This is the bottom." },

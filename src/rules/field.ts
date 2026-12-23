@@ -55,10 +55,13 @@ const LAY: Record<RegionId | "siege", [Ground, number, number][]> = {
   siege: [["brazier", 3, 3], ["rock", 1, 2]],
 };
 
-export function makeField(g: { rng: number }, region: RegionId | "siege"): Tile[] {
+/** Three fires somebody lit, for the nights when there is nothing else to see by. */
+const FIRES = [[2, 1], [4, 3], [6, 1]];
+export function makeField(g: { rng: number }, region: RegionId | "siege", dark = false): Tile[] {
   for (let go = 0; ; go++) {
     const tiles: Tile[] = Array.from({ length: TILES }, () => ({ k: "open", v: int(g, 0, 3) }));
     if (region === "siege") for (const [x, y] of [[2, 0], [2, 4], [5, 2]]) tiles[at(x, y)].k = "brazier";
+    if (dark) for (const [x, y] of FIRES) tiles[at(x, y)].k = "brazier";
     for (const [k, lo, hi] of LAY[region]) {
       if (region === "siege" && k === "brazier") continue;
       const n = int(g, lo, hi);

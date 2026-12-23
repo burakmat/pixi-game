@@ -96,8 +96,11 @@ const hash = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) |
 export function delveRoom(g: Game, d: DelvePending) {
   const q = g.active.find((x) => x.id === d.questId)!;
   const rooms = Object.keys(EVENTS).filter((e) => EVENTS[e].at === "delve" && e !== "dHeart" && !d.seen.includes(e));
-  d.event = d.depth >= 5 ? "dHeart" : pick(g, rooms);
+  // Not the same well twice, for as long as there is something down there that nobody has seen.
+  const fresh = rooms.filter((e) => !g.seen.includes(e));
+  d.event = d.depth >= 5 ? "dHeart" : pick(g, fresh.length ? fresh : rooms);
   d.seen.push(d.event);
+  if (!g.seen.includes(d.event)) g.seen.push(d.event);
   d.hero = pick(g, yours(partyOf(g, q))).id;
 }
 
@@ -440,6 +443,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       g.flags.flame = (g.flags.flame ?? 0) + 1;
       r.changes.push({ k: "flame" });
       break;
+    case "walk": g.board.unshift(makeQuest(g, "wood", "hunt", { guest: true, days: 1, expires: g.day + 3, loot: "rare" })); break;
     case "tale": g.board.unshift(taleQuest(g, e.tale, p.hero!)); break;
     case "ending":
       g.over = { win: true, reason: "siege", day: g.day, ending: e.ending };

@@ -344,8 +344,8 @@ function arrive(g: Game, q: Quest) {
 const TAUGHT = 4;
 /** They do not spend what is yours. */
 const alone = (g: Game, q: Quest, party: Adventurer[]) => { const s = setupFor(g, q, party); return { ...s, guild: { ...s.guild, embers: 0, potions: 0 } }; };
-/** Would they manage this without you, every time? The quest sheet says so, and then nobody has to watch it. */
-export const plain = (g: Game, q: Quest, party: Adventurer[]) => q.kind === "hunt" && g.totals.quests + g.totals.lost >= TAUGHT && !!g.flags[`been:${q.region}`] && certain(alone(g, q, party), 8);
+/** Would they manage this without you, every time? The quest sheet says so, and whether they would all be back, and then nobody has to watch it. */
+export const plain = (g: Game, q: Quest, party: Adventurer[]) => q.kind === "hunt" && !q.guest && g.totals.quests + g.totals.lost >= TAUGHT && !!g.flags[`been:${q.region}`] ? certain(alone(g, q, party), 8) : undefined;
 /** A plain job comes home as news. If somebody would not have come home from it, you get there while there is still something to be done. */
 function settled(g: Game, q: Quest): boolean {
   const party = partyOf(g, q);
@@ -392,6 +392,10 @@ interface Result {
   given?: boolean;
   /** And whom you told to get up. */
   called?: string;
+  /** Held the road, so that the rest could get away. */
+  stays?: string;
+  /** She got up. They all saw it. */
+  rose?: number;
   people: { a: Adventurer; hp: number; dealt: number; healed: number; kills: number; down: boolean }[];
 }
 
@@ -418,7 +422,7 @@ export function finishBattle(g: Game, questId: string, b: Battle): boolean {
     else if (chance(g, luck * 7)) items.push(makeItem(g, "common"));
   }
   conclude(g, q, {
-    win, given: !!b.given, called: b.called, recalled: b.over === "recalled", gold, xp: win ? q.xp : Math.round(q.xp * 0.3), items,
+    win, given: !!b.given, called: b.called, stays: b.stays, rose: b.rose, recalled: b.over === "recalled", gold, xp: win ? q.xp : Math.round(q.xp * 0.3), items,
     people: party.map((a) => {
       const u = b.units.find((x) => x.who === a.id && x.side === 0)!;
       return { a, hp: Math.max(0, u.hp / u.maxHp), dealt: Math.round(u.dealt), healed: Math.round(u.healed), kills: u.kills, down: u.hp <= 0 };
@@ -462,22 +466,23 @@ function conclude(g: Game, q: Quest, r: Result) {
     g.totals.kills += p.kills;
     const max = maxHp(a);
     const lost = p.down && q.kind !== "siege" && !first && !ring && chance(g, DIFFICULTY[g.difficulty].death * (r.win ? 0.3 : 1) * (1 - HEALER.saves[rankOf(g, "braneth")]));
-    const died = lost && !isKeeper(a);
+    const stayed = r.stays === a.id;
+    const died = stayed || (lost && !isKeeper(a));
     if (lost && !died) carried = true;
     a.wounds = Math.min(max - 1, Math.round((1 - Math.min(1, p.hp + (r.win && !p.down && q.kind !== "delve" ? 0.12 : 0))) * max * (ring ? 0.4 : 1)));
     delete a.rested;
     const corruption = Math.round(foul * (0.7 + next(g) * 0.6) * Math.max(0.1, 1 + (partyMods(a, people, g).corruptPct ?? 0) / 100) * (r.win ? 1 : 1.5));
-    taint(a, a.corruption + corruption);
+    taint(a, a.corruption + corruption + (r.rose ? SEEN_HER : 0));
     a.loyalty = clamp(a.loyalty + (r.win ? 4 : grade === "ruin" ? -8 : -5));
     // The order can see it on them, and does not like who is sending them out.
     if (r.win && a.corruption >= 50 && !isKeeper(a)) please(g, "temple", -1);
     // Watching you do it is worth a good deal more than being told.
     const levels = died ? 0 : giveXp(a, Math.round(r.xp * (mentor && !isKeeper(a) ? MENTOR : 1)));
     if (died) dead.push(a);
-    out.people.push({ id: a.id, name: a.name, dealt: p.dealt, healed: p.healed, wounds: Math.round((a.wounds / max) * 100), died, down: p.down, levels, corruption });
+    out.people.push({ id: a.id, name: a.name, dealt: p.dealt, healed: p.healed, wounds: Math.round((a.wounds / max) * 100), died, down: p.down, levels, corruption, ...(stayed && { stayed }) });
   }
   for (const x of r.people) for (const y of r.people) if (x.a.id < y.a.id) addBond(g, x.a.id, y.a.id, r.win ? 8 : 11);
-  for (const a of dead) mourn(g, a, q, foul);
+  for (const a of dead) mourn(g, a, q, r.stays === a.id ? 99 : foul);
 
   if (q.sponsor) please(g, q.sponsor, r.win ? FAVOR.win : FAVOR.lose);
   if (r.win && q.boss) please(g, "crown", 8);
@@ -546,6 +551,12 @@ function conclude(g: Game, q: Quest, r: Result) {
       g.pending.splice(1, 0, { t: "event", event: "laidToRest", hero: h.id });
     }
   }
+  if (q.guest) {
+    const by = others(g).filter((a) => q.party.includes(a.id));
+    const e = r.rose && by.length ? "sheGotUp" : "outWithThem";
+    g.seen.push(e);
+    g.pending.splice(1, 0, { t: "event", event: e, hero: by[0]?.id });
+  }
   if (r.win && q.tale && g.roster.some((a) => a.id === q.hero)) g.pending.splice(1, 0, { t: "event", event: `${q.tale}End`, hero: q.hero });
   if (!r.win && q.kind === "raid") {
     out.taken = Math.round(g.gold * 0.3);
@@ -564,10 +575,12 @@ function conclude(g: Game, q: Quest, r: Result) {
   if (r.win && !dead.length && ["hunt", "delve", "reclaim"].includes(q.kind)) confide(g, people);
 }
 
+/** What it does to people, to see her get up. */
+const SEEN_HER = 4;
 function mourn(g: Game, a: Adventurer, q: Quest, foul: number) {
   g.roster = g.roster.filter((x) => x !== a);
   // Where the dark is thick, the dead do not always stay down.
-  if (foul >= 9 && !g.flags["origin:sexton"] && chance(g, 45 + a.corruption / 2)) turnHollow(g, a, q.region);
+  if (foul >= 9 && !g.flags["origin:sexton"] && (foul === 99 || chance(g, 45 + a.corruption / 2))) turnHollow(g, a, q.region);
   else {
     for (const i of Object.values(a.gear)) if (i) g.stash.push(i);
     g.fallen.push({ who: { ...a, gear: {} }, day: g.day, cause: "battle", region: q.region });

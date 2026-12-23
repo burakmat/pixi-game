@@ -138,6 +138,8 @@ export const MOVES: Record<string, Move> = {
   allLamps: { aim: "self", area: "party", does: [{ e: "raise", pct: 0.4, on: "allies" }, { e: "heal", pct: 0.25, on: "allies" }, { e: "clear", on: "allies" }, { e: "ward", on: "allies" }], once: true, fx: "light", icon: "sig" },
   oneMoreVerse: { aim: "other", range: [1, 4], does: [{ e: "again", on: "allies" }], cd: 2, fx: "bell", icon: "again" },
   sourNote: { aim: "foe", range: [1, 4], does: [{ e: "hit", pow: 0.4 }, { e: "set", s: "weak", n: 1 }], cd: 1, free: true, fx: "bell", icon: "hush" },
+  /** It goes up, at the end. */
+  lastVerse: { aim: "self", area: "party", does: [{ e: "heal", pct: 0.3, on: "allies" }, { e: "clear", on: "allies" }, { e: "again", on: "allies" }], once: true, fx: "bell", icon: "sig" },
   unfinishedSong: { aim: "self", area: "party", does: [{ e: "fleet", on: "allies" }, { e: "shield", pct: 0.2, on: "allies" }, { e: "again", on: "allies" }], once: true, fx: "bell", icon: "sig" },
 
   wideSwing: { aim: "foe", range: near, area: "arc", melee: true, does: [{ e: "hit", pow: 0.85 }], fx: "blades", icon: "sword" },
@@ -247,6 +249,7 @@ export const COMPANY_KIT: Partial<Record<CompanyId, string[]>> = {
   kirel: ["stab", "knife", "slip", "politeWord", "bothHands"],
   braneth: ["smite", "mend", "ward", "toll", "highNoon"],
   solira: ["bolt", "burst", "frost", "otherDoor", "blueFlame"],
+  aeris: ["stab", "sourNote", "oneMoreVerse", "lastVerse"],
   lucan: ["strike", "longBlade", "shove", "brace", "theOath"],
 };
 export const ORIGIN_KIT: Record<OriginId, { cls: ClassId; kit: string[]; row: number }> = {

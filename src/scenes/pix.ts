@@ -39,6 +39,20 @@ export function glow(): Texture {
   g.fillRect(0, 0, 256, 256);
   return (glowTex = Texture.from(c));
 }
+/** Black everywhere but in these boxes, which run into each other and have no hard edges. */
+export function shades(w: number, h: number, boxes: (readonly [x: number, y: number, w: number, h: number])[]): Texture {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d")!;
+  g.fillStyle = "#04040ed4";
+  g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = "destination-out";
+  g.fillStyle = g.shadowColor = "#000";
+  g.shadowBlur = 10;
+  for (const [x, y, bw, bh] of boxes) g.fillRect(x, y, bw, bh);
+  return Texture.from(c);
+}
 let fonts = false;
 export function installFonts() {
   if (fonts) return;

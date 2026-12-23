@@ -17,7 +17,7 @@ export const move: Record<string, string> = {
   lastFarm: "Son Çiftlik", ownGrave: "Gününden Önce", contract: "Kalan Son İş", roofFall: "Direkleri Çek", inFull: "Borç Kapanır", endPart: "İkimiz Birden",
   // You
   halberd: "Teber", hook: "Kancayla çek", breakRanks: "Safı Boz", headstone: "Mezar taşı", fillItIn: "Üstünü Ört", pin: "Mıhla", openSeason: "Av Mevsimi", bramble: "Böğürtlen", letItBurn: "Bırak Yansın",
-  pole: "Fener sırığı", setLamp: "Yere fener koy", allLamps: "Sokağın Bütün Fenerleri", oneMoreVerse: "Bir kıta daha", sourNote: "Bozuk nota", unfinishedSong: "Yarım Kalan Türkü",
+  pole: "Fener sırığı", setLamp: "Yere fener koy", allLamps: "Sokağın Bütün Fenerleri", oneMoreVerse: "Bir kıta daha", sourNote: "Bozuk nota", unfinishedSong: "Yarım Kalan Türkü", lastVerse: "Son Kıta",
   wideSwing: "Geniş savuruş", onMe: "Bana gelin", carryFlame: "Alevi Taşı", bothHands: "İki Eliyle", highNoon: "Tam Öğle", blueFlame: "Mavi Alev",
   // Them
   bite: "Saldırı", venomBite: "Zehirli ısırık", chill: "Donduran ısırık", sling: "Atış", darkBolt: "Kara ok", touch: "Soğuk el", gnaw: "Kemirme", mendAlly: "Bataklık ilacı", web: "Ağ", hex: "Büyü", beckon: "Çağırma", hurl: "Fırlatma", cudgel: "Sopa",
@@ -72,6 +72,7 @@ export const fightUi = {
   reach: "Menzil {lo} ile {hi} arası", close: "Yakından", self: "Hedefsiz", cd: "{n} turda bir", once: "Dövüşte bir kez", free: "Hamlesini harcamaz", key: "{key} tuşu", wait: "{n} tur daha", used: "Kullanıldı", low: "Ancak canı yarının altına inince", first: "Üçüncü turdan sonra",
   end: "Turu bitir", undo: "Geri al", auto: "Onlara bırak", autoTip: "Kendileri dövüşür, fena da dövüşmezler. Yeniden basarsan yönetimi sen alırsın.", skip: "Sona geç", retreat: "Geri çekil", stay: "Yok, kal",
   retreatTip: "Bir tur daha darbe yerler, sonra ayakta kalan herkes eve döner. İş kaybedilir.",
+  tollTip: "Biri dışında herkes hemen kurtulur. Kim olduğunu senin söylemen gerekecek.", tollTitle: "Yolda en son birinin kalması lazım", tollText: "Kimse onu geçemeden ötekiler tepeyi aşmış olur. Kimi söylersen eve dönmeyecek.", tollNo: "Hiç kimse. Duruyoruz", mark: "Yalnız biri düşmeli: {name}", dark: "Burada yıldız yok. Işıkta kal",
   mend: ["Onar", "Bir kor harca: seninkilerden biri %40 iyileşir, üstündeki dertlerden kurtulur."], again: ["Bir daha", "Bir kor harca: hamlesini yapmış biri bir hamle daha yapar."],
   shade: "{name'e} benzeyen", round: "{n}. tur", mine: "Sıra sende", theirs: "Sıra onlarda", hold: "{n} tur daha dayan", holdLast: "Son tur. Dayan", door: "Kapı ayakta kalmalı", waves: "{n} dalga daha yolda",
   hp: "{n}/{of} can", onWhom: "{move}, hedef: {who}", onGround: "{move}, işaretli zemine", nothing: "Sıradaki tur bir şey yapamaz", tooFar: "Bu tur yetişemez",
@@ -86,6 +87,7 @@ export const coach: Record<string, string> = {
   walk: "Önce birini seç, sonra mavi bir kareyi. Herkes turda bir kez yürür, bir kez hamle yapar. Sırası sana kalmış.",
   strike: "Aşağıdan bir hamle seç, ya da bir düşmana tıkla: yanına yürüyüp vursun. Gördüğün sayı neyse olacak olan odur. Burada hiçbir şey şansa kalmaz.",
   intent: "Kırmızı çizgiler kimin peşinde olduklarını, kırmızı sayılar neye mal olacağını gösterir. Hiç yalan söylemezler.",
+  dark: "Işık olmayan yerde seninkilerin her biri tur sonunda biraz can kaybeder. Ateş de, fener de ışıktır.",
   marked: "Kırmızı zemine ağır bir darbe inecek. Çekil oradan. Ya da hazırlananı it, darbe hiç gelmesin.",
   end: "Herkes hamlesini yaptı. Turu bitir, gördüğün gibi olacak.",
   shove: "Kayaya it, birbirlerine it, ateşe ya da çukura it. Darbenin kendisinden çok can yakar.",

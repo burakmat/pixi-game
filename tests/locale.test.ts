@@ -12,6 +12,7 @@ import { AFFIXES, BANNERS, ITEMS } from "../src/content/items";
 import { CAST } from "../src/content/cast";
 import { ANSWERS, CLUES, DOORS } from "../src/content/story";
 import { SKILLS, TRAITS } from "../src/content/people";
+import { GOAL_KEYS, goalOf } from "../src/content/goals";
 import { MONTHS } from "../src/content/guild";
 import { BOSSES, ENEMIES, PHASES, REGIONS, ROOMS } from "../src/content/world";
 import { SLOTS } from "../src/rules/types";
@@ -42,6 +43,15 @@ describe("text", () => {
     DOORS.forEach((k) => has(`door.${k}`));
     CLUES.forEach((k) => has(`story.question.clue.${k}`));
     ANSWERS.forEach((k) => has(`story.question.options.${k}`));
+  });
+  it("says what a fight is about, and what the thing in the middle of it is called", () => {
+    for (const k of GOAL_KEYS) {
+      const [a, b] = k.split(":");
+      const goal = goalOf(a === "tale" ? { kind: "tale", tale: b, region: "wood", title: 0 } : b ? { kind: "hunt", region: a as "wood", title: +b } : { kind: "reclaim", region: "wood", title: 0 })!;
+      has(`aim.${k}.0`);
+      if (goal.k !== "hold") has(`aim.${k}.1`);
+      if (goal.k === "keep") has(`aim.${k}.2`);
+    }
   });
   it("exists for every move, and everything a move can do", () => {
     Object.keys(MOVES).forEach((k) => {

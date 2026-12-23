@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from "react";
 import { music, play } from "../audio/audio";
 import { CAST } from "../content/cast";
+import { goalKey } from "../content/goals";
 import { MOVES } from "../content/moves";
 import { ENEMIES } from "../content/world";
 import { concludeBattle, getState, score, useStore } from "../game/store";
 import { fill, raw, t } from "../locale";
 import type { CastText } from "../locale/cast/types";
-import { alive, autoTurn, callUp, canStand, caught, cooldown, bottlesLeft, drink, ember, endTurn, finish, forecast, heroes, hush, lying, mayWalk, ordersLeft, preview, reach, ready, recall, spentMove, startBattle, startLate, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Unit } from "../rules/battle";
+import { alive, autoTurn, callUp, canStand, caught, cooldown, bottlesLeft, drink, ember, endTurn, finish, forecast, heroes, hush, leave, lying, mayWalk, ordersLeft, preview, reach, ready, recall, spentMove, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Unit } from "../rules/battle";
 import { partyOf } from "../rules/events";
 import { TILES, xOf } from "../rules/field";
 import { setupFor } from "../rules/quests";
@@ -21,7 +22,7 @@ const keep = (key: string, value: string) => { try { localStorage.setItem(key, v
 const kept = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
 const SPEED = "thirteenth-flame.speed";
 const LEARNED = "thirteenth-flame.learned";
-type Lesson = "walk" | "strike" | "intent" | "marked" | "end" | "shove" | "flank" | "ember";
+type Lesson = "walk" | "strike" | "intent" | "marked" | "end" | "shove" | "flank" | "ember" | "dark";
 type Order = "mend" | "again" | "drink";
 
 const doneFor = (b: Battle, u: Unit) => u.hp <= 0 || (!mayWalk(b, u) && !u.kit.some((id) => ready(b, u, id) && targets(b, u, id).length > 0));
@@ -49,6 +50,8 @@ export interface Bout {
   from?: Battle;
   /** Can an ember give someone a second turn yet? */
   again?: boolean;
+  /** What the notice was about: a key of content/goals.ts. */
+  about?: string;
   done(b: Battle): void;
 }
 export function Fight({ questId }: { questId: string }) {
@@ -58,10 +61,10 @@ export function Fight({ questId }: { questId: string }) {
   const from = useMemo(() => (q.late ? startLate(setup) : undefined), []);
   // If the first round was already the wrong one, nothing had been going well.
   const late = !!from && from.round > 1;
-  return <Bout setup={setup} name={questName(g, q)} horn={q.kind === "hunt" || q.kind === "tale"} again={isOpen(g, "again")} done={(b) => concludeBattle(questId, b)} from={from} wait={late ? 1900 : undefined}
+  return <Bout setup={setup} name={questName(g, q)} horn={q.kind === "hunt" || q.kind === "tale"} again={isOpen(g, "again")} about={goalKey(q)} done={(b) => concludeBattle(questId, b)} from={from} wait={late ? 1900 : undefined}
     where={late ? t("ui.late") : q.kind === "siege" ? t("ui.siegeOpen") : q.kind === "raid" ? t("ui.raidOpen") : q.kind === "tourney" ? t("ring.open") : t("ui.arrived", { region: t(`region.${q.region}`) })} />;
 }
-export function Bout({ setup, name, where, horn, wait = 750, again = false, from, done: tell }: Bout) {
+export function Bout({ setup, name, where, horn, wait = 750, again = false, from, about, done: tell }: Bout) {
   const people = useRef([...setup.party, ...(setup.reserve ?? []), ...[setup, ...(setup.later ?? [])].flatMap((w) => w.hollows ?? [])]).current;
   const [version, redraw] = useReducer((n: number) => n + 1, 0);
   const [begun, setBegun] = useState(false);
@@ -80,7 +83,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
   const [cry, setCry] = useState<{ x: number; y: number; text: string; key: number }>();
   const [banner, setBanner] = useState<{ text: string; side: 0 | 1; key: number }>();
   /** What stops everything: one of yours goes down, once, and the two moments at the end. */
-  const [moment, setMoment] = useState<"fallen" | "awaken" | "given">();
+  const [moment, setMoment] = useState<"fallen" | "awaken" | "given" | "toll">();
   const [learned, setLearned] = useState<Lesson[]>(() => JSON.parse(kept(LEARNED) ?? "[]") as Lesson[]);
   const at = useRef<Battle>(undefined);
   at.current ??= from ?? startBattle(setup);
@@ -103,7 +106,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
   };
   const person = (id: number) => people.find((a) => a.id === at.current!.units.find((u) => u.id === id)?.who);
   const words = (a?: Adventurer) => (a?.cast ? (raw(`cast.${a.cast}`) as CastText) : undefined);
-  const nameOf = (u: Unit) => (u.door ? t("enemy.door") : u.who?.startsWith("shade:") ? t("fightUi.shade", { name: first(u.name) }) : u.who ? first(u.name) : t(`enemy.${u.enemy}`));
+  const nameOf = (u: Unit) => ((u.kept || u.mark) && about ? t(`aim.${about}.1`) : u.door ? t("enemy.door") : u.who?.startsWith("shade:") ? t("fightUi.shade", { name: first(u.name) }) : u.who ? first(u.name) : t(`enemy.${u.enemy}`));
   const shout = (id: number, n: 0 | 2) => {
     const text = words(person(id))?.battle[n];
     const p = scene.current?.headOf(id);
@@ -146,9 +149,10 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
       },
       awaken: () => { music(undefined); setLine(undefined); setCry(undefined); setBanner(undefined); setMoment("awaken"); },
       given: () => { music(undefined); setMoment("given"); },
+      herself: () => { if (at.current!.rose === 1) { play("whisper"); setLine({ who: "", text: t("story.herself"), key: Math.random(), long: true, low: true }); } },
       round: () => undefined,
       over: conclude,
-    });
+    }, about);
     scene.current = s;
     stage.show(s);
     if (import.meta.env.DEV) Object.assign(window, { fight: { s, b: () => at.current } });
@@ -311,7 +315,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
   const finishRound = () => {
     if (!mine || busy) return;
     if (idle.length && !sure) { play("no"); return setSure(true); }
-    learn("end", "intent", "marked");
+    learn("end", ...(lesson ? [lesson] : []));
     setSure(false);
     setMove(undefined);
     setOrder(undefined);
@@ -355,14 +359,27 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
   /** Nobody needs to watch the fourth goblin make up its mind. */
   const hasten = () => { if (scene.current) scene.current.hurried = true; };
   const swift = () => setSpeed(speed === 1 ? 2 : 1);
-  const retreat = () => { if (mine && recall(b)) { play("horn"); redraw(); } else play("no"); };
+  const retreat = () => {
+    if (mine && !busy && stayers(b).length) { play("page"); setMoment("toll"); }
+    else if (mine && recall(b)) { play("horn"); redraw(); }
+    else play("no");
+  };
+  /** Nobody is made to choose twice: the name is the answer. */
+  const stay = (id?: number) => {
+    play("click");
+    setMoment(undefined);
+    if (id === undefined) return;
+    past.current = [];
+    setAuto(false);
+    show(leave(b, id));
+  };
   const kit = me?.kit ?? [];
   useKeys({
     1: () => (moment ? press(true) : kit[0] && arm(kit[0])), 2: () => (moment ? press(false) : kit[1] && arm(kit[1])),
     " ": () => (moment ? wake() : theirs || busy ? hasten() : begun ? finishRound() : go()), Enter: () => (moment ? wake() : begun ? undefined : go()),
     ...Object.fromEntries([3, 4, 5, 6, 7].map((n) => [String(n), () => kit[n - 1] && arm(kit[n - 1])])),
     Tab: next, q: () => bid("mend"), w: () => bid("again"), e: () => b.potions > 0 && bid("drink"), z: undo, r: retreat, a: () => setAuto(!auto), f: swift,
-    Escape: () => (move || order ? (setMove(undefined), setOrder(undefined)) : setSel(undefined)),
+    Escape: () => (moment === "toll" ? stay() : move || order ? (setMove(undefined), setOrder(undefined)) : setSel(undefined)),
   });
 
   // ---- what the board lights up ----
@@ -387,6 +404,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
     });
   }, [version, sel, move, order, hover, plan, mine, busy, begun, theirs]);
 
+  const goal = setup.keep ? ({ k: "keep" } as const) : setup.mark !== undefined ? ({ k: "mark" } as const) : undefined;
   const left = ordersLeft(b);
   const us = heroes(b);
   const dying = soon && us.filter((u) => u.hp > 0 && (soon.hp.get(u.id) ?? 1) <= 0);
@@ -396,6 +414,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
     : !learned.includes("strike") ? "strike"
     : b.round > 1 && !learned.includes("intent") ? "intent"
     : marked && !learned.includes("marked") ? "marked"
+    : b.dark && !learned.includes("dark") ? "dark"
     : dying?.length && left > 0 && !learned.includes("ember") ? "ember"
     : !idle.length && !learned.includes("end") ? "end"
     : me?.kit.includes("shove") && !me.acted && b.round > 1 && !learned.includes("shove") ? "shove" : undefined;
@@ -418,7 +437,9 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
       <div className="fight-top">
         <div className="fight-name"><b>{name}</b>
           {begun && <span>{t("fightUi.round", { n: b.round })}{b.hold ? `. ${t(until > 1 ? "fightUi.hold" : "fightUi.holdLast", { n: until })}` : ""}{b.waves.length ? `. ${t("fightUi.waves", { n: b.waves.length })}` : ""}</span>}
-          {begun && b.units.some((u) => u.door) && <span className="warn"> {t("fightUi.door")}</span>}
+          {begun && goal?.k === "mark" && <span className="warn"> {t("fightUi.mark", { name: t(`aim.${about}.1`) })}</span>}
+          {begun && b.units.some((u) => u.door) && <span className="warn"> {t(goal?.k === "keep" ? `aim.${about}.2` : "fightUi.door")}</span>}
+          {begun && b.dark && <span className="unlit"> {t("fightUi.dark")}</span>}
         </div>
         {boss && begun && <div className="boss-bar"><b>{nameOf(boss)}</b><span><i style={{ transform: `scaleX(${boss.hp / boss.maxHp})` }} />{boss.phases.map((p, i) => <u key={i} style={{ left: `${p.at * 100}%` }} />)}</span></div>}
         <div className="row">
@@ -447,8 +468,9 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
       )}
 
       {moment && (
-        <div className={`moment ${moment}`} role="dialog" aria-modal="true" aria-label={t("move.getUp")}>
-          {moment === "fallen" ? <><h2>{fill((raw("story.fallen") as string[])[0], { hero: first(lying(b)?.name ?? "") })}</h2>{fill((raw("story.fallen") as string[])[1], { hero: first(lying(b)?.name ?? "") }).split("\n\n").map((x) => <p key={x} className="prose">{x}</p>)}<div className="row"><Button look="ember" sound={null} onClick={() => answer(true)}>{t("story.getUp")}</Button><Button look="plain" onClick={() => answer(false)}>{t("story.hush")}</Button></div></>
+        <div className={`moment ${moment}`} role="dialog" aria-modal="true" aria-label={t(moment === "toll" ? "fightUi.tollTitle" : "move.getUp")}>
+          {moment === "toll" ? <><h2>{t("fightUi.tollTitle")}</h2><p className="prose">{t("fightUi.tollText")}</p><div className="row">{stayers(b).map((u) => <button key={u.id} type="button" className="last" onClick={() => stay(u.id)}><Portrait a={{ ...people.find((x) => x.id === u.who)!, wounds: (1 - u.hp / u.maxHp) * 100 }} size={8} /><b>{first(u.name)}</b></button>)}</div><Button look="plain" onClick={() => stay()} autoFocus>{t("fightUi.tollNo")}</Button></>
+          : moment === "fallen" ? <><h2>{fill((raw("story.fallen") as string[])[0], { hero: first(lying(b)?.name ?? "") })}</h2>{fill((raw("story.fallen") as string[])[1], { hero: first(lying(b)?.name ?? "") }).split("\n\n").map((x) => <p key={x} className="prose">{x}</p>)}<div className="row"><Button look="ember" sound={null} onClick={() => answer(true)}>{t("story.getUp")}</Button><Button look="plain" onClick={() => answer(false)}>{t("story.hush")}</Button></div></>
           : moment === "awaken" ? <><h2>{(raw("story.awaken") as string[])[0]}</h2><p className="prose">{(raw("story.awaken") as string[])[1]}</p><Button look="ember" sound={null} onClick={wake} autoFocus>{t("move.getUp")}</Button></> : <p className="prose">{t("story.given")}</p>}
         </div>
       )}
@@ -500,7 +522,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
           <Button look="ember" sound={null} className={`end-round ${mine && !idle.length ? "now" : ""}`} disabled={!mine || busy || auto} onClick={finishRound}>{sure ? t("fightUi.stillTurn", { n: idle.length }) : t("fightUi.end")}</Button>
           <div className="row">
             <button type="button" className="link" disabled={!mine || !past.current.length} onClick={undo} title="Z">{t("fightUi.undo")}</button>
-            {!b.noRecall && <Tip content={t("fightUi.retreatTip")}><button type="button" className={`link ${b.leaving ? "warn" : ""}`} disabled={!mine} onClick={retreat}>{t(b.leaving ? "fightUi.stay" : "fightUi.retreat")}</button></Tip>}
+            {!b.noRecall && <Tip content={t(b.toll ? "fightUi.tollTip" : "fightUi.retreatTip")}><button type="button" className={`link ${b.leaving ? "warn" : ""}`} disabled={!mine} onClick={retreat}>{t(b.leaving ? "fightUi.stay" : "fightUi.retreat")}</button></Tip>}
           </div>
         </div>
       </div>

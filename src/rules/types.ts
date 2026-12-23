@@ -128,6 +128,8 @@ export interface Quest {
   roadDone?: boolean;
   /** You have said that you want to see to this one yourself, however plain it looks. */
   own?: boolean;
+  /** Aeris has asked to come. */
+  guest?: true;
   /** It was going to be news, and then it was not. You come in where it goes wrong. */
   late?: true;
 }
@@ -154,7 +156,7 @@ export interface Outcome {
   item?: Item;
   banner?: string;
   trophy?: TrophyId;
-  people: { id: string; name: string; dealt: number; healed: number; wounds: number; died: boolean; down: boolean; levels: number; corruption: number }[];
+  people: { id: string; name: string; dealt: number; healed: number; wounds: number; died: boolean; down: boolean; levels: number; corruption: number; /** Held the road for the rest. */ stayed?: true }[];
 }
 
 export type Pending =

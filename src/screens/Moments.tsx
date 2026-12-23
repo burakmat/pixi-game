@@ -273,9 +273,9 @@ function Outcome({ g }: { g: Game }) {
             return (
               <li key={x.id} className={state}>
                 {a && <Portrait a={{ ...a, wounds: x.died ? 80 : x.wounds }} turned={g.hollows.some((h) => h.id === x.id)} size={4} />}
-                <span><b>{x.name}</b><small>{x.died ? t("outcome.died") : state === "down" ? t("outcome.down") : state === "hurt" ? t("outcome.hurt", { n: x.wounds }) : t("outcome.fine")}</small></span>
+                <span><b>{x.name}</b><small>{x.stayed ? t("outcome.stayed") : x.died ? t("outcome.died") : state === "down" ? t("outcome.down") : state === "hurt" ? t("outcome.hurt", { n: x.wounds }) : t("outcome.fine")}</small></span>
                 <small>{x.dealt > 0 && <>{t("outcome.dealt", { n: x.dealt })}<br /></>}{x.healed > 0 && t("outcome.healed", { n: x.healed })}</small>
-                {x.corruption > 0 && <small className="cold">{t("outcome.corrupt", { n: x.corruption })}</small>}
+                {x.corruption > 0 && !x.died && <small className="cold">{t("outcome.corrupt", { n: x.corruption })}</small>}
                 {x.levels > 0 && <em>{t("outcome.level")}</em>}
               </li>
             );

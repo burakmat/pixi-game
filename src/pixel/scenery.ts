@@ -1,4 +1,5 @@
 import type { RegionId } from "../rules/types";
+import { landmark, landmarkAt } from "./landmarks";
 import { R } from "./palette";
 import { ellipse, hex, line, noise, poly, Px, ramp, rect, type Ramp, type Rgb } from "./px";
 
@@ -204,10 +205,13 @@ export const ARENA_W = 512;
 export const ARENA_H = 288;
 const FAR = 66;
 /** The same places seen from higher up: a strip of the world behind, and ground wide enough to fight on. */
-export function arena(region: RegionId | "siege"): Px {
+/** `about` is what the notice was about (see landmarks.ts). */
+export function arena(region: RegionId | "siege", about?: string): Px {
   horizon = FAR;
   const p = new Px(ARENA_W, ARENA_H);
   const m = () => p.mask();
+  const named = landmarkAt(about);
+  const earth = (...c: [colors: [string, string, string], tuft: string[], seed: number]) => { ground(p, ...c); if (named && region !== "siege") landmark(p, named, region); };
   const sides = (f: (x: number, y: number, i: number) => void) => ([[14, 96], [500, 104], [24, 176], [492, 190], [6, 244], [508, 256]] as const).forEach(([x, y], i) => f(x, y, i));
   switch (region) {
     case "marsh":
@@ -215,7 +219,7 @@ export function arena(region: RegionId | "siege"): Px {
       p.paint(ellipse(m(), 396, 40, 13, 13), ramp("#f0d890"), { depth: 0, rim: false });
       ridge(p, 62, 22, 60, 3, "#5c5c58", "#71695c");
       ridge(p, 68, 14, 40, 9, "#3f4a44", "#54604c", 2);
-      ground(p, ["#6c7446", "#4f5c3e", "#38463a"], ["#8a9450", "#5c6c40", "#a09a58"], 5);
+      earth(["#6c7446", "#4f5c3e", "#38463a"], ["#8a9450", "#5c6c40", "#a09a58"], 5);
       tent(p, 74, 72, 20); tent(p, 112, 70, 13); tent(p, 440, 72, 23); tent(p, 316, 69, 12);
       deadTree(p, 22, 88, 74, ramp("#3a3038"), 2); deadTree(p, 494, 96, 84, ramp("#3a3038"), 7);
       sides((x, y) => { for (let k = -2; k < 3; k++) { p.paint(line(m(), x + k * 5, y, x + k * 5 + 1, y - 13, 1), ramp("#7c8848"), { depth: 0, rim: false }); p.paint(rect(m(), x + k * 5, y - 16, 2, 5), R.leather, { rim: false }); } });
@@ -224,7 +228,7 @@ export function arena(region: RegionId | "siege"): Px {
     case "wood":
       gradient(p, 0, FAR, ["#16283a", "#234450", "#3c6a66"]);
       for (let i = 0; i < 40; i++) pine(p, i * 14 + noise(i, 1, 4) * 9, 66 + noise(i, 2, 4) * 5, 44 + noise(i, 3, 4) * 26, ramp("#2c5458"));
-      ground(p, ["#5c7a44", "#42603c", "#2e4836"], ["#7c9c50", "#4c7040", "#c8b464"], 11);
+      earth(["#5c7a44", "#42603c", "#2e4836"], ["#7c9c50", "#4c7040", "#c8b464"], 11);
       sides((x, y, i) => pine(p, x, y, 88 + i * 9, ramp("#2c5c40")));
       snowed(p, 20, 0.76);
       break;
@@ -234,7 +238,7 @@ export function arena(region: RegionId | "siege"): Px {
       ridge(p, 62, 18, 90, 14, "#8a6068", "#a87468");
       ridge(p, 68, 10, 50, 21, "#6c5648", "#8a6c50");
       p.paint(poly(m(), [368, 66], [368, 30], [374, 26], [380, 30], [390, 30], [390, 22], [406, 22], [406, 66]), ramp("#5c4a58"), { depth: 2 });
-      ground(p, ["#a08850", "#7c7044", "#5c5838"], ["#c0a45c", "#8a8048", "#e0c47c"], 8);
+      earth(["#a08850", "#7c7044", "#5c5838"], ["#c0a45c", "#8a8048", "#e0c47c"], 8);
       p.paint(poly(m(), [0, 118], [512, 104], [512, 176], [0, 194]), ramp("#a88c68"), { rim: false, grain: 0.3, depth: 0 });
       p.paint(line(m(), 18, 92, 18, 48, 3), R.wood).paint(poly(m(), [4, 50], [32, 50], [38, 55], [32, 60], [4, 60]), R.wood, { depth: 2 });
       p.paint(ellipse(m(), 490, 92, 13, 13), R.wood, { depth: 2 }).paint(ellipse(m(), 490, 92, 8, 8), ramp("#6c5a44"), { depth: 0 }).paint(line(line(m(), 478, 92, 502, 92, 2), 490, 80, 490, 104, 2), R.wood);
@@ -245,9 +249,9 @@ export function arena(region: RegionId | "siege"): Px {
       p.paint(ellipse(m(), 404, 26, 14, 14), ramp("#dce8e4"), { depth: 0, rim: false }).paint(ellipse(m(), 400, 23, 4, 3), ramp("#b4c4c8"), { depth: 0, rim: false });
       for (const [x, w, h] of [[80, 90, 26], [256, 110, 34], [440, 96, 28]]) p.paint(ellipse(m(), x, 70, w, h), ramp("#33425a"), { depth: 2, rim: false, grain: 0.12 });
       p.paint(rect(m(), 240, 40, 32, 30), ramp("#6c7484"), { depth: 2 }).paint(rect(m(), 247, 47, 18, 23), ramp("#0e0c18"), { depth: 0 }).paint(rect(m(), 234, 35, 44, 7), ramp("#7c8494"), { depth: 2 });
-      ground(p, ["#4a6458", "#364c4c", "#26363e"], ["#64806c", "#3c5450", "#8a9c84"], 17);
+      earth(["#4a6458", "#364c4c", "#26363e"], ["#64806c", "#3c5450", "#8a9c84"], 17);
       sides((x, y, i) => stone(p, x, y, 9, 26 + (i % 3) * 5, ramp("#707c8c"), (i % 3) * 2 - 2));
-      for (const [x, h] of [[60, 14], [150, 12], [340, 15], [470, 13]]) stone(p, x, 74, 5, h, ramp("#707c8c"), 1);
+      for (const [x, h] of [[60, 14], [150, 12], [340, 15], [470, 13]]) if (!named || x > 260) stone(p, x, 74, 5, h, ramp("#707c8c"), 1);
       snowed(p, 48, 0.74);
       break;
     case "pass":
@@ -256,21 +260,21 @@ export function arena(region: RegionId | "siege"): Px {
         p.paint(poly(m(), [x - w, 72], [x - w * 0.3, 72 - h * 0.7], [x, 72 - h], [x + w * 0.35, 72 - h * 0.62], [x + w, 72]), ramp("#5c7494"), { depth: 2, rim: false, grain: 0.12 });
         p.paint(poly(m(), [x - w * 0.24, 72 - h * 0.76], [x, 72 - h], [x + w * 0.28, 72 - h * 0.7], [x + w * 0.1, 72 - h * 0.62], [x, 72 - h * 0.72], [x - w * 0.12, 72 - h * 0.6]), R.white, { rim: false });
       }
-      ground(p, ["#d4e0e8", "#b8ccd8", "#94b0c4"], ["#e8f0f4", "#a4bccc", "#84a4bc"], 23);
+      earth(["#d4e0e8", "#b8ccd8", "#94b0c4"], ["#e8f0f4", "#a4bccc", "#84a4bc"], 23);
       sides((x, y, i) => (i % 2 ? pine(p, x, y, 70 + i * 8, ramp("#4c7480")) : stone(p, x, y, 13, 20, ramp("#7c90a4"))));
       break;
     case "deep":
       gradient(p, 0, FAR, ["#0e0c1c", "#1b1834", "#2c2c50", "#34545c"]);
       for (let i = 0; i < 60; i++) p.dot(noise(i, 1, 6) * ARENA_W, noise(i, 2, 6) * 44, i % 3 ? "#54607c" : "#9cffe8");
       ridge(p, 60, 40, 30, 31, "#1c1a34", "#2c2c50", 5);
-      ground(p, ["#343c58", "#2a2e4a", "#1e1e36"], ["#4c6c78", "#2c3450", "#7fe0cc"], 29);
+      earth(["#343c58", "#2a2e4a", "#1e1e36"], ["#4c6c78", "#2c3450", "#7fe0cc"], 29);
       sides((x, y, i) => p.paint(poly(m(), [x - 9, y], [x - 5, y - 40 - i * 6], [x + 1, y - 48 - i * 6], [x + 5, y - 36 - i * 6], [x + 10, y]), ramp("#3c3a60"), { depth: 2, grain: 0.1 }));
       break;
     case "siege": {
       gradient(p, 0, FAR, ["#080812", "#121228", "#20203e", "#343050"]);
       for (let i = 0; i < 80; i++) p.dot(noise(i, 1, 9) * ARENA_W, noise(i, 2, 9) * 50, i % 4 ? "#484c6c" : "#d0dce0");
       ridge(p, 64, 18, 70, 41, "#141428", "#20203c");
-      ground(p, ["#8c98ac", "#6c7890", "#4c5870"], ["#a4b0c0", "#5c687e", "#3c465c"], 37);
+      earth(["#8c98ac", "#6c7890", "#4c5870"], ["#a4b0c0", "#5c687e", "#3c465c"], 37);
       // The front of the hall, seen from the yard, with its door on the board.
       const wall = ramp("#5c5a68");
       p.paint(rect(m(), -4, 0, 40, 288), wall, { depth: 2 });

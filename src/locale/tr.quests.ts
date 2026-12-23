@@ -58,3 +58,32 @@ export const jobs: Record<string, Job[]> = {
     ["Kuyunun yarısında bir kapı var, önünde bir eşik, eşik de süpürülmüş.", "Evde kimse yoktu. Masada iki bardak vardı. Çıkarken kapıyı çekmeye dikkat ettiler."],
   ],
 };
+
+/** [ilanda, tahtada adı, başına gelmemesi gereken] */
+export const aim: Record<string, string[]> = {
+  "marsh:1": ["Biri ahır kapısının arkasından emir veriyor. O düşerse ötekiler kaçar.", "Ahır kapılı olan"],
+  "marsh:3": ["Sal ipin üstünde kendi kendine geliyor. Kıyıya varana kadar durun."],
+  "wood:0": ["Size lazım olan yaşlısı. Ötekiler yalnız peşinden gider.", "Yaşlı kurt"],
+  "wood:1": ["Dul kadın evde oturmadı. Yaşaması lazım.", "Dul kadın", "Dul kadın yaşamalı"],
+  "road:3": ["Artık yalnız değil. O olmazsa ötekiler yolda duran birkaç adam.", "Göz kapatan"],
+  "road:4": ["Katırlar acele etmiyor, ötekiler arabaların başına varmış bile.", "Tuz", "Tuz arabası ayakta kalmalı"],
+  "barrows:3": ["Kendini içeri kilitlemiş. Kapısı tek başına dayanmaz.", "Adamın kapısı", "Kapısı dayanmalı"],
+  "barrows:4": ["Taşı kaldırmak zaman alır. Kaldıranlara kimse yaklaşmasın."],
+  "pass:0": ["Biri ötekilerin arkasından, mesafesini bozmadan yürüyor. İşte o.", "Kızağın peşindeki"],
+  "pass:4": ["On bir kişi iple aşağı inecek. Onlara zaman kazandırın."],
+  "deep:3": ["Cevap veren yalnız biri. Ötekiler diz çökmüş insanlar.", "Kuyudan cevap veren"],
+  "deep:4": ["Birinin lambayı doldurup yakması lazım. Ne kadar sürerse o kadar."],
+  reclaim: ["Tepede bir ateş yakın, tutuşana kadar başında durun."],
+  "tale:halla": ["Başlarında Çavuş Pell var. O düşerse ötekiler silah bırakır.", "Çavuş Pell"],
+  "tale:yorick": ["İri olan ne yaparsa ötekiler de onu yapar. Hep öyleydi.", "İri olan"],
+  "tale:shautha": ["Konuşmak istediği Oghul. Ötekiler onun hatırına orada.", "Oghul"],
+  "tale:sylvar": ["Parayı biri almış, ötekilere o ödüyor.", "Parayı alan"],
+  "tale:vola": ["Defteri tutan Perrin. Ötekiler yalnız parayı taşıyor.", "Perrin"],
+  "tale:edmund": ["Bir zamanlar durmadığı yerde duracak. Yanında durun."],
+  "tale:vaelis": ["Geçit kapanacak, menteşeler eski. Kapanana kadar tutun."],
+  "tale:elowen": ["Adımlar az ileride kesilmiş. O oraya varana kadar kurtları uzak tutun."],
+  "tale:krusk": ["Tavan arasında on dokuz kişi uyuyor. Kapı yanmamalı.", "Değirmenin kapısı", "Değirmenin kapısı dayanmalı"],
+  "tale:torga": ["Bir mezarın üstünde yalnız tahta var. Ona yaklaşmasınlar.", "Duvar dibindeki mezar", "Tahtalar dayanmalı"],
+  "tale:leof": ["Kızı ipiyle birlikte getirmişler. Yaşaması lazım.", "Kız", "Kız yaşamalı"],
+  "tale:norri": ["Osk, Dree ve Bettan kenara çekilemez.", "Osk, Dree ve Bettan", "Üçüne hiçbir şey değmemeli"],
+};

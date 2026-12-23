@@ -56,12 +56,14 @@ export const BEATS: Beat[] = [
   { event: "aerisAsks", day: night(12, 2), when: (g) => !!g.flags.told },
   { event: "aerisFinds", day: night(12, 2), when: (g) => !g.flags.told },
   { event: "sheWalksHome", day: night(13, 1), when: (g) => !g.bosses.includes("her") && !g.seen.includes("bringHerHome") && !g.active.some((q) => q.boss === "her") },
+  // She has seen the stone, and she has come home from it. Now she would like to see the rest.
+  { event: "herCoat", day: night(12, 5), until: night(13, 4), when: (g) => g.seen.includes("bringHerHome") || g.seen.includes("sheWalksHome") },
   { event: "twelfth", day: night(13, 2) },
   { event: "fears", day: night(13, 4), hero: "home" },
   { event: "lastEvening", day: night(13, 5) },
 ];
 /** Days on which something comes to your own door, if the roads are bad enough to let it. The last is no accident. */
-export const RAID_DAYS = [13, 23, 37, 57];
+export const RAID_DAYS = [13, 37, 57];
 /** The first night of every month but the first. */
 export const CHAPTER_DAYS = Array.from({ length: MONTHS - 1 }, (_, i) => night(i + 2, 1));
 /** Months that get a page to themselves: where an act begins, and the one with no name. The others are said into the dark. */

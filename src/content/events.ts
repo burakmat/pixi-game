@@ -48,6 +48,8 @@ export type Effect =
   /** It grows. */
   | { k: "flame" }
   | { k: "tale"; tale: string }
+  /** Aeris would like to see what it is like. */
+  | { k: "walk" }
   | { k: "wish"; id: WishId }
   | { k: "ending"; ending: Ending }
   | { k: "follow"; event: string; days: number }
@@ -371,6 +373,10 @@ export const EVENTS: Record<string, EventDef> = {
   aerisFinds: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "flag", flag: "told" }, { k: "loyalty", who: "all", n: -6 }] }, { win: [{ k: "corruption", who: "all", n: 8 }] }] },
   bringHerHome: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "loyalty", who: "all", n: 10 }] }, { win: [{ k: "embers", n: 3 }] }] },
   sheWalksHome: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "loyalty", who: "all", n: 10 }] }, { win: [{ k: "embers", n: 3 }] }] },
+  herCoat: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "walk" }] }, { win: [{ k: "loyalty", who: "all", n: 5 }] }] },
+  /** What came of it. */
+  sheGotUp: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "embers", n: 2 }] }, { win: [{ k: "loyalty", who: "all", n: 8 }, { k: "corruption", who: "all", n: -4 }] }] },
+  outWithThem: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "embers", n: 2 }] }, { win: [{ k: "loyalty", who: "all", n: 8 }] }] },
   twelfth: { at: "story", speaker: "kirel", choices: [{ win: [{ k: "loan", n: 300 }] }, { win: [{ k: "xp", who: "all", n: 40 }] }, { win: [{ k: "corruption", who: "all", n: -25 }] }] },
   fears: { at: "story", hero: "any", choices: [{ win: [{ k: "loyalty", who: "all", n: 12 }, { k: "bond", who: "all", n: 10 }] }, { win: [{ k: "corruption", who: "all", n: -15 }] }] },
   lastEvening: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "embers", n: 3 }] }, { win: [{ k: "loyalty", who: "all", n: 20 }, { k: "bond", who: "all", n: 15 }] }, { win: [{ k: "wound", who: "all", n: -60 }] }] },

@@ -50,7 +50,7 @@ export const drink = ["Şişe", "Seninkilerden birine canının %{n} kadarını 
 export const door = ["Loncanın kendisi", "Konakta, R tuşu. Her seviye sana bir şey seçtirir. Kazandıkların ateşin üstünde asılı durur."];
 export const beacons = {
   title: "Tepelerdeki ateşler", lit: "On iki tepeden {n} tanesi yanıyor", light: "Sıradaki tepeyi yak, {n}",
-  tip: "Buradan Harl'a on iki tepe var, hiçbirinde bir şey yok. Odun ister, bir de bütün gece başında oturacak birini. Her biri {n} nam getirir. Son gece ne gelecekse önce onları geçmek zorunda kalır.",
+  tip: "Buradan Harl'a on iki tepe var, hiçbirinde bir şey yok. Odun ister, bir de bütün gece başında oturacak birini. Her biri {n} nam getirir. Son gece ne gelecekse önce onları geçmek zorunda kalır. İki tanesi yanınca bir yer, orada dövüşürken yeniden görünür: önce bataklık, sonra daha uzaklar.",
 };
 
 export const guildEvents: Record<string, Scene> = {

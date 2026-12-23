@@ -90,8 +90,15 @@ wait for them, but what only a dead boss could have told you is told when it is 
   night, or is a line in the morning's news. After any change to the days, count how many screens a morning has.
 - **A plain hunt comes home as news.** Once the player has seen four jobs through and been in a country before, a hunt that the party would win every time without
   them is a line at breakfast. If somebody would not have come home from it, it is not news: the player comes in at the last moment before that (`startLate`), so those fights are
-  short and already bad. The quest sheet says which it will be, and "Go and see" keeps it. So a fight on the screen is always a new place, somebody with a name, or a close thing.
+  short and already bad. The quest sheet says which it will be (they will manage; they would win, but not all of them might walk home; or the odds), and "Go and see" keeps it. So a fight on the screen is always a new place, somebody with a name, or a close thing.
 
+- **Not every fight is about killing everybody** (`src/content/goals.ts`). Some notices are about one of them, who hangs back, and the rest run when it falls. Some are about standing
+  somewhere for five rounds while more keep coming. Some are about a widow, a door or a cart that cannot fight and must not fall. The notice says so, the board shows it, and most
+  people's own quests have one. The place the notice named stands on the skyline (`src/pixel/landmarks.ts`): a mill is a mill.
+- **Somebody has to be the last one on the road.** From the third month, on a quest, everyone can still get away at once, except one, and the player says who. That
+  person is dead, or worse, and it is never the keeper. In the first two months falling back costs a round and nothing else.
+- **The dark is a place.** Once the stars go out, a country without its two fires on the hills is fought over by the light of three braziers, and whoever ends a round
+  outside it loses a twentieth. It never kills by itself. So the hills are worth lighting before the last night.
 - **The question at the back of the book.** Twelve clues can be found: in quests, at the fire, in people's own stories. With five of them the player may write
   an answer down, one a day. The right one makes the last night a little weaker and opens choices.
 - **Three wishes.** On some nights the player may say a thing in that voice, and it happens: a quiet road, somebody back from the dead, the dark out of
@@ -104,7 +111,7 @@ wait for them, but what only a dead boss could have told you is told when it is 
   (`src/screens/Staged.tsx`, `src/scenes/reveal.ts`) and not a letter over the hall.
 - **Two of her.** After the fight on the grave there are two, and the player takes one of them by the hand. Nothing says how to tell them apart: one of them breathes, and Aeris
   has never been cold. Both ways she comes home. If you took the wrong hand she saw it, and says so on the last evening.
-- **Lights on the hills.** From the tenth month the stars go out, and what gold is for is twelve fires, one hill after another. Each weakens the last night.
+- **Lights on the hills.** From the tenth month the stars go out, and what gold is for is twelve fires, one hill after another. Each weakens the last night, and every two give one country its light back.
 
 ## Beyond the door
 
@@ -140,7 +147,7 @@ board, the map, travel by days, Grubfang and its shaman, warrior skills (Shield 
 ## Shape of a run
 
 The night-by-night table is in `docs/story.md`. In short: one ember and three strangers on day 1, a new tool every
-day or two until day 14, a boss a month, four raids if the roads are bad enough (13, 23, 37, 57), and the Long Night on day 78. Each boss beaten, the right answer in the book,
+day or two until day 14, a boss a month, three raids if the roads are bad enough (13, 37, 57), at most one delve a month and no room in it twice until all have been seen, and the Long Night on day 78. Each boss beaten, the right answer in the book,
 each power that stands by you and each fire on the hills weakens the last night; each region lost and each wish strengthens it.
 
 People tell their own stories on the night they come home from a quest, not only when they are idle, because good

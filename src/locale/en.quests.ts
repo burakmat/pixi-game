@@ -62,3 +62,35 @@ export const jobs: Record<string, Job[]> = {
     ["Halfway down the well there is a door, with a step in front of it, and the step has been swept.", "Nobody was in. There were two cups out. They were careful to shut the door behind them."],
   ],
 };
+
+/**
+ * What the fight is about, when it is about something else than killing everybody (see content/goals.ts).
+ * [on the notice, what it is called on the board, what must not happen to it].
+ */
+export const aim: Record<string, string[]> = {
+  "marsh:1": ["One of them gives the orders, from behind a barn door. When it falls, the rest will run.", "The one with the barn door"],
+  "marsh:3": ["The ferry is coming across by itself, along the rope. Stand on the bank until it lands."],
+  "wood:0": ["It is the old one you want. The others only follow.", "The old wolf"],
+  "wood:1": ["The widow would not stay indoors. She must live.", "The widow", "The widow must live"],
+  "road:3": ["He has company now. Without him they are only men on a road.", "The one who closes their eyes"],
+  "road:4": ["The mules will not be hurried, and the others are at the carts already.", "The salt", "The salt cart must stand"],
+  "barrows:3": ["He has shut himself in, and his door will not hold by itself.", "His door", "His door must hold"],
+  "barrows:4": ["It takes time to lift the slab. Keep them off whoever is lifting."],
+  "pass:0": ["One of them walks behind the rest, and keeps its distance. That is the one.", "What followed the sled"],
+  "pass:4": ["Eleven people have to come down by the rope. Give them the time."],
+  "deep:3": ["Only one of them answers. The others are people who knelt down.", "What answers from the well"],
+  "deep:4": ["Somebody has to fill the lamp and light it, and that takes as long as it takes."],
+  reclaim: ["Light a fire on the hill, and stand by it until it catches."],
+  "tale:halla": ["Sergeant Pell leads them. When he goes down, the rest will stand down.", "Sergeant Pell"],
+  "tale:yorick": ["The others do what the big one does. It has always been so.", "The big one"],
+  "tale:shautha": ["It is Oghul that she wants a word with. The rest are only there for his sake.", "Oghul"],
+  "tale:sylvar": ["One of them was paid, and he pays the others.", "The one who was paid"],
+  "tale:vola": ["The one with the book is Perrin. The others only carry the money.", "Perrin"],
+  "tale:edmund": ["He means to stand where he once did not. Stand there with him."],
+  "tale:vaelis": ["The gate has to be shut, and the hinges are old. Hold it until it is."],
+  "tale:elowen": ["The steps have stopped a little way ahead. Keep the wolves off her until she gets there."],
+  "tale:krusk": ["Nineteen people are asleep in the loft. The door must not burn.", "The mill door", "The mill door must hold"],
+  "tale:torga": ["One plot has only boards over it. Keep them off it.", "The plot by the wall", "The boards must hold"],
+  "tale:leof": ["They have brought the girl along on her rope. She must live.", "The girl", "The girl must live"],
+  "tale:norri": ["Osk and Dree and Bettan cannot get out of the way.", "Osk, Dree and Bettan", "Nothing may reach the three"],
+};

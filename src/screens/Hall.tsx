@@ -17,12 +17,14 @@ type Tab = "rooms" | "company" | "tree" | "smith" | "banners";
 export function Hall() {
   const { game, focus } = useStore();
   const g = game!;
-  const [tab, setTab] = useState<Tab>(focus === "company" || focus === "tree" ? focus : "rooms");
+  // Once there is nothing left to build, there is nothing to look at.
+  const building = ROOM_IDS.some((r) => !isOpen(g, `room-${r}`) || roomCost(g, r) !== undefined);
+  const [tab, setTab] = useState<Tab>(focus === "company" || focus === "tree" ? focus : building || !isOpen(g, "company") ? "rooms" : "company");
   const close = () => set({ panel: undefined });
   useKeys({ Escape: close });
   return (
     <Panel title={t("ui.hallTitle")} onClose={close} className="wood hall" side={
-      <div className="tabs" role="tablist">{(["rooms", "company", "tree", "smith", "banners"] as const).filter((k) => k === "rooms" || (k === "company" ? isOpen(g, "company") : k === "tree" ? isOpen(g, "tree") : k === "smith" ? isOpen(g, "room-forge") : isOpen(g, "banners") || g.banners.length > 0)).map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => { play("click"); setTab(k); }}>{t(`ui.tab.${k}`)}{k === "tree" && treePoints(g) > 0 && <em className="hot">!</em>}</button>)}<span className="gold-now"><Icon kind="gold" size={1.3} />{g.gold}</span></div>
+      <div className="tabs" role="tablist">{(["rooms", "company", "tree", "smith", "banners"] as const).filter((k) => k === "rooms" ? building || tab === k : k === "company" ? isOpen(g, "company") : k === "tree" ? isOpen(g, "tree") : k === "smith" ? isOpen(g, "room-forge") : isOpen(g, "banners") || g.banners.length > 0).map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => { play("click"); setTab(k); }}>{t(`ui.tab.${k}`)}{k === "tree" && treePoints(g) > 0 && <em className="hot">!</em>}</button>)}<span className="gold-now"><Icon kind="gold" size={1.3} />{g.gold}</span></div>
     }>
       {tab === "rooms" && <Rooms g={g} />}
       {tab === "company" && <Friends g={g} />}

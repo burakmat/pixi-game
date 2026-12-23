@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { play } from "../audio/audio";
+import { goalKey, goalOf } from "../content/goals";
 import { BANNERS } from "../content/items";
 import { LONG_NIGHT, REGIONS, REGION_IDS } from "../content/world";
 import { act, set, useStore } from "../game/store";
@@ -13,7 +14,7 @@ import { POWERS } from "../content/powers";
 import { ringTeam } from "../rules/outside";
 import { bannerActive, bondOf, BOND_FRIEND, isKeeper, levelOf, maxHp } from "../rules/people";
 import { canSend, lostRegions, partyLimit, setupFor } from "../rules/quests";
-import { STATS, type Game, type Quest, type RegionId } from "../rules/types";
+import { STATS, type Adventurer, type Game, type Quest, type RegionId } from "../rules/types";
 import { Bar, Button, face, first, Foe, hpLeft, Icon, Panel, Pix, Portrait, Tip, useKeys, what } from "./ui";
 
 export const questName = (g: Game, q: Quest | { kind: Quest["kind"]; region: RegionId; title: number; boss?: string; hollowId?: string; tale?: string }): string => {
@@ -27,6 +28,10 @@ export const questName = (g: Game, q: Quest | { kind: Quest["kind"]; region: Reg
   return (raw(`quest.${q.kind === "delve" ? "delve" : q.region}`) as string[])[q.title];
 };
 const pinIcon = (q: Quest) => ({ hunt: "hunt", delve: "delve", boss: "skull", hollow: "lost", reclaim: "tower", siege: "moon", raid: "skull", tale: "book", tourney: "rope" })[q.kind];
+/** When they get there, how far it is, and how long it stays up. None of it in noughts. */
+const eta = (g: Game, x: Quest) => (x.arrives! > g.day ? t("ui.arrives", { n: x.arrives! - g.day }) : t("ui.arrivesNow"));
+const far = (x: Quest) => t(x.days > 0 ? "ui.questLine" : "ui.questNear", { level: x.level, days: x.days });
+const hurt = (a: Adventurer) => hpLeft(a) < maxHp(a) / 2;
 const HEARTH = { x: 0.5, y: 0.52 };
 
 export function Board() {
@@ -57,12 +62,15 @@ export function Board() {
   };
   const best = () => {
     play("equip");
-    const worth = (id: string) => { const a = home.find((x) => x.id === id)!; return levelOf(a) * 10 + (hpLeft(a) / maxHp(a)) * 30; };
+    const worth = (id: string) => { const a = home.find((x) => x.id === id)!; return levelOf(a) * 10 + (hpLeft(a) / maxHp(a)) * 30 - (hurt(a) ? 1000 : 0); };
     const ids = home.map((a) => a.id).sort((a, b) => worth(b) - worth(a));
     // One of each trade first, then whoever is strongest.
     const chosen: string[] = q!.hero && home.some((a) => a.id === q!.hero) ? [q!.hero] : [];
-    for (const id of ids) if (chosen.length < limit && !chosen.includes(id) && !chosen.some((c) => home.find((a) => a.id === c)!.cls === home.find((a) => a.id === id)!.cls)) chosen.push(id);
-    for (const id of ids) if (chosen.length < limit && !chosen.includes(id)) chosen.push(id);
+    const fit = ids.filter((id) => worth(id) > 0);
+    for (const id of fit) if (chosen.length < limit && !chosen.includes(id) && !chosen.some((c) => home.find((a) => a.id === c)!.cls === home.find((a) => a.id === id)!.cls)) chosen.push(id);
+    for (const id of fit) if (chosen.length < limit && !chosen.includes(id)) chosen.push(id);
+    // Nobody is sent out half dead, unless there is nobody else.
+    if (!chosen.length) chosen.push(...ids.slice(0, limit));
     setParty(chosen);
   };
   const go = () => {
@@ -102,14 +110,14 @@ export function Board() {
           const def = REGIONS[x.region];
           const p = Math.min(1, Math.max(0.12, (g.day - x.started!) / Math.max(1, x.arrives! - x.started!)));
           return (
-            <Tip key={x.id} className="marcher" content={<><b>{questName(g, x)}</b><br />{t("ui.arrives", { n: Math.max(0, x.arrives! - g.day) })}<br />{x.party.map((id) => first(g.roster.find((a) => a.id === id)?.name ?? "")).join(", ")}</>}>
+            <Tip key={x.id} className="marcher" content={<><b>{questName(g, x)}</b><br />{eta(g, x)}<br />{x.party.map((id) => first(g.roster.find((a) => a.id === id)?.name ?? "")).join(", ")}</>}>
               <span tabIndex={0} style={{ left: `${(HEARTH.x + (def.x - HEARTH.x) * p) * 100}%`, top: `${(HEARTH.y + (def.y - HEARTH.y) * p) * 100}%` }}><Icon kind="point" size={1.6} /><b>{Math.max(0, x.arrives! - g.day)}</b></span>
             </Tip>
           );
         })}
       </div>
 
-      <div className="roster-row" aria-label={t("ui.partyLabel")}>
+      <div className={`roster-row ${g.roster.length > 10 ? "many" : ""}`} aria-label={t("ui.partyLabel")}>
         {g.roster.map((a) => {
           const n = party.indexOf(a.id);
           const others = party.filter((p) => p !== a.id);
@@ -137,13 +145,13 @@ export function Board() {
               {g.board.map((x) => (
                 <li key={x.id}><button type="button" onClick={() => choose(x)}>
                   <Icon kind={pinIcon(x)} size={2} />
-                  <span><b>{questName(g, x)}</b><small>{t("ui.questLine", { level: x.level, days: x.days })}</small>{x.sponsor && <small className="sealed"><Icon kind={POWERS[x.sponsor].icon} size={1.1} />{t(`outside.power.${x.sponsor}.0`)}</small>}</span>
+                  <span><b>{questName(g, x)}</b><small>{far(x)}</small>{x.sponsor && <small className="sealed"><Icon kind={POWERS[x.sponsor].icon} size={1.1} />{t(`outside.power.${x.sponsor}.0`)}</small>}</span>
                   {x.gold > 0 ? <i>{x.gold}<Icon kind="gold" size={1.1} /></i> : x.kind === "delve" ? <i>?<Icon kind="gold" size={1.1} /></i> : null}
                 </button></li>
               ))}
             </ul>
             {g.day <= 4 && <p className="hint">{t("ui.threatHint")}</p>}
-            {g.active.length > 0 && <><h3>{t("ui.onRoad")}</h3><ul className="quest-list out">{g.active.map((x) => <li key={x.id}><span><b>{questName(g, x)}</b><small>{t("ui.arrives", { n: Math.max(0, x.arrives! - g.day) })}: {x.party.map((id) => first(g.roster.find((a) => a.id === id)?.name ?? "")).join(", ")}</small></span></li>)}</ul></>}
+            {g.active.length > 0 && <><h3>{t("ui.onRoad")}</h3><ul className="quest-list out">{g.active.map((x) => <li key={x.id}><span><b>{questName(g, x)}</b><small>{eta(g, x)}: {x.party.map((id) => first(g.roster.find((a) => a.id === id)?.name ?? "")).join(", ")}</small></span></li>)}</ul></>}
           </>
         )}
       </div>
@@ -164,16 +172,21 @@ function Detail({ g, q, party, own, setOwn, onBack, onBest, onGo }: { g: Game; q
   const hero = q.hero ? g.roster.find((a) => a.id === q.hero) : undefined;
   // They would win it every time, and this one is not news until you say so.
   const news = useMemo(() => plain(g, q, people), [g, q, party.join()]);
+  const dark = useMemo(() => !!setupFor(g, q, people).dark, [g, q]);
   const team = useMemo(() => (q.kind === "tourney" ? ringTeam(g, q) : []), [q]);
   const hollow = q.hollowId ? g.hollows.find((h) => h.id === q.hollowId) : undefined;
   const counts = Object.entries(q.enemies.reduce<Record<string, number>>((m, e) => ({ ...m, [e]: (m[e] ?? 0) + 1 }), {}));
   return (
     <div className="detail">
+      <div className="notice">
       {onBack && <button type="button" className="link" onClick={onBack}>{t("ui.allQuests")}</button>}
       <h3>{questName(g, q)}</h3>
-      {q.kind !== "siege" && <p className="meta">{t(`region.${q.region}`)}<br />{t("ui.questLine", { level: q.level, days: q.days })}{q.expires < 900 && `, ${t("ui.expires", { n: q.expires - g.day })}`}</p>}
+      {q.kind !== "siege" && <p className="meta">{t(`region.${q.region}`)}<br />{far(q)}{q.expires < 900 && `, ${q.expires > g.day ? t("ui.expires", { n: q.expires - g.day }) : t("ui.expiresNow")}`}</p>}
+      {q.guest && <p className="goal">{t("ui.withAeris")}</p>}
+      {dark && <p className="goal unlit">{t("ui.noStar")}</p>}
       {(q.kind === "hunt" || q.kind === "delve") && <p className="prose">{t(`jobs.${q.kind === "delve" ? "delve" : q.region}.${q.title}.0`)}</p>}
       {(raw("questKindText") as Record<string, string>)[q.kind] && <p className="prose">{t(`questKindText.${q.kind}`)}</p>}
+      {goalOf(q) && <p className="goal">{t(`aim.${goalKey(q)}.0`)}</p>}
       {q.kind === "siege" ? (
         <div className="prose"><p>{t("ui.siegeText")}</p><p>{t("ui.siegeSum", { lost: lostRegions(g).length, won: g.bosses.length, hollow: Math.min(3, g.hollows.length) })}</p></div>
       ) : q.kind !== "delve" && (
@@ -193,17 +206,16 @@ function Detail({ g, q, party, own, setOwn, onBack, onBest, onGo }: { g: Game; q
         </div>
       )}
       {q.sponsor && <p className="hint sealed"><Icon kind={POWERS[q.sponsor].icon} size={1.3} />{t("outside.sponsor", { power: t(`outside.power.${q.sponsor}.0`) })}</p>}
-      <div className="slots" aria-label={t("ui.partyLabel")}>
-        {Array.from({ length: partyLimit(g, q) }, (_, i) => <span key={i} className="slot">{people[i] && <Portrait a={face(people[i])} size={2.9} />}</span>)}
       </div>
+      {people.filter(hurt).map((a) => <p key={a.id} className="warn">{t("ui.spent", { name: first(a.name) })}</p>)}
       {!people.length && <p className="hint">{t("ui.pickParty", { n: partyLimit(g, q) })} <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></p>}
       {danger && !news && <p className={`danger d-${danger}`}><b>{t(`danger.${danger}`)}</b><span>{t("ui.beforeEmbers")}</span></p>}
-      {news && <button type="button" className={`danger own ${own ? "on" : ""}`} aria-pressed={own} onClick={() => { play("click"); setOwn(!own); }}><b>{t(own ? "ui.own.1" : "ui.own.0")}</b><span>{t(own ? "ui.owned.1" : "ui.owned.0")}</span></button>}
+      {news && <button type="button" className={`danger own ${own ? "on" : ""} ${news === "won" ? "d-even" : ""}`} aria-pressed={own} onClick={() => { play("click"); setOwn(!own); }}><b>{t(own ? "ui.own.1" : "ui.own.0")}</b><span>{t(own ? "ui.owned.1" : news === "won" ? "ui.risky" : "ui.owned.0")}</span></button>}
       {q.kind === "delve" && people.length > 0 && <p className="hint">{t("ui.delveBest")} {STATS.map((s) => [s, Math.max(...people.map((a) => checkBonus(a, s)))] as const).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s, n]) => `${t(`stat.${s}`)} +${n}`).join(", ")}</p>}
       {active.length > 0 && <p className="hint">{active.map((b) => t(`banner.${b}`)).join(", ")}</p>}
       {hero && <p className={party.includes(hero.id) ? "hint" : "warn"}>{isKeeper(hero) ? t("ui.siegeYou") : t(party.includes(hero.id) ? "ui.taleTheirs" : "ui.taleNeeds", { name: first(hero.name) })}{people.length === 1 && party.includes(hero.id) && <> <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></>}</p>}
       {late && <p className="warn">{t("ui.tooLate", { day: LONG_NIGHT })}</p>}
-      <Button look="ember" sound={null} disabled={!people.length || late || (!!hero && !party.includes(hero.id))} onClick={onGo}>{q.kind === "siege" ? t("ui.stand") : t("ui.sendThem")}</Button>
+      <Button look="ember" sound={null} disabled={!people.length || late || (!!hero && !party.includes(hero.id))} onClick={onGo}>{q.kind === "siege" ? t("ui.stand") : <>{t("ui.sendThem")}{people.length > 0 && <small>{people.length}/{partyLimit(g, q)}</small>}</>}</Button>
     </div>
   );
 }

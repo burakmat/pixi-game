@@ -17,7 +17,7 @@ export const move: Record<string, string> = {
   lastFarm: "The Last Farm", ownGrave: "Ahead of the Date", contract: "The Outstanding Engagement", roofFall: "Pull the Props", inFull: "Called In", endPart: "Both of Us",
   // You
   halberd: "Halberd", hook: "Hook them in", breakRanks: "Break Ranks", headstone: "Headstone", fillItIn: "Fill It In", pin: "Pin", openSeason: "Open Season", bramble: "Bramble", letItBurn: "Let It Burn",
-  pole: "Lamp pole", setLamp: "Set down a lamp", allLamps: "Every Lamp in the Street", oneMoreVerse: "One more verse", sourNote: "Sour note", unfinishedSong: "The Unfinished Song",
+  pole: "Lamp pole", setLamp: "Set down a lamp", allLamps: "Every Lamp in the Street", oneMoreVerse: "One more verse", sourNote: "Sour note", unfinishedSong: "The Unfinished Song", lastVerse: "The Last Verse",
   wideSwing: "Wide swing", onMe: "On me", carryFlame: "Carry the Flame", bothHands: "Both Hands", highNoon: "High Noon", blueFlame: "The Blue Flame",
   // Them
   bite: "Attack", venomBite: "Poisoned bite", chill: "Freezing bite", sling: "Shot", darkBolt: "Dark bolt", touch: "Cold hand", gnaw: "Gnaw", mendAlly: "Bog medicine", web: "Web", hex: "Hex", beckon: "Beckon", hurl: "Hurl", cudgel: "Cudgel",
@@ -71,7 +71,8 @@ export const area: Record<string, string> = {
 export const fightUi = {
   reach: "Reach {lo} to {hi}", close: "Up close", self: "No target", cd: "Every {n} rounds", once: "Once a fight", free: "Does not use their turn", key: "Key {key}", wait: "{n} more {n|round|rounds}", used: "Used", low: "Only once it is below half", first: "From the third round",
   end: "End the round", undo: "Step back", auto: "Let them", autoTip: "They fight on their own, and well enough. Press again to take over.", skip: "Skip to the end", retreat: "Fall back", stay: "Stay after all",
-  retreatTip: "They take one more round of blows, and then everyone still standing goes home. The job is lost.", 
+  retreatTip: "They take one more round of blows, and then everyone still standing goes home. The job is lost.",
+  tollTip: "Everyone gets away at once, except one. You will have to say who.", tollTitle: "Somebody has to be the last one on the road", tollText: "The rest will be over the hill before anybody is past them. Whoever you say will not be coming home.", tollNo: "Nobody. We stand", mark: "Only one of them has to fall: {name}", dark: "No star here. Stay in the light",
   mend: ["Mend", "Spend an ember: one of yours heals 40% and is rid of whatever ails them."], again: ["Again", "Spend an ember: someone who has had their turn gets another one."],
   shade: "What looks like {name}", round: "Round {n}", mine: "Your turn", theirs: "Their turn", hold: "Hold out for {n} more {n|round|rounds}", holdLast: "Last round. Hold", door: "The door must stand", waves: "{n} more {n|wave|waves} on the way",
   hp: "{n} of {of}", onWhom: "{move}, on {who}", onGround: "{move}, on the marked ground", nothing: "Can do nothing next round", tooFar: "Will not get there this round", 
@@ -86,6 +87,7 @@ export const coach: Record<string, string> = {
   walk: "Choose someone, then a blue tile. Everyone walks once and acts once a round, in any order you like.",
   strike: "Choose a move below, or click an enemy to walk up and strike. The number is exactly what it will do. Nothing here is left to luck.",
   intent: "The red lines show whom they are after, and the red numbers what it will cost. They always tell the truth.",
+  dark: "Where there is no light, everyone of yours loses a little at the end of every round. Fires and lamps are light.",
   marked: "Red ground is where a heavy blow will land. Step off it. Or shove whoever is winding up, and it never comes.",
   end: "Everyone has had their turn. End the round, and it goes the way it says.",
   shove: "Shove them into rock, into each other, into fire or down a pit. It hurts more than the blow.",

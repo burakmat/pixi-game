@@ -2,7 +2,8 @@ import { AFFIXES, BANNERS, ITEMS, RARITY } from "../content/items";
 import { CAST } from "../content/cast";
 import { BOSSES, ENEMIES, LAST, LONG_NIGHT, REGIONS, REGION_IDS } from "../content/world";
 import type { BattleSetup } from "./battle";
-import { BEACONS, NODE } from "../content/guild";
+import { goalOf, HOLD } from "../content/goals";
+import { BEACONS, monthOf, night, NODE } from "../content/guild";
 import { companion, household, keeperOf, seasoned } from "./keeper";
 import { beacons, has, known } from "./lodge";
 import { isKeeper, KEEPER, levelOf } from "./people";
@@ -115,7 +116,9 @@ export function refillBoard(g: Game) {
   let come = g.day <= 7 ? 9 : (chance(g, 80) ? 1 : 0) + (chance(g, 10 + (has(g, "maps") ? 12 : 0) + (g.rooms.tower >= 2 ? 12 : 0)) ? 1 : 0);
   while (open.length && plain().length < boardSize(g) && come-- > 0) {
     const region = weighted(g, open, (r) => (15 + g.regions[r].threat) / (1 + g.board.filter((q) => q.region === r).length * 1.5));
-    const delve = isOpen(g, "delve") && !g.board.some((q) => q.kind === "delve") && chance(g, 30);
+    // Once a month at the most: there are only so many cellars.
+    const delve = isOpen(g, "delve") && g.flags.delved !== monthOf(g.day) && chance(g, 30);
+    if (delve) g.flags.delved = monthOf(g.day);
     const q = makeQuest(g, region, delve ? "delve" : "hunt");
     q.sponsor = sponsorFor(g, q);
     g.board.push(q);
@@ -148,7 +151,7 @@ export function reclaimQuest(g: Game, region: RegionId): Quest {
 
 export function taleQuest(g: Game, tale: string, hero: string): Quest {
   const t = CAST[tale].tale;
-  const level = Math.max(2, Math.round(dayLevel(g.day) + 0.4));
+  const level = Math.max(2, Math.round(dayLevel(g.day) + 1.4));
   return makeQuest(g, t.region, "tale", { tale, hero, level, enemies: t.enemies, gold: 70 + level * 12, xp: 90 + level * 24, rep: 18, days: 1, expires: g.day + 9 });
 }
 /** Whatever got through comes for the hall itself, and whoever is home answers the door. */
@@ -189,6 +192,16 @@ const DOOR = { raid: 45, siege: 190 };
 /** Whoever stays inside on the last night keeps the fire up: one more ember for every two of them. */
 export const insideEmbers = (g: Game, out: number) => Math.floor(Math.max(0, g.roster.length - out) / 2);
 
+/** From this month on, whoever runs leaves somebody behind to hold the road. */
+const TOLL = 3;
+/** The night the first star went. */
+const STARLESS = night(10, 2);
+/** Two fires on its hills, and a place can be seen by them. They are lit from the house outwards. */
+export const BRIGHT = 2;
+export const bright = (g: Pick<Game, "flags">, r: RegionId) => beacons(g) >= (REGION_IDS.indexOf(r) + 1) * BRIGHT;
+/** All of them but one of these. If there was none, whoever was last stays at home. */
+const without = (list: string[], e: string) => { const i = list.indexOf(e); return list.filter((_, k) => k !== (i < 0 ? list.length - 1 : i)); };
+
 /** The same setup feeds the real fight and the odds shown before you commit. */
 export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   const base: BattleSetup = {
@@ -203,7 +216,21 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   if (q.kind === "tourney") Object.assign(base, { hollows: ringTeam(g, q), watched: known(g, q.rival!) });
   if (q.kind === "raid" && q.region === "deep") base.hollows = household(q.level);
   if (q.kind === "raid") Object.assign(base, { noRecall: true, door: DOOR.raid + q.level * 5 });
-  if (mayCall(g) && !["siege", "raid", "tourney"].includes(q.kind) && party.some(isKeeper)) base.voice = true;
+  const field = !["siege", "raid", "tourney"].includes(q.kind);
+  const goal = goalOf(q);
+  if (goal?.k === "hold") {
+    const now = Math.ceil(q.enemies.length * 0.6);
+    Object.assign(base, { enemies: q.enemies.slice(0, now), hold: HOLD.rounds, due: HOLD.due, later: [{ enemies: q.enemies.slice(now) }, { enemies: q.enemies.slice(0, 2) }].filter((w) => w.enemies.length) });
+  }
+  if (goal?.k === "mark") Object.assign(base, { enemies: [goal.enemy, ...without(q.enemies, goal.enemy)], mark: 0 });
+  if (goal?.k === "keep") base.keep = goal.what;
+  if (field && monthOf(g.day) >= TOLL) base.toll = true;
+  if (field && g.day >= STARLESS && !bright(g, q.region)) base.dark = true;
+  if (q.guest) {
+    base.guest = "aeris";
+    base.party = [...party, { ...companion("aeris", q.level), id: "aeris" }];
+  }
+  if (mayCall(g) && field && party.some(isKeeper)) base.voice = true;
   if (q.kind === "siege") {
     base.tougher = DIFFICULTY[g.difficulty].tougher * siegeStrength(g);
     base.noRecall = true;
