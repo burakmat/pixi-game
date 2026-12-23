@@ -40,6 +40,12 @@ export function icon(kind: string, tier = 2, glow = false): Px {
     case "boots": p.paint(poly(m(), [7, 3], [14, 3], [14, 13], [20, 16], [20, 20], [6, 20]), cloth, { depth: 2 }).paint(rect(m(), 6, 20, 15, 2), R.dark); break;
     // Interface
     case "ember": p.paint(poly(m(), [12, 1], [18, 10], [18, 17], [14, 22], [9, 22], [5, 17], [6, 11], [9, 12]), R.fire, { depth: 2 }).paint(poly(m(), [12, 10], [15, 16], [12, 21], [9, 16]), ramp("#ffe28a", 0.8), { rim: false }); break;
+    case "crown": p.paint(poly(m(), [3, 20], [2, 6], [7, 12], [12, 3], [17, 12], [22, 6], [21, 20]), R.gold, { depth: 2 }).paint(rect(m(), 3, 18, 19, 3), R.gold); p.dots(R.blood[2], [7, 19], [12, 19], [17, 19], [12, 5]); break;
+    case "bell": return moveIcon("bell");
+    case "snow": return moveIcon("frost");
+    case "company": p.paint(poly(m(), [4, 3], [20, 3], [20, 21], [12, 16], [4, 21]), ramp("#24304c", 0.6), { depth: 2 }).paint(poly(m(), [12, 4], [16, 9], [15, 13], [12, 15], [9, 13], [8, 9]), R.fire, { depth: 1 }); break;
+    case "world": p.paint(poly(m(), [2, 5], [9, 3], [15, 5], [22, 3], [22, 18], [15, 20], [9, 18], [2, 20]), ramp("#d8c498"), { depth: 2 }).paint(line(line(line(m(), 5, 15, 10, 10, 1), 10, 10, 14, 13, 1), 14, 13, 19, 7, 1), R.blood, { rim: false, depth: 0 }); break;
+    case "rope": p.paint(rect(rect(m(), 3, 4, 3, 18), 18, 4, 3, 18), R.wood, { depth: 1 }).paint(line(line(m(), 4, 9, 12, 12, 2), 12, 12, 20, 9, 2), R.bone, { depth: 1 }).paint(line(line(m(), 4, 15, 12, 18, 2), 12, 18, 20, 15, 2), R.bone, { depth: 1 }); break;
     case "emberOut": p.paint(poly(m(), [12, 6], [16, 13], [17, 18], [14, 22], [9, 22], [6, 18], [7, 13]), ramp("#4a3c48"), { depth: 2 }); break;
     case "gold": p.paint(ellipse(m(), 15, 16, 6, 5), R.gold, { depth: 2 }).paint(ellipse(m(), 9, 10, 6.6, 6), R.gold, { depth: 2 }).paint(rect(m(), 8, 7, 2, 7), R.gold, { rim: true, onto: true }); break;
     case "rep": p.paint(poly(m(), [6, 11], [4, 22], [9, 19], [12, 22], [12, 12]), R.blood).paint(poly(m(), [12, 12], [13, 22], [16, 19], [20, 22], [18, 11]), R.blood).paint(ellipse(m(), 12, 9, 7, 7), R.gold, { depth: 2 }).paint(ellipse(m(), 12, 9, 3.6, 3.6), R.gold); break;
@@ -71,7 +77,7 @@ export function icon(kind: string, tier = 2, glow = false): Px {
 
 const BANNER: Record<string, [string, string, string]> = {
   lonehero: ["#8c2f2b", "#d8a03c", "one"], faith: ["#d8ccae", "#b8462e", "cross"], justice: ["#3f5c8c", "#d8a03c", "four"], warlord: ["#5c4030", "#d8cca8", "skull"],
-  kin: ["#4c6c44", "#d8cca8", "ring"], oath: ["#6c3c6c", "#e4c4a0", "two"], ragged: ["#7a4a38", "#2c2028", "torn"], coin: ["#2c5c54", "#e0b04c", "coin"],
+  kin: ["#4c6c44", "#d8cca8", "ring"], oath: ["#6c3c6c", "#e4c4a0", "two"], ragged: ["#7a4a38", "#2c2028", "torn"], coin: ["#2c5c54", "#e0b04c", "coin"], flame: ["#24304c", "#f0a03c", "flame"],
 };
 export function bannerPx(key: string): Px {
   const p = new Px(32, 48);
@@ -90,6 +96,7 @@ export function bannerPx(key: string): Px {
   if (sign === "coin") c(16, 20, 6), c(16, 20, 3);
   if (sign === "ring") { const o = ellipse(m(), 16, 20, 8, 8); const h = ellipse(m(), 16, 20, 5, 5); o.d.forEach((_, i) => h.d[i] && (o.d[i] = 0)); p.paint(o, mark, { depth: 2 }); }
   if (sign === "skull") p.paint(rect(ellipse(m(), 16, 18, 6, 6), 13, 22, 6, 5), mark, { depth: 2 }).dots(cloth[0], [14, 18], [14, 19], [18, 18], [18, 19], [16, 21]);
+  if (sign === "flame") p.paint(poly(m(), [16, 9], [22, 20], [21, 27], [16, 31], [11, 27], [10, 20], [13, 21]), R.fire, { depth: 2 }).paint(poly(m(), [16, 19], [18, 25], [16, 29], [14, 25]), ramp("#ffe28a", 0.8), { rim: false }).paint(line(m(), 21, 34, 23, 39, 2), ramp("#0c0a14"), { rim: false, depth: 0 });
   if (sign === "torn") p.paint(line(line(m(), 9, 12, 22, 27, 3), 22, 12, 9, 27, 3), mark, { depth: 1 });
   return p.outline();
 }

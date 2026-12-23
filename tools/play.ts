@@ -36,8 +36,15 @@ await shoot(async (page, snap) => {
       await page.keyboard.press("r"); await page.waitForSelector(".tabs");
       const build = page.locator(".panel .btn.ember:not([disabled])");
       if (await build.count()) await build.last().click();
+      const friends = page.locator(".tabs button").nth(1);
+      if ((await page.locator(".tabs button").count()) > 1) {
+        await friends.click();
+        if ((await has(".friends")) && (await build.count())) { await build.first().click(); await once(`friends-${await page.locator(".rank").count()}`); }
+      }
       await page.keyboard.press("Escape");
     }
+    await page.keyboard.press("g"); await page.waitForTimeout(200);
+    if (await has(".world")) { await once(`world-${Math.floor((parseInt(day.replace(/\D/g, "")) || 0) / 9)}`); await page.keyboard.press("Escape"); }
   };
   for (let i = 0; i < 1500; i++) {
     if (await has(".finale")) {
@@ -121,11 +128,11 @@ await shoot(async (page, snap) => {
       // An evening with whoever is nearest.
       if (sat !== day && seats++ < 5 && (await has(".hud .end"))) {
         sat = day;
-        const near = await page.evaluate(() => (window as any).hall?.people().filter((p: any) => !["marra", "you"].includes(p.id) && p.seated && p.x > 400)[0]);
+        const near = await page.evaluate(() => (window as any).hall?.people().filter((p: any) => !["marra", "you", "kirel", "aeris", "braneth", "mavren", "solira"].includes(p.id) && p.seated && p.x > 400)[0]);
         if (near) {
           const box = (await page.locator(".scene canvas").boundingBox())!;
           await page.mouse.click(box.x + (near.x / 1024) * box.width, box.y + ((near.y - 20) / 576) * box.height);
-          await page.waitForSelector(".talk", { timeout: 4000 }).catch(async (e) => { await snap(`no-talk-${day}`); throw e; });
+          await page.waitForSelector(".talk", { timeout: 8000 }).catch(async (e) => { await snap(`no-talk-${day}`); throw e; });
           await once("talk");
           const asks = page.locator(".asks li button:not([aria-disabled=true])");
           await asks.nth(Math.max(0, (await asks.count()) - 2)).click();

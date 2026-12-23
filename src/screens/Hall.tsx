@@ -3,23 +3,27 @@ import { play } from "../audio/audio";
 import { ROOM_IDS } from "../content/world";
 import { act, set, useStore } from "../game/store";
 import { raw, t } from "../locale";
-import { bannerSlots, build, buy, canTemper, hang, roomCost, temper, temperCost } from "../rules/guild";
-import { priceOf } from "../rules/quests";
+import { COMPANY } from "../content/company";
+import { RANKS, STAFF_IDS } from "../content/staff";
+import { promote, rankOf, staffCost } from "../rules/company";
+import { bannerSlots, build, buy, canTemper, hang, roomCost, shopPrice, temper, temperCost } from "../rules/guild";
 import { isOpen } from "../rules/story";
 import type { Game } from "../rules/types";
-import { BannerCloth, BannerText, Button, first, Icon, ItemIcon, itemName, ItemText, Panel, Tip, useKeys } from "./ui";
+import { BannerCloth, BannerText, Button, first, Icon, ItemIcon, itemName, ItemText, Panel, Portrait, Tip, useKeys } from "./ui";
 
-type Tab = "rooms" | "smith" | "banners";
+type Tab = "rooms" | "company" | "smith" | "banners";
 export function Hall() {
-  const g = useStore().game!;
-  const [tab, setTab] = useState<Tab>("rooms");
+  const { game, focus } = useStore();
+  const g = game!;
+  const [tab, setTab] = useState<Tab>(focus === "company" ? "company" : "rooms");
   const close = () => set({ panel: undefined });
   useKeys({ Escape: close });
   return (
     <Panel title={t("ui.hallTitle")} onClose={close} className="wood hall" side={
-      <div className="tabs" role="tablist">{(["rooms", "smith", "banners"] as const).filter((k) => k === "rooms" || (k === "smith" ? isOpen(g, "room-forge") : isOpen(g, "banners") || g.banners.length > 0)).map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => { play("click"); setTab(k); }}>{t(`ui.tab.${k}`)}</button>)}<span className="gold-now"><Icon kind="gold" size={1.3} />{g.gold}</span></div>
+      <div className="tabs" role="tablist">{(["rooms", "company", "smith", "banners"] as const).filter((k) => k === "rooms" || (k === "company" ? isOpen(g, "company") : k === "smith" ? isOpen(g, "room-forge") : isOpen(g, "banners") || g.banners.length > 0)).map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => { play("click"); setTab(k); }}>{t(`ui.tab.${k}`)}</button>)}<span className="gold-now"><Icon kind="gold" size={1.3} />{g.gold}</span></div>
     }>
       {tab === "rooms" && <Rooms g={g} />}
+      {tab === "company" && <Friends g={g} />}
       {tab === "smith" && <Smith g={g} />}
       {tab === "banners" && <Banners g={g} />}
     </Panel>
@@ -49,6 +53,36 @@ function Rooms({ g }: { g: Game }) {
   );
 }
 
+/** The old party. They cost nothing, and everything they work with does. */
+function Friends({ g }: { g: Game }) {
+  return (
+    <>
+      <p className="meta over">{t("staff.intro")}</p>
+      <ul className="rooms friends">
+        {STAFF_IDS.map((id) => {
+          const n = rankOf(g, id);
+          const cost = staffCost(g, id);
+          const does = raw(`staff.does.${id}`) as string[];
+          const rank = raw("staff.rank") as string[];
+          if (!n) return <li key={id} className="vellum away"><Portrait a={COMPANY[id]} size={5.4} /><div><h3>{t(`staff.job.${id}`)}</h3><p>{t("staff.away")}</p></div></li>;
+          return (
+            <li key={id} className={`vellum rank-${RANKS[n - 1]}`}>
+              <Portrait a={COMPANY[id]} size={5.4} />
+              <div>
+                <h3>{COMPANY[id].name}<small>{t(`staff.job.${id}`)}</small><em className="rank">{rank[n]}</em></h3>
+                <p>{does[n]}</p>
+                {cost !== undefined && <p className="next">{t("ui.next")} {does[n + 1]}</p>}
+              </div>
+              {cost !== undefined ? <Button look="ember" sound={null} disabled={g.gold < cost} onClick={() => act((x) => promote(x, id)) && play("level")}>{t("staff.raise", { rank: rank[n + 1], n: cost })}<Icon kind="gold" size={1.1} /></Button> : <span className="done">{t("staff.top")}</span>}
+            </li>
+          );
+        })}
+      </ul>
+      <p className="meta over">{t("staff.last")}</p>
+    </>
+  );
+}
+
 function Smith({ g }: { g: Game }) {
   if (!g.rooms.forge) return <p className="empty vellum">{t("ui.noSmith")}</p>;
   const owned = [...g.roster.flatMap((a) => Object.values(a.gear).filter((i) => !!i).map((i) => ({ i, by: a.name }))), ...g.stash.map((i) => ({ i, by: "" }))].filter(({ i }) => i.rarity !== "legendary");
@@ -61,7 +95,7 @@ function Smith({ g }: { g: Game }) {
             <li key={i.uid}>
               <Tip content={<ItemText i={i} />}><span tabIndex={0}><ItemIcon i={i} size={3.4} /></span></Tip>
               <span><b className={`r-${i.rarity}`}>{itemName(i)}</b></span>
-              <Button sound={null} disabled={g.gold < priceOf(i)} onClick={() => act((x) => buy(x, i.uid)) && play("coin")}>{t("ui.buyFor", { n: priceOf(i) })}</Button>
+              <Button sound={null} disabled={g.gold < shopPrice(g, i)} onClick={() => act((x) => buy(x, i.uid)) && play("coin")}>{t("ui.buyFor", { n: shopPrice(g, i) })}</Button>
             </li>
           ))}
         </ul>

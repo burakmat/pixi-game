@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { play } from "../audio/audio";
 import { toTitle, useStore } from "../game/store";
 import { raw, t } from "../locale";
+import { COMPANY } from "../content/company";
+import { here } from "../rules/company";
 import { MARRA } from "../pixel/doll";
 import { isKeeper } from "../rules/people";
 import type { Adventurer, Game } from "../rules/types";
@@ -46,6 +48,7 @@ export function End() {
         {page === "chronicle" ? <Chronicle g={g} /> : (
           <ul className="fates">
             {marra && <li><Portrait a={MARRA} size={5} /><div><b>{t("story.marra")}</b><p className="prose">{marra}</p></div></li>}
+            {here(g).map((id) => <li key={id}><Portrait a={COMPANY[id]} size={5} /><div><b>{COMPANY[id].name}</b><p className="prose">{t(`companyFate.${id}.${ending === "dark" ? "dark" : over.reason === "ruin" || over.win ? "lived" : "lost"}`)}</p></div></li>)}
             {g.roster.map((a, i) => <li key={a.id}><Portrait a={a} size={5} /><div><b>{a.name}</b><p className="prose">{fate(g, a, over.win, i)}</p></div></li>)}
             {gone.map((a) => <li key={a.id} className="dead"><Portrait a={a} turned={g.hollows.some((h) => h.id === a.id)} size={5} /><div><b>{a.name}</b><p className="prose">{fate(g, a, false)}</p></div></li>)}
           </ul>

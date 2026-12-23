@@ -19,15 +19,20 @@ export const BEATS: Beat[] = [
   { event: "marraBook", day: 3 },
   { event: "marraBeds", day: 4 },
   { event: "marraSmith", day: 5 },
+  { event: "oswald", day: 6 },
   { event: "bargainRoad", day: 6, until: 16, when: (g) => bad(g) >= 30 },
   { event: "marraShrine", day: 7, hero: "home", when: (g) => !g.flags.marraGone },
   { event: "marraLine", day: 9 },
   { event: "marraStair", day: 10 },
   // Only when you have kept a house before this one.
   { event: "marraAgain", day: 11, when: (g) => !!g.legacy?.who.cast },
+  { event: "lucanComes", day: 11 },
   { event: "marraTower", day: 14 },
+  { event: "kirelSledge", day: 16 },
   { event: "bargainBorrowed", day: 15, until: 30, hero: "dead" },
+  { event: "soliraTells", day: 19, when: (g) => g.staff.solira > 0 },
   { event: "bargainLight", day: 20, until: 32, hero: "touched" },
+  { event: "oneTable", day: 24, when: (g) => g.staff.solira > 0 && g.staff.braneth > 0 },
   { event: "whatYouDid", day: 32, when: (g) => !!g.flags.thirtyNinth && !g.flags.marraGone },
   { event: "bargainWoman", day: 33, when: (g) => !g.flags.marraGone },
   { event: "lastEvening", day: 35, when: (g) => !g.flags.marraGone },
@@ -43,7 +48,7 @@ export const BOSS_MEMORY: Record<string, string> = { grukthak: "memoryMarsh", re
 export const BOSS_AFTERMATH: Record<string, string> = { grukthak: "shamanFire", redLedger: "ledgerBook", barrowKing: "kingsCrown" };
 
 /** Parts of the game that stay shut until the story opens them. */
-export const DOORS = ["bar", "board", "book", "question", "hall", "room-beds", "room-hearth", "room-bar", "room-forge", "room-yard", "room-shrine", "room-tower", "cleanse", "again", "delve", "banners"] as const;
+export const DOORS = ["bar", "board", "book", "question", "hall", "room-beds", "room-hearth", "room-bar", "room-forge", "room-yard", "room-shrine", "room-tower", "cleanse", "again", "delve", "banners", "company", "world"] as const;
 export type Door = (typeof DOORS)[number];
 
 export const CLUES = ["knock", "ash", "den", "birds", "captain", "log", "debts", "hand", "hill", "door", "house"] as const;

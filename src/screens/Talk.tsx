@@ -1,7 +1,10 @@
 import { useState, type ReactNode } from "react";
 import { play } from "../audio/audio";
 import { act, getState, set, useStore } from "../game/store";
+import { COMPANY } from "../content/company";
+import type { StaffId } from "../content/staff";
 import { list, raw, t } from "../locale";
+import { rankOf } from "../rules/company";
 import { MARRA } from "../pixel/doll";
 import { sitWith } from "../rules/days";
 import { canSit, keeperOf, learnFrom, lessonOf, TEACH_AT } from "../rules/keeper";
@@ -26,6 +29,7 @@ export function Talk({ id }: { id: string }) {
   const g = useStore().game!;
   const a = g.roster.find((x) => x.id === id);
   if (id === "marra") return <Marra g={g} />;
+  if (id in COMPANY) return <Friend g={g} id={id as StaffId} />;
   return a ? <Person g={g} a={a} /> : null;
 }
 
@@ -69,6 +73,22 @@ function Person({ g, a }: { g: Game; a: Adventurer }) {
     <Box name={a.name} under={what(a)} portrait={<Portrait a={face(a)} size={13} />} said={said} say={say} asks={asks} bye={t("chat.bye")}
       meter={<Tip content={t("ui.loyalTip")}><span className="trust" tabIndex={0}><b>{t("ui.loyalty")}</b><Bar kind="loyal" n={a.loyalty} /></span></Tip>} />
   );
+}
+
+/** Somebody you have known for a long time. They do not need to be won over, only asked. */
+function Friend({ g, id }: { g: Game; id: StaffId }) {
+  const words = raw(`companyTalk.${id}`) as { marra: string; night: string; own: [string, string] };
+  const [said, say] = useState(() => any(`companyTalk.${id}.greet`));
+  const n = rankOf(g, id);
+  const asks: Ask[] = [
+    { label: t("chat.friend.work"), note: t(`staff.who.${id}`), go: () => t(`staff.does.${id}.${n}`) },
+    { label: words.own[0], go: () => words.own[1] },
+    { label: t("chat.friend.night"), go: () => words.night },
+    ...(g.flags.marraGone ? [] : [{ label: t("chat.ask.marra"), go: () => words.marra }]),
+    ...(id === "kirel" && g.candidates.length ? [{ label: t("ui.bar"), icon: "bar", go: () => { set({ panel: "bar", focus: undefined }); } }] : []),
+    ...(isOpen(g, "company") ? [{ label: t("chat.friend.better"), icon: "gold", go: () => { set({ panel: "hall", focus: "company" }); } }] : []),
+  ];
+  return <Box name={COMPANY[id].name} under={`${t(`staff.job.${id}`)}, ${(raw("staff.rank") as string[])[n]}`} portrait={<Portrait a={COMPANY[id]} size={13} />} said={said} say={say} asks={asks} bye={t("chat.bye")} />;
 }
 
 /** What she will say depends on what you have found out. */

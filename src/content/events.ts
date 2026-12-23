@@ -2,6 +2,9 @@ import type { ClassId, Ending, RegionId, StatKey } from "../rules/types";
 import type { OriginId } from "../pixel/face";
 import { CAST } from "./cast";
 import type { CLUES, Door } from "./story";
+import type { CompanyId } from "./company";
+import type { PowerId } from "./powers";
+import type { StaffId } from "./staff";
 
 /** `who`: hero is the one the event is about; party is everyone on the quest; all is the roster. */
 export type Who = "hero" | "other" | "party" | "all";
@@ -12,9 +15,14 @@ export type Effect =
   | { k: "loyalty" | "corruption" | "wound" | "xp" | "bond"; who: Who; n: number }
   | { k: "trait"; who: "hero" | "other"; trait: string }
   | { k: "item"; rarity: "common" | "uncommon" | "rare" }
-  | { k: "banner" }
+  | { k: "banner"; id?: string }
+  /** Somebody gives you their hand on something. */
+  | { k: "word"; name: string }
   | { k: "recruit"; cls?: ClassId }
   | { k: "leave" }
+  /** To the Red Wolf, with everything they are wearing. */
+  | { k: "poach" }
+  | { k: "favor"; who: PowerId; n: number }
   | { k: "turn" }
   | { k: "hold" }
   | { k: "redeem" }
@@ -46,16 +54,20 @@ export interface Choice {
 export interface EventDef {
   at: "tavern" | "road" | "delve" | "story";
   /** Which kind of person it is about. */
-  hero?: "any" | "wounded" | "unhappy" | "touched" | "drunk" | "bonded" | ClassId;
+  hero?: "any" | "wounded" | "unhappy" | "touched" | "tempted" | "drunk" | "bonded" | ClassId;
   two?: boolean;
   regions?: RegionId[];
   from?: number;
+  /** A flag without which it cannot come up. */
+  needs?: string;
   weight?: number;
   repeat?: boolean;
   /** Whose face goes with it, when it is not one of yours. */
-  speaker?: "marra" | "whisper";
+  speaker?: "marra" | "whisper" | CompanyId;
   /** What it puts in the player's hands, whatever they answer. */
   opens?: Door[];
+  /** Which of the old party move in with it. */
+  brings?: StaffId[];
   /** What it adds to the page at the back of the book. */
   clues?: (typeof CLUES)[number][];
   choices: Choice[];
@@ -301,11 +313,11 @@ export const EVENTS: Record<string, EventDef> = {
   marraBoard: { at: "story", speaker: "marra", opens: ["board"], choices: [{ win: [] }, { win: [] }] },
   firstKnock: { at: "story", speaker: "whisper", choices: [{ win: [] }, { win: [] }] },
   marraBook: { at: "story", speaker: "marra", opens: ["book", "question"], clues: ["knock"], choices: [{ win: [] }, { win: [] }] },
-  marraBeds: { at: "story", speaker: "marra", opens: ["hall", "room-beds", "room-hearth", "room-bar"], choices: [{ win: [{ k: "loan", n: 40 }] }, { win: [{ k: "wound", who: "all", n: -20 }] }] },
-  marraSmith: { at: "story", opens: ["room-forge", "room-yard"], clues: ["ash"], choices: [{ win: [{ k: "item", rarity: "common" }] }, { win: [{ k: "item", rarity: "common" }] }] },
+  marraBeds: { at: "story", speaker: "marra", brings: ["braneth"], opens: ["hall", "company", "room-beds", "room-hearth", "room-bar"], choices: [{ win: [{ k: "loan", n: 40 }] }, { win: [{ k: "wound", who: "all", n: -20 }] }] },
+  marraSmith: { at: "story", speaker: "mavren", brings: ["mavren"], opens: ["room-forge", "room-yard"], clues: ["ash"], choices: [{ win: [{ k: "item", rarity: "common" }] }, { win: [{ k: "item", rarity: "common" }] }] },
   marraShrine: { at: "story", hero: "any", speaker: "marra", opens: ["cleanse", "room-shrine"], choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "corruption", who: "all", n: -8 }] }] },
   marraLine: { at: "story", speaker: "marra", opens: ["again"], choices: [{ win: [{ k: "xp", who: "all", n: 12 }] }, { win: [{ k: "bond", who: "all", n: 6 }] }] },
-  marraStair: { at: "story", speaker: "marra", opens: ["delve"], choices: [{ win: [] }, { win: [] }] },
+  marraStair: { at: "story", speaker: "marra", brings: ["solira"], opens: ["delve"], choices: [{ win: [] }, { win: [] }] },
   marraAgain: { at: "story", speaker: "marra", choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "loyalty", who: "all", n: 5 }] }] },
   marraTower: { at: "story", opens: ["room-tower"], clues: ["log"], choices: [{ win: [{ k: "threat", n: -8, region: "wood" }] }, { win: [{ k: "loyalty", who: "all", n: 4 }] }] },
   lastEvening: { at: "story", choices: [{ win: [{ k: "embers", n: 2 }] }, { win: [{ k: "loyalty", who: "all", n: 20 }, { k: "bond", who: "all", n: 15 }] }, { win: [{ k: "wound", who: "all", n: -60 }] }] },
@@ -322,8 +334,56 @@ export const EVENTS: Record<string, EventDef> = {
   answerRight: { at: "story", speaker: "whisper", choices: [{ win: [{ k: "embers", n: 2 }] }, { win: [{ k: "loyalty", who: "all", n: 10 }] }] },
   answerWrong: { at: "story", speaker: "whisper", repeat: true, choices: [{ win: [] }, { win: [] }] },
   carriedHome: { at: "story", speaker: "whisper", repeat: true, choices: [{ win: [{ k: "corruption", who: "hero", n: 20 }, { k: "step" }] }, { embers: 1, win: [{ k: "corruption", who: "hero", n: 5 }, { k: "step" }] }] },
-  thirtyNinth: { at: "story", hero: "any", choices: [{ win: [{ k: "embers", n: 1 }, { k: "raid", house: true }] }, { win: [{ k: "loyalty", who: "all", n: 8 }, { k: "raid", house: true }] }] },
+  thirtyNinth: { at: "story", hero: "any", choices: [{ win: [{ k: "embers", n: 1 }, { k: "raid", house: true }] }, { win: [{ k: "loyalty", who: "all", n: 8 }, { k: "raid", house: true }] }, { needs: "songTrue", win: [{ k: "embers", n: 2 }, { k: "loyalty", who: "all", n: 12 }, { k: "raid", house: true }] }] },
   whatYouDid: { at: "story", speaker: "marra", clues: ["door"], choices: [{ win: [{ k: "loyalty", who: "all", n: 5 }] }, { win: [{ k: "embers", n: 1 }] }] },
+
+  // ---- What comes to the door in daylight ----
+  oswald: { at: "story", speaker: "oswald", opens: ["world"], choices: [{ win: [{ k: "favor", who: "crown", n: 8 }, { k: "rep", n: 4 }] }, { win: [{ k: "loan", n: 60 }] }] },
+  lucanComes: { at: "story", speaker: "lucan", choices: [
+    { win: [{ k: "flag", flag: "lucan" }, { k: "loyalty", who: "all", n: 5 }] },
+    { win: [{ k: "flag", flag: "lucan" }, { k: "loan", n: 45 }] },
+  ] },
+  kirelSledge: { at: "story", speaker: "kirel", choices: [
+    { win: [{ k: "flag", flag: "songTrue" }, { k: "rep", n: -15 }, { k: "loyalty", who: "all", n: 14 }] },
+    { win: [{ k: "rep", n: 20 }, { k: "recruit" }] },
+    { win: [{ k: "embers", n: 1 }, { k: "corruption", who: "all", n: -5 }] },
+  ] },
+  soliraTells: { at: "story", speaker: "solira", choices: [{ win: [{ k: "xp", who: "all", n: 25 }] }, { win: [{ k: "corruption", who: "all", n: -10 }] }] },
+  oneTable: { at: "story", speaker: "aeris", opens: ["banners"], choices: [{ win: [{ k: "banner", id: "flame" }, { k: "loyalty", who: "all", n: 6 }] }, { win: [{ k: "banner", id: "flame" }, { k: "embers", n: 2 }] }] },
+  crownSends: { at: "story", speaker: "oswald", choices: [{ win: [{ k: "recruit", cls: "rogue" }] }, { win: [{ k: "gold", n: 80 }] }] },
+  templeSends: { at: "story", choices: [{ win: [{ k: "recruit", cls: "cleric" }] }, { win: [{ k: "embers", n: 2 }] }] },
+  collegeSends: { at: "story", choices: [{ win: [{ k: "recruit", cls: "mage" }] }, { win: [{ k: "item", rarity: "rare" }] }] },
+  lucanBeaten: { at: "story", speaker: "lucan", choices: [{ win: [{ k: "flag", flag: "wolfsWord" }, { k: "word", name: "Lucan" }] }, { win: [{ k: "loan", n: 150 }] }] },
+  lucanWins: { at: "story", speaker: "lucan", choices: [
+    { check: { stat: "cha", dc: 12 }, win: [{ k: "flag", flag: "wolfsWord" }, { k: "word", name: "Lucan" }], lose: [{ k: "rep", n: -4 }] },
+    { win: [{ k: "loyalty", who: "all", n: 8 }] },
+  ] },
+  wolfsLetter: { at: "tavern", hero: "tempted", needs: "lucan", weight: 2, repeat: true, choices: [
+    { gold: 60, win: [{ k: "loyalty", who: "hero", n: 26 }] },
+    { check: { stat: "cha", dc: 9 }, win: [{ k: "loyalty", who: "hero", n: 20 }], lose: [{ k: "poach" }] },
+    { win: [{ k: "poach" }, { k: "loan", n: 110 }] },
+  ] },
+  silverBox: { at: "tavern", needs: "open:world", weight: 2, choices: [
+    { win: [{ k: "favor", who: "temple", n: 12 }, { k: "favor", who: "college", n: -6 }] },
+    { win: [{ k: "favor", who: "college", n: 12 }, { k: "favor", who: "temple", n: -8 }, { k: "loan", n: 60 }] },
+    { win: [{ k: "embers", n: 2 }, { k: "favor", who: "temple", n: -4 }, { k: "favor", who: "college", n: -4 }] },
+  ] },
+  elevenNames: { at: "tavern", needs: "open:world", from: 8, weight: 2, speaker: "oswald", choices: [
+    { win: [{ k: "favor", who: "crown", n: 12 }, { k: "favor", who: "temple", n: -10 }, { k: "loan", n: 50 }, { k: "loyalty", who: "all", n: -4 }] },
+    { win: [{ k: "favor", who: "temple", n: 12 }, { k: "favor", who: "crown", n: -7 }] },
+    { check: { stat: "int", dc: 12 }, win: [{ k: "favor", who: "temple", n: 8 }, { k: "favor", who: "crown", n: 4 }], lose: [{ k: "favor", who: "crown", n: -10 }] },
+  ] },
+  twoStudents: { at: "tavern", needs: "open:world", from: 9, weight: 2, choices: [
+    { win: [{ k: "favor", who: "college", n: 14 }, { k: "favor", who: "temple", n: -9 }, { k: "corruption", who: "all", n: 3 }] },
+    { win: [{ k: "favor", who: "temple", n: 7 }, { k: "favor", who: "college", n: -6 }] },
+    { needs: "clue:log", win: [{ k: "favor", who: "college", n: 8 }, { k: "loan", n: 40 }] },
+  ] },
+  goat: { at: "tavern", needs: "here:braneth", from: 7, speaker: "braneth", weight: 1.5, choices: [
+    { win: [{ k: "favor", who: "crown", n: -3 }, { k: "loyalty", who: "all", n: 7 }] },
+    { gold: 20, win: [{ k: "favor", who: "crown", n: 7 }] },
+  ] },
+  aerisWindow: { at: "tavern", from: 8, speaker: "aeris", weight: 1.5, choices: [{ win: [{ k: "corruption", who: "all", n: -8 }] }, { win: [{ k: "loyalty", who: "all", n: 7 }] }] },
+  kirelRoof: { at: "tavern", from: 4, speaker: "kirel", weight: 1.5, choices: [{ win: [{ k: "xp", who: "all", n: 18 }] }, { win: [{ k: "embers", n: 1 }] }] },
 };
 for (const id of Object.keys(CAST)) Object.assign(EVENTS, personal(id));
 
@@ -343,7 +403,10 @@ const ORIGIN_CHOICES: Record<string, [OriginId, Effect[]][]> = {
   laidToRest: [["sexton", [{ k: "embers", n: 2 }, { k: "loyalty", who: "all", n: 8 }, { k: "corruption", who: "all", n: -10 }]]],
   raid: [["deserter", [{ k: "xp", who: "all", n: 15 }, { k: "raid" }]], ["poacher", [{ k: "embers", n: 1 }, { k: "raid" }]]],
   marraShrine: [["witch", [{ k: "corruption", who: "hero", n: -30 }, { k: "embers", n: 1 }]]],
-  toll: [["deserter", [{ k: "gold", n: 45 }, { k: "rep", n: 5 }]]],
+  toll: [["deserter", [{ k: "gold", n: 45 }, { k: "rep", n: 5 }]], ["sellsword", [{ k: "gold", n: 55 }]]],
+  raise: [["sellsword", [{ k: "loyalty", who: "hero", n: 24 }]]],
+  wolfsLetter: [["sellsword", [{ k: "loyalty", who: "hero", n: 24 }, { k: "rep", n: 3 }]]],
+  bridge: [["sellsword", [{ k: "xp", who: "party", n: 14 }]]],
   campfire: [["fiddler", [{ k: "bond", who: "party", n: 16 }]]],
   shrine: [["lamplighter", [{ k: "corruption", who: "party", n: -16 }, { k: "embers", n: 1 }]]],
   mushrooms: [["witch", [{ k: "wound", who: "party", n: -40 }]]],

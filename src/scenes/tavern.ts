@@ -1,3 +1,6 @@
+import { COMPANY } from "../content/company";
+import type { StaffId } from "../content/staff";
+import { here as inHouse } from "../rules/company";
 import { Container, Graphics, Sprite, Texture } from "pixi.js";
 import { LONG_NIGHT } from "../content/world";
 import { fill, list, t } from "../locale";
@@ -25,6 +28,8 @@ const SEATS = ROWS.flatMap((y) => COLUMNS.flatMap((x) => [{ x: x + 27, y: y + 13
 const SEAT_ORDER = [2, 3, 0, 1, 4, 5, 8, 9, 6, 7, 10, 11];
 /** Where Marra stands: near the door, though she never looks at it. */
 const POST: P = [676, 200];
+/** And the old friends. Kirel has his back to a wall, and can see the door. */
+const POSTS: Record<StaffId, P> = { aeris: [150, 318], kirel: [812, 194], braneth: [598, 196], mavren: [398, 198], solira: [950, 262] };
 /** How far in the wet prints have come, one bargain at a time. */
 const TRAIL: P[] = [[738, 184], [722, 194], [704, 200], [688, 208], [668, 209], [650, 212], [630, 211], [612, 208], [596, 204], [580, 200], [566, 194], [554, 187]];
 const STRANGERS: P[] = [[262, 322], [334, 322], [262, 398], [334, 398]];
@@ -174,6 +179,7 @@ export class Tavern implements Scene {
   private fireGlow: Sprite;
   private gloom: Graphics;
   private kindled = 0;
+  private friends = new Map<string, Walker>();
   private marra?: Walker;
   private prints = new Container();
   private rime: Sprite;
@@ -228,7 +234,7 @@ export class Tavern implements Scene {
       if (p.y > 168) this.you.walk(WAYS.path([this.you.root.x, this.you.root.y], [p.x, p.y]));
     });
     // For tools/hall.ts, which cannot see who is sitting where.
-    if (import.meta.env.DEV) Object.assign(window, { hall: { people: () => [...this.people, ...this.strangers, ...(this.marra ? [["marra", this.marra] as const] : []), ...(this.you ? [["you", this.you] as const] : [])].filter(([, w]) => !w.gone).map(([id, w]) => ({ id, x: w.root.x, y: w.root.y, seated: w.seated })) } });
+    if (import.meta.env.DEV) Object.assign(window, { hall: { people: () => [...this.people, ...this.strangers, ...this.friends, ...(this.marra ? [["marra", this.marra] as const] : []), ...(this.you ? [["you", this.you] as const] : [])].filter(([, w]) => !w.gone).map(([id, w]) => ({ id, x: w.root.x, y: w.root.y, seated: w.seated })) } });
     addEventListener("keydown", this.press);
     addEventListener("keyup", this.release);
     addEventListener("blur", this.letGo);
@@ -246,7 +252,7 @@ export class Tavern implements Scene {
 
   /** Go over to somebody, and speak to them when you get there. */
   private visit(id: string) {
-    const w = id === "marra" ? this.marra : this.people.get(id) ?? this.strangers.get(id);
+    const w = this.whois(id);
     const there = () => {
       if (w) this.you?.face(w.root.x > this.you.root.x ? 1 : -1);
       if (id in STANDS) this.on.open(id);
@@ -260,9 +266,12 @@ export class Tavern implements Scene {
     if (Math.hypot(to[0] - this.you.root.x, to[1] - this.you.root.y) < 14) return there();
     this.you.walk(WAYS.path([this.you.root.x, this.you.root.y], to), there);
   }
+  private whois = (id: string) => (id === "marra" ? this.marra : this.friends.get(id) ?? this.people.get(id) ?? this.strangers.get(id));
   private spot(id: string): P | undefined {
     if (id in STANDS) return STANDS[id];
     if (id === "marra") return this.marra && [this.marra.root.x - 38, this.marra.root.y + 4];
+    const f = this.friends.get(id);
+    if (f) return id === "aeris" ? STANDS.bar : [f.root.x + (f.root.x > 700 ? -38 : 38), f.root.y + 6];
     const s = this.strangers.get(id);
     if (s) return [s.root.x + (s.root.x < 300 ? -36 : 38), s.root.y + 6];
     const w = this.people.get(id);
@@ -282,19 +291,19 @@ export class Tavern implements Scene {
     if (!this.awake) return void (this.nearest = undefined);
     let best: string | undefined;
     let far = REACH;
-    for (const id of [...this.people.keys(), ...this.strangers.keys(), ...(this.marra ? ["marra"] : []), ...Object.keys(STANDS)]) {
+    for (const id of [...this.people.keys(), ...this.strangers.keys(), ...this.friends.keys(), ...(this.marra ? ["marra"] : []), ...Object.keys(STANDS)]) {
       const p = this.spot(id);
       const d = p ? Math.hypot(p[0] - you.root.x, p[1] - you.root.y) + (id in STANDS ? 8 : 0) : Infinity;
       if (d < far) [best, far] = [id, d];
     }
     if (best === this.nearest) return;
     this.nearest = best;
-    const w = best === "marra" ? this.marra : best ? this.people.get(best) ?? this.strangers.get(best) : undefined;
+    const w = best ? this.whois(best) : undefined;
     this.on.name(w ? { x: w.root.x, y: w.root.y - w.tall - 4, text: w.who.name, key: true } : best ? { x: STANDS[best][0], y: STANDS[best][1] - you.tall - 6, text: t(`ui.${best}`), key: true } : undefined);
   }
   /** Close in on somebody while you talk to them. */
   attend(panel: string | undefined, id?: string) {
-    const w = panel === "talk" && id ? (id === "marra" ? this.marra : this.people.get(id)) : undefined;
+    const w = panel === "talk" && id ? this.whois(id) : undefined;
     this.wantView = w ? { x: w.root.x, y: w.root.y + 28, z: 2 } : { x: W / 2, y: H / 2, z: 1 };
     if (panel && panel in STANDS && this.you && !this.you.gone) this.you.walk(WAYS.path([this.you.root.x, this.you.root.y], STANDS[panel]), () => this.you?.face(panel === "board" || panel === "bar" ? -1 : 1));
   }
@@ -481,6 +490,15 @@ export class Tavern implements Scene {
       this.marra.root.destroy({ children: true });
       this.marra = undefined;
     }
+    for (const id of inHouse(g)) {
+      // Nobody is standing about before there is a fire to stand by.
+      if (!g.flags.lit || this.friends.has(id)) continue;
+      const who = { ...COMPANY[id], id };
+      const w = new Walker(who, id, POSTS[id], () => this.visit(id), (on) => this.on.name(on && !w.busy ? { x: w.root.x, y: w.root.y - w.tall - 4, text: who.name } : undefined));
+      w.face(POSTS[id][0] > 700 ? -1 : 1);
+      this.friends.set(id, w);
+      this.floor.addChild(w.root);
+    }
     this.prints.removeChildren();
     TRAIL.slice(0, steps(g) * 3).forEach(([x, y], i) => {
       const n = new Graphics().ellipse(0, 0, 4.5, 2.2).fill({ color: 0x0c1418, alpha: 0.75 }).ellipse(-5.5, 0, 1.8, 1.4).fill({ color: 0x0c1418, alpha: 0.75 }).ellipse(0.5, -0.6, 2.4, 0.8).fill({ color: 0x7fe0cc, alpha: 0.35 });
@@ -515,6 +533,12 @@ export class Tavern implements Scene {
     this.wantSleep = on ? 1 : 0;
   }
   private bark(g: Game) {
+    const old = [...this.friends];
+    if (old.length && Math.random() < 0.3) {
+      const [id, f] = old[Math.floor(Math.random() * old.length)];
+      const says = list(`companyTalk.${id}.barks`);
+      return this.say(f, says[Math.floor(Math.random() * says.length)]);
+    }
     const sitting = [...this.people.values()].filter((w) => w.seated && !w.gone);
     if (!sitting.length) return;
     const w = sitting[Math.floor(Math.random() * sitting.length)];
@@ -537,8 +561,10 @@ export class Tavern implements Scene {
     const kind = kinds[Math.floor(Math.random() * kinds.length)];
     const lines = kind === "own" ? list(`cast.${a.cast}.${g.day > 26 && Math.random() < 0.5 ? "late" : "barks"}`) : list(`bark.${kind}`);
     const text = fill(lines[Math.floor(Math.random() * lines.length)], { other: friends[0]?.name.split(" ")[0] ?? "", dead: dead?.who.name.split(" ")[0] ?? "" });
-    const b = { x: w.root.x, y: w.root.y - w.tall - 2, text, id: Math.random() };
-    this.on.bubble(b);
+    this.say(w, text);
+  }
+  private say(w: Walker, text: string) {
+    this.on.bubble({ x: w.root.x, y: w.root.y - w.tall - 2, text, id: Math.random() });
     setTimeout(() => !this.ended && this.on.bubble(undefined), 3800);
   }
 
@@ -553,6 +579,7 @@ export class Tavern implements Scene {
     this.gloom.alpha = lit ? 0.9 * (1 - this.kindled) ** 1.6 : 0.9;
     this.lights.alpha = lit ? this.kindled : 0.16 + beat;
     this.marra?.update(dt);
+    for (const w of this.friends.values()) w.update(dt);
     if (lit && this.kindled < 0.7 && Math.random() < dt / 24) this.motes.add({ x: FIRE[0] + rand(-12, 12), y: FIRE[1] + rand(0, 14), vx: rand(-60, 60), vy: rand(-130, -30), gravity: 40, wave: 20, life: rand(700, 1900), size: rand(2, 4), color: Math.random() > 0.5 ? 0xffc050 : 0xff8a34, add: true });
     const heat = g ? 0.72 + 0.28 * Math.min(1, g.embers / 3) : 1;
     this.fireGlow.scale.set((3.3 + beat * 3) * heat);

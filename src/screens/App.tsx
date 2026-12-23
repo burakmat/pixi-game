@@ -21,6 +21,7 @@ import { Settings } from "./Settings";
 import { Chapter } from "./Tale";
 import { Talk } from "./Talk";
 import { Title } from "./Title";
+import { World } from "./World";
 import { TipLayer } from "./ui";
 
 export function App() {
@@ -67,6 +68,7 @@ function Game() {
           {s.panel === "bar" && <Hire />}
           {s.panel === "book" && <Book />}
           {s.panel === "hall" && <Hall />}
+          {s.panel === "world" && <World />}
           {s.panel === "talk" && s.focus && <Talk key={s.focus} id={s.focus} />}
         </>
       )}

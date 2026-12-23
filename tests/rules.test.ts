@@ -8,12 +8,16 @@ import { ORIGINS, unpackFace } from "../src/pixel/face";
 import { anyKeeper, canSit, firstNight, keeperOf, learnFrom, lessonOf, makeKeeper, mayGo, originOf, others, setKeeper } from "../src/rules/keeper";
 import { KEEPER } from "../src/rules/people";
 import { playDay, playGame } from "../src/rules/bot";
+import { guess, promote, seek, staffCost } from "../src/rules/company";
+import { please, powersCall, ringQuest, ringTeam, yourPlace } from "../src/rules/outside";
+import { PRIZES } from "../src/content/powers";
+import { STAFF_IDS, TAPROOM } from "../src/content/staff";
 import { answer, isOpen, light } from "../src/rules/story";
 import { canEndDay, endDay, finishBattle, newGame, payroll, send, sitWith } from "../src/rules/days";
 import { castEvent, partyOf, resolveEvent } from "../src/rules/events";
-import { cleanse, dismiss, equip, hire, turnHollow } from "../src/rules/guild";
-import { giveXp, hireCost, maxHp, wageOf } from "../src/rules/people";
-import { makeQuest, setupFor, siegeQuest } from "../src/rules/quests";
+import { askingPrice, cleanse, saleValue, shopPrice, dismiss, equip, hire, turnHollow } from "../src/rules/guild";
+import { BLACK_LEG, giveXp, hireCost, maxHp, wageOf } from "../src/rules/people";
+import { makeItem, makeQuest, setupFor, siegeQuest } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
 import type { Game } from "../src/rules/types";
 
@@ -230,7 +234,8 @@ describe("days", () => {
     const due = payroll(g);
     const had = g.gold;
     expect(endDay(g)).toBe(true);
-    expect(g.gold).toBe(had - due);
+    // What the taproom takes comes in after the wages have gone out.
+    expect(g.gold).toBe(had - due + TAPROOM.gold[g.staff.aeris]);
     for (let i = 0; i < 3; i++) {
       g.pending = [];
       g.gold = 0;
@@ -332,7 +337,7 @@ describe("events", () => {
             ? [{ t: "delve", questId: q.id, depth: 1, gold: 0, xp: 0, items: [], event: id, hero: hero.id, seen: [] }]
             : [{ t: "event", event: id, hero: hero.id, other: g.roster.find((a) => a !== hero)!.id, questId }];
         // The endings and the hard answers are only there for those who earned them.
-        g.flags.truth = 1;
+        for (const f of ["truth", "songTrue", "clue:log"]) g.flags[f] = 1;
         for (const o of ORIGINS) g.flags[`origin:${o}`] = 1;
         if (id === "bargainBorrowed") g.fallen.push({ who: g.roster.splice(g.roster.indexOf(hero), 1)[0], day: 3, cause: "battle" });
         const r = resolveEvent(g, i);
@@ -344,6 +349,103 @@ describe("events", () => {
   });
   it("finds nobody to be about when nobody fits", () => {
     expect(castEvent(fresh(), "wedding", fresh().roster)).toBeUndefined();
+  });
+});
+
+describe("the old party", () => {
+  it("costs gold to make better, and the shop, the bar and the wounded feel it", () => {
+    const g = fresh();
+    Object.assign(g.staff, { braneth: 1, mavren: 1, solira: 1 });
+    g.gold = 0;
+    expect(promote(g, "mavren")).toBe(false);
+    g.gold = 99999;
+    const [thing, face] = [makeItem(g, "rare"), g.candidates[0]];
+    const before = [shopPrice(g, thing), -saleValue(g, thing), askingPrice(g, face)];
+    for (const id of STAFF_IDS) while (staffCost(g, id) !== undefined) expect(promote(g, id)).toBe(true);
+    expect(STAFF_IDS.map((id) => g.staff[id])).toEqual([5, 5, 5, 5, 5]);
+    [shopPrice(g, thing), -saleValue(g, thing), askingPrice(g, face)].forEach((n, i) => expect(n).toBeLessThan(before[i]));
+  });
+  it("sees strangers more clearly the better the scout is, and is never wrong about where the number is", () => {
+    const g = fresh();
+    const wide = [1, 2, 3, 4, 5].map((n) => {
+      g.staff.kirel = n;
+      const [lo, hi] = guess(g, g.candidates[0], "hp", 40);
+      expect([lo <= 40, hi >= 40]).toEqual([true, true]);
+      return hi - lo;
+    });
+    expect(wide).toEqual([...wide].sort((a, b) => b - a));
+    expect(wide[4]).toBe(0);
+  });
+  it("brings whom you asked for", () => {
+    const g = fresh();
+    g.staff.kirel = 2;
+    g.day = 3;
+    expect(seek(g, "cleric")).toBe(true);
+    g.pending = [];
+    endDay(g);
+    expect(g.candidates.filter((c) => c.cls === "cleric").length).toBe(2);
+    expect(g.flags.seek).toBeUndefined();
+  });
+  it("comes out on the last night, before anybody else", () => {
+    const g = fresh();
+    Object.assign(g.staff, { braneth: 3, solira: 2 });
+    const s = setupFor(g, siegeQuest(g), [keeperOf(g)]);
+    expect(s.reserve!.slice(0, 3).map((a) => a.id)).toEqual(["braneth", "kirel", "solira"]);
+    expect(finish(startBattle(s)).over).toBeTruthy();
+  });
+  it("cannot get the black out of your leg", () => {
+    const g = fresh();
+    const k = keeperOf(g);
+    expect(k.corruption).toBe(BLACK_LEG);
+    k.corruption = 30;
+    cleanse(g, k.id);
+    expect(k.corruption).toBe(BLACK_LEG);
+    expect(cleanse(g, k.id)).toBe(false);
+  });
+});
+
+describe("outside the door", () => {
+  it("counts the guilds, and pays by place on every ninth day", () => {
+    const g = fresh();
+    g.rep = 9999;
+    g.day = 17;
+    g.pending = [];
+    endDay(g);
+    expect(yourPlace(g)).toBe(1);
+    expect(g.report!.prize).toEqual({ place: 1, n: PRIZES[0] });
+  });
+  it("puts nobody in the ground in the ring, and moves the name from one house to the other", () => {
+    for (let s = 1; s < 25; s++) {
+      const g = fresh(s);
+      g.flags.lucan = 1;
+      const q = ringQuest(g, s % 3);
+      g.board.unshift(q);
+      const [party, rep, theirs] = [g.roster.map((a) => a.id), g.rep, g.rivals[q.rival!]];
+      expect(send(g, q.id, party)).toBe(true);
+      g.pending = [{ t: "battle", questId: q.id }];
+      const b = finish(startBattle(setupFor(g, q, partyOf(g, q))));
+      finishBattle(g, q.id, b);
+      expect(g.roster.map((a) => a.id)).toEqual(party);
+      if (b.over === "win") expect([g.rep > rep, g.rivals[q.rival!] < theirs]).toEqual([true, true]);
+      else expect(g.rivals[q.rival!]).toBeGreaterThan(theirs);
+    }
+  });
+  it("lets the Red Wolf have the people you did not keep, and shows them to you again", () => {
+    const g = fresh();
+    g.flags.lucan = 1;
+    const a = others(g)[0];
+    a.quests = 4;
+    g.pending = [{ t: "event", event: "wolfsLetter", hero: a.id }];
+    resolveEvent(g, 2);
+    expect(g.roster.includes(a)).toBe(false);
+    expect(ringTeam(g, ringQuest(g, 2)).map((x) => x.name)).toContain(a.name);
+  });
+  it("remembers who asked, and sends somebody when it is pleased enough", () => {
+    const g = fresh();
+    please(g, "temple", 100);
+    expect(powersCall(g)).toBe(true);
+    expect(g.pending.at(-1)).toMatchObject({ event: "templeSends" });
+    expect(powersCall(g)).toBe(false);
   });
 });
 

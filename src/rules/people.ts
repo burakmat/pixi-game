@@ -9,8 +9,11 @@ import { CLASSES, RACES, STATS, type Adventurer, type ClassId, type Game, type I
 /** You are in the book like everybody else, under this. */
 export const KEEPER = "keeper";
 export const isKeeper = (a: { id: string }) => a.id === KEEPER;
-/** You can be taken a long way, but not all of it. */
-export const taint = (a: Adventurer, n: number) => void (a.corruption = Math.max(0, Math.min(isKeeper(a) ? 90 : 100, Math.round(n))));
+/** What has been in your leg since the thirty-ninth, and does not come out. */
+export const BLACK_LEG = 12;
+export const cleanest = (a: { id: string }) => (isKeeper(a) ? BLACK_LEG : 0);
+/** You can be taken a long way, but not all of it, and you cannot be brought all the way back. */
+export const taint = (a: Adventurer, n: number) => void (a.corruption = Math.max(cleanest(a), Math.min(isKeeper(a) ? 90 : 100, Math.round(n))));
 
 export const LEVEL_XP = [0, 100, 250, 450, 720, 1060, 1480, 2000, 2650, 3400];
 export const POINTS_PER_LEVEL = 3;
@@ -50,6 +53,7 @@ export function ownMods(a: Adventurer): Mods {
   for (const t of a.traits) addMods(out, TRAITS[t].mods);
   for (const s of a.skills) addMods(out, SKILLS[s]);
   for (const item of Object.values(a.gear)) if (item) addMods(out, itemMods(item));
+  if (a.rested) addMods(out, { startShield: a.rested });
   return out;
 }
 
@@ -75,6 +79,7 @@ export function bannerActive(cond: BannerCond, party: Adventurer[], bonds: Recor
     case "wounded": return party.some((a) => a.wounds > 0);
     case "bonded": return party.some((a) => party.some((b) => a.id < b.id && (bonds[bondKey(a.id, b.id)] ?? 0) >= BOND_FRIEND));
     case "boss": return boss;
+    case "keeper": return party.length > 1 && party.some(isKeeper);
   }
 }
 

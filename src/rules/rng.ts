@@ -34,3 +34,5 @@ export function shuffle<T>(s: HasRng, list: readonly T[]): T[] {
   }
   return out;
 }
+/** The same number between 0 and 1 for the same words, for things that have to look the same every time they are looked at. */
+export const seeded = (words: string) => next({ rng: [...words].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7) });

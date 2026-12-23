@@ -48,7 +48,7 @@ export const RARITY: Record<Rarity, { scale: number; affix: boolean; price: numb
   legendary: { scale: 1, affix: false, price: 520 },
 };
 
-export type BannerCond = "always" | "solo" | "twoClerics" | "allClasses" | "kin" | "wounded" | "bonded" | "boss" | "duo";
+export type BannerCond = "always" | "solo" | "twoClerics" | "allClasses" | "kin" | "wounded" | "bonded" | "boss" | "duo" | "keeper";
 export const BANNERS: Record<string, { cond: BannerCond; mods: Mods }> = {
   lonehero: { cond: "solo", mods: { dmgPct: 60, hpPct: 60, move: 1 } },
   faith: { cond: "twoClerics", mods: { healPct: 45, vsUndead: 25, corruptPct: -40 } },
@@ -58,4 +58,6 @@ export const BANNERS: Record<string, { cond: BannerCond; mods: Mods }> = {
   oath: { cond: "bonded", mods: { hpPct: 15, dodge: 6 } },
   ragged: { cond: "wounded", mods: { rage: 45, lifesteal: 5 } },
   coin: { cond: "always", mods: { goldPct: 15 } },
+  /** Yours, from before. There is only one, and it is never found lying about. */
+  flame: { cond: "keeper", mods: { dmgPct: 10, hpPct: 10, startShield: 6 } },
 };

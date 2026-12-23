@@ -29,9 +29,9 @@ export const world = {
     lonehero: "Banner of the Lone Hero", faith: "Banner of Shared Faith",
     justice: "Banner of Justice", warlord: "The Warlord's Hide",
     kin: "Banner of Kin", oath: "Banner of Oaths",
-    ragged: "The Ragged Standard", coin: "Banner of the Full Purse",
+    ragged: "The Ragged Standard", coin: "Banner of the Full Purse", flame: "The Flamebearers' Banner",
   },
-  bannerWhen: { always: "Always", solo: "When someone is sent alone", duo: "When two go", twoClerics: "With two clerics or more", allClasses: "With one of every trade", kin: "When all of them are one people", wounded: "When anyone sets out wounded", bonded: "With two friends in the party", boss: "Against bosses" },
+  bannerWhen: { always: "Always", solo: "When someone is sent alone", duo: "When two go", twoClerics: "With two clerics or more", allClasses: "With one of every trade", kin: "When all of them are one people", wounded: "When anyone sets out wounded", bonded: "With two friends in the party", boss: "Against bosses", keeper: "When you go with them yourself" },
   regionText: {
     marsh: "Goblins, black water, and a shaman who listens to the mud.", wood: "Everything here has teeth. The paths are not where they were.", road: "Few travel it now. Most of those who do are waiting for the rest.",
     barrows: "Kings were laid here. Some of the doors are open.", pass: "Cold enough to kill the wolves. It has not.", deep: "Where the voice comes from.",
@@ -50,6 +50,7 @@ export const world = {
   },
   questKindText: {
     delve: "No fight. Go room by room, and get out before your luck does.", hollow: "They still have their weapon, and they still know your people.",
+    tourney: "Blunt edges, a rope, and a crowd. Nobody dies of it, and wounds are light. The winner takes the purse, and some of the other side's name.",
     raid: "Whoever is home answers the door. Nobody can be called back.", truth: "Something under Whisperdeep still keeps house.",
   },
   room: {
@@ -77,7 +78,7 @@ export const world = {
     robbed: "The hall was broken into.", bargain: "Something was agreed at the door.", wentHome: "{name} went home.",
     won_burn: "She went out like a candle. {guild} saw the morning.", won_name: "The first fire was lit again, and {guild} saw every one of them come home.", won_dark: "The keeper of {guild} went out by the hand.",
     quest: "{title}: done. {name} led.", failed: "{title}: it went badly for {name}'s party.",
-    founded: "{guild} lit the last hearth.", joined: "{name} joined the guild.", left: "{name} left for good.", dismissed: "{name} was let go.", fell: "{name} fell in {region}.", turned: "{name} walked into the dark and did not come back.",
+    founded: "{guild} lit the last hearth.", joined: "{name} joined the guild.", left: "{name} left for good.", came: "{name} came to stay.", poached: "{name} went over to the Red Wolf.", promoted: "{who} was given better things to work with: {rank}.", prize: "The Crown counted the guilds. Place {place}.", ringWon: "Won in the ring at Harl, against {rival}.", ringLost: "Lost in the ring at Harl, to {rival}.", dismissed: "{name} was let go.", fell: "{name} fell in {region}.", turned: "{name} walked into the dark and did not come back.",
     held: "{name} was held to the fire until morning, and stayed.", returned: "{name} came home.", freed: "{name} was laid to rest.", vengeful: "{name} swore to avenge {friend}.", unpaid: "Nobody was paid.", omen: "{boss} was sighted.",
     boss: "{boss} was defeated.", lost: "{region} went dark.", reclaimed: "{region} was taken back.", built: "Work on the hall: {room}.", won: "Morning came. {guild} had kept the fire.", siege: "The hearth went out.", ruin: "The guild broke up. There was no money left to keep the fire.",
   },

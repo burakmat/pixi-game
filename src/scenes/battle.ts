@@ -677,7 +677,7 @@ export class BattleScene implements Scene {
         play("horn");
         this.shake = 6;
         if (e.why === "wave") this.announce(t("fight.wave"), 0x9cffe8, 22, 2200);
-        if (e.why === "rally") this.announce(t("story.rally"), 0xffd890, 16, 2800);
+        if (e.why === "rally") this.announce(t(e.old ? "story.rallyOld" : "story.rally"), 0xffd890, 16, 2800);
         return 640;
       }
       case "phase": {

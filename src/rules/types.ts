@@ -1,3 +1,6 @@
+import type { PowerId, RivalId } from "../content/powers";
+import type { StaffId } from "../content/staff";
+
 export const STATS = ["str", "dex", "con", "int", "fai", "cha"] as const;
 export type StatKey = (typeof STATS)[number];
 export type Stats = Record<StatKey, number>;
@@ -55,6 +58,8 @@ export interface Adventurer {
   loyalty: number;
   corruption: number;
   wounds: number;
+  /** Slept, ate and was looked at by Braneth: the share of their health they set out with on top. */
+  rested?: number;
   questId?: string;
   /** A move somebody showed them. Only the keeper learns this way. */
   learned?: string;
@@ -76,7 +81,7 @@ export interface Region {
   lost: boolean;
 }
 
-export type QuestKind = "hunt" | "delve" | "boss" | "hollow" | "reclaim" | "siege" | "raid" | "tale" | "truth";
+export type QuestKind = "hunt" | "delve" | "boss" | "hollow" | "reclaim" | "siege" | "raid" | "tale" | "truth" | "tourney";
 export interface Quest {
   id: string;
   kind: QuestKind;
@@ -94,6 +99,10 @@ export interface Quest {
   /** A tale belongs to one person, who has to come. */
   hero?: string;
   tale?: string;
+  /** Whose seal is on it. */
+  sponsor?: PowerId;
+  /** Whom you meet in the ring. */
+  rival?: RivalId;
   expires: number;
   seed: number;
   party: string[];
@@ -111,6 +120,8 @@ export interface Outcome {
   boss?: string;
   hollowId?: string;
   tale?: string;
+  sponsor?: PowerId;
+  rival?: RivalId;
   win: boolean;
   recalled: boolean;
   gold: number;
@@ -146,6 +157,10 @@ export interface DayReport {
   unpaid: boolean;
   healed: string[];
   lost: RegionId[];
+  /** What the Crown paid, and for which place. */
+  prize?: { place: number; n: number };
+  /** Notices the Red Wolf got to first. */
+  taken?: number;
 }
 
 export type RoomId = "hearth" | "beds" | "yard" | "bar" | "forge" | "shrine" | "tower";
@@ -182,6 +197,12 @@ export interface Game {
   stash: Item[];
   shop: Item[];
   rooms: Record<RoomId, number>;
+  /** The old friends: 0 is not here, 1 to 5 is bronze to platinum. */
+  staff: Record<StaffId, number>;
+  /** What the three powers think of you, 0 to 100. */
+  favor: Record<PowerId, number>;
+  /** Renown of the other guilds. */
+  rivals: Record<RivalId, number>;
   banners: string[];
   hung: string[];
   bonds: Record<string, number>;

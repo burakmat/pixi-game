@@ -37,9 +37,10 @@ a wound that is black and does not heal.
 
 They do not leave, are not for hire and draw no wage. They are ranked bronze, silver, gold, diamond, platinum.
 
-**What the four of them keep from you.** On day 16 Kirel tells you: he looked back from the sledge. He saw you walk out of the
-thirty-ninth with an ember in your hands, alone, and the windows were already dark. He told the others that you had won. He has
-let the song be sung for four years. On day 19 Solira says the rest: what you fought was no more *her* than a shadow is a
+**What the four of them keep from you.** On day 16 Kirel tells you. They found you on the road at noon,
+with the ember in your hands. He went up to look at the house. The fourteen were sitting facing the open door, the bar stood
+against the wall inside, and two sets of prints went out from the step, side by side. He kicked snow over them and told the others
+that you had followed the thing out and finished it. He has let that be sung for four years. On day 19 Solira says the rest: what you fought was no more *her* than a shadow is a
 person. It is what walks in front of her. It takes the shape of whatever you are most afraid of being.
 
 ## The world outside the door
@@ -107,7 +108,7 @@ is empty. She is frightening because she is right. She never threatens. She neve
 | 12 | The keeper before you is seen walking. | laying to rest |
 | 13 | The first raid. They knock before they break in. | watchtower |
 | 14 | Second bargain: the Borrowed. One of the dead comes back to work. On the last night they go home to her. | |
-| 16 | **Kirel** tells you what he saw from the sledge. Forgive him, or not. | |
+| 16 | **Kirel** tells you what he saw at the thirty-ninth. Tell the hall, or leave them the song. | |
 | 17 | **The Red Ledger**. Wrong answer two: greed did it. In her book the last accounts of many dead hearths are all in one hand. You know it from your own wage book. It is Marra's. Ask her alone, hide the page, or read it aloud. | |
 | 18 | Chapter three. | |
 | 19 | **Solira** tells you what it was that you killed. | |

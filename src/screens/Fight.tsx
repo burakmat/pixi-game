@@ -53,7 +53,7 @@ export function Fight({ questId }: { questId: string }) {
   const q = g.active.find((x) => x.id === questId)!;
   const setup = useRef(setupFor(g, q, partyOf(g, q))).current;
   return <Bout setup={setup} name={questName(g, q)} horn={q.kind === "hunt" || q.kind === "tale"} again={isOpen(g, "again")} done={(b) => concludeBattle(questId, b)}
-    where={q.kind === "siege" ? t("ui.siegeOpen") : q.kind === "raid" ? t("ui.raidOpen") : t("ui.arrived", { region: t(`region.${q.region}`) })} />;
+    where={q.kind === "siege" ? t("ui.siegeOpen") : q.kind === "raid" ? t("ui.raidOpen") : q.kind === "tourney" ? t("ring.open") : t("ui.arrived", { region: t(`region.${q.region}`) })} />;
 }
 export function Bout({ setup, name, where, horn, again = false, done: tell }: Bout) {
   const people = useRef([...setup.party, ...(setup.reserve ?? []), ...[setup, ...(setup.later ?? [])].flatMap((w) => w.hollows ?? [])]).current;

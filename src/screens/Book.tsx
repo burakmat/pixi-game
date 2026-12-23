@@ -5,10 +5,9 @@ import { SKILL_LEVELS, SKILL_TREE } from "../content/people";
 import { ANSWERS, CLUES, CLUES_NEEDED } from "../content/story";
 import { act, getState, set, useStore } from "../game/store";
 import { list, low, raw, t } from "../locale";
-import { canWear, cleanse, cleanseBy, dismiss, equip, learn, rosterCap, sell, setPay, spendPoint, unequip } from "../rules/guild";
-import { bondOf, BOND_FRIEND, BOND_SWORN, derive, isKeeper, LEVEL_XP, levelOf, maxHp, openSkillTier, totalStats, wageOf } from "../rules/people";
+import { canWear, cleanse, cleanseBy, dismiss, equip, learn, rosterCap, saleValue, sell, setPay, spendPoint, unequip } from "../rules/guild";
+import { BLACK_LEG, cleanest, bondOf, BOND_FRIEND, BOND_SWORN, derive, isKeeper, LEVEL_XP, levelOf, maxHp, openSkillTier, totalStats, wageOf } from "../rules/people";
 import { others } from "../rules/keeper";
-import { sellPrice } from "../rules/quests";
 import { answer, hasClue, isOpen } from "../rules/story";
 import { SLOTS, STATS, type Adventurer, type Game, type Item } from "../rules/types";
 import { story } from "./Hire";
@@ -90,7 +89,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
           <Gifts a={a} />
           <div className="gauges two">
             {!you && <Tip content={t("ui.loyalTip")}><span tabIndex={0}><b>{t("ui.loyalty")}</b><Bar kind="loyal" n={a.loyalty} /><i>{Math.round(a.loyalty)}</i></span></Tip>}
-            <Tip content={t("ui.taintTip")}><span tabIndex={0}><b>{t("ui.corruption")}</b><Bar kind="taint" n={a.corruption} /><i>{Math.round(a.corruption)}</i></span></Tip>
+            <Tip content={<>{t("ui.taintTip")}{isKeeper(a) && <><br />{t("ui.blackLeg", { n: BLACK_LEG })}</>}</>}><span tabIndex={0}><b>{t("ui.corruption")}</b><Bar kind="taint" n={a.corruption} /><i>{Math.round(a.corruption)}</i></span></Tip>
           </div>
           <div className="cols">
             <section>
@@ -104,7 +103,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
             <small>{t("ui.aNight", { n: wageOf(a) })}</small>
           </div>}
           <div className="row">
-            {a.corruption > 0 && isOpen(g, "cleanse") && <Tip content={t("ui.cleanseTip", { n: cleanseBy(g) })}><Button sound={null} disabled={away || g.embers < 1} onClick={() => act((x) => cleanse(x, a.id)) && play("ember")}><Icon kind="ember" size={1.2} />{t("ui.cleanse")}</Button></Tip>}
+            {a.corruption > cleanest(a) && isOpen(g, "cleanse") && <Tip content={t("ui.cleanseTip", { n: cleanseBy(g) })}><Button sound={null} disabled={away || g.embers < 1} onClick={() => act((x) => cleanse(x, a.id)) && play("ember")}><Icon kind="ember" size={1.2} />{t("ui.cleanse")}</Button></Tip>}
             {!you && <Button look="plain" disabled={away} onClick={() => (sure ? act((x) => dismiss(x, a.id)) : setSure(true))}>{sure ? t("ui.dismissSure") : t("ui.dismiss")}</Button>}
           </div>
             </section>
@@ -181,7 +180,7 @@ function Stash({ g }: { g: Game }) {
           <li key={i.uid}>
             <Tip content={<ItemText i={i} />}><span tabIndex={0}><ItemIcon i={i} size={3.6} /></span></Tip>
             <span><b className={`r-${i.rarity}`}>{itemName(i)}</b><small>{t(`slot.${ITEMS[i.base].slot}`)}</small></span>
-            <Button look="plain" sound={null} onClick={() => act((x) => sell(x, i.uid)) && play("coin")}>{t("ui.sellFor", { n: sellPrice(i) })}</Button>
+            <Button look="plain" sound={null} onClick={() => act((x) => sell(x, i.uid)) && play("coin")}>{t("ui.sellFor", { n: saleValue(g, i) })}</Button>
           </li>
         ))}
       </ul>
@@ -242,6 +241,8 @@ export function Chronicle({ g }: { g: Game }) {
     if (p.region) p.region = t(`region.${p.region}`);
     if (p.boss) p.boss = t(`enemy.${p.boss}`);
     if (p.room) p.room = low((raw(`room.${p.room}`) as [string, string[]])[0]);
+    if (e.k === "promoted") Object.assign(p, { who: t(`staff.job.${p.who}`), rank: t(`staff.rank.${p.rank}`) });
+    if (p.rival) p.rival = t(`outside.rival.${p.rival}.0`);
     days.set(e.day, [...(days.get(e.day) ?? []), t(`news.${e.k}`, p)]);
   }
   return <dl className="chronicle">{[...days].reverse().map(([d, lines]) => <div key={d}><dt>{t("ui.day", { day: d })}</dt><dd>{lines.map((l, i) => <p key={i}>{l}</p>)}</dd></div>)}</dl>;

@@ -6,6 +6,8 @@ import { houseQuest, makeItem, makeQuest, newBanner, raidQuest, taleQuest } from
 import { int, pick, shuffle, weighted } from "./rng";
 import type { Adventurer, Game, Item, Pending, Quest, RegionId, StatKey } from "./types";
 import { strike } from "./story";
+import { COMPANY } from "../content/company";
+import { please } from "./outside";
 import { emberMax, log, rosterCap, turnHollow } from "./guild";
 
 type EventPending = Extract<Pending, { t: "event" }>;
@@ -41,6 +43,7 @@ function heroFor(g: Game, def: EventDef, from: Adventurer[]): Adventurer | undef
       case "any": return true;
       case "wounded": return a.wounds > maxHp(a) * 0.3;
       case "unhappy": return a.loyalty < 28;
+      case "tempted": return a.loyalty < 58 && a.quests > 1;
       case "touched": return a.corruption >= 30;
       case "drunk": return a.traits.includes("drunk");
       case "bonded": return from.some((b) => b !== a && bondOf(g, a.id, b.id) >= BOND_FRIEND + 15);
@@ -69,7 +72,7 @@ export function rollEvent(g: Game, at: "tavern" | "road", quest?: Quest): EventP
   if (!from.length) return undefined;
   const pool = shuffle(g, Object.keys(EVENTS).filter((id) => {
     const e = EVENTS[id];
-    return e.at === at && (e.repeat || !g.seen.includes(id)) && g.day >= (e.from ?? 1) && (!e.regions || (quest && e.regions.includes(quest.region))) && g.flags.lastEvent !== hash(id);
+    return e.at === at && (e.repeat || !g.seen.includes(id)) && g.day >= (e.from ?? 1) && (!e.needs || !!g.flags[e.needs]) && (!e.regions || (quest && e.regions.includes(quest.region))) && g.flags.lastEvent !== hash(id);
   }));
   while (pool.length) {
     const id = weighted(g, pool, (e) => (EVENTS[e].weight ?? 1) * (EVENTS[e].repeat ? 0.6 : 1));
@@ -162,6 +165,12 @@ export function resolveEvent(g: Game, index: number): EventResult | undefined {
     g.flags[`open:${id}`] = 1;
     result.changes.push({ k: "open", id });
     if (id === "delve") g.board.push(makeQuest(g, "marsh", "delve"));
+  }
+  for (const id of EVENTS[p.event].brings ?? []) if (!g.staff[id]) {
+    g.staff[id] = 1;
+    g.flags[`here:${id}`] = 1;
+    result.changes.push({ k: "joins", who: COMPANY[id].name });
+    log(g, "came", { name: COMPANY[id].name });
   }
   for (const id of EVENTS[p.event].clues ?? []) if (!g.flags[`clue:${id}`]) {
     g.flags[`clue:${id}`] = g.day;
@@ -274,7 +283,8 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       break;
     }
     case "banner": {
-      const b = newBanner(g);
+      if (e.id && !g.banners.includes(e.id)) g.banners.push(e.id);
+      const b = e.id ?? newBanner(g);
       if (b) r.changes.push({ k: "banner", id: b });
       break;
     }
@@ -299,6 +309,22 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
         r.changes.push({ k: "left", who: a.name });
         log(g, "left", { name: a.name });
       }
+      break;
+    case "poach":
+      // They take their gear with them. You will see it again in the ring.
+      for (const a of people(g, p, "hero")) {
+        g.roster = g.roster.filter((x) => x !== a);
+        g.fallen.push({ who: a, day: g.day, cause: "left" });
+        g.flags[`wolf:${a.id}`] = 1;
+        g.rivals.wolf += 12;
+        r.changes.push({ k: "poached", who: a.name });
+        log(g, "poached", { name: a.name });
+      }
+      break;
+    case "word": r.changes.push({ k: "word", who: e.name }); break;
+    case "favor":
+      please(g, e.who, e.n);
+      r.changes.push({ k: "favor", n: e.n, id: e.who });
       break;
     case "turn":
       for (const a of people(g, p, "hero")) {

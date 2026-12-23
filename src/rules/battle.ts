@@ -1,4 +1,4 @@
-import { companyOf } from "../content/company";
+import { COMPANY, companyOf } from "../content/company";
 import { CLASS_KIT, COMPANY_KIT, KITS, MOVES, ORIGIN_KIT, type Effect, type Status } from "../content/moves";
 import { ENEMIES, HOLLOW_PHASES, PHASES, type Faction, type Phase } from "../content/world";
 import { isKeeperLook, unpackFace } from "../pixel/face";
@@ -103,7 +103,7 @@ export type BattleEvent =
   | { k: "save"; to: number; by?: number; how: "laststand" | "notyet" | "sworn" }
   | { k: "down"; id: number }
   | { k: "rise"; id: number; hp: number }
-  | { k: "spawn"; ids: number[]; why: "wave" | "adds" | "rally" | "bones" }
+  | { k: "spawn"; ids: number[]; why: "wave" | "adds" | "rally" | "bones"; old?: boolean }
   | { k: "phase"; id: number; left: number }
   | { k: "over"; result: NonNullable<Battle["over"]> };
 
@@ -141,7 +141,9 @@ function unitFromHollow(h: Adventurer, level: number, id: number): Unit {
   const [as] = h.id.split(":");
   const lvl = Math.max(level, levelOf(h));
   const u = unitFromAdventurer({ ...h, wounds: 0 }, partyMods(h, [h], { hung: [], bonds: {} }), id, 1);
-  u.hp = u.maxHp = Math.round(u.maxHp * (as === "rival" || as === "shade" ? 1 : kin ? 0.9 + lvl * 0.03 : 1.5 + lvl * 0.07));
+  u.hp = u.maxHp = Math.round(u.maxHp * (as === "rival" ? 2.4 + lvl * 0.22 : as === "shade" ? 1 : kin ? 0.9 + lvl * 0.03 : 1.5 + lvl * 0.07));
+  // They have one action a turn where yours have two, so each has to count for more.
+  if (as === "rival") u.atk = Math.round(u.atk * 2.2);
   u.boss = !kin;
   u.faction = as === "rival" ? "human" : "whisper";
   u.phases = kin ? [] : HOLLOW_PHASES;
@@ -485,14 +487,16 @@ function turnPhase(b: Battle, u: Unit, out: Out) {
   if (p.adds) spawn(b, u, p.adds, "adds", out);
   if (p.dread) for (const v of heroes(b)) afflict(b, v, "weak", 1, out);
   if (p.rally) {
-    const come = b.reserve.splice(0, 3);
+    // The old party, if they are in the house, and then room for one more.
+    const old = b.reserve.some((v) => v.who! in COMPANY);
+    const come = b.reserve.splice(0, old ? 4 : 3);
     for (const v of come) {
       v.tile = standing(b, 1, 2);
       v.steps = v.move;
       b.units.push(v);
     }
     b.reserve = [];
-    if (come.length) out.push({ k: "spawn", ids: come.map((v) => v.id), why: "rally" });
+    if (come.length) out.push({ k: "spawn", ids: come.map((v) => v.id), why: "rally", old });
     for (const v of heroes(b).filter((x) => x.hp > 0)) {
       v.used = v.used.filter((x) => !MOVES[x]?.once);
       out.push({ k: "again", id: v.id });

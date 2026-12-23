@@ -5,10 +5,11 @@ import { ANSWERS } from "../content/story";
 import { finish, odds, startBattle } from "./battle";
 import { canEndDay, delveDeeper, delveLeave, endDay, finishBattle, newGame, payroll, send } from "./days";
 import { checkBonus, checkDc, checker, checkOdds, choiceOpen, partyOf, resolveEvent } from "./events";
-import { bannerSlots, build, buy, canWear, cleanse, equip, hang, hire, learn, roomCost, rosterCap } from "./guild";
+import { askingPrice, bannerSlots, build, buy, canWear, cleanse, equip, hang, hire, learn, roomCost, rosterCap, shopPrice } from "./guild";
 import { mayGo, others } from "./keeper";
-import { autoSpend, hireCost, isKeeper, itemMods, levelOf, maxHp, openSkillTier } from "./people";
-import { canSend, priceOf, setupFor } from "./quests";
+import { autoSpend, isKeeper, itemMods, levelOf, maxHp, openSkillTier } from "./people";
+import { canSend, setupFor } from "./quests";
+import { here, promote, staffCost } from "./company";
 import { pick } from "./rng";
 import { answer, isOpen, light } from "./story";
 import type { Adventurer, Difficulty, Game, Quest, RoomId } from "./types";
@@ -39,7 +40,7 @@ export function playDay(g: Game, skill = 1) {
   if (others(g).length < Math.min(rosterCap(g), 4 + Math.floor(g.day / 7))) {
     const count = (c: string) => g.roster.filter((a) => a.cls === c).length;
     const best = [...g.candidates].sort((a, b) => count(a.cls) - count(b.cls) || want.indexOf(a.cls) - want.indexOf(b.cls) || levelOf(b) - levelOf(a))[0];
-    if (best && g.gold - hireCost(best) > reserve * 0.6) hire(g, best.id);
+    if (best && g.gold - askingPrice(g, best) > reserve * 0.6) hire(g, best.id);
   }
   const plan: RoomId[] = ["beds", "yard", "hearth", "bar", "shrine", "forge", "tower"];
   for (const room of [...plan].sort((a, b) => g.rooms[a] - g.rooms[b])) {
@@ -49,7 +50,10 @@ export function playDay(g: Game, skill = 1) {
       break;
     }
   }
-  for (const i of g.shop) if (i.rarity !== "common" && g.gold - priceOf(i) > reserve * 1.5) buy(g, i.uid);
+  const friend = here(g).sort((a, b) => g.staff[a] - g.staff[b])[0];
+  const cost = friend && staffCost(g, friend);
+  if (cost !== undefined && g.gold - cost > reserve * 1.2) promote(g, friend);
+  for (const i of g.shop) if (i.rarity !== "common" && g.gold - shopPrice(g, i) > reserve * 1.5) buy(g, i.uid);
 
   const siege = g.board.find((q) => q.kind === "siege");
   if (siege) {
@@ -57,7 +61,7 @@ export function playDay(g: Game, skill = 1) {
     while (g.pending.length && !g.over) resolve(g, skill);
     return;
   }
-  const rank = (q: Quest) => (q.kind === "boss" ? 500 : q.kind === "hollow" ? 260 : q.kind === "reclaim" ? 200 : q.kind === "truth" ? 400 : q.kind === "tale" ? 300 : 0) + q.gold / q.days + g.regions[q.region].threat + (q.kind === "delve" ? 70 : 0);
+  const rank = (q: Quest) => (q.kind === "boss" ? 500 : q.kind === "hollow" ? 260 : q.kind === "reclaim" ? 200 : q.kind === "truth" ? 400 : q.kind === "tale" ? 300 : q.kind === "tourney" ? 180 : 0) + q.gold / q.days + g.regions[q.region].threat + (q.kind === "delve" ? 70 : 0);
   for (const q of [...g.board].sort((a, b) => rank(b) - rank(a))) {
     const party = pickParty(g, q);
     if (q.hero && !party.some((a) => a.id === q.hero)) continue;

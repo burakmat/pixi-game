@@ -1,7 +1,8 @@
 import { BEATS, CLUES, CLUES_NEEDED, RIGHT_ANSWER, type Answer, type Door } from "../content/story";
-import { isKeeper } from "./people";
+import { isKeeper, taint } from "./people";
 import { pick } from "./rng";
 import { TRAITS } from "../content/people";
+import { please } from "./outside";
 import type { Adventurer, Game, Pending } from "./types";
 
 export const isOpen = (g: Pick<Game, "flags">, door: Door) => !!g.flags[`open:${door}`];
@@ -37,8 +38,12 @@ export const lendable = (g: Game): Adventurer[] => g.fallen.filter((f) => f.caus
 
 export function strike(g: Game, id: "quiet" | "borrowed" | "lighten" | "woman", hero?: string) {
   g.flags.steps = steps(g) + 1;
+  // The order hears about these things. So does the College, and it takes notes.
+  please(g, "temple", -12);
+  please(g, "college", 6);
   if (id === "lighten") {
-    for (const a of g.roster) a.corruption = 0;
+    // Even she cannot do anything about the leg.
+    for (const a of g.roster) taint(a, 0);
     g.flags.lostCoal = 1;
   } else if (id === "woman") g.flags.marraGone = g.flags.half = 1;
   else if (id === "borrowed") {

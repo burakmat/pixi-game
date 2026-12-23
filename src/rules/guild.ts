@@ -2,7 +2,11 @@ import { BANNERS, ITEMS } from "../content/items";
 import { SKILL_TREE } from "../content/people";
 import { ROOMS } from "../content/world";
 import { originOf, others } from "./keeper";
-import { hireCost, isKeeper, openSkillTier } from "./people";
+import { SCOUT, TEACHER, TRADER } from "../content/staff";
+import { rankOf } from "./company";
+import { log } from "./log";
+import { standsBy } from "./outside";
+import { cleanest, hireCost, isKeeper, openSkillTier } from "./people";
 import { hollowQuest, makeItem, priceOf, sellPrice } from "./quests";
 import { chance } from "./rng";
 import { isOpen } from "./story";
@@ -12,11 +16,8 @@ export const REP_LEVELS = [0, 40, 100, 180, 280, 400];
 export const guildLevel = (g: Pick<Game, "rep">) => REP_LEVELS.filter((r) => g.rep >= r).length;
 export const rosterCap = (g: Game) => 5 + guildLevel(g) - 1;
 export const bannerSlots = (g: Game) => 1 + Math.floor(guildLevel(g) / 2);
-export const emberMax = (g: Pick<Game, "rooms" | "flags">) => 3 + g.rooms.hearth + (g.flags["origin:lamplighter"] ? 1 : 0) - (g.flags.lostCoal ?? 0);
-
-export function log(g: Game, k: string, p?: Record<string, string | number>) {
-  g.chronicle.push({ day: g.day, k, p });
-}
+export { log };
+export const emberMax = (g: Pick<Game, "rooms" | "flags" | "favor">) => 3 + g.rooms.hearth + (standsBy(g, "college") ? 1 : 0) + (g.flags["origin:lamplighter"] ? 1 : 0) - (g.flags.lostCoal ?? 0);
 
 export function turnHollow(g: Game, a: Adventurer, region: RegionId = "deep") {
   g.roster = g.roster.filter((x) => x !== a);
@@ -36,8 +37,11 @@ export function hollowsStir(g: Game) {
 
 const find = (g: Game, id: string) => g.roster.find((a) => a.id === id);
 
-/** Marra pays for the first one. */
-export const askingPrice = (g: Game, a: Adventurer) => (isOpen(g, "board") ? hireCost(a) : 0);
+/** Marra pays for the first one. After that Kirel does the talking. */
+export const askingPrice = (g: Game, a: Adventurer) => (isOpen(g, "board") ? Math.round(hireCost(a) * (1 - SCOUT.haggle[rankOf(g, "kirel")] / 100)) : 0);
+/** Mavren stands at the counter for you, both ways. */
+export const shopPrice = (g: Game, i: Item) => Math.round(priceOf(i) * (1 - TRADER.off[rankOf(g, "mavren")] / 100));
+export const saleValue = (g: Game, i: Item) => Math.round(sellPrice(i) * (1 + TRADER.sells[rankOf(g, "mavren")] / 100));
 export function hire(g: Game, id: string): boolean {
   const a = g.candidates.find((c) => c.id === id);
   if (!a || !isOpen(g, "bar") || g.gold < askingPrice(g, a) || others(g).length >= rosterCap(g)) return false;
@@ -84,13 +88,13 @@ export function sell(g: Game, uid: string): boolean {
   const item = g.stash.find((i) => i.uid === uid);
   if (!item) return false;
   g.stash = g.stash.filter((i) => i !== item);
-  g.gold += sellPrice(item);
+  g.gold += saleValue(g, item);
   return true;
 }
 export function buy(g: Game, uid: string): boolean {
   const item = g.shop.find((i) => i.uid === uid);
-  if (!item || g.gold < priceOf(item)) return false;
-  g.gold -= priceOf(item);
+  if (!item || g.gold < shopPrice(g, item)) return false;
+  g.gold -= shopPrice(g, item);
   g.shop = g.shop.filter((i) => i !== item);
   g.stash.push(item);
   return true;
@@ -125,19 +129,19 @@ export function setPay(g: Game, id: string, pay: Adventurer["pay"]): boolean {
   a.pay = pay;
   return true;
 }
-export const cleanseBy = (g: Game) => (originOf(g) === "witch" ? 34 : 22);
+export const cleanseBy = (g: Game) => (originOf(g) === "witch" ? 34 : 22) + TEACHER.cleanse[rankOf(g, "solira")] + (standsBy(g, "temple") ? 10 : 0);
 /** An ember burned over someone eats into what the Whisper has of them. */
 export function cleanse(g: Game, id: string): boolean {
   const a = find(g, id);
-  if (!a || !isOpen(g, "cleanse") || a.questId || g.embers < 1 || a.corruption <= 0) return false;
+  if (!a || !isOpen(g, "cleanse") || a.questId || g.embers < 1 || a.corruption <= cleanest(a)) return false;
   g.embers--;
-  a.corruption = Math.max(0, a.corruption - cleanseBy(g));
+  a.corruption = Math.max(cleanest(a), a.corruption - cleanseBy(g));
   return true;
 }
 
 export const roomCost = (g: Game, room: RoomId): number | undefined => ROOMS[room].costs[g.rooms[room]];
 export function refreshShop(g: Game) {
-  g.shop = Array.from({ length: 3 + g.rooms.forge }, () => makeItem(g, chance(g, 6 + g.rooms.forge * 7) ? "rare" : chance(g, 45) ? "uncommon" : "common"));
+  g.shop = Array.from({ length: 3 + g.rooms.forge + TRADER.goods[rankOf(g, "mavren")] }, () => makeItem(g, chance(g, 6 + g.rooms.forge * 7 + TRADER.rare[rankOf(g, "mavren")]) ? "rare" : chance(g, 45) ? "uncommon" : "common"));
 }
 export function build(g: Game, room: RoomId): boolean {
   const cost = roomCost(g, room);

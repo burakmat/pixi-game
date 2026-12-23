@@ -29,9 +29,9 @@ export const world = {
     lonehero: "Yalnız Yiğidin Sancağı", faith: "Ortak İnancın Sancağı",
     justice: "Adalet Sancağı", warlord: "Savaş Beyinin Postu",
     kin: "Soydaşlık Sancağı", oath: "Yemin Sancağı",
-    ragged: "Lime Lime Sancak", coin: "Dolu Kesenin Sancağı",
+    ragged: "Lime Lime Sancak", coin: "Dolu Kesenin Sancağı", flame: "Alev Taşıyanlar'ın Sancağı",
   },
-  bannerWhen: { always: "Her zaman", solo: "Biri tek başına gönderildiğinde", duo: "İki kişi gittiğinde", twoClerics: "İki ya da daha çok rahiple", allClasses: "Her meslekten biri varken", kin: "Hepsi aynı soydansa", wounded: "Yola yaralı çıkan varsa", bonded: "Ekipte iki dost varken", boss: "Büyük düşmanlara karşı" },
+  bannerWhen: { always: "Her zaman", solo: "Biri tek başına gönderildiğinde", duo: "İki kişi gittiğinde", twoClerics: "İki ya da daha çok rahiple", allClasses: "Her meslekten biri varken", kin: "Hepsi aynı soydansa", wounded: "Yola yaralı çıkan varsa", bonded: "Ekipte iki dost varken", boss: "Büyük düşmanlara karşı", keeper: "Sen de onlarla gittiğinde" },
   regionText: {
     marsh: "Goblinler, kara su, bir de çamuru dinleyen bir şaman.", wood: "Burada her şeyin dişi var. Patikalar bıraktığın yerde durmuyor.", road: "Artık geçen az. Geçenlerin çoğu da ötekileri bekliyor.",
     barrows: "Krallar buraya yatırıldı. Kapıların bazıları açık.", pass: "Kurtları öldürecek kadar soğuk. Öldürmemiş.", deep: "Sesin geldiği yer.",
@@ -50,6 +50,7 @@ export const world = {
   },
   questKindText: {
     delve: "Dövüş yok. Oda oda ilerle, şansın bitmeden çık.", hollow: "Silahı hâlâ elinde, seninkileri de hâlâ tanıyor.",
+    tourney: "Kör kılıçlar, bir halat, bir kalabalık. Kimse ölmez, yaralar hafif olur. Kazanan keseyi alır, karşı tarafın namından da biraz.",
     raid: "Kapıya evde kim varsa o bakar. Kimse geri çağrılamaz.", truth: "Fısıltı Kuyusu'nun altında biri hâlâ ev çekip çeviriyor.",
   },
   room: {
@@ -77,7 +78,7 @@ export const world = {
     robbed: "Konağa hırsız girdi.", bargain: "Kapıda bir şeye razı olundu.", wentHome: "{name} evine gitti.",
     won_burn: "Bir mum gibi söndü. {guild} sabahı gördü.", won_name: "İlk ateş yeniden yakıldı ve {guild} hepsinin eve döndüğünü gördü.", won_dark: "{guild} bekçisiz kaldı. İkisi el ele çıktı.",
     quest: "{title}: tamam. Başlarında {name} vardı.", failed: "{title}: {name'in} ekibi için kötü gitti.",
-    founded: "{guild} son ocağı yaktı.", joined: "{name} loncaya katıldı.", left: "{name} temelli gitti.", dismissed: "{name'e} yol verildi.", fell: "{name} öldü. Yer: {region}.", turned: "{name} karanlığa yürüdü, dönmedi.",
+    founded: "{guild} son ocağı yaktı.", joined: "{name} loncaya katıldı.", left: "{name} temelli gitti.", came: "{name} kalmaya geldi.", poached: "{name} Kızılkurt'a geçti.", promoted: "{who} artık daha iyi malzemeyle çalışıyor: {rank}.", prize: "Taht loncaları saydı. Sıra: {place}.", ringWon: "Harl meydanında kazanıldı. Karşıda {rival} vardı.", ringLost: "Harl meydanında kaybedildi. Karşıda {rival} vardı.", dismissed: "{name'e} yol verildi.", fell: "{name} öldü. Yer: {region}.", turned: "{name} karanlığa yürüdü, dönmedi.",
     held: "{name'i} sabaha dek ateşin başında tuttular. Kaldı.", returned: "{name} eve döndü.", freed: "{name} huzura kavuşturuldu.", vengeful: "{name}, {friend'in} öcünü almaya yemin etti.", unpaid: "Kimseye yevmiye verilmedi.", omen: "{boss} görüldü.",
     boss: "{boss} yenildi.", lost: "{region} karardı.", reclaimed: "{region} geri alındı.", built: "Konakta iş yapıldı: {room}.", won: "Sabah oldu. {guild} ateşi korumuştu.", siege: "Ocak söndü.", ruin: "Lonca dağıldı. Ateşi yanık tutacak para kalmamıştı.",
   },

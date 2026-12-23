@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { play } from "../audio/audio";
 import { EVENTS } from "../content/events";
+import { FAVOR, POWERS } from "../content/powers";
 import { act, set, useStore } from "../game/store";
 import { fill, low, raw, t } from "../locale";
 import { keeperOf, others } from "../rules/keeper";
 import { delveDeeper, delveLeave } from "../rules/days";
 import { bonusFor, checkDc, checker, checkOdds, choiceOpen, resolveEvent, type Change, type EventResult } from "../rules/events";
 import type { Adventurer, Game, Pending } from "../rules/types";
+import { COMPANY, type CompanyId } from "../content/company";
 import { MARRA, pronouns } from "../pixel/doll";
 import { door } from "../pixel/furniture";
 import { steps } from "../rules/story";
@@ -68,6 +70,8 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
   useKeys(r ? { " ": next, Enter: next, Escape: next } : Object.fromEntries(shown.map((i, n) => [String(n + 1), () => choose(i)])));
   const ref = useRef<HTMLElement>(null);
   const speaker = EVENTS[id].speaker;
+  // One of the old party, or somebody from outside, by name. Those who arrive in a scene are in it too.
+  const faces = [...new Set([...(speaker && speaker in COMPANY ? [speaker as CompanyId] : []), ...(EVENTS[id].brings ?? [])])];
   useEffect(() => { ref.current?.focus(); if (!r) play(speaker === "whisper" ? (id === "reckoning" ? "whisper" : "knock") : "page"); }, [!!r]);
   return (
     <div className={`veil story ${speaker === "whisper" ? "hers" : ""}`}>
@@ -75,9 +79,11 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
       <section className="letter" role="dialog" aria-modal="true" aria-label={words.title} ref={ref} tabIndex={-1}>
         <div className="cast">
           {speaker === "marra" && <figure><Portrait a={MARRA} size={8} /><figcaption>{t("story.marra")}</figcaption></figure>}
+          {faces.map((k) => <figure key={k}><Portrait a={COMPANY[k]} size={faces.length > 1 || speaker === "marra" ? 6 : 8} /><figcaption>{COMPANY[k].name}</figcaption></figure>)}
+          {id === "oneTable" && <div className="pair">{(["kirel", "braneth", "solira", "mavren"] as const).map((k) => <Portrait key={k} a={COMPANY[k]} size={3.8} />)}</div>}
           {id === "marraFire" && <div className="pair">{others(g).slice(0, 2).map((a) => <figure key={a.id}><Portrait a={a} size={3.8} /><figcaption>{first(a.name)}</figcaption></figure>)}</div>}
           {speaker === "whisper" && <Pix k={`door:${steps(g)}`} make={() => door(steps(g))} size={11} />}
-          {hero && named && !speaker && <figure><Portrait a={face(hero)} turned={g.hollows.some((h) => h.id === hero.id)} size={8} /><figcaption>{first(hero.name)}</figcaption></figure>}
+          {hero && named && (!speaker || speaker === "lucan") && <figure><Portrait a={face(hero)} turned={g.hollows.some((h) => h.id === hero.id)} size={8} /><figcaption>{first(hero.name)}</figcaption></figure>}
           {other && EVENTS[id].two && <figure><Portrait a={face(other)} size={8} /><figcaption>{first(other.name)}</figcaption></figure>}
           {!(hero && named) && !speaker && <Icon kind={delve ? "delve" : "ember"} size={7} />}
         </div>
@@ -168,10 +174,10 @@ function Changes({ list }: { g: Game; list: Change[] }) {
       {list.filter((c) => c.k !== "open" && c.k !== "clue").map((c, i) => {
         const who = c.who === "@all" ? t("change.all") : c.who === "@party" ? t("change.party") : c.who ? first(c.who) : "";
         const healed = c.k === "wound" && (c.n ?? 0) < 0;
-        const p = { who, n: Math.abs(c.n ?? 0), region: c.k === "threat" || c.k === "quiet" ? t(`region.${c.id}`) : "", trait: c.k === "trait" ? low(t(`trait.${c.id}`)) : "", item: c.item ? itemName(c.item) : "", banner: c.k === "banner" ? t(`banner.${c.id}`) : "" };
-        const signed = ["gold", "pot", "embers", "rep", "days", "threat", "loyalty", "corruption", "xp"].includes(c.k) && c.n;
+        const p = { who, n: Math.abs(c.n ?? 0), region: c.k === "threat" || c.k === "quiet" ? t(`region.${c.id}`) : "", trait: c.k === "trait" ? low(t(`trait.${c.id}`)) : "", item: c.item ? itemName(c.item) : "", banner: c.k === "banner" ? t(`banner.${c.id}`) : "", power: c.k === "favor" ? t(`outside.power.${c.id}.0`) : "" };
+        const signed = ["gold", "pot", "embers", "rep", "days", "threat", "loyalty", "corruption", "xp", "favor"].includes(c.k) && c.n;
         const up = (c.n ?? 1) > 0;
-        const tone = c.k === "left" || c.k === "turned" ? "bad" : c.n === undefined || c.k === "bond" ? "good" : up !== bad.has(c.k) ? "good" : "bad";
+        const tone = c.k === "left" || c.k === "turned" || c.k === "poached" ? "bad" : c.n === undefined || c.k === "bond" ? "good" : up !== bad.has(c.k) ? "good" : "bad";
         if (c.k === "step") return <li key={i} className="step">{t("change.step")}</li>;
         return <li key={i} className={tone}>{signed ? `${up ? "+" : "−"}${Math.abs(c.n!)} ` : ""}{t(`change.${healed ? "heal" : c.k}`, p)}{c.item && <Tip content={<ItemText i={c.item} />}><span tabIndex={0}><ItemIcon i={c.item} size={2} /></span></Tip>}</li>;
       })}
@@ -237,7 +243,7 @@ function Outcome({ g }: { g: Game }) {
   const p = g.pending[0];
   if (p?.t !== "outcome") return null;
   const o = p.outcome;
-  const title = o.kind === "delve" ? t(o.win ? "outcome.delveWin" : "outcome.delveLoss") : t(o.win ? (o.people.some((x) => x.died) ? "outcome.price" : "outcome.win") : o.recalled ? "outcome.recalled" : "outcome.loss");
+  const title = o.kind === "tourney" ? t(o.win ? "ring.win" : "ring.loss") : o.kind === "delve" ? t(o.win ? "outcome.delveWin" : "outcome.delveLoss") : t(o.win ? (o.people.some((x) => x.died) ? "outcome.price" : "outcome.win") : o.recalled ? "outcome.recalled" : "outcome.loss");
   const go = () => { play("click"); act((x) => x.pending.shift()); };
   useKeys({ " ": go, Enter: go, Escape: go });
   useEffect(() => {
@@ -255,6 +261,7 @@ function Outcome({ g }: { g: Game }) {
         <div className="spoils">
           {o.gold > 0 && <span><Icon kind="gold" size={2} /><b>+{o.gold}</b></span>}
           {o.rep > 0 && <span><Icon kind="rep" size={2} /><b>+{o.rep}</b></span>}
+          {o.sponsor && <span className={o.win ? "good" : "bad"}><Icon kind={POWERS[o.sponsor].icon} size={2} /><b>{o.win ? "+" : "\u2212"}{Math.abs(o.win ? FAVOR.win : FAVOR.lose)}</b></span>}
           {o.xp > 0 && <span className="xp"><b>+{o.xp}</b> {t("ui.xpEach")}</span>}
           {o.item && <Tip content={<ItemText i={o.item} />}><span tabIndex={0}><ItemIcon i={o.item} size={3} /><b className={`r-${o.item.rarity}`}>{itemName(o.item)}</b></span></Tip>}
           {o.banner && <span><BannerCloth k={o.banner} size={4} /><b>{t(`banner.${o.banner}`)}</b></span>}

@@ -32,6 +32,7 @@ export function goalText(g: Game): string {
 function errand(g: Game): string | undefined {
   if (g.day === 1) return isOpen(g, "board") ? undefined : t("goal.walk");
   const home = g.roster.filter((a) => !a.questId);
+  if (g.board.some((q) => q.kind === "tourney")) return t("ui.ringSoon");
   const eager = home.find((a) => a.points >= 3 || openSkillTier(a) !== undefined);
   if (eager && isOpen(g, "book") && g.day <= 20) return t("goal.learn", { name: first(eager.name) });
   if (isOpen(g, "hall") && g.day <= 14 && Object.values(g.rooms).every((r) => !r) && g.gold > 200) return t("goal.build");
@@ -68,7 +69,7 @@ export function Hud({ busy }: { busy: boolean }) {
   const short = wages - g.gold;
   const siege = g.board.some((q) => q.kind === "siege");
   const level = guildLevel(g);
-  const can = { board: isOpen(g, "board"), bar: isOpen(g, "bar"), book: isOpen(g, "book"), hall: isOpen(g, "hall"), settings: true, talk: false };
+  const can = { board: isOpen(g, "board"), bar: isOpen(g, "bar"), book: isOpen(g, "book"), hall: isOpen(g, "hall"), world: isOpen(g, "world"), settings: true, talk: false };
   const open = (panel: PanelId) => {
     if (!can[panel]) return play("no"); play(panel === "book" ? "page" : "click");
     set({ panel, focus: undefined });
@@ -80,7 +81,7 @@ export function Hud({ busy }: { busy: boolean }) {
     setSure(false);
     sleep(g.day === 2 || Math.random() < 0.55 ? murmur(g) : undefined);
   };
-  useKeys({ " ": end, q: () => open("board"), h: () => open("bar"), b: () => open("book"), r: () => open("hall"), Escape: () => open("settings") }, !busy && !night);
+  useKeys({ " ": end, q: () => open("board"), h: () => open("bar"), b: () => open("book"), r: () => open("hall"), g: () => open("world"), Escape: () => open("settings") }, !busy && !night);
   const tip = errand(g);
   const news = g.roster.some((a) => a.points >= 3 || openSkillTier(a) !== undefined);
   const nextTithe = TITHE_EVERY - (g.day % TITHE_EVERY);
@@ -115,6 +116,7 @@ export function Hud({ busy }: { busy: boolean }) {
           {can.bar && <Button onClick={() => open("bar")} title="H" className={can.board ? "" : "call"}><Icon kind="bar" /><span>{t("ui.bar")}</span>{g.candidates.length > 0 && others(g).length < rosterCap(g) && <em>{g.candidates.length}</em>}</Button>}
           {can.book && <Button sound="page" onClick={() => open("book")} title="B"><Icon kind="book" /><span>{t("ui.book")}</span>{news && <em className="hot">!</em>}</Button>}
           {can.hall && <Button onClick={() => open("hall")} title="R"><Icon kind="hall" /><span>{t("ui.hall")}</span></Button>}
+          {can.world && <Button onClick={() => open("world")} title="G"><Icon kind="world" /><span>{t("ui.world")}</span></Button>}
           <Button onClick={() => open("settings")} title="Esc" className="cog" aria-label={t("ui.settings")}><span>{t("ui.settings")}</span></Button>
         </nav>
         <div className="note" aria-live="polite">
@@ -149,6 +151,8 @@ function Dawn() {
       <b>{t("ui.day", { day: g.day })}</b>
       <span className={d.unpaid ? "bad" : ""}>{d.unpaid ? t("ui.unpaid", { left: UNPAID_LIMIT - g.unpaid }) : t("ui.paid", { n: d.wages })}</span>
       {d.tithe > 0 && <span className="good">{t("ui.tithed", { n: d.tithe })}</span>}
+      {d.prize && <span className="good">{t("ui.prize", d.prize)}</span>}
+      {!!d.taken && <span className="bad">{t("ui.wolfTook", { n: d.taken })}</span>}
       {d.healed.length > 0 && <span className="good">{t("ui.healed", { names: d.healed.map(first).join(", ") })}</span>}
       {d.lost.map((r) => <span key={r} className="bad">{t("news.lost", { region: t(`region.${r}`) })}</span>)}
       {away > 0 && <span>{t("ui.away", { n: away })}</span>}

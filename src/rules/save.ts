@@ -1,4 +1,5 @@
 import { keeperOf, others } from "./keeper";
+import { newFavor, newRivals } from "../content/powers";
 import { levelOf } from "./people";
 import type { Game, Legacy } from "./types";
 
@@ -18,6 +19,10 @@ export function decode(text: string | null | undefined): Game | undefined {
       delete g.flags["lost:spouse"];
       g.flags["lost:pupil"] = 1;
     }
+    // And before there was anybody to run the house with, or anything outside the door.
+    const fresh = { staff: { kirel: 1, aeris: 1, braneth: +(g.day >= 4), mavren: +(g.day >= 5), solira: +(g.day >= 10) }, favor: newFavor(), rivals: newRivals(g.day) };
+    for (const k of ["staff", "favor", "rivals"] as const) Object.assign(g, { [k]: { ...fresh[k], ...g[k] } });
+    if (g.day > 6) for (const d of ["company", "world"]) g.flags[`open:${d}`] ??= 1;
     return g;
   } catch {
     return undefined;

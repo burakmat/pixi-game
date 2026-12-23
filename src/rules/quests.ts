@@ -6,6 +6,9 @@ import { household } from "./keeper";
 import { KEEPER, levelOf } from "./people";
 import { chance, int, next, pick, weighted } from "./rng";
 import { isOpen } from "./story";
+import { veterans } from "./company";
+import { ringTeam, sponsorFor, standsBy } from "./outside";
+import { POWER_IDS } from "../content/powers";
 import type { Adventurer, Game, Item, Quest, QuestKind, Rarity, RegionId } from "./types";
 
 export const MAX_PARTY = 4;
@@ -27,7 +30,7 @@ export const priceOf = (i: Item) => Math.round(RARITY[i.rarity].price * (0.7 + i
 export const sellPrice = (i: Item) => Math.round(priceOf(i) * 0.4);
 
 export function newBanner(g: Game): string | undefined {
-  const left = Object.keys(BANNERS).filter((b) => !g.banners.includes(b));
+  const left = Object.keys(BANNERS).filter((b) => b !== "flame" && !g.banners.includes(b));
   if (!left.length) return undefined;
   const b = pick(g, left);
   g.banners.push(b);
@@ -107,7 +110,9 @@ export function refillBoard(g: Game) {
   while (open.length && plain().length < boardSize(g)) {
     const region = weighted(g, open, (r) => (15 + g.regions[r].threat) / (1 + g.board.filter((q) => q.region === r).length * 1.5));
     const delve = isOpen(g, "delve") && !g.board.some((q) => q.kind === "delve") && chance(g, 30);
-    g.board.push(makeQuest(g, region, delve ? "delve" : "hunt"));
+    const q = makeQuest(g, region, delve ? "delve" : "hunt");
+    q.sponsor = sponsorFor(g, q);
+    g.board.push(q);
   }
   // There is always something a fresh or battered party could try.
   if (!plain().some((q) => q.level <= dayLevel(g.day)) && open.length)
@@ -155,7 +160,7 @@ export function siegeQuest(g: Game): Quest {
 
 export const lostRegions = (g: Game) => REGION_IDS.filter((r) => g.regions[r].lost);
 /** How strong the Long Night is, 1 being neither helped nor hurt by what you did. */
-export const siegeStrength = (g: Game) => 1 + lostRegions(g).length * 0.09 - g.bosses.length * 0.08 + (g.flags.steps ?? 0) * 0.05 - (g.flags.answered ? 0.04 : 0);
+export const siegeStrength = (g: Game) => 1.07 + lostRegions(g).length * 0.09 - g.bosses.length * 0.08 + (g.flags.steps ?? 0) * 0.05 - (g.flags.answered ? 0.04 : 0) - POWER_IDS.filter((p) => standsBy(g, p)).length * 0.03;
 
 export const DIFFICULTY = {
   gentle: { tougher: 0.85, death: 18, gold: 1.15 },
@@ -179,6 +184,7 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
     const h = g.hollows.find((a) => a.id === q.hollowId);
     if (h) base.hollows = [h];
   }
+  if (q.kind === "tourney") base.hollows = ringTeam(g, q);
   if (q.kind === "raid" && q.region === "deep") base.hollows = household(q.level);
   if (q.kind === "raid") Object.assign(base, { noRecall: true, door: DOOR.raid + q.level * 5 });
   if (q.kind === "siege") {
@@ -186,7 +192,8 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
     base.noRecall = true;
     base.door = Math.round(DOOR.siege + g.rooms.tower * 20);
     base.guild = { ...g, embers: g.embers + insideEmbers(g, party.length) };
-    base.reserve = g.roster.filter((a) => !party.includes(a));
+    // The old party comes out first. It is what they are for.
+    base.reserve = [...veterans(g), ...g.roster.filter((a) => !party.includes(a))];
     // Whoever you lost and never laid to rest comes with it.
     base.hollows = g.hollows.slice(0, 1);
     // She keeps her word: half her house, if you gave her what she asked for.

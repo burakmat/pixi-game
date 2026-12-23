@@ -4,7 +4,7 @@ import { KITS, ORIGIN_KIT } from "../content/moves";
 import { CLASS, SKILL_TREE } from "../content/people";
 import { ORIGINS, packFace, unpackFace, type FaceBits, type OriginId } from "../pixel/face";
 import type { BattleSetup } from "./battle";
-import { addBond, autoSpend, growStats, isKeeper, KEEPER, LEVEL_XP, openSkillTier, POINTS_PER_LEVEL } from "./people";
+import { addBond, autoSpend, BLACK_LEG, growStats, isKeeper, KEEPER, LEVEL_XP, openSkillTier, POINTS_PER_LEVEL } from "./people";
 import type { Adventurer, Game, Quest, RaceId } from "./types";
 
 /** You. One of the people in the book like any other, except that you are not paid and cannot leave. */
@@ -20,12 +20,13 @@ export const keeperOf = (g: Pick<Game, "roster">): Adventurer => g.roster.find(i
 export const others = (g: Pick<Game, "roster">): Adventurer[] => g.roster.filter((a) => !isKeeper(a));
 export const originOf = (g: Pick<Game, "roster">): OriginId => unpackFace(keeperOf(g).look).origin;
 
-function blank(id: string, name: string, race: RaceId, cls: Adventurer["cls"], look: number): Adventurer {
+export function blank(id: string, name: string, race: RaceId, cls: Adventurer["cls"], look: number): Adventurer {
   return { id, name, race, cls, look, traits: [], stats: { ...CLASS[cls].base }, xp: 0, points: 0, skills: [], gear: {}, pay: 0, loyalty: 100, corruption: 0, wounds: 0, joined: 1, quests: 0, kills: 0 };
 }
 export function makeKeeper(c: Pick<KeeperChoice, "name" | "origin" | "race" | "face">): Adventurer {
   const a = blank(KEEPER, c.name, c.race, ORIGIN_KIT[c.origin].cls, packFace(c.origin, c.face));
   growStats({ rng: 11 }, a, 9);
+  a.corruption = BLACK_LEG;
   return a;
 }
 /** Writes the answers from the first night into the game. */
@@ -38,8 +39,11 @@ export function setKeeper(g: Game, c: KeeperChoice): true {
 }
 export const anyKeeper = (seed: number): KeeperChoice => ({ name: "Kael", origin: ORIGINS[Math.abs(seed) % ORIGINS.length], race: "human", face: [0, 1, 2, 0, 1, 1, 0, 2, 0], lost: LOST[Math.abs(seed) % LOST.length] });
 
+/** Under this they will not walk out of the door for you, except for their own reasons. */
+export const WONT_GO = 20;
+export const wontGo = (a: Adventurer, q: Pick<Quest, "kind" | "hero">) => !isKeeper(a) && a.loyalty < WONT_GO && q.kind !== "siege" && q.kind !== "raid" && q.hero !== a.id;
 /** The fire has to be kept, so you are never more than a night from it. */
-export const mayGo = (a: Adventurer, q: Quest) => !a.questId && (!isKeeper(a) || q.days <= 1);
+export const mayGo = (a: Adventurer, q: Quest) => !a.questId && (!isKeeper(a) || q.days <= 1) && !wontGo(a, q);
 
 /** The people you kept the last house with, as strong as they are remembered. */
 export const household = (level: number): Adventurer[] =>

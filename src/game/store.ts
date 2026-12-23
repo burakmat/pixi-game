@@ -9,7 +9,7 @@ import { isOpen, light } from "../rules/story";
 import { lastKeeper, load, remember, save, wipe } from "../rules/save";
 import type { Difficulty, DayReport, Game } from "../rules/types";
 
-export type Panel = "board" | "bar" | "book" | "hall" | "talk" | "settings";
+export type Panel = "board" | "bar" | "book" | "hall" | "world" | "talk" | "settings";
 export interface State {
   view: "title" | "game";
   game?: Game;
@@ -130,7 +130,7 @@ export function score(s: State) {
   if (g.over) return music(!g.over.win ? "dark" : g.over.ending === "dark" ? "whisper" : "dawn");
   if (p?.t === "chapter") return music(p.n ? "dark" : "whisper");
   if (!g.flags.lit) return music(undefined);
-  if (fighting) return music(q?.kind === "siege" ? "siege" : q && ["boss", "hollow", "truth"].includes(q.kind) ? "boss" : "battle");
+  if (fighting) return music(q?.kind === "siege" ? "siege" : q && ["boss", "hollow", "truth", "tourney"].includes(q.kind) ? "boss" : "battle");
   if (s.night) return s.murmur ? music(undefined) : undefined;
   const scene = s.result?.event ?? (p?.t === "event" ? p.event : undefined);
   if (scene && EVENTS[scene]?.speaker === "whisper") return music("whisper");

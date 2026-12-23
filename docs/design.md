@@ -1,7 +1,8 @@
 # The Last Hearth: design
 
-A tactical role-playing game with a deadline. You are somebody: the one who kept the last house, and lost it.
-In 36 nights the Long Night comes to the next door. Take in strangers, sit up with them, make them into people
+A tactical role-playing game with a deadline. You are an old adventurer with a bad leg and a song about you, and you now
+run the guild for the new ones: that was the first dream of this game, and everything else serves it. Four winters ago you
+stood in the last house, and lost it. In 36 nights the Long Night comes to the next door. Take in strangers, sit up with them, make them into people
 worth losing, and fight beside them.
 
 ## Pillars
@@ -23,14 +24,15 @@ worth losing, and fight beside them.
 
 ## The first night
 
-The game opens in the thirty-ninth house, last winter, and the player plays the night it was lost: the talk by the
+The game opens in the thirty-ninth house, four winters ago, with you and your old party at full strength, and the player plays the night it was lost: the talk by the
 fire is where the character is made, the wolves at the shutters are the first fight, and the knock is the story. The
 household of that night comes back on day 31.
 
-## Six pasts
+## Seven pasts
 
 | Past | Fights by | Brings to the house |
 |---|---|---|
+| Sellsword (the default) | a swing wide enough for three, from the front | hard to put down, and knows what to say about pay |
 | Deserter | reach: strikes at two tiles, hooks in, throws out | whoever goes with them hits harder |
 | Sexton | ground: pits, stones, and shoving people into both | nobody who dies beside them turns |
 | Poacher | distance: pins, snares, slips away | more gold, and beasts fear them |
@@ -41,9 +43,36 @@ household of that night comes back on day 31.
 Each of the twenty-four has a kit of their own as well (`src/content/moves.ts`), and the last move of a kit is only theirs.
 Places fight differently too: bog, ice, pits, thorns and braziers (`src/rules/field.ts`).
 
+## The old party
+
+Five friends run the house with you, and each of them is a system (`src/content/staff.ts`, `src/rules/company.ts`):
+
+| Friend | Looks after | What the ranks buy |
+|---|---|---|
+| Kirel | the bar | closer guesses at strangers, hidden faults, a calling to look for, more people, a lower price |
+| Aeris | the taproom | gold every night, and loyalty |
+| Braneth | the wounded | quicker healing, a shield for the rested, fewer dead |
+| Mavren | the shop | more and rarer goods, lower prices, better ones for yours |
+| Solira | teaching | experience for whoever is at home, and more corruption out of each ember |
+
+Ranks go bronze, silver, gold, diamond, platinum. Until Kirel is good at it, a stranger's numbers are a range with his name on it,
+and a fault shows as a question mark: hiring is judging people, which is what an old adventurer is for. On the Long Night
+the three who can still fight come out before anybody else.
+
+Whoever goes out with the keeper learns a quarter more. The black in the keeper's leg never goes below twelve.
+
+## Beyond the door
+
+- **Three powers** (Crown, temple, college) seal some of the quests. Each has a favour from 0 to 100: at 60 it sends somebody, at
+  80 it stands behind you, under 20 it is cold. A bargain pleases the college and costs you the temple.
+- **Four rival guilds** are counted against yours, and the Crown pays by place every ninth day. A notice left too long is
+  taken by the Red Wolf, and so are people who are not happy with you: you meet them again in the ring.
+- **The ring at Harl** (days 12, 20, 29) is a fight against people with your own kinds of moves. Nobody dies, and some renown changes hands.
+
 ## Kept from the old projects
 
-Four classes and six stats, wages against loyalty, corruption, banners with conditions, the quest
+From the first design file: the old party and their jobs, ranks, the scout's guess, the bard at the bar, the round man
+from the Crown, Lucan, the tournament, the powers. From the code: four classes and six stats, wages against loyalty, corruption, banners with conditions, the quest
 board, the map, travel by days, Grubfang and its shaman, warrior skills (Shield Break, Rage, Waiting).
 
 ## Changed, and why

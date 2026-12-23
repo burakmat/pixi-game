@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { POWER_IDS, RING, RIVAL_IDS } from "../src/content/powers";
+import { RANKS, STAFF_IDS } from "../src/content/staff";
 import { LOST } from "../src/content/keeper";
 import { MOVES } from "../src/content/moves";
 import { ORIGINS } from "../src/pixel/face";
@@ -42,6 +44,18 @@ describe("text", () => {
     ORIGINS.forEach((k) => has(`origin.${k}`));
     LOST.forEach((k) => (has(`lost.${k}`), has(`chat.marraSays.${k}`), has(`story.murmur.${k}`)));
     Object.keys(CAST).forEach((k) => has(`talk.${k}`));
+  });
+  it("exists for the old party, the powers and the other guilds", () => {
+    STAFF_IDS.forEach((k) => {
+      ["job", "who"].forEach((x) => has(`staff.${x}.${k}`));
+      expect(list(`staff.does.${k}`).length, k).toBe(RANKS.length + 1);
+      has(`companyTalk.${k}`);
+      has(`companyFate.${k}`);
+    });
+    POWER_IDS.forEach((k) => expect(list(`outside.power.${k}`).length).toBe(5));
+    RIVAL_IDS.forEach((k) => has(`outside.rival.${k}`));
+    expect(list("ring.quest").length).toBe(RING.length);
+    Object.values(BANNERS).forEach((b) => has(`bannerWhen.${b.cond}`));
   });
   it("covers every event choice, and every way it can go", () => {
     for (const [id, def] of Object.entries(EVENTS)) {
