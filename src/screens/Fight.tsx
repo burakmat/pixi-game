@@ -257,8 +257,8 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
     show(out);
   }
   const undo = () => {
-    const old = past.current.pop();
-    if (!old || !mine) return play("no");
+    const old = mine ? past.current.pop() : undefined;
+    if (!old) return play("no");
     play("click");
     at.current = old;
     scene.current!.reset(old);
@@ -570,7 +570,8 @@ function Plate({ b, tile, name, soon }: { b: Battle; tile?: number; name(u: Unit
   if (!u) return land ? <div className={`plate ${side}`}>{land}</div> : null;
   const quirks: Mods = u.enemy ? (ENEMIES[u.enemy].mods ?? {}) : u.cast ? CAST[u.cast].quirk : {};
   const at = u.side === 1 && u.intent ? u.intent : undefined;
-  const hits = soon?.by.get(u.id) ?? [];
+  // They may be thinking of somebody who is only there if you go through with it.
+  const hits = (soon?.by.get(u.id) ?? []).filter((h) => b.units.some((x) => x.id === h.to));
   return (
     <div className={`plate ${side}`}>
       <header>{u.enemy && !u.door ? <span className="foe"><Foe k={u.enemy} scale={0.055} /></span> : null}<div><b>{name(u)}</b><small>{t("fightUi.hp", { n: u.hp, of: u.maxHp })}{u.shield > 0 && `, ${t("fightUi.shield", { n: u.shield })}`}{!u.door && `, ${t("fightUi.steps", { n: u.move })}`}</small></div></header>

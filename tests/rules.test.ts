@@ -570,6 +570,26 @@ describe("the last night", () => {
     endTurn(b);
     expect(b.over).toBe("loss");
   });
+  it("never says what will happen to somebody who is not there yet", () => {
+    // It calls more of them up in the middle of a round, and the others do not look where they swing.
+    const { b, it } = yard();
+    for (const u of heroes(b)) u.hp = 0;
+    endTurn(b);
+    expect(b.awake).toBeTruthy();
+    // Until there are two of them out, and more are coming.
+    for (let i = 0; i < 20 && !(it.intent?.move === "riseForMe" && alive(b, 1).length > 1); i++) {
+      for (const u of heroes(b)) u.hp = 9999;
+      endTurn(b);
+    }
+    const after = structuredClone(b);
+    const here = new Set(b.units.map((u) => u.id));
+    endTurn(after);
+    const come = after.units.filter((u) => !here.has(u.id));
+    expect(come.length).toBeGreaterThan(0);
+    for (const u of alive(b, 1)) if (u !== it) u.intent = { move: "slam", tiles: Array.from({ length: TILES }, (_, i) => i) };
+    const told = forecast(b);
+    expect([...told.by.values()].flat().filter((h) => !here.has(h.to))).toEqual([]);
+  });
   it("takes you with it, if you let it", () => {
     const { g, q, b, it } = yard();
     for (const u of heroes(b)) u.hp = 0;

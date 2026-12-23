@@ -14,6 +14,7 @@ await shoot(async (page, snap) => {
   let fights = 0;
   let sat = "";
   let seats = 0;
+  let lost = 0;
   let idle = 0;
   const purse = async () => page.evaluate(() => { const g = (window as any).hearth.getState().game; return { gold: g.gold as number, people: (g.roster.length - 1) as number }; });
   /** Points, skills, gear and rooms, the way anybody would after a good night. */
@@ -50,6 +51,7 @@ await shoot(async (page, snap) => {
     if (await has(".world")) { await once(`world-${Math.floor((parseInt(day.replace(/\D/g, "")) || 0) / 9)}`); if (await has(".agent button:not([disabled])")) { await page.locator(".agent button:not([disabled])").first().click(); await once("agent"); } if (await has(".relight .btn:not([disabled])")) { await page.click(".relight .btn"); await once("relight"); } await page.keyboard.press("Escape"); }
   };
   for (let i = 0; i < 2500; i++) {
+    if (await has(".mishap")) { await snap("play-mishap"); return console.log("it fell over on", day); }
     if (await has(".finale")) {
       await page.waitForTimeout(2600);
       await snap("play-end");
@@ -97,7 +99,7 @@ await shoot(async (page, snap) => {
       if (await has(".likeness")) { await once("mirror"); return page.click(".end-row .ember"); }
       if (await has(".struck")) return page.waitForTimeout(400);
       if (await has(".staged .choices")) { await once(`staged-${(await page.locator(".staged .prose").first().innerText()).slice(0, 14).replace(/\W+/g, "")}`); return page.locator(".staged .choices button").last().click(); }
-      if (await has(".vigil")) { await once(`vigil-${(await page.locator(".telling-line").innerText()).slice(0, 14).replace(/\W+/g, "")}`); return page.locator(".vigil-foot .btn").last().click(); }
+      if (await has(".vigil:not(.finale):not(.aftermath)")) { await once(`vigil-${(await page.locator(".telling-line").innerText()).slice(0, 14).replace(/\W+/g, "")}`); return page.locator(".vigil-foot .btn").last().click(); }
       if (await has(".unlit")) return page.keyboard.press(" ");
       if (await has(".omen")) { await once(`omen${seen.size}`); return page.click(".omen .btn"); }
       if (await has(".outcome")) return page.click(".outcome .btn");
@@ -123,10 +125,10 @@ await shoot(async (page, snap) => {
           if (!(await has(".detail"))) await page.locator(".quest-list:not(.out) button").nth(n).click();
           if (await has(".hint .link")) await page.click(".hint .link");
           const danger = (await has(".danger")) ? await page.locator(".danger").getAttribute("class") : "";
-          const siege = !(await has(".detail > .link"));
+          const siege = !(await has(".notice > .link"));
           const go = page.locator(".detail > .btn");
           if ((siege || !danger || /sure|good|own/.test(danger)) && (await go.isEnabled())) { await go.click(); if (siege) return; n = -1; }
-          else await page.click(".detail > .link");
+          else await page.click(".notice > .link");
         }
         await page.keyboard.press("Escape");
         if (await has(".panel")) await page.keyboard.press("Escape");
@@ -163,7 +165,10 @@ await shoot(async (page, snap) => {
       await page.keyboard.press(" ");
       return page.waitForTimeout(400);
     };
-    await step().catch((e: Error) => console.log(day, e.message.split("\n").slice(0, 4).join(" | ").slice(0, 300)));
+    let failed = false;
+    await step().catch((e: Error) => { failed = true; console.log(day, e.message.split("\n").slice(0, 4).join(" | ").slice(0, 300)); });
+    lost = failed ? lost + 1 : 0;
+    if (lost >= 5) { await snap("play-stuck"); console.log("stuck:", await page.evaluate(() => `${document.querySelector(".box")?.innerHTML.replace(/<svg.*?<\/svg>/g, "").slice(0, 900)} ${JSON.stringify((window as any).hearth?.getState?.()?.game?.pending ?? null)}`)); return; }
   }
   await snap("play-stuck");
   console.log("did not finish", day);

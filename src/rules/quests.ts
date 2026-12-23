@@ -92,7 +92,11 @@ export function makeQuest(g: Game, region: RegionId, kind: QuestKind = "hunt", o
     party: [],
     ...over,
   };
+  // Whoever the notice is about is there.
+  const goal = goalOf(q);
+  if (goal?.k === "mark" && !q.enemies.includes(goal.enemy)) q.enemies = [goal.enemy, ...without(q.enemies, goal.enemy)];
   if (kind === "delve") {
+    g.flags.delved = monthOf(g.day);
     q.gold = 0;
     q.xp = Math.round(q.xp * 0.6);
     q.rep = Math.round(q.rep / 2);
@@ -117,8 +121,7 @@ export function refillBoard(g: Game) {
   while (open.length && plain().length < boardSize(g) && come-- > 0) {
     const region = weighted(g, open, (r) => (15 + g.regions[r].threat) / (1 + g.board.filter((q) => q.region === r).length * 1.5));
     // Once a month at the most: there are only so many cellars.
-    const delve = isOpen(g, "delve") && g.flags.delved !== monthOf(g.day) && chance(g, 30);
-    if (delve) g.flags.delved = monthOf(g.day);
+    const delve = isOpen(g, "delve") && g.flags.delved !== monthOf(g.day) && !g.board.some((q) => q.kind === "delve") && chance(g, 30);
     const q = makeQuest(g, region, delve ? "delve" : "hunt");
     q.sponsor = sponsorFor(g, q);
     g.board.push(q);
@@ -216,7 +219,7 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   if (q.kind === "tourney") Object.assign(base, { hollows: ringTeam(g, q), watched: known(g, q.rival!) });
   if (q.kind === "raid" && q.region === "deep") base.hollows = household(q.level);
   if (q.kind === "raid") Object.assign(base, { noRecall: true, door: DOOR.raid + q.level * 5 });
-  const field = !["siege", "raid", "tourney"].includes(q.kind);
+  const field = !["siege", "raid", "tourney", "delve"].includes(q.kind);
   const goal = goalOf(q);
   if (goal?.k === "hold") {
     const now = Math.ceil(q.enemies.length * 0.6);

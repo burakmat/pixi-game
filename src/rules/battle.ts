@@ -1272,7 +1272,9 @@ export interface Forecast {
 export function forecast(b: Battle): Forecast {
   const c = structuredClone(b);
   c.blind = true;
-  const out = endTurn(c);
+  // Some of those who are hit may only have come up in the middle of it. Nobody can be shown what happens to them.
+  const here = new Set(b.units.map((u) => u.id));
+  const out = endTurn(c).filter((e) => e.k === "hit" && here.has(e.to));
   const lost = new Map<number, number>();
   for (const e of out) if (e.k === "hit") lost.set(e.to, (lost.get(e.to) ?? 0) + e.n);
   const low = new Map(b.units.map((u) => [u.id, u.hp]));
@@ -1295,7 +1297,9 @@ export function preview(b: Battle, id: number, move: string, to: number): Map<nu
   c.blind = true;
   const seen = new Map<number, { n: number; hp: number; heal: number; broken?: boolean }>();
   const on = (x: number) => { if (!seen.has(x)) seen.set(x, { n: 0, hp: unit(b, x).hp, heal: 0 }); return seen.get(x)!; };
+  const here = new Set(b.units.map((u) => u.id));
   for (const e of use(c, id, move, to)) {
+    if (!here.has("to" in e ? (e.to as number) : "id" in e ? e.id : -1)) continue;
     if (e.k === "hit") { const s = on(e.to); s.n += e.n; s.hp = e.hp; }
     if (e.k === "heal" || e.k === "shield") on(e.to).heal += e.n;
     if (e.k === "broken") on(e.id).broken = true;

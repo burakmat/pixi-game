@@ -471,8 +471,8 @@ function conclude(g: Game, q: Quest, r: Result) {
     if (lost && !died) carried = true;
     a.wounds = Math.min(max - 1, Math.round((1 - Math.min(1, p.hp + (r.win && !p.down && q.kind !== "delve" ? 0.12 : 0))) * max * (ring ? 0.4 : 1)));
     delete a.rested;
-    const corruption = Math.round(foul * (0.7 + next(g) * 0.6) * Math.max(0.1, 1 + (partyMods(a, people, g).corruptPct ?? 0) / 100) * (r.win ? 1 : 1.5));
-    taint(a, a.corruption + corruption + (r.rose ? SEEN_HER : 0));
+    const corruption = Math.round(foul * (0.7 + next(g) * 0.6) * Math.max(0.1, 1 + (partyMods(a, people, g).corruptPct ?? 0) / 100) * (r.win ? 1 : 1.5)) + (r.rose ? SEEN_HER : 0);
+    taint(a, a.corruption + corruption);
     a.loyalty = clamp(a.loyalty + (r.win ? 4 : grade === "ruin" ? -8 : -5));
     // The order can see it on them, and does not like who is sending them out.
     if (r.win && a.corruption >= 50 && !isKeeper(a)) please(g, "temple", -1);
