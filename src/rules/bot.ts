@@ -70,7 +70,7 @@ export function playDay(g: Game, skill = 1) {
     while (g.pending.length && !g.over) resolve(g, skill);
     return;
   }
-  const rank = (q: Quest) => (q.kind === "boss" ? 500 : q.kind === "hollow" ? 260 : q.kind === "reclaim" ? 200 : q.kind === "tale" ? 300 : q.kind === "tourney" ? 180 : 0) + q.gold / q.days + g.regions[q.region].threat + (q.kind === "delve" ? 70 : 0);
+  const rank = (q: Quest) => (q.kind === "boss" ? 500 : q.kind === "hollow" ? 260 : q.kind === "reclaim" ? 200 : q.kind === "tale" ? 300 : q.kind === "owed" ? 220 : q.kind === "tourney" ? 180 : 0) + q.gold / q.days + g.regions[q.region].threat + (q.kind === "delve" ? 70 : 0);
   for (const q of [...g.board].sort((a, b) => rank(b) - rank(a))) {
     const party = pickParty(g, q);
     if (q.hero && !party.some((a) => a.id === q.hero)) continue;

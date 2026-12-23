@@ -627,6 +627,9 @@ kbd { font: 700 .92rem/1.5rem var(--ui); min-width: 1.5rem; padding: 0 .35rem; t
 .chip.means { color: #ffb49c; box-shadow: 0 0 0 .12rem #a83a2c; }
 .chip.means.big { background: #7c1c14f0; color: #fff; }
 .chip.means.far { opacity: .62; box-shadow: 0 0 0 .1rem #0a0610; }
+.chip.amiss { color: #2a1c08; background: #e8c468; box-shadow: 0 0 0 .12rem #6a4a14; }
+.chip .own { font-style: normal; display: inline-flex; align-items: center; margin-left: .25rem; padding: 0 .25rem; color: #2a1c08; background: #e8c468; } .chip.means:has(.own), .chip.amiss:has(.own) { opacity: 1; padding-right: 0; }
+.chip.dealt small { font-size: .8em; margin: 0 .15rem; }
 .chip.idle { color: #b8a8d8; }
 .chip.hurt { color: #ff8068; background: none; box-shadow: none; text-shadow: 0 0 .3rem #000, .1rem .1rem #000, -.08rem -.08rem #000; font-size: 1.5rem; }
 .chip.dealt { background: var(--ember); color: #2a0e08; font-size: 1.45rem; box-shadow: 0 0 0 .12rem #35110a; z-index: 2; }
@@ -634,7 +637,7 @@ kbd { font: 700 .92rem/1.5rem var(--ui); min-width: 1.5rem; padding: 0 .35rem; t
 .round-banner { position: absolute; left: 0; right: 0; top: 40%; text-align: center; font: 400 4rem/1.2 var(--display); background: linear-gradient(90deg, #0000, #0d0911d0 30% 70%, #0000); text-shadow: .16rem .16rem #0c0812; animation: spoken 1.3s both; pointer-events: none; }
 .round-banner.s1 { color: #ff9a80; }
 .plate { position: absolute; top: 5.2rem; width: 19rem; padding: .6rem .8rem .7rem; background: #17101ef0; box-shadow: 0 0 0 .13rem #0a0610, 0 0 0 .26rem #4c3a44; font-size: .98rem; line-height: 1.3; display: grid; gap: .25rem; pointer-events: none; z-index: 3; }
-.plate.left { left: 1.2rem; } .plate.right { right: 1.2rem; }
+.plate { right: 1.2rem; } .plate.low { top: auto; bottom: 13.4rem; }
 .plate header { display: flex; gap: .7rem; align-items: center; }
 .plate header b { font-size: 1.25rem; line-height: 1.1; display: block; }
 .plate .foe { width: 3.4rem; height: 3.4rem; }

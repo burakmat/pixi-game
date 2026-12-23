@@ -7,9 +7,9 @@ import { ENEMIES } from "../content/world";
 import { concludeBattle, getState, score, useStore } from "../game/store";
 import { fill, raw, t } from "../locale";
 import type { CastText } from "../locale/cast/types";
-import { alive, autoTurn, callUp, canStand, caught, cooldown, bottlesLeft, drink, ember, endTurn, finish, forecast, heroes, hush, known, leave, lying, mayWalk, ordersLeft, preview, reach, ready, recall, spentMove, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Unit } from "../rules/battle";
+import { alive, autoTurn, callUp, canStand, caught, cooldown, bottlesLeft, drink, ember, endTurn, finish, forecast, heroes, hush, known, leave, lying, mayWalk, ordersLeft, preview, reach, ready, recall, spentMove, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Seen, type Unit } from "../rules/battle";
 import { partyOf } from "../rules/events";
-import { COLS, TILES, xOf } from "../rules/field";
+import { COLS, dist, TILES, xOf, yOf } from "../rules/field";
 import { setupFor } from "../rules/quests";
 import { isOpen } from "../rules/story";
 import type { Adventurer, Mods } from "../rules/types";
@@ -22,9 +22,10 @@ const keep = (key: string, value: string) => { try { localStorage.setItem(key, v
 const kept = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
 const SPEED = "thirteenth-flame.speed";
 const LEARNED = "thirteenth-flame.learned";
-type Lesson = "walk" | "strike" | "intent" | "marked" | "end" | "shove" | "flank" | "ember" | "dark";
+type Lesson = "walk" | "strike" | "intent" | "marked" | "end" | "shove" | "flank" | "ember" | "dark" | "own";
 type Order = "mend" | "again" | "drink";
 
+const foes = (b: Battle) => alive(b, 1);
 const doneFor = (b: Battle, u: Unit) => u.hp <= 0 || (!mayWalk(b, u) && !u.kit.some((id) => ready(b, u, id) && targets(b, u, id).length > 0));
 /** The plainest way of hitting something: walk up if need be, and strike. */
 function rush(b: Battle, u: Unit, foe: Unit) {
@@ -52,6 +53,8 @@ export interface Bout {
   again?: boolean;
   /** What the notice was about: a key of content/goals.ts. */
   about?: string;
+  /** Whose death it is for, if it is for one. */
+  whose?: string;
   done(b: Battle): void;
 }
 export function Fight({ questId }: { questId: string }) {
@@ -61,10 +64,10 @@ export function Fight({ questId }: { questId: string }) {
   const from = useMemo(() => (q.late ? startLate(setup) : undefined), []);
   // If the first round was already the wrong one, nothing had been going well.
   const late = !!from && from.round > 1;
-  return <Bout setup={setup} name={questName(g, q)} horn={q.kind === "hunt" || q.kind === "tale"} again={isOpen(g, "again")} about={goalKey(q)} done={(b) => concludeBattle(questId, b)} from={from} wait={late ? 1900 : undefined}
+  return <Bout setup={setup} name={questName(g, q)} horn={q.kind === "hunt" || q.kind === "tale"} again={isOpen(g, "again")} about={goalKey(q)} whose={q.owed && first(q.owed.name)} done={(b) => concludeBattle(questId, b)} from={from} wait={late ? 1900 : undefined}
     where={late ? t("ui.late") : q.kind === "siege" ? t("ui.siegeOpen") : q.kind === "raid" ? t("ui.raidOpen") : q.kind === "tourney" ? t("ring.open") : t("ui.arrived", { region: t(`region.${q.region}`) })} />;
 }
-export function Bout({ setup, name, where, horn, wait = 750, again = false, from, about, done: tell }: Bout) {
+export function Bout({ setup, name, where, horn, wait = 750, again = false, from, about, whose, done: tell }: Bout) {
   const people = useRef([...setup.party, ...(setup.reserve ?? []), ...[setup, ...(setup.later ?? [])].flatMap((w) => w.hollows ?? [])]).current;
   const [version, redraw] = useReducer((n: number) => n + 1, 0);
   const [begun, setBegun] = useState(false);
@@ -106,7 +109,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
   };
   const person = (id: number) => people.find((a) => a.id === at.current!.units.find((u) => u.id === id)?.who);
   const words = (a?: Adventurer) => (a?.cast ? (raw(`cast.${a.cast}`) as CastText) : undefined);
-  const nameOf = (u: Unit) => ((u.kept || u.mark) && about ? t(`aim.${about}.1`) : u.door ? t("enemy.door") : u.who?.startsWith("shade:") ? t("fightUi.shade", { name: first(u.name) }) : u.who ? first(u.name) : t(`enemy.${u.enemy}`));
+  const nameOf = (u: Unit) => ((u.kept || u.mark) && about ? t(`aim.${about}.1`, { name: whose ?? "" }) : u.door ? t("enemy.door") : u.who?.startsWith("shade:") ? t("fightUi.shade", { name: first(u.name) }) : u.who ? first(u.name) : t(`enemy.${u.enemy}`));
   const shout = (id: number, n: 0 | 2) => {
     const text = words(person(id))?.battle[n];
     const p = scene.current?.headOf(id);
@@ -149,6 +152,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
       },
       awaken: () => { music(undefined); setLine(undefined); setCry(undefined); setBanner(undefined); setMoment("awaken"); },
       given: () => { music(undefined); setMoment("given"); },
+      leaderless: () => { play("whisper"); setLine({ who: "", text: t("lead.fell"), key: Math.random(), low: true }); },
       faces: () => { music("dark"); setLine({ who: "", text: t("story.faces"), key: Math.random(), long: true }); },
       herself: () => { if (at.current!.rose === 1) { play("whisper"); setLine({ who: "", text: t("story.herself"), key: Math.random(), long: true, low: true }); } },
       round: () => undefined,
@@ -236,7 +240,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
   }, [version, sel, move, order, hover, mine]);
   const soon = useMemo(() => (begun && !b.over && !theirs ? forecast(plan ? known(plan.after, b) : b) : undefined), [version, plan, begun, theirs]);
   const later = plan ? known(plan.after, b) : b;
-  const more = !!plan && later !== plan.after;
+  const more = !!plan && later !== plan.after && !alive(later, 1).length;
 
   function doWalk(tile: number) {
     if (!me) return;
@@ -408,16 +412,22 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
   }, [version, sel, move, order, hover, plan, mine, busy, begun, theirs]);
 
   const goal = setup.keep ? ({ k: "keep" } as const) : setup.mark !== undefined ? ({ k: "mark" } as const) : undefined;
+  const chief = b.order && alive(b, 1).find((u) => u.lead);
   const left = ordersLeft(b);
   const us = heroes(b);
   const dying = soon && us.filter((u) => u.hp > 0 && (soon.hp.get(u.id) ?? 1) <= 0);
   const marked = alive(b, 1).some((e) => e.intent?.tiles);
+  // They strike where they said they would, whoever is standing there by then.
+  const theirOwn = !learned.includes("own") && !!soon && foes(b).some((u) => soon.by.get(u.id)?.some((h) => unit(b, h.to)?.side === 1));
+  const beside = me && !me.acted && b.round > 1 && MOVES[me.kit[0]].melee && foes(b).some((e) => us.some((u) => u !== me && u.hp > 0 && dist(u.tile, e.tile) === 1));
   const lesson: Lesson | undefined = !mine || auto || busy || order || b.flame !== undefined ? undefined
     : !learned.includes("walk") ? "walk"
     : !learned.includes("strike") ? "strike"
     : b.round > 1 && !learned.includes("intent") ? "intent"
     : marked && !learned.includes("marked") ? "marked"
     : b.dark && !learned.includes("dark") ? "dark"
+    : theirOwn ? "own"
+    : beside && !learned.includes("flank") ? "flank"
     : dying?.length && left > 0 && !learned.includes("ember") ? "ember"
     : !idle.length && !learned.includes("end") ? "end"
     : me?.kit.includes("shove") && !me.acted && b.round > 1 && !learned.includes("shove") ? "shove" : undefined;
@@ -440,7 +450,8 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
       <div className="fight-top">
         <div className="fight-name"><b>{name}</b>
           {begun && <span>{t("fightUi.round", { n: b.round })}{b.hold ? `. ${t(until > 1 ? "fightUi.hold" : "fightUi.holdLast", { n: until })}` : ""}{b.waves.length ? `. ${t("fightUi.waves", { n: b.waves.length })}` : ""}</span>}
-          {begun && goal?.k === "mark" && <span className="warn"> {t("fightUi.mark", { name: t(`aim.${about}.1`) })}</span>}
+          {begun && goal?.k === "mark" && <span className="warn"> {t("fightUi.mark", { name: t(`aim.${about}.1`, { name: whose ?? "" }) })}</span>}
+          {begun && chief && <span className="warn"> {t(`lead.${b.order}.1`, { name: nameOf(chief) })}</span>}
           {begun && b.units.some((u) => u.door) && <span className="warn"> {t(goal?.k === "keep" ? `aim.${about}.2` : "fightUi.door")}</span>}
           {begun && b.dark && <span className="unlit"> {t("fightUi.dark")}</span>}
         </div>
@@ -548,18 +559,25 @@ function merge(seen: ReturnType<typeof preview> | undefined, end: Map<number, nu
 }
 
 /** Over their heads: what they mean to do, or what is about to be done to them. */
-function Chip({ b, u, soon, head, seen, moved }: { b: Battle; u: Unit; soon?: ReturnType<typeof forecast>; head?: { x: number; y: number }; seen?: { n: number; hp: number; heal: number; broken?: boolean }; moved: boolean }) {
+function Chip({ b, u, soon, head, seen, moved }: { b: Battle; u: Unit; soon?: ReturnType<typeof forecast>; head?: { x: number; y: number }; seen?: Seen; moved: boolean }) {
   if (!head) return null;
   const at = { left: `${head.x}%`, top: `${head.y}%` };
-  if (seen && (seen.n || seen.heal)) return <span className={`chip dealt ${seen.hp <= 0 ? "kills" : ""}`} style={at}>{seen.n ? `−${seen.n}` : `+${seen.heal}`}{seen.hp <= 0 && <Icon kind="skull" size={1.3} />}</span>;
+  if (seen && (seen.n || seen.heal)) return <span className={`chip dealt ${seen.hp <= 0 ? "kills" : ""}`} style={at}>{seen.n ? `−${seen.n}` : `+${seen.heal}`}{seen.flank && <small>{t("fightUi.flanked")}</small>}{seen.hp <= 0 && <Icon kind="skull" size={1.3} />}</span>;
   if (u.side === 0) {
     const lost = soon?.lost.get(u.id) ?? 0;
     if (!lost || moved) return moved && lost ? <span className="chip hurt" style={at}>−{lost}</span> : null;
     return <span className={`chip hurt ${(soon!.hp.get(u.id) ?? 1) <= 0 ? "kills" : ""}`} style={at}>−{lost}{(soon!.hp.get(u.id) ?? 1) <= 0 && <Icon kind="skull" size={1.3} />}</span>;
   }
-  if (!u.intent) return <span className="chip idle" style={at}>z</span>;
-  const n = (soon?.by.get(u.id) ?? []).filter((x) => unit(b, x.to).side === 0).reduce((s, x) => s + x.n, 0);
-  return <span className={`chip means ${n ? "" : "far"} ${u.intent.tiles ? "big" : ""}`} style={at}><Icon kind={`m:${MOVES[u.intent.move].icon}`} size={1.3} />{n || ""}</span>;
+  // One of theirs is about to do this to another.
+  const lost = (soon && b.units.some((x) => x.side === 1 && x.id !== u.id && soon.by.get(x.id)?.some((h) => h.to === u.id)) && soon.lost.get(u.id)) || 0;
+  const own = lost ? <em className="own">−{lost}{(soon!.hp.get(u.id) ?? 1) <= 0 && <Icon kind="skull" size={1.2} />}</em> : null;
+  if (!u.intent) return <span className={`chip ${own ? "means" : "idle"}`} style={at}>{own ?? "z"}</span>;
+  const all = soon?.by.get(u.id) ?? [];
+  const sum = (side: number) => all.filter((x) => unit(b, x.to).side === side).reduce((s, x) => s + x.n, 0);
+  const n = sum(0);
+  const amiss = n ? 0 : sum(1);
+  if (amiss) return <span className="chip amiss" style={at}><Icon kind={`m:${MOVES[u.intent.move].icon}`} size={1.3} />{amiss}{own}</span>;
+  return <span className={`chip means ${n ? "" : "far"} ${u.intent.tiles ? "big" : ""}`} style={at}><Icon kind={`m:${MOVES[u.intent.move].icon}`} size={1.3} />{n || ""}{own}</span>;
 }
 
 /** Everything there is to know about whoever, or whatever, is under the pointer. */
@@ -567,7 +585,8 @@ function Plate({ b, tile, name, soon, falls }: { b: Battle; tile?: number; name(
   if (tile === undefined) return null;
   const u = unitAt(b, tile);
   const g = b.tiles[tile];
-  const side = xOf(tile) > 6 ? "left" : "right";
+  // Never over yours: under the buttons, or down in the corner if that is where you are looking.
+  const side = xOf(tile) > 5 && yOf(tile) < 3 ? "low" : "right";
   const under = g.fire ? "fire" : g.trap ? "trap" : g.k;
   const land = under !== "open" && <p className="land"><b>{t(`ground.${under}.0`)}.</b> {t(`ground.${under}.1`, { n: g.fire ?? 0 })}</p>;
   if (!u) return land ? <div className={`plate ${side}`}>{land}</div> : null;

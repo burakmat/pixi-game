@@ -2,17 +2,17 @@ import { AFFIXES, BANNERS, ITEMS, RARITY } from "../content/items";
 import { CAST } from "../content/cast";
 import { BOSSES, ENEMIES, LAST, LONG_NIGHT, REGIONS, REGION_IDS } from "../content/world";
 import type { BattleSetup } from "./battle";
-import { goalOf, HOLD } from "../content/goals";
+import { goalOf, HOLD, LEADS, type Lead } from "../content/goals";
 import { BEACONS, monthOf, night, NODE } from "../content/guild";
 import { companion, household, keeperOf, seasoned } from "./keeper";
 import { beacons, has, known } from "./lodge";
-import { isKeeper, KEEPER, levelOf } from "./people";
+import { bondOf, BOND_FRIEND, isKeeper, KEEPER, levelOf } from "./people";
 import { chance, int, next, pick, weighted } from "./rng";
 import { flame, isOpen, mayCall } from "./story";
 import { veterans } from "./company";
 import { ringTeam, sponsorFor, standsBy } from "./outside";
 import { POWER_IDS } from "../content/powers";
-import type { Adventurer, Game, Item, Quest, QuestKind, Rarity, RegionId } from "./types";
+import type { Adventurer, Debt, Game, Item, Quest, QuestKind, Rarity, RegionId } from "./types";
 
 export const MAX_PARTY = 4;
 export const SIEGE_PARTY = 6;
@@ -95,6 +95,8 @@ export function makeQuest(g: Game, region: RegionId, kind: QuestKind = "hunt", o
   // Whoever the notice is about is there.
   const goal = goalOf(q);
   if (goal?.k === "mark" && !q.enemies.includes(goal.enemy)) q.enemies = [goal.enemy, ...without(q.enemies, goal.enemy)];
+  // A crowd that takes its orders from one of them does not have to be a crowd.
+  if (kind === "hunt" && !goal && monthOf(g.day) >= FEWER) q.enemies.splice(5);
   if (kind === "delve") {
     g.flags.delved = monthOf(g.day);
     q.gold = 0;
@@ -157,6 +159,11 @@ export function taleQuest(g: Game, tale: string, hero: string): Quest {
   const level = Math.max(2, Math.round(dayLevel(g.day) + 1.4));
   return makeQuest(g, t.region, "tale", { tale, hero, level, enemies: t.enemies, gold: 70 + level * 12, xp: 90 + level * 24, rep: 18, days: 1, expires: g.day + 9 });
 }
+/** It is still out there, it still has it, and it has not gone far. */
+export function owedQuest(g: Game, owed: Debt): Quest {
+  const level = Math.max(1, Math.round(dayLevel(g.day)));
+  return { ...makeQuest(g, owed.region, "owed", { owed, level, gold: 40 + level * 10, xp: 60 + level * 20, rep: 12 + level, days: 1, expires: 999 }), loot: undefined };
+}
 /** Whatever got through comes for the hall itself, and whoever is home answers the door. */
 export function raidQuest(g: Game, region: RegionId, party: string[]): Quest {
   const level = Math.max(2, Math.round(dayLevel(g.day)));
@@ -205,6 +212,11 @@ export const bright = (g: Pick<Game, "flags">, r: RegionId) => beacons(g) >= (RE
 /** All of them but one of these. If there was none, whoever was last stays at home. */
 const without = (list: string[], e: string) => { const i = list.indexOf(e); return list.filter((_, k) => k !== (i < 0 ? list.length - 1 : i)); };
 
+/** From these months on: one of them leads, and there are fewer of them. */
+const LED = 4;
+const FEWER = 7;
+/** What the one in front has told the others. One thing at a time: not where the fight is about something else already. */
+export const leadOf = (g: Game, q: Quest): Lead | undefined => (["hunt", "tale"].includes(q.kind) && !goalOf(q) && !q.guest && monthOf(g.day) >= LED ? LEADS[q.seed % LEADS.length] : undefined);
 /** The same setup feeds the real fight and the odds shown before you commit. */
 export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   const base: BattleSetup = {
@@ -227,6 +239,8 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   }
   if (goal?.k === "mark") Object.assign(base, { enemies: [goal.enemy, ...without(q.enemies, goal.enemy)], mark: 0 });
   if (goal?.k === "keep") base.keep = goal.what;
+  base.lead = leadOf(g, q);
+  if (q.owed) base.roused = party.filter((a) => bondOf(g, a.id, q.owed!.who) >= BOND_FRIEND).map((a) => a.id);
   if (field && monthOf(g.day) >= TOLL) base.toll = true;
   if (field && g.day >= STARLESS && !bright(g, q.region)) base.dark = true;
   if (q.guest) {

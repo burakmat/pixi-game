@@ -183,6 +183,7 @@ function Dawn() {
       {d.drilled?.map((x) => <span key={x.name} className="good">{t("ui.drilled", { who: first(x.name), stat: low(t(`stat.${x.stat}`)), n: x.n })}</span>)}
       {d.brewed && <span className="good">{t("ui.brewed")}</span>}
       {d.healed.length > 0 && <span className="good">{t("ui.healed", { names: d.healed.map(first).join(", ") })}</span>}
+      {d.owed && <span className="bad">{t("ui.owed", { name: first(d.owed) })}</span>}
       {d.stained && <span className="bad">{t("ui.stained", { who: first(d.stained) })}</span>}
       {d.lost.map((r) => <span key={r} className="bad">{t("news.lost", { region: t(`region.${r}`) })}</span>)}
       {d.back?.map((o) => (

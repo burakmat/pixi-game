@@ -80,6 +80,7 @@ export const aim: Record<string, string[]> = {
   "pass:4": ["Eleven people have to come down by the rope. Give them the time."],
   "deep:3": ["Only one of them answers. The others are people who knelt down.", "What answers from the well"],
   "deep:4": ["Somebody has to fill the lamp and light it, and that takes as long as it takes."],
+  owed: ["{name} is owed this one. The rest will run when it falls.", "The one that killed {name}"],
   reclaim: ["Light a fire on the hill, and stand by it until it catches."],
   "tale:halla": ["Sergeant Pell leads them. When he goes down, the rest will stand down.", "Sergeant Pell"],
   "tale:yorick": ["The others do what the big one does. It has always been so.", "The big one"],

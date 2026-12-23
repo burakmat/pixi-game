@@ -37,6 +37,7 @@ export const ui = {
   month: "Month {n}", monthDay: "night {n} of 6", monthEnd: "The end of month {n}. The Crown pays, and counts.",
   potionTip: "Braneth's bottles. In a fight one gives somebody back {n}% of their health, and nobody loses a turn. He makes one every fourth day, and there is room for three.",
   drilled: "{who}: +{n} {stat}, out of the yard.", brewed: "Braneth has put another bottle on the shelf.",
+  owed: "What killed {name} has been seen.",
   stained: "{who} has the dark in their hands, and has not once left the house.",
   kirelPays: "Hire. It is paid for",
   loyalTip: "At zero they pack and leave. Pay, wins and a good bar raise it.",

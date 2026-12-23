@@ -49,12 +49,13 @@ export const world = {
       chosen: "Biri seni soruyor", oldBearer: "Vadi'nin dibi", lucan: "Ülkenin en iyi ikincisi", fourFaces: "Dördünüz dışarıda", choir: "Son kıta", her: "Onu eve getir",
     },
     hollow: "{name}: ona ne oldu", reclaim: "Geri al: {region}", siege: "Uzun Gece",
-    tale: "", raid: "Konağa geldiler", house: "Çiftliktekiler",
+    tale: "", owed: "{name'i} öldüren", raid: "Konağa geldiler", house: "Çiftliktekiler",
   },
   questKindText: {
     delve: "Dövüş yok. Oda oda ilerle, şansın bitmeden çık.", hollow: "Silahı hâlâ elinde, seninkileri de hâlâ tanıyor.",
     tourney: "Kör kılıçlar, bir halat, bir kalabalık. Kimse ölmez, yaralar hafif olur. Kazanan keseyi alır, karşı tarafın namından da biraz.",
     raid: "Kapıya evde kim varsa o bakar. Kimse geri çağrılamaz.",
+    owed: "Bir çiftçi onu karanlık basınca kuyunun başında görmüş. Yanında eskiden olmayan bir şey varmış, onu da doğru tutuyormuş.",
   },
   room: {
     hearth: ["Ocak", ["3 kor tutar. Gün aşırı biri geri gelir.", "4 kor tutar.", "5 kor tutar. Her gün biri geri gelir.", "6 kor tutar. Her gün biri geri gelir."]],
@@ -84,7 +85,7 @@ export const world = {
     won_shared: "Nöbet paylaşıldı. {guild} sabahı gördü.", won_loosed: "Alev sahibine geri verildi. {guild} sabahı gördü.",
     quest: "{title}: tamam. Başlarında {name} vardı.", failed: "{title}: {name'in} ekibi için kötü gitti.",
     founded: "{guild}, Harl'dan çıkan yolda bir ateş yaktı.", joined: "{name} loncaya katıldı.", left: "{name} temelli gitti.", came: "{name} kalmaya geldi.", poached: "{name} Kızılkurt'a geçti.", promoted: "{who} artık daha iyi malzemeyle çalışıyor: {rank}.", prize: "Taht loncaları saydı. Sıra: {place}.", ringWon: "Harl meydanında kazanıldı. Karşıda {rival} vardı.", ringLost: "Harl meydanında kaybedildi. Karşıda {rival} vardı.", dismissed: "{name'e} yol verildi.", fell: "{name} öldü. Yer: {region}.", turned: "{name} karanlığa yürüdü, dönmedi.",
-    held: "{name'i} sabaha dek ateşin başında tuttular. Kaldı.", returned: "{name} eve döndü.", freed: "{name} huzura kavuşturuldu.", vengeful: "{name}, {friend'in} öcünü almaya yemin etti.", unpaid: "Kimseye yevmiye verilmedi.", omen: "{boss} görüldü.",
+    held: "{name'i} sabaha dek ateşin başında tuttular. Kaldı.", returned: "{name} eve döndü.", freed: "{name} huzura kavuşturuldu.", avenged: "{name'in} kanı yerde kalmadı.", vengeful: "{name}, {friend'in} öcünü almaya yemin etti.", unpaid: "Kimseye yevmiye verilmedi.", omen: "{boss} görüldü.",
     boss: "{boss} yenildi.", lost: "{region} karardı.", reclaimed: "{region} geri alındı.", built: "Konakta iş yapıldı: {room}.", won: "Sabah oldu. {guild} ateşi korumuştu.", siege: "Ocak söndü.", ruin: "Lonca dağıldı. Ateşi yanık tutacak para kalmamıştı.",
   },
   omen: {

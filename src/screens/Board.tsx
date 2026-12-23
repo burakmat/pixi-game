@@ -13,13 +13,14 @@ import { mayGo, wontGo, WONT_GO } from "../rules/keeper";
 import { POWERS } from "../content/powers";
 import { ringTeam } from "../rules/outside";
 import { bannerActive, bondOf, BOND_FRIEND, isKeeper, levelOf, maxHp } from "../rules/people";
-import { canSend, lostRegions, partyLimit, setupFor } from "../rules/quests";
-import { STATS, type Adventurer, type Game, type Quest, type RegionId } from "../rules/types";
-import { Bar, Button, face, first, Foe, hpLeft, Icon, Panel, Pix, Portrait, Tip, useKeys, what } from "./ui";
+import { canSend, leadOf, lostRegions, partyLimit, setupFor } from "../rules/quests";
+import { STATS, type Adventurer, type Debt, type Game, type Quest, type RegionId } from "../rules/types";
+import { Bar, Button, face, first, Foe, hpLeft, Icon, ItemIcon, itemName, Panel, Pix, Portrait, Tip, useKeys, what } from "./ui";
 
-export const questName = (g: Game, q: Quest | { kind: Quest["kind"]; region: RegionId; title: number; boss?: string; hollowId?: string; tale?: string }): string => {
+export const questName = (g: Game, q: Quest | { kind: Quest["kind"]; region: RegionId; title: number; boss?: string; hollowId?: string; tale?: string; owed?: Debt }): string => {
   if (q.kind === "boss") return t(`quest.boss.${q.boss}`);
   if (q.kind === "hollow") return t("quest.hollow", { name: [...g.hollows, ...g.fallen.map((f) => f.who)].find((h) => h.id === q.hollowId)?.name ?? "" });
+  if (q.owed) return t("quest.owed", { name: first(q.owed.name) });
   if (q.kind === "reclaim") return t("quest.reclaim", { region: t(`region.${q.region}`) });
   if (q.kind === "siege") return t(`quest.${q.kind}`);
   if (q.kind === "tourney") return t(`ring.quest.${q.title}`);
@@ -27,7 +28,7 @@ export const questName = (g: Game, q: Quest | { kind: Quest["kind"]; region: Reg
   if (q.kind === "tale") return t(`cast.${q.tale}.quest`);
   return (raw(`quest.${q.kind === "delve" ? "delve" : q.region}`) as string[])[q.title];
 };
-const pinIcon = (q: Quest) => ({ hunt: "hunt", delve: "delve", boss: "skull", hollow: "lost", reclaim: "tower", siege: "moon", raid: "skull", tale: "book", tourney: "rope" })[q.kind];
+const pinIcon = (q: Quest) => ({ hunt: "hunt", delve: "delve", boss: "skull", hollow: "lost", reclaim: "tower", siege: "moon", raid: "skull", tale: "book", tourney: "rope", owed: "sword" })[q.kind];
 /** When they get there, how far it is, and how long it stays up. None of it in noughts. */
 const eta = (g: Game, x: Quest) => (x.arrives! > g.day ? t("ui.arrives", { n: x.arrives! - g.day }) : t("ui.arrivesNow"));
 const far = (x: Quest) => t(x.days > 0 ? "ui.questLine" : "ui.questNear", { level: x.level, days: x.days });
@@ -188,7 +189,8 @@ function Detail({ g, q, party, own, setOwn, onBack, onBest, onGo }: { g: Game; q
       {dark && <p className="goal unlit">{t("ui.noStar")}</p>}
       {(q.kind === "hunt" || q.kind === "delve") && <p className="prose">{t(`jobs.${q.kind === "delve" ? "delve" : q.region}.${q.title}.0`)}</p>}
       {(raw("questKindText") as Record<string, string>)[q.kind] && <p className="prose">{t(`questKindText.${q.kind}`)}</p>}
-      {goalOf(q) && <p className="goal">{t(`aim.${goalKey(q)}.0`)}</p>}
+      {goalOf(q) && <p className="goal">{t(`aim.${goalKey(q)}.0`, { name: first(q.owed?.name ?? "") })}</p>}
+      {leadOf(g, q) && <p className="goal">{t(`lead.${leadOf(g, q)}.0`)}</p>}
       {q.kind === "siege" ? (
         <div className="prose"><p>{t("ui.siegeText")}</p><p>{t("ui.siegeSum", { lost: lostRegions(g).length, won: g.bosses.length, hollow: Math.min(3, g.hollows.length) })}</p></div>
       ) : q.kind !== "delve" && (
@@ -203,6 +205,7 @@ function Detail({ g, q, party, own, setOwn, onBack, onBest, onGo }: { g: Game; q
           {q.gold > 0 && <span><Icon kind="gold" size={1.3} />{q.gold}</span>}
           {q.kind === "delve" && <span><Icon kind="gold" size={1.3} />{t("ui.asDeep")}</span>}
           <span><Icon kind="rep" size={1.3} />{q.rep}</span>
+          {q.owed?.item && <span className="keeps"><ItemIcon i={q.owed.item} size={1.7} />{itemName(q.owed.item)}</span>}
           {q.loot && <span className={`r-${q.loot}`}>{t("ui.lootOf", { r: low(t(`rarity.${q.loot}`)) })}</span>}
           {people.length > 1 && people.some(isKeeper) && <Tip content={t("ui.mentor")}><span tabIndex={0}>{t("ui.mentorBy")}</span></Tip>}
         </div>

@@ -12,11 +12,11 @@ import { HEALER, SCOUT, TAPROOM, TEACHER } from "../content/staff";
 import { here, rankOf, seeking } from "./company";
 import { isCold, please, powersCall, ringQuest, ringToday, rivalsWork, standsBy, takenByWolf } from "./outside";
 import { addBond, bondOf, BOND_FRIEND, cleanest, giveXp, isKeeper, KEEPER, levelOf, makeAdventurer, maxHp, newcomer, ownMods, partyMods, taint, wageOf } from "./people";
-import { bossQuest, canSend, DIFFICULTY, makeItem, newBanner, openRegions, partyLimit, reclaimQuest, refillBoard, setupFor, siegeQuest, titleKey } from "./quests";
+import { bossQuest, owedQuest, canSend, DIFFICULTY, makeItem, newBanner, openRegions, partyLimit, reclaimQuest, refillBoard, setupFor, siegeQuest, titleKey } from "./quests";
 import { FAME_PAY, monthOf, NODE, POTION, TROPHY, type TrophyId } from "../content/guild";
 import { agentBack, drill, has, mount, trophies } from "./lodge";
 import { settle, watched } from "./promises";
-import { chance, next, pick, shuffle } from "./rng";
+import { chance, int, next, pick, shuffle } from "./rng";
 import { calledUp, hands, HANDS, isOpen, isRaised, tellStory } from "./story";
 import { CLASSES, type Adventurer, type DayReport, type Difficulty, type Game, type Item, type Legacy, type Outcome, type Pending, type Quest, type RegionId, type RoomId } from "./types";
 
@@ -193,6 +193,11 @@ export function endDay(g: Game): boolean {
     if (e) g.pending.push(e);
   }
 
+  if (g.debt && g.debt.day <= g.day && ![...g.board, ...g.active].some((q) => q.owed) && !g.regions[g.debt.region].lost && g.day < LONG_NIGHT - 2) {
+    g.board.unshift(owedQuest(g, g.debt));
+    report.owed = g.debt.name;
+    delete g.debt;
+  }
   refillBoard(g);
   if (g.day % 4 === 0) refreshCandidates(g);
   const back = agentBack(g);
@@ -314,7 +319,7 @@ function spreadThreat(g: Game, report: DayReport) {
     region.threat = 100;
     region.lost = true;
     report.lost.push(r);
-    g.board = g.board.filter((q) => q.region !== r || q.kind === "boss" || q.kind === "hollow");
+    g.board = g.board.filter((q) => q.region !== r || q.kind === "boss" || q.kind === "hollow" || q.kind === "owed");
     g.board.unshift(reclaimQuest(g, r));
     log(g, "lost", { region: r });
   }
@@ -399,7 +404,7 @@ interface Result {
   stays?: string;
   /** She got up. They all saw it. */
   rose?: number;
-  people: { a: Adventurer; hp: number; dealt: number; healed: number; kills: number; down: boolean }[];
+  people: { a: Adventurer; hp: number; dealt: number; healed: number; kills: number; down: boolean; /** What put them down, if it is still on its feet. */ by?: string }[];
 }
 
 /** Called once, when the fight on screen (or skipped) is over. */
@@ -421,6 +426,7 @@ export function finishBattle(g: Game, questId: string, b: Battle): boolean {
     const bonus = party.reduce((sum, a) => sum + (ownMods(a).goldPct ?? 0), 0) + (g.hung.includes("coin") ? 15 : 0) + trophies(g).reduce((n, t) => n + ((TROPHY[t].mods as { goldPct?: number }).goldPct ?? 0), 0) * (has(g, "glory") ? NODE.glory : 1);
     gold = Math.round(q.gold * DIFFICULTY[g.difficulty].gold * (1 + bonus / 100));
     if (q.boss) items.push(BOSSES[q.boss].legendary ? makeItem(g, "legendary", { base: BOSSES[q.boss].legendary }) : makeItem(g, "rare", { tier: Math.min(4, 2 + Math.floor(g.day / 24)) }));
+    else if (q.owed?.item) items.push(q.owed.item);
     else if (q.loot) items.push(makeItem(g, q.loot));
     else if (chance(g, luck * 7)) items.push(makeItem(g, "common"));
   }
@@ -428,7 +434,7 @@ export function finishBattle(g: Game, questId: string, b: Battle): boolean {
     win, given: !!b.given, called: b.called, stays: b.stays, rose: b.rose, recalled: b.over === "recalled", gold, xp: win ? q.xp : Math.round(q.xp * 0.3), items,
     people: party.map((a) => {
       const u = b.units.find((x) => x.who === a.id && x.side === 0)!;
-      return { a, hp: Math.max(0, u.hp / u.maxHp), dealt: Math.round(u.dealt), healed: Math.round(u.healed), kills: u.kills, down: u.hp <= 0 };
+      return { a, hp: Math.max(0, u.hp / u.maxHp), dealt: Math.round(u.dealt), healed: Math.round(u.healed), kills: u.kills, down: u.hp <= 0, by: u.by && b.units.some((x) => x.enemy === u.by && x.hp > 0 && !x.boss) ? u.by : undefined };
     }),
   });
   return true;
@@ -447,7 +453,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   }
   if (grade === "ruin") g.rep = Math.max(0, g.rep + rep);
   const region = g.regions[q.region];
-  const out: Outcome = { questId: q.id, kind: q.kind, region: q.region, title: q.title, boss: q.boss, hollowId: q.hollowId, tale: q.tale, sponsor: q.sponsor, rival: q.rival, win: r.win, grade, recalled: r.recalled, gold: r.gold, xp: r.xp, rep, item: r.items[0], people: [] };
+  const out: Outcome = { questId: q.id, kind: q.kind, region: q.region, title: q.title, boss: q.boss, hollowId: q.hollowId, tale: q.tale, owed: q.owed, sponsor: q.sponsor, rival: q.rival, win: r.win, grade, recalled: r.recalled, gold: r.gold, xp: r.xp, rep, item: r.items[0], people: [] };
   g.gold += r.gold;
   g.totals.gold += r.gold;
   g.stash.push(...r.items);
@@ -486,8 +492,16 @@ function conclude(g: Game, q: Quest, r: Result) {
   }
   for (const x of r.people) for (const y of r.people) if (x.a.id < y.a.id) addBond(g, x.a.id, y.a.id, r.win ? 8 : 11);
   for (const a of dead) mourn(g, a, q, r.stays === a.id ? 99 : foul);
+  // Whatever did it took what was in their hand. In a few nights somebody will have seen it.
+  const by = r.win || ["raid", "siege", "tourney"].includes(q.kind) || g.debt || g.board.some((x) => x.owed) ? undefined : r.people.find((p) => p.by && p.by !== q.owed?.enemy && g.fallen.some((f) => f.who.id === p.a.id));
+  if (by) {
+    const item = by.a.gear.weapon;
+    if (item) g.stash = g.stash.filter((i) => i !== item);
+    g.debt = { who: by.a.id, name: by.a.name, enemy: by.by!, region: q.region, item, day: g.day + int(g, 2, 4) };
+  }
 
   if (q.sponsor) please(g, q.sponsor, r.win ? FAVOR.win : FAVOR.lose);
+  if (r.win && q.owed) log(g, "avenged", { name: q.owed.name });
   if (r.win && q.boss) please(g, "crown", 8);
   if (ring) {
     delete g.flags[`eye:${q.rival}`];
@@ -509,7 +523,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   } else if (q.kind !== "delve") {
     g.totals.lost++;
     region.threat = Math.min(99, region.threat + 6);
-    if (q.kind === "boss" || q.kind === "reclaim" || (q.kind === "tale" && g.roster.some((a) => a.id === q.hero))) g.board.unshift({ ...q, party: [], started: undefined, arrives: undefined, roadDone: false, seed: q.seed + 1 });
+    if (q.kind === "boss" || q.kind === "reclaim" || q.kind === "owed" || (q.kind === "tale" && g.roster.some((a) => a.id === q.hero))) g.board.unshift({ ...q, party: [], started: undefined, arrives: undefined, roadDone: false, seed: q.seed + 1 });
   }
   if (q.kind === "hunt" || q.kind === "delve") log(g, r.win ? "quest" : "failed", { region: q.region, kind: q.kind, title: q.title, name: r.people[0].a.name });
   // After the last night nobody counts the takings.

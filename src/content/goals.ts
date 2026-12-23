@@ -41,7 +41,11 @@ const GOALS: Record<string, Goal> = {
   "tale:norri": { k: "keep", what: "tunnel" },
 };
 export const goalKey = (q: Pick<Quest, "kind" | "region" | "title" | "tale">) => (q.kind === "tale" ? `tale:${q.tale}` : q.kind === "hunt" ? `${q.region}:${q.title}` : q.kind);
-export const goalOf = (q: Pick<Quest, "kind" | "region" | "title" | "tale">): Goal | undefined => GOALS[goalKey(q)];
+export const goalOf = (q: Pick<Quest, "kind" | "region" | "title" | "tale" | "owed">): Goal | undefined => (q.owed ? { k: "mark", enemy: q.owed.enemy } : GOALS[goalKey(q)]);
+
+/** From here on, one of them may give the orders, and all of the others keep to them for as long as it stands. */
+export const LEADS = ["hunt", "close", "blood"] as const;
+export type Lead = (typeof LEADS)[number];
 export const GOAL_KEYS = Object.keys(GOALS);
 /** Rounds to stand, and the rounds in which more of them come. */
 export const HOLD = { rounds: 5, due: [2, 4] };

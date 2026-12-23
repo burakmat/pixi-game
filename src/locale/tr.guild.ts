@@ -37,6 +37,7 @@ export const ui = {
   month: "{n}. ay", monthDay: "6 gecenin {n}. gecesi", monthEnd: "{n}. ayın sonu. Taht parayı verir, bir de sayar.",
   potionTip: "Braneth'in şişeleri. Dövüşte biri, canının %{n} kadarını geri verir, kimse sırasını kaybetmez. Dört günde bir tane yapar, rafta üç tanelik yer var.",
   drilled: "{who}: +{n} {stat}, avludan.", brewed: "Braneth rafa bir şişe daha koydu.",
+  owed: "{name'i} öldüren görülmüş.",
   stained: "{who'in} eline karanlık bulaşmış, oysa evden hiç çıkmadı.",
   kirelPays: "İşe al. Parası ödendi",
   loyalTip: "Sıfırda toplanıp gider. Yevmiye, zafer ve iyi bir tezgâh artırır.",

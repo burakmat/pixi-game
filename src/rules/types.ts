@@ -97,7 +97,7 @@ export interface Region {
   lost: boolean;
 }
 
-export type QuestKind = "hunt" | "delve" | "boss" | "hollow" | "reclaim" | "siege" | "raid" | "tale" | "tourney";
+export type QuestKind = "hunt" | "delve" | "boss" | "hollow" | "reclaim" | "siege" | "raid" | "tale" | "tourney" | "owed";
 export interface Quest {
   id: string;
   kind: QuestKind;
@@ -128,12 +128,25 @@ export interface Quest {
   roadDone?: boolean;
   /** You have said that you want to see to this one yourself, however plain it looks. */
   own?: boolean;
+  /** Whom it killed, what it was, and what it took off them. */
+  owed?: Debt;
   /** Aeris has asked to come. */
   guest?: true;
   /** It was going to be news, and then it was not. You come in where it goes wrong. */
   late?: true;
 }
 
+/** One of them killed one of yours, and walked away from it. */
+export interface Debt {
+  who: string;
+  name: string;
+  enemy: string;
+  region: RegionId;
+  /** What yours had in their hand. */
+  item?: Item;
+  /** The night somebody sees it again. */
+  day: number;
+}
 export interface Outcome {
   questId: string;
   kind: QuestKind;
@@ -142,6 +155,7 @@ export interface Outcome {
   boss?: string;
   hollowId?: string;
   tale?: string;
+  owed?: Debt;
   sponsor?: PowerId;
   rival?: RivalId;
   win: boolean;
@@ -204,6 +218,8 @@ export interface DayReport {
   month?: number;
   /** Kirel's person is back, and it went as it did the last time. */
   spied?: { event: string; rival: RivalId };
+  /** What killed this one has been seen. */
+  owed?: string;
   /** Jobs that went the way everybody had thought they would, while you slept. */
   back?: Outcome[];
 }
@@ -262,6 +278,7 @@ export interface Game {
   trophies?: TrophyId[];
   /** On Braneth's shelf. */
   potions?: number;
+  debt?: Debt;
   pending: Pending[];
   chronicle: ChronicleEntry[];
   report?: DayReport;

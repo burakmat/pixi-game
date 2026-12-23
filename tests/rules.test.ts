@@ -22,6 +22,7 @@ import { askingPrice, cleanse, saleValue, shopPrice, dismiss, equip, hire, turnH
 import { BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
 import { makeItem, makeQuest, partyLimit, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
+import { ITEMS } from "../src/content/items";
 import type { Game } from "../src/rules/types";
 
 /** A guild with every door open and three people in it, as it is a few days in. */
@@ -35,6 +36,52 @@ const fresh = (seed = 7) => {
 };
 const fight = (g: Game, level = 1) => startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { level }), g.roster));
 
+describe("one of them leads", () => {
+  const led = (lead: "hunt" | "close" | "blood") => startBattle({ ...setupFor(fresh(), makeQuest(fresh(), "marsh", "hunt", { level: 3, title: 0, enemies: ["goblin", "goblin", "goblinShield", "slinger"] }), fresh().roster), lead });
+  it("and when it falls the others do nothing for a round", () => {
+    const b = led("hunt");
+    const lead = alive(b, 1).find((u) => u.lead)!;
+    lead.hp = 1;
+    const by = heroes(b)[0];
+    lead.tile = at(5, 2);
+    by.tile = at(4, 2);
+    for (const u of alive(b, 1)) if (u !== lead) u.tile = at(8, u.id % 5);
+    for (const k of by.kit) if (lead.hp > 0 && targets(b, by, k).includes(lead.tile)) use(b, by.id, k, lead.tile);
+    expect(lead.hp).toBe(0);
+    expect(b.order).toBeUndefined();
+    expect(alive(b, 1).length).toBeGreaterThan(1);
+    expect(alive(b, 1).every((u) => !u.intent)).toBe(true);
+    expect(forecast(b).by.size).toBe(0);
+    endTurn(b);
+    expect(alive(b, 1).every((u) => u.intent)).toBe(true);
+  });
+  it("and until then they all go for whoever it goes for", () => {
+    const b = led("hunt");
+    expect(new Set(alive(b, 1).filter((u) => u.intent && !u.intent.tiles).map((u) => u.intent!.to)).size).toBe(1);
+  });
+});
+describe("a debt", () => {
+  it("is posted some nights later, and gives back what was taken", () => {
+    const g = fresh();
+    const a = g.roster.at(-1)!;
+    const item = makeItem(g, "rare", { base: "sword" in ITEMS ? "sword" : Object.keys(ITEMS).find((k) => ITEMS[k].slot === "weapon")! });
+    g.day = 4;
+    g.debt = { who: "x", name: "Halla Dorn", enemy: "goblin", region: "marsh", item, day: 5 };
+    endDay(g);
+    const q = g.board.find((x) => x.owed)!;
+    expect(q.kind).toBe("owed");
+    expect(g.debt).toBeUndefined();
+    g.pending = [];
+    expect(send(g, q.id, [a.id])).toBe(true);
+    g.active[0].arrives = g.day;
+    g.pending = [{ t: "battle", questId: q.id }];
+    const b = startBattle(setupFor(g, q, [a]));
+    for (const u of alive(b, 1)) u.hp = 0;
+    b.over = "win";
+    finishBattle(g, q.id, b);
+    expect(g.stash.some((i) => i.uid === item.uid)).toBe(true);
+  });
+});
 describe("battle", () => {
   it("replays exactly from the same seed and orders", () => {
     const run = () => {

@@ -1,6 +1,6 @@
 import { COMPANY, companyOf } from "../content/company";
 import { CLASS_KIT, COMPANY_KIT, GOD_KIT, KITS, MOVES, ORIGIN_KIT, type Effect, type Status } from "../content/moves";
-import type { Kept } from "../content/goals";
+import type { Kept, Lead } from "../content/goals";
 import { POTION } from "../content/guild";
 import { PATH } from "../content/paths";
 import { ENEMIES, HOLLOW_PHASES, LAST, PHASES, type Faction, type Phase } from "../content/world";
@@ -40,6 +40,10 @@ export interface Unit {
   kept?: Kept;
   /** What you came for. The rest run when it falls. */
   mark?: true;
+  /** The rest of them do as this one says. */
+  lead?: true;
+  /** What put them down. */
+  by?: string;
   /** Walks with yours, and is none of yours. She gets up again. */
   guest?: true;
   tile: number;
@@ -97,6 +101,8 @@ export interface Battle {
   waves: Unit[][];
   /** The rounds in which the waves come, if they do not wait to be let in. */
   due?: number[];
+  /** What they have been told, for as long as whoever said it is standing. */
+  order?: Lead;
   reserve: Unit[];
   leaving?: boolean;
   /** Nobody gets away from here for nothing. And who it was. */
@@ -146,6 +152,8 @@ export type BattleEvent =
   | { k: "drink"; to: number }
   | { k: "save"; to: number; by?: number; how: "laststand" | "notyet" | "sworn" }
   | { k: "down"; id: number }
+  /** Whoever told the others what to do has gone down. */
+  | { k: "leaderless"; id: number }
   | { k: "rise"; id: number; hp: number }
   | { k: "spawn"; ids: number[]; why: "wave" | "adds" | "rally" | "bones" | "faces"; old?: boolean }
   | { k: "phase"; id: number; left: number; as?: string }
@@ -217,6 +225,9 @@ export interface BattleSetup {
   due?: number[];
   /** Which of the enemies is the one that matters. */
   mark?: number;
+  lead?: Lead;
+  /** Those of yours who have been waiting for this. */
+  roused?: string[];
   keep?: Kept;
   dark?: true;
   toll?: true;
@@ -234,6 +245,9 @@ export interface BattleSetup {
 /** Health of whoever has to be kept alive, in the points of an enemy, and how much more the one you came for can take. */
 const KEPT = 34;
 const MARKED = 1.5;
+const LEADER = 1.25;
+/** Shoulder to shoulder, this much of a blow is lost on them. */
+const CLOSE = 0.35;
 const LINE: Record<number, number[]> = { 1: [2], 2: [1, 3], 3: [2, 0, 4] };
 export function startBattle(s: BattleSetup): Battle {
   const boss = !!s.hollows?.length || [s, ...(s.later ?? [])].some((w) => w.enemies.some((e) => ENEMIES[e].boss));
@@ -282,6 +296,12 @@ export function startBattle(s: BattleSetup): Battle {
     m.mark = true;
     m.hp = m.maxHp = Math.round(m.maxHp * MARKED);
   }
+  if (s.lead && first.length > 2) {
+    const m = first.filter((u) => u.enemy).reduce((x, y) => (ENEMIES[y.enemy!].cost > ENEMIES[x.enemy!].cost ? y : x));
+    m.lead = true;
+    m.hp = m.maxHp = Math.round(m.maxHp * LEADER);
+    b.order = s.lead;
+  }
   b.waves = (s.later ?? []).map(wave);
   b.reserve = (s.reserve ?? []).map((a) => unitFromAdventurer(a, partyMods(a, s.party, s.guild, boss), b.nextId++, 0));
   const isFront = (a: Adventurer, u: Unit) => isKeeperLook(a.look) ? !!ORIGIN_KIT[unpackFace(a.look).origin].row : a.cls === "warrior" || (a.cls === "rogue" && !u.kit.includes("shot"));
@@ -299,6 +319,7 @@ export function startBattle(s: BattleSetup): Battle {
     });
   }
   for (const u of first) b.units.push(enter(b, u));
+  for (const u of heroes(b)) if (s.roused?.includes(u.who!)) u.st.roused = 3;
   // What somebody is known for takes a moment to come to.
   for (const u of b.units) if (u.kit.length && MOVES[u.kit.at(-1)!].once) u.cds[u.kit.at(-1)!] = 3;
   begin(b);
@@ -472,6 +493,7 @@ export function worth(b: Battle, u: Unit, v: Unit, id: string, pow: number, from
   if (is(v, "brace")) k *= 0.5;
   const guard = alive(b, v.side).find((x) => x !== v && x.mods.guards && dist(x.tile, v.tile) === 1);
   if (guard) k *= 1 - guard.mods.guards! / 100;
+  else if (b.order === "close" && v.side === 1 && alive(b, 1).some((x) => x !== v && dist(x.tile, v.tile) === 1)) k *= 1 - CLOSE;
   const m = MOVES[id].does.find((d) => d.e === "hit");
   if (!(m && m.e === "hit" && m.pierce)) k *= 1 - (close ? v.armor : v.dodge) / 100;
   return { n: Math.max(1, Math.round(u.atk * pow * k)), flank: flank && k > 0 };
@@ -565,7 +587,18 @@ function hurt(b: Battle, u: Unit | undefined, v: Unit, n: number, cause: Cause, 
     }
   }
   if (v.mods.rises && !v.used.includes("rose") && cause !== "fire") v.bones = 2;
+  if (v.side === 0) v.by = u?.enemy;
   out.push({ k: "down", id: v.id });
+  if (v.side === 1 && b.order) {
+    const rest = alive(b, 1);
+    if (v.lead) {
+      // For one round nobody knows whose turn it is.
+      b.order = undefined;
+      v.lead = undefined;
+      for (const x of rest) { x.intent = undefined; x.st.stun = 1; }
+      if (rest.length) out.push({ k: "leaderless", id: v.id });
+    } else if (b.order === "blood") for (const x of rest) x.st.roused = 2;
+  }
 }
 function turnPhase(b: Battle, u: Unit, out: Out) {
   const [p, ...rest] = u.phases;
@@ -641,12 +674,15 @@ function shove(b: Battle, u: Unit, v: Unit, dx: number, dy: number, n: number, o
   if (path.length > 1 || hit) out.push({ k: "shoved", id: v.id, path, crash: hit ? true : undefined });
   if (path.length > 1 && v.intent?.tiles && melee(v.intent.move)) interrupt(v, out);
   if (hit) {
-    const n2 = Math.round(b.sting * (1.1 + (u.mods.jolt ?? 0) / 100));
-    hurt(b, u, v, n2, "crash", out);
-    if (hit !== "wall") hurt(b, u, hit, n2, "crash", out);
+    const k = 1.1 + (u.mods.jolt ?? 0) / 100;
+    hurt(b, u, v, bruise(b, v, k), "crash", out);
+    if (hit !== "wall") hurt(b, u, hit, bruise(b, hit, k), "crash", out);
   }
   if (path.length > 1) land(b, v, out);
 }
+/** What rock, fire and thorns do. It keeps up with whoever is thrown at them, all year. */
+const bruise = (b: Battle, v: Unit, k: number) => Math.round(Math.max(b.sting, v.side === 1 && !v.boss ? v.maxHp * GROUND : 0) * k);
+const GROUND = 0.1;
 /** Whatever is waiting where somebody has come to rest, or passed. */
 function land(b: Battle, v: Unit, out: Out, burnt = false) {
   const t = b.tiles[v.tile];
@@ -657,12 +693,12 @@ function land(b: Battle, v: Unit, out: Out, burnt = false) {
     hurt(b, undefined, v, v.boss ? b.sting * 2 : Math.max(b.sting * 2, Math.round(v.maxHp * 0.4)), "fall", out);
     afflict(b, v, "stun", 1, out);
   }
-  if (t.fire && !burnt) hurt(b, undefined, v, b.sting, "fire", out);
-  if (t.k === "thorn" && !v.mods.ghost) hurt(b, undefined, v, Math.ceil(b.sting * 0.7), "thorn", out);
+  if (t.fire && !burnt) hurt(b, undefined, v, bruise(b, v, 1), "fire", out);
+  if (t.k === "thorn" && !v.mods.ghost) hurt(b, undefined, v, bruise(b, v, 0.7), "thorn", out);
   if (t.trap && v.side === 1) {
     delete t.trap;
     out.push({ k: "ground", tiles: [v.tile] });
-    hurt(b, undefined, v, Math.round(b.sting * 1.8), "trap", out);
+    hurt(b, undefined, v, bruise(b, v, 1.8), "trap", out);
     afflict(b, v, "root", 1, out);
   }
 }
@@ -994,6 +1030,11 @@ function quarry(b: Battle, e: Unit): Unit | undefined {
   const loud = people.filter((u) => is(u, "taunt") && dist(u.tile, e.tile) <= 4);
   if (loud.length) return near(loud, e);
   const door = all.find((u) => u.door && !u.kept);
+  if (b.order === "hunt" && !e.lead) {
+    const first = alive(b, 1).find((x) => x.lead);
+    const prey = first && quarry(b, first);
+    if (prey) return prey;
+  }
   const smart = e.enemy ? ENEMIES[e.enemy].smart : "hurt";
   if (door && (smart === "door" || !people.length)) return door;
   if (!people.length) return undefined;
@@ -1303,16 +1344,17 @@ export function known(after: Battle, now: Battle): Battle {
   const here = new Set(now.units.map((u) => u.id));
   return after.units.every((u) => here.has(u.id)) ? after : { ...after, units: after.units.filter((u) => here.has(u.id)) };
 }
+export interface Seen { n: number; hp: number; heal: number; broken?: boolean; flank?: boolean }
 /** The same for one move, before it is made. */
-export function preview(b: Battle, id: number, move: string, to: number): Map<number, { n: number; hp: number; heal: number; broken?: boolean }> {
+export function preview(b: Battle, id: number, move: string, to: number): Map<number, Seen> {
   const c = structuredClone(b);
   c.blind = true;
-  const seen = new Map<number, { n: number; hp: number; heal: number; broken?: boolean }>();
+  const seen = new Map<number, Seen>();
   const on = (x: number) => { if (!seen.has(x)) seen.set(x, { n: 0, hp: unit(b, x).hp, heal: 0 }); return seen.get(x)!; };
   const here = new Set(b.units.map((u) => u.id));
   for (const e of use(c, id, move, to)) {
     if (!here.has("to" in e ? (e.to as number) : "id" in e ? e.id : -1)) continue;
-    if (e.k === "hit") { const s = on(e.to); s.n += e.n; s.hp = e.hp; }
+    if (e.k === "hit") { const s = on(e.to); s.n += e.n; s.hp = e.hp; s.flank ||= e.flank; }
     if (e.k === "heal" || e.k === "shield") on(e.to).heal += e.n;
     if (e.k === "broken") on(e.id).broken = true;
     if (e.k === "down") on(e.id).hp = 0;
@@ -1368,7 +1410,7 @@ function value(b: Battle, u: Unit, id: string, to: number, from: number): number
     const on = "on" in e && e.on === "self" ? [u] : mine;
     if (e.e === "hit") for (const v of hit) {
       const n = worth(b, u, v, id, e.pow, from).n;
-      s += Math.min(n, v.hp + v.shield) * (v.mark ? 1.5 : v.boss ? 1.1 : 1) + (n >= v.hp + v.shield ? v.atk * 1.6 + 3 : 0) + (e.drain ? Math.min(u.maxHp - u.hp, n * 0.5) * 0.6 : 0);
+      s += Math.min(n, v.hp + v.shield) * (v.mark || v.lead ? 1.5 : v.boss ? 1.1 : 1) + (n >= v.hp + v.shield ? v.atk * 1.6 + 3 : 0) + (e.drain ? Math.min(u.maxHp - u.hp, n * 0.5) * 0.6 : 0);
     }
     if (e.e === "push" || e.e === "pull") for (const v of hit) s += (v.intent?.tiles && melee(v.intent.move) ? v.atk * 1.5 : 0.8);
     if (e.e === "set" && !e.on) for (const v of hit) s += v.atk * { stun: 1.5, root: 0.5, slow: 0.25, weak: 0.5, mark: 0.4, poison: 0.45 * e.n, burn: 0.4, hidden: 0, taunt: 0, brace: 0, roused: 0 }[e.s];

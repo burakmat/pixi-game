@@ -73,6 +73,7 @@ export const aim: Record<string, string[]> = {
   "pass:4": ["On bir kişi iple aşağı inecek. Onlara zaman kazandırın."],
   "deep:3": ["Cevap veren yalnız biri. Ötekiler diz çökmüş insanlar.", "Kuyudan cevap veren"],
   "deep:4": ["Birinin lambayı doldurup yakması lazım. Ne kadar sürerse o kadar."],
+  owed: ["Bunun hesabı {name'e} verilecek. O düşerse ötekiler kaçar.", "{name'i} öldüren"],
   reclaim: ["Tepede bir ateş yakın, tutuşana kadar başında durun."],
   "tale:halla": ["Başlarında Çavuş Pell var. O düşerse ötekiler silah bırakır.", "Çavuş Pell"],
   "tale:yorick": ["İri olan ne yaparsa ötekiler de onu yapar. Hep öyleydi.", "İri olan"],

@@ -28,6 +28,8 @@ The game opens four winters ago, in a farm kitchen in the Vale, with you and you
 you are, and one answer is enough: how you look can be changed there too, and nobody has to. What comes in at the shutters is the first fight, two pages into
 the game. Then the player strikes the last blow in the dark, with one button that no key presses for them, and is not told what it hit. The people of that farm come to the door on night 57.
 
+The last of the first fight is four people who come up the road one at a time, and you know how each of them walks. They stop opposite whoever they are.
+
 ## Seven pasts
 
 | Past | Fights by | Brings to the house |
@@ -95,6 +97,13 @@ wait for them, but what only a dead boss could have told you is told when it is 
 - **Not every fight is about killing everybody** (`src/content/goals.ts`). Some notices are about one of them, who hangs back, and the rest run when it falls. Some are about standing
   somewhere for five rounds while more keep coming. Some are about a widow, a door or a cart that cannot fight and must not fall. The notice says so, the board shows it, and most
   people's own quests have one. The place the notice named stands on the skyline (`src/pixel/landmarks.ts`): a mill is a mill.
+- **One of them leads.** From the fourth month a plain hunt is a smaller crowd with somebody in front of it, and one order stands for as long as they do: all of them on one,
+  shoulder to shoulder, or harder for every one that falls. It is written under the name of the fight. When whoever gave it goes down, the rest lose that round. So "who first?" has a different
+  answer every time (`LEADS` in `src/content/goals.ts`).
+- **They can be made to hit each other.** A heavy blow lands where it was aimed. If one of theirs is standing there by then, a gold number says so, and rock, fire and thorns keep up with how strong
+  they have become (`bruise` in `src/rules/battle.ts`).
+- **What killed somebody comes back.** If a fight is lost and one of yours is buried from it, what did it has taken their weapon. A few nights later a farmer has seen it, and there is a notice (`owedQuest`).
+  Their friends come to that fight ready for it, and the weapon comes home.
 - **Somebody has to be the last one on the road.** From the third month, on a quest, everyone can still get away at once, except one, and the player says who. That
   person is dead, or worse, and it is never the keeper. In the first two months falling back costs a round and nothing else.
 - **The dark is a place.** Once the stars go out, a country without its two fires on the hills is fought over by the light of three braziers, and whoever ends a round

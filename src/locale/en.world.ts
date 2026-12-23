@@ -49,12 +49,13 @@ export const world = {
       chosen: "Somebody is asking for you", oldBearer: "The bottom of the Vale", lucan: "The second best in the realm", fourFaces: "Four of you are out there", choir: "The last verse", her: "Bring her home",
     },
     hollow: "What became of {name}", reclaim: "Take back {region}", siege: "The Long Night",
-    tale: "", raid: "They have come to the hall", house: "The people from the farm",
+    tale: "", owed: "What killed {name}", raid: "They have come to the hall", house: "The people from the farm",
   },
   questKindText: {
     delve: "No fight. Go room by room, and get out before your luck does.", hollow: "They still have their weapon, and they still know your people.",
     tourney: "Blunt edges, a rope, and a crowd. Nobody dies of it, and wounds are light. The winner takes the purse, and some of the other side's name.",
     raid: "Whoever is home answers the door. Nobody can be called back.",
+    owed: "A farmer saw it at the well, after dark. It had something with it that it did not have before, he says, and it was holding it the right way round.",
   },
   room: {
     hearth: ["The Hearth", ["Hold 3 embers. One returns every other day.", "Hold 4 embers.", "Hold 5 embers. One returns every day.", "Hold 6 embers. One returns every day."]],
@@ -84,7 +85,7 @@ export const world = {
     won_shared: "The watch was shared out. {guild} saw the morning.", won_loosed: "It was given back to its owner. {guild} saw the morning.",
     quest: "{title}: done. {name} led.", failed: "{title}: it went badly for {name}'s party.",
     founded: "{guild} lit a fire on the road out of Harl.", joined: "{name} joined the guild.", left: "{name} left for good.", came: "{name} came to stay.", poached: "{name} went over to the Red Wolf.", promoted: "{who} was given better things to work with: {rank}.", prize: "The Crown counted the guilds. Place {place}.", ringWon: "Won in the ring at Harl, against {rival}.", ringLost: "Lost in the ring at Harl, to {rival}.", dismissed: "{name} was let go.", fell: "{name} fell in {region}.", turned: "{name} walked into the dark and did not come back.",
-    held: "{name} was held to the fire until morning, and stayed.", returned: "{name} came home.", freed: "{name} was laid to rest.", vengeful: "{name} swore to avenge {friend}.", unpaid: "Nobody was paid.", omen: "{boss} was sighted.",
+    held: "{name} was held to the fire until morning, and stayed.", returned: "{name} came home.", freed: "{name} was laid to rest.", avenged: "What killed {name} has been found, and ended.", vengeful: "{name} swore to avenge {friend}.", unpaid: "Nobody was paid.", omen: "{boss} was sighted.",
     boss: "{boss} was defeated.", lost: "{region} went dark.", reclaimed: "{region} was taken back.", built: "Work on the hall: {room}.", won: "Morning came. {guild} had kept the fire.", siege: "The hearth went out.", ruin: "The guild broke up. There was no money left to keep the fire.",
   },
   omen: {

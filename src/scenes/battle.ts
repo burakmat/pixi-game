@@ -41,7 +41,7 @@ const topOf = (p: Px) => {
 };
 
 /** One of yours going down, a boss turning, somebody's one great move: never hurried past. */
-const weighty = (e: BattleEvent, b: Battle) => ["phase", "despair", "awaken", "given", "save", "rise", "over"].includes(e.k) || (e.k === "spawn" && e.why === "faces") || (e.k === "down" && unit(b, e.id).side === 0) || (e.k === "use" && (!!MOVES[e.move].once || unit(b, e.id).boss));
+const weighty = (e: BattleEvent, b: Battle) => ["phase", "despair", "awaken", "given", "save", "rise", "over", "leaderless"].includes(e.k) || (e.k === "spawn" && e.why === "faces") || (e.k === "down" && unit(b, e.id).side === 0) || (e.k === "use" && (!!MOVES[e.move].once || unit(b, e.id).boss));
 /** Someone on the board. It shows what has been played so far, which may be a little behind the rules. */
 class Body {
   readonly root = new Container();
@@ -128,7 +128,7 @@ class Body {
     this.bubble = new Graphics().ellipse(0, -this.top * 0.48, 19 * look.size, this.top * 0.6).fill({ color: 0xffe6a0, alpha: 0.12 }).ellipse(0, -this.top * 0.48, 19 * look.size, this.top * 0.6).stroke({ color: 0xffe6a0, width: 1.5, alpha: 0.7 });
     this.bubble.visible = false;
     // The one that all of this is about.
-    if (u.mark || u.kept) this.shadow.ellipse(0, 0, 23 * look.size, 8.5 * look.size).stroke({ color: u.mark ? 0xff5a3c : 0xffd070, width: 2, alpha: 0.9 });
+    if (u.mark || u.kept || u.lead) this.shadow.ellipse(0, 0, 23 * look.size, 8.5 * look.size).stroke({ color: u.kept ? 0xffd070 : 0xff5a3c, width: 2, alpha: 0.9 });
     this.root.addChild(this.shadow, this.lean, this.bubble, this.marks);
     this.shown = this.hurtAt = this.hp / this.maxHp;
     for (let i = 0; i < 3; i++) {
@@ -320,6 +320,8 @@ export interface SceneWatcher {
   given(): void;
   /** She gets up, and nobody has said anything to her. */
   herself(): void;
+  /** Nobody is telling them what to do. */
+  leaderless(): void;
   /** Four of them, and you know the way they walk. */
   faces(): void;
   round(n: number): void;
@@ -360,6 +362,7 @@ export class BattleScene implements Scene {
   private quiet = calm();
   private lights: Lights = {};
   private lastUse = "";
+  private lastFrom?: number;
   private using = 0;
   private stack = 0;
   private stackAt = -999;
@@ -453,7 +456,7 @@ export class BattleScene implements Scene {
         return { ...f, body: gilded(f.body), step: gilded(f.step), weapon: f.weapon && gilded(f.weapon) };
       } };
     }
-    return { key: `e:${u.enemy}`, size: u.enemy === "fear" ? 1.35 : ENEMIES[u.enemy!].boss ? 1 : SIZE, make: () => enemyFigure(u.enemy!) };
+    return { key: `e:${u.enemy}`, size: u.enemy === "fear" ? 1.35 : ENEMIES[u.enemy!].boss ? 1 : u.lead ? SIZE * 1.16 : SIZE, make: () => enemyFigure(u.enemy!) };
   }
   private enter(u: Unit, from: -1 | 0 | 1) {
     const old = this.bodies.get(u.id);
@@ -601,6 +604,7 @@ export class BattleScene implements Scene {
         const x = this.bodies.get(e.to);
         if (!x) return 0;
         [x.hp, x.shield] = [e.hp, e.shield];
+        this.lastFrom = e.from;
         const [cx, cy] = x.chest;
         const ours = x.side === 0;
         const slow = { poison: 0x9cd45c, fire: 0xff9a3c, dark: 0xb4b8f0 }[e.cause as string];
@@ -760,9 +764,26 @@ export class BattleScene implements Scene {
         this.motes.burst(x.boss ? 60 : 16, () => ({ x: cx + rand(-8, 8), y: cy + rand(-10, 16), vx: rand(-50, 50), vy: rand(-70, -6), gravity: cold ? -30 : 160, life: rand(400, 1100), size: rand(1.5, 3), color: cold ? 0x7fe0cc : 0xc8a888, add: cold }));
         this.shake = Math.max(this.shake, x.boss ? 12 : x.side === 0 ? 6 : 3);
         this.freeze = x.boss ? 380 : x.side === 0 ? 170 : 45;
+        if (x.side === 1 && this.lastFrom !== undefined && this.lastFrom !== e.id && this.bodies.get(this.lastFrom)?.side === 1) {
+          // Your doing, though you never touched them.
+          this.freeze = 260;
+          this.watch(e.id, 1.22, 620);
+          this.say(t("fight.own"), cx, cy - 34, 0xffe6a0, 13, 1300);
+          return 420;
+        }
         if (x.side === 0) this.dim = 0.8;
         else if (b.over === "win") { this.freeze = 520; this.watch(e.id, 1.2, 1100); }
         return x.side === 0 ? 420 : 150;
+      }
+      case "leaderless": {
+        const x = this.bodies.get(e.id);
+        this.freeze = 420;
+        this.dim = Math.max(this.dim, 1.2);
+        if (x) this.watch(e.id, 1.25, 1000);
+        play("interrupt");
+        for (const v of this.bodies.values()) if (v.side === 1 && !v.dead) v.st = { ...v.st, stun: 1 };
+        this.on.leaderless();
+        return 900;
       }
       case "rise": {
         const x = this.bodies.get(e.id);
