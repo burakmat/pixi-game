@@ -12,7 +12,6 @@ export const opening = {
   road: "Seni odun kızağıyla indiriyorlar. Aeris seni bulmak için karda iki gün yürümüş, kolunu bırakmıyor. Eli sıcak. Kirel en arkadan geliyor. Dirseklerine kadar toprak içinde. Aeris'e bakıyor, bir şey söylemiyor.\n\nGökte on üç ışık var, yılın her ayı için bir tane. Sabaha on iki tane kalıyor.",
   aeris: "Dört kış sonra, Harl'da bir meyhane. Sakat bacağın öbür taburenin üstünde. \"Türküdeki bu işte,\" diyor biri. \"Değil,\" diyor bir başkası. \"Türküdekinin iki bacağı da sağlamdı.\"\n\nOmzunda bir el, mavi bir yen. \"{you},\" diyor Aeris. \"Hadi eve. Akşama Kirel geliyor.\"",
   dinner: "Kirel zayıflamış, sol elini masanın altında tutuyor. Sandalyesini çekmiş, bütün odayı görüyor, Aeris'i de. \"Hâlâ o yola çıkıyorlar,\" diyor. \"Çocuklar, dillerinde bizim türkü. Bir lonca açıp onlara öğretmek istiyorum. Bunu sensiz yapamam.\"\n\nAeris elini tutup çeviriyor, avcundaki yanığa bakıyor. Hiç kapanmadı. \"Dört yıldır uyumadın,\" diyor. \"Madem uyanıksın, bari bir işe yarasın.\"",
-  buy: "Eldeki bütün para buna gidiyor. Hanı satan adam bahçe kapısından öteye gelmiyor.\n\nTeneke kutuyu da getirdin. O sabah yumruğunu açtıklarında içinde bir kor vardı. Dört yıldır sönmedi.",
   title: "Vadi'deki çiftlik", fight: "\"Bu, türküde yok,\" diyor Tobias. Sonra kepenkler içeri göçüyor.",
   answer: "Böyle söyle", more: "Bu benim", back: "Başka bir şey", name: "Sana derler ki", someone: "Başka biri", closer: "Yakından bak",
   gift: "Getirdiğin şey.", unnamed: "Kael", before: "{part}, önceki", after: "{part}, sonraki",

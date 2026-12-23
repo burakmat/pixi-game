@@ -3,7 +3,7 @@ import { play } from "../audio/audio";
 import { goalKey, goalOf } from "../content/goals";
 import { BANNERS } from "../content/items";
 import { LONG_NIGHT, REGIONS, REGION_IDS } from "../content/world";
-import { act, set, useStore } from "../game/store";
+import { act, getState, set, useStore } from "../game/store";
 import { low, raw, t } from "../locale";
 import { worldMap } from "../pixel/scenery";
 import { odds } from "../rules/battle";
@@ -36,8 +36,9 @@ const HEARTH = { x: 0.5, y: 0.52 };
 
 export function Board() {
   const g = useStore().game!;
-  const [pickedId, pick] = useState<string | undefined>(() => g.board.find((q) => q.kind === "siege")?.id);
-  const [party, setParty] = useState<string[]>([]);
+  const [pickedId, pick] = useState<string | undefined>(() => (g.day === 1 ? g.board[0] : g.board.find((q) => q.kind === "siege"))?.id);
+  // The first time there is one thing to do, and everybody does it.
+  const [party, setParty] = useState<string[]>(() => (g.day === 1 && g.board[0] ? g.roster.filter((a) => mayGo(a, g.board[0])).slice(0, partyLimit(g, g.board[0])).map((a) => a.id) : []));
   /** You want to see to it yourself, sure thing or not. */
   const [own, setOwn] = useState(false);
   const q = g.board.find((x) => x.id === pickedId);
@@ -76,7 +77,8 @@ export function Board() {
   const go = () => {
     if (!q || !act((x) => send(x, q.id, party, own))) return;
     play("send");
-    if (q.kind === "siege") return set({ panel: undefined });
+    const now = getState().game!;
+    if (q.kind === "siege" || !now.board.length || now.roster.every((a) => a.questId)) return close();
     pick(undefined);
     setParty([]);
   };

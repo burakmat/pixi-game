@@ -570,6 +570,19 @@ describe("the last night", () => {
     endTurn(b);
     expect(b.over).toBe("loss");
   });
+  it("lets four people be looked at before anybody has to strike them", () => {
+    const b = startBattle(firstNight(makeKeeper(anyKeeper(1))));
+    const foes = alive(b, 1);
+    for (const u of heroes(b)) Object.assign(u, { acted: true, steps: 0 });
+    const by = heroes(b)[0];
+    Object.assign(by, { acted: false, tile: at(3, 2) });
+    for (const u of foes.slice(1)) u.hp = 0;
+    Object.assign(foes[0], { hp: 1, tile: at(4, 2) });
+    const said = by.kit.flatMap((k) => (targets(b, by, k).includes(at(4, 2)) && !b.over && foes[0].hp > 0 ? use(b, by.id, k, at(4, 2)) : []));
+    expect(said.some((e) => e.k === "spawn" && e.why === "faces")).toBe(true);
+    for (const u of heroes(b)) expect([u.acted, u.steps > 0]).toEqual([false, true]);
+    expect(alive(b, 1).map((u) => u.who).sort()).toEqual(heroes(b).map((u) => `shade:${u.who}`).sort());
+  });
   it("never says what will happen to somebody who is not there yet", () => {
     // It calls more of them up in the middle of a round, and the others do not look where they swing.
     const { b, it } = yard();

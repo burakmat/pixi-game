@@ -1,4 +1,5 @@
 import { CAST, FIRST_CLERIC, FIRST_WARRIOR } from "../content/cast";
+import { EVENTS } from "../content/events";
 import { CHAPTER_DAYS, GRAND_MONTHS, OLD_CAPTAIN_DAY, RAID_DAYS } from "../content/story";
 import { BOSSES, LAST, LONG_NIGHT, REGIONS, REGION_IDS, ROOM_IDS } from "../content/world";
 import { certain, finish, heroes, startBattle, type Battle } from "./battle";
@@ -182,7 +183,9 @@ export function endDay(g: Game): boolean {
   for (const key of Object.keys(g.flags)) {
     if (!key.startsWith("follow:") || g.flags[key] !== g.day) continue;
     delete g.flags[key];
-    g.pending.push({ t: "event", event: key.slice(7) });
+    const event = key.slice(7);
+    const dead = event === "firstGrave" ? g.fallen.find((f) => f.cause === "battle")?.who.id : undefined;
+    if (dead || event !== "firstGrave") g.pending.push({ t: "event", event, hero: dead });
   }
   g.pending.push(...tale);
   if (g.day > 2 && !g.pending.length && chance(g, 42)) {
@@ -569,7 +572,9 @@ function conclude(g: Game, q: Quest, r: Result) {
   const buried = dead.find((a) => g.fallen.some((f) => f.who.id === a.id && f.cause === "battle"));
   if (buried && !g.seen.includes("firstGrave")) {
     g.seen.push("firstGrave");
-    g.pending.push({ t: "event", event: "firstGrave", hero: buried.id });
+    // It is not told in the same breath as somebody else's news. He digs, and it waits for the morning.
+    if (g.pending.some((p, i) => i > 0 && p.t === "event" && EVENTS[p.event].at === "story")) g.flags["follow:firstGrave"] = g.day + 1;
+    else g.pending.push({ t: "event", event: "firstGrave", hero: buried.id });
   }
   // The road loosens tongues, and the good ones are never at home for long. The night they come back is the night they talk.
   if (r.win && !dead.length && ["hunt", "delve", "reclaim"].includes(q.kind)) confide(g, people);

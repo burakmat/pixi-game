@@ -78,6 +78,7 @@ export const fightUi = {
   hp: "{n} of {of}", onWhom: "{move}, on {who}", onGround: "{move}, on the marked ground", nothing: "Can do nothing next round", tooFar: "Will not get there this round", 
   steps: "{n} {n|step|steps}", armor: "{n}% off blows up close", dodge: "{n}% off arrows and spells", shield: "{n} shield", bones: "Gets up again next round, unless someone stands on the bones",
   smart: { near: "Goes for whoever is nearest", alone: "Goes for whoever stands alone", frail: "Goes for the weakest", hurt: "Goes for whoever is hurt worst", door: "Goes for the door" },
+  lastOfThese: "That is the last of these. There are more behind them.",
   who: "Whose turn?", what: "{name}: walk, or choose a move", where: "{move}: choose where", onSelf: "{move}: press the lit square", whoMend: "Who needs it?", whoAgain: "Who goes again?", whoDrink: "Who drinks it?", doneAll: "Everyone has had their turn", noTarget: "Nobody in reach", 
   class: { warrior: "Nobody walks past a warrior.", mage: "A mage who has not moved hits 25% harder.", cleric: "Whoever stands beside a cleric mends a little every round.", rogue: "A rogue may walk again after striking, and a kill gives them their legs back." },
   stillTurn: "{n} can still act. End?", begin: "To it", 

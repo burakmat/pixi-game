@@ -218,7 +218,7 @@ export const story = {
   begin: "Ateşi yak", skip: "Geç", next: "Devam et", enter: "İçeri gir", dark: "Kara, geri de alınmadı: {names}.",
   now: "Şimdi", seen: "Bildiklerin", hint: "Kirel'e sor",
   goal: {
-    light: "Konak karanlık. Korunu ocağa koy.",
+    light: "Eldeki bütün para bu konağa gitti. O sabahki kor tenekesinde hâlâ yanıyor. Onu ocağa koy.",
     hire: "Bunu tek başına yapamazsın, Kirel de yapamaz. Tezgâhtaki yabancılarla konuş. İlki müesseseden.",
     send: "Bataklıkta iş var. Tahtayı oku, kimin varsa yolla.",
     end: "Yola çıktılar. Günü bitir, gece geldiğinde burada ol.",
@@ -342,6 +342,7 @@ export const story = {
   /** The first time that one of yours goes down in front of you, once you have begun to know what you could say. */
   fallen: ["{hero} yerde", "Ortalık sessizleşti. {hero} yüzükoyun yatıyor. Kalkacak olan nasıl yatar, bilirsin. Bu öyle değil.\n\nAğzında bir şey var. Dört yıldır orada. Tek kelime, daha önce bir kere söyledin.", "Meydandaki bütün ateşler sönüyor. {hero} kalkıyor."], getUp: "Kalk", hush: "Bir şey söyleme",
   given: "Kılıcı bırakıyorsun. İhtiyacın olmayacak. Gece uyanmış bir çocuğa gider gibi kollarını açıp yürüyorsun. O kadar şaşırıyor ki karşı koymuyor.",
+  faces: "Yoldan dört kişi geliyor. Hepsini yürüyüşünden tanıyorsun.",
   herself: "Aeris kalkıyor. Kimse ona bir şey dememişti.",
   rally: "Kapı açılıyor. Herkes dışarı çıkıyor.", rallyOld: "Kapı açılıyor. Alev Taşıyanlar çıkıyor.",
   end: {

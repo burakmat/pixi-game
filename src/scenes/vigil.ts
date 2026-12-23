@@ -8,7 +8,7 @@ import { Motes } from "./motes";
 import { glow, silhouette, tex } from "./pix";
 import { calm, rand, W, type Scene } from "./stage";
 
-export type VigilView = { k: "prologue" } | { k: "house" } | { k: "chapter"; n: number; hills?: number } | { k: Ending | "lost" };
+export type VigilView = { k: "prologue" } | { k: "chapter"; n: number; hills?: number } | { k: Ending | "lost" };
 
 /** Something that burns, or did. */
 interface Light {
@@ -108,9 +108,6 @@ export class Vigil implements Scene {
         all(this.flames, (i) => (i === LAST || before.includes(i) ? 0 : i === v.n - 1 ? 1.5 : 0.55));
         dark.filter((i) => !before.includes(i)).forEach((i, k) => this.set(this.flames[i], 0, 900 + k * 700));
       }
-    } else if (v.k === "house") {
-      all(this.flames, (i) => (i === LAST ? 0 : 0.6));
-      alone(0);
     } else {
       all(this.flames, () => 0);
       alone(1);

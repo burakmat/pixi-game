@@ -41,7 +41,7 @@ const topOf = (p: Px) => {
 };
 
 /** One of yours going down, a boss turning, somebody's one great move: never hurried past. */
-const weighty = (e: BattleEvent, b: Battle) => ["phase", "despair", "awaken", "given", "save", "rise", "over"].includes(e.k) || (e.k === "down" && unit(b, e.id).side === 0) || (e.k === "use" && (!!MOVES[e.move].once || unit(b, e.id).boss));
+const weighty = (e: BattleEvent, b: Battle) => ["phase", "despair", "awaken", "given", "save", "rise", "over"].includes(e.k) || (e.k === "spawn" && e.why === "faces") || (e.k === "down" && unit(b, e.id).side === 0) || (e.k === "use" && (!!MOVES[e.move].once || unit(b, e.id).boss));
 /** Someone on the board. It shows what has been played so far, which may be a little behind the rules. */
 class Body {
   readonly root = new Container();
@@ -320,6 +320,8 @@ export interface SceneWatcher {
   given(): void;
   /** She gets up, and nobody has said anything to her. */
   herself(): void;
+  /** Four of them, and you know the way they walk. */
+  faces(): void;
   round(n: number): void;
   over(): void;
 }
@@ -777,6 +779,21 @@ export class BattleScene implements Scene {
         return 320;
       }
       case "spawn": {
+        if (e.why === "faces") {
+          // No horn. One after another, out of the dark, and yours is the last.
+          play("whisper");
+          this.dim = 3;
+          this.on.faces();
+          const ids = [...e.ids].reverse();
+          ids.forEach((id, i) => this.wait(500 + i * 650, () => {
+            const u = b.units.find((x) => x.id === id)!;
+            this.enter(u, 1);
+            play("step");
+            this.dim = Math.max(this.dim, 2);
+            if (i === ids.length - 1) { play("whisper"); this.watch(id, 1.5, 1700); }
+          }));
+          return 500 + ids.length * 650 + 2200;
+        }
         for (const id of e.ids) { const u = b.units.find((x) => x.id === id); if (u) this.enter(u, u.side === 0 ? -1 : 1); }
         play("horn");
         this.shake = 6;

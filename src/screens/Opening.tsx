@@ -194,19 +194,17 @@ function Road({ done }: { done(): void }) {
   const next = () => { play("page"); return down ? done() : setDown(true); };
   return (
     <>
-      {down && <Sky k="prologue" />}
+      {down && <Sky />}
       <Page key={`${down}`} text={t(`opening.${down ? "road" : "blank"}`)} next={next} className={down ? "" : "blank"} />
     </>
   );
 }
 
-type Evening = "aeris" | "dinner" | "buy";
-const EVENINGS: Evening[] = ["aeris", "dinner", "buy"];
-/** Four winters on: the inn, your own kitchen, and the last house on the road. */
+/** Four winters on: the inn, and your own kitchen. */
+const EVENINGS = ["aeris", "dinner"] as const;
 function Later({ you, name, done }: { you: ReturnType<typeof makeKeeper>; name: string; done(): void }) {
   const [n, setN] = useState(0);
   const at = EVENINGS[n];
-  const place = { aeris: "inn", dinner: "home", buy: "road" }[at];
   const last = n === EVENINGS.length - 1;
   const next = () => {
     if (last) { play("step"); return done(); }
@@ -216,8 +214,8 @@ function Later({ you, name, done }: { you: ReturnType<typeof makeKeeper>; name: 
   const text = fill(t(`opening.${at}`), { you: name });
   return (
     <>
-      {place === "inn" ? <InnRoom you={you} /> : place === "home" ? <HomeRoom you={you} /> : <Sky k="house" />}
-      <Page key={at} text={text} next={next} go={last ? "story.enter" : undefined} className={place === "road" ? "" : "inside"} />
+      {at === "aeris" ? <InnRoom you={you} /> : <HomeRoom you={you} />}
+      <Page key={at} text={text} next={next} go={last ? "story.enter" : undefined} className="inside" />
     </>
   );
 }
@@ -240,9 +238,9 @@ function HomeRoom({ you }: { you: ReturnType<typeof makeKeeper> }) {
   }, []);
   return null;
 }
-/** The Vale under its lights: the road down, and later the inn with nothing burning in it. */
-function Sky({ k }: { k: "prologue" | "house" }) {
-  useVigil({ k });
+/** The Vale under its lights, on the road down. */
+function Sky() {
+  useVigil({ k: "prologue" });
   return null;
 }
 

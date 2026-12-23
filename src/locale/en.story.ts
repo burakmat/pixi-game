@@ -220,7 +220,7 @@ export const story = {
   begin: "Light the fire", skip: "Skip", next: "Go on", enter: "Go inside", dark: "Dark, and not taken back: {names}.",
   now: "Now", seen: "What you know", hint: "Ask Kirel",
   goal: {
-    light: "The hall is dark. Put your ember in the hearth.",
+    light: "The house took all the money there was. The ember from that morning is still alight in its tin. Put it in the hearth.",
     hire: "You cannot do this alone, and nor can Kirel. Speak to the strangers at the bar. The first one is on the house.",
     send: "There is work in the marsh. Read the board, and send everyone you have.",
     end: "They are on their way. End the day, and be here when the night comes.",
@@ -344,6 +344,7 @@ export const story = {
   /** The first time that one of yours goes down in front of you, once you have begun to know what you could say. */
   fallen: ["{hero} is down", "It has gone very quiet. {hero} is lying face down, and you know how people lie when they are going to get up. This is not it.\n\nThere is something in your mouth. It has been in there for four years. It is two words, and you have said them once before.", "Every fire on the field goes out. {hero} gets up."], getUp: "Get up", hush: "Say nothing",
   given: "You put down the sword. You will not need it. You walk up to it with your arms open, as you would to a child who has woken in the night, and it is so surprised that it lets you.",
+  faces: "Four people come up the road. You know how each of them walks.",
   herself: "Aeris gets up. Nobody had said anything to her.",
   rally: "The door opens. Everyone comes out.", rallyOld: "The door opens. The Flamebearers come out.",
   end: {

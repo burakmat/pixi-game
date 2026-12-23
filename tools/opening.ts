@@ -20,5 +20,5 @@ await shoot(async (page, snap) => {
   await next("7-follow", 3500);
   await next("8-face", 3500);
   await next("9-strike", 250); await page.waitForTimeout(3500); await snap("a-blank");
-  for (const k of ["b-road", "c-aeris", "d-dinner", "e-buy", "f-hall"]) await next(k, 3500);
+  for (const k of ["b-road", "c-aeris", "d-dinner", "e-hall"]) await next(k, 3500);
 }, dir, { width, height });

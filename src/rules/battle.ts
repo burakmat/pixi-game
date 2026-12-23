@@ -147,7 +147,7 @@ export type BattleEvent =
   | { k: "save"; to: number; by?: number; how: "laststand" | "notyet" | "sworn" }
   | { k: "down"; id: number }
   | { k: "rise"; id: number; hp: number }
-  | { k: "spawn"; ids: number[]; why: "wave" | "adds" | "rally" | "bones"; old?: boolean }
+  | { k: "spawn"; ids: number[]; why: "wave" | "adds" | "rally" | "bones" | "faces"; old?: boolean }
   | { k: "phase"; id: number; left: number; as?: string }
   /** It is whole again. `n` counts the rounds of it. */
   | { k: "despair"; id: number; n: number }
@@ -1233,8 +1233,15 @@ function come(b: Battle, out: Out) {
   b.due?.shift();
   if (!wave) return;
   b.clock = b.round;
-  for (const u of wave) b.units.push(enter(b, u));
-  out.push({ k: "spawn", ids: wave.map((u) => u.id), why: "wave" });
+  // Four people you know. Each comes up opposite whoever they are, and nobody lifts a hand before they have been seen.
+  const faces = wave.some((u) => u.who?.startsWith("shade:"));
+  for (const u of wave) {
+    const own = faces && heroes(b).find((v) => u.who === `shade:${v.who}`);
+    if (own) u.tile = standing(b, Math.max(5, COLS - 1 - xOf(own.tile)), yOf(own.tile));
+    b.units.push(own ? u : enter(b, u));
+  }
+  out.push({ k: "spawn", ids: wave.map((u) => u.id), why: faces ? "faces" : "wave" });
+  if (faces) for (const v of heroes(b)) if (v.hp > 0 && !is(v, "stun")) Object.assign(v, { acted: false, walked: false, steps: lame(v) });
 }
 function settle(b: Battle, out: Out) {
   if (b.over) return;
@@ -1290,6 +1297,11 @@ export function forecast(b: Battle): Forecast {
     by.set(e.from, list);
   }
   return { hp: low, lost, by, ends: c.over };
+}
+/** The board after a move, as far as anybody can know it: without whoever the move would bring in. */
+export function known(after: Battle, now: Battle): Battle {
+  const here = new Set(now.units.map((u) => u.id));
+  return after.units.every((u) => here.has(u.id)) ? after : { ...after, units: after.units.filter((u) => here.has(u.id)) };
 }
 /** The same for one move, before it is made. */
 export function preview(b: Battle, id: number, move: string, to: number): Map<number, { n: number; hp: number; heal: number; broken?: boolean }> {

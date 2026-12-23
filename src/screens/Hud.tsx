@@ -11,7 +11,7 @@ import { rankOf } from "../rules/company";
 import { PROMISES } from "../content/promises";
 import { others } from "../rules/keeper";
 import { progress } from "../rules/promises";
-import { undecided, wageOf } from "../rules/people";
+import { maxHp, undecided, wageOf } from "../rules/people";
 import { isOpen } from "../rules/story";
 import type { Game } from "../rules/types";
 import { murmur } from "./Night";
@@ -34,11 +34,15 @@ export function goalText(g: Game): string {
   if (g.flags.beacons && beacons(g) < 6) return say("beacons");
   return say(g.seen.includes("whatYouKilled") ? "main3" : g.seen.includes("theGrave") ? "main2" : "main");
 }
+/** Hardly anybody can stand, there is a bed, and there is somebody at the bar who would take it. */
+const shorthanded = (g: Game) => isOpen(g, "bar") && g.day > 1 && g.candidates.length > 0 && g.gold > 150 && others(g).length < rosterCap(g) && g.roster.filter((a) => !a.questId && a.wounds < maxHp(a) / 2).length < 3 && !g.active.length;
 /** Something small that is worth doing now. */
 function errand(g: Game): string | undefined {
   if (g.day === 1) return isOpen(g, "board") ? undefined : t("goal.walk");
   const home = g.roster.filter((a) => !a.questId);
   if (g.board.some((q) => q.kind === "tourney")) return t("ui.ringSoon");
+  // The one thing that will not mend by waiting.
+  if (shorthanded(g)) return t("goal.hands");
   const eager = home.find((a) => a.points > 0 || undecided(a));
   if (eager && isOpen(g, "book") && g.day <= 20) return t("goal.learn", { name: first(eager.name) });
   if (isOpen(g, "hall") && g.day <= 14 && Object.values(g.rooms).every((r) => !r) && g.gold > 200) return t("goal.build");
@@ -123,7 +127,7 @@ export function Hud({ busy }: { busy: boolean }) {
       <div className="bottom">
         <nav>
           {can.board && <Button onClick={() => open("board")} title="Q"><Icon kind="board" /><span>{t("ui.board")}</span>{g.board.length > 0 && <em>{g.board.length}</em>}</Button>}
-          {can.bar && <Button onClick={() => open("bar")} title="H" className={can.board ? "" : "call"}><Icon kind="bar" /><span>{t("ui.bar")}</span>{g.candidates.length > 0 && others(g).length < rosterCap(g) && <em>{g.candidates.length}</em>}</Button>}
+          {can.bar && <Button onClick={() => open("bar")} title="H" className={can.board && !shorthanded(g) ? "" : "call"}><Icon kind="bar" /><span>{t("ui.bar")}</span>{g.candidates.length > 0 && others(g).length < rosterCap(g) && <em>{g.candidates.length}</em>}</Button>}
           {can.book && <Button sound="page" onClick={() => open("book")} title="B"><Icon kind="book" /><span>{t("ui.book")}</span>{news && <em className="hot">!</em>}</Button>}
           {can.hall && <Button onClick={() => open("hall")} title="R"><Icon kind="hall" /><span>{t("ui.hall")}</span>{isOpen(g, "tree") && treePoints(g) > 0 && <em className="hot">!</em>}</Button>}
           {can.world && <Button onClick={() => open("world")} title="G"><Icon kind="world" /><span>{t("ui.world")}</span></Button>}
