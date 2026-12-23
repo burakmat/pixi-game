@@ -4,13 +4,13 @@ import { here as inHouse } from "../rules/company";
 import { Container, Graphics, Sprite, Texture } from "pixi.js";
 import { LONG_NIGHT } from "../content/world";
 import { fill, list, t } from "../locale";
-import { adventurerFigure, DOLL_H, DOLL_W, hollowed, MARRA } from "../pixel/doll";
+import { adventurerFigure, DOLL_H, DOLL_W, hollowed } from "../pixel/doll";
 import { cat, plainTable, plainTavern, roundTable } from "../pixel/furniture";
 import { Px } from "../pixel/px";
 import { fire } from "../pixel/scenery";
 import { bannerPx, icon } from "../pixel/icons";
 import { frost } from "../pixel/scenery";
-import { steps } from "../rules/story";
+import { flame } from "../rules/story";
 import { emberMax } from "../rules/guild";
 import { bondOf, BOND_FRIEND, isKeeper, maxHp } from "../rules/people";
 import type { Adventurer, Game } from "../rules/types";
@@ -26,11 +26,9 @@ const ROWS = [246, 372];
 /** Two behind each table, so the table hides their legs and they read as sitting. */
 const SEATS = ROWS.flatMap((y) => COLUMNS.flatMap((x) => [{ x: x + 27, y: y + 13, row: y }, { x: x + 71, y: y + 13, row: y }]));
 const SEAT_ORDER = [2, 3, 0, 1, 4, 5, 8, 9, 6, 7, 10, 11];
-/** Where Marra stands: near the door, though she never looks at it. */
-const POST: P = [676, 200];
-/** And the old friends. Kirel has his back to a wall, and can see the door. */
+/** Where the old friends stand. Kirel has his back to a wall, and can see the door. */
 const POSTS: Record<StaffId, P> = { aeris: [150, 318], kirel: [812, 194], braneth: [598, 196], mavren: [398, 198], solira: [950, 262] };
-/** How far in the wet prints have come, one bargain at a time. */
+/** From the fire to the door and out: where you have trodden, since the leg. One more length of it for every time you said it. */
 const TRAIL: P[] = [[738, 184], [722, 194], [704, 200], [688, 208], [668, 209], [650, 212], [630, 211], [612, 208], [596, 204], [580, 200], [566, 194], [554, 187]];
 const STRANGERS: P[] = [[262, 322], [334, 322], [262, 398], [334, 398]];
 
@@ -180,7 +178,6 @@ export class Tavern implements Scene {
   private gloom: Graphics;
   private kindled = 0;
   private friends = new Map<string, Walker>();
-  private marra?: Walker;
   private prints = new Container();
   private rime: Sprite;
   private cold: Sprite;
@@ -234,7 +231,7 @@ export class Tavern implements Scene {
       if (p.y > 168) this.you.walk(WAYS.path([this.you.root.x, this.you.root.y], [p.x, p.y]));
     });
     // For tools/hall.ts, which cannot see who is sitting where.
-    if (import.meta.env.DEV) Object.assign(window, { hall: { people: () => [...this.people, ...this.strangers, ...this.friends, ...(this.marra ? [["marra", this.marra] as const] : []), ...(this.you ? [["you", this.you] as const] : [])].filter(([, w]) => !w.gone).map(([id, w]) => ({ id, x: w.root.x, y: w.root.y, seated: w.seated })) } });
+    if (import.meta.env.DEV) Object.assign(window, { hall: { people: () => [...this.people, ...this.strangers, ...this.friends, ...(this.you ? [["you", this.you] as const] : [])].filter(([, w]) => !w.gone).map(([id, w]) => ({ id, x: w.root.x, y: w.root.y, seated: w.seated })) } });
     addEventListener("keydown", this.press);
     addEventListener("keyup", this.release);
     addEventListener("blur", this.letGo);
@@ -266,10 +263,9 @@ export class Tavern implements Scene {
     if (Math.hypot(to[0] - this.you.root.x, to[1] - this.you.root.y) < 14) return there();
     this.you.walk(WAYS.path([this.you.root.x, this.you.root.y], to), there);
   }
-  private whois = (id: string) => (id === "marra" ? this.marra : this.friends.get(id) ?? this.people.get(id) ?? this.strangers.get(id));
+  private whois = (id: string) => this.friends.get(id) ?? this.people.get(id) ?? this.strangers.get(id);
   private spot(id: string): P | undefined {
     if (id in STANDS) return STANDS[id];
-    if (id === "marra") return this.marra && [this.marra.root.x - 38, this.marra.root.y + 4];
     const f = this.friends.get(id);
     if (f) return id === "aeris" ? STANDS.bar : [f.root.x + (f.root.x > 700 ? -38 : 38), f.root.y + 6];
     const s = this.strangers.get(id);
@@ -291,7 +287,7 @@ export class Tavern implements Scene {
     if (!this.awake) return void (this.nearest = undefined);
     let best: string | undefined;
     let far = REACH;
-    for (const id of [...this.people.keys(), ...this.strangers.keys(), ...this.friends.keys(), ...(this.marra ? ["marra"] : []), ...Object.keys(STANDS)]) {
+    for (const id of [...this.people.keys(), ...this.strangers.keys(), ...this.friends.keys(), ...Object.keys(STANDS)]) {
       const p = this.spot(id);
       const d = p ? Math.hypot(p[0] - you.root.x, p[1] - you.root.y) + (id in STANDS ? 8 : 0) : Infinity;
       if (d < far) [best, far] = [id, d];
@@ -442,7 +438,7 @@ export class Tavern implements Scene {
       s.position.set(x, y);
       this.banners.addChild(s);
     }
-    const late01 = g.flags.after ? 0.1 : g.day / LONG_NIGHT;
+    const late01 = g.day / LONG_NIGHT;
     // From candle-warm to moon-cold as the nights go by.
     const mix = (a: number, b: number) => Math.round(a + (b - a) * late01);
     this.shade.tint = (mix(196, 112) << 16) | (mix(170, 112) << 8) | mix(164, 150);
@@ -478,18 +474,8 @@ export class Tavern implements Scene {
     if (!old && !first || old?.gone) w.walk(WAYS.path(DOOR, START));
   }
   private youKey = "";
-  /** Marra, and what the bargains have left on the floor. */
+  /** The old friends, and what your bad leg leaves on the floor. */
   private house(g: Game) {
-    const here = !!g.flags.lit && !g.flags.marraGone;
-    if (here && !this.marra) {
-      const w = new Walker({ ...MARRA, id: "marra" }, "marra", POST, () => this.visit("marra"), (on) => this.on.name(on && !w.busy ? { x: w.root.x, y: w.root.y - w.tall - 4, text: MARRA.name } : undefined));
-      w.face(-1);
-      this.marra = w;
-      this.floor.addChild(w.root);
-    } else if (!here && this.marra) {
-      this.marra.root.destroy({ children: true });
-      this.marra = undefined;
-    }
     for (const id of inHouse(g)) {
       // Nobody is standing about before there is a fire to stand by.
       if (!g.flags.lit || this.friends.has(id)) continue;
@@ -500,8 +486,8 @@ export class Tavern implements Scene {
       this.floor.addChild(w.root);
     }
     this.prints.removeChildren();
-    TRAIL.slice(0, steps(g) * 3).forEach(([x, y], i) => {
-      const n = new Graphics().ellipse(0, 0, 4.5, 2.2).fill({ color: 0x0c1418, alpha: 0.75 }).ellipse(-5.5, 0, 1.8, 1.4).fill({ color: 0x0c1418, alpha: 0.75 }).ellipse(0.5, -0.6, 2.4, 0.8).fill({ color: 0x7fe0cc, alpha: 0.35 });
+    TRAIL.slice(0, flame(g) * 3).forEach(([x, y], i) => {
+      const n = new Graphics().ellipse(0, 0, 4.5, 2.2).fill({ color: 0x0c080c, alpha: 0.8 }).ellipse(-5.5, 0, 1.8, 1.4).fill({ color: 0x0c080c, alpha: 0.8 }).ellipse(0.5, -0.4, 2, 0.7).fill({ color: 0xff9a44, alpha: 0.5 });
       n.position.set(x, y + (i % 2 ? 4 : -3));
       n.rotation = 0.15;
       this.prints.addChild(n);
@@ -578,7 +564,6 @@ export class Tavern implements Scene {
     this.kindled = Math.min(1, Math.max(0, this.kindled + (lit ? dt / 2400 : -1)));
     this.gloom.alpha = lit ? 0.9 * (1 - this.kindled) ** 1.6 : 0.9;
     this.lights.alpha = lit ? this.kindled : 0.16 + beat;
-    this.marra?.update(dt);
     for (const w of this.friends.values()) w.update(dt);
     if (lit && this.kindled < 0.7 && Math.random() < dt / 24) this.motes.add({ x: FIRE[0] + rand(-12, 12), y: FIRE[1] + rand(0, 14), vx: rand(-60, 60), vy: rand(-130, -30), gravity: 40, wave: 20, life: rand(700, 1900), size: rand(2, 4), color: Math.random() > 0.5 ? 0xffc050 : 0xff8a34, add: true });
     const heat = g ? 0.72 + 0.28 * Math.min(1, g.embers / 3) : 1;

@@ -9,7 +9,7 @@ import { askingPrice, bannerSlots, build, buy, canWear, cleanse, equip, hang, hi
 import { mayGo, others } from "./keeper";
 import { autoSpend, isKeeper, itemMods, levelOf, maxHp, openPath, openSkillTier } from "./people";
 import { canSend, partyLimit, setupFor } from "./quests";
-import { agentCost, agentIn, grow, hearthCost, inYard, relight, nextNodes, spy, train, treePoints } from "./lodge";
+import { agentCost, agentIn, beacon, beaconCost, grow, inYard, nextNodes, spy, train, treePoints } from "./lodge";
 import { CLASS } from "../content/people";
 import { here, promote, staffCost } from "./company";
 import { pick } from "./rng";
@@ -38,7 +38,7 @@ export function playDay(g: Game, skill = 1) {
   if (treePoints(g) > 0) for (const n of nextNodes(g)) grow(g, n);
   if (skill > 0 && g.rooms.yard) for (const a of [...others(g)].sort((x, y) => levelOf(y) - levelOf(x))) if (!a.train && inYard(g).length < 3) train(g, a.id, CLASS[a.cls].main);
   if (skill > 0 && g.gold > payroll(g) * 4 && !agentIn(g) && g.gold > agentCost(g)) spy(g, "wolf", g.day % 8 < 4 ? "spoil" : "look");
-  while (g.flags.after && g.gold - (hearthCost(g) ?? Infinity) > payroll(g) * 4 && relight(g));
+  while (g.flags.beacons && g.gold - (beaconCost(g) ?? Infinity) > payroll(g) * 4 && beacon(g));
   if (skill < 0 && answer(g, pick(g, [...ANSWERS]))) return playDay(g, skill);
   outfit(g);
   while (isOpen(g, "banners") && g.hung.length < bannerSlots(g) && g.banners.some((b) => !g.hung.includes(b))) hang(g, g.banners.find((b) => !g.hung.includes(b))!);
@@ -69,7 +69,7 @@ export function playDay(g: Game, skill = 1) {
     while (g.pending.length && !g.over) resolve(g, skill);
     return;
   }
-  const rank = (q: Quest) => (q.kind === "boss" ? 500 : q.kind === "hollow" ? 260 : q.kind === "reclaim" ? 200 : q.kind === "truth" ? 400 : q.kind === "tale" ? 300 : q.kind === "tourney" ? 180 : 0) + q.gold / q.days + g.regions[q.region].threat + (q.kind === "delve" ? 70 : 0);
+  const rank = (q: Quest) => (q.kind === "boss" ? 500 : q.kind === "hollow" ? 260 : q.kind === "reclaim" ? 200 : q.kind === "tale" ? 300 : q.kind === "tourney" ? 180 : 0) + q.gold / q.days + g.regions[q.region].threat + (q.kind === "delve" ? 70 : 0);
   for (const q of [...g.board].sort((a, b) => rank(b) - rank(a))) {
     const party = pickParty(g, q);
     if (q.hero && !party.some((a) => a.id === q.hero)) continue;
@@ -112,7 +112,7 @@ function resolve(g: Game, skill: number) {
   if (p.t === "outcome" || p.t === "omen" || p.t === "chapter" || p.t === "opening") return void g.pending.shift();
   if (p.t === "battle") {
     const q = g.active.find((x) => x.id === p.questId)!;
-    const last = q.kind === "boss" || q.kind === "siege" || q.kind === "truth";
+    const last = q.kind === "boss" || q.kind === "siege";
     const b = finish(startBattle(setupFor(g, q, partyOf(g, q))), skill > 0, last ? 0 : 1);
     return void finishBattle(g, q.id, b);
   }
@@ -137,16 +137,16 @@ function resolve(g: Game, skill: number) {
       if (!who) return;
       s += (checkOdds(checkBonus(who, c.check.stat), checkDc(g, p, c)) - 45) / 25;
     }
-    s += c.win.reduce((x, e) => x + ("n" in e ? (["wound", "corruption", "threat", "days"].includes(e.k) ? -e.n / 15 : e.n / 25) : e.k === "turn" || e.k === "leave" || e.k === "bargain" || e.k === "die" || (e.k === "promise" && e.id === "lose") || (e.k === "mood" && e.id !== "pride") ? -4 : 1.5), 0);
+    s += c.win.reduce((x, e) => x + ("n" in e ? (["wound", "corruption", "threat", "days"].includes(e.k) ? -e.n / 15 : e.n / 25) : e.k === "turn" || e.k === "leave" || e.k === "wish" || e.k === "die" || (e.k === "promise" && e.id === "lose") || (e.k === "mood" && e.id !== "pride") ? -4 : 1.5), 0);
     if (s > score) [score, best] = [s, i];
   });
   if (!resolveEvent(g, best)) throw new Error(`stuck on event ${p.event}`);
 }
 
 /** `until` stops early, which gives later screens a lived-in guild to show. */
-export function playGame(seed: number, difficulty: Difficulty = "true", skill = 1, until = 99): Game {
+export function playGame(seed: number, difficulty: Difficulty = "true", skill = 1, until = 999): Game {
   const g = newGame(seed, "Bot", difficulty);
-  for (let i = 0; i < 60 && !g.over && g.day < until; i++) {
+  for (let i = 0; i < 200 && !g.over && g.day < until; i++) {
     playDay(g, skill);
     if (g.over) break;
     if (canEndDay(g)) endDay(g);

@@ -2,9 +2,9 @@
  * Sheet music. One token is one step: a note, `D3+A3` for several at once, `.` for silence.
  * `*8` after any of them makes it last eight steps. `|` is only there for the eye.
  *
- * Everything is on D. The theme is the mother's question, five rising notes, D E F A B, left hanging on
- * the sixth. It is whole only in `title`; other songs get a piece of it. In `dawn` the F is sharp and the
- * question gets its last note, D: the only place in the game where the home chord is major.
+ * Everything is on D. The theme is the Flamebearers' song, five rising notes, D E F A B, and then nothing: that is where the
+ * last verse should be. Other songs get a piece of it. In `flame` it goes on to the sixth, high D, for the first time.
+ * In `dawn` it does so quietly, and the F is sharp: the only place in the game where the home chord is major.
  */
 export type Voice = "gut" | "bow" | "dig" | "gurdy" | "flute" | "voice" | "choir" | "horn" | "bell" | "breath" | "drum";
 export interface Song {
@@ -22,11 +22,14 @@ const dig = (root: string, up: string, bite: string) => `${root} . ${root} ${roo
 const onD = dig("D2", "F2", "D#2"), onBb = dig("A#1", "D2", "C2"), onG = dig("G1", "A#1", "A1"), onA = dig("A1", "C2", "A#1");
 const SEVEN = "D . t . D . t . D . . t . . | D . t . D . t D D . t t . t";
 
+// The gallop under the flame.
+const ride = (r: string, up: string) => x(2, `${r} . ${r} ${r} . ${r} ${r} . ${r} . ${up} ${up} . ${r} ${up} .`);
+
 const MARCH = "D2 D2 . D2 D2 . D2 D2 . D2 D#2 . D#2 . F2 .";
 const marchOn = (root: string, bite: string) => MARCH.replaceAll("D#2", bite).replaceAll("F2", bite).replace(/\bD2/g, root);
 
 export const SONGS: Record<string, Song> = {
-  // The question, asked by a voice and then by a viol. Nobody answers.
+  // The song, as far as anybody can sing it.
   title: {
     rate: 2, gain: 1,
     tracks: [
@@ -134,16 +137,34 @@ export const SONGS: Record<string, Song> = {
     ],
   },
 
-  // She starts to ask, and thinks better of it.
-  whisper: {
-    rate: 2, gain: 1.6,
+  // Aeris, in the next room, with the lute. She gets as far as she always does.
+  verse: {
+    rate: 2, gain: 1.35,
     tracks: [
-      { voice: "voice", gain: 0.45, play: ".*8 D4*3 E4*3 F4*10 | .*20 | E4*3 F4*3 D4*10 | .*16 | D#4*9 .*19" },
-      { voice: "breath", gain: 0.6, play: ".*4 i*4 .*16 o*7 .*9 i*4 .*16 o*7 .*5 i*4 .*9 o*8 .*11" },
+      { voice: "voice", gain: 0.42, play: ".*16 | D4*2 E4*2 F4*4 | A4*2 B4*8 .*6 | .*8 | A4*2 G4*2 F4*4 | E4*3 F4*1 D4*10 .*2 | D4*2 E4*2 F4*4 | A4*2 B4*10 .*4 | .*24" },
+      { voice: "gut", gain: 0.85, play: "D2*2 A2*2 D3*4 | D2*2 A2*2 F3*4 | D2*2 A2*2 D3*4 | F2*2 C3*2 F3*4 | G2*4 D3*4 | A#1*2 F2*2 D3*4 | F2*2 C3*6 | A1*2 E2*2 C3*4 | D2*8 | D2*2 A2*2 D3*4 | G2*2 D3*14 | .*24" },
+      { voice: "gurdy", gain: 0.05, play: "D2+A2*88 .*24" },
+      { voice: "breath", gain: 0.5, play: ".*12 i*4 .*36 i*4 .*36 o*8 .*12" },
+      { voice: "bell", gain: 0.3, far: true, play: ".*92 G#2*20" },
     ],
   },
 
-  // The question again, with the light on, and then the note it was waiting for.
+  // "Get up." Everything that was ever left out of the song, at once.
+  flame: {
+    rate: 7.2, gain: 0.95,
+    tracks: [
+      { voice: "drum", gain: 0.8, play: `B*16 B*16 | ${x(6, "B*6 B*6 B*4 | B*6 B*6 B*2 B*2")} | B*8 B*8 B*4 B*4 B*4 B*4` },
+      { voice: "drum", gain: 0.5, play: `${x(3, "D . . D . . D . t . D . . t D . | D . t D . t D . t . D t D t t t")} | ${x(5, "D . t D . t D t t . D t D t D t | D . t D . t D t D D t t D t t t")}` },
+      { voice: "dig", gain: 0.4, play: `${ride("D2", "A2")} | ${ride("A#1", "F2")} | ${ride("F2", "C3")} | ${ride("C2", "G2")} | ${ride("D2", "A2")} | ${ride("G1", "D2")} | ${ride("A#1", "F2")} | ${ride("A1", "E2")}` },
+      { voice: "choir", gain: 0.36, play: "D3+A3+D4*30 .*2 | A#2+F3+D4*30 .*2 | F3+C4+F4*30 .*2 | C3+G3+E4*30 .*2 | D3+A3+F4*30 .*2 | G2+D3+B3*30 .*2 | A#2+F3+D4*30 .*2 | A2+E3+C#4*28 .*4" },
+      { voice: "horn", gain: 0.2, play: "D3*4 E3*4 F3*8 A3*16 | .*32 | A3*8 F3*8 C4*16 | .*32 | D3*4 E3*4 F3*8 A3*16 | B3*30 .*2 | D4*24 C4*8 | A3*16 C#4*14 .*2" },
+      { voice: "voice", gain: 0.5, play: ".*32 | D4*8 F4*8 A4*14 .*2 | C5*8 A4*8 F4*14 .*2 | E4*8 G4*8 C5*14 .*2 | D4*4 E4*4 F4*8 A4*16 | B4*30 .*2 | D5*30 .*2 | C#5*16 A4*14 .*2" },
+      { voice: "bow", gain: 0.13, play: ".*128 | A4*32 | G4*16 B4*16 | A#4*16 F4*16 | E4*16 G4*14 .*2" },
+      { voice: "bell", gain: 0.45, play: "D3*64 | F3*64 | D3*32 G2*32 | A#2*32 A2*32" },
+    ],
+  },
+
+  // The song again, with the light on, and all of it.
   dawn: {
     rate: 2, gain: 1,
     tracks: [

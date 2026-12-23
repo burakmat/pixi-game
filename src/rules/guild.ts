@@ -19,7 +19,7 @@ export { guildLevel };
 export const rosterCap = (g: Pick<Game, "rep" | "tree">) => 4 + Math.min(6, guildLevel(g)) + (has(g, "rest") ? NODE.rest.beds : 0);
 export const bannerSlots = (g: Game) => 1 + Math.floor(Math.min(6, guildLevel(g)) / 2);
 export { log };
-export const emberMax = (g: Pick<Game, "rooms" | "flags" | "favor" | "tree">) => 3 + g.rooms.hearth + (has(g, "coals") ? NODE.coals : 0) + (standsBy(g, "college") ? 1 : 0) + (g.flags["origin:lamplighter"] ? 1 : 0) - (g.flags.lostCoal ?? 0);
+export const emberMax = (g: Pick<Game, "rooms" | "flags" | "favor" | "tree">) => 3 + g.rooms.hearth + (has(g, "coals") ? NODE.coals : 0) + (standsBy(g, "college") ? 1 : 0) + (g.flags["origin:lamplighter"] ? 1 : 0);
 
 export function turnHollow(g: Game, a: Adventurer, region: RegionId = "deep") {
   g.roster = g.roster.filter((x) => x !== a);
@@ -39,7 +39,7 @@ export function hollowsStir(g: Game) {
 
 const find = (g: Game, id: string) => g.roster.find((a) => a.id === id);
 
-/** Marra pays for the first one. After that Kirel does the talking. */
+/** Aeris stands the first one a drink. After that Kirel does the talking. */
 export const askingPrice = (g: Game, a: Adventurer) => (isOpen(g, "board") ? Math.round(hireCost(a) * (a.from ? AGENT.fee : 1) * (1 - SCOUT.haggle[rankOf(g, "kirel")] / 100)) : 0);
 /** Mavren stands at the counter for you, both ways. */
 export const shopPrice = (g: Game, i: Item) => Math.round(priceOf(i) * (1 - TRADER.off[rankOf(g, "mavren")] / 100));
@@ -48,7 +48,7 @@ export function hire(g: Game, id: string): boolean {
   const a = g.candidates.find((c) => c.id === id);
   if (!a || !isOpen(g, "bar") || g.gold < askingPrice(g, a) || others(g).length >= rosterCap(g)) return false;
   g.gold -= askingPrice(g, a);
-  if (!isOpen(g, "board")) g.pending.push({ t: "event", event: "marraBoard" });
+  if (!isOpen(g, "board")) g.pending.push({ t: "event", event: "theBoard" });
   g.candidates = g.candidates.filter((c) => c !== a);
   a.joined = g.day;
   if (a.from) {
@@ -143,7 +143,7 @@ export function setPay(g: Game, id: string, pay: Adventurer["pay"]): boolean {
   return true;
 }
 export const cleanseBy = (g: Game) => (originOf(g) === "witch" ? 34 : 22) + TEACHER.cleanse[rankOf(g, "solira")] + (standsBy(g, "temple") ? 10 : 0);
-/** An ember burned over someone eats into what the Whisper has of them. */
+/** An ember burned over someone eats into what the dark has of them. */
 export function cleanse(g: Game, id: string): boolean {
   const a = find(g, id);
   if (!a || !isOpen(g, "cleanse") || a.questId || g.embers < 1 || a.corruption <= cleanest(a)) return false;

@@ -1,12 +1,17 @@
+import { COMPANY } from "../content/company";
 import type { RaceId } from "../rules/types";
 import { beast, boar, gazer, spider, wolf, yeti } from "./beasts";
+import { COMPANY_DRESS } from "./company";
 import { dress, type Figure, type Outfit } from "./dress";
+import { packFace } from "./face";
 import * as G from "./garb";
 import * as H from "./heads";
-import type { Look } from "./look";
+import { KEEPER_DRESS } from "./keepers";
+import { lookOf, type Look } from "./look";
 import { C, R } from "./palette";
 import { blob, ellipse, fray, noise, Px, ramp, rect, type Ramp } from "./px";
 import { DOLL_H, DOLL_W, GROUND, Pen, rigOf, type P, type Rig } from "./rig";
+import { gilded } from "./tints";
 import { weaponPx, type Arms } from "./weapons";
 
 const flat = { round: undefined, depth: 1 } as const;
@@ -271,49 +276,134 @@ export function enemyFigure(key: string): Figure {
         hat: (d) => { const { hx, hy } = d.r; d.poly(steel, [[hx - 6, hy + 8], [hx - 8, hy + 2], [hx - 7.4, hy - 5], [hx - 3, hy - 10], [hx + 3, hy - 10], [hx + 7, hy - 5], [hx + 7.4, hy - 2], [hx - 1, hy - 2.4], [hx - 2, hy + 7]], { round: 2 }); d.limb(steel, [[hx - 5, hy - 10, 2], [hx + 5, hy - 7.4, 2]], flat); d.dots(PIT, [at(hx - 1), at(hy)], [at(hx + 1), at(hy)], [at(hx + 3), at(hy)], [at(hx), at(hy - 1)], [at(hx + 4), at(hy - 1)]); cold(d, hx, hy).dots("#a8fff0", [at(hx + 4), at(hy)]).dots("#5cb4a8", [at(hx), at(hy + 1)], [at(hx + 4), at(hy + 1)]); },
         over: (d) => { H.scarf(d, cloth("#7c4840"), { tail: 14 }); G.pauldron(d, steel, -1, 1.6); rime(d, 14, 60, 5, 0.3); }, front: (d) => { G.pauldron(d, steel, 1, 1); rime(d, 30, 46, 6, 0.3); } });
     }
-    case "warden": {
+    // What Kirel is afraid of, and it is only himself, with somebody over his shoulder.
+    case "digger": {
+      const [coat, shroud, blue, clay] = [cloth("#34303c"), ramp("#a89c86", 0.4), ramp("#2f5470", 0.45), cloth("#4c382a")];
+      return dress(look("#94867c", { hair: "#1c181e", style: 0 }), { rig: { cx: 33, hip: 53, waist: 45, sh: 28, sw: 11, ww: 7.6, hw: 8, hx: 42, hy: 23, hr: 5.4, hh: 7.4, leg: 6.4, arm: 6, gait: 16, hand: [24, 1], off: [-7, -8] }, cloth: coat, legs: C.soot, boots: C.hide, bootTall: 16, sleeve: coat, offSleeve: coat, glove: clay, offGlove: clay, bare: 0.5, upper: coat, headLast: true, noFace: true, arms: { kind: "spade", metal: ramp("#6c6864", 0.4), wood: C.hide, fist: clay, fistSize: 2.6, size: 1.25, tilt: 4 },
+        back: (d) => { const s = d.stride * 2; d.fill(fray(blob(d.mask(), [22, 30], [42, 28], [46, 60], [42, 77], [14 - s, 79], [16, 52]), 5, 6, 2), G.flat(coat, 1).map((c, i) => (i ? c : coat[0])) as Ramp); },
+        mid: (d) => { G.skirt(d, coat, { hem: 72, flare: 4, open: true, torn: 4, folds: 3 }); G.soil(d, clay, 62, 81, 4, 0.7); },
+        body: (d) => { G.belt(d, C.rope); d.seam(coat[4], [36, 32], [35, 44]); },
+        over: (d) => { // She weighs nothing. That is the worst part.
+          d.limb(shroud, [[14, 30, 8], [24, 25, 10], [36, 23, 8]]); d.limb(shroud, [[14, 31, 8], [9, 44, 6], [8, 52, 4]]); d.limb(shroud, [[36, 23, 7], [42, 32, 5]]);
+          for (const [x, y] of [[17, 25], [23, 22], [30, 20]] as P[]) d.seam(shroud[1], [x, y], [x - 2, y + 9]); d.seam(shroud[0], [6, 40], [12, 42]).seam(shroud[0], [6, 47], [11, 48]);
+          d.limb(blue, [[17, 32, 4], [15, 44, 3.4], [16, 51, 3]]); d.limb(ramp("#c8b8a8"), [[16, 52, 2.4], [17, 57, 1.6]], flat); d.fill(fray(blob(d.mask(), [6, 50], [11, 50], [12, 62], [8, 67], [5, 60]), 5, 3), ramp("#6c3420", 0.4), { grain: 0.24 });
+        },
+        hat: (d) => { const { hx, hy } = d.r; H.hood(d, coat, { peak: 3, cowl: 2 }); d.blob(ramp(PIT), [[hx - 2, hy - 4], [hx + 3, hy - 5], [hx + 6, hy], [hx + 4, hy + 7], [hx, hy + 6]], mark); cold(d, hx + 1, hy).dots("#a8fff0", [at(hx + 5), at(hy)]); },
+        front: (d) => { const [x, y] = d.r.hand; for (const [i, j] of [[-3, 5], [0, 8], [-1, 12], [3, 6]] as P[]) d.dots(clay[3], [at(x + i), at(y + j)]); } });
+    }
+    // A cage of lamps with an abbot under it. Only one of them is ever full.
+    case "lampwright": {
+      const [robe, gold, white] = [ramp("#b4aa94", 0.4), ramp("#b08c40", 0.6), ramp("#e8f4ff", 0.9)];
+      return dress(look("#c8a890", { hair: "#cac4bc", beard: 3 }), { rig: { cx: 34, hip: 57, waist: 50, sh: 36, sw: 7.6, ww: 6, hw: 7, hx: 43, hy: 34, hr: 5, hh: 6.8, arm: 4.8, lean: 3, hand: [18, -2], off: [-2, 4] }, cloth: robe, long: true, bell: 5, noHair: true, arms: { kind: "lamppole", metal: white, trim: gold, size: 1.15 },
+        back: (d) => { // The thirteenth, on his back, in the frame he built for it.
+          const s = d.stride; for (const x of [6, 28]) d.limb(gold, [[x, 14, 2], [x + 3, 62, 2]], flat); for (const y of [14, 38, 60]) d.limb(gold, [[5, y, 2], [31, y, 2]], flat); d.poly(gold, [[5, 14], [17, 2], [30, 14]], flat); d.oval(gold, 17, 3, 2.4, 2.4, flat);
+          d.box(ramp("#5c7c94", 0.5), 9, 17, 17, 20, mark); d.blob(white, [[17, 17], [22, 27], [20, 34], [14, 35], [11, 28]], flat); d.shine(17, 27, 30, "#d8ecff", 0.75);
+          for (const [x, y, k] of [[9, 47, 1], [17, 51, 1.1], [25, 46, 1]] as [number, number, number][]) { d.line(R.iron, x, 39, x, y - 5, 1); G.lantern(d, x, y, k, ramp("#2c3440", 0.4)); }
+          d.blob(robe, [[26, 40], [40, 38], [44, 70], [36, 81], [16 - s, 81], [22, 60]]); },
+        mid: (d) => { G.skirt(d, robe, { hem: 81, flare: 6, folds: 5, trim: gold }); },
+        body: (d) => { G.belt(d, C.rope); G.strap(d, R.leather, { w: 3 }); G.strap(d, R.leather, { w: 3, back: true }); const { cx, waist } = d.r; d.poly(ramp("#d8c078", 0.5), [[cx + 1, 38], [cx + 5, 38], [cx + 8, 78], [cx + 1, 78]], flat); for (const y of [54, 62, 70]) d.oval(gold, cx + 4, y, 1.4, 1.4, flat); G.key(d, cx - 5, waist + 3, 10, gold); G.soil(d, C.soot, 66, 81, 6, 0.5); },
+        hat: (d) => { const { hx, hy } = d.r; for (const [x, y] of [[-5, 1], [-5.4, 4], [-4, 7]] as P[]) d.oval(d.l.hair, hx + x, hy + y, 2, 2, flat); d.dots("#ffffff", [at(hx), at(hy)], [at(hx + 4), at(hy)]).dots(C.soot[1], [at(hx + 1), at(hy + 2)], [at(hx + 4), at(hy + 2)]); d.oval(gold, hx - 1, hy - 9, 7, 1.6, flat); } });
+    }
+    // He has built the end of the year, and stands in front of it.
+    case "daykeeper": {
+      const [robe, gold, dial] = [ramp("#2c3a58", 0.45), ramp("#c49c48", 0.65), ramp("#c8bc9c", 0.45)];
+      return dress(look("#c4b4a8", { hair: "#dcd8d4", beard: 0, style: 1, race: "elf" }), { rig: { cx: 34, hip: 51, waist: 42, sh: 30, sw: 6.4, ww: 4.6, hw: 6, hx: 37, hy: 21, hr: 4.8, hh: 7, arm: 4.2, hand: [20, -5], off: [-14, -2] }, cloth: robe, long: true, bell: 5, sleeve: robe, arms: { kind: "needle", metal: gold, trim: gold, size: 1.35 },
+        back: (d) => { // Thirteen hours on it, and one hand.
+          const [x, y, r] = [29, 25, 23]; const ring = (o: number, i: number) => ellipse(d.mask(), x, y, o, o).cut(ellipse(d.mask(), x, y, i, i)); d.fill(ring(r, r - 5), dial, { round: 2 }); d.fill(ring(r - 5, r - 6.4), gold, flat); d.fill(ring(r + 1, r - 0.6), gold, flat);
+          for (let i = 0; i < 13; i++) { const a = (i * Math.PI * 2) / 13 - Math.PI / 2; const [c, s] = [Math.cos(a), Math.sin(a)]; d.limb(i ? C.soot : C.red, [[x + c * (r - 4), y + s * (r - 4), 1.6], [x + c * (r - 1.4), y + s * (r - 1.4), 1.6]], mark); }
+          for (const a of [-2.3, -0.4, 2.6]) d.limb(gold, [[x, y, 1.6], [x + Math.cos(a) * (r - 6), y + Math.sin(a) * (r - 6), 1.6]], flat);
+          G.cape(d, ramp("#1e2840", 0.4), { hem: 81, wide: 5, blow: 2 }); },
+        mid: (d) => { G.skirt(d, robe, { hem: 81, flare: 6, folds: 5, trim: gold }); },
+        body: (d) => { const { cx, sh, waist } = d.r; G.mantle(d, ramp("#566a8c", 0.45), { low: 9, wide: 2, trim: gold }); G.belt(d, gold, gold); d.chain(gold, [cx - 5, waist + 2], [cx + 1, waist + 9], [cx + 6, waist + 2]); d.oval(dial, cx + 1, waist + 11, 2.6, 2.6, { round: 1 }); void sh; },
+        carry: (d, x, y) => { d.poly(ramp("#9cb8c4", 0.7), [[x - 4, y - 9], [x + 4, y - 9], [x + 0.6, y - 1], [x + 4, y + 7], [x - 4, y + 7], [x - 0.6, y - 1]], flat); d.poly(R.snow, [[x - 3, y + 7], [x, y + 3], [x + 3, y + 7]], mark); d.box(gold, x - 5, y - 11, 11, 2, flat); d.box(gold, x - 5, y + 7, 11, 2, flat); },
+        hat: (d) => { const { hx, hy } = d.r; d.dots("#d8f0ff", [at(hx), at(hy)], [at(hx + 4), at(hy)]); d.limb(gold, [[hx - 6, hy - 4, 1.4], [hx + 5, hy - 5, 1.4]], flat); d.oval(gold, hx + 4.6, hy, 2.2, 2.2, flat); d.dots("#e8f8ff", [at(hx + 4), at(hy)], [at(hx + 5), at(hy)]); } });
+    }
+    // White, and never once worn. It was made for whoever is next.
+    case "chosen": {
+      const [white, gold, cape] = [ramp("#c8ccd0", 0.6), ramp("#dcae44", 0.7), ramp("#7c2430", 0.45)];
+      return dress(look("#d8b090"), { rig: { cx: 32, hip: 52, waist: 43, sh: 26, sw: 12, ww: 7, hw: 8, hx: 36, hy: 17, hr: 6, hh: 7.6, leg: 7, arm: 7, gait: 18, hand: [24, 2], off: [-18, 5] }, cloth: white, legs: white, boots: white, bootTall: 18, sleeve: white, glove: white, noHair: true, noEars: true, noFace: true, arms: { kind: "greatsword", metal: ramp("#e4ecf4", 0.7), trim: gold, fist: white, fistSize: 2.6, size: 1.12, tilt: 5 },
+        back: (d) => { G.cape(d, cape, { hem: 81, wide: 10, blow: 4 }); },
+        mid: (d) => { G.skirt(d, white, { hem: 66, flare: 3, open: true, folds: 4, trim: gold }); d.poly(cape, [[29, 46], [37, 46], [38, 74], [28, 74]]); d.seam(gold[3], [28, 73], [38, 73]); },
+        body: (d) => { G.plate(d, white, gold, { tasset: 5 }); const { cx, sh } = d.r; // The first place on the list, beaten into his chest.
+          for (let i = 0; i < 13; i++) { const a = (i * Math.PI * 2) / 13 - Math.PI / 2; d.limb(gold, [[cx + 1 + Math.cos(a) * 3, sh + 9 + Math.sin(a) * 3, 1.4], [cx + 1 + Math.cos(a) * 6.4, sh + 9 + Math.sin(a) * 6.4, 1]], flat); } d.oval(gold, cx + 1, sh + 9, 2.6, 2.6, { round: 1 }); G.belt(d, gold, gold); },
+        hat: (d) => { const { hx, hy } = d.r; H.helm(d, "great", white, gold); for (const k of [-1, 1]) for (const [i, l] of [[0, 15], [3, 12], [6, 8]]) d.poly(white, [[hx + k * 6, hy - 3 + i], [hx + k * (10 + i * 0.4), hy - 3 - l], [hx + k * 8.4, hy + i]], flat); d.poly(cape, [[hx - 2, hy - 8], [hx + 1, hy - 17], [hx + 3, hy - 8]], flat); d.dots("#fff0c0", [at(hx + 1), at(hy - 1)], [at(hx + 4), at(hy - 1)]); },
+        over: (d) => G.pauldron(d, white, -1, 4, gold), front: (d) => { G.pauldron(d, white, 1, 3.4, gold); } });
+    }
+    // He held one, and put it down. His hands have not found out.
+    case "oldBearer": {
       const [coat, iron] = [cloth("#3e4450"), ramp("#58626c", 0.5)];
-      return figure(look("#7c8c90", { hair: "#98a4a8" }), { cx: 32, hip: 52, waist: 43, sh: 23, sw: 14, ww: 9, hw: 10, hx: 40, hy: 17, hr: 6, hh: 7.6, leg: 7, arm: 7, gait: 18, hand: [27, 5], off: [-20, 10] }, (d) => {
+      return figure(look("#7c8c90", { hair: "#98a4a8" }), { cx: 32, hip: 52, waist: 43, sh: 23, sw: 13, ww: 9, hw: 10, hx: 38, hy: 18, hr: 6, hh: 7.6, leg: 7, arm: 7, gait: 18, hand: [21, -1], off: [13, 5] }, (d) => {
         const { cx, hx, hy, off, hand } = d.r; const s = d.stride * 2;
         d.fill(fray(blob(d.mask(), [cx - 13, 26], [cx, 20], [cx + 13, 28], [cx + 14, 64], [cx + 10, 78], [cx - 18 - s, 79], [cx - 18, 50]), 4, 4, 2), G.flat(coat, 1).map((c, i) => (i ? c : coat[0])) as Ramp);
         for (const k of [-1, 1]) { const f = cx + k * (8 + d.stride * 3); d.limb(C.soot, [[cx + k * 5, 52, 8], [f, 78, 6]]); d.poly(C.soot, [[f - 4, 77], [f + 3, 77], [f + 7, GROUND], [f - 4, GROUND]], flat); }
-        d.limb(coat, [[cx - 13, 29, 9], [off[0] - 1, 42, 8], [off[0], off[1] - 2, 8]]); d.oval(d.l.skin, off[0], off[1] + 2, 3, 3, flat);
-        // Every key he ever turned.
-        d.fill(ellipse(d.mask(), off[0], off[1] + 7, 5, 5).cut(ellipse(d.mask(), off[0], off[1] + 7, 3.4, 3.4)), iron, flat); for (const [x, l] of [[-4, 10], [-1, 13], [3, 11]]) { d.line(iron, off[0] + x, off[1] + 11, off[0] + x, off[1] + 8 + l, 1); d.dots(iron[3], [off[0] + x + 1, off[1] + 8 + l], [off[0] + x + 1, off[1] + 6 + l]); }
-        G.skirt(d, coat, { hem: 73, flare: 4, open: true, torn: 5, folds: 4 }); d.blob(coat, [[cx - 14, 32], [cx - 8, 22], [cx + 6, 21], [cx + 14, 30], [cx + 9, 45], [cx - 9, 45]]);
-        // Where the ember was.
-        d.blob(ramp(PIT), [[cx - 3, 30], [cx + 4, 29], [cx + 7, 35], [cx + 3, 42], [cx - 2, 40], [cx - 5, 35]], { ...mark, edge: true }); d.oval(ramp("#2c6464"), cx + 1, 36, 3, 3.4, mark).oval(R.cold, cx + 1, 36, 1.4, 1.8, mark); for (const y of [32, 36, 40]) d.seam(iron[1], [cx - 4, y], [cx + 6, y - 1]);
+        d.limb(coat, [[cx + 4, 30, 8], [cx + 8, 44, 6], [off[0] - 4, off[1], 6]]);
+        G.skirt(d, coat, { hem: 76, flare: 5, open: true, torn: 6, folds: 4 }); d.blob(coat, [[cx - 14, 32], [cx - 8, 22], [cx + 6, 21], [cx + 14, 30], [cx + 9, 45], [cx - 9, 45]]);
+        // Where it was.
+        d.blob(ramp(PIT), [[cx - 6, 29], [cx + 4, 28], [cx + 8, 35], [cx + 4, 44], [cx - 3, 43], [cx - 8, 36]], { ...mark, edge: true }); for (const y of [32, 36, 40]) d.limb(R.bone, [[cx - 7, y, 1.4], [cx, y + 1.4, 1.4], [cx + 7, y - 1, 1.4]], { ...flat, edge: false }); d.oval(ramp("#2c6464"), cx + 1, 37, 2, 2.4, mark);
         G.belt(d, R.leather, iron);
-        // The hearth's own fire-irons stand round his neck like a ruff.
-        for (const [x, y] of [[-17, -5], [-12, -12], [-6, -17], [0, -19], [15, -13], [19, -5]] as P[]) { d.limb(iron, [[cx + x * 0.7, 27, 2.4], [cx + x, 22 + y, 2]], flat); d.oval(iron, cx + x, 21 + y, 1.6, 1.8, flat); }
-        d.limb(iron, [[cx - 14, 27, 4], [cx, 31, 4], [cx + 14, 26, 4]], { round: 2 });
-        H.face(d); d.fill(fray(blob(d.mask(), [hx - 8, hy + 12], [hx - 8, hy - 3], [hx - 3, hy - 9], [hx + 3, hy - 9], [hx + 2, hy - 6], [hx - 3, hy - 3], [hx - 4, hy + 12]), 4, 2), d.l.hair, { grain: 0.2 }); for (const [x, w] of [[-2, 4], [3.6, 3]]) d.poly(ramp(PIT), [[hx + x, hy - 2], [hx + x + w, hy - 1.4], [hx + x + w - 0.6, hy + 1.6], [hx + x + 0.6, hy + 1.6]], mark); d.dots("#a8fff0", [at(hx), at(hy)], [at(hx + 5), at(hy)]);
-        d.fill(fray(blob(d.mask(), [hx - 4, hy + 3], [hx + 1, hy + 4.6], [hx + 7, hy + 4.6], [hx + 7, hy + 12], [hx + 2, hy + 21], [hx - 3, hy + 12]), 6, 3), d.l.hair, { grain: 0.2 }); for (const [x, y] of [[-1, 24], [2, 28], [5, 22]] as P[]) d.poly(C.frost, [[hx + x - 1, hy + 14], [hx + x, hy + y], [hx + x + 1, hy + 14]], flat);
-        d.limb(coat, [[cx + 13, 32, 9], [cx + 18, 43, 7.4], [hand[0] - 2, hand[1], 7]]); rime(d, 24, 60, 5, 0.3);
-      }, { kind: "beam", metal: iron, wood: C.wool, tilt: 4 });
-    }
-    // Somebody's mother, in the coat she went out in.
-    case "whisper": {
-      const [coat, lining, hair] = [ramp("#4a4c60", 0.45), ramp("#8c98a4", 0.5), ramp("#a4aeb6", 0.5)];
-      return figure(look("#b8c4c4", { hair: "#a4aeb6", fem: true }), { cx: 33, hip: 48, waist: 38, sh: 25, sw: 7.4, ww: 4.6, hw: 7, hx: 36, hy: 15.5, hr: 4.8, hh: 6.6, leg: 4, arm: 5, hand: [16, 0], off: [12, 1] }, (d) => {
-        const { cx, hx, hy, hand } = d.r; const s = d.stride * 2;
-        d.fill(fray(blob(d.mask(), [hx - 4, hy - 7], [hx + 1, hy], [cx + 1, 40], [cx - 10, 53], [cx - 19 - s, 50], [cx - 14, 32], [hx - 9, hy + 2]), 9, 5), [hair[0], hair[0], hair[1], hair[2], hair[3]], { grain: 0.18 });
-        d.fill(fray(blob(d.mask(), [cx - 5, 38], [cx + 5, 38], [cx + 11, 58], [cx + 17 + s, 81], [cx - 20 - s, 81], [cx - 12, 60]), 1, 3), coat);
-        for (const [x1, x2] of [[-4, -14], [-2, -7], [3, 9], [4, 14]]) { d.seam(coat[0], [cx + x1, 44], [cx + x2, 80]); d.seam(coat[3], [cx + x1 - 1, 46], [cx + x2 - 1, 79]); }
-        d.poly([lining[0], lining[0], lining[1], lining[1], lining[2]], [[cx + 1, 46], [cx + 3, 46], [cx + 6, 81], [cx - 1, 81]], { ...flat, edge: false });
-        d.poly(coat, [[cx - 7, 28], [cx - 3, 24], [cx + 5, 24], [cx + 8, 28], [cx + 5, 39], [cx - 5, 39]]); for (const y of [29, 32, 35, 38, 42, 46]) d.dots(lining[4], [cx + 1, y]); d.box(lining, cx - 5, 38, 10, 1, mark);
-        // A little cape, the way they wore them forty years ago.
-        d.blob(coat, [[cx - 9, 34], [cx - 7, 26], [cx - 1, 22], [cx + 6, 23], [cx + 9, 28], [cx + 9, 34], [cx + 1, 37]]); d.seam(lining[3], [cx - 9, 35], [cx - 3, 37], [cx + 3, 37], [cx + 9, 34]);
-        d.poly(lining, [[hx - 5, 25], [hx - 5, 21], [hx + 4, 21], [hx + 5, 25], [hx, 27]], flat);
-        H.face(d); d.dot(at(hx), at(hy), "#d8fff4").dot(at(hx + 4), at(hy), "#d8fff4").dot(at(hx + 2), at(hy + 4), "#5c6c74").dot(at(hx + 3), at(hy + 4), "#5c6c74");
-        d.fill(fray(blob(d.mask(), [hx - 6, hy + 8], [hx - 6.4, hy - 3], [hx - 2, hy - 8.4], [hx + 3, hy - 7.4], [hx + 5.6, hy - 3], [hx, hy - 4], [hx - 2.4, hy + 2], [hx - 3, hy + 10]), 5, 2), hair, { grain: 0.15 }); d.limb(hair, [[hx + 4.6, hy - 3, 1.6], [hx + 6, hy + 4, 1.4], [hx + 5, hy + 10, 1]], flat);
-        for (const [x, y] of [[-6, -6], [-2, -9], [3, -8], [-8, 0]] as P[]) d.poly(C.frost, [[hx + x - 1, hy + y + 2], [hx + x - (x < 0 ? 2 : -1), hy + y - 2], [hx + x + 1, hy + y + 2]], flat);
-        for (const [k, c] of [[-1, coat], [1, coat]] as [number, Ramp][]) d.limb(c, [[cx + 7 * k + (k < 0 ? 1 : 0), 29, 5], [cx + 7 + k * 2, 40 + k, 5], [hand[0] - 3, hand[1] + k, 5.4]]);
-        // Two hands, and what is left of a fire.
-        const [x, y] = hand; d.blob(d.l.skin, [[x - 4, y - 2], [x + 1, y], [x + 6, y - 3], [x + 5, y + 3], [x, y + 5], [x - 4, y + 3]], flat); d.oval(C.soot, x + 1, y - 2, 4, 2, flat); d.poly(C.soot, [[x - 3, y - 2], [x - 1, y - 8], [x + 1, y - 3], [x + 3, y - 7], [x + 5, y - 2]], flat); d.dots("#7fe0cc", [x, y - 3], [x + 2, y - 3], [x + 1, y - 2]).dots("#d8fff4", [x + 1, y - 3]); for (const [i, j] of [[0, -11], [1, -13], [0, -15], [2, -17], [1, -20]] as P[]) d.dots("#5c7078", [x + i, y + j]);
-        d.shine(x + 1, y - 4, 20, "#7fe0cc", 0.6); rime(d, 26, 80, 5, 0.3);
-        for (let i = 0; i < 26; i++) { const px = at(cx - 20 + noise(i, 1, 3) * 38); d.dots(noise(i, 2, 3) < 0.5 ? "#cfe4ea" : "#94b8c4", [px, at(79 + noise(i, 3, 3) * 3)]); }
+        for (const k of [-1, 1]) for (const [x, y] of [[10, -11], [15, -7], [18, -1]] as P[]) d.limb(iron, [[cx + k * x * 0.6, 27, 3], [cx + k * x, 24 + y, 1.6]], flat); d.limb(iron, [[cx - 14, 27, 4], [cx, 31, 4], [cx + 14, 26, 4]], { round: 2 });
+        H.face(d); d.fill(fray(blob(d.mask(), [hx - 8, hy + 12], [hx - 8, hy - 3], [hx - 3, hy - 9], [hx + 3, hy - 9], [hx + 2, hy - 6], [hx - 3, hy - 3], [hx - 4, hy + 12]), 4, 2), d.l.hair, { grain: 0.2 }); for (const [x, w] of [[-2, 4], [3.6, 3]]) d.poly(ramp(PIT), [[hx + x, hy - 2], [hx + x + w, hy - 1.4], [hx + x + w - 0.6, hy + 1.6], [hx + x + 0.6, hy + 1.6]], mark);
+        d.fill(fray(blob(d.mask(), [hx - 4, hy + 3], [hx + 1, hy + 4.6], [hx + 7, hy + 4.6], [hx + 7, hy + 12], [hx + 2, hy + 27], [hx - 3, hy + 14]), 6, 3), d.l.hair, { grain: 0.2 });
+        d.limb(coat, [[cx + 12, 31, 9], [cx + 17, 42, 7], [hand[0] - 5, hand[1] + 1, 7]]);
+        // Held out, the size of a flame apart.
+        for (const [x, y, k] of [[off[0], off[1], 1], [hand[0], hand[1], -1]] as [number, number, number][]) { d.oval(d.l.skin, x, y, 3.4, 2.6, flat); for (const i of [0, 2, 4]) d.limb(d.l.skin, [[x + i, y, 1.6], [x + 3 + i, y - 5 - k, 1.2]], flat); }
+        d.shine(hand[0] + 4, hand[1] - 6, 9, "#4c9c94", 0.5); rime(d, 20, 80, 5, 0.4);
       });
+    }
+    // One voice, and too many mouths to have it.
+    case "choir": {
+      const robes = ["#2c2836", "#38303c", "#303844", "#3c3440"].map((c) => ramp(c, 0.35)); const pale = ramp("#a8b4b4", 0.4);
+      return figure(look("#a8b4b4"), { hand: [16, 0] }, (d) => {
+        const s = d.stride;
+        const one = (x: number, y: number, k: number, i: number) => {
+          const c = robes[i % 4]; d.fill(fray(blob(d.mask(), [x - 7 * k, y + 8 * k], [x - 4 * k, y - 4 * k], [x + 4 * k, y - 4 * k], [x + 8 * k, y + 8 * k], [x + 10 * k, 81], [x - 10 * k - s, 81]), 3, i + 3), c); d.seam(c[0], [x, y + 9 * k], [x + 1, 80]);
+          d.blob(c, [[x - 5.4 * k, y + 5 * k], [x - 5.6 * k, y - 4 * k], [x - k, y - 8.4 * k], [x + 4.6 * k, y - 5 * k], [x + 5.6 * k, y + 4 * k]]); d.oval(pale, x + 1.4 * k, y, 3.4 * k, 4.4 * k, flat);
+          // They have shut their eyes for the high part.
+          d.dots(PIT, [at(x), at(y - 1)], [at(x + 3 * k), at(y - 1)]); d.oval(ramp(PIT), x + 1.6 * k, y + 2 * k, 1.3 * k, 1.9 * k, mark); d.dots("#7fe0cc", [at(x + 1.6 * k), at(y + 2 * k)]);
+        };
+        for (const [x, y, k] of [[25, 20, 0.86], [45, 17, 0.86], [35, 12, 0.9], [13, 32, 0.92], [56, 30, 0.92], [24, 34, 1], [44, 33, 1], [34, 27, 1], [10, 50, 1.04], [60, 49, 1.04], [22, 53, 1.1], [48, 52, 1.1], [35, 46, 1.16]].map((q, i) => [...q, i])) one(x, y, k, Math.round(x + y));
+        for (const [x, y, k] of [[18, 66, -1], [52, 65, 1], [36, 62, 1]]) { d.limb(pale, [[x, y, 2.4], [x + 3 * k, y - 4, 1.8]], flat); for (const i of [0, 2]) d.limb(pale, [[x + 3 * k + i, y - 4, 1.2], [x + 4 * k + i, y - 7, 1]], flat); }
+        rime(d, 4, 80, 5, 0.25);
+      });
+    }
+    // Your own. She walked for two days.
+    case "her": {
+      const l = lookOf(COMPANY.aeris);
+      const o = COMPANY_DRESS.aeris(l);
+      const f = dress({ ...l, eyes: "#e8fff8" }, { ...o, front: undefined, rig: { ...o.rig, hand: [17, -3], off: [13, 2] }, hat: (d) => { o.hat!(d); const { hx, hy } = d.r; d.dots("#f0fffa", [at(hx), at(hy)], [at(hx + 4), at(hy)]).dots("#7fe0cc", [at(hx), at(hy + 1)], [at(hx + 4), at(hy + 1)]); },
+        over: (d) => { o.over!(d); const { cx, sh, waist } = d.r; d.limb(R.blood, [[cx - 6, sh + 2, 2.6], [cx + 1, sh + 9, 3], [cx + 6, waist + 4, 1.4]], mark); for (const [x, y] of [[2, 13], [3, 19], [1, 25]] as P[]) d.dots(R.blood[1], [at(cx + x), at(sh + y)], [at(cx + x), at(sh + y + 1)]); rime(d, 10, 80, 5, 0.3); } });
+      const drain = (p: Px) => { p.each((_, __, [r, g, b]) => { const v = r * 0.3 + g * 0.55 + b * 0.15; return [r * 0.45 + v * 0.35, g * 0.45 + v * 0.42 + 4, b * 0.45 + v * 0.5 + 12]; }); return p; };
+      return { ...f, body: drain(f.body), step: drain(f.step) };
+    }
+    // As high as the trees, and it has not made up its mind.
+    case "fear": {
+      const [dark, less, pale] = [ramp("#221c30", 0.4), ramp("#30283e", 0.4), ramp("#8ca0a4", 0.45)];
+      return figure(look("#8ca0a4"), { hand: [18, 0] }, (d) => {
+        const s = d.stride * 2;
+        d.fill(fray(blob(d.mask(), [20, 24], [30, 8], [44, 10], [54, 26], [58, 52], [68, 80], [4 - s, 80], [14, 52]), 5, 4, 2), dark);
+        // Arms, or a crown, or a tree.
+        for (const [x0, y0, x1, y1, x2, y2] of [[28, 14, 20, 6, 16, 1], [30, 12, 29, 4, 32, 0], [42, 13, 48, 5, 46, 0], [46, 16, 56, 9, 61, 3], [22, 20, 12, 15, 6, 8], [50, 24, 62, 20, 68, 13]]) { d.limb(dark, [[x0, y0, 4], [x1, y1, 2.6], [x2, y2, 1.4]]); d.limb(less, [[x1, y1, 1.8], [x1 + (x1 > 36 ? 4 : -4), y1 - 1, 1]], flat); }
+        for (const [x, y, c] of [[24, 40, 1], [42, 46, 0], [30, 60, 1], [50, 66, 0], [16, 68, 1]]) d.fill(fray(blob(d.mask(), [x - 9, y + 4], [x, y - 9], [x + 9, y + 2], [x + 6, y + 14], [x - 6, y + 15]), 6, x), c ? less : dark, { grain: 0.1 });
+        const face = (x: number, y: number, k: number) => { d.oval(pale, x, y, 4 * k, 5.4 * k, flat); for (const e of [-1.6, 1.8]) d.oval(ramp(PIT), x + e * k, y - 0.8 * k, 1.1 * k, 1.5 * k, mark); d.oval(ramp(PIT), x + 0.2, y + 2.8 * k, 1.1 * k, 1.8 * k, mark); };
+        face(37, 23, 1.5); face(25, 36, 0.9); face(49, 38, 1); face(38, 49, 0.8); face(20, 56, 1); face(55, 58, 0.9);
+        // The long head of a wolf, coming out of the side of it.
+        d.poly(less, [[50, 44], [60, 42], [70, 47], [69, 49], [60, 51], [51, 52]]); d.poly(less, [[52, 44], [51, 37], [57, 43]], flat); d.dots("#a8fff0", [58, 45]).dots(R.bone[4], [62, 50], [65, 49], [68, 49]);
+        for (const [x, y, k] of [[10, 44, -1], [61, 33, 1], [31, 70, -1], [46, 74, 1], [66, 64, 1]]) { d.limb(dark, [[x - k * 9, y + 5, 4], [x, y, 2.6]]); d.oval(pale, x, y, 2, 1.8, flat); for (const i of [-2, 0, 2]) d.limb(pale, [[x, y + i * 0.5, 1.3], [x + k * 5, y + i * 1.3 - 1, 1]], flat); }
+        for (const [x, y] of [[31, 32], [43, 30], [33, 44], [46, 50], [27, 48], [44, 61], [14, 62], [36, 66], [58, 70], [24, 26]] as P[]) d.dots("#a8fff0", [x, y], [x + 2, y]);
+        d.dots("#f0fffa", [35, 22], [40, 22]); d.shine(37, 22, 20, "#7fe0cc", 0.35);
+      });
+    }
+    // Forty, red in the beard, and nobody left in there.
+    case "you": {
+      const l = lookOf({ look: packFace("sellsword", [0, 0, 4, 0, 0, 2, 1, 1, 0]), race: "human", cls: "warrior" });
+      const f = dress(l, KEEPER_DRESS.sellsword(l));
+      return { ...f, body: gilded(f.body), step: gilded(f.step), weapon: f.weapon && gilded(f.weapon) };
+    }
+    // Himself, without the shield. The gloves are not gloves.
+    case "lucan": {
+      const l = lookOf(COMPANY.lucan); const black = ramp("#221e2a", 0.5);
+      const o = COMPANY_DRESS.lucan(l);
+      return dress(l, { ...o, glove: black, offGlove: black, cuff: undefined, sleeve: black, offSleeve: black, hat: (d) => { o.hat!(d); const { hx, hy, sh } = d.r; d.dots("#7fe0cc", [at(hx), at(hy)], [at(hx + 4), at(hy)]); for (const [x1, y1, x2, y2] of [[-3, 6, -1, 3], [1, 8, 2, 5], [4, 7, 5, 4]]) d.seam(black[1], [hx + x1, sh - 4 + y1 * 0.3], [hx + x2, hy + y2]); }, arms: { ...o.arms, metal: ramp("#5c6470", 0.6), size: 1.1 } });
     }
     case "door": return still(door());
   }

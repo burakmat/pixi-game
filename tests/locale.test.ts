@@ -4,7 +4,6 @@ import { RANKS, STAFF_IDS } from "../src/content/staff";
 import { PATH } from "../src/content/paths";
 import { MOOD_IDS, PROMISE_IDS } from "../src/content/promises";
 import { BRANCH_IDS, TREE, TROPHY } from "../src/content/guild";
-import { LOST } from "../src/content/keeper";
 import { MOVES } from "../src/content/moves";
 import { ORIGINS } from "../src/pixel/face";
 import { moveDoes } from "../src/screens/say";
@@ -13,7 +12,8 @@ import { AFFIXES, BANNERS, ITEMS } from "../src/content/items";
 import { CAST } from "../src/content/cast";
 import { ANSWERS, CLUES, DOORS } from "../src/content/story";
 import { SKILLS, TRAITS } from "../src/content/people";
-import { BOSSES, ENEMIES, REGIONS, ROOMS } from "../src/content/world";
+import { MONTHS } from "../src/content/guild";
+import { BOSSES, ENEMIES, PHASES, REGIONS, ROOMS } from "../src/content/world";
 import { SLOTS } from "../src/rules/types";
 import type { CastText } from "../src/locale/cast/types";
 import { cap, fill, list, low, raw, setLanguage, t } from "../src/locale";
@@ -34,7 +34,10 @@ describe("text", () => {
     Object.keys(SKILLS).forEach((k) => has(`skill.${k}`));
     Object.keys(ENEMIES).forEach((k) => has(`enemy.${k}`));
     Object.keys(ROOMS).forEach((k) => has(`room.${k}`));
-    Object.keys(BOSSES).forEach((k) => (has(`omen.${k}`), has(`quest.boss.${k}`)));
+    Object.keys(BOSSES).forEach((k) => (has(`omen.${k}`), has(`quest.boss.${k}`), has(`story.boss.${k}`)));
+    Object.keys(PHASES).forEach((k) => expect(list(`story.phase.${k}`).length, k).toBe(PHASES[k].length));
+    expect([list("story.despair").length, list("story.awaken").length, list("story.chapter").length]).toEqual([3, 2, MONTHS + 1]);
+    for (const k of ["given", "risen", "shared", "loosed"]) (has(`story.end.${k}`), has(`story.fate.you.${k}`));
     for (const r of Object.keys(REGIONS)) expect(list(`quest.${r}`).length).toBe(REGIONS[r as keyof typeof REGIONS].titles);
     DOORS.forEach((k) => has(`door.${k}`));
     CLUES.forEach((k) => has(`story.question.clue.${k}`));
@@ -46,7 +49,6 @@ describe("text", () => {
       expect(moveDoes(k, 10), k).not.toMatch(/undefined|does\.|area\./);
     });
     ORIGINS.forEach((k) => has(`origin.${k}`));
-    LOST.forEach((k) => (has(`lost.${k}`), has(`chat.marraSays.${k}`), has(`story.murmur.${k}`)));
     Object.keys(CAST).forEach((k) => has(`talk.${k}`));
   });
   it("exists for the old party, the powers and the other guilds", () => {
@@ -85,7 +87,7 @@ describe("text", () => {
       const c = raw(`cast.${id}`) as CastText;
       expect(c, id).toBeTruthy();
       expect([c.barks.length, c.late.length, c.battle.length], id).toEqual([6, 2, 3]);
-      for (const k of ["story", "arrive", "whisper", "epilogue", "lost", "quest"] as const) expect(c[k].length, `${id}.${k}`).toBeGreaterThan(8);
+      for (const k of ["story", "arrive", "fear", "epilogue", "lost", "quest"] as const) expect(c[k].length, `${id}.${k}`).toBeGreaterThan(8);
     }
   });
   it("fills in names and plurals", () => {
@@ -101,7 +103,7 @@ describe("Turkish", () => {
   });
   it("hangs the right ending on a name", () => {
     const said = (name: string) => ["i", "e", "de", "den", "in", "le"].map((x) => withSuffix(name, x)).join(" ");
-    expect(said("Marra")).toBe("Marra'yı Marra'ya Marra'da Marra'dan Marra'nın Marra'yla");
+    expect(said("Maria")).toBe("Maria'yı Maria'ya Maria'da Maria'dan Maria'nın Maria'yla");
     expect(said("Joss")).toBe("Joss'u Joss'a Joss'ta Joss'tan Joss'un Joss'la");
     expect(said("Edmund Vane")).toBe("Edmund Vane'i Edmund Vane'e Edmund Vane'de Edmund Vane'den Edmund Vane'in Edmund Vane'le");
     expect(withSuffix("Diken Ormanı", "nde")).toBe("Diken Ormanı'nda");

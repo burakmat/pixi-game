@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { play, wake } from "../audio/audio";
 import { abandon, begin, resume, set, useStore } from "../game/store";
 import { low, t } from "../locale";
+import { KAEL, keeperOf, makeKeeper } from "../rules/keeper";
 import { pastGuilds } from "../rules/save";
 import type { Difficulty } from "../rules/types";
 import { stage } from "../scenes/stage";
@@ -15,7 +16,7 @@ export function Title() {
   const [difficulty, setDifficulty] = useState<Difficulty>("true");
   const past = pastGuilds();
   useEffect(() => {
-    const s = new Outside();
+    const s = new Outside(game ? keeperOf(game) : makeKeeper(KAEL));
     stage.show(s);
     return () => { if (stage.is(s)) stage.show(undefined); };
   }, []);

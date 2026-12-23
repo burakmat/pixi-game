@@ -1,4 +1,4 @@
-import { AGENT, BRANCH_IDS, HEARTHS, NODE, REP_LEVELS, TRAINING, TREE, type NodeId, type TrophyId } from "../content/guild";
+import { AGENT, BEACONS, BRANCH_IDS, NODE, REP_LEVELS, TRAINING, TREE, type NodeId, type TrophyId } from "../content/guild";
 import { RIVALS, type RivalId } from "../content/powers";
 import { rankOf } from "./company";
 import { blank, seasoned } from "./keeper";
@@ -92,7 +92,7 @@ export function agentBack(g: Game): { event: string; rival: RivalId } | undefine
   // Somebody over there would rather be here. They want paying for it, and Kirel has a way of putting things.
   const m = RIVALS[rival].team.find((x) => x.look >= 0 && !g.flags[`took:${x.name}`]);
   if (rank >= 2 && m) {
-    const level = Math.max(2, Math.round(g.day / 7));
+    const level = Math.max(2, Math.round(g.day / 7.5));
     const a = seasoned(blank(`a${g.nextId++}`, m.name, m.race, m.cls, m.look), Math.min(LEVEL_XP.length, level));
     g.candidates.unshift({ ...a, loyalty: 45, joined: g.day, from: rival });
   }
@@ -100,17 +100,16 @@ export function agentBack(g: Game): { event: string; rival: RivalId } | undefine
 }
 export const known = (g: Pick<Game, "flags">, r: RivalId) => !!g.flags[`eye:${r}`];
 
-// ---- the road, once nobody knocks on it any more ----
-/** How many of the forty have a fire in them. Yours is the first. */
-export const hearths = (g: Pick<Game, "flags">) => 1 + (g.flags.hearths ?? 0);
-export const hearthCost = (g: Pick<Game, "flags">) => (hearths(g) < HEARTHS.all ? HEARTHS.cost(hearths(g)) : undefined);
-/** Wood, a door, and somebody to sit by it. */
-export function relight(g: Game): boolean {
-  const cost = hearthCost(g);
-  if (!g.flags.after || cost === undefined || g.gold < cost) return false;
+// ---- the hills, once the stars start to go ----
+export const beacons = (g: Pick<Game, "flags">) => g.flags.lit12 ?? 0;
+export const beaconCost = (g: Pick<Game, "flags">) => (beacons(g) < BEACONS.all ? BEACONS.cost(beacons(g)) : undefined);
+/** Wood, a hill, and two people to sit by it. One for every star that is not there any more. */
+export function beacon(g: Game): boolean {
+  const cost = beaconCost(g);
+  if (!g.flags.beacons || cost === undefined || g.gold < cost) return false;
   g.gold -= cost;
-  g.flags.hearths = hearths(g);
-  g.rep += HEARTHS.rep;
-  if (hearths(g) % 5 === 0) log(g, "relit", { n: hearths(g) });
+  g.flags.lit12 = beacons(g) + 1;
+  g.rep += BEACONS.rep;
+  if (beacons(g) % 4 === 0) log(g, "beacons", { n: beacons(g) });
   return true;
 }

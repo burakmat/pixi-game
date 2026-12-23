@@ -12,13 +12,13 @@ import { CLASSES, RACES, STATS, type Adventurer, type ClassId, type Game, type I
 /** You are in the book like everybody else, under this. */
 export const KEEPER = "keeper";
 export const isKeeper = (a: { id: string }) => a.id === KEEPER;
-/** What has been in your leg since the thirty-ninth, and does not come out. */
+/** What has been in your leg since that night, and does not come out. */
 export const BLACK_LEG = 12;
 export const cleanest = (a: { id: string }) => (isKeeper(a) ? BLACK_LEG : 0);
 /** You can be taken a long way, but not all of it, and you cannot be brought all the way back. */
 export const taint = (a: Adventurer, n: number) => void (a.corruption = Math.max(cleanest(a), Math.min(isKeeper(a) ? 90 : 100, Math.round(n))));
 
-export const LEVEL_XP = [0, 100, 250, 480, 820, 1280, 1880, 2650, 3600, 4750];
+export const LEVEL_XP = [0, 100, 250, 480, 830, 1340, 2050, 3000, 4250, 5850, 7850, 10300, 13250, 16750, 20900];
 export const POINTS_PER_LEVEL = 5;
 /** Of those five, no more than this into any one thing. */
 export const POINTS_IN_ONE = 3;

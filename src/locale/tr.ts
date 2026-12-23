@@ -6,21 +6,21 @@ import { warriors } from "./cast/tr/warriors";
 import type { CastText } from "./cast/types";
 import { events } from "./tr.events";
 import { area, coach, does, fightUi, ground, mod, move, status } from "./tr.fight";
-import { chat, face, lost, opening, origin, originLines } from "./tr.keeper";
+import { chat, face, opening, origin, originLines } from "./tr.keeper";
 import { jobs } from "./tr.quests";
 import { story, storyEvents } from "./tr.story";
 import { world } from "./tr.world";
 import { weave } from "./weave";
 import { companyEvents, companyFate, companyTalk, outside, ring, staff } from "./tr.company";
-import { agent, carryOnButton, door, drink, goal, guildEvents, hearth, outcome, tree, trophy, ui as guildUi, year } from "./tr.guild";
+import { agent, beacons, door, drink, guildEvents, outcome, tree, trophy, ui as guildUi } from "./tr.guild";
 import { houseEvents, mood, path, vow } from "./tr.house";
 
 const cast: Record<string, CastText> = { ...warriors, ...mages, ...clerics, ...rogues };
 
 /** The same shape as en.ts. How it is written, and what things are called, is in docs/turkish.md. */
 export const tr = {
-  title: "Son Ocak",
-  tagline: "Otuz dokuz kapı içeriden açıldı. Sonuncusu seninki.",
+  title: "On Üçüncü Alev",
+  tagline: "Dört kış önce bir şey öldürdün. Ne olduğunu soran olmadı.",
   ui: {
     newGuild: "Yeni bir lonca kur", continue: "Geri dön: {guild}", continueSub: "{day}. gün", nameLabel: "Loncanın adı", start: "Kapıyı aç",
     defaultGuild: "Fener Bölüğü", back: "Geri", close: "Kapat", settings: "Ayarlar", music: "Müzik", language: "Dil", sounds: "Sesler", chronicle: "Günlük",
@@ -31,13 +31,13 @@ export const tr = {
     cantPay: "Bu geceki yevmiye için {n} altın eksik. {left} gün daha ödenmezse lonca dağılır.",
     idle: "{n} kişi boşta, bir işe gidebilir.", tithe: "Aşara {n} gün",
     skip: "Geç", speed: "Hız", recall: "Geri çağır", continueBtn: "Devam",
-    difficulty: "Ne kadar karanlık olsun?", past: "Bundan önceki ocaklar", pastWin: "sabahı gördü, {d}", pastLoss: "{day}. güne kadar dayandı", or: "ya da", itemName: "{affix} {tier} {item}", itemKind: "{rarity} {slot}", itemFor: "{rarity} {slot}, {cls} için", wearing: "Şimdi taktığı", beaten: "yenildi",
+    difficulty: "Ne kadar karanlık olsun?", past: "Bundan önceki loncalar", pastWin: "sabahı gördü, {d}", pastLoss: "{day}. güne kadar dayandı", or: "ya da", itemName: "{affix} {tier} {item}", itemKind: "{rarity} {slot}", itemFor: "{rarity} {slot}, {cls} için", wearing: "Şimdi taktığı", beaten: "yenildi",
     mishap: "Mum söndü",
     mishapText: "Bu ekranda bir şey bozuldu. Loncan kayıtlı.",
     mishapGo: "Yeniden yak",
     turnPhone: "Telefonunu yan çevir. Konak boyundan geniştir.",
-    something: "{day}. gün bir şey geliyor", longNight: "Uzun Gece, 36. gün", wagesTip: "Günün sonunda {n} altın yevmiye ödersin.", emberTip: "Korla bir dövüşe karışır, ya da birinin içinden Fısıltı'yı yakarsın. Ocak yenisini verir.",
-    choose: "Kim duracak, seç", endAnyway: "Yine de bitir", unpaid: "Kimseye ödeme yapılmadı. {left} gün kaldı.", paid: "{n} altın yevmiye ödendi.", tithed: "Güvenli yollardan {n} altın aşar geldi.", healed: "Yeniden yürüyebiliyor: {names}.", away: "{n} ekip yolda.", prize: "Taht'ın listesi: {place}. sıra, {n} altın.", wolfTook: "Kızılkurt senden önce {n} işi kaptı.", wontGo: "Senin için dışarı çıkmaz. Sadakati {n} altında: iyi öde, yanında otur, ya da bir şey kazan.", mentorBy: "+%25 öğrenme", mentor: "Sen de gidiyorsun. Ötekiler dörtte bir fazla öğrenir.", ringSoon: "Harl meydanı açık. Birkaç gün tahtada duracak.", blackLeg: "Bacağındaki kara çıkmıyor. En fazla {n} kadar temizlenirsin.",
+    something: "{day}. gün bir şey geliyor", longNight: "Uzun Gece, {day}. gün", wagesTip: "Günün sonunda {n} altın yevmiye ödersin.", emberTip: "Korla bir dövüşe karışır, ya da birinin içindeki karanlığı yakarsın. Ocak yenisini verir, neyden verdiğini bilen yok.",
+    choose: "Kim duracak, seç", endAnyway: "Yine de bitir", unpaid: "Kimseye ödeme yapılmadı. {left} gün kaldı.", paid: "{n} altın yevmiye ödendi.", tithed: "Güvenli yollardan {n} altın aşar geldi.", healed: "Yeniden yürüyebiliyor: {names}.", away: "{n} ekip yolda.", prize: "Taht'ın listesi: {place}. sıra, {n} altın.", wolfTook: "Kızılkurt senden önce {n} işi kaptı.", wontGo: "Senin için dışarı çıkmaz. Sadakati {n} altında: iyi öde, yanında otur, ya da bir şey kazan.", mentorBy: "+%25 öğrenme", mentor: "Sen de gidiyorsun. Ötekiler dörtte bir fazla öğrenir.", ringSoon: "Harl meydanı açık. Birkaç gün tahtada duracak.", blackLeg: "Bacağındaki kara çıkmıyor. En fazla {n} kadar temizlenirsin. Braneth denedi.",
     boardTitle: "Kara tahta", partyLabel: "Ekip", posted: "Bekleyen işler", boardEmpty: "Bugün ilan yok. Ya yol sakin, ya da yolda iş verecek kimse kalmadı.", threatHint: "Bir yerin altındaki çubuk, kaybedilmesine ne kadar kaldığını gösterir. Orada yapılan iş çubuğu geriletir.", onRoad: "Yolda", questLine: "Seviye {level}, {days} günlük yol", expires: "{n} gün sonra kalkar",
     allQuests: "Bütün işler", arrives: "{n} gün sonra varır", awayTag: "Yolda", hpLine: "{of} candan {n}", taintLine: "Karanlık {n}. Daha güçlü, güvenmesi daha zor.", friendsWith: "Dostu: {name}",
     lostText: "Kaybedildi. Aşar yok, Uzun Gece'yi besliyor. Geri al.", deepText: "Burada tehdit edilecek kimse yaşamıyor.", threatText: "Tehdit {n}, günde {d} artıyor. 100 olunca kaybedilir. Güvendeyse {gold} altına kadar aşar verir.", threatLabel: "Tehdit: 100 üzerinden {n}",
@@ -55,15 +55,15 @@ export const tr = {
     cleanse: "Yakıp çıkar", cleanseTip: "Bir kor harca, karanlığı {n} azalt.", dismiss: "Yol ver", dismissSure: "Vedalaşılsın mı?",
     stashText: "Donanımı herkese kendi sayfasında verirsin.", stashEmpty: "Boş. İşler, inişler ve demirci doldurur.", sellFor: "Sat, {n}", noFallen: "Henüz kimse. Böyle kalsın.", isHollow: "Dışarıda, kendi yüzüyle geziyor", didLeave: "{day}. gün gitti", atRest: "Huzura kavuştu", didFall: "{region}, {day}. gün",
     hallTitle: "Konak", ofThree: "3 üzerinden {n}", next: "Sonraki:", improve: "Geliştir, {n}", build: "Yap, {n}", finished: "Tamam", noSmith: "Demircinin örsü var, koyacak yeri yok. Odalar'dan demirhaneyi yap.", forSale: "Satılık", buyFor: "Satın al, {n}", shopEmpty: "Hepsi satıldı.", shopNext: "{n} gün sonra yeni mal.",
-    temper: "Döv", temperFor: "{tier}, {n}", temperMax: "Bu ocaktan daha iyisi çıkmaz", nothingToTemper: "Üstünde çalışacak bir şey getir.", bannerText: "{of} yerden {n} tanesi asılı. Namın arttıkça duvar açılır.", noBanners: "Henüz sancak yok. Büyük zaferler ve tuhaf pazarlıklar getirir.", hang: "As", takeDown: "İndir",
+    temper: "Döv", temperFor: "{tier}, {n}", temperMax: "Bu ocaktan daha iyisi çıkmaz", nothingToTemper: "Üstünde çalışacak bir şey getir.", bannerText: "{of} yerden {n} tanesi asılı. Namın arttıkça duvar açılır.", noBanners: "Henüz sancak yok. Büyük zaferler ve tuhaf akşamlar getirir.", hang: "As", takeDown: "İndir",
     checkLine: "{who} dener, {stat} +{bonus}, zorluk {dc}", needsCls: "{cls} gerekir", against: "zorluk", leaveWith: "Yukarı çık, {n} ile", carryOut: "Onları dışarı taşı, {n} ile", xpEach: "kişi başı tecrübe",
-    siegeOpen: "Ateşin ışığı nerede bitiyorsa orada duruyorlar. Kapı üç kez vuruluyor, eşit aralıklarla.", arrived: "Vardılar: {region}.", fight: "Dövüş",
-    taleTheirs: "Bu {name'in} kendi işi. Yanında kim olursa olsun gidiyor.", keeperStays: "Ateşe bakılması gerek. Ondan bir geceden fazla uzak kalamazsın.", siegeYou: "Bu senin kapın. Önünde sen duracaksın.", you: "Sen", taleNeeds: "Bu iş {name'i} bekliyor. Başkası olmaz.",
+    siegeOpen: "Ateşin ışığı nerede bitiyorsa orada duruyorlar. Mırıltı da onlarla birlikte duruyor.", arrived: "Vardılar: {region}.", fight: "Dövüş",
+    taleTheirs: "Bu {name'in} kendi işi. Yanında kim olursa olsun gidiyor.", keeperStays: "Bu bacak seni evden bir geceden uzağa götürmez.", siegeYou: "Bu senin kapın. Önünde sen duracaksın.", you: "Sen", taleNeeds: "Bu iş {name'i} bekliyor. Başkası olmaz.",
     who: "Kim olduğu", kit: "Nasıl dövüştüğü",
     raidOpen: "Avludalar. Çekilecek yer yok.",
     fullscreen: "Tam ekran", keys: "Tuşlar", keyList: ["W A S D: konakta dolaş", "E: yakınındakiyle konuş", "Boşluk: günü bitir, turu bitir, devam et", "Q: işler", "H: işe al", "B: lonca defteri", "R: konak", "G: kapının ötesi", "1 - 7: seçenekler, dövüşte hamleler", "Tab: seninkilerden sıradaki", "Q W E: Onar, Bir daha, bir de şişe", "Z: bir adım geri al", "A: kendileri dövüşsün", "F: dövüş hızı", "Esc: kapat, ya da ayarlar"],
   },
-  fight: { laststand: "Son direniş", notyet: "Daha değil", sworn: "Darbeyi {name} aldı", wave: "Daha geliyorlar", recall: "Geri çekilin", broken: "Kırıldı!", rise: "Bu gece değil", bones: "Yine kalktı", crash: "Çarptı", fall: "Düştü", warded: "Savuşturdu" },
+  fight: { laststand: "Son direniş", notyet: "Daha değil", sworn: "Darbeyi {name} aldı", wave: "Daha geliyorlar", recall: "Geri çekilin", broken: "Kırıldı!", rise: "Bu gece değil", bones: "Yine kalktı", crash: "Çarptı", fall: "Düştü", warded: "Savuşturdu", up: "Kalkıyor", stand: "Kalk" },
   move, status, ground, does, area, fightUi: { ...fightUi, drink }, coach, mod,
   difficulty: { gentle: "Yumuşak", true: "Gerçek", grim: "Amansız" },
   difficultyText: { gentle: "Düşman zayıf, kazanç bol. Düşen çoğu zaman yine kalkar.", true: "Hikâye nasıl anlatılmalıysa öyle.", grim: "Düşman güçlü, düşenlerin yarısı kalkmaz." },
@@ -90,11 +90,12 @@ export const tr = {
   affix: { keen: "keskin gözlü", brutal: "acımasız", burning: "korlu", venomous: "engerekli", thirsty: "susamış", swift: "tez", stout: "öküz gücünde", spiked: "dikenli", warded: "muskalı", blessed: "ocaktan geçmiş", gravebane: "mezar susturan", slayers: "dev deviren" },
   rarity: { common: "Sıradan", uncommon: "Az bulunur", rare: "Nadir", legendary: "Efsanevi" },
   slot: { weapon: "Silah", armor: "Zırh", helm: "Başlık", boots: "Çizme", trinket: "Takı", trinket2: "Takı" },
-  region: { marsh: "Grubfang Bataklığı", wood: "Diken Ormanı", road: "Kral Yolu", barrows: "Kral Höyükleri", pass: "Ayaz Geçidi", deep: "Fısıltı Kuyusu" },
+  region: { marsh: "Grubfang Bataklığı", wood: "Diken Ormanı", road: "Kral Yolu", barrows: "Kral Höyükleri", pass: "Ayaz Geçidi", deep: "Sönük Vadi" },
   enemy: {
     goblin: "Goblin", goblinShield: "Kalkanlı goblin", slinger: "Sapancı goblin", shaman: "Bataklık şamanı", wolf: "Kurt", boar: "Azılı domuz", spider: "Diken örümceği", skeleton: "İskelet", boneArcher: "Kemik okçu", ghoul: "Gulyabani", wraith: "Tayf",
-    bandit: "Haydut", crossbow: "Arbaletçi", brute: "İriyarı haydut", iceWolf: "Buz kurdu", raider: "Yağmacı", yeti: "Yeti", frostWitch: "Ayaz cadısı", cultist: "Fısıldayan", hollow: "Kovuk şövalye", gazer: "Bakan",
-    grukthak: "Kemikyiyen Gruk'thak", barrowKing: "Höyük Kralı", redLedger: "Kızıl Defter", whisper: "Fısıltı", warden: "Son Bekçi", door: "Kapı",
+    bandit: "Haydut", crossbow: "Arbaletçi", brute: "İriyarı haydut", iceWolf: "Buz kurdu", raider: "Yağmacı", yeti: "Yeti", frostWitch: "Ayaz cadısı", cultist: "Mırıldanan", hollow: "Kovuk şövalye", gazer: "Bakan",
+    grukthak: "Kemikyiyen Gruk'thak", barrowKing: "Höyük Kralı", redLedger: "Kızıl Defter", door: "Kapı",
+    digger: "Kazıcı", lampwright: "Fenerci", daykeeper: "Gün Sayan", chosen: "Aday", oldBearer: "Bir Önceki", lucan: "Lucan Verros", choir: "Koro", her: "Onun yüzünü takan", fear: "Dünyanın Korkusu", you: "Sen, olsaydın",
   },
   danger: { sure: "Hakkından gelirler", good: "Şansları iyi", even: "Yarı yarıya", bad: "Şansları az", doom: "Umutsuz" },
   goal: { walk: "Yürümek için W A S D, ya da yere tıkla. E ile yakınındakiyle konuşursun.", learn: "{name} yeni bir şey öğrenebilir. Lonca defterini aç.", build: "Kasada altın var. Birazını konağa harca." },
@@ -102,11 +103,11 @@ export const tr = {
     gold: "altın", pot: "altın, torbaya", embers: "kor", rep: "nam", days: "gün yolda", threat: "tehdit: {region}", loyalty: "sadakat, {who}", corruption: "karanlık, {who}", heal: "{who} iyileşti", wound: "{who} yaralandı",
     xp: "tecrübe, {who}", bond: "Birbirlerine yakınlaştılar", trait: "{who} artık {trait}", item: "Bulundu: {item}", banner: "Yeni sancak: {banner}", recruit: "{who} loncaya katıldı", full: "Boş yatak yok. Bunun yerine adını yol boyu taşıyacak", left: "{who} gitti", poached: "{who} artık kırmızı pelerin giyiyor", joins: "{who} artık burada kalıyor", favor: "itibar: {power}", word: "{who} son gece orada olacak", stat: "{stat}, {who}", level: "{who} seviye atladı", died: "{who} öldü", lost: "Gitti: {thing}", promise: "Söz verdin: {thing}", mood: "Bütün evde: {thing}",
     every: { warrior: "bütün savaşçılar", mage: "bütün büyücüler", cleric: "bütün rahipler", rogue: "bütün düzenbazlar" },
-    turned: "{who} karanlığa yürüdü", returned: "{who} evde", nothing: "Değişen bir şey yok.", all: "herkes", party: "ekip", open: "Yeni: {door}", clue: "Defterin arkasına, sorunun altına yazıldı", quiet: "{region} bir hafta kıpırdamayacak", lightened: "Kimsede karanlık kalmadı. Ocak bir kor az tutuyor", step: "Ateşe bir adım daha yaklaştı",
+    turned: "{who} karanlığa yürüdü", returned: "{who} evde", nothing: "Değişen bir şey yok.", all: "herkes", party: "ekip", open: "Yeni: {door}", clue: "Defterin arkasına, sorunun altına yazıldı", quiet: "{region} bir hafta kıpırdamayacak", lightened: "Hepsinin içinden çıktı. Uzağa gitmedi", flame: "Ateş sana biraz daha eğiliyor", raised: "{who} kalktı",
   },
   path, vow, mood,
   jobs, staff, companyTalk, companyFate, outside, ring,
-  tree, trophy, agent, hearth,
+  tree, trophy, agent, beacons,
   outcome: {
     ...outcome,
     win: "Başardılar", price: "Bedeli oldu", taken: "{n} altın aldılar, kırabildiklerini de kırdılar", loss: "Kötü gitti", recalled: "Eve çağrıldılar", delveWin: "Çıktılar, cepleri dolu", delveLoss: "Taşınarak çıktılar", died: "Öldü", down: "Ağır yaralı", hurt: "%{n} yaralı", fine: "Yarasız",
@@ -123,9 +124,8 @@ export const tr = {
     tree: door, company: ["Eski yoldaşlar", "Konakta, R tuşu. Altın verdikçe işlerini daha iyi yaparlar, zaten iyiler."], world: ["Kapının ötesi", "İşi kim veriyor, hangi lonca önünde. G tuşu."],
   },
   ...world,
-  end: { ...world.end, carryOn: carryOnButton },
-  story: { ...story, goal: { ...story.goal, ...goal }, year },
+  story,
   cast,
-  talk, opening, lost, face, origin, chat,
+  talk, opening, face, origin, chat,
   events: weave(cast, { ...events, ...storyEvents, ...companyEvents, ...houseEvents, ...guildEvents }, originLines),
 };

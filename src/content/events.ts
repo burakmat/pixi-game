@@ -2,7 +2,9 @@ import type { ClassId, Ending, RegionId, StatKey } from "../rules/types";
 import type { OriginId } from "../pixel/face";
 import { CAST } from "./cast";
 import type { CLUES, Door } from "./story";
+import type { WishId } from "../rules/story";
 import type { CompanyId } from "./company";
+import { REP_LEVELS } from "./guild";
 import type { PowerId } from "./powers";
 import type { StaffId } from "./staff";
 import type { MoodId, PromiseId } from "./promises";
@@ -41,15 +43,15 @@ export type Effect =
   | { k: "turn" }
   | { k: "hold" }
   | { k: "redeem" }
-  /** `house` is the household you left behind. */
+  /** `house` is the farm where you slept, the night before. */
   | { k: "raid"; house?: true; /** Men, for once, and after one thing. */ band?: true }
-  /** She comes one step nearer to the fire. */
-  | { k: "step" }
+  /** It grows. */
+  | { k: "flame" }
   | { k: "tale"; tale: string }
-  | { k: "bargain"; id: "quiet" | "borrowed" | "lighten" | "woman" }
+  | { k: "wish"; id: WishId }
   | { k: "ending"; ending: Ending }
   | { k: "follow"; event: string; days: number }
-  | { k: "flag"; flag: string };
+  | { k: "flag" | "unflag"; flag: string };
 
 export interface Choice {
   gold?: number;
@@ -78,10 +80,10 @@ export interface EventDef {
   when?: (g: Game) => boolean;
   weight?: number;
   repeat?: boolean;
-  /** Whose face goes with it, when it is not one of yours. */
   /** A picture for a scene that nobody in it is the face of. */
   icon?: string;
-  speaker?: "marra" | "whisper" | CompanyId;
+  /** Whose face goes with it, when it is not one of yours. */
+  speaker?: CompanyId;
   /** What it puts in the player's hands, whatever they answer. */
   opens?: Door[];
   /** Which of the old party move in with it. */
@@ -92,7 +94,7 @@ export interface EventDef {
 }
 
 /** Beds with nobody in them. The same sum as rosterCap, which cannot be asked from here. */
-const room = (g: Game) => 5 + [40, 100, 180, 280, 400].filter((r) => g.rep >= r).length - g.roster.filter((a) => a.id !== "keeper").length;
+const room = (g: Game) => 4 + Math.min(6, REP_LEVELS.filter((r) => g.rep >= r).length) - g.roster.filter((a) => a.id !== "keeper").length;
 
 /** Everyone's own story runs on the same three scenes. What is said in them is in locale/cast. */
 function personal(id: string): Record<string, EventDef> {
@@ -299,28 +301,12 @@ export const EVENTS: Record<string, EventDef> = {
     { gold: 130, win: [{ k: "rep", n: -6 }] },
     { embers: 2, win: [{ k: "loyalty", who: "all", n: 5 }] },
   ] },
-  firstGrave: { at: "story", hero: "any", speaker: "marra", choices: [{ win: [{ k: "loyalty", who: "all", n: 6 }] }, { win: [{ k: "embers", n: 1 }] }] },
-  memoryMarsh: { at: "story", hero: "any", clues: ["birds"], choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "corruption", who: "hero", n: -20 }] }] },
-  memoryRoad: { at: "story", hero: "any", clues: ["hand"], choices: [
-    { win: [{ k: "embers", n: 1 }, { k: "flag", flag: "marraTold" }] },
-    { win: [{ k: "corruption", who: "all", n: 5 }, { k: "xp", who: "all", n: 20 }] },
-    { win: [{ k: "loyalty", who: "all", n: 9 }, { k: "flag", flag: "shamed" }] },
-  ] },
-  memoryBarrows: { at: "story", hero: "any", clues: ["hill"], choices: [{ win: [{ k: "embers", n: 2 }] }] },
-  firstHearth: { at: "story", clues: ["house"], choices: [
-    { win: [{ k: "flag", flag: "truth" }, { k: "embers", n: 3 }, { k: "loyalty", who: "all", n: 15 }] },
-    { win: [{ k: "flag", flag: "truth" }, { k: "corruption", who: "all", n: -40 }] },
-  ] },
-  reckoning: { at: "story", speaker: "whisper", choices: [
-    { win: [{ k: "ending", ending: "burn" }] },
-    { needs: "truth", unless: ["marraGone", "shamed"], win: [{ k: "ending", ending: "name" }] },
-    { win: [{ k: "ending", ending: "dark" }] },
-  ] },
-  shamanFire: { at: "story", opens: ["banners"], clues: ["den"], choices: [
+  firstGrave: { at: "story", hero: "any", speaker: "kirel", choices: [{ win: [{ k: "loyalty", who: "all", n: 6 }] }, { win: [{ k: "embers", n: 1 }] }] },
+  shamanFire: { at: "story", opens: ["banners"], clues: ["flee"], choices: [
     { win: [{ k: "embers", n: 1 }, { k: "threat", n: -30, region: "marsh" }] },
     { win: [{ k: "gold", n: 90 }, { k: "corruption", who: "all", n: 5 }] },
   ] },
-  ledgerBook: { at: "story", clues: ["debts"], choices: [
+  ledgerBook: { at: "story", choices: [
     { win: [{ k: "rep", n: 30 }, { k: "loyalty", who: "all", n: 10 }] },
     { win: [{ k: "gold", n: 220 }, { k: "loyalty", who: "all", n: -6 }] },
   ] },
@@ -329,42 +315,78 @@ export const EVENTS: Record<string, EventDef> = {
     { win: [{ k: "item", rarity: "rare" }, { k: "corruption", who: "all", n: 12 }] },
   ] },
 
-  // ---- Marra opens the house, one door at a time ----
-  marraFire: { at: "story", speaker: "marra", opens: ["bar"], choices: [{ win: [] }, { win: [] }] },
-  marraBoard: { at: "story", speaker: "kirel", opens: ["board"], choices: [{ win: [] }, { win: [] }] },
-  firstKnock: { at: "story", speaker: "whisper", choices: [{ win: [] }, { win: [] }] },
-  marraBook: { at: "story", speaker: "kirel", opens: ["book", "question"], clues: ["knock"], choices: [{ win: [] }, { win: [] }] },
-  marraBeds: { at: "story", speaker: "marra", brings: ["braneth"], opens: ["hall", "company", "room-beds", "room-hearth", "room-bar"], choices: [{ win: [{ k: "loan", n: 40 }] }, { win: [{ k: "wound", who: "all", n: -20 }] }] },
-  marraSmith: { at: "story", speaker: "mavren", brings: ["mavren"], opens: ["room-forge", "room-yard"], clues: ["ash"], choices: [{ win: [{ k: "item", rarity: "common" }] }, { win: [{ k: "item", rarity: "common" }] }] },
-  marraShrine: { at: "story", hero: "any", speaker: "marra", opens: ["cleanse", "room-shrine"], choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "corruption", who: "all", n: -8 }] }] },
-  marraLine: { at: "story", speaker: "marra", opens: ["again"], choices: [{ win: [{ k: "xp", who: "all", n: 12 }] }, { win: [{ k: "bond", who: "all", n: 6 }] }] },
-  marraStair: { at: "story", speaker: "marra", brings: ["solira"], opens: ["delve"], choices: [{ win: [] }, { win: [] }] },
+  // ---- The house, one door at a time ----
+  firstFire: { at: "story", speaker: "aeris", opens: ["bar"], choices: [{ win: [] }, { win: [] }] },
+  theBoard: { at: "story", speaker: "kirel", opens: ["board"], choices: [{ win: [] }, { win: [] }] },
+  pastTheDoor: { at: "story", icon: "moon", clues: ["flee"], choices: [{ win: [{ k: "xp", who: "all", n: 10 }] }, { win: [{ k: "loyalty", who: "all", n: 4 }] }] },
+  kirelBook: { at: "story", speaker: "kirel", opens: ["book", "question"], clues: ["faces"], choices: [{ win: [] }, { win: [] }] },
+  branethComes: { at: "story", speaker: "braneth", brings: ["braneth"], opens: ["hall", "company", "room-beds", "room-hearth", "room-bar"], choices: [{ win: [{ k: "loan", n: 40 }] }, { win: [{ k: "wound", who: "all", n: -20 }] }] },
+  mavrenComes: { at: "story", speaker: "mavren", brings: ["mavren"], opens: ["room-forge", "room-yard"], choices: [{ win: [{ k: "item", rarity: "common" }] }, { win: [{ k: "loan", n: 40 }] }] },
+  darkHand: { at: "story", hero: "any", opens: ["cleanse", "room-shrine"], choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "corruption", who: "all", n: -8 }] }] },
+  theLine: { at: "story", speaker: "kirel", opens: ["again"], choices: [{ win: [{ k: "xp", who: "all", n: 12 }] }, { win: [{ k: "bond", who: "all", n: 6 }] }] },
+  theStair: { at: "story", speaker: "solira", brings: ["solira"], opens: ["delve"], choices: [{ win: [] }, { win: [] }] },
   /** The guild has a name now, and a name is something to spend. */
   secondRank: { at: "story", speaker: "kirel", opens: ["tree"], choices: [{ win: [{ k: "rep", n: 6 }] }, { win: [{ k: "loyalty", who: "all", n: 4 }] }] },
   agentCaught: { at: "story", speaker: "kirel", choices: [{ gold: 60, win: [{ k: "loyalty", who: "all", n: 5 }] }, { win: [{ k: "loyalty", who: "all", n: -5 }] }] },
   agentSpoiled: { at: "story", speaker: "kirel", choices: [{ win: [] }, { win: [{ k: "gold", n: 12 }] }] },
   agentLooked: { at: "story", speaker: "kirel", choices: [{ win: [] }, { win: [{ k: "xp", who: "all", n: 8 }] }] },
-  // ---- the months after ----
-  carryOn: { at: "story", speaker: "kirel", choices: [{ win: [{ k: "loyalty", who: "all", n: 10 }] }, { win: [{ k: "rep", n: 30 }] }] },
-  monthsWork: { at: "story", speaker: "kirel", choices: [{ win: [] }, { win: [{ k: "xp", who: "all", n: 10 }] }] },
-  marraAgain: { at: "story", speaker: "marra", choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "loyalty", who: "all", n: 5 }] }] },
-  marraTower: { at: "story", opens: ["room-tower"], clues: ["log"], choices: [{ win: [{ k: "threat", n: -8, region: "wood" }] }, { win: [{ k: "loyalty", who: "all", n: 4 }] }] },
-  lastEvening: { at: "story", choices: [{ win: [{ k: "embers", n: 2 }] }, { win: [{ k: "loyalty", who: "all", n: 20 }, { k: "bond", who: "all", n: 15 }] }, { win: [{ k: "wound", who: "all", n: -60 }] }] },
-  lastEveningAlone: { at: "story", choices: [{ win: [{ k: "embers", n: 2 }] }, { win: [{ k: "loyalty", who: "all", n: 20 }, { k: "bond", who: "all", n: 15 }] }, { win: [{ k: "wound", who: "all", n: -60 }] }] },
-  // ---- What she offers ----
-  bargainRoad: { at: "story", speaker: "whisper", choices: [{ win: [{ k: "bargain", id: "quiet" }] }, { win: [] }] },
-  bargainBorrowed: { at: "story", speaker: "whisper", hero: "any", choices: [{ win: [{ k: "bargain", id: "borrowed" }] }, { win: [{ k: "loyalty", who: "all", n: 5 }] }] },
-  bargainLight: { at: "story", speaker: "whisper", choices: [{ win: [{ k: "bargain", id: "lighten" }] }, { win: [] }] },
-  bargainWoman: { at: "story", speaker: "whisper", choices: [
-    { win: [{ k: "bargain", id: "woman" }] },
-    { win: [{ k: "flag", flag: "marraGone" }, { k: "loyalty", who: "all", n: 6 }] },
-    { unless: ["shamed"], win: [{ k: "flag", flag: "marraTold" }, { k: "embers", n: 1 }] },
+  oldWage: { at: "story", speaker: "kirel", choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "loyalty", who: "all", n: 5 }] }] },
+  towerLog: { at: "story", icon: "tower", opens: ["room-tower"], clues: ["fire"], choices: [{ win: [{ k: "threat", n: -8, region: "wood" }] }, { win: [{ k: "loyalty", who: "all", n: 4 }] }] },
+  // ---- One: what is wrong with the house ----
+  atHome: { at: "story", hero: "any", speaker: "braneth", clues: ["home"], choices: [{ win: [{ k: "corruption", who: "hero", n: -20 }] }, { win: [{ k: "loyalty", who: "hero", n: 8 }] }] },
+  aerisSong: { at: "story", speaker: "aeris", clues: ["song"], choices: [{ win: [{ k: "loyalty", who: "all", n: 8 }] }, { win: [{ k: "embers", n: 1 }] }] },
+  kirelGone: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "loyalty", who: "all", n: 3 }] }, { win: [{ k: "threat", n: -10, region: "wood" }] }] },
+  whoFollows: { at: "story", icon: "moon", choices: [{ win: [{ k: "xp", who: "all", n: 12 }] }, { win: [{ k: "embers", n: 1 }] }] },
+  theGrave: { at: "story", speaker: "kirel", clues: ["grave"], choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "corruption", who: "all", n: -10 }] }, { win: [{ k: "rep", n: 10 }] }] },
+  // ---- Two: the flame ----
+  atTheDoor: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "flag", flag: "told" }, { k: "loyalty", who: "all", n: 5 }] }, { win: [{ k: "loyalty", who: "all", n: 8 }, { k: "corruption", who: "all", n: 4 }] }] },
+  oneTable: { at: "story", speaker: "solira", opens: ["banners"], clues: ["carried"], choices: [{ win: [{ k: "banner", id: "flame" }, { k: "loyalty", who: "all", n: 6 }] }, { win: [{ k: "banner", id: "flame" }, { k: "embers", n: 2 }] }] },
+  thirteenthLamp: { at: "story", icon: "shrine", clues: ["lamp"], choices: [
+    { win: [{ k: "embers", n: 2 }, { k: "favor", who: "temple", n: 10 }, { k: "corruption", who: "all", n: -15 }] },
+    { win: [{ k: "rep", n: 30 }, { k: "favor", who: "temple", n: -15 }, { k: "favor", who: "crown", n: 8 }] },
   ] },
-  answerRight: { at: "story", speaker: "whisper", choices: [{ win: [{ k: "embers", n: 2 }] }, { win: [{ k: "loyalty", who: "all", n: 10 }] }] },
-  answerWrong: { at: "story", speaker: "whisper", repeat: true, choices: [{ win: [] }, { win: [] }] },
-  carriedHome: { at: "story", speaker: "whisper", repeat: true, choices: [{ win: [{ k: "corruption", who: "hero", n: 20 }, { k: "step" }] }, { embers: 1, win: [{ k: "corruption", who: "hero", n: 5 }, { k: "step" }] }] },
-  thirtyNinth: { at: "story", hero: "any", choices: [{ win: [{ k: "embers", n: 1 }, { k: "raid", house: true }] }, { win: [{ k: "loyalty", who: "all", n: 8 }, { k: "raid", house: true }] }, { needs: "songTrue", win: [{ k: "embers", n: 2 }, { k: "loyalty", who: "all", n: 12 }, { k: "raid", house: true }] }] },
-  whatYouDid: { at: "story", speaker: "marra", clues: ["door"], choices: [{ win: [{ k: "loyalty", who: "all", n: 5 }] }, { win: [{ k: "embers", n: 1 }] }] },
+  shortDays: { at: "story", speaker: "solira", clues: ["days"], choices: [{ win: [{ k: "xp", who: "all", n: 25 }] }, { win: [{ k: "loan", n: 80 }] }] },
+  dayCount: { at: "story", icon: "scales", clues: ["days"], choices: [
+    { win: [{ k: "favor", who: "college", n: 10 }, { k: "loan", n: 120 }] },
+    { win: [{ k: "favor", who: "college", n: -10 }, { k: "embers", n: 2 }, { k: "rep", n: 15 }] },
+  ] },
+  oswaldPaper: { at: "story", speaker: "oswald", clues: ["list"], choices: [{ win: [{ k: "favor", who: "crown", n: 8 }, { k: "loan", n: 60 }] }, { win: [{ k: "favor", who: "crown", n: -8 }, { k: "loyalty", who: "all", n: 8 }] }] },
+  candidate: { at: "story", icon: "crown", clues: ["list"], choices: [{ win: [{ k: "recruit", cls: "warrior", up: 1 }, { k: "favor", who: "crown", n: -10 }] }, { win: [{ k: "loan", n: 200 }, { k: "favor", who: "crown", n: 10 }] }] },
+  legGrows: { at: "story", speaker: "braneth", choices: [{ win: [{ k: "embers", n: 2 }, { k: "flame" }] }, { win: [{ k: "corruption", who: "all", n: -8 }] }] },
+  oneWord: { at: "story", speaker: "solira", clues: ["word"], choices: [{ win: [{ k: "embers", n: 2 }] }, { win: [{ k: "xp", who: "all", n: 30 }] }] },
+  lucanDrinks: { at: "story", speaker: "lucan", choices: [{ win: [{ k: "loyalty", who: "all", n: 5 }] }, { win: [{ k: "xp", who: "all", n: 25 }] }] },
+  whatYouKilled: { at: "story", speaker: "solira", choices: [{ win: [{ k: "embers", n: 2 }, { k: "flame" }] }, { win: [{ k: "loyalty", who: "all", n: 10 }] }, { needs: "answered", win: [{ k: "embers", n: 2 }, { k: "loyalty", who: "all", n: 10 }] }] },
+  lucanKneels: { at: "story", speaker: "lucan", choices: [{ win: [{ k: "flag", flag: "wolfsWord" }, { k: "word", name: "Lucan" }, { k: "loyalty", who: "all", n: 5 }] }, { win: [{ k: "unflag", flag: "wolfsWord" }, { k: "rep", n: 40 }, { k: "loan", n: 200 }] }] },
+  // ---- Three: the going out ----
+  starsOut: { at: "story", speaker: "kirel", choices: [{ win: [{ k: "flag", flag: "beacons" }, { k: "loan", n: 200 }] }, { win: [{ k: "flag", flag: "beacons" }, { k: "loyalty", who: "all", n: 8 }] }] },
+  household: { at: "story", hero: "any", icon: "door", choices: [{ win: [{ k: "embers", n: 1 }, { k: "raid", house: true }] }, { win: [{ k: "loyalty", who: "all", n: 8 }, { k: "raid", house: true }] }] },
+  fourFacesAfter: { at: "story", speaker: "kirel", choices: [{ win: [{ k: "loyalty", who: "all", n: 10 }] }, { win: [{ k: "embers", n: 2 }] }] },
+  greatTable: { at: "story", speaker: "oswald", choices: [
+    { win: [{ k: "favor", who: "crown", n: 12 }, { k: "favor", who: "temple", n: 12 }, { k: "favor", who: "college", n: 12 }] },
+    { win: [{ k: "loyalty", who: "all", n: 12 }, { k: "rep", n: 30 }] },
+    { needs: "wolfsWord", win: [{ k: "favor", who: "crown", n: 8 }, { k: "favor", who: "temple", n: 8 }, { k: "favor", who: "college", n: 8 }, { k: "loyalty", who: "all", n: 6 }] },
+  ] },
+  lastVerse: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "xp", who: "all", n: 30 }] }, { win: [{ k: "corruption", who: "all", n: -15 }] }] },
+  aerisAsks: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "loyalty", who: "all", n: 6 }] }, { win: [{ k: "embers", n: 2 }] }] },
+  aerisFinds: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "flag", flag: "told" }, { k: "loyalty", who: "all", n: -6 }] }, { win: [{ k: "corruption", who: "all", n: 8 }] }] },
+  bringHerHome: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "loyalty", who: "all", n: 10 }] }, { win: [{ k: "embers", n: 3 }] }] },
+  twelfth: { at: "story", speaker: "kirel", choices: [{ win: [{ k: "loan", n: 300 }] }, { win: [{ k: "xp", who: "all", n: 40 }] }, { win: [{ k: "corruption", who: "all", n: -25 }] }] },
+  fears: { at: "story", hero: "any", choices: [{ win: [{ k: "loyalty", who: "all", n: 12 }, { k: "bond", who: "all", n: 10 }] }, { win: [{ k: "corruption", who: "all", n: -15 }] }] },
+  lastEvening: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "embers", n: 3 }] }, { win: [{ k: "loyalty", who: "all", n: 20 }, { k: "bond", who: "all", n: 15 }] }, { win: [{ k: "wound", who: "all", n: -60 }] }] },
+  /** What is left when it is on its knees, and you are what you are. */
+  reckoning: { at: "story", icon: "ember", choices: [
+    { win: [{ k: "ending", ending: "risen" }] },
+    { needs: "hands", win: [{ k: "ending", ending: "shared" }] },
+    { win: [{ k: "ending", ending: "loosed" }] },
+  ] },
+  // ---- What you say, and what comes of it ----
+  wishQuiet: { at: "story", icon: "ember", choices: [{ win: [{ k: "wish", id: "quiet" }] }, { win: [{ k: "embers", n: 1 }] }] },
+  wishRaise: { at: "story", icon: "ember", hero: "any", choices: [{ win: [{ k: "wish", id: "raise" }] }, { win: [{ k: "loyalty", who: "all", n: 8 }] }] },
+  wishLighten: { at: "story", icon: "ember", choices: [{ win: [{ k: "wish", id: "lighten" }] }, { win: [{ k: "loyalty", who: "all", n: 5 }] }] },
+  answerRight: { at: "story", icon: "book", choices: [{ win: [{ k: "embers", n: 2 }] }, { win: [{ k: "loyalty", who: "all", n: 10 }] }] },
+  answerWrong: { at: "story", icon: "book", repeat: true, choices: [{ win: [] }, { win: [] }] },
+  /** You ought to be dead. */
+  carriedHome: { at: "story", icon: "heart", repeat: true, clues: ["carried"], choices: [{ win: [{ k: "corruption", who: "hero", n: 15 }, { k: "flame" }] }, { embers: 1, win: [{ k: "corruption", who: "hero", n: 5 }, { k: "flame" }] }] },
 
   // ---- What comes to the door in daylight ----
   oswald: { at: "story", speaker: "oswald", opens: ["world"], choices: [{ win: [{ k: "favor", who: "crown", n: 8 }, { k: "rep", n: 4 }] }, { win: [{ k: "loan", n: 60 }] }] },
@@ -372,13 +394,6 @@ export const EVENTS: Record<string, EventDef> = {
     { win: [{ k: "flag", flag: "lucan" }, { k: "loyalty", who: "all", n: 5 }] },
     { win: [{ k: "flag", flag: "lucan" }, { k: "loan", n: 45 }] },
   ] },
-  kirelSledge: { at: "story", speaker: "kirel", choices: [
-    { win: [{ k: "flag", flag: "songTrue" }, { k: "rep", n: -15 }, { k: "loyalty", who: "all", n: 14 }] },
-    { win: [{ k: "rep", n: 20 }, { k: "recruit" }] },
-    { win: [{ k: "embers", n: 1 }, { k: "corruption", who: "all", n: -5 }] },
-  ] },
-  soliraTells: { at: "story", speaker: "solira", choices: [{ win: [{ k: "xp", who: "all", n: 25 }] }, { win: [{ k: "corruption", who: "all", n: -10 }] }] },
-  oneTable: { at: "story", speaker: "aeris", opens: ["banners"], choices: [{ win: [{ k: "banner", id: "flame" }, { k: "loyalty", who: "all", n: 6 }] }, { win: [{ k: "banner", id: "flame" }, { k: "embers", n: 2 }] }] },
   crownSends: { at: "story", speaker: "oswald", choices: [{ win: [{ k: "recruit", cls: "rogue" }] }, { win: [{ k: "gold", n: 80 }] }] },
   templeSends: { at: "story", choices: [{ win: [{ k: "recruit", cls: "cleric" }] }, { win: [{ k: "embers", n: 2 }] }] },
   collegeSends: { at: "story", choices: [{ win: [{ k: "recruit", cls: "mage" }] }, { win: [{ k: "item", rarity: "rare" }] }] },
@@ -405,7 +420,7 @@ export const EVENTS: Record<string, EventDef> = {
   twoStudents: { at: "tavern", needs: "open:world", from: 9, weight: 2, choices: [
     { win: [{ k: "favor", who: "college", n: 14 }, { k: "favor", who: "temple", n: -9 }, { k: "corruption", who: "all", n: 3 }] },
     { win: [{ k: "favor", who: "temple", n: 7 }, { k: "favor", who: "college", n: -6 }] },
-    { needs: "clue:log", win: [{ k: "favor", who: "college", n: 8 }, { k: "loan", n: 40 }] },
+    { needs: "clue:fire", win: [{ k: "favor", who: "college", n: 8 }, { k: "loan", n: 40 }] },
   ] },
   goat: { at: "tavern", needs: "here:braneth", from: 7, speaker: "braneth", weight: 1.5, choices: [
     { win: [{ k: "favor", who: "crown", n: -3 }, { k: "loyalty", who: "all", n: 7 }] },
@@ -509,10 +524,10 @@ const ORIGIN_CHOICES: Record<string, [OriginId, Effect[]][]> = {
   taxman: [["deserter", [{ k: "rep", n: 8 }]]],
   prophet: [["sexton", [{ k: "embers", n: 1 }, { k: "threat", n: -15, region: "barrows" }]]],
   firstGrave: [["sexton", [{ k: "loyalty", who: "all", n: 14 }]]],
-  marraTower: [["lamplighter", [{ k: "threat", n: -16, region: "wood" }, { k: "embers", n: 1 }]]],
+  towerLog: [["lamplighter", [{ k: "threat", n: -16, region: "wood" }, { k: "embers", n: 1 }]]],
   laidToRest: [["sexton", [{ k: "embers", n: 2 }, { k: "loyalty", who: "all", n: 8 }, { k: "corruption", who: "all", n: -10 }]]],
   raid: [["deserter", [{ k: "xp", who: "all", n: 15 }, { k: "raid" }]], ["poacher", [{ k: "embers", n: 1 }, { k: "raid" }]]],
-  marraShrine: [["witch", [{ k: "corruption", who: "hero", n: -30 }, { k: "embers", n: 1 }]]],
+  darkHand: [["witch", [{ k: "corruption", who: "hero", n: -30 }, { k: "embers", n: 1 }]]],
   toll: [["deserter", [{ k: "gold", n: 45 }, { k: "rep", n: 5 }]], ["sellsword", [{ k: "gold", n: 55 }]]],
   raise: [["sellsword", [{ k: "loyalty", who: "hero", n: 24 }]]],
   wolfsLetter: [["sellsword", [{ k: "loyalty", who: "hero", n: 24 }, { k: "rep", n: 3 }]]],

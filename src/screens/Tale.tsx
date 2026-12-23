@@ -1,7 +1,8 @@
 import { useEffect, useRef } from "react";
 import { play } from "../audio/audio";
-import { act, useStore } from "../game/store";
+import { act as change, useStore } from "../game/store";
 import { raw, t } from "../locale";
+import { beacons } from "../rules/lodge";
 import { lostRegions } from "../rules/quests";
 import { stage } from "../scenes/stage";
 import { Vigil, type VigilView } from "../scenes/vigil";
@@ -16,21 +17,22 @@ export function useVigil(view: VigilView) {
   }, []);
   return scene;
 }
-const move = () => act((g) => { g.pending.shift(); return true; });
+const move = () => change((g) => { g.pending.shift(); return true; });
 
 export function Chapter({ n }: { n: number }) {
   const g = useStore().game!;
-  const [title, text] = (raw("story.chapter") as string[][])[n];
-  useVigil({ k: "chapter", n });
+  const [title, text, act] = (raw("story.chapter") as string[][])[n];
+  useVigil({ k: "chapter", n, hills: beacons(g) });
   useEffect(() => play("boom"), []);
   const go = () => { play("page"); move(); };
   useKeys({ " ": go, Enter: go, Escape: go });
   const lost = lostRegions(g);
   return (
-    <div className="vigil chapter" role="dialog" aria-modal="true" aria-label={title} onClick={go}>
+    <div className={`vigil chapter ${n ? "" : "name"}`} role="dialog" aria-modal="true" aria-label={title} onClick={go}>
       <div className="telling-line">
+        {act && <p className="act">{act}</p>}
         <h2>{title}</h2>
-        <p className="prose">{text}</p>
+        {text && <p className="prose">{text}</p>}
         {lost.length > 0 && <p className="meta">{t("story.dark", { names: lost.map((r) => t(`region.${r}`)).join(", ") })}</p>}
       </div>
       <div className="vigil-foot"><span /><Button sound={null} autoFocus onClick={(e) => { e.stopPropagation(); go(); }}>{t("ui.continueBtn")}</Button></div>

@@ -1,6 +1,6 @@
 import type { events } from "./en.events";
 
-/** The guild as a guild: what it learns, what hangs on its wall, whom it watches, and the year after the last night. */
+/** The guild as a guild: what it learns, what hangs on its wall, whom it watches, and the fires it lights on the hills. */
 type Scene = (typeof events)[string];
 
 export const tree = {
@@ -34,9 +34,10 @@ export const ui = {
   enough: "No more than three of each level's five may go into one thing.",
   yard: "The yard", yardPlaces: "{n} {n|place|places} free", yardFull: "The yard has nothing more for them until they go up a level.", yardTip: "+{n} for every {nights} nights at home. Whoever trains also learns more. Not while they are hurt or away.",
   short: { str: "Str", dex: "Dex", con: "Con", int: "Int", fai: "Fai", cha: "Cha" },
-  month: "Month {n}", monthDay: "day {n} of 9", monthEnd: "The end of month {n}. The Crown pays, and counts.",
+  month: "Month {n}", monthDay: "night {n} of 6", monthEnd: "The end of month {n}. The Crown pays, and counts.",
   potionTip: "Braneth's bottles. In a fight one gives somebody back {n}% of their health, and nobody loses a turn. He makes one every fourth day, and there is room for three.",
   drilled: "{who}: +{n} {stat}, out of the yard.", brewed: "Braneth has put another bottle on the shelf.",
+  stained: "{who} has the dark in their hands, and has not once left the house.",
   kirelPays: "Hire. It is paid for",
   loyalTip: "At zero they pack and leave. Pay, wins and a good bar raise it.",
   taintTip: "For every 10 they have 2 more of what they are best at, and 1 less Constitution. It grows by one a day until something is done about it. From 40 they sometimes hit friends, and Saint Orrin's takes it badly from 50. At 100 they walk out into the dark, and come back as something else.",
@@ -47,27 +48,21 @@ export const outcome = {
 };
 export const drink = ["Bottle", "Gives one of yours {n}% of their health back and clears poison. One a round. Costs no ember and no turn."];
 export const door = ["The guild itself", "In the hall, press R. Every level gives you something to choose, and what you have won hangs over the fire."];
-export const goal = {
-  month: "This month's work is on the board. The rest can wait. It cannot.",
-  after: "The year goes on. There is a ring every month, and the Crown counts at the end of each. The other houses can be lit again: press G. See out the thirteenth month.",
+export const beacons = {
+  title: "Fires on the hills", lit: "{n} of twelve lit", light: "Light the next hill, {n}",
+  tip: "Twelve hills between here and Harl, and nothing on them. It takes wood, and somebody who will sit by it all night. Each one brings {n} renown, and whatever comes on the last night has to come past it first.",
 };
-export const year = ["Thirteen months", "The Crown sends its list, as it does every year. {guild} is at number {place}, with {quests} jobs against its name. From the roof Kirel counts the windows with a light in them. There are {lit}. Down in the yard somebody whom you taught is teaching somebody else where to put their feet. You sit down on the step, with the leg out in front of you, and watch them get it wrong."];
-export const hearth = {
-  lit: "{n} of forty lit", light: "Open the next house, {n}",
-  tip: "The others are still standing, with the table laid. It takes wood, a door, and somebody who will sit by it. Each one brings {n} renown, and the road between them is quieter.",
-};
-export const carryOnButton = "Keep the guild open";
 
 export const guildEvents: Record<string, Scene> = {
-  marraFire: { title: "Someone was already here", text: "The wood catches. The room comes up out of the dark a piece at a time: a bar, a long table, a door. \"There was nobody,\" says Kirel. A woman is standing by the door with a ring of keys. \"Good,\" she says, as if you were late. \"I'm Marra. I come with the house. There are thirty-six notches in that post. On the last night something will knock, and there has to be a fire.\" \"That is over,\" says Kirel. \"We finished it.\" Marra looks at your leg, and not at him.\n\nKirel nails a sheet of paper to the wall, one-handed. There are four guilds on it. \"You go up by doing what others will not,\" he says. \"We start under the bottom.\" He nods at the long table. \"{first} and {second} came up behind us. There are three more at the bar, and I have paid for one.\"", c: [
-    ["Ask the woman how long she has been here", "\"Since last week,\" says Marra. The dust on the keys is thicker than that. Kirel is looking at the dust as well."],
-    ["Go and look at them", "\"Take the one who looks at you when they talk,\" says Kirel. Marra does not sit until you have your back to her."]] },
-  marraBoard: { title: "What the house burns", text: "Kirel chalks one line on the board by the wall. His letters are very small. \"The marsh, a day from here,\" he says. \"Goblins have been helping themselves to our firewood. The village pays to have the road clear.\" He taps the line three times. \"How far it is. How hard it is. What it pays. You look at those, and then at who is fit to go. I only find the work. They want their wages every night, whether there was work or not, and they will wait three nights for them, and no longer.\"\n\nMarra carries in what is left of the wood. It does not take her long. \"They carry the swords,\" she says, \"and you carry this.\"", c: [
-    ["\"What can I do from here?\"", "\"Look into it while they fight,\" says Marra, nodding at the hearth. \"If one of them is going under, reach. It costs you an ember. It always costs something.\" Kirel has stopped writing."],
-    ["Take the chalk", "It is a long time since anybody handed you one. Kirel steps back from the board to make room. Marra puts the wood down. Her left hand is burned across the palm, an old burn, in the shape of something she had held."]] },
-  marraBook: { title: "Write them down", text: "Kirel puts a book in front of you. It was in the kitchen drawer. The first pages have been cut out, neatly, with a small knife. \"Everybody goes in here,\" he says. \"What they are good at. When they have learned something out there, you tell them what to work on next. That is what we are for.\" He turns the page. \"And whether they like us. The ones who do will ask for less. The ones who do not will stop going out, and one morning you will be a cup over.\"\n\nThe book has fallen open at the back. Somebody has already written a question there.\n\nWho put out the thirty-nine hearths?", c: [
-    ["\"What do you think?\"", "\"I think that we finished it,\" says Kirel. \"I think that everyone who worked it out did it too late,\" says Marra, from the other end of the room. Neither of them looks at the other."],
-    ["Pick up the pen", "The ink is fresh. Kirel says that it was not him. Marra is looking at the fire."]] },
+  firstFire: { title: "It takes", text: "You put the ember down in the grate and look round for the wood. By the time that you have looked back, the fire is up. The room comes out of the dark a piece at a time: a bar, a long table, a stair, a good deal of dust. Aeris has already found a cloth. \"It has been waiting for somebody,\" she says.\n\nKirel nails a sheet of paper to the wall, one-handed. There are four guilds on it. \"You go up by doing what others will not,\" he says. \"We start under the bottom.\" He nods at the long table. \"{first} and {second} came up behind us. There are three more at the bar, and I have paid for one.\" He pulls out a chair, and turns it, so that it faces the room.", c: [
+    ["\"Which would you take?\"", "\"The one who looks at you when they talk,\" says Kirel. He is not looking at you when he says it. He is looking at Aeris, who is wiping down the bar and singing something, not quite to the end."],
+    ["Warm your hands", "It is a good fire. It leans towards you a little, as if you had said something quietly. The wood is still stacked by the door, where they left it four years ago. Nobody has touched it."]] },
+  theBoard: { title: "What there is to do", text: "Kirel chalks one line on the board by the wall. His letters are very small. \"The marsh, a day from here,\" he says. \"Goblins have come down out of the Vale. The village pays to have the road clear.\" He taps the line three times. \"How far it is. How hard it is. What it pays. You look at those, and then at who is fit to go. I only find the work. They want their wages every night, whether there was work or not, and they will wait three nights for them, and no longer.\"\n\nHe looks at your leg. \"You could sit by the fire,\" he says. \"Solira thought that it might be good for something. She could see the four of us in ours, once, for as long as you were in the room.\"", c: [
+    ["Look into it", "There is a road in it, and people going along the road, very small. You put your hand out, to feel how hot it is, and one of them stops and looks up. \"If one of them is going under,\" says Kirel, \"do that.\" It has cost you an ember."],
+    ["Take the chalk", "It is a long time since anybody handed you one. Kirel steps back from the board to make room. He is careful to step back in such a way that the bar is in front of him and the wall behind."]] },
+  kirelBook: { title: "Write them down", text: "Kirel puts a book in front of you. He has ruled the lines himself. \"Everybody goes in here,\" he says. \"What they are good at. When they have learned something out there, you tell them what to work on next. That is what we are for.\" He turns the page. \"And whether they like us. The ones who do will ask for less. The ones who do not will stop going out, and one morning you will be a cup over.\"\n\nThe book has fallen open at the back. There is a question there already, in small letters.\n\nWhat did we kill?", c: [
+    ["\"That is your hand.\"", "\"I cannot sleep,\" says Kirel. \"There is a song, and it has teeth in it. There were no teeth. I should like to know what there was.\" From the kitchen Aeris asks whether anybody wants the end of the loaf. He shuts the book."],
+    ["Pick up the pen", "You hold it over the page for a good while. Then you write: no shape of its own. It took ours. You write it as if somebody else had told you. Kirel reads it upside down, and nods, and seems to be waiting for you to go on."]] },
   secondRank: { title: "The ink that does not wash out", text: "Kirel has a new sheet for the wall. He has carried it inside his shirt, so that it is dry and somewhat bent. \"They have put us on the list,\" he says. \"In the proper ink. We are a guild now, and not some people in a house.\" He puts three things on the table: a horseshoe, a spoon, and a bit of painted wood. \"So we should be good at something. Not at everything. I have seen houses that wanted to be good at everything.\"\n\nHe turns the horseshoe over. \"Lucan Verros will have read it by now. He reads that list as other people read who has died. I should think that he will come and look at you.\"", c: [
     ["Pin up the sheet", "It goes over the old one. You can still see the other names through it, if you hold a candle to the side. People stand in front of it all evening with their hands behind their backs."],
     ["\"What were we good at?\"", "He thinks about it properly. \"Coming back,\" says Kirel. Everybody at the table has stopped eating. He sees it, and picks up the spoon, and asks who wants soup."]] },
@@ -80,10 +75,4 @@ export const guildEvents: Record<string, Scene> = {
   agentLooked: { title: "In by the kitchen", text: "\"She took them eggs,\" says Kirel. \"Nobody looks at who brings eggs.\" There is a sheet of paper on the table with little crosses on it: who stands where, at {rival}, who goes first, and who looks at whom before they do it. In one corner there is a drawing of a dog, with an arrow, and the word 'asleep'.", c: [
     ["Learn it by heart", "By evening you could walk through their hall in the dark. When you next meet them you will know which foot they start on."],
     ["Lay it out in the yard with chalk", "Yours take turns at being the others. They are rather good at it. Somebody has to be the dog."]] },
-  carryOn: { title: "The morning after that", text: "The post by the door has no more notches in it. Somebody has run a thumb down it, all the way, to be sure. It has stopped snowing. There is bread, and nobody has been told to get up.\n\nKirel has wiped the board clean, and is standing in front of it with the chalk. \"I had not planned any further,\" he says. He sounds as if he had caught himself out. \"There are nine more months in the year. There are thirty-nine houses down that road with the table laid. Everybody who can hold a sword will ask us for more, now. And there were two of them at the gate this morning, with one sword, asking whether this is where you learn it.\"", c: [
-    ["\"This is where you learn it.\"", "He goes to let them in. You hear him tell them about the stair. When you come down they are sitting very straight, with their hands on the table, looking at your leg, and trying to look at something else."],
-    ["Take the chalk", "You write the first line yourself. It is crooked, and it can be read from the door. Somebody behind you says that they will take that one. Then somebody else does."]] },
-  monthsWork: { title: "This month's work", text: "Kirel puts one sheet on the board, by itself, and moves the others away from it. \"There is always somebody,\" he says. \"You put one down, and the name lies about in the road until somebody picks it up.\" He taps the old name. The one who wears it now has the old hall as well, and new friends. \"They will have heard what we did to the last one. So they will have thought about it.\"", c: [
-    ["\"Then we should think about it too.\"", "\"By the end of the month,\" says Kirel. \"That is when people stop saying that somebody ought to do something, and begin to say who did not.\""],
-    ["Tell the hall how you did it the last time", "You use the salt, and the spoons. It takes the whole evening. Somebody asks what you would do if the spoon went left. You had never thought about that."]] },
 };

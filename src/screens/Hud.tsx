@@ -5,8 +5,8 @@ import { kindle, set, sleep, useStore, type Panel as PanelId } from "../game/sto
 import { low, t } from "../locale";
 import { canEndDay, payroll, TITHE_EVERY, UNPAID_LIMIT } from "../rules/days";
 import { emberMax, guildLevel, REP_LEVELS, rosterCap } from "../rules/guild";
-import { dayOfMonth, monthOf, POTION, YEAR } from "../content/guild";
-import { treePoints } from "../rules/lodge";
+import { dayOfMonth, monthOf, POTION } from "../content/guild";
+import { beacons, treePoints } from "../rules/lodge";
 import { rankOf } from "../rules/company";
 import { PROMISES } from "../content/promises";
 import { others } from "../rules/keeper";
@@ -23,16 +23,15 @@ export function goalText(g: Game): string {
   if (!g.flags.lit) return say("light");
   if (!isOpen(g, "board")) return say("hire");
   if (g.day === 1) return say(g.active.length ? "end" : "send");
-  if (g.flags.after) return say(g.board.some((q) => q.kind === "boss") ? "month" : "after");
   if (g.day >= LONG_NIGHT - 2) return say("last");
-  if (g.board.some((q) => q.kind === "truth")) return say("truth");
   const boss = g.board.find((q) => q.kind === "boss")?.boss;
   if (boss) return say(`boss.${boss}`);
-  const next = Object.entries(BOSSES).find(([k, b]) => k !== "whisper" && b.day > g.day && b.day - g.day <= 3);
+  const next = Object.entries(BOSSES).find(([, b]) => b.day > g.day && b.day - g.day <= 3);
   if (next) return t(`story.goal.coming.${next[0]}`, { n: next[1].day - g.day });
   if (g.day < 8 && others(g).length < 3) return say("party");
   if (g.board.some((q) => q.kind === "hollow" && g.hollows.find((h) => h.id === q.hollowId)?.joined === 0)) return say("captain");
-  return say("main");
+  if (g.flags.beacons && beacons(g) < 6) return say("beacons");
+  return say(g.seen.includes("whatYouKilled") ? "main3" : g.seen.includes("theGrave") ? "main2" : "main");
 }
 /** Something small that is worth doing now. */
 function errand(g: Game): string | undefined {
@@ -46,9 +45,8 @@ function errand(g: Game): string | undefined {
   return undefined;
 }
 
-/** Thirty-six nights as a taper burning down. */
+/** The year as a taper burning down. */
 function Candle({ g }: { g: Game }) {
-  if (g.flags.after) return <Year g={g} />;
   const at = (day: number) => `${((day - 1) / (LONG_NIGHT - 1)) * 100}%`;
   return (
     <div className="candle" role="img" aria-label={t("ui.nights", { n: Math.max(0, LONG_NIGHT - g.day) })}>
@@ -63,19 +61,7 @@ function Candle({ g }: { g: Game }) {
           </Tip>
         );
       })}
-      <Tip className="notch" content={t("ui.longNight")}><span className="last" style={{ left: "100%" }}><Icon kind="moon" size={2.1} /></span></Tip>
-    </div>
-  );
-}
-
-/** And after them, thirteen months, one notch for each. */
-function Year({ g }: { g: Game }) {
-  const at = `${((g.day - LONG_NIGHT) / (YEAR - LONG_NIGHT)) * 100}%`;
-  return (
-    <div className="candle" role="img" aria-label={t("ui.month", { n: monthOf(g.day) })}>
-      <div className="wax" style={{ left: at }} />
-      <div className="flame" style={{ left: at }} />
-      {Array.from({ length: 9 }, (_, i) => <Tip key={i} className="notch" content={t("ui.monthEnd", { n: i + 5 })}><span className={monthOf(g.day) > i + 5 ? "done" : ""} style={{ left: `${((i + 1) / 9) * 100}%` }}><Icon kind={i === 8 ? "rep" : "crown"} size={1.3} /></span></Tip>)}
+      <Tip className="notch" content={t("ui.longNight", { day: LONG_NIGHT })}><span className="last" style={{ left: "100%" }}><Icon kind="moon" size={2.1} /></span></Tip>
     </div>
   );
 }
@@ -108,7 +94,7 @@ export function Hud({ busy }: { busy: boolean }) {
   return (
     <div className={`hud ${night || panel === "talk" ? "night" : ""}`} inert={busy || night}>
       <div className="top">
-        <div className="day"><b>{t("ui.day", { day: g.day })}</b><span>{t("ui.month", { n: monthOf(g.day) })}, {g.flags.after ? t("ui.monthDay", { n: dayOfMonth(g.day) }) : g.day >= LONG_NIGHT ? t("ui.tonight") : t("ui.nights", { n: LONG_NIGHT - g.day })}</span></div>
+        <div className="day"><b>{t("ui.day", { day: g.day })}</b><span>{t("ui.month", { n: monthOf(g.day) })}, {g.day >= LONG_NIGHT ? t("ui.tonight") : t("ui.monthDay", { n: dayOfMonth(g.day) })}</span></div>
         <Candle g={g} />
         <div className="purse">
           <Tip content={<>{t("ui.wagesTip", { n: wages })}<br />{t("ui.tithe", { n: nextTithe })}</>}>
@@ -155,7 +141,7 @@ export function Hud({ busy }: { busy: boolean }) {
 
 /** What you have promised, and what they are all talking about. */
 function Word({ g }: { g: Game }) {
-  const vows = g.day >= LONG_NIGHT && !g.flags.after ? [] : g.vows ?? [];
+  const vows = g.day >= LONG_NIGHT ? [] : g.vows ?? [];
   if (!vows.length && !g.mood) return null;
   return (
     <ul className="word">
@@ -191,6 +177,7 @@ function Dawn() {
       {d.drilled?.map((x) => <span key={x.name} className="good">{t("ui.drilled", { who: first(x.name), stat: low(t(`stat.${x.stat}`)), n: x.n })}</span>)}
       {d.brewed && <span className="good">{t("ui.brewed")}</span>}
       {d.healed.length > 0 && <span className="good">{t("ui.healed", { names: d.healed.map(first).join(", ") })}</span>}
+      {d.stained && <span className="bad">{t("ui.stained", { who: first(d.stained) })}</span>}
       {d.lost.map((r) => <span key={r} className="bad">{t("news.lost", { region: t(`region.${r}`) })}</span>)}
       {away > 0 && <span>{t("ui.away", { n: away })}</span>}
     </aside>

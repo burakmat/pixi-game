@@ -3,7 +3,7 @@ import { endDay, newGame } from "../src/rules/days";
 import { shoot } from "./shoot";
 /** Walks round the hall on a later day and talks to people. `npx vite-node tools/hall.ts -- <dir> [day] [WxH]` */
 const [dir, day = "5", size] = process.argv.slice(2);
-const g = newGame(Number(process.env.SEED ?? 7), "The Last Hearth", "true");
+const g = newGame(Number(process.env.SEED ?? 7), "The Thirteenth Flame", "true");
 g.flags.lit = 1;
 for (const d of ["bar", "board", "book", "question", "hall", "room-beds", "room-hearth", "room-forge", "cleanse", "again"]) g.flags[`open:${d}`] = 1;
 g.gold = 2000;
@@ -13,7 +13,7 @@ g.pending = [];
 for (const a of g.roster) a.loyalty = 82;
 const wh = size?.split("x").map(Number);
 await shoot(async (page, snap) => {
-  await page.evaluate((save) => localStorage.setItem("last-hearth.save", save), JSON.stringify(g));
+  await page.evaluate((save) => localStorage.setItem("thirteenth-flame.save", save), JSON.stringify(g));
   await page.reload();
   await page.waitForSelector(".title-menu");
   await page.click(".title-menu .btn.ember");
@@ -33,10 +33,10 @@ await shoot(async (page, snap) => {
   await page.click(".asks li:nth-child(4) button"); await page.waitForTimeout(500);
   await snap("talk-teach");
   await page.click(".speech .btn.plain"); await page.waitForTimeout(900);
-  await tap(seated.find((p: any) => p.id === "marra"));
+  await tap(seated.find((p: any) => p.id === "aeris"));
   await page.waitForSelector(".talk"); await page.waitForTimeout(900);
   await page.click(".asks li:nth-child(3) button"); await page.waitForTimeout(600);
-  await snap("talk-marra");
+  await snap("talk-aeris");
   await page.keyboard.press("Escape"); await page.waitForTimeout(700);
   await page.keyboard.press("b"); await page.waitForTimeout(700); await snap("book-you");
   await page.keyboard.press("Escape"); await page.waitForTimeout(500);

@@ -20,7 +20,9 @@ export type Effect =
   | { e: "leap" | "swap" | "ember" }
   | { e: "pay"; pct: number }
   | { e: "cool"; n: number }
-  | { e: "call"; who: string; n: number };
+  | { e: "call"; who: string; n: number }
+  /** Everything on the other side, and you. */
+  | { e: "given" };
 
 export interface Move {
   /** Whom or what may be pointed at. */
@@ -40,6 +42,8 @@ export interface Move {
   /** Leaves the action for something else. */
   free?: true;
   melee?: true;
+  /** Only once what you are fighting is under half. */
+  low?: true;
   fx: Fx;
   icon: string;
   /** Enemies: the ground is marked a round before, and whoever has left it is safe. */
@@ -107,7 +111,7 @@ export const MOVES: Record<string, Move> = {
 
   // ---- rogues ----
   snare: { aim: "empty", range: [1, 3], does: [{ e: "lay", tile: "trap" }], cd: 1, free: true, fx: "roots", icon: "trap" },
-  thirtyEighth: { aim: "foe", range: [1, 6], does: [{ e: "hit", pow: 2.6 }, { e: "set", s: "root", n: 2 }], once: true, fx: "blades", icon: "sig" },
+  lastFarm: { aim: "foe", range: [1, 6], does: [{ e: "hit", pow: 2.6 }, { e: "set", s: "root", n: 2 }], once: true, fx: "blades", icon: "sig" },
   runOn: { aim: "empty", range: [2, 4], area: "path", melee: true, does: [{ e: "hit", pow: 0.8 }, { e: "leap" }], cd: 1, fx: "shadow", icon: "dash" },
   ownGrave: { aim: "self", area: "foes", most: 4, does: [{ e: "hit", pow: 0.7 }, { e: "again", on: "self" }, { e: "set", s: "hidden", n: 1, on: "self" }], once: true, fx: "shadow", icon: "sig" },
   politeWord: { aim: "foe", range: [1, 5], does: [{ e: "set", s: "mark", n: 1 }, { e: "set", s: "hidden", n: 1, on: "self" }], cd: 2, free: true, fx: "shadow", icon: "eye" },
@@ -155,6 +159,13 @@ export const MOVES: Record<string, Move> = {
   highNoon: { aim: "self", area: "party", does: [{ e: "raise", pct: 0.5, on: "allies" }, { e: "heal", pct: 0.4, on: "allies" }, { e: "clear", on: "allies" }, { e: "shield", pct: 0.15, on: "allies" }], once: true, fx: "light", icon: "sig" },
   blueFlame: { aim: "spot", range: [1, 6], area: "square", does: [{ e: "hit", pow: 1.8 }, { e: "set", s: "slow", n: 2 }], once: true, fx: "ice", icon: "sig" },
 
+  // ---- the thirteenth flame ----
+  flameStrike: { aim: "foe", range: [1, 3], area: "line", len: 3, does: [{ e: "hit", pow: 1.15, pierce: true }, { e: "set", s: "burn", n: 1 }], fx: "fire", icon: "sword" },
+  letThereBe: { aim: "spot", range: [1, 7], area: "square", does: [{ e: "hit", pow: 1 }, { e: "set", s: "stun", n: 1 }], cd: 2, fx: "light", icon: "flame" },
+  getUp: { aim: "self", area: "party", does: [{ e: "raise", pct: 0.6, on: "allies" }, { e: "heal", pct: 0.3, on: "allies" }], cd: 3, fx: "light", icon: "mend" },
+  giveMeYourFear: { aim: "self", area: "foes", does: [{ e: "hit", pow: 0.45 }, { e: "set", s: "weak", n: 1 }, { e: "clear", on: "allies" }, { e: "shield", pct: 0.2, on: "allies" }], cd: 3, fx: "shadow", icon: "hush" },
+  giveYourself: { aim: "self", does: [{ e: "given" }], once: true, low: true, fx: "fire", icon: "sig" },
+
   // ---- what comes against you ----
   bite: { aim: "foe", range: near, melee: true, does: [{ e: "hit", pow: 1 }], fx: "blades", icon: "sword" },
   venomBite: { aim: "foe", range: near, melee: true, does: [{ e: "hit", pow: 0.8 }, { e: "set", s: "poison", n: 2 }], fx: "roots", icon: "poison" },
@@ -182,8 +193,20 @@ export const MOVES: Record<string, Move> = {
   greatSweep: { aim: "foe", range: near, area: "arc", melee: true, ground: true, does: [{ e: "hit", pow: 1.9, drain: 40 }], cd: 1, fx: "blades", icon: "quake" },
   keepHouse: { aim: "self", range: [1, 2], area: "disc", ground: true, does: [{ e: "hit", pow: 1.5, drain: 40 }], cd: 1, fx: "shadow", icon: "hush" },
   longNight: { aim: "self", area: "dark", ground: true, does: [{ e: "hit", pow: 1.7 }], cd: 2, fx: "shadow", icon: "eye" },
+  bury: { aim: "foe", range: [1, 5], area: "cross", ground: true, does: [{ e: "hit", pow: 1.3 }, { e: "set", s: "root", n: 1 }], cd: 1, fx: "roots", icon: "pit" },
+  pourOut: { aim: "foe", range: [1, 6], area: "cross", ground: true, does: [{ e: "hit", pow: 1.1 }, { e: "fire", n: 2 }], cd: 1, fx: "fire", icon: "flame" },
+  emberRain: { aim: "foe", range: [1, 9], area: "row", ground: true, does: [{ e: "hit", pow: 1.3 }, { e: "fire", n: 1 }], cd: 1, fx: "fire", icon: "wallfire" },
+  shortenDay: { aim: "self", area: "foes", does: [{ e: "hit", pow: 0.35 }, { e: "set", s: "slow", n: 1 }, { e: "set", s: "weak", n: 1 }], cd: 3, fx: "shadow", icon: "eye" },
+  longCut: { aim: "foe", range: [1, 3], area: "line", len: 4, melee: true, ground: true, does: [{ e: "hit", pow: 1.7, pierce: true }], cd: 1, fx: "blades", icon: "line" },
+  verse: { aim: "self", area: "foes", does: [{ e: "hit", pow: 0.4 }, { e: "set", s: "weak", n: 1 }], cd: 2, fx: "bell", icon: "bell" },
+  joinIn: { aim: "self", does: [{ e: "call", who: "hollow", n: 1 }], cd: 3, fx: "bell", icon: "pit" },
+  /** The same two words, from the other end of the yard. */
+  riseForMe: { aim: "self", does: [{ e: "call", who: "hollow", n: 2 }], cd: 4, fx: "shadow", icon: "pit" },
+  hisWord: { aim: "foe", range: [1, 9], area: "square", ground: true, does: [{ e: "hit", pow: 1.6 }, { e: "fire", n: 1 }], cd: 1, fx: "shadow", icon: "flame" },
   byTheHand: { aim: "foe", range: [2, 9], does: [{ e: "hit", pow: 0.6 }, { e: "pull", n: 4 }, { e: "set", s: "root", n: 1 }], cd: 1, fx: "shadow", icon: "pull" },
 };
+/** What you can do on the last night, once there is nothing else to do. */
+export const GOD_KIT = ["flameStrike", "letThereBe", "getUp", "giveMeYourFear", "giveYourself"];
 export type MoveId = keyof typeof MOVES;
 
 /** The last one is the thing they are known for: once in a fight. Its name is their `heroic` in locale/cast. */
@@ -206,7 +229,7 @@ export const KITS: Record<string, string[]> = {
   holga: ["wash", "mend", "smite", "layOut"],
   elowen: ["smite", "mend", "lampLit", "ward", "behindMe"],
   yorick: ["smite", "mend", "shortStraw", "markedStraw"],
-  corin: ["shot", "stab", "snare", "thirtyEighth"],
+  corin: ["shot", "stab", "snare", "lastFarm"],
   joss: ["stab", "runOn", "slip", "ownGrave"],
   sylvar: ["stab", "knife", "politeWord", "contract"],
   norri: ["stab", "knife", "tunnel", "roofFall"],

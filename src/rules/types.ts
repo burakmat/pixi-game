@@ -97,7 +97,7 @@ export interface Region {
   lost: boolean;
 }
 
-export type QuestKind = "hunt" | "delve" | "boss" | "hollow" | "reclaim" | "siege" | "raid" | "tale" | "truth" | "tourney";
+export type QuestKind = "hunt" | "delve" | "boss" | "hollow" | "reclaim" | "siege" | "raid" | "tale" | "tourney";
 export interface Quest {
   id: string;
   kind: QuestKind;
@@ -190,6 +190,8 @@ export interface DayReport {
   brewed?: boolean;
   /** Notices the Red Wolf got to first. */
   taken?: number;
+  /** Somebody who has never been out, and has black under the nails. */
+  stained?: string;
 }
 
 export type RoomId = "hearth" | "beds" | "yard" | "bar" | "forge" | "shrine" | "tower";
@@ -201,11 +203,11 @@ export interface Legacy {
   guild: string;
 }
 
-/** What was done with the Whisper once it was on its knees. */
-export type Ending = "burn" | "name" | "dark";
+/** What you did with it, once it was yours to do. In a fight you can also give yourself. */
+export type Ending = "given" | "risen" | "shared" | "loosed";
 
 export interface Game {
-  v: 3;
+  v: 4;
   legacy?: Legacy;
   guild: string;
   difficulty: Difficulty;
@@ -249,6 +251,6 @@ export interface Game {
   pending: Pending[];
   chronicle: ChronicleEntry[];
   report?: DayReport;
-  over?: { win: boolean; reason: "siege" | "ruin" | "year"; day: number; ending?: Ending };
+  over?: { win: boolean; reason: "siege" | "ruin"; day: number; ending?: Ending };
   totals: { quests: number; lost: number; gold: number; kills: number };
 }

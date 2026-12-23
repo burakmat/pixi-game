@@ -4,231 +4,329 @@ import type { events } from "./en.events";
 type Scene = (typeof events)[string];
 
 export const storyEvents: Record<string, Scene> = {
-  // ---- Marra opens the house ----
-  firstKnock: { title: "Üç vuruş", text: "Ağır ağır, eşit aralıklarla. Konakta kimse kıpırdamıyor. Sonra tahtanın öbür yanından bir ses, gerektiğinden yüksek değil. Bir kadın sesi. Yorgun, görgülü bir kadın.\n\n\"Kusura bakmayın, vakit çok geç. Işığınızı gördüm. Onu gördünüz mü?\"", c: [
-    ["Bir şey söyleme", "İçinden yüze kadar sayıyorsun. Kepengi açtığında basamakta taze kar var, üstünde tek bir iz yok. \"Onu öldürdük,\" diyor Kirel. İki kez söylüyor, cevap veren yok. Marra hâlâ aynı bardağı tutuyor."],
-    ["\"Hayır. Burada kimse yok.\"", "\"Teşekkür ederim,\" diyor ses, içten söylüyor. \"Yine sorarım.\" Kirel sağlam eliyle ötekini tutmuş, öyle duruyor. \"Onu öldürdük,\" diyor. Marra hâlâ aynı bardağı tutuyor."]] },
-  marraBeds: { title: "Kapalı odalar", text: "Marra, ekip döndüğünden beri uzun masayı iki kere ovdu. Çıkmayan lekeye bakıyor, sonra tavana, sonra yukarı çıkıyor. Peş peşe beş kilit sesi duyuyorsun. Bir kere bile yanlış anahtarı denemiyor. Yukarıda yataklar var, artık kimsenin katlamadığı biçimde katlanmış battaniyeler.\n\nÖğleyin bahçe kapısında bir keçi beliriyor, arkasında da bağıran Braneth. \"Kirel yazdı! Sanki soyuluyormuş gibi yazıyor!\" Şişmanlamış. Seni bacağınla birlikte yerden kaldırıyor, sonra epey dikkatle geri bırakıyor. \"Söyleyin bakalım,\" diyor. \"Kim kanıyor? Her zaman kanayan biri vardır.\"", c: [
-    ["\"Bu evi iyi tanıyorsun.\"", "\"Hepsi aynı,\" diyor Marra. \"Kırkını da aynı adam yaptı. Birini öğrendin mi bütün yolu öğrenmişsindir.\""],
-    ["Şilteleri aşağı taşı", "Birinin altından küçük bir tahta kuş çıkıyor. Marra tek söz etmeden elinden alıp önlüğüne atıyor. Kuşu bir daha görmüyorsun."]] },
-  marraSmith: { title: "Bir çatıya karşılık", text: "Avluda bir araba var, Mavren çoktan eve kaç para verdiğini soruyor. Bir zamanlar yüklerinizi o taşırdı, ücretiyle, hem de peşin. \"İşe geri dönmüşsün diye duydum,\" diyor. \"Mal getirdim. Bir de onu getirdim.\"\n\nArabanın arkasında bir adam var. Kızağında örs, ama at yok. Kendi çekmiş. \"Otuz dördüncüde demirhanem vardı,\" diyor. \"En uzun gece için kız kardeşime gitmiştim. Döndüm ki korlar ocaktan alınmış. Kül yoktu. Anlıyor musun beni? Sönen ateş kül bırakır.\" Gözü senin arkanda, konağın içinde. \"Şu ateşin yanında bana bir yer ver, çalışırım.\"", c: [
-    ["Arabalığı ona ver", "Akşama doğru çekiç sesi başlıyor. Bu evden yola kadar giden ilk ses."],
-    ["\"Ateşi kim alıp götürür?\"", "\"Taşıması gereken biri,\" diyor demirci. Marra onun yemeğine bakmaya gidiyor."]] },
-  marraShrine: { title: "Sürgüdeki el", text: "İçerisi soğuduğu için uyanıyorsun. {hero} karanlıkta, yalınayak, kapının önünde duruyor. İki elini sürgünün altına vermiş, ses çıkmasın diye yavaş yavaş kaldırıyor. Gözleri açık. Marra adını söylüyor, iki kere, sonra bir kere daha. {hero} sürgüyü bırakıp ellerine bakıyor, sanki biri onları orada unutmuş gibi. \"Kadın bana bir şey soracaktı, o kadar,\" diyor {hero}.", c: [
-    ["\"Bunu içlerinden nasıl çıkarırız?\"", "\"Onunla.\" Marra ateşe bakıyor. \"Bir kor alıp yakın tutacaksın. Kanca gibi girer.\" İnceden inceye anlatıyor. Kendisi yapmıyor, nereden öğrendiğini de söylemiyor."],
-    ["Sunağın kapısını aç", "İçinde lambası olan bir dolap, yerde dizlerin oyduğu bir çukur. Marra anahtarı hemen buluyor. \"Bazılarına, gidip de dinlemeyecekleri bir yer lazım olacak,\" diyor."]] },
-  marraLine: { title: "Otuz birincide nasıl durdular", text: "Marra masaya bardakları dizmiş: dördü önde, ikisi arkada. \"Otuz birinci neredeyse sabaha kadar dayandı,\" diyor. \"Duruşları iyiydi. Ağırlar buraya, boşluklara. Şarkı söyleyenlerle ateş atanlar şuraya.\" Maşayla ocaktan bir köz alıp bardaklardan birine bırakıyor. Bardak çınlıyor. \"Birinin gücü bitince de ateşi ona götürdüler. Sen de yapabilirsin. İşe yarar. Yalnız, ateşinden gider.\"", c: [
-    ["\"Otuz birincide sen de mi vardın?\"", "\"Anlattılar,\" diyor Marra. Bardakları yıkıyor, oysa hiçbirinden kimse içmedi."],
-    ["Ezberle", "Mum bitene kadar bardakların yerini değiştirip duruyorsun. İki kere düzeltiyor. İkisinde de sen daha yanlışı yapmadan bardağa uzanıyor."]] },
-  marraStair: { title: "Rafların arkası", text: "Mahzendeki rafların yeri değişmiş, ben yaptım diyen yok. Arkalarında bir merdiven var, bir mahzenin ineceğinden daha derine iniyor. Aşağıdan gelen hava pis değil. Kar kokuyor. \"Her evin altında bir tane vardır,\" diyor Marra. \"Eskiden saklayamadıklarını, yakamadıklarını oraya indirirlerdi. İşe yarayanı da çıkar.\" Üçüncü raftan öteye gelmiyor.\n\n\"Yolun dönemecinden duydum onu,\" diyor arkanda biri, bildiğin bir ses. Solira'nın iki omzu da kar içinde. Bir süredir orada duruyor olmalı. \"Gelsem iyi olur dedim. Hâlâ kış mı?\"", c: [
-    ["\"En dibinde ne var?\"", "\"Yanınızda ne götürdüyseniz o,\" diyor Marra. Sonra ekliyor: \"Hâlinizden memnunken çıkın. Başka da bilinecek bir şey yok.\""],
-    ["Önüne kapı yaptır", "Demirci bir kapı yapıyor, kilidi de sağlam. Sabah kapı açık duruyor. Üstünde iki vuruşluk göçük var, aşağıdan vurulmuş."]] },
-  marraAgain: { title: "Bir ad fazla", text: "Marra her geceki gibi yevmiyeleri yüksek sesle okuyor, ad ad. Listenin ortasında \"{before},\" diyor ve birinin masaya gelmesini bekliyor. Kimse gelmiyor. Burada {before} diye biri yok. Vardı, başka bir evde. O evi Marra'ya hiç anlatmadın.\n\nBir süre sayfaya bakıyor. \"Eski liste,\" diyor.", c: [
-    ["\"Mürekkebi daha kurumamış.\"", "\"Oda rutubetli,\" diyor Marra. Yine de {before'in} parasını sayıyor, masanın ateşe yakın köşesine bırakıyor. Sabah para yok, ateş de olması gerekenden iyi yanmış."],
-    ["{before'in} parasını al, teşekkür et", "Başını kaldırmadan paraları önüne itiyor. \"Eve varsınlar isterdim,\" diyor. Ona bunu soran olmadı. Odadakiler yemeğe devam ediyor, biraz daha sessiz."]] },
-  marraTower: { title: "Gözcünün yazdığı", text: "Evin tepesinde dört yanı pencere bir oda var, bir kayıt defteri, bir de son gözcünün paltosu. Yazısı güzelmiş. Son sayfaya kadar hep hava, hep kurt. Son sayfa dört kış öncesinden. \"En uzun gece. Aşağıdaki otuz dokuzuncuyu gözlüyorum. Üç vuruş, ta buradan duyuldu. Sonra pencereleri karardı, birer birer. Çeyrek saat sonra ön kapıdan küçük bir ışık çıktı, alçakta, bel hizasında. İki kişi. El ele. Bu yana geliyorlar.\" Ondan sonrası boş.", c: [
-    ["Kuleye yine gözcü çıkar", "Yukarıda biri olunca yollar kısalmış gibi geliyor. Kayıt defterini herkesin okuyabileceği bir yere koyuyorsun, bir gün sonra da bir çekmeceye."],
-    ["Marra'ya paltonun kimin olduğunu sor", "Avucunu bir an yakanın üstüne koyuyor. \"Islık çalardı,\" diyor. \"Öyle dediler.\""]] },
-  lastEveningAlone: { title: "Son akşam", text: "Son çentiği atacak kişi yok, yerine başkası atıyor, eğri büğrü. Marra'nın sandalyesi yerinde duruyor. Kimse yatmadı. Sıraları ateşin başına çekmişler, sözünü etmeden bir kişilik yer bırakmışlar. Dışarıda rüzgâr yok. Sırayla dönüp sana bakıyorlar, galiba bir şey söylemen gerekiyor.", c: [
-    ["Her birinden hatırlanacak bir ad iste", "Bazıları bir ad veriyor. Marra diyen birden fazla. Sonunda ateş, içindeki odunun veremeyeceği kadar yüksek yanıyor."],
-    ["Hâlâ gidebileceklerini söyle", "Uzun bir sessizlik. Biri kalkıyor, kapıya gidiyor, sürgüyü yokluyor, gelip yine yerine oturuyor."],
-    ["Bir şey söyleme. İyi şişeyi çıkar", "Şişe iki kere dolaşıyor. Son bardağı doldurup boş sandalyenin önüne koyuyorlar. Oldukları yerde uyuyorlar."]] },
-  lastEvening: { title: "Son akşam", text: "Marra son çentiği atıp bıçağı kaldırıyor. Kimse yatmadı. Sıraları ateşin başına çekmişler, bu sefer herkese yer var. Bugüne kadar hiç olmamıştı. Dışarıda rüzgâr yok. Olsaydı daha kolay olurdu. Sırayla dönüp sana bakıyorlar, galiba bir şey söylemen gerekiyor.", c: [
-    ["Her birinden hatırlanacak bir ad iste", "Bazıları bir ad veriyor. Bazıları dört beş. Gecenin yarısı böyle geçiyor. Sonunda ateş, içindeki odunun veremeyeceği kadar yüksek yanıyor."],
-    ["Hâlâ gidebileceklerini söyle", "Uzun bir sessizlik. Biri kalkıyor, kapıya gidiyor, sürgüyü yokluyor, gelip yine yerine oturuyor."],
-    ["Bir şey söyleme. İyi şişeyi çıkar", "Şişe iki kere dolaşıyor. İkincisinde herkes birbirine yaslanmış. Oldukları yerde uyuyorlar, hem de iyi uyuyorlar."]] },
+  // ---- One: the guild ----
+  pastTheDoor: { title: "Kapının önünden geçenler", text: "Evde ayakta bir sen kaldın. Dışarıda yağmura benzer bir ses var, ama yağmur yağmıyor. Ayak sesi bu. Yoldan geyikler geçiyor, bacaklarının arasında tavşanlar, arkalarında üç kurt. Uzansalar ısıracaklar, başlarını bile çevirmiyorlar. Hepsi Vadi'den aşağı iniyor. Bütün gece, aynı hızla, bahçe kapının ve penceredeki ışığın önünden geçip gidiyorlar.\n\nBunu daha önce bir kere görmüştün.", c: [
+    ["Kirel'i uyandır", "Ses seyrelene kadar pencerede yanında duruyor. \"O öldü,\" diyor. \"Biz öldürdük.\" Sonra soruyor: \"Peki neden kaçıyorlar?\" Tam sen ona soracaktın."],
+    ["Kapıyı sürgüle, bırak uyusunlar", "Sabaha karşı yaşlı bir kurt basamakta duruyor, bir köpek gibi kapına yaslanıp yatıyor. Hava aydınlanınca kalkıyor, sana bakıyor, ötekilerin peşinden gidiyor."]] },
+  branethComes: { title: "Kapalı odalar", text: "Hanın üst katında beş oda var, Aeris anahtarları bulmuş. Yataklar yapılı. Dört yıldır kimse yatmamış. O zamandan beri Vadi'ye çıkmak için sebebi olan yok, oradan inecek kimse de kalmadı.\n\nÖğleyin bahçe kapısında bir keçi beliriyor, arkasında da bağıran Braneth. \"Kirel yazdı! Sanki soyuluyormuş gibi yazıyor!\" Şişmanlamış. Seni bacağınla birlikte yerden kaldırıyor, sonra epey dikkatle geri bırakıyor. Aeris'in iki elini tutuyor. Gerektiğinden biraz uzun tutuyor, başparmağı bileğinde, sonra bırakıyor. \"Söyleyin bakalım,\" diyor. \"Kim kanıyor? Her zaman kanayan biri vardır.\"", c: [
+    ["\"Şişmanlamışsın.\"", "\"İyileştim,\" diyor Braneth. Sol kaburgalarını tutuyor. Baktığını görünce, \"Yemekten,\" diyor."],
+    ["Şilteleri aşağı taşı", "Herkese bakıyor, bakarken de türkü söylüyor. Bacağına kendisi sormuyor, sen söyleyince bakıyor. Uzun uzun bakıyor. Sonra sargıyı geri sarıp akşama ne yemek olduğunu soruyor."]] },
+  mavrenComes: { title: "Bir çatıya karşılık", text: "Avluda bir araba var, Mavren çoktan eve kaç para verdiğini soruyor. Bir zamanlar yüklerinizi o taşırdı, ücretiyle, hem de peşin. \"İşe geri dönmüşsün diye duydum,\" diyor. \"Mal getirdim. Bir de onu getirdim.\"\n\nArabanın arkasında bir adam var. Kızağında örs, ama at yok. Vadi'de demirhanesi varmış. \"Para istemiyorum,\" diyor. \"Bir duvar istiyorum, öbür yanında insan olsun.\" Aeris onlara sıcak bir şey getiriyor. Mavren bardağı alıp teşekkür ediyor. Sonra, eskiden atları saydığı gibi, avludakileri içinden sayıyor. Beklediğinden bir fazla çıkmış gibi duruyor.", c: [
+    ["Arabalığı demirciye ver", "Akşama doğru çekiç sesi başlıyor. Bu evden yola kadar giden ilk ses."],
+    ["\"Ne sayıyorsun?\"", "\"Mal,\" diyor Mavren. Arabalık için kırk altını peşin veriyor. Bu ona o kadar yakışmıyor ki paraları tek tek yokluyorsun."]] },
+  darkHand: { title: "Ateşteki el", text: "İçerisi aydınlandığı için uyanıyorsun. {hero} karanlıkta ocağın başında oturuyor, bir kolunu dirseğine kadar ateşe sokmuş, eline bakıyor. El bileğe kadar kara. Yanmıyor. \"Acımıyor,\" diyor {hero}. \"Bir tek orası acımıyor zaten.\"\n\nBraneth geceliğiyle kapıda duruyor, adını o söylüyor. Karanlık. O kıştan beri ortalıkta, nereden geldiğini bilen yok. Önce güç veriyor. Sonra yoruyor. Bütününü aldığında bir sabah kendi yüzünle kalkıyorsun, ama içeride kimse olmuyor.", c: [
+    ["\"Bunu içlerinden nasıl çıkarırız?\"", "\"Şunlardan biriyle.\" Korları gösteriyor. \"Tene yakın tutacaksın. Köpek sahibine döner gibi ona dönüyor.\" Lafı bitince kaşlarını çatıp ateşe bakıyor, sanki cümleyi başkası söylemiş gibi."],
+    ["Şapeli aç", "İçinde on iki lambalı bir dolap var, on üçüncü için de bir raf. Önündeki döşemeyi dizler oymuş. \"Bazılarına, gidip de görünmeyecekleri bir yer lazım olacak,\" diyor Braneth."]] },
+  theLine: { title: "Karda bir çizgi", text: "Gün ağarmadan avluda bağırış var. Kirel küreğinin ucuyla kara bir çizgi çekmiş, hepsini boyunca dizmiş. Ağırların ayak ucu çizgide, ötekiler bir adım arkada. \"Öndeysen duvarsın,\" diyor. \"Arkadaysan, duvar senin için duruyor. Hangisi olduğunu bilmiyorsan ölüsün.\" Göstermek için birini sağlam eliyle itip deviriyor.\n\n\"Birinin gücü bittiyse onu orada öyle bırakmayacaksın. Adını söyleyeceksin, bir daha diyeceksin. İçinde vardır. Hiçbiri var sanmaz.\" Karda yatana bakıyor. \"Sen de,\" diyor Kirel. \"Kal...\" Susuyor. Avlunun öte yanından sana, pencereye bakıyor, epey uzun. Sonra elini uzatıp yatanı çekiyor, sözün gerisini getirmiyor.", c: [
+    ["Çık, sen de çizgide dur", "Bacak nasıl da hatırlıyor. Öğlene kalmadan çok ayaklı tek bir hayvan gibi yürüyorlar. Artık dövüşte bağırabileceğin bir şey de var, gücü bitmiş birinden bir darbe daha çıkaran."],
+    ["\"Kal ne?\"", "\"Hiç,\" diyor Kirel. \"Kötü alışkanlık. İnsanlara öyle bağırırız.\" Çizginin üstünden kürekle bir daha geçiyor, oysa yeterince belli. O akşam herkes birlikte yemek yiyor, kolunu kaldırabilen yok."]] },
+  theStair: { title: "Rafların arkası", text: "Mahzendeki rafların yeri değişmiş, ben yaptım diyen yok. Arkalarında bir merdiven var, bir mahzenin ineceğinden daha derine iniyor. Aşağıdan gelen hava pis değil. Kar kokuyor.\n\n\"Yolun dönemecinden duydum onu,\" diyor arkanda bildiğin bir ses. Solira'nın iki omzu da kar içinde. Bir süredir orada duruyor olmalı. Yedi yüz elli yaşında, ilk yüzünü iyi hatırlıyor. \"Bu yoldaki her hanın altında bir tane vardır,\" diyor. \"Saklayamadıklarını, yakamadıklarını oraya indirirlerdi. Gelsem iyi olur dedim. Hâlâ kış mı?\" Aeris ıslak pelerinini alıyor. Solira bir an ona bakıyor, kibarca, unuttuğun bir kelimeye bakar gibi.", c: [
+    ["\"Aeris'i tanıyorsun.\"", "\"Evet,\" diyor Solira. \"Tabii tanıyorum.\" Yine merdivene dönüyor. \"İnsan bazı şeyleri yazmalı,\" diyor."],
+    ["Önüne kapı yaptır", "Demirci bir kapı yapıyor, kilidi de sağlam. Sabah kapı açık duruyor. \"Yalnız bu taraftan açılır,\" diyor demirci. Bundan çok emin."]] },
+  oldWage: { title: "Bir ad fazla", text: "Kirel her geceki gibi yevmiyeleri yüksek sesle okuyor, ad ad. Listenin ortasında \"{before},\" diyor ve birinin masaya gelmesini bekliyor. Kimse gelmiyor. Burada {before} diye biri yok. Vardı, başka bir evde. O evi Kirel'e hiç anlatmadın.\n\nBir süre sayfaya bakıyor. Yazı kendi yazısı. \"Bu kim, bilmiyorum,\" diyor.", c: [
+    ["Paraları al, ateşin yanına bırak", "Sabah para yok, ateş de olması gerekenden iyi yanmış. Aldım diyen çıkmıyor. Zaten çıkar diye düşünmemiştin."],
+    ["\"Ben biliyorum.\"", "{before'in} nasıl biri olduğunu anlatıyorsun. Bir tabak yemek kadar sürüyor. Nerede, ne zaman diye soran yok. Kirel de adın üstünü çizmiyor."]] },
+  towerLog: { title: "Gözcünün yazdığı", text: "Evin tepesinde dört yanı pencere bir oda var, bir kayıt defteri, bir de son gözcünün paltosu. Yazısı güzelmiş. Son sayfaya kadar hep hava, hep posta arabası. Son sayfa dört kış öncesinden.\n\n\"Vadi'de bir ışık, beyaz, ay kadar. Bir nefes durdu. Sonra bir ikincisi, daha küçük, bu sönmedi. Yürüdü. Gece yarısından beri yoldan aşağı iniyor, ağır ağır, topallar gibi. Az önce aşağıdan geçti. Kızakta bir adam, çeken birkaç kişi. Kimsenin elinde lamba yoktu.\" Ondan sonrası boş.", c: [
+    ["Kuleye yine gözcü çıkar", "Yukarıda biri olunca yollar kısalmış gibi geliyor. İlk gece aşağı seslenip odanda neden bu kadar ışık olduğunu soruyorlar. Sen hiçbir şey yakmamıştın."],
+    ["Gidip ocağa bak", "İçinde odun yok. İlk akşamdan beri yok. Herkes, başkası bakıyordur diye düşünmüş."]] },
+  atHome: { title: "Dışarı hiç çıkmayan biri", text: "\"Sana bir şey göstereceğim,\" diyor Braneth, mutfağın kapısını kapatıyor. {hero'in} elini tutmuş. Tırnakların dibi kara. \"Höyüklerden böyle dönüyorlar. Onu anlarım. Yıkarım, söverim, geçer.\" Eli çeviriyor. \"{hero} bu ay evden çıkmadı. Bu nereden geldi?\"\n\n{hero} evin iyi olduğunu söylüyor. Sıcak olduğunu. Kim uyuyamazsa Aeris'in gelip yanında oturduğunu, günün en güzel vaktinin de o olduğunu. Meyhanede Aeris bir şeye gülüyor. Braneth önce kapıya bakıyor, sonra yere.", c: [
+    ["\"Çıkar, sonrasına bakarız.\"", "Çıkıyor. Unun arkasına, duvara, küçücük bir tarih yazıyor. Bir hafta sonra altında bir tarih daha var, yanında başka bir ad."],
+    ["\"Eski ev. Duvarlara sinmiştir.\"", "\"Evet,\" diyor Braneth, fazla çabuk. \"Evet. Duvarlara.\" {hero} ikinize de teşekkür edip sıcağa dönüyor."]] },
+  aerisSong: { title: "Bulamadığı kıta", text: "Biri türküyü istiyor. Sen olmaz diyorsun, Aeris neden olmasın diyor, lavtayı indiriyor. Evde hiç söylememişti. Güzel söylüyor. Köprü var içinde, dördünüz varsınız, hiçbir kılıcın kesmediği canavar var. Millet masalara vurarak tempo tutuyor.\n\nSonra duruyor. Eli bir iki ölçü daha tek başına çalıyor. \"Bir kıta daha var,\" diyor. \"Var, değil mi? Şey üstüneydi...\" Notayı deniyor. Yanındakini deniyor. Ateşin başında biri mırıldanıyor, tam oraya uyacak bir şey. Herkes dönüp ona bakınca anlıyorlar ki kendisi de farkında değil. \"Bu sabah aklımdaydı,\" diyor Aeris.", c: [
+    ["Alkışla, herkes alkışlayana kadar", "Eğilip selam veriyor. Yüzü bembeyaz. Gece uyanıyorsun, yatağın kenarında sırtı sana dönük oturuyor, notayı deniyor."],
+    ["Lavtayı elinden al, elini tut", "Eli sıcak. Üstünde sonradan düşünüyorsun. Dışarısı ayaz, eldivensiz kuyudan geldi, eli de her zamanki kadar sıcak. Tam o kadar."]] },
+  kirelGone: { title: "Kürek", text: "Aeris sofrayı kuruyor. \"Kirel gelmeyecek,\" diyor. \"Çıktı. Küreği de almış.\" Kar başladı der gibi söylüyor. \"Her kış bugün yapar. Bir kere sordum, bir şey mi gömüyorsun diye. Gömülü kalsın diye bakıyorum, dedi.\"\n\nTabağını önüne koyuyor, kendininkini karşına. Seni güldürmek için havuçlarla bir şey yapmış, görüyorsun. Epey sonra, sen bitirmişsin, başka şeylerden konuşuyorsunuz, bir şey daha görüyorsun. Onunki hâlâ dolu.", c: [
+    ["\"Yemiyorsun.\"", "\"Mutfakta atıştırdım,\" diyor Aeris. Onu en son ne zaman yerken gördüğünü düşünüyorsun. Zor bir soru değil. Yalnız, cevabı yok gibi."],
+    ["Yola bak", "Tarlayı geçip ormana giden tek sıra iz var. Dikkatli bir adamın izleri. Yirmi adımda bir durmuş, tam dönmüş, arkasında kimse var mı diye bakmış."]] },
+  whoFollows: { title: "Arkasındaki", text: "Kar yağıp duruyor. Gün ağarırken avludasın, tarladan Diken Ormanı'na iki sıra iz gidiyor. Biri Kirel'in, gitmiş, dönmüş. Öbürü yanında, birkaç adım geriden gidiyor, dönmüyor. Bir ayağı sağlam basıyor, bir ayağı sürüyor.\n\nBütün gece yataktaydın. Aeris öyle diyor. Yalağın kenarına oturup çizmeni çıkarıyorsun. Çorap ıslak. İçinde çam iğnesi var. Bacak sıcak. Elini kara yerin üstüne koyunca içeride bir şey atıyor, ama yüreğinle aynı anda atmıyor.", c: [
+    ["İki izi de takip et", "Ağaçların altında bir yere giriyorlar, kar dalla süpürülmüş. Görünürde bir şey yok. Uzun süre orada duruyorsun. İçeri girdiğinde Kirel çizmelerine bakıyor, bir şey söylemiyor."],
+    ["Kendi izlerini süpür", "Bir dalla, geri geri yürüyerek süpürüyorsun. Eve varmak üzereyken fark ediyorsun: nasıl yapılacağını biliyorsun, çünkü daha önce de yaptın."]] },
 
-  // ---- What the Whisper offers. She never lies, and she always names the price. ----
-  bargainRoad: { title: "İlk iyilik", text: "\"Bakacak ne çok yolunuz var, siz de ne kadar azsınız. Birazına ben bakabilirim. Dışarıda beni dinlerler. Bir hafta o yolda hiçbir şey kıpırdamaz. Sizinkiler de uyur.\"\n\nSusuyor. Karın yere değdiğini duyuyorsun.\n\n\"Ben de ateşe biraz daha yakın durmak isterim. Yalnızca bir adım. Ayaklarımı silerim.\"", c: [
-    ["\"Peki. Bir adım.\"", "Sabah, yollarının en kötüsünde çıt yok. Ön kapının iç tarafında, kuru tahtaların üstünde bir ayak izi var. Çıplak, ıslak, tek."],
-    ["\"Hayır.\"", "\"Hayır,\" diye hak veriyor. \"Beni tanımıyorsunuz. Öyle yorgun görünüyordunuz ki, ondan söyledim.\""]] },
-  bargainBorrowed: { title: "Dönmek isteyen biri", text: "\"Burada işini özleyen biri var. Mutsuz değil. Ama lafını ediyor, insan eder ya. Onu size ödünç verebilirim. Yevmiye istemez, canı da kolay kolay yanmaz. Sofranızda oturur, farkına bile varmazsınız.\"\n\n\"En uzun gece bana, evine döner elbette. Ben de bir adım daha yakın durmak isterim.\"", c: [
-    ["\"Ödünç verin.\"", "Aşağı indiğinde tezgâhın başında oturuyor, ellerini soğuk bir bardağa sarmış. Helanın yolunu hatırlıyor, atın adını da. Ateşin bu kadar parlak olması şart mı diye soruyor, kibarca."],
-    ["\"Bırakın dinlensin.\"", "\"Ne kadar iyisiniz,\" diyor. \"Hatırını sorduğunuzu söylerim. Hatırını sordunuz mu?\""]] },
-  bargainLight: { title: "Hepsi birden", text: "\"Onları duyuyorum, biliyor musunuz. Bütün gece. Kabahat bende, çok yakınlarında konuşuyorum, içlerine işliyor. Geri alabilirim. Hepsini, hepsinden, bu gece. Sabah kalktıklarında yalnızca kendileri olurlar.\"\n\n\"Bir yere gitmesi lazım. Sizin ateşinize gider. İçinde bir daha hiç tutuşmayan bir kömür kalır. Ben de bir adım atarım. Bir adımı benden esirgemezsiniz.\"", c: [
-    ["\"Alın içlerinden.\"", "Kahvaltıya hastalıktan yeni kalkmış gibi iniyorlar, aç, sersem, iyi yürekli. Ocakta kara bir kömür var, onu hiçbir şey yakamıyor. Ayak izleri tezgâhın ucuna varmış."],
-    ["\"Onlar taşır.\"", "\"Evet,\" diyor. \"Taşırlar. Başkasının ne taşıyabileceğinden herkes hep ne kadar emin.\""]] },
-  bargainWoman: { title: "Bugüne kadar istediği tek şey", text: "\"Evinizde bir kadın var. Her evde vardı. Neden, bilmiyorum. Sabah olunca hep gitmiş oluyor. Kalsaydı, biri bana bir şey söylerdi gibi geliyor. Onu bana verin. Yalnızca soracağım. O zaman en uzun gece yanımdakilerin hepsiyle değil, yarısıyla gelirim. Yalan söylemediğimi bilirsiniz.\"\n\nMarra oda kapısında. Heybesi hazır. Her sözü duymuş. \"İşe yarar,\" diyor sana. \"Sözünü tutar. En kötü yanı da o.\"", c: [
-    ["Marra'yı ver", "Marra başını sallıyor, ona unun fiyatını söylemişsin gibi. Anahtarlarını masaya birer birer koyuyor, hangisi nerenin, söylüyor. Sürgüyü kendi kaldırıyor. Yolda kibar bir ses bir soruya başlıyor, sonra kapı kapanıyor."],
-    ["Kaçmasını söyle", "\"O işi iyi bilirim,\" diyor Marra. Su kaynamadan gitmiş oluyor. Anahtarlarını astığı kancada küçük bir tahta kuş var, yarım kalmış."],
-    ["\"Kal. Anlat bana, o senin neyin?\"", "Marra ilk defa sırtını ateşe verip oturuyor. Yanık elini uzatıp bakıyor. \"Dokuz yaşındaydım,\" diyor. \"Kara bakmaya çıkmıştım. Eve döndüğümde ateş yoktu, kimse de yoktu. Üç gün bekledim. O da beni aramaya çıkmış.\" Sonra: \"Beni tanımıyor. Bir kere söyledim ona. Benim kızım daha küçük, dedi.\""]] },
+  // ---- What the months bring, afterwards ----
+  shamanFire: { title: "Neden kaçıyordu", text: "Vadi'den iki yüz kişiyle inmişti, bataklığa otuzu varabildi. Kalanlar dövüşerek ölmemiş. Seninkiler, duvarı yanlış tarafa örmüş diyor. İyi bir duvarmış, kazıklı, ama yüzü kuzeye bakıyormuş, soyduğu bütün çiftliklere sırtı dönük. \"Sizden değil,\" demiş çamurun içinde, sırtüstü. \"Sizden mi sandınız? O ölmüştü! Öldü diye türküsünü söylediler!\" Sonra omuzlarının üstünden bir şeye bakmış. Orada bir şey yokmuş. Son nefesinde de hâlâ oraya bakıyormuş.", c: [
+    ["Yaptığını yak, duvarı bırak", "Duvarı yıkmak uzun sürerdi. Kimse yıkmak istemediğini de pek açık etmiyor."],
+    ["Yığdıklarını al", "Çoğu kaşık. Çiftlik kaşıkları, takım takım, üstlerinde adlar. Birini bile satmamış. Sanki misafir gelecekmiş gibi dizmiş."]] },
+  ledgerBook: { title: "Karaların fiyatı", text: "Defteri bileğine zincirlemişti, gurur da duyuyordu. Sen borç defteri sanmıştın. İlk yarısı borç. İkinci yarısında her satırda bir ad var, bir yaş, sonra bir kelime: el. Dirsek. Omuz. Göz. İçinde karanlık olanları satın alıyormuş, ne kadar ilerlemişse o kadar çok ödüyormuş. Dörder dörder, perdeleri kapalı arabalarla gönderiyormuş.\n\nBirine satıyormuş. O sütunda ad yok, hep aynı küçük çizim var: bir liste, tepesinde bir taç.", c: [
+    ["Adları Kral Yolu'nda oku", "Akşama doğru fenerlerle insanlar geliyor, boş sandığın çiftliklerden. Elleri yenlerinde pencerenin altında duruyorlar. Tek istedikleri, kendi yakınlarının adı geçiyor mu, duymak."],
+    ["Ona borçlu olanlardan topla", "Epey para ediyor. Oswald'a çizimi soruyorsun, çok sık rastlanan bir çizim olduğunu söylüyor. Pastasını yarım bırakıyor."]] },
+  kingsCrown: { title: "Kimse uyuyamıyor", text: "Tepenin altındaki salon dolu. Kendi mezarlarının üstünde oturuyorlar, elleri kucaklarında: askerler, ebeler, köpekli bir adam. Hiçbiri seninkilere dokunmamış. Yalnız saatin kaç olduğunu sormuşlar.\n\n\"Demek sizsiniz,\" demiş kral, tacı çıkınca, yumuşak bir sesle. \"Onu bizim yerimize tutan biri vardı. Son anda neden korktuysak onu. Islak palto gibi kapıda ona bırakır, uyurduk. Dört kış önce uyandım, hepsi yine üstümdeydi. Hepimiz öyle uyandık.\" Elini başına götürmüş, sanki başı ağırmış gibi. \"Ne işe yaradığını sormalıydınız,\" demiş kral.", c: [
+    ["Gün ışıyana kadar yanlarında otur", "Birer birer başlarını kollarına koyuyorlar. Braneth bunun uyku olmadığını söylüyor. Ama en azından rüzgâr almıyorlar."],
+    ["Kralın işine yaramayanı al", "Güzel iş, çok da eski. Seninkiler sıraların arasından geçirip çıkarıyor. Ölülerden birkaçı, zahmet olmazsa kapıyı kapatmalarını istiyor."]] },
+  theGrave: { title: "Tek kelime", text: "\"Hadi gel,\" diyor Kirel. \"Zaten gittin oraya. Hatırlamıyorsun, o kadar.\" Uzak değil. Büyük bir çam var, dalla süpürülmüş kar, bir de taş. Yazıyı keskiyle değil, bıçakla oymuşlar.\n\nAERIS.\n\n\"O gece peşimizden gelmiş,\" diyor. \"İki gün yürümüş. Orada, karanlıkta, yerdeydi. Kılıcın için geri dönünce buldum. Tek kesik vardı. Ben kesikten anlarım.\" Sağlam eliyle kötü kolunu tutuyor. \"Kazdım. Sana söyleyeyim diye yola indim, orada duruyordu, mavi yeniyle koluna girmiş.\" Kar başlıyor. \"Dört yıldır bunu söylemeye çalışıyorum,\" diyor Kirel. \"Sensiz yapamam dedim. Ne demek istediğimi anladın sandım.\"", c: [
+    ["\"O zaman evimdeki kim?\"", "\"Çoraplarımı yamıyor,\" diyor Kirel. \"Kolumu soruyor. Bir kötülüğünü görmedim.\" Taşa bakıyor. \"Ona bir kere bile sırtımı dönmedim,\" diyor."],
+    ["Diz çök", "Dizin yerdeki iki çukura oturuyor, sana göreler. Eskiler, içleri çam iğnesi dolmuş. Ortalık çok sessiz. Kendi sesini hatırlıyorsun, ne kadar yüksek çıktığını."],
+    ["\"O kesiği kim attı?\"", "Cevabı fazla gecikiyor. \"O şey,\" diyor Kirel. \"Karanlıktaki. Herkese öyle söylüyorum.\" Sonra küreği alıyor, eve kadar önünden yürüyor ki yüzünü görmeyesin."]] },
 
-  // ---- The question ----
-  answerRight: { title: "Yazdın", text: "\"Evet,\" diyor kapının ardından, defterin durduğu yere epey yakından. \"Kendileri yaptı. Ben hiçbir ateşe dokunmadım. Yalnızca sordum, her biri birini düşündü, gidip paltosunu aldı. Öyle iyiydiler ki. Görebilelim diye ışığı da hep yanlarında getirdiler.\"\n\n\"Ben gelmeden yazan bir siz oldunuz. Ne yapacaksınız, merak ediyorum.\"", c: [
-    ["\"Kimi arıyorsunuz?\"", "O kadar uzun susuyor ki gitti sanıyorsun. \"Kahverengi bir paltosu var,\" diyor ses. \"Şimdiye üşümüştür.\""],
-    ["Kapıyı sürgüle, ötekilere anlat", "Onlara ayakta okuyorsun. Kimse tek söz etmiyor. Ama o gece, sen istemeden, aralarında karar veriyorlar: hiçbiri bir daha kapıda yalnız durmayacak."]] },
-  answerWrong: { title: "Üstü çizilmiş", text: "\"Hayır,\" diyor ses, biraz üzgün, defterin durduğu duvarın öbür yanından. \"Keşke öyle olsaydı. Birinin suçu olurdu.\"\n\nSabah, yazdığının üstünde ıslak bir çizgi var, parmakla çekilmiş gibi.", c: [
-    ["Sayfayı açık bırak", "Yerine her zaman başka bir şey yazabilirsin. Zaten uyuyan yok."],
-    ["Defteri kapat", "Kuruması zaman alıyor. Ateşin yanına koyuyorsun, sayfaları kıvrılıyor."]] },
+  // ---- Two: the flame ----
+  atTheDoor: { title: "Kendi kapında", text: "Uyumamış, seni beklemiş. Bir lamba, mavi yeni, bir tabağın altında yemeğin. \"Sırılsıklamsın,\" diyor Aeris. Diz çöküp çizmenin bağını çözüyor, bacağın yüzünden, dört yıldır her gece yaptığı gibi. Saçında bir beyaz tel var. Onda olabileceğini bilmiyordun.\n\n\"Bir hâlin var,\" diyor. \"Ne dedi sana?\" Ormanda üstünde adı yazan bir taş duruyor. Başını kaldırmış, sana bakıyor. Bu o. Baştan aşağı o.", c: [
+    ["Anlat", "Hepsini söylüyorsun. Bağ parmaklarında, öyle kalıyor. \"Yok,\" diyor bir süre sonra, sanki biri bir şey ikram etmiş gibi. \"Üşüyordum. Çok üşüdüğümü hatırlıyorum, sonra sen adımı söyledin.\" Sabah ekmek var, dilimleri dümdüz kesmiş. \"Bilmek istiyorum,\" diyor. \"Ne çıkarsa çıksın. Benden önce öğrenmeyeceksin.\""],
+    ["\"Hiç. Kar yağıyor işte.\"", "\"Gel yat o zaman,\" diyor Aeris. Uzanıp nefesini dinliyorsun. Sen dinlediğinde nefes alıyor. Bunu nereden bildiğini bilmiyorsun."]] },
+  oneTable: { title: "Herkes neyi sakladı", text: "Kirel onlara öğrendiğini söylemiş. Hepsi aynı masada, kapı kapalı, Aeris kuyuda. Kimse bir şey koymamış.\n\n\"O sabah yolda elini tuttum,\" diyor Braneth. \"Nabza bakarım hep. Alışkanlık.\" Başparmağına bakıyor. \"Soğuktandır dedim kendime.\" Mavren atları tutuyordu. \"Beşinizi girerken saydım,\" diyor. \"Beşinizi çıkarken saydım. Biri de hâlâ içerideydi. O hesap hiç tutmadı. Her gece baştan yapıyorum.\" Solira'nın gözleri kapalı. \"Elle değil, tek kelimeyle yapılan bir iş vardır,\" diyor. \"Okumuştum. Hiçbir insan yapamadı diye okumuştum. Üstünde gördüm onu, camda kırağı görür gibi. Eve gittim, unutmak için uğraştım.\" Artık kapıya bakmıyorlar. Sana bakıyorlar.", c: [
+    ["Eski sancağı masaya koy", "Braneth'in çantasındaymış, sargıların altında. Dört el, bir meşale. Kimse iyi fikir demiyor. Kururken herkes bir ucundan tutuyor. Aeris suyla girince ona da yer açıyorlar."],
+    ["\"Ona ne dedim?\"", "\"Sözleri duymadık,\" diyor Kirel. \"Dışarıdaydık. Bütün lambalar söndü, ağaçların üstündeki bütün kar düştü.\" Arkanda ocaktan iki kor sıçrıyor, tahtanın üstünde duruyor. Tahtada iz bırakmıyorlar."]] },
+  thirteenthLamp: { title: "Yağ isteyen lamba", text: "Aziz Orrin'in altında on üç lamba var, her aya bir tane, yanlarına tarikattan başka kimse inemez. On ikisine hiç yağ konmamış. Yanıyorlar, çünkü yanıyorlar. Yaşlı bir birader sırayı seninle yürüyor, yeni ağzında, gösteriyor. On üçüncü de ötekiler gibi, yalnız isten kararmış. Altında yağ küpleri var, bir de nöbetçinin hasırı.\n\n\"Dört kış oldu,\" diyor. \"Gece söndü, kimse görmeden biz yaktık. Halka duanız duyuluyor dedik. Öteki on iki ay duyuluyor.\" Fenerci önce yağla başlamış. Sonra biri ona, içinde karanlık olanların daha uzun yandığını söylemiş.", c: [
+    ["Bir şey söyleme. Korlarından birini ver", "Kor kâsenin içinde bembeyaz doğruluyor, altında yağ yok. Yaşlı adam taşın üstüne diz çöküyor. Yüzü lambaya dönük değil. Sana dönük."],
+    ["İnsanlara anlat", "Akşama kadar bütün Harl duyuyor. Kimi inanmıyor. Kalanlar eve gidip kendi mumlarının başında oturuyor, kimin için olduğunu da söylemiyor."]] },
+  shortDays: { title: "Avludaki çubuk", text: "Solira karın içine bir çubuk dikmiş, yanına da bir sıra küçük taş. Geldiğinden beri her öğle için bir tane. Bir yay olmalıydı, diyor. O yayı ilk çizene de kendisi öğretmiş. \"Şuna bak.\" Taşlar uzaklaşıyor, dönüyor, ama gitmeleri gereken yere kadar gitmiyor. \"Yanlış sayıyorum sandım,\" diyor Solira. \"Sayarım çünkü. Sonra ormanının en yaşlı ağacına sordum. Dört ince halkası var, her biri öncekinden ince.\"\n\nAltıncı aydayız, kuyu buz tutmuş. Bütün yıl, bahar gecikti deyip durdular.", c: [
+    ["\"Ne kadar var?\"", "\"Öğle kalmayana kadar mı?\" Parmaklarıyla sayıyor, duruyor, iki yumruğunu kaldırıyor. \"Yılla birlikte bitiyor,\" diyor. \"Bu yılla.\" Birinin dinlediğini görünce çubuğu alıyor, ona yazı bilip bilmediğini soruyor."],
+    ["Akademi'ye yaz", "Aynı gün cevap geliyor, içinde para var. Başka kimsenin çubuğu yoktur diye umuyorlarmış."]] },
+  dayCount: { title: "Neyi saymış", text: "Geçidin tepesinde tek dar pencereli bir kule var, arkasında da sokak boyu bir duvar, baştan başa çentik. Akademi, Gün Sayan'ı öğleyi ölçsün diye yollamış. Dört yıl tek başına ölçmüş. Bir yerden sonra, bir an önce bitsin diye günleri kendisi kısaltmaya başlamış.\n\nSon kâğıdı gayet aklı başında. \"On üç ışık var. Bu dua değil, hesap. Biri söndürüldü, hangi gece olduğunu çeyreğine kadar söyleyebilirim. Kalanlar, on üç direk üstüne kurulmuş bir damı tutuyor. Bunu yapan bilmiyordu. Keşke ondan nefret edebilseydim.\" Altında tarih var. Vadi'deki şeyi öldürdüğünüz gece.", c: [
+    ["Kâğıdı Akademi'ye ver", "Teşekkür ediyorlar. Aynı şeyi söyleyen on bir kâğıdın durduğu çekmeceye koyuyorlar. İyi para veriyorlar, çekmeceden de söz etmemeni rica ediyorlar."],
+    ["Kendi insanlarına oku", "Uzun bir sessizlik oluyor. Sonra biri herkesin sormak istediğini soruyor: göğü o tutuyorduysa, neydi o?"]] },
+  oswaldPaper: { title: "Oswald ayık", text: "Oswald yürüyerek gelmiş. İmzalanacak bir şey getirmemiş, pasta da istemiyor. \"On dokuz yıldır sıralamayı ben tutarım,\" diyor. \"Sıra. Puan. İnsan ne işe yaradığını sormaz. Arşive sandalye aramaya indim, ilkini buldum.\"\n\nMasaya koyuyor. Kâğıt değil, deri. Taht'tan bile eski. Üstünde beş lonca, her birinin bir sırası var, tıpkı şimdiki gibi. Onunkinde Liyakat Sırası yazan yerde şu yazıyor: Bir alev boş kaldığında en yukarıda duran. \"Araştırdım,\" diyor Oswald. \"Bu, en iyisi kim diye tutulmuş bir liste değil. Sırada kim var, onun listesi.\" Yüzünü siliyor. \"Yukarıdakiler ne demek olduğunu unutmuş. Acele olduğunu unutmamışlar.\"", c: [
+    ["\"Neyin sırası, Oswald?\"", "\"Siz söylersiniz diye umuyordum,\" diyor. \"Türküde adı geçen sizsiniz.\" Deriyi sana bırakıyor. Alışkanlıktan kendi adına bir makbuz imzalıyor, onu da yırtıyor."],
+    ["Loncanı listeden sil", "Onun kalemiyle siliyorsun. Mürekkebin kurumasını izliyor. \"Böyle olmuyor bu,\" diyor Oswald. \"Ama birinin yaptığını gördüğüme çok sevindim.\""]] },
+  candidate: { title: "Büyüttükleri", text: "Zırhın içinden çıkan Aday on dokuz yaşında. Miğferini çıkarmışlar, altında sakalı yeni terlemiş bir yüz, saç dibine kadar kara. Taht onu altı yaşında satın almış. Eline kılıç vermişler, her sabah sütüne biraz karanlık katıp nasıl dayandığına bakmışlar. Başlangıçta kırk kişilermiş.\n\n\"Ben bir ay olacaktım,\" diyor. Terbiyeli. Bugüne kadar not tutmayan kimseyle konuşmamış. \"Bir yer boş dediler, beni oraya koyacaklardı. Ondan sonra hiç korkmayacaksın dediler.\" Sana bakıyor, sonra bacağına. Yerden kalkıp eğiliyor. \"Ha,\" diyor çocuk. \"Doluymuş.\"", c: [
+    ["Onu eve al", "Masada yemek yemeyi bilmiyor. Aeris gösteriyor. Burası çok aydınlık, diyor. Senin yanın hep böyle sıcak mı, onu soruyor."],
+    ["Taht'a bir haberle geri yolla", "Haberin parasını ödüyorlar. Haberde listeyi gördüğün yazıyor. Çocuğun sana ne dediği yazmıyor, sen de kimseye söylemiyorsun."]] },
+  legGrows: { title: "Dizin üstü", text: "\"Bir bakayım,\" diyor Braneth. Daha önce hiç istememişti. Bir lamba getirmiş, bir de testere, testereyi arkasında tutuyor. Dört yıl dizine kadardı. Şimdi bir karış üstünde. Avucunu karanın üstüne koyuyor, çekiyor, avucuna bakıyor.\n\n\"Ben insanlardan karanlık kestim,\" diyor. \"Islaktır, kokar. Evde kimse olmayınca öyle olur. Bu öyle değil.\" Duvarı dinler gibi kulağını bacağına dayıyor. \"Bu kuru. Temiz. Güneşte kalmış taş gibi sıcak.\" Takkesini çıkarıyor. Öğle'nin rahibi o. Ömrünün her günü, elini güneşte kalmış bir taşa koyup dua eder. \"Takkemi niye çıkardım, bilmiyorum,\" diyor Braneth.", c: [
+    ["\"Testereyi kaldır.\"", "İrkiliyor. Elinde olduğunu unutmuş. O gece ateş öyle yükseliyor ki sıraları geri çekiyorlar. Bacağın hiç ağrımıyor. Bu daha kötü."],
+    ["\"İstiyorsan dua et.\"", "Usulünce yapıyor, diz çöküp gözlerini kapatarak. Evdeki herkes sabaha kadar deliksiz uyuyor. \"Cevap geldi,\" diyor kahvaltıda. Sesi seninkiymiş."]] },
+  oneWord: { title: "Bir kelime", text: "Solira'nın dediğine göre, yollar yapılmadan önce de Vadi'nin dibindeymiş. Bir zamanlar alevlerden birini o tutmuş. Yorulmuş, yere bırakmış, başkası almış. Ondan sonra geriye yalnız bir şey tutan birinin biçimi kalmış.\n\nOnu durdurmuşlar. O da hepsinin üstünden sana bakmış, bir kelime söylemiş, iki dizinin üstüne çökmüş. Solira kelimeyi biliyormuş. Altı yüz yıldır duymamış. \"Tanrı demek,\" diyor. Parmağıyla dökülen biraya tekrar tekrar yazıyor. \"Dualarda öyle geçer. Ama aslında birbirine yapışmış iki küçük kelime. Alevi taşıyan demek.\" Yazmayı bırakıyor. \"Siz adınızı bir meyhane türküsünden aldınız,\" diyor. \"O türküyü kim yazmış, hiç soran oldu mu?\"", c: [
+    ["Masayı sil", "İçine işlemiş. Tahtayı rendeletiyorsun. Yıllar sonra bile elini koyan hissedecek, yıllar olursa."],
+    ["\"Öldürülünce ne oluyor onlara?\"", "\"Bilirdim bunu,\" diyor Solira. Yüzünü ellerine gömüyor. \"Galiba tam da bunu bilirdim.\""]] },
+  lucanDrinks: { title: "Kızılkurt'un en iyi yılı", text: "Kızılkurt bir aydır ne varsa kazanıyor. Lucan bunu sana kendisi anlatmaya gelmiş, kalkansız, gece vakti. Her zamanki kadar yakışıklı. Elinde eldiven var, yemek yerken de çıkarmıyor.\n\n\"Şişeyle satıyorlar,\" diyor, eldivenlere yeterince baktığında. \"Kara. Tadı, en son neden utandıysan onun tadı. Bir arabayı kaldırdım.\" Gülüyor, gülmesi biraz uzun sürüyor. \"İyiydim ben. İyiydim, biliyorsun değil mi? O kadar çalıştım. Sonra bir topalla bir meyhaneci kadın han açtı, ikinci oldum.\" Sana bakmıyor. Ateşe bakıyor, kollarındaki bütün tüyler ateşe doğru dikilmiş. \"Ne var burada,\" diyor Lucan, \"benimkinden bu kadar iyi olan?\"", c: [
+    ["\"Bu gece kal. Braneth ellerine baksın.\"", "Düşünüyor. Ateşte bir odun devrilecek kadar bir süre, gerçekten düşündüğünü görüyorsun. \"Üçüncü savaşçın mı olayım?\" diyor Lucan. Çorbanın parasını bırakıyor."],
+    ["\"Öğrenmeden çık git.\"", "\"İşte o,\" diyor Lucan, usulca. \"Türküdeki adam bu.\" Eldivenlerin dikişi patlamış. Nedense pencereden çıkıyor. Epey yüksek, ama topallamıyor."]] },
+  whatYouKilled: { title: "Neyi öldürdün", text: "Bulduğunuz ne varsa uzun masanın üstünde: biraderin yağ küpü, Gün Sayan'ın kâğıdı, Oswald'ın derisi, tahtadan rendelenmiş bir kelime. Solira hepsini birbirine değene kadar itiyor. Sonra söylüyor, çünkü bilmek onun işi.\n\n\"Bir ayı olan, adı olmayan bir tanrı vardı. İnsanların korktuğunu o tutardı. Öyle doldu ki yürümeye başladı. Onu öldürün diye size para verdiler. Öldürdün.\" Odada kıpırdayan tek şey ateş. \"Alev sönmez. Kim söndürdüyse ona geçer. On üçü de bundan ibaretti: kazanmış biri.\" Bacağına bakıyor. \"Bir saatliktin,\" diyor Solira, \"o da kardan içeri girdi, arkandan, karanlıkta. O şeyin takındığı yüzle. O oyunu öğrenmiştin artık. Sonra ne yaptığını gördün, ona kalk dedin.\"\n\nKapıda Aeris ekmeği yere bırakıyor.", c: [
+    ["Bir şey söyleme. Ellerini ateşe uzat", "Ateş ocaktan çıkıp bütünüyle sana eğiliyor, çağrılmayı beklemiş gibi. Kollarına tırmanıyor, yakmıyor. Kirel adını söylüyor. Dört kere söylemesi gerekiyor."],
+    ["\"Ben bacağı sakat bir kiralık kılıcım.\"", "\"Evet,\" diyor Kirel. \"O da sensin.\" Sandalyesini seninkine değene kadar çekiyor. Sonra Braneth de çekiyor. Sobanın başında oturanlara benziyorlar."],
+    ["Zaten deftere yazmıştın", "Defteri çeviriyorsun, sayfayı okuyorlar. Bir süre kimse konuşmuyor. \"Kahvaltıya indin,\" diyor Kirel. \"Her gün. Bana şalgamı sordun.\" Ağlıyor, buna da çok kızıyor."]] },
+  lucanKneels: { title: "İkinci", text: "Yolun kenarında, karın içinde dizlerinin üstünde. Ağzından duman gibi kara bir şey çıkıyor. Kılıcını düşürmüş. Boyalı kalkan altında, yüzükoyun. Seninkiler durmuş, sana bakıyor.\n\n\"Bundan korkmaktan o kadar yoruldum ki,\" diyor Lucan. \"İkinci olmaktan. Hepsi bu, biliyor musun? İçine baktım. Daha büyük bir şey çıkar sanıyordum.\" Eskiden seyircinin önünde kalktığı gibi kalkmaya çalışıyor, olmuyor. \"Eh,\" diyor. \"En güçlü sensin. Âdet neyse onu yap artık.\"", c: [
+    ["Elini uzat", "Elin ne için uzandığını anlaması biraz sürüyor. Karanlığın onun kolundan seninkine geçtiğini duyuyorsun, içeride yer var. Bıraktığında avucu pembe, çocuk avucu gibi. \"Gelirim,\" diyor Lucan. \"Ne olacaksa. Karanlık bastığında. Nereye koyarsan orada dururum.\""],
+    ["Orada bırak, adını tahtadan sil", "Heybelerden epey para çıkıyor. Dönemeçten dönüp baktığında kalkanı çevirmiş, yeniyle kurdu temizlemeye çalışıyor."]] },
 
-  // ---- Bosses, afterwards ----
-  shamanFire: { title: "Otuz yedincideki sofra", text: "Mutfakta yatıyormuş. Kemiklerin, çalınmış odunların arkasında orası hâlâ bir ev. Masada dokuz kişilik sofra kurulu. Kâselerdeki yemek, daha ortada goblin yokken taş kesmiş. Ama seninkiler dönünce ön kapıyı anlatmak istiyorlar. Sürgü kapının yanına dayalıymış, sapasağlam, iç tarafta. \"Açık buldum,\" demiş goblin onlara, bitmeden önce. \"Soğuk buldum. Evde kimse yok. Dövüşecek kimse yok.\"", c: [
-    ["Onun yaptığını yak, sofrayı bırak", "Çıkarken ön kapıyı kapatmışlar. Isıtacak kimse yoktu ama önemli geldi, diyorlar."],
-    ["Yığdıklarını al", "İçinde yoldaki her evden para var. O hafta senin sofranda herkes başını kaldırmadan yiyor."]] },
-  memoryMarsh: { title: "Mutfak penceresinde", text: "Pencerenin önünde, bulaşık yıkayan birinin göreceği yerde, yedi küçük tahta kuş yan yana duruyor. Kısa bir bıçakla yontulmuşlar, sabırlı bir elden. Her biri bir öncekinden biraz daha iyi. {hero} sonuncusunu alıyor, geri koyuyor, yine alıyor. \"Sıcak bu,\" diyor {hero}.", c: [
-    ["Eve, ateşin yanına getir", "Ocağın rafına koyuyorsun. Marra kucağında odunla giriyor, kuşu görüyor, duruyor. \"Birinin canı sıkılmış,\" diyor. O gece ateş iyi yanıyor."],
-    ["Bırak, {hero'de} kalsın", "Kuş o günden sonra bir ipin ucunda. Kötü gecelerde {hero} onu avucunda sıkıyor, o geceler kapıya yürüyen olmuyor."]] },
-  ledgerBook: { title: "Kapanmış otuz dokuz hesap", text: "Kadın defteri bileğine zincirlemişti, onunla övünüyordu. \"Onları ben mi aç bıraktım sanıyorsunuz?\" demişti Kızıl Defter. \"Okuyun.\" Sen de okuyorsun. Yoldaki bütün ocaklar orada, borçların hemen hepsi de vaktinde, son meteliğine kadar ödenmiş. Her evin son sayfasının dibinde, en uzun geceden önceki hafta, birisi hesabı denk getirip altına bir çizgi çekmiş. Hesabına bir daha bakmayacak biri için nasıl çekilirse öyle.", c: [
-    ["Borçları yak", "Akşama yolda fenerli insanlar var, boş sandığın çiftliklerden gelmişler. Pencerenin önünde bir süre duruyorlar. İçeri alın demiyorlar."],
-    ["Kalan alacağı topla", "Hâlâ borcu olanlar, hiçbir şeyi olmayanlar. Seninkiler parayı getirip masaya koyuyor, erkenden yukarı çıkıyor."]] },
-  memoryRoad: { title: "Aynı el", text: "Bunu {hero} görüyor, iki defter yan yana açıkken. O son sayfaların dokuzu aynı elden çıkmış. Dokuz ayrı evden, aralarında yıllar var. Küçük, dik bir yazı, yedilerin ortasına çizgi atıyor. {hero} senin yevmiye defterini çevirip parmağını geçen haftanın üstüne koyuyor.\n\nYedilerin ortası çizgili. Senin hesabını Marra tutuyor.\n\nMutfakta biri tabakları yerleştiriyor.", c: [
-    ["Ona sor, baş başa", "Ellerini uzun uzun kuruluyor. \"Hepsinde vardım,\" diyor. \"Geceden önce giderim. O evlerde kimseye kötülük etmedim, kimseyi de kurtarmadım. Gitmemi istiyorsan gündüz gözüyle söyle.\" Söylemiyorsun."],
-    ["Sayfayı kes, kimseye söyleme", "Çekmecede tam bu işe göre küçük bir bıçak var. Defterin başındaki eksik sayfalar geliyor aklına, bir de onları kimin kestiği."],
-    ["Yemekte yüksek sesle oku", "Kimse bağırmıyor. Yalnızca yer değiştiriyorlar, birer birer, masada Marra'nın tarafı boşalana kadar. Söylediğin için sana teşekkür ediyorlar. Marra her zamanki gibi tabakları topluyor. O geceden sonra bir daha gözünün içine bakmıyor."]] },
-  kingsCrown: { title: "Höyüğün altındakiler", text: "Kralın koltuğunun arkasında bir salon var, salonda hepsi oturuyor: çiftçiler, aşçılar, çocuklar, köpeğiyle bir adam. Otuz sekiz hane, sıra sıra, elleri kucaklarında. Yüzleri girişe dönük. Kimse onlara el sürmemiş. \"Kendi ayaklarıyla geldiler,\" demişti kral, neredeyse şefkatle. \"Her kış bir ev. Oturur hâlde bırakılmışlardı, yorulmuşlardı. Ben oturacak yer verdim.\"", c: [
-    ["Kapıları üstlerine usulca kapat", "Taç taşın üstünde kırılırken gözleri birer birer kapanıyor. Höyükten bir şey çıkıp gidiyor, beklediğinden çok daha sessiz."],
-    ["Krala lazım olmayanı al", "İyi işçilik, hem de çok eski. Seninkiler onları sıra sıra yüzlerin önünden taşıyor. Kapıya varana kadar, birileri kendilerini bekliyormuş gibi geliyor onlara."]] },
-  memoryBarrows: { title: "Orada olmayanlar", text: "{hero} sıraları iki kere dolaşıyor, içinden sayıyor, kaşları çatık dönüyor. Aşçılar var. Demirciler var. Her evden bir anahtar taşıyan var, bir odun taşıyan var. \"Bekçi yok,\" diyor {hero}. \"Bir tane bile. Otuz sekiz ev.\" Sıranın ucundaki yaşlı kadının ağzı hafif aralık, tam birini geri çağıracakmış gibi. Kucağında bir parça taş tahta, üstünde tebeşirle: el ele çıktılar.", c: [
-    ["Deftere yaz", "Sorunun altına yazıyorsun. Geriye pek cevap kalmadı. Marra kaleminin ucunu açıyor, sonra dışarıda bir işi çıkıyor."]] },
-  firstHearth: { title: "İlk ev", text: "Bir ev, o kadar. Ocaktaki kül süpürülüp götürülmüş. Bir yatak var, yanında da çok küçük bir yatak. Küçüğünde biri yatmış, soğukta, paltoyla, bir geceden fazla. Kapı pervazında çocuk boyunda çentikler var. Yanlarına bir ad kazınmış, o ele büyük gelen bir bıçakla.\n\nWREN.\n\nTaşın üstünde bir çakmaktaşı duruyor. Son bekçi onu koruyormuş. \"Kız eve döndü,\" diyor bekçi, sönmeden önce. \"Eve döndü, evde kimse yoktu.\"", c: [
-    ["Çakmaktaşını al", "Bir kuş kadar. Avucuna öyle tam oturuyor ki bir an, orada olması gereken yanığı arıyorsun."],
-    ["Önce küçük yatağı düzelt", "Biri battaniyeyi çekiyor. Biri yastığı buluyor. Sonra çakmaktaşını alıyorsun. Odanın havası, kırk üç yıldır tuttuğu bir şeyi bırakıyor."]] },
+  // ---- Three: the going out ----
+  starsOut: { title: "İlki", text: "Herkes avluda, başlar yukarıda. İlk ayın bir yıldızı vardır. Bu memlekette her evin kapısının üstünde durur, çocuklara onu bulmak öğretilir, çünkü onu bulabilen kaybolmaz. Sararmasını izliyorsun, sonra kızarmasını, sonra yerini.\n\nÇok uzakta bir köpek başlıyor, ardından bütün köpekler. \"Bir etti,\" diyor Kirel. Boğazını temizliyor. \"Bak, düşündüm de. Yukarıya bir şey yapamayız. Ama buradan Harl'a on iki tepe var. Her birinde bir ateş olsa, insan neyin nerede olduğunu görür. Yürüyecek bir yeri olur.\" Utanmış. \"Gelen de önce onları geçmek zorunda kalır,\" diyor.", c: [
+    ["\"Taş ocağının oradakinden başla.\"", "Millet elinde ne varsa getiriyor: bir kapı, bir beşik, yarım araba. Mavren ömründe ilk defa elini kendi cebine atıyor, çıkardığında içinde para var."],
+    ["İçeri gir, insanlarını say", "Arkandan birer birer giriyorlar, kimse yatmaya çıkmıyor. Biri, kim hangi ateşin başında bekler diye bir liste tutmaya başlamış. Şimdiden on ikiyi geçmiş."]] },
+  household: { title: "Çiftliktekiler", text: "Günün son ışığında yoldan geliyorlar, gömlekle, elleri boş. Birgit'i tanıyorsun, çorbayı o yapmıştı. İhtiyar Bertram'ı baltasından tanıyorsun. Lambalara bakan Tobias'ı tanıyorsun, on yaşındaydı, hâlâ on yaşında. Bir gece mutfaklarında uyuyasın, sabah gidip bir şeyi öldüresin diye inek satmışlardı. Işığının bittiği yerde duruyorlar. Yüzleri kapına dönük, hepsi mırıldanıyor.\n\n\"{you},\" diyor Tobias, çok tatlı bir sesle. \"Ne oldu, bize hiç anlatmadın.\"", c: [
+    ["Herkesle birlikte yanlarına çık", "Sürgüyü kendi elinle indiriyorsun. \"Kötü oldu, Tobias,\" diyorsun. Başını sallıyor. Öyledir diye düşünmüş."],
+    ["Kim olduklarını söyle, sonra çık", "Açıkça söylüyorsun: bunu biz yaptık. Duyması zor, ama kimse gözünü kaçırmıyor. Arkandan değil, önünden çıkıyorlar."]] },
+  fourFacesAfter: { title: "Bu oyunu artık biliyorsun", text: "Kancadan düşen palto gibi katlanıyorlar, yerde ıslaklıktan başka bir şey kalmıyor. En son senin yüzünü takan düştü. Kirel kendininkinin başında duruyor. Koluna bakıyor. Kol sağlammış.\n\n\"İlk seferinde,\" diyor, \"olmaktan korktuğumuz şeydiler. Çok düşündüm bunu. Benimki bırakıp giden bir adamdı.\" Boş paltoyu ayağıyla çeviriyor. \"Bu sefer gitmekten söz etmedi. Ona çok geç söyledin, dedi.\" Sana bakıyor. \"Seninki ne dedi?\"\n\nKalk demişti. Çok alçak sesle söylemişti. Alıştırma yapıyordu.", c: [
+    ["Söyle", "Senden iyi karşılıyor. \"Demek senin kılığında gelecek,\" diyor Kirel. \"İyi. Nasıl dövüştüğünü bilirim. Solunu düşürürsün.\""],
+    ["\"Duymadığım bir şey değil.\"", "\"Yalan söylemeyi beceremiyorsun,\" diyor Kirel. \"Hiç beceremedin. En iyi yanın buydu.\" Düştüğü yerde, karın içinde iki kor var. Senin korların. Alıyorsun."]] },
+  greatTable: { title: "Tek masa", text: "Hepsi gelmiş, çünkü kimsenin aklına gidecek başka yer gelmemiş. Taht'ın mareşali kendi sandalyesini getirmiş. Aziz Orrin'in başrahibi uyumamış. Akademi yüz yaşlarında bir kadın yollamış, elinde Solira'nınkinin eşi bir çubuk var. Loncalar duvar dibinde, sıralamaya göre duruyor. Aeris çorba neredeyse oraya oturun deyince oturuyorlar.\n\nBeş yıldız gitti. Bir saat boyunca kimin suçu diye bağrışılıyor. \"Beyler,\" diyor Oswald. Duyan yok. Oswald sıraya çıkıyor, sonra biraz yardımla masaya. \"Bende bir liste var,\" diyor Oswald. \"Buradan denize kadar bütün kapıların listesi. Çoğunun karşısı boş. Ölmeden önce onu doldurmuş olmak isterim.\"", c: [
+    ["Haritayı göster, herkese bir parça ver", "Bütün gece sürüyor. Sonunda mareşal, başrahibe lamba tutuyor. Herkes kendi yerini tutacak. Kapı senin. Kapı için tartışan çıkmıyor."],
+    ["Sözü kendi insanlarına bırak", "Alışık değiller. Ne gördüklerini, nasıl durdurulduğunu, neye mal olduğunu sırayla anlatıyorlar. Mareşal yazmaya başlıyor. Birine, bir salcının adının nasıl yazıldığını soruyor."],
+    ["Lucan'a bak", "Arkada duruyor, elleri çıplak. Gelip boyalı kalkanı masaya, haritanın üstüne koyuyor. \"Bir zamanlar burada birinciydim,\" diyor Lucan. \"Arkamdaki duvar boş. Orada durmaktan kim utanacak?\" Hepsi imzalıyor. Taht hiçbir işi bu kadar çabuk bitirmemiştir."]] },
+  lastVerse: { title: "Son kıta", text: "Koro halka olmuş kırk kişiydi, ağızları açık, sesleri tek. Her biri birinin yakınıydı. İş bitince mırıltı bitmedi. Bütün akşam yemeğinde seninle aynı masadaydı. Mırıldanan Aeris'ti.\n\nKaşığı bırakıyor. \"Ha,\" diyor. \"Yukarı çıkıyormuş. Ben hep aşağı indiriyordum.\" Ve söylüyor, düpedüz, sana bakarak. Anahtar kilide nasıl oturursa öyle oturuyor.\n\nAlevi söndüren alev olur,\nne evi kalır, ne adı olur.\nKorktuğun ne varsa bu dünyada\ngelir, onu o adla bulur.\n\nKimse alkışlamıyor. \"Bu türkü seni anlatmıyor,\" diyor Aeris. \"Senden öncekini anlatıyor. Biri onun için yazmış.\" Düşünüyor. \"Karısıdır,\" diyor. \"Çok kızmış olmalı.\"", c: [
+    ["Deftere, sorunun altına yaz", "Mürekkep kuruyana kadar odadaki herkes ezberlemiş. Rahatlıyorlar. Hastalığın adını öğrenmek gibi bir şey bu."],
+    ["\"Bir daha söyle.\"", "Söylüyor. İçinde karanlık olanlar başlarını kaldırıyor. Türkü sürdüğü kadar elleri kendilerinin."]] },
+  aerisAsks: { title: "Görmek istiyor", text: "\"Nerede olduğumu görmek istiyorum,\" diyor Aeris. Paltosunu giymiş. \"Söyledin bana, ben de seninle bileceğim dedim, epey zamandır da cesur duruyorum. Sekiz yıldız gitti. Görmüş olayım istiyorum. Çok kalmam.\"\n\nBen de geleyim diyorsun. Üst düğmeni ilikliyor. \"Yok,\" diyor. \"Yalnız biz olalım, daha iyi.\" Öbürünün kim olduğunu anlaman biraz sürüyor. \"Kızgın değilim,\" diyor Aeris. \"Korkmuş insanlar senden bir şey istedi, ben de evde oturmalıydım. Sonra kalk dedin, kalktım. Dört yılım oldu, {you}. Beyaz bir saç telim oldu.\"", c: [
+    ["Bırak gitsin", "Hava kararana kadar kapıda duruyorsun. Artık öğleden sonra ikide kararıyor. Lavtayı da almış. Ağaçların orada bir kere döndü, bütün koluyla el salladı, gemideki birine sallar gibi."],
+    ["Yolunu görsün diye bir kor ver", "Kor avucuna onu tanıyan bir kuş gibi yerleşiyor. \"Ben de bundanım,\" diyor. \"Bak.\" Bileğine tutuyor, arada çizgi yok. Onunla ormana giriyor, uzun süre görüyorsun."]] },
+  aerisFinds: { title: "Görmüş", text: "Aeris mutfakta yok. Paltosu askıda değil. Masada bir tabağın altında yemeğin duruyor, yanında yarı erimiş bir parça kar. Karın üstüne bir harf çıkmış: A.\n\n\"Beni takip etmiş,\" diyor Kirel. Yüzü duvar gibi. \"Bakarım. Hep bakarım. Bugün bakmadım, aklım sendeydi.\" Masaya bir şey koyuyor. Aeris'in yüzüğü. \"Taşın üstündeydi. Seslendim. Biliyor mu, dedi. Evet dedim. Ne zamandır, dedi. Söyledim, {you}. Başka ne diyeceğimi bilemedim. Her gece üşüyor musun diye soruyordu, dedi.\"", c: [
+    ["Kapıya çık, onu çağır", "Kendi sesinle çağırıyorsun, öbürüyle değil. Öbürüyle de çağırabilirdin. Gelmek zorunda kalırdı. Orada durup herkes gibi bağırıyorsun, boğazın acıyor, gelen olmuyor."],
+    ["Bıraktığı yemeği ye", "İstediğini bildiğin tek şey bu. Güveç. Çok güzel olmuş. O gece evdeki herkes bunu ellerinde duyuyor."]] },
+  bringHerHome: { title: "Onu eve getir", text: "Büyük çama yaslanmış oturuyor, kucağı kar. Önünde, mezarın üstünde bir tane daha yatıyor, ıslak kâğıt gibi dağılıyor. Yüzü onun yüzü. Üstünde bir kesik var. Gözünü kapattığında gördüğün şey bu.\n\n\"Bana gerçek olmadığımı anlatıyordu,\" diyor Aeris. \"İyi de anlatıyordu. Bütün tarihleri biliyordu.\" Üşüyebilse dişleri birbirine vuracak. \"Peki dedim, güveci sana kim öğretti? Çizmelerinin bağını kim çözüyor, dedim.\" Başını kaldırıyor. \"Gelip ikimize bakacağını, hangimiz olduğunu bilemeyeceğini söyledi.\"\n\nÜst düğmesini ilikliyorsun.", c: [
+    ["\"Kalk,\" de. Ama kendi sesinle", "\"Belki kalkmam,\" diyor Aeris. \"Şurada otururum. Ona ne diyeceksin?\" Sonra yenini tutuyor, kendisi kalkıyor, epey de söverek."],
+    ["Yanına otur", "Sağlam bacağını duymaz olana kadar sırtınız ağaçta oturuyorsunuz. Kimse akıllıca bir şey söylemiyor. Bir süre sonra son kıtayı mırıldanmaya başlıyor, aşağı değil yukarı, eve dönüyorsunuz."]] },
+  twelfth: { title: "On ikinci", text: "Bu sefer avluda kimse yok. Herkes duydu. Ses çıkarmıyor, ama duyuyorsun, duran bir saati duyar gibi. Harl'ın üstündeki son yıldız sararıyor, kızarıyor, sonra bütün gök, içinde hiçbir şey yok.\n\n\"Hepsi bitti,\" diyor Kirel. Sonra sana bakıyor. Basamakta oturuyorsun, lamba sönük, ama o senin ışığında okuyabiliyor. Elini kaldırıyor, duvara düşen gölgesine bakıyor. \"Yok,\" diyor. \"Bitmemiş. Sen varsın.\"\n\nOturuyor. \"Dört gece,\" diyor Kirel. \"Yaşlanınca yerim diye para biriktirmiştim. Bütün gün ona gülüyorum.\"", c: [
+    ["\"Harca.\"", "Akşama avlu araba dolu. Kazada ne kadar sağlam çizme varsa almış, bir fıçı bir şey, bir de şapka."],
+    ["\"Herkesi avluya topla. Talim yapacağız.\"", "Senin ışığında yapıyorlar. Bunu söyleyen olmuyor. Sonuna doğru gülüyorlar, çünkü Oswald mızrağı ters tutuyor, ters de çok iyi kullanıyor."],
+    ["Uyumadan önce hepsine elini değdir", "Kepenkleri yoklar gibi yatak yatak dolaşıyorsun. İçlerinden çıkıp koluna tırmanıyor, sana yük olmuyor. Hatırlamayacaklar. Sabah, çocukken uyuduğumuz gibi uyuduk diyecekler."]] },
+  fears: { title: "Sen neden korkuyorsun?", text: "Lafı {hero} açıyor. Odun içeride, sürgü yerinde, uyuyormuş gibi yapmaya daha saatler var. \"Söyleyelim bari,\" diyor {hero}. \"O zaten bilecek. Benden duyun isterim.\" Sonra söylüyor: tek, kısa bir cümle, gözleri yerde.\n\nGülen yok. Söz ateşin etrafını dolaşıyor. Kimininki çok küçük. Kirel diyor ki: bir kere sırtımı döndüm. Braneth diyor ki: dua ettiğim kişi ya kendimsem. Mavren yüksek sesle, yoksulluktan korkarım diyor, bir süre sonra da, beni özleyen yalnız atlar olur diye korktuğunu söylüyor. Sıra sana geliyor, bekliyorlar.", c: [
+    ["\"Hoşuma gitmesinden.\"", "Düşünüyorlar. \"Peki,\" diyor Kirel. \"Gittiğinde söyleriz sana.\" Biri ekmeği uzatıyor. Ne kadar hafiflediği tuhaf. Sanki tek büyük bir şeymiş de şimdi bir sürü küçük şey olmuş."],
+    ["Artık konuşamayanların yerine sen söyle", "Hepsini biliyorsun. Hep biliyordun. Bu evden kimi kaybettiysen ad ad söylüyorsun, neden korktuğunu da. Bitirdiğinde odada onlardan geriye yalnız iyi tarafları kalıyor."]] },
+  lastEvening: { title: "Bir gece önce", text: "Bugün güneş doğru dürüst doğmadı. Gri bir saat oldu, insanlar yüzlerini oraya dönüp durdular, sonra o da gitti. Kimse yatmadı. Sıraları ocağa çekmişler, herkese yer var. Hiçbir zaman olmazdı.\n\nAeris gelip yere, sırtını kötü bacağına dayayıp oturuyor. \"Sıcakmış,\" diyor. Kucağında bir tabak var. Bakıyor, ekmeği alıyor, yiyor. Hepsini. O da senin kadar şaşkın. Birer birer sana dönüyorlar, bir şey söylemen gerekiyor galiba.", c: [
+    ["\"Adlarınızı söyleyin. Hepsini. Ağır ağır.\"", "Gecenin yarısını alıyor. Kiminin üç dört adı var, birinin de yalnız kız kardeşinin kullandığı bir adı. Hepsini tutabildiğini görüyorsun. Ateş tavandan yüksek yanıyor, tavanı yakmıyor."],
+    ["\"Hâlâ gidebilirsiniz.\"", "Uzun bir sessizlik. Biri kalkıyor, kapıya gidiyor, sürgüyü yokluyor, gelip yerine oturuyor."],
+    ["Bir şey söyleme. İyi şişeyi çıkar", "Şişe iki tur dönüyor. İkincisinde birbirlerine yaslanmışlar. Oldukları yerde uyuyorlar, iyi de uyuyorlar. Sen uyumuyorsun. Artık ihtiyacın yok gibi."]] },
 
-  // ---- The keeper before you ----
-  oldCaptain: { title: "Senden önceki bekçi", text: "Tezgâhın altına bir ad kazınmış: {hero}. Sorunca eski müşteriler bardaklarına bakıyor. {hero} yirmi yıl bu evin bekçisiymiş. Dört kış önce, bir gece, birini aramaya çıkmış, ayağında iyi çizmeler, elinde bir ışık. Dün gece bir çoban {hero'i} Diken Ormanı'nın üstündeki sırtta görmüş, yürüyormuş. \"Seslendim,\" diyor çoban. \"Döndü de. Pek kibardı. Ama yüz dediğin ne işe yarar, onu düşünüyor gibiydi.\"", c: [
-    ["Tahtaya as", "Çivi eğri giriyor. Demek sonları bu. Adları kalıyor, kılıçları kalıyor, yürüyüşleri kalıyor. Artık üşümüyorlar da."],
-    ["Bunun ne demek olduğunu konağa anlat", "\"O zaman kimse yalnız çıkmasın,\" diyor sonunda biri. Masa boyunca, bir uçtan öbürüne, el sıkışıyorlar.", "Kimse konuşmuyor. Birkaçı sandalyesini çekiyor, sırtı kapıya gelmesin diye."]] },
-  captainYours: { title: "Bildiğin bir ad", text: "Tezgâhın altına bir ad kazınmış: {hero}, {guild}. Eski müşterilere sormana gerek yok. Yüzünü biliyorsun, hangi sandalyede oturduğunu biliyorsun, o evin nasıl bittiğini de. Dün gece bir çoban {hero'i} Diken Ormanı'nın üstündeki sırtta görmüş. Tek başına yürüyormuş, düzgün adımlarla, sanki nöbetin bittiğini kimse söylememiş. \"Bağırdım,\" diyor çoban. \"Bana seni sordu, eve sağ salim vardı mı diye.\"", c: [
-    ["Tahtaya as", "Çivi eğri giriyor. {hero'e} o sırttan daha iyisini borçlusun. O zaman da borçluydun."],
-    ["{hero'in} kim olduğunu konağa anlat", "Bir saat konuşuyorsun. Sonunda biri bir bardak doldurup boş yere koyuyor, kimse o bardaktan içmiyor.", "Doğru düzgün anlatamıyorsun. Yine oturuyorsun. İçinden tek bir şeyi anladılar: sen bunu daha önce de yapmışsın."]] },
+  // ---- What you say, and what comes of it ----
+  wishQuiet: { title: "Yalnızca söyledin", text: "Yollarda kötü bir hafta geçti. Tezgâhta bir yığın ilan var, her biri birinin ineği, birinin kardeşi. Başlarında tek başınasın. Vakit geç. Bacağın sıcak, ateş de biraz sana eğilmiş, ateşler eğilir.\n\nSövebilirsin. Ya da boş odada, kimseye değil, ne istediğini söyleyebilirsin. Sana öyle geliyor ki şimdi, boğazında duran o sesle söylesen, çok sessiz bir iş yapmış olursun.", c: [
+    ["\"Bir yol sussun istiyorum. Yalnız bir tane.\"", "Sabah bir arabacı gelip en kötü yolun kilise gibi sustuğunu söylüyor. Kuş bile yokmuş. Kenarda, patilerini bitiştirmiş oturan bir kurt görmüş. Yalnızca söylemiştin. Yüksek sesle bile söylememiştin."],
+    ["Söv, git yat", "Alışkanlıktan ateşe olmayan bir odun daha atıyorsun, yanıyor. Dönüp baktığında ocakta fazladan bir kor var."]] },
+  wishRaise: { title: "Tek kelime", text: "{hero'i} uzun masanın üstüne yatırmışlar, çünkü toprak kazılamayacak kadar sert. Sonra yatmaya gitmişler. Ben beklerim dedin. Çarşaf temiz, çenesini Braneth bağlamış. İyi bir yüz. Tam bir şey söyleyecekmiş gibi duruyor.\n\nNe diyeceğini biliyorsun. Nereden bildiğini bilmiyorsun. Tek kelime, daha önce bir kere söyledin. Diz çökmüştün, onu hatırlıyorsun, bir de sesinin ne kadar yüksek çıktığını.", c: [
+    ["\"Kalk.\"", "Lambalar sönüyor. Damdaki bütün kar bir anda düşüyor. Sonra karanlıkta biri, burası buz gibi, bu çarşaf kimin fikriydi, diye soruyor. Sabah {hero} tezgâhın başında, her zaman anlattığı şakayı anlatıyor. Önündeki bardak dolu. Dolu kalıyor."],
+    ["Ellerini kavuştur, sabaha kadar otur", "Hatırladığın en uzun gece, biri dışında. İndiklerinde hâlâ oradasın. Kimse bir şey söylemiyor, ama biri omzuna palto bırakmış. O akşam birbirlerine gerektiğinden iyi davranıyorlar."]] },
+  wishLighten: { title: "Bana ver", text: "Döşemenin altından seslerini duyuyorsun. Hep duyardın: biri mahzenden korkuyor, biri foyasının çıkmasından, biri de sayıyor. Bu gece daha kötü. {hero} bir elini ötekinin içinde tutmuş, bir aşağı bir yukarı yürüyor. Karanlık artık hepsinde var, kiminde az kiminde çok, bir arada olmayı da seviyor.\n\nSenin o, tabii. Başkasının üstündeki paltonu nasıl tanırsan öyle tanıyorsun. Geri istemen yeter.", c: [
+    ["\"Bana verin. Hepsini.\"", "Merdivenden ters akan su gibi çıkıyor. Aç, sersem ve iyi kalpli uyanıyorlar, evde tek kara tırnak yok. Sen kahvaltıya inmiyorsun. Dizini geçmiş, böğrüne çıkmış. Duvardaki gölgen de senden biraz geç geliyor."],
+    ["Aşağı in, {hero'le} otur", "Kâğıt oynuyorsunuz. {hero} hile yapıyor. Sabahın dördüne doğru iki eline birden bakıyor, masaya koyuyor, orada bırakıyor. \"Odada biri olunca oluyor,\" diyor {hero}."]] },
+  answerRight: { title: "Yazdın", text: "Kısa bir kelime. Ondan öncekileri o kadar çok çizmişsin ki kâğıt delinmiş. Kalemi kaldırdığında mürekkep kurumuyor. Kenarları altın rengi oluyor, sonra sönüyor, kelime arka kapağa kadar yanıp geçmiş.\n\nAteş ayağa kalkmış. Evdeki bütün lambalar dönmüş, sana bakıyor. Kalabalıkta birinin adını seslenmişsin de o senmişsin gibi.", c: [
+    ["Defteri kapat, elini üstüne koy", "Sıcak, ekmek gibi. Vadi'deki çiftliği düşünüyorsun, bunun parası için satılan ineği. Sana ne kadar sevinmişlerdi. Sen de bu işte ne kadar iyiydin."],
+    ["Kirel'i uyandır, deliği göster", "Deliğe bakıyor, sana bakıyor, sana daha uzun bakıyor. \"Bir şey ye,\" diyor Kirel. Yumurta yapıyor. Ömründe yediğin en kötü yumurta. Bitirene kadar başından kalkmıyor."]] },
+  answerWrong: { title: "Tutmuyor", text: "Yazıp bakıyorsun. İyi bir cevap. Hemen her şeyi açıklar, kimsenin de içi pek sızlamaz. Sonra sayfayı çeviriyorsun. Arkada, mürekkebi çoktan kurumuş, açıklamadığı şeyler duruyor. Epey çoklar.\n\nKalemi aldığından beri bacağın ağrıyordu. Şimdi durdu. Sanki biri dinliyormuş da ilgisini kaybetmiş.", c: [
+    ["Üstünü çiz", "Her zaman başka bir şey yazabilirsin. Zaten uyuyan yok."],
+    ["Bırak, ipuçlarına dön", "Birini her seferinde okuyup geçiyorsun. Başkası bulmuş olsa hemen anlardın."]] },
+
+  // ---- The landlord before you ----
+  oldCaptain: { title: "Senden önceki hancı", text: "Tezgâhın altına bir ad kazınmış: {hero}. Eski müşterilere sorunca bardaklarına bakıyorlar. {hero} bu hanı yirmi yıl işletmiş. Sonra onun kapı kapı gezdiği kış gelmiş. Bir gece kapı çalınmış, {hero} kim diye delikten bakmış. Başka gören olmamış. {hero} gayet olağan bir sesle, \"Ha, sen misin,\" demiş, sağlam çizmeleriyle çıkıp gitmiş.\n\nDün gece bir çoban {hero'i} Diken Ormanı'nın üstündeki sırtta yürürken görmüş. \"Seslendim,\" diyor çoban. \"Döndü de. Pek kibardı. Mırıldanıyordu. Ama yüz ne işe yarar, onu düşünmesi gerekiyordu sanki.\"", c: [
+    ["Tahtaya as", "Çivi yamuk giriyor. Demek onlara bu oluyor. Adları kalıyor, kılıçları kalıyor, yürüyüşleri kalıyor, içeride kimse olmuyor. Millet onlara Kovuk diyor."],
+    ["Bunun ne demek olduğunu konağa anlat", "\"O zaman o kapıyı kimse tek başına açmasın,\" diyor sonunda biri. Masanın bir ucundan öbür ucuna el sıkışıyorlar.", "Konuşan yok. Birkaçı sandalyesini çeviriyor, sırtı kapıya gelmesin diye."]] },
+  captainYours: { title: "Bildiğin bir ad", text: "Tezgâhın altına bir ad kazınmış: {guild'den} {hero}. Eski müşterilere sormana gerek yok. Yüzünü de biliyorsun, hangi sandalyede oturduğunu da, o evin nasıl bittiğini de. Dün gece bir çoban {hero'i} Diken Ormanı'nın üstündeki sırtta görmüş. Tek başına, düzgün adımla yürüyormuş, sanki nöbet hiç bitmemiş gibi. \"Bağırdım,\" diyor çoban. \"Eve sağ salim vardınız mı diye sordu. Bir şey mırıldanıyordu.\"", c: [
+    ["Tahtaya as", "Çivi yamuk giriyor. {hero'e} o sırttan iyisini borçlusun. O zaman da borçluydun."],
+    ["{hero'in} kim olduğunu konağa anlat", "Bir saat konuşuyorsun. Sonunda biri bir bardak doldurup boş yere koyuyor, kimse ondan içmiyor.", "Doğru dürüst anlatamıyorsun. Yerine oturuyorsun. Anladıkları tek şey, bunu daha önce de yaptığın."]] },
 
   // ---- At your own door ----
-  raid: { title: "Önce kapıyı çalıyorlar", text: "Günün ortası, ama ışık çekiliyor. Üç vuruş, eşit aralıklarla. Kimse cevap vermeyince sıra kepenklere geliyor. Yollarında başıboş kalan ne varsa yolun sonunu bulmuş. {hero} çoktan merdivende, bir elinde çizmesi, öbüründe silahı. \"Kaç kişiyiz?\" diyor {hero}. \"Evde kim var?\"", c: [
-    ["Ayakta durabilen herkes kapıya", "Biri uzun masayı çeviriyor. Biri evdeki bütün lambaları yakıyor. Sonra sürgüyü kancalarından kendileri indiriyorlar. Beklemekten iyidir."],
-    ["Para sandığını dışarı at, nefesini tut", "Saydıklarını duyuyorsun. Gittiklerini duyuyorsun. Yoldan geçenler günlerce bacana eskisinden biraz daha uzun bakıyor."],
-    ["Ateşi gürleyene kadar besle", "İki kor atıyorsun, konak bembeyaz oluyor. Gölgesi olan hiçbir şey bunun karşısında duramaz. Bittiğinde avluda yere kavrulmuş izler var, hepsinin sırtı eve dönük."]] },
-  raidAgain: { title: "Sürgü kancalarında değil", text: "Bu sefer kapıyı çalan yok. Sürgü duvara dayanmış, özenle. Kapı açık, içeri kar giriyor. Kimin yaptığını gören olmamış. En yakında {hero} duruyor, iki elini uzatıp boş olduklarını gösteriyor. \"Uyuyordum,\" diyor {hero}. Sonra avludaki fenerler sönüyor, birer birer, avlu kapısından eve doğru.", c: [
-    ["Ayakta durabilen herkes kapıya", "Kim yaptı diye soran yok. Onun sırası sonra gelecek. Açık kapıdan tek sıra çıkıyorlar, çünkü artık tutulacak bir kapı yok."],
-    ["Para sandığını at, ardından sürgüyü tak", "Sandık yere düşünce yarılıyor. Son paraya kadar topladıklarını duyuyorsun. Sonra sürgü kancalarına dönüyor. O gece iki kişi oturup sürgüyü bekliyor, bir üçüncü de o ikisini."],
-    ["Ateşi gürleyene kadar besle", "Işık bir anda avluyu boydan boya geçiyor. Sabah, durduğu yerde ayak izleri var. Basamağa çok yaklaşmışlar."]] },
-  firstGrave: { title: "Ters çevrilmiş bir bardak", text: "Marra {hero'in} bardağını raftan indiriyor. Yıkıyor, kuruluyor, ters çevirip yerine koyuyor. O rafta ters duran başka bardaklar da var. Toz girmesin diye sanıyordun.\n\n\"Bir şey söylemen lazım,\" diyor. \"Ne söylediğin pek fark etmez. Sonradan, bir şey söylendi diyebilmek istiyorlar.\"", c: [
-    ["Adını söyle, {hero'in} burada ne yaptığını da", "Süslemeden söylüyorsun. Biri senin bilmediğin bir şey ekliyor. Bir başkası bir kere gülüyor, utanıyor. Sonra yapılacak iş var."],
-    ["\"Kaç bardak oldu?\"", "\"Bu evde mi?\" diyor Marra. Rafa, olduğundan daha uzunmuş gibi bakıyor. \"Çok raf yıkadım ben,\" diyor. {hero} için ateşe bir odun daha atıyor, odun sabaha kadar yanıyor."]] },
-  carriedHome: { title: "Biri seni taşımış", text: "Kendi basamağında uyanıyorsun, karanlıkta, palton çenene kadar iliklenmiş. Karda tek bir kişinin izi var, gelmiş ve gitmiş. Çıplak ayakla. İçeridekiler seni görmüş, biri sürgüyü kaldırıyor bile.\n\n\"Düştünüz,\" diyor bir ses, kulağının dibinde. \"Sizi orada yatarken bırakamadım. Üşürdünüz.\"", c: [
-    ["\"Teşekkür ederim,\" diyorsun, kendini tutamadan", "\"Rica ederim,\" diyor. Sesi öyle memnun ki. Kapıya hiç bu kadar yakın durmamıştı."],
-    ["İçeri gir, ellerini ateşe tut", "Gerekenden uzun tutuyorsun. Kadının kollarının değdiği yerler günlerce geçmiyor. Ayak izleri bir adım daha yaklaşmış, orada da kalıyorlar."]] },
-  thirtyNinth: { title: "Otuz dokuzuncu evin halkı", text: "Günün son ışığında yoldan geliyorlar, üstlerinde gömlek, elleri boş. On dört kişiler. Birgit'i tanıyorsun, çorbayı o yapmıştı. Baltasıyla yaşlı Bertram'ı tanıyorsun. Lambalara bakan Tobias'ı da. Bir zamanlar bir ineklerini sattılar, bir gece yanlarında oturasın diye. Işığının bittiği yerde duruyorlar, yüzleri kapına dönük. Bekliyorlar, o gece seni bekledikleri gibi. \"{you},\" diyor Tobias, çok tatlı bir sesle. \"Biz yatmadık.\"", c: [
-    ["Herkesle birlikte karşılarına çık", "Sürgüyü kendi ellerinle indiriyorsun. Ellerin bu işi biliyor gibi."],
-    ["Seninkilere kim olduklarını söyle, sonra çık", "Düz bir dille söylüyorsun. Duyması zor bir şey, ama kimse gözünü kaçırmıyor. Dışarı arkandan değil, önünden çıkıyorlar."],
-    ["Biliyorlar. Haftalar önce kahvaltıda söylemiştin", "Bir şey söylemen gerekmiyor. Biri paltonu omuzlarına bırakmış, bir başkası arkasından tutuyor. Kirel içinden sayıyor, on dörde kadar. \"Hepsi,\" diyor Kirel. \"Öyleyse biz de hepimiz.\""]] },
-  whatYouDid: { title: "İki kişinin ayak izi", text: "Her şey bitince basamağa oturuyorsun. Marra bir üst basamağa oturuyor. \"Sen hatırlamıyorsun,\" diyor. \"Ben hatırlıyorum. Kapıyı çaldı, sordu, sen de birini düşündün. Paltonu giydin. Sürgüyü kaldırmıştın, o bacakla yarı yarıya karın içindeydin, gülümsüyordun.\" Yanık eline bakıyor. \"Ben cesur değilim. Bunu otuz sekiz kere seyrettim. Ateşten ne kaldıysa aldım, ellerine koydum, seni geri çevirdim.\"", c: [
-    ["\"Neden ben?\"", "\"Yorulmuştum,\" diyor Marra. Bir süre sonra, \"Ön eşiği onarmıştın,\" diyor. \"Otuz dokuzuncuda. Kimse senden istememişti.\""],
-    ["\"Onları orada otururken bıraktım.\"", "\"Evet,\" diyor Marra. \"Ben de. Her yıl.\" Zararı yok demiyor. Sen içeri girene kadar basamakta kalıyor."]] },
+  raid: { title: "Yolun sonunu buldular", text: "Günün ortası, ışık çekiliyor. Biri bahçe kapısını yokluyor. Cevap veren olmayınca kepenkleri. Yollarına ne salındıysa yolun sonuna gelmiş. {hero} çoktan merdivende, bir elinde çizme, bir elinde çelik. \"Kaç kişiyiz?\" diyor {hero}. \"Evde kim var?\"", c: [
+    ["Ayakta duran herkes kapıya", "Biri uzun masayı çeviriyor. Biri evdeki bütün lambaları yakıyor. Sonra sürgü kancalarından iniyor, çünkü beklemektense bunu isterler."],
+    ["Para sandığını dışarı at, nefesini tut", "Saydıklarını duyuyorsun. Gittiklerini duyuyorsun. Günlerce yoldan geçenler bacana eskisinden biraz uzun bakıyor."],
+    ["Ateşi gürleyene kadar besle", "İki kor atıyorsun, konak bembeyaz oluyor. Gölgesi olan hiçbir şey bunun önünde duramaz. Bittiğinde avluda kavrulmuş izler var, yönleri dışarı doğru."]] },
+  raidAgain: { title: "Sürgü yerinde değil", text: "Bu sefer bahçe kapısını yoklayan yok. Sürgü düzgünce duvara dayanmış, kapı açık, içeri kar giriyor. Kim yaptı, gören olmamış. En yakında {hero} duruyor, içlerinde bir şey olmadığını göstermek için iki elini uzatıyor. \"Uyuyordum,\" diyor {hero}. \"Rüyamda birini içeri almam gerekiyordu.\" Sonra avludaki lambalar bahçe kapısından içeri doğru birer birer sönüyor.", c: [
+    ["Ayakta duran herkes kapıya", "Kim yaptı diye soran yok. O sonra gelecek. Açık kapıdan sırayla çıkıyorlar, çünkü tutulacak bir kapı kalmadı."],
+    ["Para sandığını at, arkasından sürgüle", "Yere düşünce yarılıyor. Tek tek topladıklarını duyuyorsun. Sonra sürgü kancalarına dönüyor. O gece iki kişi sürgüyü bekliyor, bir üçüncü de o ikisini."],
+    ["Ateşi gürleyene kadar besle", "Işık avluyu bir anda baştan başa geçiyor. Sabah, ışığın durduğu yerde ayak izleri var. Basamağa çok yaklaşmışlar."]] },
+  firstGrave: { title: "Ters çevrilmiş bir bardak", text: "Mezarı Kirel kazdı. Yardım istemedi. Derin, köşeleri dümdüz. {hero'in} adını tahtaya bıçakla oymuş, çabucak, bunu daha önce yapmış biri gibi. Aeris elleri yenlerinde, mezarın başında duruyor. \"Ne kadar küçük bir yer,\" diyor. Kirel bıçağı düşürüyor.\n\nİçeride biri {hero'in} bardağını yıkayıp ters koymuş. \"Bir şey söylesen iyi olur,\" diyor Kirel. \"Ne dediğin pek önemli değil. Sonradan, bir şey söylendi diyebilmek istiyorlar.\"", c: [
+    ["{hero'in} adını söyle, burada ne yaptığını anlat", "Açıkça söylüyorsun. Biri senin bilmediğin bir şey ekliyor. Biri bir kere gülüyor, sonra utanıyor, sonra yapılacak işler var."],
+    ["\"Bunu daha önce de yapmışsın.\"", "\"Adam gömdüm,\" diyor Kirel. \"Kim gömmedi?\" Ellerini yıkamaya gidiyor. Uzun uzun yıkıyor, dirseklerine kadar, sağlam kolu da, ötekini de."]] },
+  carriedHome: { title: "Ölmüş olman gerekirdi", text: "Seni eve bir kapının üstünde taşıdılar. Braneth gömleğini kesti, sonra durdu. \"Lambayı yaklaştır,\" diyor birine. Delik orada, önden girmiş, arkadan çıkmış. İçine başparmak girer. Kan yok denecek kadar az, olan da tütüyor.\n\nO bakarken delik kapanıyor. Braneth kovanın üstüne oturuyor. \"Bu yüreğinden geçmiş,\" diyor. \"Yakınından demiyorum. Yeterince yüreğe elimi koydum ben.\"", c: [
+    ["\"Yaram hep çabuk kapanır.\"", "\"Hayır,\" diyor Braneth. \"Kapanmaz. Low Sallow'da bir ay nezle yattın sen.\" Bacağın bütün gece sıcak. Sabah çarşafta senin biçiminde kavrulmuş bir yer var."],
+    ["Eline bir kor al, durana kadar tut", "Avucunda sönüyor, ya da avucuna. Delik pembe bir iz oluyor, sonra o da yok. Braneth unun arkasına, tarihlerin altına bir şey yazıyor, ne yazdığını söylemiyor."]] },
 
   // ---- The end of the night ----
-  reckoning: { title: "Eşikte", text: "Karanlık artık kıpırdamıyor. Tam ortasında, kapının önünde, bir kadın karda diz çökmüş, üstünde eski biçim bir palto. İri biri değil. Saçında kül var. Avuçlarında çok uzun zaman önce sönmüş bir ateş tutuyor, onu rüzgârdan koruyor.\n\nBaşını kaldırıp sana bakıyor. \"Kusura bakmayın,\" diyor. \"Vakit çok geç. Onu gördünüz mü?\"", c: [
-    ["Onu söndür", "Tek bir kor yetiyor. Kor inerken kadın ona merakla bakıyor, bir penceredeki ışık olabilirmiş gibi. Sonra yalnızca kar var. Bütün yol boyunca, karanlıkta, yıllardır yürüyen insanlar yere uzanıyor."],
-    ["\"Eve döndü. Burada.\" Çakmaktaşını çak", "Kendi ateşini sönmeye bırakıyorsun. Konağın karanlığında bir kıvılcım, sonra küçük, sade bir ışık, hani pencereye bırakılanlardan. Kardaki kadın o ışıkta, kapıda duran Marra'yı görüyor. \"Eve geldim,\" diyor Wren. \"Ateş yoktu.\" Uzun süre ses çıkmıyor. \"Üşüdün mü?\" diyor annesi."],
-    ["Paltonu al, aramasına yardım et", "\"Ah,\" diyor. \"Ne kadar iyisiniz.\" Eli beklediğin kadar soğuk değil. Arkanda biri adını bağırıyor, orada iyi bir ateş var, kapı kapalı. Onu bulacaksınız. İçine öyle doğuyor. Çok uzakta olamaz artık."]] },
+  reckoning: { title: "Geriye kalan", text: "Karın içinde dizlerinin üstünde, senin biçiminde, büyük de değil. Bir şeye benzemeye çalışmayı bırakmış. Çevrende insanlar ayağa kalkıyor. Sevinen yok. Sana bakıyorlar, bakabilmek için ellerini gözlerine siper ediyorlar.\n\nDünyanın bütün korkusu avluda, sahipsiz yatıyor. Gökte tam senin boyunda bir boşluk var, sandalyeden kalkar gibi kalkıp oraya geçebilirsin. \"{you},\" diyor Aeris. Yanına yaklaşan bir o. Yenini tutmuş. \"Ne yapacaksan,\" diyor, \"kendi yüzünle yap.\"", c: [
+    ["Boş yeri al", "Eğilip topluyorsun, hepsini, mahzeni, kapıdaki vuruşu, ertesi sabahı. Ağır, ama tutabiliyorsun. Sonra ayağa kalkıyorsun. Kalkman bitmiyor. Bu yanda duyduğun son şey, yenini çeken küçük bir el."],
+    ["Onlara uzat. \"Biraz da siz alın\"", "Bir an kimse anlamıyor. Sonra {hand} avluyu geçiyor, çıplak elini bileğine kadar sokuyor. \"Ha,\" diyor. \"Bu kadarmış.\" Ardından hepsi geliyor. Lucan'ın adamları, başrahip, demirci, yenlerini kıvırmış Oswald. Bir tanrının taşıdığı kadar korku. Adam başına bir avuç düşüyor."],
+    ["Bırak gitsin", "Ellerini açıyorsun. Bu kadar kolaymış, bunca zaman hiçbirinin aklına gelmemiş. Bir şeylerin sürüsü gibi havalanıyor. Bacağın acıyor. Pembe, incecik, acıyor, yüksek sesle gülüyorsun. Sonra yenini tutan el artık orada değil."]] },
 };
 
 export const story = {
-  /** The opening, one page at a time. */
-  /** Title, and what it says under it. Nothing is said over the first one. */
+  /** Title, what it says under it, and the name of the act where one begins. The first is over the opening. */
   chapter: [
-    ["Son Ocak", ""],
-    ["İkinci Bölüm: Soru", "Biri o ateşleri ocaklarından alıp götürdü. Defterde bir cevaba yer var."],
-    ["Üçüncü Bölüm: Aynı El", "Gecelerin yarısı bitti. Kapıdaki ses artık seninkilerin adlarını söylüyor."],
-    ["Dördüncü Bölüm: Uzun Gece", "Güneş öğle vakti tepelerin bir karış üstünde. Marra çentikleri yüksek sesle saymaya başladı."],
+    ["On Üçüncü Alev", ""],
+    ["Eşik ayı", "Kapıların tanrısı. Bu gece herkes kapısını aralık bırakır, nedenini söylemez.", "Bir. Lonca"],
+    ["Don ayı", "Karın artık kesilmesi gerekirdi. Herkes öyle diyor."],
+    ["Tohum ayı", "Yine de ektiler. Toprağı kazmayla kırmak gerekti."],
+    ["Su ayı", "Hâlâ kuyularda duruyor, üstü kabuk bağlamış."],
+    ["Yol ayı", "Ormana giden izler var, yemek de sofrada.", "İki. Alev"],
+    ["Başak ayı", "Beyaz çıktı, bir karış boyunda."],
+    ["Öğle ayı", "Yılın ortası. Lambalar üçte yakılıyor."],
+    ["Terazi ayı", "Taht'ta biri seni tartıyor."],
+    ["Türkü ayı", "Artık her handa söylüyorlar, hepsi aynı yerde duruyor."],
+    ["Duman ayı", "Sönmeye başladılar.", "Üç. Sönüş"],
+    ["Bıçak ayı", "Gökte birkaç ışık kaldı. Herkes saymayı öğrendi."],
+    ["Mezar ayı", "Bahar ne zaman diye soran yok."],
+    ["Adı olmayan ay", "Bir adı vardı. Birinin söylemesi gerekecek."],
   ],
-  begin: "Ateşi yak", skip: "Geç", next: "Devam", enter: "İçeri gir", dark: "Karanlıkta kalan, geri alınmayan: {names}.",
-  now: "Şimdi", seen: "Bildiklerin", hint: "Marra'ya sor",
+  begin: "Ateşi yak", skip: "Geç", next: "Devam et", enter: "İçeri gir", dark: "Kara, geri de alınmadı: {names}.",
+  now: "Şimdi", seen: "Bildiklerin", hint: "Kirel'e sor",
   goal: {
-    light: "Konak karanlık. Elindeki koru ocağa koy.",
-    hire: "Kapıda seninle duracak biri lazım. Tezgâhtaki yabancılarla konuş. İlkinin parasını Marra veriyor.",
-    send: "Bataklıkta iş var. Tahtayı oku, elinde kim varsa yolla.",
+    light: "Konak karanlık. Korunu ocağa koy.",
+    hire: "Bunu tek başına yapamazsın, Kirel de yapamaz. Tezgâhtaki yabancılarla konuş. İlki müesseseden.",
+    send: "Bataklıkta iş var. Tahtayı oku, kimin varsa yolla.",
     end: "Yola çıktılar. Günü bitir, gece geldiğinde burada ol.",
-    coming: { grukthak: "Bazı geceler bataklıktan davul sesi geliyor. {n} gün sonra oradan bir şey çıkacak.", redLedger: "Kral Yolu'nda atlılar görülmüş, bacaları sayıyorlarmış. {n} gün sonra buradalar.", barrowKing: "Höyüklerin altında bir çan var, sesi gittikçe yükseliyor. Bu gidişle {n} gün.", whisper: "" },
-    party: "Dört kişilik ekip eve daha sık döner. Tezgâhta hâlâ insan var.",
-    boss: { grukthak: "Gruk'thak otuz yedinci evi in yapmış. Bataklık düşmeden onu bitir.", redLedger: "Kral Yolu Kızıl Defter'in elinde, sönmüş evlerin son sayfaları da.", barrowKing: "Höyüğün altında çan çalıyor. Höyük Kralı'nın misafirleri var." },
-    truth: "Fısıltı Kuyusu'nun altında bir daha hiç yakılmamış bir ev var. Git bak, onu hâlâ kim bekliyor.",
-    captain: "Senden önceki bekçi hâlâ Diken Ormanı'nda yürüyor. Buna bir son ver.",
-    main: "En uzun geceye kadar ateşi yanık tut. Otuz dokuz ocağı kimin söndürdüğünü bul.",
-    last: "Onları dinlendir. Yaralarını sar. Şimdi yola çıkan, vaktinde dönemez.",
+    coming: {
+      grukthak: "Bazı geceler bataklıktan davul sesi geliyor. Oradan {n} gün içinde bir şey çıkacak.", redLedger: "Kral Yolu'nda perdeleri kapalı arabalar görülmüş. Kimin olduğunu {n} güne öğreniriz.", barrowKing: "Höyüklerin altında bir çan var, gittikçe yükseliyor. Bu gidişle {n} gün.",
+      digger: "Diken Ormanı'nda geceleri bir şey kazıyor. Kirel bundan konuşmak istemiyor. {n} gün.", lampwright: "İçinde karanlık olanlar şifa için Aziz Orrin'e çıkıyor, inen yok. {n} gün.", daykeeper: "Akademi geçitteki kulesinden haber alamıyor. {n} gün.",
+      chosen: "Taht sana bakmaya birini yolluyor. {n} gün.", oldBearer: "Vadi'nin dibinde bir ateş yanıyor. {n} gün.", lucan: "Lucan artık meydana gelmiyor. {n} gün.",
+      fourFaces: "Hayvanlar yine kapının önünden geçiyor. {n} gün.", choir: "Rüzgâr uygun esince Vadi'den türkü sesi geliyor. {n} gün.", her: "Diken Ormanı'na gitti. {n} gün.",
+    },
+    party: "Dört kişilik ekip eve daha sık döner. Tezgâhta hâlâ adam var.",
+    boss: {
+      grukthak: "Gruk'thak bataklıkta kendine duvar örmüş. Bataklık düşmeden işini bitir.", redLedger: "Kral Yolu Kızıl Defter'in elinde, insan satın alıyor.", barrowKing: "Tepenin altında çan çalıyor. Höyük Kralı uyuyamıyor.",
+      digger: "Diken Ormanı'nda kolları toprak içinde bir şey kazıyor. Kirel acele etmeni istiyor.", lampwright: "Fenerci, Aziz Orrin'in altında bir lambayı besliyor. İn, durdur onu.", daykeeper: "Gün Sayan geçitte günleri kısaltıyor.",
+      chosen: "Taht'ın Adayı Kral Yolu'nda, seni adınla soruyor.", oldBearer: "Vadi'nin dibinde çok yaşlı biri oturuyor. Oraya ilk o gelmiş.", lucan: "Lucan Kral Yolu'nda bekliyor, elinde kılıç, eldiven yok.",
+      fourFaces: "Dördünüz Diken Ormanı'nda duruyor. Oysa hepiniz evdesiniz.", choir: "Koro Vadi'de. Son kıta onda.", her: "Onu eve getir.",
+    },
+    captain: "Senden önceki hancı hâlâ Diken Ormanı'nda yürüyor. Buna bir son ver.",
+    beacons: "Yıldızlar sönüyor. Dışarının haritasından tepeleri birer birer yak.",
+    main: "Ayakta durabilecek bir lonca kur. Neyi öldürdüğünüzü de öğren.",
+    main2: "Diken Ormanı'nda gömülü, ama mutfakta. Ne yaptığını öğren.",
+    main3: "Ya sen ya hiç kimse. Yılın son gecesine hazırlan.",
+    last: "Dinlendir. İyileştir. Artık yolladığın hiçbir şey vaktinde dönmez.",
   },
   /** The page at the back of the book. */
   question: {
-    title: "Otuz dokuz ocağı kim söndürdü?", empty: "Henüz bir şey yazılmamış.", answer: "Bir cevap yaz", yours: "Yazdığın:", ask: "Yazdığını kapıdaki kadın da okuyor. Yanlış cevap sana bir geceden fazlasına mal olmaz. Doğrusu, sırası geldiğinde onu bir an durdurabilir.", wait: "Mürekkep daha kurumadı. Sabaha okumuş olur.", left: "Öğrenilecek {n} şey daha var.", early: "Bir şey yazacak kadar bilmiyorsun daha. Hele o okurken. Önce {n} şey daha.",
-    options: { beasts: "Canavarlar bastı", greed: "Biri onları aç bıraktı", dead: "Ölüler dışarı çağırdı", cold: "Soğuk söndürdü", her: "Kapıdaki kadın", keepers: "Kendi bekçileri" },
+    title: "Neyi öldürdük?", empty: "Henüz bir şey yazılmadı.", answer: "Bir cevap yaz", yours: "Yazdığın:", ask: "Türkü ona canavar diyor. Yanlış cevap sana o geceden başka bir şeye mal olmaz. Doğrusu, son gece işine yarar.", wait: "Mürekkep hâlâ ıslak. Bir gece uyu üstüne.", left: "Öğrenilecek {n} şey daha.", early: "Bir şey yazacak kadar bilmiyorsun. Önce {n} şey daha.",
+    options: { beast: "Bir hayvan", sorcerer: "Bir büyücü", dead: "Ölmüş bir şey", faces: "Kendi korkularımız", alive: "Hiçbir şeyi. Kaçtı", god: "Bir tanrı" },
     clue: {
-      knock: "Kapıya üç kere vuruyor. Bir kadın sesi, tek bir şey soruyor: onu gördünüz mü?",
-      ash: "Demirci: sönen ateş kül bırakır. Kül yokmuş. Biri ateşi ocaktan almış.",
-      log: "Gözcü, otuz dokuzuncudan küçük bir ışığın çıktığını görmüş, alçakta. İki kişi, el ele.",
-      captain: "Kapıdaki kadınla gidenin yüzü de kalıyor, adı da. Artık üşümüyor.",
-      den: "Otuz yedinci, goblinlerden önce de açıkmış, soğukmuş. Sürgüsü iç taraftaymış, sağlammış.",
-      birds: "Pencere önünde küçük tahta kuşlar. Boş evlerden çıkıyorlar.",
-      debts: "Sönen evler borcunu ödemiş. Onları aç bırakan olmamış.",
-      hand: "Dokuz evin son sayfası aynı elden. Marra'nın elinden.",
-      hill: "Höyüğün altında otuz sekiz hane. Aralarında tek bir bekçi yok. \"El ele çıktılar.\"",
-      door: "Sürgüyü kaldırmışım. Marra beni geri çevirmiş.",
-      house: "Wren eve dönmüş. Ateş yokmuş, evde kimse yokmuş.",
+      flee: "Hayvanlar hâlâ ondan kaçıyor, Vadi'den aşağı. Gruk'thak da iki yüz kişiyle kaçmış. Oysa öleli dört yıl oldu.",
+      faces: "Bir biçimi yoktu. Bizimkini aldı. Her birimiz en çok neden korkuyorsa onu gördü.",
+      fire: "Gözcü o gece yoldan ikinci bir ışığın indiğini görmüş. Kimsenin elinde lamba yokmuş. Benim ateşimde odun yok.",
+      home: "Bu evden hiç çıkmayanların içinde de karanlık var.",
+      song: "Türkünün bir son kıtası var. Bulan yok, Kovuklar onu mırıldanıyor.",
+      captain: "Biz öldürmeden önce kapı kapı geziyordu. Açan herkes, ha, sen misin, demiş.",
+      grave: "Aeris Diken Ormanı'nda gömülü. Tek kesik.",
+      lamp: "Aziz Orrin'in altında on üç lamba var. On üçüncüsü dört yıldır yağ istiyor.",
+      days: "O geceden beri günler kısalıyor. Hepsi. \"On üç ışık vardı.\"",
+      list: "Sıralama en iyilerin listesi değil. Bir alev boş kalınca sırada kim var, onun listesi.",
+      word: "Eski dilde \"tanrı\" ile \"alev taşıyan\" aynı kelime. Biri diz çöküp bana söyledi.",
+      carried: "Beş kişi girdik. Beş kişi çıktı, biri hâlâ içerideydi. Birine kalk dedim, bütün lambalar söndü.",
     },
   },
-  /** Said into the dark while the day turns. */
+  /** What the house is afraid of, said into the dark while the day turns. */
   murmur: {
-    any: ["Vakit çok geç, dışarıda kalınmaz.", "Işığınızı gördüm.", "Otuz dokuz kapı çaldım.", "Size yalnızca bir şey sormak istiyorum.", "Hepsi içeride mi? Saydınız mı?", "Benim penceremde de ışık vardı.", "Kapıyı çok iyi sürgülüyorsunuz. Hepsi öyle yapardı.", "Buyur edilmeden içeri girmem."],
-    dead: ["{dead} artık üşümüyor.", "{dead} bana sizi sordu, yemek yemiş mi diye.", "Bugün {dead'in} adını hiç anmadınız."],
-    unpaid: ["Paralarını veremediniz. Ben kimseden para istemedim.", "Yevmiyeyi pek yüzünüze vurmuyorlar. Ne kadar inceler."],
-    corrupt: ["{hero} ne güzel dinliyor.", "{hero} yine kapıdaydı. Git yat, dedim."],
-    wounded: ["{hero'in} canı yanıyor. Buradan duyuyorum.", "Burada, dışarıda acımıyor. {hero'e} söyleyin."],
-    away: ["Bu gece sizinkilerden yolda olanlar var. Yanlarındayım.", "Sizinkilerle biraz yürüdüm. Dönüp bakmadılar."],
-    late: ["Az kaldı.", "Sizin eviniz için içimde öyle iyi bir his var ki.", "Yorgun görünüyorsunuz. Geldiğimde sizi çok tutmam.", "Son gece herkes hep öyle iyi ki."],
-    steps: ["Döşemeniz sıcakmış.", "Kapının hemen içindeyim. Fark etmezsiniz bile.", "Buradan ateşi neredeyse görebiliyorum."],
-    child: ["Kızınızın adı neydi? Bana hiç söylemediniz.", "Sizinki altı yaşındaydı. Anlatmıştınız, hatırlıyorum."],
-    brother: ["Dışarıdayken kardeşinizi de arıyorum.", "Elinde sizin eldivenleriniz vardı. Bana siz anlattınız."],
-    pupil: ["Ona hazırsın demişsiniz. Bana siz söylediniz.", "Dışarı çıktığımda sizinkine de bakınıyorum. Yetiştirdiğiniz kıza."],
-    mother: ["Annenize bahardan önce dönerim demiştiniz.", "Yatağınızı hazır tutmuştur. Biz öyle yaparız."],
-    truth: ["Evime girmişsiniz.", "Derli toplu muydu? Öyle aceleyle çıktım ki.", "Küçük bir yatak vardı. Küçük bir yatak gördünüz mü?"],
+    any: ["Benim suçumdu, onlar da biliyor.", "Mahzen. Bu yaşta, hâlâ.", "Gittiğimi kimse fark etmeyecek.", "Bahçe kapısını açık bıraktım.", "Adımı duyacağım, döneceğim.", "Yalnızca nazik davranıyorlar.", "Ya iyi günler bunlarsa.", "Biri soracak, ben de söyleyeceğim."],
+    dead: ["{dead} seslendi, duymazdan geldim.", "{dead'in} yatağında yatıyorum.", "{dead'in} sesini unutmaya başladım."],
+    unpaid: ["Cuma günü de para olmayacak.", "Türküsü söylenenler biz olacağız, o da gülünç bir türkü olacak."],
+    corrupt: ["Artık acımıyor. {hero} bundan korkuyor.", "{hero} hoşuna gitmesinden korkuyor."],
+    wounded: ["{hero} sargının kokusundan korkuyor.", "Kapanacak, kaskatı kalacak, {hero} işe yaramayacak."],
+    away: ["Bu gece yoldakilerin hepsi aynı ağaçtan korkuyor.", "Dışarıdakilerden biri uyanık. Bir mektup yüzünden."],
+    late: ["Sabah olmayacak.", "Olacak.", "Ne yapacağını biliyorsun. Bilmiyorsun.", "Bu gece hepsi. Aynı şeyden."],
+    flame: ["Sende bir tuhaflık var.", "Önce gölgenin kıpırdadığını gördüler.", "Bir gün bir şey söyleyeceksin, ciddi olacaksın."],
+    known: ["Senden korkuyorlar. Sana çay getiriyorlar.", "Gideceksin, hem de bizim için.", "Aeris, onun için kalmandan korkuyor."],
   },
   /** Who they are, and what they say when you meet. */
   boss: {
-    grukthak: ["Kemikyiyen Gruk'thak", "Otuz yedinci evde uyuyor", "\"Açık buldum. Soğuk buldum. Benim artık.\""],
-    redLedger: ["Kızıl Defter", "Her evin son sayfası onda", "\"Ölüden tek metelik almadım. Otur. Hesaba birlikte bakalım.\""],
-    barrowKing: ["Höyük Kralı", "Onlara oturacak yer verdi", "\"Alçak sesle konuşun. Daha yeni yerleştiler.\""],
-    warden: ["Son Bekçi", "Evinden el ele çıktı", "\"Onu yakamazsın. O kadın görür, sanır ki...\""],
-    whisper: ["Fısıltı", "Otuz dokuz kapı", "\"Kusura bakmayın, vakit çok geç.\""],
+    grukthak: ["Kemikyiyen Gruk'thak", "Duvarını yanlış tarafa ördü", "\"Arkanızda! Ben değil! Arkanızda!\""],
+    redLedger: ["Kızıl Defter", "Santimine para veriyor", "\"Ellerini göster. Hah. Bu, para eder.\""],
+    barrowKing: ["Höyük Kralı", "O da uyuyamıyor", "\"Sesinizi alçaltın. Daha yeni sakinleştiler.\""],
+    digger: ["Kazıcı", "Dirseklerine kadar toprak", "\"Orayı değil. Orası olmaz. Size başka bir tane kazarım.\""],
+    lampwright: ["Fenerci", "Dört yıldır onu yanık tutuyor", "\"Biraz daha istiyor. Hep biraz daha istiyor.\""],
+    daykeeper: ["Gün Sayan", "Bitsin istiyor", "\"Sonu yarım geçiyor. Geç kaldınız.\""],
+    chosen: ["Aday", "On üçüncü olsun diye büyütüldü", "\"Benden iyi misiniz, ona bakacağım. Buyurun, başlayın.\""],
+    oldBearer: ["Bir Önceki", "Bir alev tuttu, yere bıraktı", "\"Sabah mı oldu? Öyleyse kim tutuyor onu?\""],
+    lucan: ["Lucan Verros", "İkinci", "\"Kalkan yok. Seyirci yok. Öğrenelim bakalım.\""],
+    fourFaces: ["Kendi dört yüzünüz", "Alıştırma yapmışlar", "\"Kalk,\" diyor seninki."],
+    choir: ["Koro", "Kırk kişi, tek ses", "\"Alevi söndüren... alevi söndüren...\""],
+    her: ["Gözünü kapatınca gördüğün", "Mavi yeni üstünde", "\"Yüzüme bakmadın bile.\""],
+    fear: ["Dünyanın Korkusu", "Onu tutan yok", "Bir şey söylemiyor. Herkes duyuyor."],
+    you: ["{you}", "Olsaydı böyle olurdu", "\"Kalkın,\" diyor, kalkıyorlar."],
   },
   /** One line for each time a boss changes the fight. */
   phase: {
-    grukthak: ["\"Daha çok! Uyanın, daha çok!\"", "\"BENİM ARTIK.\""],
-    redLedger: ["\"O zaman faizini de ekleriz.\"", "\"Defterde sen de varsın. Defterde herkes var.\""],
-    barrowKing: ["\"Kalkın. Misafirimiz var.\"", "\"Bırakın uyusunlar. BIRAKIN UYUSUNLAR.\""],
-    warden: ["\"Bir saatliğine çıkmıştım.\""],
-    whisper: ["\"Sizin yanınızda mı?\"", "\"Biri onu görmüş olmalı.\"", "\"Çok üşümüştür.\""],
+    grukthak: ["\"Daha! Kalkın, daha!\"", "\"ARKANIZDA DİYORUM.\""],
+    redLedger: ["\"O hâlde faizini de ekleyelim.\"", "\"Defterdesiniz. Herkes defterde.\""],
+    barrowKing: ["\"Kalkın. Misafir var.\"", "\"Bırakın uyusunlar. BIRAKIN UYUSUNLAR.\""],
+    digger: ["\"O kadar hafifti ki. O kadar hafifti ki.\"", "\"O BUNU GÖRMEYECEK.\""],
+    lampwright: ["\"Kapıyı kapatın, söndüreceksiniz!\"", "\"Bu da yanar. Bunların hepsi yanar.\""],
+    daykeeper: ["\"Salı. Hayır. Artık salı yok.\"", "\"Öğle,\" diyor Gün Sayan, hava kararıyor."],
+    chosen: ["\"Çok iyiydi bu. Şimdi şunu yapmam gerekiyor.\"", "\"Doğru mu yapıyorum? DOĞRU MU YAPIYORUM?\""],
+    oldBearer: ["\"Çok ağırdı. Göreceksin.\"", "\"Ver onu. Bir tutayım. BİR TUTAYIM YETER.\""],
+    lucan: ["\"Daha iyisi olsun. Sen bundan iyisin!\"", "\"İkinci olmayacağım. OLMAYACAĞIM.\""],
+    choir: ["İki ses daha giriyor, üçlü yukarıdan.", "\"...alev olur, alev olur, alev olur...\""],
+    her: ["\"İki gün yürüdüm.\"", "\"Söyle öyleyse. Kalk de. Bak bakalım hangimiz kalkıyor.\""],
+    fear: ["Avludaki herkesin burnuna altı yaşından bir koku geliyor.", "Arkanda evin kapısı açılıyor.", "Yere yatıyor. Her şey susuyor."],
+    you: ["\"Bunların hepsi senin olabilirdi.\"", "\"KİM TUTACAK ONU, SÖYLE?\""],
     hollow: ["\"...sen misin?\""],
   },
-  rally: "Kapı açılıyor. Herkes dışarı çıkıyor.", rallyOld: "Kapı açılıyor. Alev Taşıyanlar dışarı çıkıyor.",
+  /** When it gets up again, once a round, until there is only one thing left to try. */
+  despair: [
+    "Kalkıyor. Üstünde tek iz yok. Şimdi senin yüzünü takmış.",
+    "\"Başını kestik,\" diyor Kirel. \"Gözümle gördüm.\" Kalkıyor. \"Bunu nasıl öldüreceğiz?\"",
+    "Braneth dua ediyor. Sonra duruyor, çünkü orada kimse yok. Kalkıyor.",
+  ],
+  awaken: ["\"Kalkın,\" diyorsun.", "O sesle söylüyorsun, ne olduğunu artık biliyorsun. Evdeki bütün lambalar sönüyor, kimsenin de lambaya ihtiyacı kalmıyor. Kalkıyorlar: hepsi, üstlerinden kar dökülerek, sana bakarak. Avlunun öbür ucunda o, bu gece ilk defa bir adım geri atıyor."],
+  given: "Kılıcı bırakıyorsun. İhtiyacın olmayacak. Gece uyanmış bir çocuğa gider gibi kollarını açıp yürüyorsun. O kadar şaşırıyor ki karşı koymuyor.",
+  rally: "Kapı açılıyor. Herkes dışarı çıkıyor.", rallyOld: "Kapı açılıyor. Alev Taşıyanlar çıkıyor.",
   end: {
-    burn: ["Sabah", "Gri bir sabah, geç gelmiş, kimse ömründe bu kadar güzel bir şey görmemiş. Ateş hâlâ yanıyor. Bütün gün yoldan ona bakmaya insanlar geliyor. O kapıları çalan kimdi, bilen çıkmıyor."],
-    name: ["Wren", "Sabah ocağın başına iki sandalye çekilmiş, ikisi de boş. Kapının önündeki kar ayak izi dolu. Her yandan geliyorlar, hepsi eve varıyor. O gece yolun ta aşağısında biri penceresine ışık koyuyor. Sonra biri daha."],
-    dark: ["El ele", "Ocağı sensiz beklediler. Orada hâlâ yanıyor. En uzun gece ev halkı yatmıyor. Sürgüyü kancalarında bırakıyorlar, pencereye bir ışık koyuyorlar, bir çocuğun görebileceği kadar alçağa. Bazen avluda iki kişinin ayak izi oluyor."],
+    given: ["Sabah", "Sabah oluyor. İnce, sarı bir sabah, kimse ömründe bu kadar güzel bir şey görmemiş. Karda ev kadar geniş kara bir halka var, ortasında hiçbir şey yok.\n\nİnsanların korktuğunu artık tutan yok. Herkeste yalnız kendininki var. O akşam Aeris lavtayı indirip türküyü baştan söylüyor, son kıtaya gelince bir kelimeyi değiştiriyor. Diken Ormanı'nda biri taşı çevirmiş, temiz yüzüne başka bir ad oymuş: {you}."],
+    risen: ["Ayın bir adı var", "On üçü de yine yukarıda. Harl'da son ayın adı neydi diye tartışıyorlar, meğer herkes biliyormuş. Çocuklar uyuyor. Eski askerler uyuyor. Ölüler onu ıslak palto gibi kapıda bırakıyor, biri de ellerinden alıyor.\n\nOnun bir zamanlar insan olduğunu hatırlayan yok. Eski hanı hep bir kadın işletti sanıyorlar. O kadın her yılın son gecesi pencerede bir lamba bırakıyor, sofraya iki tabak koyuyor. Sabah tabaklardan biri boş."],
+    shared: ["Adam başına bir avuç", "Kimsenin onlar için hazırlamadığı ilk sabah. Gök bomboş, yine de aydınlanıyor. Meğer birinin yapması yetiyormuş, kim olduğu da pek önemli değilmiş.\n\nArtık tanrı yok. Avucunda küçük kara bir iz olan pek çok insan var. Yakınlarında biri korkunca kaşınıyor. Çoğu zaman gidip nesi olduğunu soruyorlar. Loncaya girmek için sıra var. Sen topallıyorsun. Aeris kilo aldı."],
+    loosed: ["Sönmez", "Bir bacağın var. Pencerenin yanında bir sandalyen var. Bahar geldi, öyle yeşil ki göz acıtıyor. Yukarıda Aeris saçları taranmış uyuyor, insanın uyandığı uykulardan değil bu. Kirel de sonunda ona sırtını dönüp oturdu, gazeteyi okuyor.\n\nAlev sönmez. Tepelerin ardındaki bir köyde dokuz yaşında bir kız yolun ortasında diz çökmüş. Önünde bir kuş var, dümdüz. Kimse bakmıyor. \"Kalk,\" diyor kız."],
   },
-  epilogue: "Onlara ne oldu", marra: "Marra",
-  steward: "Eve o bakıyor",
+  epilogue: "Sonra ne oldu", again: "Son geceye yeniden gir",
   fate: {
     you: {
-      burn: "Hâlâ her gece kepenkleri dolaşıyor, bir avucunu kapıya dayıyor. Kapı soğuk, ama tahta ne kadar soğuk olursa o kadar.",
-      dark: "Biraz önden yürüyor, ışığı tutuyor. Her evde soruyorlar. Hep aynı şeyi soruyorlar, hep de teşekkür ediyorlar.",
-      name: "Kırkıncı evin bekçisi. Eşik onarıldı. Pencerede bütün gece bir ışık yanıyor, yolun her yerinden görünüyor.",
-      lost: "Sabah evde yoktu. Sürgü içeriden kaldırılmıştı.",
-      ruin: "Anahtarları kancasına astı, kapıyı çekti, iki avucunda tek bir korla yoluna gitti.",
+      given: "Diken Ormanı'nda, büyük çamın altında bir taşı var. Önü hep süpürülmüş.",
+      risen: "Karanlıkta, onu fark edecek kadar uzun uyanık kaldıysan orada. Neyden korktuğunu söylemen yeter.",
+      shared: "Loncayı yönetiyor. Çizmeler yüzünden bağırıyor. Avucunda bir avuç var, herkes gibi.",
+      loosed: "Her akşam yanında oturup kim ne dedi, anlatıyor. Bir kere bile o sesle konuşmadı.",
+      lost: "Sonunda bir şey söyledi. Ne dediğini duyacak kadar yakında kimse yoktu.",
+      ruin: "Anahtarları kancasına astı, kapıyı çekti, evine, onun yanına döndü. Ateş bahçe kapısına kadar peşlerinden geldi.",
     },
-    lived: "O kış kaldı, ertesi kış da. Asıl adını kimse öğrenemedi.",
-    died: "Yol kenarında bir taşı var, taşın üstünde bir fener. O feneri yakmak birinin işi.",
+    lived: "O kış kaldı, ertesi kış da. Asıl adını öğrenen olmadı.",
+    died: "Yol kenarında bir taşı var, üstünde lamba. Onu yakmak birinin işi.",
     left: [
       "Ötekilerden bir gece fazla kaldı, yerleri süpürdü.",
-      "Bir şey almadı. Bardağını yıkadı, tezgâha ters çevirip bıraktı.",
+      "Hiçbir şey almadı. Bardağını yıkayıp tezgâha ters bıraktı.",
       "Güneye gitti. Bir kere yazdı, ateş hâlâ yanıyor mu diye sordu.",
-      "Yolun dönemecinde durdu, dönüp dumana baktı, duman bitene kadar.",
-      "Dokuz gecelik alacağı vardı. Giderken kimseye sözünü etmedi.",
-      "En uzun gece görüldü. Ters yöne gidiyordu, elinde bir lamba.",
+      "Yolun dönemecinde durdu, duman görünmez olana kadar baktı.",
+      "Dokuz gecelik yevmiyesi içeride kaldı, kimseye söylemedi.",
+      "En uzun gecede görülmüş, ters yöne gidiyormuş, elinde lamba.",
     ],
-    walks: "Bir kere daha görüldü, çok uzaktan. Ötekilerle birlikte kuzeye yürüyordu.",
-    marra: {
-      burn: "Hesapları tuttu. Baharda küçük bir tahta kuş yontup pencerenin önüne koydu, yüzü dışarı. Kimin için olduğunu hiç söylemedi, bir daha da yontmadı.",
-      name: "Defteri kapalı buldular. İçinde otuz dokuz ad vardı, en sonda da onunki, çocuk yazısıyla: Wren. Ateşin yanındaki sandalye hâlâ sıcaktı.",
-      dark: "Anahtarlar artık onda. Her akşam aynı saatte yolun yukarısına bakıyor, iki kişiyi bekler gibi.",
-      gone: "Ne yana gittiğini gören olmadı. Bıçağı masanın üstündeydi, yanında da küçük bir tahta kuş, bitmesine az kalmış.",
-    },
+    walks: "Bir kere daha görülmüş, çok uzakta, ötekilerle kuzeye yürüyormuş.",
   },
 };

@@ -5,7 +5,7 @@ import { DOORS } from "../src/content/story";
 import { shoot } from "./shoot";
 /** Looks at the old party, the world outside and the ring. `npx vite-node tools/friends.ts -- <dir> [day] [WxH]` */
 const [dir, day = "13", size] = process.argv.slice(2);
-const g = newGame(Number(process.env.SEED ?? 7), "The Last Hearth", "true");
+const g = newGame(Number(process.env.SEED ?? 7), "The Thirteenth Flame", "true");
 g.flags.lit = 1;
 for (const d of DOORS) g.flags[`open:${d}`] = 1;
 Object.assign(g.staff, { kirel: 2, aeris: 3, braneth: 1, mavren: 4, solira: 5 });
@@ -21,7 +21,7 @@ const hero = g.roster[1].id;
 const wh = size?.split("x").map(Number);
 await shoot(async (page, snap) => {
   const load = async (pending: unknown[]) => {
-    await page.evaluate((save) => localStorage.setItem("last-hearth.save", save), JSON.stringify({ ...g, pending }));
+    await page.evaluate((save) => localStorage.setItem("thirteenth-flame.save", save), JSON.stringify({ ...g, pending }));
     await page.reload();
     await page.waitForSelector(".title-menu");
     await page.click(".title-menu .btn.ember");
@@ -51,10 +51,10 @@ await shoot(async (page, snap) => {
     await snap(`talk-${id}`);
     await page.keyboard.press("Escape"); await page.waitForTimeout(700);
   }
-  for (const event of ["marraBeds", "oswald", "lucanComes", "kirelSledge", "oneTable", "wolfsLetter", "elevenNames"]) {
+  for (const event of ["pastTheDoor", "theLine", "oswald", "lucanComes", "theGrave", "oneTable", "whatYouKilled", "candidate", "lastVerse", "wishQuiet", "wishRaise", "wolfsLetter", "lastEvening"]) {
     await load([{ t: "event", event, hero }]);
     await snap(`e-${event}`);
-    if (event === "marraBeds" || event === "oswald" || event === "oneTable") { await page.keyboard.press("1"); await page.waitForTimeout(700); await snap(`e-${event}-after`); }
+    if (["theLine", "theGrave", "oneTable", "wishQuiet", "wishRaise"].includes(event)) { await page.keyboard.press("1"); await page.waitForTimeout(700); await snap(`e-${event}-after`); }
   }
   const ring = g.board[0].id;
   send(g, ring, g.roster.slice(0, 4).map((a) => a.id));

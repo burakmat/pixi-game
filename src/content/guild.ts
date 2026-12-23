@@ -1,7 +1,7 @@
 import type { Mods } from "../rules/types";
 
 /** Renown it takes for each level of the guild. */
-export const REP_LEVELS = [0, 40, 100, 180, 280, 400, 600, 900, 1300];
+export const REP_LEVELS = [0, 40, 110, 220, 380, 620, 980, 1500, 2200];
 
 /** What the guild itself learns. One a level, and each branch from the top down. */
 export const TREE = {
@@ -52,13 +52,15 @@ export const TRAINING = { places: 3, nights: 4, perLevel: 1.5, gain: [1, 1, 1, 2
 /** Somebody Kirel knows goes and has a look at another house. */
 export const AGENT = { every: 4, cost: 45, chance: (rank: number) => 42 + rank * 9, spoil: (rank: number, day: number) => Math.round((6 + rank * 5) * (1 + day / 24)), fee: 1.5 };
 
-/** Nine nights are a month here, and it ends with something that has to be done. */
-export const MONTH = 9;
+/** Six nights are a month here, there are thirteen of them, and the last night of the last is the longest. */
+export const MONTH = 6;
+export const MONTHS = 13;
+export const YEAR = MONTHS * MONTH;
 export const monthOf = (day: number) => Math.ceil(day / MONTH);
 export const dayOfMonth = (day: number) => ((day - 1) % MONTH) + 1;
-/** After the Long Night the guild goes on for as long as a year has months. */
-export const YEAR = 13 * MONTH;
-/** After the last night: the thirty-nine other houses, and what it takes to have a fire in the next one. */
-export const HEARTHS = { all: 40, cost: (lit: number) => 380 + lit * 110, rep: 12, calm: 0.012 };
-/** What a known name adds to a wage for every month after the last night. */
-export const FAME_PAY = 0.4;
+/** The night of a month. */
+export const night = (month: number, n: number) => (month - 1) * MONTH + n;
+/** Once the stars start to go: a fire on a hill for each of the twelve, and what it takes to have the next one. */
+export const BEACONS = { all: 12, cost: (lit: number) => 260 + lit * 70, rep: 10, weakens: 0.015 };
+/** What a known name adds to a wage for every month after the fourth. */
+export const FAME_PAY = 0.09;

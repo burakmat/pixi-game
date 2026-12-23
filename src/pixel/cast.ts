@@ -3,7 +3,7 @@ import * as G from "./garb";
 import * as H from "./heads";
 import type { Look } from "./look";
 import { C, R } from "./palette";
-import { blob, ellipse, fray, limb, ramp, type Rgb } from "./px";
+import { blob, ellipse, fray, limb, ramp } from "./px";
 import type { P } from "./rig";
 
 const flat = { round: undefined, depth: 1 } as const;
@@ -342,27 +342,6 @@ export const CAST_DRESS: Record<string, (l: Look) => Outfit> = {
       body: (d) => { d.line(wool, d.r.cx + 2, d.r.sh + 3, d.r.cx + 2, d.r.waist, 1); for (const y of [3, 6, 9]) d.box(R.wood, d.r.cx + 3, d.r.sh + y, 2, 1, mark); G.strap(d, R.leather, { w: 2, back: true }); G.belt(d, R.leather); d.limb(C.tin, [[d.r.cx - 1, d.r.waist + 2, 1.8], [d.r.cx + 1, d.r.waist + 9, 1.8]], flat); },
       hat: (d) => { const { hx, hy, hr } = d.r; for (const x of [-hr - 0.6, hr - 0.4]) if (x < 0) d.limb(wool, [[hx + x, hy, 4], [hx + x - 1, hy + 8, 3.4], [hx + x - 1, hy + 13, 1]], { grain: 0.2 }); d.blob(wool, [[hx - hr - 1.4, hy + 1], [hx - hr - 1, hy - 6], [hx, hy - 9.4], [hx + hr + 0.6, hy - 6], [hx + hr + 0.8, hy - 2], [hx, hy - 2.4], [hx - 3, hy + 1]], { grain: 0.15 }); d.limb(R.fur, [[hx - hr, hy - 3, 3], [hx + hr, hy - 3.6, 3]], { grain: 0.3 }); },
       over: (d) => H.scarf(d, ramp("#6c5c54")),
-    };
-  },
-  /** The woman with the keys. */
-  marra: () => {
-    const [dress, apron, shawl] = [ramp("#4e444c", 0.35), ramp("#7c7468", 0.35), ramp("#6c3830", 0.4)];
-    return {
-      rig: { off: [-9, 6] }, cloth: dress, long: true, bare: 0.6, sleeve: dress, arms: {}, above: -3.4, bell: 0.4, noEars: false,
-      mid: (d) => { G.skirt(d, dress, { hem: 80, flare: 4.4, folds: 4 }); d.poly(apron, [[d.r.cx - 4, d.r.waist], [d.r.cx + 5, d.r.waist], [d.r.cx + 7, 73], [d.r.cx - 5, 73]]); },
-      body: (d) => { G.belt(d, R.leather); const { cx, waist } = d.r; const ring = ellipse(d.mask(), cx - 6, waist + 5, 3.4, 3.4).cut(ellipse(d.mask(), cx - 6, waist + 5, 1.8, 1.8)); d.fill(ring, R.iron, flat); for (const [x, y] of [[-10, 14], [-7, 16], [-4, 15]] as P[]) { d.line(C.brass, cx - 6 + (x + 7) * 0.4, waist + 8, cx + x, waist + y, 1); d.dots(C.brass[3], [cx + x + 1, waist + y], [cx + x + 1, waist + y - 2]); } G.mantle(d, shawl, { low: 10, wide: 2, torn: 2 }); },
-      over: (d) => { const { hx, hy, sh } = d.r; d.limb(d.l.hair, [[hx - 5, hy + 2, 3.6], [hx - 4, sh + 3, 4], [hx - 1, sh + 10, 3.4], [hx - 1, sh + 15, 1.6]], { grain: 0.24 }); for (const y of [1, 5, 9]) d.dots(d.l.hair[0], [at(hx - 4 + y * 0.3), sh + y]); d.box(shawl, hx - 2.4, sh + 11, 3, 2, flat); },
-      carry: (d, x, y) => { d.oval(ramp("#a04c40"), x, y, 2, 2.2, flat); d.dots("#d08070", [x, y - 1], [x + 1, y + 1]).dots("#6c2c2c", [x - 1, y + 1]); },
-      near: (d) => { // She holds the shawl shut with the hand that went into the fire.
-        const hx = d.r.hx; const sh = d.r.sh - 3.6; const burn = ramp("#a4584a", 0.4); const scar: Rgb[] = [[86, 34, 38], [206, 134, 112]];
-        d.limb(shawl, [[hx + 9, sh + 13, 5], [hx + 4, sh + 8, 4.4]]); d.limb(dress, [[hx + 9, sh + 14, 5], [hx + 6, sh + 10, 4.4]]);
-        d.blob(burn, [[hx + 6, sh + 9.6], [hx + 5.4, sh + 5.4], [hx + 2.4, sh + 4.6], [hx + 1.2, sh + 7], [hx + 2.2, sh + 10]], flat);
-        [[5.2, -0.6], [6.7, -1.6], [8.2, -1.2], [9.6, 0.2]].forEach(([y, x]) => d.limb(burn, [[hx + 2.6, sh + y, 1.7], [hx + x, sh + y + 0.5, 1.3]], flat));
-        d.limb(burn, [[hx + 4.4, sh + 5, 1.8], [hx + 1.6, sh + 3.4, 1.4]], flat);
-        d.seam(scar[1], [hx + 3, sh + 5.6], [hx + 4.4, sh + 7.4]).seam(scar[0], [hx + 4, sh + 6], [hx + 5, sh + 8.6]).seam(scar[1], [hx + 3, sh + 8], [hx + 4, sh + 9.2]);
-      },
-      front: (d) => { const [x, y] = d.r.hand; // A small wooden bird.
-        d.limb(R.wood, [[x - 1, y - 3, 3.4], [x + 2, y - 4, 2.4]], flat); d.dots(R.wood[4], [x + 4, y - 5]).dots(R.wood[1], [x - 3, y - 4], [x - 4, y - 5]); },
     };
   },
 };

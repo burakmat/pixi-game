@@ -5,7 +5,6 @@ import { COMPANY } from "../content/company";
 import type { StaffId } from "../content/staff";
 import { list, raw, t } from "../locale";
 import { rankOf } from "../rules/company";
-import { MARRA } from "../pixel/doll";
 import { sitWith } from "../rules/days";
 import { canSit, keeperOf, learnFrom, lessonOf, TEACH_AT } from "../rules/keeper";
 import { derive, maxHp } from "../rules/people";
@@ -28,7 +27,6 @@ const close = () => set({ panel: undefined, focus: undefined });
 export function Talk({ id }: { id: string }) {
   const g = useStore().game!;
   const a = g.roster.find((x) => x.id === id);
-  if (id === "marra") return <Marra g={g} />;
   if (id in COMPANY) return <Friend g={g} id={id as StaffId} />;
   return a ? <Person g={g} a={a} /> : null;
 }
@@ -44,14 +42,13 @@ const mood = (g: Game, a: Adventurer) => {
 function Person({ g, a }: { g: Game; a: Adventurer }) {
   const [said, say] = useState(() => (a.cast ? `"${any(`cast.${a.cast}.barks`)}"` : t(`ui.stranger.${Math.abs(a.look) % 4}`)));
   const [asked, setAsked] = useState<string[]>([]);
-  const own = a.cast ? (raw(`talk.${a.cast}`) as { marra: string; knock: string; teach: string }) : undefined;
+  const own = a.cast ? (raw(`talk.${a.cast}`) as { aeris: string; fear: string; teach: string }) : undefined;
   const move = lessonOf(g, a);
   const has = keeperOf(g).learned === move;
   const once = (k: string, text: () => string) => () => { setAsked([...asked, k]); return text(); };
   const asks: Ask[] = [
     { label: t("chat.ask.mood"), go: once("mood", () => any(`chat.mood.${mood(g, a)}`)) },
-    ...(g.flags.marraGone ? [] : [{ label: t("chat.ask.marra"), go: once("marra", () => own?.marra ?? t("chat.stranger.marra")) }]),
-    ...(g.day > 1 ? [{ label: t("chat.ask.knock"), go: once("knock", () => own?.knock ?? t("chat.stranger.knock")) }] : []),
+    ...(["aeris", "fear"] as const).filter(() => g.day > 1).map((k) => ({ label: t(`chat.ask.${k}`), go: once(k, () => own?.[k] ?? t(`chat.stranger.${k}`)) })),
     ...(move ? [{
       label: t("chat.ask.teach"), icon: "book", shut: has || a.loyalty < TEACH_AT,
       note: has ? t("chat.teachHave", { move: moveName(move) }) : a.loyalty < TEACH_AT ? t("chat.teachWait", { n: Math.round(a.loyalty), of: TEACH_AT }) : <Tip content={<MoveText k={move} atk={derive(keeperOf(g)).atk} />}>{t("chat.teachTip", { move: moveName(move) })}</Tip>,
@@ -77,31 +74,20 @@ function Person({ g, a }: { g: Game; a: Adventurer }) {
 
 /** Somebody you have known for a long time. They do not need to be won over, only asked. */
 function Friend({ g, id }: { g: Game; id: StaffId }) {
-  const words = raw(`companyTalk.${id}`) as { marra: string; night: string; own: [string, string] };
+  const words = raw(`companyTalk.${id}`) as { about: [string, string]; night: string; own: [string, string] };
   const [said, say] = useState(() => any(`companyTalk.${id}.greet`));
   const n = rankOf(g, id);
   const asks: Ask[] = [
+    // The guild was Kirel's idea, and so is most of what happens in it.
+    ...(id === "kirel" ? [{ label: t("chat.friend.goal"), icon: "ember", go: () => goalText(g) }] : []),
     { label: t("chat.friend.work"), note: t(`staff.who.${id}`), go: () => t(`staff.does.${id}.${n}`) },
     { label: words.own[0], go: () => words.own[1] },
     { label: t("chat.friend.night"), go: () => words.night },
-    ...(g.flags.marraGone ? [] : [{ label: t("chat.ask.marra"), go: () => words.marra }]),
+    { label: t(id === "aeris" ? "chat.friend.kirel" : "chat.ask.aeris"), go: () => words.about[g.seen.includes("theGrave") ? 1 : 0] },
     ...(id === "kirel" && g.candidates.length ? [{ label: t("ui.bar"), icon: "bar", go: () => { set({ panel: "bar", focus: undefined }); } }] : []),
     ...(isOpen(g, "company") ? [{ label: t("chat.friend.better"), icon: "gold", go: () => { set({ panel: "hall", focus: "company" }); } }] : []),
   ];
   return <Box name={COMPANY[id].name} under={`${t(`staff.job.${id}`)}, ${(raw("staff.rank") as string[])[n]}`} portrait={<Portrait a={COMPANY[id]} size={13} />} said={said} say={say} asks={asks} bye={t("chat.bye")} />;
-}
-
-/** What she will say depends on what you have found out. */
-function Marra({ g }: { g: Game }) {
-  const [said, say] = useState(goalText(g));
-  const far = g.seen.includes("whatYouDid") ? 2 : g.flags["clue:hand"] ? 1 : 0;
-  const lost = Object.keys(g.flags).find((k) => k.startsWith("lost:"))?.slice(5);
-  const asks: Ask[] = [
-    { label: t("chat.marra.goal"), go: () => goalText(g) },
-    ...(["learn", "hand", "bird"] as const).map((k) => ({ label: t(`chat.marra.${k}`), go: () => (raw(`chat.marraSays.${k}`) as string[])[far] })),
-    ...(lost && g.day > 2 ? [{ label: t("chat.marra.lost"), go: () => t(`chat.marraSays.${lost}`) }] : []),
-  ];
-  return <Box name={MARRA.name} under={t("story.steward")} portrait={<Portrait a={MARRA} size={13} />} said={said} say={say} asks={asks} bye={t("chat.byeMarra")} />;
 }
 
 function Box({ name, under, portrait, said, say, asks, bye, meter }: { name: string; under: string; portrait: ReactNode; said: string; say(s: string): void; asks: Ask[]; bye: string; meter?: ReactNode }) {

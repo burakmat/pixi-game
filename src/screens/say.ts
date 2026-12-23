@@ -13,6 +13,7 @@ export function moveFacts(id: string): string[] {
   if (m.once) out.push(t("fightUi.once"));
   else if (m.cd) out.push(t("fightUi.cd", { n: m.cd + 1 }));
   if (m.free) out.push(t("fightUi.free"));
+  if (m.low) out.push(t("fightUi.low"));
   return out;
 }
 /** What it does, given how hard whoever uses it hits. */

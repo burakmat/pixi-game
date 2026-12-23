@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useReducer, useRef, useState, type CSSProperties } from "react";
-import { play } from "../audio/audio";
+import { music, play } from "../audio/audio";
 import { CAST } from "../content/cast";
 import { MOVES } from "../content/moves";
 import { ENEMIES } from "../content/world";
@@ -19,9 +19,9 @@ import { Button, first, Foe, Icon, modLines, moveName, MoveText, Portrait, Tip, 
 
 const keep = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* fine */ } };
 const kept = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
-const SPEED = "last-hearth.speed";
-const AUTO = "last-hearth.auto";
-const LEARNED = "last-hearth.learned";
+const SPEED = "thirteenth-flame.speed";
+const AUTO = "thirteenth-flame.auto";
+const LEARNED = "thirteenth-flame.learned";
 type Lesson = "walk" | "strike" | "intent" | "marked" | "end" | "shove" | "flank" | "ember";
 type Order = "mend" | "again" | "drink";
 
@@ -69,9 +69,11 @@ export function Bout({ setup, name, where, horn, again = false, done: tell }: Bo
   const [speed, setSpeed] = useState(() => Number(kept(SPEED)) || 1);
   const [auto, setAuto] = useState(() => kept(AUTO) === "1");
   const [cut, setCut] = useState<{ a: Adventurer; move: string; key: number; again: boolean }>();
-  const [line, setLine] = useState<{ who: string; text: string; key: number }>();
+  const [line, setLine] = useState<{ who: string; text: string; key: number; long?: boolean }>();
   const [cry, setCry] = useState<{ x: number; y: number; text: string; key: number }>();
   const [banner, setBanner] = useState<{ text: string; side: 0 | 1; key: number }>();
+  /** The two moments at the end that stop everything. */
+  const [moment, setMoment] = useState<"awaken" | "given">();
   const [learned, setLearned] = useState<Lesson[]>(() => JSON.parse(kept(LEARNED) ?? "[]") as Lesson[]);
   const at = useRef<Battle>(undefined);
   at.current ??= startBattle(setup);
@@ -124,11 +126,17 @@ export function Bout({ setup, name, where, horn, again = false, done: tell }: Bo
         if (a) setCut({ a, move: moveName(k), key: Math.random(), again: seen.current.has(a.id) });
         if (a) seen.current.add(a.id);
       },
-      phase: (id, left) => {
+      phase: (id, left, as) => {
         const u = at.current!.units.find((x) => x.id === id)!;
-        const said = raw(`story.phase.${u.who ? "hollow" : u.enemy}`) as string[] | undefined;
+        const said = raw(`story.phase.${u.who ? "hollow" : as}`) as string[] | undefined;
         if (said) setLine({ who: u.who ? u.name : t(`enemy.${u.enemy}`), text: said[Math.max(0, said.length - 1 - left)], key: Math.random() });
       },
+      despair: (n) => {
+        if (!n) music("dark");
+        setLine({ who: "", text: (raw("story.despair") as string[])[n], key: Math.random(), long: true });
+      },
+      awaken: () => { music(undefined); setLine(undefined); setCry(undefined); setBanner(undefined); setMoment("awaken"); },
+      given: () => { music(undefined); setMoment("given"); },
       round: () => undefined,
       over: conclude,
     });
@@ -142,10 +150,19 @@ export function Bout({ setup, name, where, horn, again = false, done: tell }: Bo
   useEffect(() => { if (scene.current) scene.current.speed = speed * (auto ? 1.35 : 1); keep(SPEED, String(speed)); }, [speed, auto]);
   useEffect(() => keep(AUTO, auto ? "1" : "0"), [auto]);
   useEffect(() => { if (cut) { const x = setTimeout(() => setCut(undefined), 1150 / speed); return () => clearTimeout(x); } }, [cut]);
-  useEffect(() => { if (line) { const x = setTimeout(() => setLine(undefined), 3200); return () => clearTimeout(x); } }, [line]);
+  useEffect(() => { if (line) { const x = setTimeout(() => setLine(undefined), line.long ? 5200 : 3200); return () => clearTimeout(x); } }, [line]);
   useEffect(() => { if (cry) { const x = setTimeout(() => setCry(undefined), 2200); return () => clearTimeout(x); } }, [cry]);
   useEffect(() => { if (banner) { const x = setTimeout(() => setBanner(undefined), 1300); return () => clearTimeout(x); } }, [banner]);
   useEffect(() => { if (sure) { const x = setTimeout(() => setSure(false), 3000); return () => clearTimeout(x); } }, [sure]);
+
+  const wake = () => {
+    if (moment !== "awaken") return;
+    music("flame");
+    setMoment(undefined);
+    scene.current!.wake();
+  };
+  // Nobody is at the table when it fights for itself.
+  useEffect(() => { if (moment === "awaken" && auto) { const x = setTimeout(wake, 9000); return () => clearTimeout(x); } }, [moment, auto]);
 
   const mine = begun && !theirs && !b.over;
   const me = sel === undefined ? undefined : b.units.find((u) => u.id === sel);
@@ -318,7 +335,7 @@ export function Bout({ setup, name, where, horn, again = false, done: tell }: Bo
   const retreat = () => { if (mine && recall(b)) { play("horn"); redraw(); } else play("no"); };
   const kit = me?.kit ?? [];
   useKeys({
-    " ": () => (begun ? finishRound() : go()), Enter: () => (begun ? undefined : go()),
+    " ": () => (moment ? wake() : begun ? finishRound() : go()), Enter: () => (moment ? wake() : begun ? undefined : go()),
     ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((n) => [String(n), () => kit[n - 1] && arm(kit[n - 1])])),
     Tab: next, q: () => bid("mend"), w: () => bid("again"), e: () => b.potions > 0 && bid("drink"), z: undo, r: retreat, a: () => setAuto(!auto), f: swift,
     Escape: () => (move || order ? (setMove(undefined), setOrder(undefined)) : setSel(undefined)),
@@ -350,7 +367,7 @@ export function Bout({ setup, name, where, horn, again = false, done: tell }: Bo
   const us = heroes(b);
   const dying = soon && us.filter((u) => u.hp > 0 && (soon.hp.get(u.id) ?? 1) <= 0);
   const marked = alive(b, 1).some((e) => e.intent?.tiles);
-  const lesson: Lesson | undefined = !mine || auto || busy || order ? undefined
+  const lesson: Lesson | undefined = !mine || auto || busy || order || b.flame !== undefined ? undefined
     : !learned.includes("walk") ? "walk"
     : !learned.includes("strike") ? "strike"
     : b.round > 1 && !learned.includes("intent") ? "intent"
@@ -358,7 +375,7 @@ export function Bout({ setup, name, where, horn, again = false, done: tell }: Bo
     : dying?.length && left > 0 && !learned.includes("ember") ? "ember"
     : !idle.length && !learned.includes("end") ? "end"
     : me?.kit.includes("shove") && !me.acted && b.round > 1 && !learned.includes("shove") ? "shove" : undefined;
-  const hint = !mine || busy ? undefined : order ? t(`fightUi.${{ mend: "whoMend", again: "whoAgain", drink: "whoDrink" }[order]}`) : move && me ? (aims.length ? t("fightUi.where", { move: moveName(move) }) : t("fightUi.noTarget")) : undefined;
+  const hint = !mine || busy ? undefined : order ? t(`fightUi.${{ mend: "whoMend", again: "whoAgain", drink: "whoDrink" }[order]}`) : move && me ? (aims.length ? t(MOVES[move].aim === "self" ? "fightUi.onSelf" : "fightUi.where", { move: moveName(move) }) : t("fightUi.noTarget")) : undefined;
   const until = b.hold ? b.hold - b.round + 1 : 0;
   const pct = (n: number) => `${n}%`;
   const box = (tile: number): CSSProperties => { const r = tileBox(tile); return { left: pct(r.left), top: pct(r.top), width: pct(r.width), height: pct(r.height) }; };
@@ -383,7 +400,7 @@ export function Bout({ setup, name, where, horn, again = false, done: tell }: Bo
         <div className="row">
           <Tip content={t("fightUi.autoTip")}><Button onClick={() => setAuto(!auto)} title="A" aria-pressed={auto} className={auto ? "on" : ""}>{t("fightUi.auto")}</Button></Tip>
           <Button onClick={swift} title="F" aria-label={`${t("ui.speed")} ${speed}×`}>{speed}×</Button>
-          <Button onClick={conclude}>{t("fightUi.skip")}</Button>
+          {b.flame === undefined && <Button onClick={conclude}>{t("fightUi.skip")}</Button>}
         </div>
       </div>
       {!begun && intro && (
@@ -397,7 +414,7 @@ export function Bout({ setup, name, where, horn, again = false, done: tell }: Bo
       {lesson && !line ? <p className={`coach ${boss ? "low" : ""}`} key={lesson}>{t(`coach.${lesson}`)}</p> : hint && <p className="aim-text">{hint}</p>}
       {mine && !busy && <Plate b={b} tile={hover} name={nameOf} soon={soon} />}
       {cry && !cut && <p key={cry.key} className="bubble cry" style={{ left: `${cry.x}%`, top: `${cry.y}%` }}>{cry.text}</p>}
-      {line && <div key={line.key} className="boss-line"><b>{line.who}</b><p className="prose">{line.text}</p></div>}
+      {line && <div key={line.key} className={`boss-line ${line.long ? "long" : ""}`}>{line.who && <b>{line.who}</b>}<p className="prose">{line.text}</p></div>}
       {cut && (
         <div key={cut.key} className={`cut-in ${cut.again ? "again" : ""}`} aria-live="polite" style={{ animationDuration: `${1.1 / speed}s` }}>
           <Portrait a={cut.a} size={cut.again ? 5 : 13} />
@@ -405,15 +422,21 @@ export function Bout({ setup, name, where, horn, again = false, done: tell }: Bo
         </div>
       )}
 
+      {moment && (
+        <div className={`moment ${moment}`} role="dialog" aria-modal="true" aria-label={t("move.getUp")}>
+          {moment === "awaken" ? <><h2>{(raw("story.awaken") as string[])[0]}</h2><p className="prose">{(raw("story.awaken") as string[])[1]}</p><Button look="ember" sound={null} onClick={wake} autoFocus>{t("move.getUp")}</Button></> : <p className="prose">{t("story.given")}</p>}
+        </div>
+      )}
+
       <div className="fight-bottom">
-        <div className={`fighters n${Math.min(8, us.length)}`}>
+        <div className={`fighters n${us.length} ${us.length > 7 ? "crowd" : ""}`}>
           {us.map((u) => {
             const a = people.find((x) => x.id === u.who)!;
             const p = u.hp / u.maxHp;
             const fate = soon?.hp.get(u.id) ?? u.hp;
             return (
               <button key={u.id} type="button" className={`fighter ${u.hp <= 0 ? "out" : ""} ${u.id === sel ? "on" : ""} ${spent.has(u.id) ? "spent" : ""} ${mine && !busy && u.hp > 0 && fate <= 0 ? "dying" : ""}`} disabled={u.hp <= 0} aria-label={`${u.name}, ${t("fightUi.hp", { n: u.hp, of: u.maxHp })}`} onClick={() => tap(u.tile)}>
-                <Portrait a={{ ...a, wounds: (1 - p) * 100 }} size={us.length > 4 ? 3.4 : 4.6} />
+                <Portrait a={{ ...a, wounds: (1 - p) * 100 }} size={us.length > 7 ? 2.7 : us.length > 4 ? 3.4 : 4.6} />
                 <b>{first(u.name)}</b>
                 <span className="bar hp"><i style={{ transform: `scaleX(${p})` }} />{u.shield > 0 && <u style={{ transform: `scaleX(${Math.min(1, u.shield / u.maxHp)})` }} />}</span>
                 <small>{u.hp}/{u.maxHp}</small>

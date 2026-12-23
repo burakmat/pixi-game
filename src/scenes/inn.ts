@@ -9,7 +9,7 @@ import { glow, tex } from "./pix";
 import { calm, rand, W, type Scene } from "./stage";
 
 export type InnView = "inn" | "aeris";
-/** Three people who have never been anywhere near the thirty-ninth house. */
+/** Three people who have never been anywhere near the Vale. */
 const KEEPER_OF_IT: Who = { look: 74301877, race: "dwarf", cls: "cleric" };
 const GOSSIPS: [Who, number, 1 | -1][] = [[{ look: 5120331, race: "human", cls: "rogue" }, 74, 1], [{ look: 88120547, race: "human", cls: "warrior" }, 122, -1]];
 

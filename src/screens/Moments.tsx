@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { play } from "../audio/audio";
 import { EVENTS } from "../content/events";
 import { TROPHY } from "../content/guild";
+import { LAST } from "../content/world";
 import { FAVOR, POWERS, type RivalId } from "../content/powers";
 import { act, set, useStore } from "../game/store";
 import { fill, low, raw, t } from "../locale";
@@ -10,12 +11,10 @@ import { delveDeeper, delveLeave } from "../rules/days";
 import { bonusFor, checkDc, checker, checkOdds, choiceOpen, resolveEvent, type Change, type EventResult } from "../rules/events";
 import type { Adventurer, Game, Pending } from "../rules/types";
 import { COMPANY, type CompanyId } from "../content/company";
-import { MARRA, pronouns } from "../pixel/doll";
-import { door } from "../pixel/furniture";
-import { steps } from "../rules/story";
+import { pronouns } from "../pixel/doll";
 import { calm } from "../scenes/stage";
 import { questName } from "./Board";
-import { BannerCloth, Bar, Button, face, first, Foe, Icon, ItemIcon, itemName, ItemText, Pix, Portrait, Tip, useKeys } from "./ui";
+import { BannerCloth, Bar, Button, face, first, Foe, Icon, ItemIcon, itemName, ItemText, Portrait, Tip, useKeys } from "./ui";
 
 type EventP = Extract<Pending, { t: "event" }>;
 type DelveP = Extract<Pending, { t: "delve" }>;
@@ -74,17 +73,14 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
   const speaker = EVENTS[id].speaker;
   // One of the old party, or somebody from outside, by name. Those who arrive in a scene are in it too.
   const faces = [...new Set([...(speaker && speaker in COMPANY ? [speaker as CompanyId] : []), ...(EVENTS[id].brings ?? [])])];
-  useEffect(() => { ref.current?.focus(); if (!r) play(speaker === "whisper" ? (id === "reckoning" ? "whisper" : "knock") : "page"); }, [!!r]);
+  useEffect(() => { ref.current?.focus(); if (!r) play(id.startsWith("wish") ? "whisper" : "page"); }, [!!r]);
   return (
-    <div className={`veil story ${speaker === "whisper" ? "hers" : ""}`}>
+    <div className={`veil story ${id.startsWith("wish") ? "wish" : ""}`}>
       {delve && <Stairs p={delve} />}
-      <section className="letter" role="dialog" aria-modal="true" aria-label={words.title} ref={ref} tabIndex={-1}>
+      <section className={`letter ${!r && words.text.length + words.c.length * 70 + words.text.split("\n\n").length * 40 > 940 ? "long" : ""}`} role="dialog" aria-modal="true" aria-label={words.title} ref={ref} tabIndex={-1}>
         <div className="cast">
-          {speaker === "marra" && <figure><Portrait a={MARRA} size={8} /><figcaption>{t("story.marra")}</figcaption></figure>}
-          {faces.map((k) => <figure key={k}><Portrait a={COMPANY[k]} size={faces.length > 1 || speaker === "marra" ? 6 : 8} /><figcaption>{COMPANY[k].name}</figcaption></figure>)}
-          {id === "oneTable" && <div className="pair">{(["kirel", "braneth", "solira", "mavren"] as const).map((k) => <Portrait key={k} a={COMPANY[k]} size={3.8} />)}</div>}
-          {id === "marraFire" && <div className="pair">{others(g).slice(0, 2).map((a) => <figure key={a.id}><Portrait a={a} size={3.8} /><figcaption>{first(a.name)}</figcaption></figure>)}</div>}
-          {speaker === "whisper" && <Pix k={`door:${steps(g)}`} make={() => door(steps(g))} size={11} />}
+          {faces.map((k) => <figure key={k}><Portrait a={COMPANY[k]} size={faces.length > 1 ? 6 : 8} /><figcaption>{COMPANY[k].name}</figcaption></figure>)}
+          {id === "oneTable" && <div className="pair">{(["kirel", "braneth", "mavren"] as const).map((k) => <Portrait key={k} a={COMPANY[k]} size={2.65} />)}</div>}
           {hero && named && (!speaker || speaker === "lucan" || EVENTS[id].hero) && <figure><Portrait a={face(hero)} turned={g.hollows.some((h) => h.id === hero.id)} size={8} /><figcaption>{first(hero.name)}</figcaption></figure>}
           {other && EVENTS[id].two && <figure><Portrait a={face(other)} size={8} /><figcaption>{first(other.name)}</figcaption></figure>}
           {!(hero && named) && !speaker && <Icon kind={EVENTS[id].icon ?? (delve ? "delve" : "ember")} size={7} />}
@@ -180,7 +176,7 @@ function Changes({ list }: { g: Game; list: Change[] }) {
         const signed = ["gold", "pot", "embers", "rep", "days", "threat", "loyalty", "corruption", "xp", "favor", "stat"].includes(c.k) && c.n;
         const up = (c.n ?? 1) > 0;
         const tone = c.k === "left" || c.k === "turned" || c.k === "poached" || c.k === "died" || c.k === "lost" || (c.k === "mood" && c.id !== "pride") ? "bad" : c.n === undefined || c.k === "bond" ? "good" : up !== bad.has(c.k) ? "good" : "bad";
-        if (c.k === "step") return <li key={i} className="step">{t("change.step")}</li>;
+        if (c.k === "flame" || c.k === "lightened" || c.k === "raised" || c.k === "quiet") return <li key={i} className="flame">{t(`change.${c.k}`, p)}</li>;
         return <li key={i} className={tone}>{signed ? `${up ? "+" : "−"}${Math.abs(c.n!)} ` : ""}{t(`change.${healed ? "heal" : c.k}`, p)}{c.item && <Tip content={<ItemText i={c.item} />}><span tabIndex={0}><ItemIcon i={c.item} size={2} /></span></Tip>}</li>;
       })}
     </ul>
@@ -227,7 +223,7 @@ function Omen({ boss }: { boss: string }) {
   const go = () => {
     play("click");
     act((g) => g.pending.shift());
-    if (boss === "whisper") set({ panel: "board" });
+    if (boss === LAST) set({ panel: "board" });
   };
   useKeys({ " ": go, Enter: go, Escape: go });
   useEffect(() => { play("boom"); setTimeout(() => play("whisper"), 500); }, []);

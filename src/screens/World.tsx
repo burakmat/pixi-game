@@ -7,8 +7,8 @@ import { isCold, ladder, nextRing, prizeIn, yourPlace } from "../rules/outside";
 import type { Game } from "../rules/types";
 import { play } from "../audio/audio";
 import { act } from "../game/store";
-import { AGENT, HEARTHS } from "../content/guild";
-import { agentCost, agentIn, hearthCost, hearths, known, relight, spy } from "../rules/lodge";
+import { AGENT, BEACONS } from "../content/guild";
+import { agentCost, agentIn, beacon, beaconCost, beacons, known, spy } from "../rules/lodge";
 import { rankOf } from "../rules/company";
 import { Button, Icon, Panel, Portrait, Tip, useKeys } from "./ui";
 
@@ -18,7 +18,7 @@ export function World() {
   const close = () => set({ panel: undefined });
   useKeys({ Escape: close });
   return (
-    <Panel title={t("outside.title")} onClose={close} className="wood world" side={g.flags.after ? <Road g={g} /> : <p className="aside">{t("outside.last")}</p>}>
+    <Panel title={t("outside.title")} onClose={close} className="wood world" side={g.flags.beacons ? <Hills g={g} /> : <p className="aside">{t("outside.last")}</p>}>
       <div className="two-sides">
         <Powers g={g} />
         <Ladder g={g} />
@@ -27,16 +27,16 @@ export function World() {
   );
 }
 
-/** Forty houses again, and a fire in as many of them as you have paid for. */
-function Road({ g }: { g: Game }) {
-  const lit = hearths(g);
-  const cost = hearthCost(g);
+/** Once the stars begin to go: a fire on every hill you can pay for. */
+function Hills({ g }: { g: Game }) {
+  const lit = beacons(g);
+  const cost = beaconCost(g);
   return (
     <div className="relight">
-      <Tip content={<><b>{t("hearth.lit", { n: lit })}</b><span className="line">{t("hearth.tip", { n: HEARTHS.rep })}</span></>}>
-        <span className="windows" tabIndex={0} role="img" aria-label={t("hearth.lit", { n: lit })}>{Array.from({ length: HEARTHS.all }, (_, i) => <i key={i} className={i < lit ? "on" : ""} />)}</span>
+      <Tip content={<><b>{t("beacons.title")}</b><span className="line">{t("beacons.tip", { n: BEACONS.rep })}</span></>}>
+        <span className="hills" tabIndex={0} role="img" aria-label={t("beacons.lit", { n: lit })}>{Array.from({ length: BEACONS.all }, (_, i) => <i key={i} className={i < lit ? "on" : ""} />)}<small>{t("beacons.lit", { n: lit })}</small></span>
       </Tip>
-      {cost !== undefined && <Button look="ember" sound={null} disabled={g.gold < cost} onClick={() => act(relight) && play("ignite")}>{t("hearth.light", { n: cost })}<Icon kind="gold" size={1.1} /></Button>}
+      {cost !== undefined && <Button look="ember" sound={null} disabled={g.gold < cost} onClick={() => act(beacon) && play("ignite")}>{t("beacons.light", { n: cost })}<Icon kind="gold" size={1.1} /></Button>}
     </div>
   );
 }
@@ -94,9 +94,9 @@ function Ladder({ g }: { g: Game }) {
           </li>
         ))}
       </ol>
-      {(!!g.flags.after || g.day + prizeIn(g) < LONG_NIGHT) && <p className="hint">{t("outside.prize", { n: prizeIn(g), list: PRIZES.slice(0, 4).join(", ") })}</p>}
+      {g.day + prizeIn(g) < LONG_NIGHT && <p className="hint">{t("outside.prize", { n: prizeIn(g), list: PRIZES.slice(0, 4).join(", ") })}</p>}
       {(!!g.flags.spy || !g.flags.agent) && <p className="hint">{t(g.flags.spy ? "agent.out" : "agent.hint")}</p>}
-      <p className="hint ring">{open ? t("outside.ringNow") : next && next.day > g.day ? t("outside.ring", { n: next.day - g.day, rival: t(`outside.rival.${next.rival}.0`) }) : !g.flags.after && g.day > RING.at(-1)!.day ? t("outside.ringDone") : ""}</p>
+      <p className="hint ring">{open ? t("outside.ringNow") : next && next.day > g.day ? t("outside.ring", { n: next.day - g.day, rival: t(`outside.rival.${next.rival}.0`) }) : g.day > RING.at(-1)!.day ? t("outside.ringDone") : ""}</p>
     </section>
   );
 }

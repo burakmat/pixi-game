@@ -6,7 +6,7 @@ import { tr } from "./tr";
 const TABLES = { en, tr } as const;
 export type Lang = keyof typeof TABLES;
 export const LANGS: Record<Lang, string> = { en: "English", tr: "Türkçe" };
-const KEY = "last-hearth.lang";
+const KEY = "thirteenth-flame.lang";
 
 function guess(): Lang {
   try {

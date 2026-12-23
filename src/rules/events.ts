@@ -5,7 +5,7 @@ import { addBond, bondOf, BOND_FRIEND, giveXp, isKeeper, KEEPER, LEVEL_XP, level
 import { bandQuest, houseQuest, makeItem, makeQuest, newBanner, raidQuest, taleQuest } from "./quests";
 import { int, pick, shuffle, weighted } from "./rng";
 import { SLOTS, type Adventurer, type Game, type Item, type Pending, type Quest, type RegionId, type StatKey } from "./types";
-import { strike } from "./story";
+import { wish } from "./story";
 import { COMPANY } from "../content/company";
 import { please } from "./outside";
 import { promise } from "./promises";
@@ -77,7 +77,7 @@ export function rollEvent(g: Game, at: "tavern" | "road", quest?: Quest): EventP
   if (!from.length) return undefined;
   const pool = shuffle(g, Object.keys(EVENTS).filter((id) => {
     const e = EVENTS[id];
-    return e.at === at && !(g.flags.after && e.speaker === "whisper") && (e.repeat || !g.seen.includes(id)) && g.day >= (e.from ?? 1) && (!e.needs || !!g.flags[e.needs]) && (!e.when || e.when(g)) && (!e.regions || (quest && e.regions.includes(quest.region))) && g.flags.lastEvent !== hash(id);
+    return e.at === at && (e.repeat || !g.seen.includes(id)) && g.day >= (e.from ?? 1) && (!e.needs || !!g.flags[e.needs]) && (!e.when || e.when(g)) && (!e.regions || (quest && e.regions.includes(quest.region))) && g.flags.lastEvent !== hash(id);
   }));
   while (pool.length) {
     const id = weighted(g, pool, (e) => (EVENTS[e].weight ?? 1) * (EVENTS[e].repeat ? 0.6 : 1));
@@ -124,7 +124,7 @@ export function checker(g: Game, p: EventPending | DelvePending, stat: StatKey):
 }
 export function checkDc(g: Game, p: EventPending | DelvePending, c: Choice): number {
   const q = p.questId ? g.active.find((x) => x.id === p.questId) : undefined;
-  const level = q ? q.level : 1 + Math.floor(g.day / 8);
+  const level = q ? q.level : 1 + Math.floor(g.day / 9);
   return c.check!.dc + Math.floor(level * 0.9) + (p.t === "delve" ? (p.depth - 1) * 2 : 0);
 }
 export const checkOdds = (bonus: number, dc: number) => Math.max(5, Math.min(95, (21 + bonus - dc) * 5));
@@ -300,7 +300,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
         r.changes.push({ k: "full" }, { k: "rep", n: 8 });
         break;
       }
-      const a = newcomer(g, { cls: e.cls, level: 1 + Math.floor(g.day / 9) + (e.up ?? 0), quality: 1 });
+      const a = newcomer(g, { cls: e.cls, level: Math.min(LEVEL_XP.length - 2, 1 + Math.floor(g.day / 9)) + (e.up ?? 0), quality: 1 });
       a.loyalty = 65;
       g.roster.push(a);
       r.changes.push({ k: "recruit", who: a.name, id: a.id });
@@ -423,22 +423,22 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       g.pending.unshift({ t: "battle", questId: q.id });
       break;
     }
-    case "bargain":
+    case "wish":
       if (e.id === "quiet") {
         const id = worstRegion(g);
         g.regions[id].threat = Math.max(0, g.regions[id].threat - 15);
         g.flags[`quiet:${id}`] = g.day + 8;
         g.board = g.board.filter((q) => q.region !== id || q.kind !== "hunt");
         r.changes.push({ k: "quiet", id });
-      } else if (e.id === "borrowed") r.changes.push({ k: "returned", who: g.fallen.findLast((f) => f.who.id === p.hero)?.who.name });
+      } else if (e.id === "raise") r.changes.push({ k: "raised", who: g.fallen.findLast((f) => f.who.id === p.hero)?.who.name });
       else if (e.id === "lighten") r.changes.push({ k: "lightened" });
-      strike(g, e.id, p.hero);
-      r.changes.push({ k: "step" });
-      log(g, "bargain");
+      wish(g, e.id, p.hero);
+      r.changes.push({ k: "flame" });
+      log(g, "wish");
       break;
-    case "step":
-      g.flags.steps = (g.flags.steps ?? 0) + 1;
-      r.changes.push({ k: "step" });
+    case "flame":
+      g.flags.flame = (g.flags.flame ?? 0) + 1;
+      r.changes.push({ k: "flame" });
       break;
     case "tale": g.board.unshift(taleQuest(g, e.tale, p.hero!)); break;
     case "ending":
@@ -447,6 +447,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       break;
     case "follow": g.flags[`follow:${e.event}`] = g.day + e.days; break;
     case "flag": g.flags[e.flag] = 1; break;
+    case "unflag": delete g.flags[e.flag]; break;
   }
 }
 const clamp = (n: number) => Math.max(0, Math.min(100, Math.round(n)));

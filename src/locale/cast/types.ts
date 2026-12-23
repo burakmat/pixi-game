@@ -27,8 +27,8 @@ export interface CastText {
   late: string[];
   /** Under 30 characters each: as the fight starts, with the one move they are known for, when a friend falls. */
   battle: [string, string, string];
-  /** What the Whisper says about them, to you, at night. */
-  whisper: string;
+  /** What they are afraid of at night. You lie awake and hear it. */
+  fear: string;
   /** After the last night, if they lived. */
   epilogue: string;
   /** If they did not. */

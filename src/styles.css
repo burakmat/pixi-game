@@ -73,8 +73,8 @@ em.hot { background: var(--ember); color: #35110a; }
 .bar.threat i { background: linear-gradient(90deg, #a8893c, #b8402c); }
 
 /* ---- the road by night ---- */
-.vigil { position: absolute; inset: 0; z-index: 3; cursor: pointer; background: linear-gradient(#08060fcc, #08060f00 46%); }
-.vigil .telling-line { position: absolute; top: 11%; left: 50%; width: 52rem; margin-left: -26rem; text-align: center; }
+.vigil { position: absolute; inset: 0; z-index: 3; cursor: pointer; background: linear-gradient(#08060f00 44%, #08060fd8 72%); }
+.vigil .telling-line { position: absolute; top: 62%; left: 50%; width: 62rem; margin-left: -31rem; text-align: center; }
 .vigil p.telling-line, .chapter .prose { font-size: 1.85rem; line-height: 1.4; color: #efe4d0; text-shadow: 0 .1rem .6rem #08060f, .1rem .1rem #08060f; text-wrap: balance; }
 .vigil p.telling-line { animation: surface 1.5s .15s backwards; }
 @keyframes surface { from { opacity: 0; filter: blur(.35rem); } }
@@ -86,9 +86,13 @@ em.hot { background: var(--ember); color: #35110a; }
 
 /* ---- the first night ---- */
 .inside { background: linear-gradient(#08060fe0, #08060f90 38%, #08060f00 62%); }
-.inside .telling-line { top: 6%; }
+.inside .telling-line { top: 6%; width: 54rem; margin-left: -27rem; }
+.den { background: linear-gradient(#04040ae8, #04040aa0 34%, #04040a00 58%); }
 .vigil.blank { background: #08060f; }
-.vigil.blank .telling-line { top: 44%; }
+.vigil.blank .telling-line { top: 42%; }
+.struck { cursor: default; background: #08060f; }
+.struck::before { content: ""; position: absolute; inset: 0; background: #fff4e0; animation: fade-out 1.1s forwards cubic-bezier(.1, .7, .2, 1); }
+@keyframes fade-out { to { opacity: 0; } }
 .asking { cursor: default; background: linear-gradient(90deg, #08060f00 30%, #08060fd8 52%); }
 .reply { position: absolute; top: 0; bottom: 0; right: 2.4rem; width: 41rem; padding: 1.5rem 0 1.3rem; display: flex; flex-direction: column; gap: .8rem; animation: fade .7s .3s backwards; }
 .reply > .prose { font-size: 1.36rem; line-height: 1.32; color: #efe4d0; }
@@ -118,12 +122,8 @@ em.hot { background: var(--ember); color: #35110a; }
 .called input { flex: 1; }
 .called { display: flex; align-items: center; gap: 1rem; font: 400 1.35rem/1 var(--prose); color: #efe4d0; }
 
-.losses { position: absolute; inset: auto 50% 2.4rem; width: 66rem; margin-left: -33rem; display: grid; grid-template-columns: repeat(4, 1fr); gap: .8rem; animation: fade 1s 1.4s backwards; }
-.losses button { display: grid; align-content: start; gap: .5rem; padding: 1.1rem 1.1rem 1.3rem; text-align: left; background: #120d18e8; box-shadow: inset 0 .15rem #7fe0cc55; color: #bccfd0; transition: background .2s; }
-.losses button:hover, .losses button:focus-visible { background: #18222aee; box-shadow: inset 0 .15rem var(--cold); }
-.losses b { font: 400 1.9rem/1.05 var(--display); color: #d8f4ec; }
-.losses .prose { font-size: 1.15rem; line-height: 1.35; }
-.chapter .telling-line { display: grid; gap: 1.1rem; top: 9%; }
+.chapter .telling-line { display: grid; gap: .7rem; top: 63%; }
+.chapter .act { font: 400 1.5rem/1 var(--prose); color: #e8c890; animation: surface 1.6s backwards; }
 .chapter h2 { font-size: 4.6rem; animation: surface 1.6s backwards; }
 .chapter .prose { animation: surface 1.6s 1s backwards; font-size: 1.6rem; }
 .chapter .meta { color: var(--cold); font-size: 1.1rem; animation: surface 1.6s 1.8s backwards; }
@@ -218,7 +218,7 @@ em.hot { background: var(--ember); color: #35110a; }
 .asks kbd { font-size: .82rem; line-height: 1.3rem; min-width: 1.3rem; background: #120d16; }
 .yours { font: 700 .95rem/1 var(--ui); margin-left: .7rem; padding: .15rem .5rem .2rem; background: var(--ember); color: #35110a; vertical-align: middle; }
 .choices small.mine { color: var(--oxblood); font-weight: 700; opacity: 1; }
-.hers .choices small.mine { color: var(--ember); }
+.wish .choices small.mine { color: var(--ember); }
 .mini.you { box-shadow: inset 0 -.2rem var(--ember); }
 
 /* ---- panels ---- */
@@ -410,6 +410,9 @@ em.hot { background: var(--ember); color: #35110a; }
 .story { align-content: center; gap: 1rem; }
 .letter h2 { font-size: 2.9rem; }
 .letter .prose { font-size: 1.36rem; line-height: 1.45; }
+.letter.long { width: 66rem; }
+.letter.long .prose { font-size: 1.25rem; line-height: 1.38; }
+.letter.long .telling { gap: .8rem; }
 .cast { display: grid; gap: .8rem; align-content: start; }
 .cast figure { text-align: center; font-weight: 700; }
 .cast .portrait { background: radial-gradient(circle at 50% 80%, #6c4428, #2a1c24 75%); box-shadow: 0 0 0 .25rem #6c4a34; }
@@ -421,14 +424,14 @@ em.hot { background: var(--ember); color: #35110a; }
 .doors li:nth-child(2) { animation-delay: .15s; } .doors li:nth-child(3) { animation-delay: .3s; } .doors li:nth-child(n + 4) { animation-delay: .45s; }
 .clue { padding: .5rem .9rem .6rem; background: #3a2c34; color: #cfe8e0; box-shadow: inset .25rem 0 var(--cold); }
 .clue b { display: block; color: var(--cold); }
-.changes .step { background: #0e2a2a; color: var(--cold); box-shadow: inset 0 0 0 .1rem #7fe0cc66; }
-/* When it is her turn to speak. */
-.veil.hers { background: radial-gradient(circle at 26% 60%, #123230d8, #06050bf2 62%); animation: fade .9s; }
-.hers .letter { border-image: none; border-color: #0000; color: #dcebe4; background: #0000; animation: surface 1.3s; }
-.hers .letter h2 { color: var(--cold); }
-.hers .choices button { background: #10201fcc; box-shadow: inset 0 0 0 .1rem #4c9c9466; }
-.hers .choices button:hover:not([aria-disabled="true"]) { background: #1c4240; }
-.hers .cast .pix { height: 14rem !important; }
+.changes .flame { background: #2e1a0c; color: #ffd890; box-shadow: inset 0 0 0 .1rem #ffb04c88; }
+/* When you say a thing, and it happens. */
+.veil.wish { background: radial-gradient(circle at 26% 60%, #5a3212d0, #0a0608f2 62%); animation: fade .9s; }
+.wish .letter { border-image: none; border-color: #0000; color: #f2e4cc; background: #0000; animation: surface 1.3s; }
+.wish .letter h2 { color: #ffd08a; }
+.wish .choices button { background: #2a1a10cc; box-shadow: inset 0 0 0 .1rem #c8843c66; }
+.wish .choices button:hover:not([aria-disabled="true"]) { background: #4a2c14; }
+.wish .cast .pix { height: 14rem !important; }
 .choices { display: grid; gap: .45rem; }
 .choices button { width: 100%; display: flex; gap: .9rem; align-items: center; padding: .65rem .8rem; background: #c8a86c66; box-shadow: inset 0 0 0 .13rem #a88758; transition: background .1s, transform .1s; font-size: 1.12rem; }
 .choices button:hover:not([aria-disabled="true"]) { background: #e8b86c; transform: translateX(.3rem); }
@@ -567,7 +570,17 @@ kbd { font: 700 .92rem/1.5rem var(--ui); min-width: 1.5rem; padding: 0 .35rem; t
 .cut-in.again { top: 14%; height: 5.6rem; background: linear-gradient(90deg, #1b0c10f0, #6c1c18d0 26%, #0000 62%); }
 .cut-in.again b { font-size: 2.8rem; }
 .cut-in.again span { display: none; }
+/* The last night, when it stops. */
+.moment { position: absolute; inset: 0; z-index: 6; display: grid; place-content: center; justify-items: center; gap: 1.6rem; text-align: center; }
+.moment.awaken { background: radial-gradient(circle at 50% 46%, #1a0f0aee, #04040aee 70%); animation: fade 1.2s; }
+.moment h2 { font: 400 5.6rem/1 var(--display); color: #ffe2b0; text-shadow: 0 0 3rem #ff9a3c; animation: surface 1.8s .6s backwards; }
+.moment .prose { width: 50rem; font-size: 1.75rem; line-height: 1.45; text-wrap: balance; color: #efe4d0; animation: surface 1.8s 2.4s backwards; }
+.moment .btn { min-width: 12rem; min-height: 3.6rem; font-size: 1.5rem; animation: fade 1s 4.2s backwards; }
+.moment.given { pointer-events: none; background: #fff4e0; animation: whiten 3.4s cubic-bezier(.5, 0, .8, .6); }
+.moment.given .prose { color: #3a2418; animation: surface 1.4s 1.9s backwards; }
+@keyframes whiten { from { background: #fff4e000; } }
 .boss-line { position: absolute; top: 19%; left: 0; right: 0; text-align: center; text-shadow: .1rem .1rem #0c0812, 0 0 1rem #0c0812; animation: spoken 3.2s both; }
+.boss-line.long { animation-duration: 5.2s; top: 16%; padding: 1.6rem 0 1.8rem; background: linear-gradient(90deg, #0d091100, #0d0911d9 18%, #0d0911d9 82%, #0d091100); } .boss-line.long .prose { max-width: 58rem; margin: 0 auto; font-size: 1.9rem; text-wrap: balance; }
 .boss-line b { font: 400 1.5rem/1 var(--display); color: var(--chalk-soft); }
 .boss-line p { font-size: 2.3rem; font-style: italic; color: #ffe6c4; }
 @keyframes spoken { 0% { opacity: 0; transform: scale(.94); } 10%, 84% { opacity: 1; transform: none; } 100% { opacity: 0; } }
@@ -607,7 +620,11 @@ kbd { font: 700 .92rem/1.5rem var(--ui); min-width: 1.5rem; padding: 0 .35rem; t
 .fight-bottom { position: absolute; inset: auto 0 0; height: 10.9rem; padding: .7rem 1.2rem .8rem; display: grid; grid-template-columns: auto 1fr auto auto; gap: 1.1rem; align-items: end; background: linear-gradient(#0d091100, #0d0911e8 18%); pointer-events: auto; }
 .fighters { display: flex; gap: .4rem; align-items: end; }
 .fighter { width: 5.4rem; padding: .35rem .4rem .3rem; display: grid; justify-items: center; gap: .15rem; background: #1b1322e8; box-shadow: 0 0 0 .13rem #0d0911; line-height: 1.05; transition: transform .12s; position: relative; }
-.n5 .fighter, .n6 .fighter, .n7 .fighter, .n8 .fighter { width: 4rem; padding: .25rem; font-size: .85rem; }
+.n5 .fighter, .n6 .fighter, .n7 .fighter { width: 4rem; padding: .25rem; font-size: .85rem; }
+/* The last night, when the whole house is out. Two rows, or there is no room left for what they can do. */
+.fighters.crowd { display: grid; grid-template-columns: repeat(5, auto); gap: .35rem; }
+.crowd .fighter { width: 3.6rem; padding: .2rem .25rem .3rem; gap: .15rem; }
+.crowd .fighter b, .crowd .fighter small { display: none; }
 .fighter b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .95rem; }
 .fighter small { font-size: .82rem; opacity: .85; }
 .fighter .bar { width: 100%; min-width: 0; height: .5rem; }
@@ -653,7 +670,7 @@ kbd { font: 700 .92rem/1.5rem var(--ui); min-width: 1.5rem; padding: 0 .35rem; t
 /* ---- title, ending, settings ---- */
 .title { position: absolute; inset: 0; }
 .title-words { position: absolute; right: 5rem; top: 3.4rem; text-align: right; width: 44rem; }
-.title h1 { font-family: "Jacquard 24", var(--display); font-size: 10.6rem; line-height: .8; color: #f6e4c0; text-shadow: .3rem .3rem #140c1a; }
+.title h1 { font-family: "Jacquard 24", var(--display); font-size: 7.9rem; line-height: .82; color: #f6e4c0; text-shadow: .3rem .3rem #140c1a; }
 .title:lang(tr) h1 { font-family: var(--display); letter-spacing: .02em; }
 .title-words p { font: 400 1.5rem/1.3 var(--prose); color: #cfc0b4; margin-top: 1rem; }
 .title-menu { position: absolute; right: 5rem; bottom: 4.4rem; width: 21rem; display: grid; gap: .6rem; }
@@ -674,10 +691,11 @@ kbd { font: 700 .92rem/1.5rem var(--ui); min-width: 1.5rem; padding: 0 .35rem; t
 .title:has(.found) .title-words { display: none; }
 .coach small { display: block; margin-top: .3rem; opacity: .75; }
 .cast .pair { display: flex; justify-content: space-between; }
-.finale { background: linear-gradient(#08060fb0, #08060f00 60%); }
-.finale h2 { font-size: 7rem; margin-bottom: 1rem; }
-.finale .telling-line { top: 8%; }
-.f-burn h2, .f-name h2 { color: #ffe2b0; } .f-dark h2 { color: var(--cold); }
+.finale { background: linear-gradient(#08060f00 36%, #08060fe0 66%); }
+.finale h2 { font-size: 4.6rem; line-height: 1; margin-bottom: .7rem; }
+.finale .telling-line { top: 50%; }
+.finale .prose { font-size: 1.5rem; line-height: 1.36; color: #efe4d0; text-shadow: 0 .1rem .6rem #08060f, .1rem .1rem #08060f; text-wrap: balance; animation: surface 1.6s 1s backwards; }
+.f-risen h2, .f-shared h2 { color: #ffe2b0; } .f-given h2 { color: #fff6e4; } .f-loosed h2 { color: #c8d4ec; } .f-lost h2 { color: var(--cold); }
 .aftermath { cursor: default; display: grid; place-items: start center; padding-top: 2.4rem; background: #08060f66; }
 .aftermath .letter { width: 60rem; max-height: 35rem; }
 .fates { display: grid; gap: .8rem; margin: .8rem 0; }
@@ -743,7 +761,7 @@ input[type="range"]::-moz-range-thumb { width: 1rem; height: 1.6rem; border: 0; 
 @media (max-height: 520px) and (orientation: landscape) {
   :root { font-size: calc(100dvh / 32); }
   .box { width: min(100vw, calc(100dvh * 16 / 9)); height: min(100dvh, calc(100vw * 9 / 16)); overflow: visible; }
-  .veil, .title, .fight-top, .fight-bottom { position: fixed; }
+  .veil, .title, .fight-top, .fight-bottom, .moment { position: fixed; }
   .top, .bottom { position: fixed; }
   .candle { margin: 0 .4rem; }
   .day span, .bottom nav .btn span { display: none; }
@@ -767,7 +785,7 @@ input[type="range"]::-moz-range-thumb { width: 1rem; height: 1.6rem; border: 0; 
   .tells h3 { font-size: 2rem; }
   .tells .prose { font-size: 1.12rem; line-height: 1.25; }
   .tells .gifts, .who .gifts { font-size: .9rem; }
-  .vigil .telling-line { top: 7%; width: 44rem; margin-left: -22rem; }
+  .vigil .telling-line { top: 52%; width: 48rem; margin-left: -24rem; } .inside .telling-line { top: 5%; width: 44rem; margin-left: -22rem; } .chapter .telling-line, .finale .telling-line { top: 46%; gap: .4rem; }
   .vigil p.telling-line, .chapter .prose, .finale .prose { font-size: 1.4rem; }
   .vigil div.prose.telling-line { font-size: 1.35rem; }
   .coach { left: 18.5rem; width: 21rem; font-size: .92rem; } .coach.low { left: 18rem; }
@@ -782,8 +800,6 @@ input[type="range"]::-moz-range-thumb { width: 1rem; height: 1.6rem; border: 0; 
   .grid-parts { gap: .25rem .4rem; } .part { font-size: .98rem; } .part button { height: 1.9rem; }
   .peoples button { padding: .35rem .5rem .5rem; } .peoples small { font-size: .82rem; line-height: 1.15; } .peoples b { font-size: 1.05rem; }
   .called input { font-size: 1.5rem; padding: .1rem .5rem; }
-  .losses { width: calc(100vw - 2rem); inset: auto auto .8rem 1rem; margin: 0; gap: .4rem; }
-  .losses button { padding: .6rem .7rem .8rem; } .losses b { font-size: 1.5rem; } .losses .prose { font-size: 1rem; line-height: 1.2; }
   .talk section { inset: auto .6rem .5rem; height: 17.5rem; grid-template-columns: 9rem 1fr 25rem; gap: .9rem; padding: .6rem .7rem; }
   .talk figure .portrait { width: 9rem !important; height: 9rem !important; }
   .speech h2 { font-size: 1.9rem; } .speech .prose { font-size: 1.15rem; line-height: 1.25; margin-top: .3rem; }
@@ -791,7 +807,7 @@ input[type="range"]::-moz-range-thumb { width: 1rem; height: 1.6rem; border: 0; 
   .face-off.grand { inset: 16% auto auto 2rem; width: 24rem; }
   .grand h2 { font-size: 3.6rem; }
   .face-off .btn { min-height: 2.8rem; }
-  .cut-in { height: 9rem; padding-left: 3rem; }
+  .cut-in { height: 9rem; padding-left: 3rem; } .moment { gap: .8rem; } .moment h2 { font-size: 3.4rem; } .moment .prose { width: 44rem; font-size: 1.3rem; } .moment .btn { min-height: 2.8rem; font-size: 1.2rem; }
   .cut-in b { font-size: 3rem; }
   .spread { grid-template-columns: 12.5rem 1fr; }
   .rooms, .smith { overflow-y: auto; }
@@ -799,21 +815,22 @@ input[type="range"]::-moz-range-thumb { width: 1rem; height: 1.6rem; border: 0; 
   .two-sides { gap: .5rem; } .two-sides > section { padding: .2rem .4rem; gap: .4rem; }
   .seek { min-height: 1.8rem; font-size: .92rem; }
   .letter { width: min(58rem, calc(100vw - 2rem)); max-height: calc(100dvh - 1rem); overflow-y: auto; padding: .4rem 1rem; }
-  .letter .prose { font-size: 1.2rem; line-height: 1.35; }
+  .letter .prose, .letter.long .prose { font-size: 1.2rem; line-height: 1.35; } .letter.long { width: min(66rem, calc(100vw - 2rem)); }
   .letter h2 { font-size: 2.2rem; }
   .cast .portrait { width: 6rem !important; height: 6rem !important; }
-  .cast .pair .portrait { width: 3.4rem !important; height: 3.4rem !important; }
+  .cast .pair .portrait { width: 1.9rem !important; height: 1.9rem !important; }
   .story { align-content: center; gap: .3rem; }
   .stairs { position: absolute; top: .2rem; z-index: 2; }
   .stairs li { height: 1.6rem; margin-top: 0 !important; }
   .omen .pix { max-height: 13rem; }
   .omen h2, .finale h2 { font-size: 3rem; }
   .fight-bottom { height: 8.6rem; padding: .3rem .6rem .4rem; gap: .7rem; }
+  .crowd .fighter { width: 3.1rem; padding: .15rem; } .crowd .fighter .portrait { width: 2.2rem !important; height: 2.2rem !important; }
   .fighter { width: 4.4rem; } .fighter .portrait { width: 2.8rem !important; height: 2.8rem !important; }
   .move { width: 4.9rem; height: 5rem; font-size: .82rem; } .move .pix { width: 2.1rem !important; height: 2.1rem !important; }
   .end-round { width: 8rem; min-height: 3.4rem; font-size: 1.1rem; } .ends { width: 8.4rem; }
     .face-off { inset: 14% 0 auto; }
-  .title h1 { font-size: 7rem; }
+  .title h1 { font-size: 5rem; }
   .title-words { right: 2rem; top: 1.4rem; width: auto; max-width: 30rem; }
   .title-menu, .found { right: 2rem; bottom: 1rem; }
   .title-menu .btn { min-height: 2.8rem; }
@@ -882,9 +899,13 @@ input[type="range"]::-moz-range-thumb { width: 1rem; height: 1.6rem; border: 0; 
   .agent button { padding: .45rem .55rem; }
 }
 .relight { display: flex; align-items: center; gap: 1.2rem; margin-left: auto; margin-right: 1.6rem; }
-.windows { display: grid; grid-template-columns: repeat(20, .55rem); gap: .3rem .45rem; }
-.windows i { height: .7rem; background: #0b0810; box-shadow: 0 0 0 .12rem #4a3a48; }
-.windows i.on { background: #ffd08a; box-shadow: 0 0 0 .12rem #8a4a24, 0 0 .8rem #ff9a3c; }
+/* Twelve hills between here and the next town, and what burns on them. */
+.hills { display: flex; align-items: flex-end; gap: .2rem; position: relative; padding-top: .9rem; }
+.hills i { position: relative; width: 1.5rem; height: .8rem; background: #1a1420; clip-path: none; }
+.hills i:nth-child(3n + 1) { height: 1.1rem; } .hills i:nth-child(4n) { height: .6rem; }
+.hills i::after { content: ""; position: absolute; left: 50%; bottom: 100%; width: .4rem; height: .3rem; margin-left: -.2rem; background: #4a3a48; }
+.hills i.on::after { height: .7rem; background: #ffd08a; box-shadow: 0 0 .8rem .1rem #ff9a3c; }
+.hills small { margin-left: .8rem; white-space: nowrap; }
 h4 em.calm { background: none; color: inherit; opacity: .75; }
 .world .hint { margin-top: .3rem; line-height: 1.2; }
 .world .hint + .hint { margin-top: -.55rem; } .world .ladder { gap: .22rem; }

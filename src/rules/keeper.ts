@@ -1,5 +1,5 @@
 import { COMPANY, type CompanyId } from "../content/company";
-import { HOUSEHOLD, LOST, type LostId } from "../content/keeper";
+import { HOUSEHOLD } from "../content/keeper";
 import { KITS, ORIGIN_KIT } from "../content/moves";
 import { CLASS, SKILL_TREE } from "../content/people";
 import { ORIGINS, packFace, unpackFace, type FaceBits, type OriginId } from "../pixel/face";
@@ -13,7 +13,6 @@ export interface KeeperChoice {
   origin: OriginId;
   race: RaceId;
   face: FaceBits;
-  lost: LostId;
 }
 export const keeperOf = (g: Pick<Game, "roster">): Adventurer => g.roster.find(isKeeper)!;
 /** Everybody who works for you. */
@@ -33,19 +32,20 @@ export function makeKeeper(c: Pick<KeeperChoice, "name" | "origin" | "race" | "f
 export function setKeeper(g: Game, c: KeeperChoice): true {
   g.roster = [makeKeeper(c), ...others(g)];
   for (const o of ORIGINS) delete g.flags[`origin:${o}`];
-  for (const l of LOST) delete g.flags[`lost:${l}`];
-  g.flags[`origin:${c.origin}`] = g.flags[`lost:${c.lost}`] = 1;
+  g.flags[`origin:${c.origin}`] = 1;
   return true;
 }
-export const anyKeeper = (seed: number): KeeperChoice => ({ name: "Kael", origin: ORIGINS[Math.abs(seed) % ORIGINS.length], race: "human", face: [0, 1, 2, 0, 1, 1, 0, 2, 0], lost: LOST[Math.abs(seed) % LOST.length] });
+/** The one in the song: big, red, and forty by now. */
+export const KAEL: KeeperChoice = { name: "Kael", origin: "sellsword", race: "human", face: [0, 0, 4, 0, 0, 2, 1, 1, 0] };
+export const anyKeeper = (seed: number): KeeperChoice => ({ ...KAEL, origin: ORIGINS[Math.abs(seed) % ORIGINS.length] });
 
 /** Under this they will not walk out of the door for you, except for their own reasons. */
 export const WONT_GO = 26;
 export const wontGo = (a: Adventurer, q: Pick<Quest, "kind" | "hero">) => !isKeeper(a) && a.loyalty < WONT_GO && q.kind !== "siege" && q.kind !== "raid" && q.hero !== a.id;
-/** The fire has to be kept, so you are never more than a night from it. */
+/** The leg will not take you further than a night from the house. */
 export const mayGo = (a: Adventurer, q: Quest) => !a.questId && (!isKeeper(a) || q.days <= 1) && !wontGo(a, q);
 
-/** The people you kept the last house with, as strong as they are remembered. */
+/** The people of the farm, as strong as they are remembered. */
 export const household = (level: number): Adventurer[] =>
   HOUSEHOLD.map((h, i) => {
     const a = blank(h.id, h.name, h.race, h.cls, h.look);

@@ -14,7 +14,7 @@ export const move: Record<string, string> = {
   comeHome: "Sisten Çağıran Çan", oneOfThem: "Mavi Şişe", notYet: "Nefes Al, Şimdi", layOut: "Son Bir Söz", behindMe: "Yanık Bırakılan Işık", markedStraw: "Kısa Çöp",
   // Rogues
   snare: "Tuzak", runOn: "İçinden geç", politeWord: "Kibar bir söz", tunnel: "Alttan geç", collect: "Tahsilat", fiveNotes: "Beş nota",
-  thirtyEighth: "Otuz Sekizinci Kış", ownGrave: "Gününden Önce", contract: "Kalan Son İş", roofFall: "Direkleri Çek", inFull: "Borç Kapanır", endPart: "İkimiz Birden",
+  lastFarm: "Son Çiftlik", ownGrave: "Gününden Önce", contract: "Kalan Son İş", roofFall: "Direkleri Çek", inFull: "Borç Kapanır", endPart: "İkimiz Birden",
   // You
   halberd: "Teber", hook: "Kancayla çek", breakRanks: "Safı Boz", headstone: "Mezar taşı", fillItIn: "Üstünü Ört", pin: "Mıhla", openSeason: "Av Mevsimi", bramble: "Böğürtlen", letItBurn: "Bırak Yansın",
   pole: "Fener sırığı", setLamp: "Yere fener koy", allLamps: "Sokağın Bütün Fenerleri", oneMoreVerse: "Bir kıta daha", sourNote: "Bozuk nota", unfinishedSong: "Yarım Kalan Türkü",
@@ -22,7 +22,10 @@ export const move: Record<string, string> = {
   // Them
   bite: "Saldırı", venomBite: "Zehirli ısırık", chill: "Donduran ısırık", sling: "Atış", darkBolt: "Kara ok", touch: "Soğuk el", gnaw: "Kemirme", mendAlly: "Bataklık ilacı", web: "Ağ", hex: "Büyü", beckon: "Çağırma", hurl: "Fırlatma", cudgel: "Sopa",
   charge: "Hücum", slam: "Ezme", sweep: "Geniş savuruş", volley: "Ok yağmuru", aimed: "Nişan alıyor", blizzard: "Tipi", gaze: "Bakış", warcry: "Savaş narası", shadowstep: "Karanlıktan", raiseDead: "\"Kalk.\"", greatSweep: "Kral savuruşu",
-  keepHouse: "Ev işi", longNight: "Uzun Gece", byTheHand: "El ele",
+  keepHouse: "Eskisi gibi", longNight: "Uzun Gece", byTheHand: "El ele",
+  bury: "Gömme", pourOut: "Boca etme", emberRain: "Kor yağmuru", shortenDay: "Günü kısaltma", longCut: "Uzun kesik", verse: "Kıta", joinIn: "Eşlik edin", riseForMe: "\"Kalkın.\"", hisWord: "O ses",
+  // You, on the last night
+  flameStrike: "Alev", letThereBe: "Işık Olsun", getUp: "Kalkın", giveMeYourFear: "Korkunu Bana Ver", giveYourself: "Kendini Ver",
 };
 /** Name, and what it means. */
 export const status: Record<string, [string, string]> = {
@@ -59,22 +62,22 @@ export const does = {
   heal: "canın %{n} kadarını iyileştirir", healSelf: "kendi canının %{n} kadarını iyileştirir", shield: "canın %{n} kadarı değerinde kalkan", shieldSelf: "kendine, canının %{n} kadarı değerinde kalkan", raise: "düşeni %{n} canla geri getirir",
   ward: "sıradaki darbeyi savuşturan bir muska", wardSelf: "kendine bir muska", again: "bir hamle daha yapabilir", againOther: "ona bir hamle daha verir", clear: "üstündeki bütün dertleri alır", fleet: "yeniden yürüyebilir", fleetSelf: "yeniden yürüyebilir",
   fire: "{n} tur yanan bir ateş bırakır", lay: { pit: "bir çukur açar", wall: "{n} tur duran bir barikat kurar", stone: "{n} tur duran bir mezar taşı diker", trap: "bir tuzak bırakır", thorn: "{n} tur kalan dikenler bırakır", lamp: "{n} tur yanan bir fener bırakır" },
-  leap: "oraya sıçrar", swap: "onunla yer değiştirir", ember: "bir kor geri verir", pay: "kendi canının %{n} kadarına mal olur", cool: "öteki hamleleri {n} tur erken hazır olur", call: "{n} kişi daha çağırır",
+  leap: "oraya sıçrar", swap: "onunla yer değiştirir", ember: "bir kor geri verir", pay: "kendi canının %{n} kadarına mal olur", cool: "öteki hamleleri {n} tur erken hazır olur", call: "{n} kişi daha çağırır", given: "alev ona geçer, sen de alevle gidersin. Gece biter",
 };
 export const area: Record<string, string> = {
   cross: "O kare ve yanındaki dört kare", square: "Üçe üç kare", ring: "Çevresindeki herkes", disc: "İki adım içindeki herkes", line: "Düz çizgide {n} kare", path: "Yolunun üstündeki herkes", bolt: "Çizgideki ilk kişi", row: "Bütün sıra",
   arc: "Önündeki üç kare", foes: "Bütün düşmanlar", few: "En zayıf {n} düşman", party: "Bütün ekip", dark: "Işığın ulaşmadığı her kare",
 };
 export const fightUi = {
-  reach: "Menzil {lo} ile {hi} arası", close: "Yakından", self: "Hedefsiz", cd: "{n} turda bir", once: "Dövüşte bir kez", free: "Hamlesini harcamaz", key: "{key} tuşu", wait: "{n} tur daha", used: "Kullanıldı", first: "Üçüncü turdan sonra",
+  reach: "Menzil {lo} ile {hi} arası", close: "Yakından", self: "Hedefsiz", cd: "{n} turda bir", once: "Dövüşte bir kez", free: "Hamlesini harcamaz", key: "{key} tuşu", wait: "{n} tur daha", used: "Kullanıldı", low: "Ancak canı yarının altına inince", first: "Üçüncü turdan sonra",
   end: "Turu bitir", undo: "Geri al", auto: "Onlara bırak", autoTip: "Kendileri dövüşür, fena da dövüşmezler. Yeniden basarsan yönetimi sen alırsın.", skip: "Sona geç", retreat: "Geri çekil", stay: "Yok, kal",
   retreatTip: "Bir tur daha darbe yerler, sonra ayakta kalan herkes eve döner. İş kaybedilir.",
   mend: ["Onar", "Bir kor harca: seninkilerden biri %40 iyileşir, üstündeki dertlerden kurtulur."], again: ["Bir daha", "Bir kor harca: hamlesini yapmış biri bir hamle daha yapar."],
   shade: "{name'e} benzeyen", round: "{n}. tur", mine: "Sıra sende", theirs: "Sıra onlarda", hold: "{n} tur daha dayan", holdLast: "Son tur. Dayan", door: "Kapı ayakta kalmalı", waves: "{n} dalga daha yolda",
-  hp: "{of} candan {n}", onWhom: "{move}, hedef: {who}", onGround: "{move}, işaretli zemine", nothing: "Sıradaki tur bir şey yapamaz", tooFar: "Bu tur yetişemez",
+  hp: "{n}/{of} can", onWhom: "{move}, hedef: {who}", onGround: "{move}, işaretli zemine", nothing: "Sıradaki tur bir şey yapamaz", tooFar: "Bu tur yetişemez",
   steps: "{n} adım", armor: "yakın darbelerden %{n} az", dodge: "ok ve büyüden %{n} az", shield: "{n} kalkan", bones: "Biri kemiklerin üstünde durmazsa sıradaki tur yeniden kalkar",
   smart: { near: "En yakındakine gider", alone: "Yalnız duranın üstüne gider", frail: "En çelimsize gider", hurt: "En ağır yaralıya gider", door: "Kapıya gider" },
-  who: "Sıra kimde?", what: "{name}: yürüt ya da bir hamle seç", where: "{move}: yerini seç", whoMend: "Kimin ihtiyacı var?", whoAgain: "Kim bir daha oynasın?", whoDrink: "Kim içsin?", doneAll: "Herkes hamlesini yaptı", noTarget: "Menzilde kimse yok",
+  who: "Sıra kimde?", what: "{name}: yürüt ya da bir hamle seç", where: "{move}: yerini seç", onSelf: "{move}: ışıklı kareye bas", whoMend: "Kimin ihtiyacı var?", whoAgain: "Kim bir daha oynasın?", whoDrink: "Kim içsin?", doneAll: "Herkes hamlesini yaptı", noTarget: "Menzilde kimse yok",
   class: { warrior: "Bir savaşçının yanından kimse yürüyüp geçemez.", mage: "Yerinden kıpırdamamış büyücü %25 daha sert vurur.", cleric: "Rahibin yanında duran her tur biraz iyileşir.", rogue: "Düzenbaz vurduktan sonra yine yürüyebilir. Birini öldürürse adımları tazelenir." },
   stillTurn: "{n} kişinin hamlesi var. Bitsin mi?", begin: "Başla",
 };

@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { fire, music, play } from "../audio/audio";
-import { LOST } from "../content/keeper";
 import { CAST } from "../content/cast";
 import { NAMES, RACE } from "../content/people";
 import { act } from "../game/store";
 import { fill, raw, t } from "../locale";
 import { FACE_SIZES, ORIGINS_SHOWN, type FaceBits, type OriginId } from "../pixel/face";
 import type { Battle } from "../rules/battle";
-import { firstNight, makeKeeper, setKeeper, type KeeperChoice } from "../rules/keeper";
+import { firstNight, KAEL, makeKeeper, setKeeper, type KeeperChoice } from "../rules/keeper";
 import { RACES, type RaceId } from "../rules/types";
+import { Den, type DenView } from "../scenes/den";
 import { Inn, type InnView } from "../scenes/inn";
 import { Kitchen, type KitchenView } from "../scenes/kitchen";
 import { stage } from "../scenes/stage";
@@ -16,49 +16,48 @@ import { Bout } from "./Fight";
 import { useVigil } from "./Tale";
 import { Button, giftOf, Kit, modLines, Portrait, useKeys } from "./ui";
 
-type Beat = "night" | "wolves" | "ask" | "mirror" | "shutters" | "fight" | "after" | "sledge" | "knock" | "her" | "think" | "road" | "later";
-const VIEW: Record<Exclude<Beat, "fight" | "road" | "later">, KitchenView> = { night: "night", wolves: "wolves", ask: "who", mirror: "who", shutters: "wolves", after: "after", sledge: "left", knock: "knock", her: "alone", think: "alone" };
+/** In order. What happens in the den is not up to you, and neither is the fight before it. */
+type Beat = "night" | "wolves" | "ask" | "mirror" | "shutters" | "fight" | "after" | "den" | "road" | "later";
+type AtFarm = Exclude<Beat, "fight" | "den" | "road" | "later">;
+const VIEW: Record<AtFarm, KitchenView> = { night: "night", wolves: "wolves", ask: "who", mirror: "who", shutters: "wolves", after: "after" };
 const pick = <T,>(of: readonly T[]) => of[Math.floor(Math.random() * of.length)];
 /** The twenty-four have first claim on their own names. */
 const taken = new Set(Object.values(CAST).map((c) => c.name.split(" ")[0]));
 const nameFor = (race: RaceId) => pick(NAMES[race].filter((n) => !taken.has(n)));
 const faceFor = () => FACE_SIZES.map((n) => Math.floor(Math.random() * n)) as FaceBits;
-/** The one in the song: big, red, and forty by now. */
-const KAEL: FaceBits = [0, 0, 4, 0, 0, 2, 1, 1, 0];
 /** What people look at first comes first. The numbers are places in FaceBits. */
 const PARTS: [string, number][] = [["fem", 0], ["skin", 1], ["style", 4], ["hair", 2], ["beard", 5], ["brow", 6], ["eyes", 7], ["mark", 8], ["garb", 3]];
 
-/** Before the game: the night it ended, who came to the door afterwards, and how you were talked into it again. */
+/** Before the game: the last evening at the farm, what you did in the dark, and how you were talked into it again. */
 export function Opening() {
   const [beat, setBeat] = useState<Beat>("night");
   const [won, setWon] = useState(true);
-  const [who, setWho] = useState<Omit<KeeperChoice, "lost">>(() => ({ name: "Kael", origin: "sellsword", race: "human", face: KAEL }));
-  const lost = useRef<KeeperChoice["lost"]>("child");
+  const [who, setWho] = useState<KeeperChoice>(KAEL);
   const you = useMemo(() => makeKeeper(who), [who]);
   useEffect(() => {
-    fire(beat !== "fight" && beat !== "road" && beat !== "later");
-    music(beat === "fight" ? "battle" : ["knock", "her", "think", "road"].includes(beat) ? "whisper" : beat === "later" ? "tavern" : beat === "after" || beat === "sledge" ? "tavernLate" : undefined);
+    fire(!["fight", "den", "road", "later"].includes(beat));
+    music(beat === "fight" ? "battle" : beat === "road" ? "verse" : beat === "later" ? "tavern" : beat === "after" ? "tavernLate" : undefined);
   }, [beat]);
   const name = who.name.trim() || t("opening.unnamed");
   if (beat === "fight") {
     return <Bout setup={firstNight({ ...you, name })} name={t("opening.title")} where={t("opening.fight")} horn
       done={(b: Battle) => { setWon(b.over === "win"); setBeat("after"); }} />;
   }
+  if (beat === "den") return <Dark you={you} name={name} done={() => setBeat("road")} />;
   if (beat === "road") return <Road done={() => setBeat("later")} />;
-  if (beat === "later") return <Later you={you} name={name} done={() => act((g) => { setKeeper(g, { ...who, name, lost: lost.current }); g.pending.shift(); return true; })} />;
-  return <Indoors beat={beat} go={setBeat} won={won} who={who} setWho={setWho} you={you} say={(l) => { lost.current = l; setBeat("road"); }} />;
+  if (beat === "later") return <Later you={you} name={name} done={() => act((g) => { setKeeper(g, { ...who, name }); g.pending.shift(); return true; })} />;
+  return <Indoors beat={beat} go={setBeat} won={won} who={who} setWho={setWho} you={you} />;
 }
 
 interface Inside {
-  beat: Exclude<Beat, "fight" | "road" | "later">;
+  beat: AtFarm;
   go(b: Beat): void;
   won: boolean;
-  who: Omit<KeeperChoice, "lost">;
-  setWho(w: Omit<KeeperChoice, "lost">): void;
+  who: KeeperChoice;
+  setWho(w: KeeperChoice): void;
   you: ReturnType<typeof makeKeeper>;
-  say(l: KeeperChoice["lost"]): void;
 }
-function Indoors({ beat, go, won, who, setWho, you, say }: Inside) {
+function Indoors({ beat, go, won, who, setWho, you }: Inside) {
   const scene = useRef<Kitchen>(undefined);
   const [told, setTold] = useState(false);
   // You are a shape by the fire until you answer.
@@ -74,12 +73,9 @@ function Indoors({ beat, go, won, who, setWho, you, say }: Inside) {
   useEffect(() => {
     if (beat === "wolves") play("wind");
     if (beat === "shutters") play("boom");
-    if (beat !== "knock") return;
-    const x = setTimeout(() => play("knock"), 600);
-    return () => clearTimeout(x);
   }, [beat]);
 
-  const next: Partial<Record<Beat, Beat>> = { night: "wolves", wolves: "ask", shutters: "fight", after: "sledge", sledge: "knock", knock: "her", her: "think" };
+  const next: Partial<Record<Beat, Beat>> = { night: "wolves", wolves: "ask", shutters: "fight", after: "den" };
   const on = () => { play("page"); go(next[beat]!); };
   useKeys({ " ": on, Enter: on, ArrowRight: on }, !!next[beat]);
 
@@ -107,17 +103,6 @@ function Indoors({ beat, go, won, who, setWho, you, say }: Inside) {
             </div>
           </div>
         ) : <Mirror who={who} setWho={setWho} back={() => go("ask")} done={() => { play("send"); go("shutters"); }} />}
-      </div>
-    );
-  }
-  if (beat === "think") {
-    const names = raw("lost") as Record<string, [string, string]>;
-    return (
-      <div className="vigil inside" role="dialog" aria-modal="true" aria-label={t("opening.title")}>
-        <p className="prose telling-line">{t("opening.think")}</p>
-        <div className="losses">
-          {LOST.map((l) => <button type="button" key={l} onClick={() => { play("whisper"); say(l); }}><b>{names[l][0]}</b><span className="prose">{names[l][1]}</span></button>)}
-        </div>
       </div>
     );
   }
@@ -177,7 +162,35 @@ function Mirror({ who, setWho, back, done }: { who: Inside["who"]; setWho: Insid
   );
 }
 
-/** What you do not remember, and what they sing about it. */
+/** Where it lived. You go in by yourself, and you do not come out by yourself. */
+function Dark({ you, name, done }: { you: ReturnType<typeof makeKeeper>; name: string; done(): void }) {
+  const [view, setView] = useState<DenView>("follow");
+  const [struck, setStruck] = useState(false);
+  const scene = useRef<Den>(undefined);
+  useEffect(() => {
+    const s = (scene.current = new Den("follow", you));
+    stage.show(s);
+    play("wind");
+    return () => { if (stage.is(s)) stage.show(undefined); };
+  }, []);
+  useEffect(() => {
+    if (!struck) return;
+    play("crit");
+    const x = setTimeout(done, 1300);
+    return () => clearTimeout(x);
+  }, [struck]);
+  const next = () => {
+    if (struck) return;
+    if (view === "face") return setStruck(true);
+    play("whisper");
+    setView("face");
+    scene.current?.show("face");
+  };
+  if (struck) return <div className="vigil struck" />;
+  return <Page key={view} text={fill(t(`opening.${view}`), { you: name })} next={next} go={view === "face" ? "opening.strike" : undefined} className="inside den" />;
+}
+
+/** What you do not remember, and what the sky did about it. */
 function Road({ done }: { done(): void }) {
   const pages = [t("opening.blank"), ...(raw("opening.road") as string[])];
   const [page, setPage] = useState(0);
@@ -235,9 +248,9 @@ function HomeRoom({ view, you }: { view: KitchenView; you: ReturnType<typeof mak
   useEffect(() => scene.current?.show(view), [view]);
   return null;
 }
-/** The whole road again, and no light on it. */
+/** The inn on the road, with nothing burning in it. */
 function LastHouse() {
-  useVigil({ k: "lost" });
+  useVigil({ k: "house" });
   return null;
 }
 

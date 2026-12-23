@@ -357,47 +357,53 @@ export function groundPiece(kind: string, region: RegionId | "siege", v: number)
 }
 
 // ---- the map ----
-/** Where house `i` stands on the long road, 0 being yours and 39 the first, under the mountains. */
-export function roadHouse(i: number): { x: number; y: number; s: number } {
-  const f = i / 39;
-  const near = (1 - f) ** 2.1;
-  return { x: 196 - f * 22 + Math.sin(f * 13.5 - 0.95) * (150 * near ** 0.72 + 7), y: 95 + near * 101, s: 0.07 + near * 0.62 };
+/** Twelve and one: where each of them hangs over the Vale, and what colour it burns. */
+export const FLAMES: { x: number; y: number; color: number }[] = [
+  0xffb45c, 0xa8dcff, 0xb8e07c, 0x6cb8f0, 0xd8c8b0, 0xffd060, 0xfff0b0, 0xd0dce8, 0xff9cb0, 0xb0a0c8, 0xc0e8f0, 0x98d8a8, 0xff5a3c,
+].map((color, i) => ({ x: 48 + i * 24, y: Math.round(66 - 40 * Math.sin((Math.PI * i) / 12)), color }));
+/** The inn, seen from the other side of the valley. Its windows are put in by the scene. */
+export const INN = { x: 192, y: 124, s: 0.62 };
+/** Farms. There is nobody in them. */
+export const FARMS: { x: number; y: number; s: number }[] = [[34, 122, 0.3], [74, 117, 0.22], [104, 126, 0.36], [136, 115, 0.2], [248, 115, 0.2], [276, 125, 0.34], [312, 117, 0.22], [350, 123, 0.32]].map(([x, y, s]) => ({ x, y, s }));
+/** Twelve hills, for when somebody lights them. */
+export const HILLS: { x: number; y: number }[] = Array.from({ length: 12 }, (_, i) => ({ x: 17 + i * 32, y: 96 - Math.round(noise(i, 4, 63) * 9) }));
+/** One flame, with nothing under it. */
+export function skyFlame(): Px {
+  const p = new Px(9, 15);
+  const c = ["#ffffff", "#ffffff", "#e8e8e8", "#b8b8b8"].map(hex);
+  const rows = [1, 1, 1, 2, 2, 3, 3, 4, 4, 4, 4, 3, 2, 1];
+  rows.forEach((w, y) => { for (let x = -w + 1; x < w; x++) p.dot(4 + x + (y < 4 && y % 2 ? 1 : 0), y, c[Math.min(3, Math.abs(x) + (y < 5 ? 1 : 0))]); });
+  return p;
 }
-/** The whole road at once, by night, with every window dark. The scene puts the lights in. */
-export function longRoad(): Px {
+/** The Vale by night: most of it is sky. The ground is dark, because that is where the words go. */
+export function vale(): Px {
   const p = new Px(VIEW_W, VIEW_H);
-  gradient(p, 0, 104, ["#0a0814", "#0e0c1c", "#141428", "#1c2036", "#283048"]);
-  for (let i = 0; i < 90; i++) {
-    const y = noise(i, 2, 77) ** 1.6 * 70;
-    p.dot(noise(i, 1, 77) * VIEW_W, y, noise(i, 3, 77) > 0.85 ? "#c8d4e8" : "#5c6480");
-  }
-  ridge(p, 92, 62, 74, 31, "#161a2c", "#39425c", 3);
-  ridge(p, 98, 34, 46, 12, "#1a2134", "#46526c", 2);
-  // Snow, rolling down towards you.
-  const snow = ["#6e7d98", "#54627e", "#3f4c66", "#2f3a52", "#232c42"].map(hex);
-  for (let y = 88; y < VIEW_H; y++)
+  gradient(p, 0, 112, ["#06050f", "#090814", "#0e0c1e", "#15152a", "#1e2440", "#2c3858"]);
+  for (let i = 0; i < 130; i++) p.dot(noise(i, 1, 77) * VIEW_W, noise(i, 2, 77) ** 1.4 * 92, noise(i, 3, 77) > 0.9 ? "#7c88a4" : "#343a54");
+  horizon = 108;
+  ridge(p, 104, 40, 74, 31, "#12162a", "#343e5c", 3);
+  ridge(p, 110, 20, 46, 12, "#171d32", "#46526e", 2);
+  horizon = GROUND_TOP;
+  const snow = ["#5c6a86", "#44516c", "#303a54", "#20273c", "#12152a", "#0a0a16"].map(hex);
+  for (let y = 100; y < VIEW_H; y++)
     for (let x = 0; x < VIEW_W; x++) {
-      const d = (y - 88) / (VIEW_H - 88);
-      const hill = smooth(x + d * 40, 60 + d * 90, 5) * 9 * (1 - d) + 90;
-      if (y < hill) continue;
-      const n = smooth(x * 0.8 + y * 2.2, 20 + d * 60, 9) * 0.6 + smooth(x - y * 3, 34, 14) * 0.4;
-      p.dot(x, y, snow[Math.max(0, Math.min(4, Math.floor((1 - n) * 3.4 + d * 1.2 + (dither(x, y) - 0.5) * 0.8)))]);
+      const d = (y - 104) / (VIEW_H - 104);
+      if (y < 109 + smooth(x, 60, 5) * 7 - 3) continue;
+      const n = smooth(x * 0.8 + y * 2.2, 28 + d * 60, 9) * 0.6 + smooth(x - y * 3, 34, 14) * 0.4;
+      p.dot(x, y, snow[Math.max(0, Math.min(5, Math.floor((1 - n) * 1.9 + d * 5.2 + (dither(x, y) - 0.5) * 1.1)))]);
     }
-  const road = ["#2a3044", "#343c52"].map(hex);
-  for (let i = 0; i < 39; i += 0.02) {
-    const a = roadHouse(i);
-    const w = Math.max(1, a.s * 15);
-    const y = a.y + a.s * 5;
-    for (let k = -w; k <= w; k++) if (dither(Math.round(a.x + k), Math.round(y)) < 1.25 - Math.abs(k) / w) p.dot(a.x + k, y, road[noise(Math.round(a.x + k), Math.round(y), 3) > 0.6 ? 1 : 0]);
+  // The road, coming down past the door and out of the bottom of the picture.
+  const road = ["#1c2236", "#262e46"].map(hex);
+  for (let t = 0; t < 1; t += 0.004) {
+    const [x, y, w] = [INN.x + 14 + Math.sin(t * 5) * 34 * t, INN.y + 2 + t * 90, 3 + t * 26];
+    for (let k = -w; k <= w; k++) if (dither(Math.round(x + k) & 63, Math.round(y)) < 1.1 - Math.abs(k) / w - t * 0.4) p.dot(x + k, y, road[noise(Math.round(x + k), Math.round(y), 3) > 0.6 ? 1 : 0]);
   }
-  for (let i = 0; i < 46; i++) {
-    const f = noise(i, 8, 41);
-    const y = 104 + f ** 1.7 * 96;
-    const x = noise(i, 9, 41) * VIEW_W;
-    if (Array.from({ length: 40 }, (_, k) => roadHouse(k)).some((h) => Math.abs(h.x - x) < 26 * h.s + 4 && Math.abs(h.y - y) < 20 * h.s + 3)) continue;
-    pine(p, Math.round(x), Math.round(y), 5 + ((y - 100) / 100) * 34, ramp("#2a3a44", 0.25));
+  for (let i = 0; i < 44; i++) {
+    const [x, y] = [noise(i, 9, 41) * VIEW_W, 111 + noise(i, 8, 41) ** 2 * 26];
+    if ([INN, ...FARMS].some((h) => Math.abs(h.x - x) < 26 * h.s + 5 && y > h.y - 16 * h.s && y < h.y + 14)) continue;
+    pine(p, Math.round(x), Math.round(y), 7 + (y - 108) * 0.55, ramp("#1c2a3a", 0.22));
   }
-  for (let i = 39; i >= 0; i--) house(p, roadHouse(i));
+  for (const h of [...FARMS, INN]) house(p, h);
   return p;
 }
 function house(p: Px, { x, y, s }: { x: number; y: number; s: number }) {
@@ -412,6 +418,32 @@ function house(p: Px, { x, y, s }: { x: number; y: number; s: number }) {
   p.paint(rect(p.mask(), Math.round(x - w), Math.round(y - h), w * 2, h + 1), wall, { depth: 1, grain: 0.1 });
   p.paint(poly(p.mask(), [x - w - 2, y - h + 1], [x - w * 0.6, y - h - roof], [x + w * 0.6, y - h - roof], [x + w + 2, y - h + 1]), ramp("#7c8aa4", 0.4), { depth: 1, grain: 0.12 });
   if (s > 0.35) p.paint(rect(p.mask(), Math.round(x + w * 0.3), Math.round(y - h - roof - 5 * s), Math.round(5 * s), Math.round(9 * s)), R.iron, { rim: false });
+}
+/** Where it lived: a hole in a hill in the Vale, and the snow coming in at the mouth of it. */
+export function den(): Px {
+  const p = new Px(VIEW_W, VIEW_H);
+  const wall = ["#04040a", "#080812", "#0d0d1a", "#141424", "#1c1e32"].map(hex);
+  for (let y = 0; y < VIEW_H; y++)
+    for (let x = 0; x < VIEW_W; x++) {
+      const near = Math.max(0, 1 - Math.hypot(x - 46, (y - 118) * 1.2) / 230);
+      const n = smooth(x + y * 1.7, 21, 6) * 0.5 + smooth(x * 1.4 - y * 2, 33, 11) * 0.5;
+      p.dot(x, y, wall[Math.max(0, Math.min(4, Math.floor(near * 3.6 + n * 1.5 - 0.5 + (dither(x, y) - 0.5) * 0.9)))]);
+    }
+  // The mouth, and the night behind it, which looks bright from here.
+  const mouth = poly(p.mask(), [0, 40], [22, 30], [52, 36], [78, 62], [86, 104], [80, 150], [70, 176], [0, 184]);
+  for (let y = 0; y < VIEW_H; y++) for (let x = 0; x < 96; x++) if (mouth.get(x, y)) p.dot(x, y, hex(["#24304e", "#34456a", "#4a5f86", "#6c82a4"][Math.max(0, Math.min(3, Math.floor((y - 30) / 42 + (dither(x, y) - 0.5) * 0.9)))]));
+  for (let i = 0; i < 5; i++) pine(p, 6 + i * 15, 150 - (i % 2) * 6, 40 + (i % 3) * 9, ramp("#141a2c", 0.2));
+  const floor = ["#5c6e90", "#3a4866", "#232c44", "#141828", "#0b0c16"].map(hex);
+  for (let y = 158; y < VIEW_H; y++)
+    for (let x = 0; x < VIEW_W; x++) {
+      const top = 172 + smooth(x, 50, 8) * 7 - (x < 90 ? 6 : 0);
+      if (y >= top) p.dot(x, y, floor[Math.max(0, Math.min(4, Math.floor((x / VIEW_W) * 5.4 + smooth(x + y * 4, 30, 9) * 1.2 - 0.5 + (dither(x, y) - 0.5) * 0.9)))]);
+    }
+  for (let i = 0; i < 9; i++) {
+    const x = 96 + i * 34 + noise(i, 1, 5) * 14, h = 16 + noise(i, 2, 5) * 34;
+    p.paint(poly(p.mask(), [x, 0], [x + 9, 0], [x + 5, h]), ramp("#10101e", 0.2), { depth: 1 });
+  }
+  return p;
 }
 /** Ice growing in from the edges of the picture. */
 export function frost(): Px {

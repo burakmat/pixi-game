@@ -20,13 +20,13 @@ export const questName = (g: Game, q: Quest | { kind: Quest["kind"]; region: Reg
   if (q.kind === "boss") return t(`quest.boss.${q.boss}`);
   if (q.kind === "hollow") return t("quest.hollow", { name: [...g.hollows, ...g.fallen.map((f) => f.who)].find((h) => h.id === q.hollowId)?.name ?? "" });
   if (q.kind === "reclaim") return t("quest.reclaim", { region: t(`region.${q.region}`) });
-  if (q.kind === "siege" || q.kind === "truth") return t(`quest.${q.kind}`);
+  if (q.kind === "siege") return t(`quest.${q.kind}`);
   if (q.kind === "tourney") return t(`ring.quest.${q.title}`);
   if (q.kind === "raid") return t(q.region === "deep" ? "quest.house" : "quest.raid");
   if (q.kind === "tale") return t(`cast.${q.tale}.quest`);
   return (raw(`quest.${q.kind === "delve" ? "delve" : q.region}`) as string[])[q.title];
 };
-const pinIcon = (q: Quest) => ({ hunt: "hunt", delve: "delve", boss: "skull", hollow: "lost", reclaim: "tower", siege: "moon", raid: "skull", tale: "book", truth: "ember", tourney: "rope" })[q.kind];
+const pinIcon = (q: Quest) => ({ hunt: "hunt", delve: "delve", boss: "skull", hollow: "lost", reclaim: "tower", siege: "moon", raid: "skull", tale: "book", tourney: "rope" })[q.kind];
 const HEARTH = { x: 0.5, y: 0.52 };
 
 export function Board() {

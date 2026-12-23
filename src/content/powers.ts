@@ -28,13 +28,11 @@ export const RIVALS: Record<RivalId, { start: number; gain: number; team: { name
   ] },
   widow: { start: 10, gain: 7, team: [] },
 };
-export const gainOn = (r: RivalId, day: number) => RIVALS[r].gain * (0.5 + day / 20);
+export const gainOn = (r: RivalId, day: number) => RIVALS[r].gain * (0.5 + day / 17);
 /** The Crown pays by place at the end of every month. */
 export const PRIZE_EVERY = MONTH;
 export const PRIZES = [160, 100, 60, 30, 0];
 /** The ring at Harl, and who stands in it. */
-export const RING: { day: number; rival: RivalId; gold: number }[] = [{ day: 12, rival: "salt", gold: 180 }, { day: 20, rival: "bell", gold: 300 }, { day: 29, rival: "wolf", gold: 480 }];
-/** Once the Long Night is behind you there is one every month, on this day of it. */
-export const RING_DAY = 5;
+export const RING: { day: number; rival: RivalId; gold: number }[] = [{ day: 12, rival: "salt", gold: 180 }, { day: 25, rival: "bell", gold: 360 }, { day: 39, rival: "wolf", gold: 620 }];
 export const newFavor = () => Object.fromEntries(POWER_IDS.map((p) => [p, FAVOR.start])) as Record<PowerId, number>;
 export const newRivals = (day = 1) => Object.fromEntries(RIVAL_IDS.map((r) => [r, Array.from({ length: day - 1 }, (_, i) => gainOn(r, i + 1)).reduce((a, b) => a + b, RIVALS[r].start)])) as Record<RivalId, number>;

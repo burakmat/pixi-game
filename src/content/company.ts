@@ -8,12 +8,12 @@ export interface CompanyDef {
   name: string;
   race: RaceId;
   cls: ClassId;
-  /** Under the cast (-1 to -24) and Marra (-1000), over the keeper (-2000 and down). */
+  /** Under the cast (-1 to -24) and over the keeper (-2000 and down). */
   look: number;
   face: { skin: string; hair: string; eyes: string; fem: boolean; hairStyle: number; beard: number; brow: number; mark: number };
 }
 export const COMPANY = {
-  /** Scout. His left arm has been dead since the thirty-ninth. */
+  /** Scout. His left arm has been dead since the Vale. */
   kirel: { name: "Kirel", race: "human", cls: "rogue", look: -1001, face: { skin: "#d8b49a", hair: "#241c26", eyes: "#4c5460", fem: false, hairStyle: 0, beard: 0, brow: 2, mark: 0 } },
   /** The one you married. Runs the taproom, and you. */
   aeris: { name: "Aeris", race: "human", cls: "rogue", look: -1002, face: { skin: "#e8b890", hair: "#8a4426", eyes: "#4c7a4c", fem: true, hairStyle: 1, beard: 0, brow: 0, mark: 0 } },

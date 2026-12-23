@@ -34,9 +34,10 @@ export const ui = {
   enough: "Her seviyenin beş puanından en çok üçü tek bir şeye gidebilir.",
   yard: "Avlu", yardPlaces: "{n} yer boş", yardFull: "Seviye atlayana kadar avluda öğreneceği bir şey kalmadı.", yardTip: "Evde geçen her {nights} gece için +{n}. Talim yapan ayrıca daha çok öğrenir. Yaralıyken ve yoldayken olmaz.",
   short: { str: "Güç", dex: "Çev", con: "Day", int: "Akl", fai: "İnç", cha: "Kar" },
-  month: "{n}. ay", monthDay: "9 günün {n}. günü", monthEnd: "{n}. ayın sonu. Taht parayı verir, bir de sayar.",
+  month: "{n}. ay", monthDay: "6 gecenin {n}. gecesi", monthEnd: "{n}. ayın sonu. Taht parayı verir, bir de sayar.",
   potionTip: "Braneth'in şişeleri. Dövüşte biri, canının %{n} kadarını geri verir, kimse sırasını kaybetmez. Dört günde bir tane yapar, rafta üç tanelik yer var.",
   drilled: "{who}: +{n} {stat}, avludan.", brewed: "Braneth rafa bir şişe daha koydu.",
+  stained: "{who'in} eline karanlık bulaşmış, oysa evden hiç çıkmadı.",
   kirelPays: "İşe al. Parası ödendi",
   loyalTip: "Sıfırda toplanıp gider. Yevmiye, zafer ve iyi bir tezgâh artırır.",
   taintTip: "Her 10 karanlık, en iyi olduğu şeye 2 ekler, Dayanıklılığından 1 alır. Bir şey yapılmazsa günde bir artar. 40'tan sonra bazen dosta vurur, 50'den sonra Aziz Orrin bunu hoş görmez. 100 olunca karanlığa yürür, başka bir şey olup döner.",
@@ -47,27 +48,21 @@ export const outcome = {
 };
 export const drink = ["Şişe", "Seninkilerden birine canının %{n} kadarını geri verir, zehri de alır. Turda bir tane. Ne kor gider ne sıra."];
 export const door = ["Loncanın kendisi", "Konakta, R tuşu. Her seviye sana bir şey seçtirir. Kazandıkların ateşin üstünde asılı durur."];
-export const goal = {
-  month: "Bu ayın işi tahtada. Ötekiler bekler. O beklemez.",
-  after: "Yıl sürüyor. Her ay meydan kurulur, ay sonunda Taht sayar. Öteki evler yeniden yakılabilir: G tuşu. On üçüncü ayın sonunu gör.",
+export const beacons = {
+  title: "Tepelerdeki ateşler", lit: "On iki tepeden {n} tanesi yanıyor", light: "Sıradaki tepeyi yak, {n}",
+  tip: "Buradan Harl'a on iki tepe var, hiçbirinde bir şey yok. Odun ister, bir de bütün gece başında oturacak birini. Her biri {n} nam getirir. Son gece ne gelecekse önce onları geçmek zorunda kalır.",
 };
-export const year = ["On üç ay", "Taht her yılki gibi listesini gönderiyor. {guild} {place}. sırada, adının karşısında {quests} iş var. Kirel damdan ışığı yanan pencereleri sayıyor. {lit} tane. Aşağıda, avluda, senin öğrettiğin biri başka birine ayağını nereye koyacağını öğretiyor. Basamağa oturuyorsun, bacağını önüne uzatıyorsun, yanlış yapmalarını seyrediyorsun."];
-export const hearth = {
-  lit: "Kırk ocaktan {n} tanesi yanıyor", light: "Sıradaki evi aç, {n}",
-  tip: "Ötekiler hâlâ ayakta, sofraları kurulu. Odun ister, kapı ister, bir de başında oturacak birini. Her biri {n} nam getirir, aralarındaki yol da daha sakin olur.",
-};
-export const carryOnButton = "Loncayı açık tut";
 
 export const guildEvents: Record<string, Scene> = {
-  marraFire: { title: "Burada biri varmış", text: "Odun tutuşuyor. Oda karanlığın içinden parça parça çıkıyor: bir tezgâh, uzun bir masa, bir kapı. \"Kimse yoktu,\" diyor Kirel. Kapının yanında bir kadın duruyor, elinde bir halka anahtar. \"İyi,\" diyor, sanki geç kalmışsın gibi. \"Ben Marra. Evle birlikte gelirim. Şu pervazda otuz altı çentik var. Son gece kapıyı bir şey çalacak, o zaman ateşin yanıyor olması lazım.\" \"O iş bitti,\" diyor Kirel. \"Biz bitirdik.\" Marra ona değil, senin bacağına bakıyor.\n\nKirel duvara tek eliyle bir kâğıt çiviliyor. Üstünde dört lonca yazıyor. \"Başkasının yapmadığını yapan yukarı çıkar,\" diyor. \"Biz en alttakinin altından başlıyoruz.\" Başıyla uzun masayı gösteriyor. \"{first} ile {second} arkamızdan geldi. Tezgâhta üç kişi daha var, birinin parasını verdim.\"", c: [
-    ["Kadına ne zamandır burada olduğunu sor", "\"Geçen haftadan beri,\" diyor Marra. Anahtarların üstündeki toz daha eski. Kirel de o toza bakıyor."],
-    ["Git, onlara bak", "\"Konuşurken yüzüne bakanı al,\" diyor Kirel. Marra sen arkanı dönene kadar oturmuyor."]] },
-  marraBoard: { title: "Evin yaktığı", text: "Kirel duvardaki tahtaya tebeşirle tek bir satır yazıyor. Harfleri ufacık. \"Bataklık, buradan bir günlük yol,\" diyor. \"Goblinler odunumuza dadanmış. Yol açık kalsın diye köy para veriyor.\" Satıra üç kere vuruyor. \"Ne kadar uzak. Ne kadar zor. Kaç para. Önce bunlara bakarsın, sonra kimin ayakta olduğuna. Ben yalnızca işi bulurum. Yevmiyelerini her gece isterler, iş olsun olmasın. Üç gece beklerler. Dördüncüyü beklemezler.\"\n\nMarra odundan ne kaldıysa içeri taşıyor. Uzun sürmüyor. \"Kılıcı onlar taşır,\" diyor, \"sen de bunu.\"", c: [
-    ["\"Ben buradan ne yapabilirim?\"", "\"Onlar dövüşürken içine bak,\" diyor Marra, başıyla ocağı gösteriyor. \"Biri gidiyorsa elini uzat. Bir kora mal olur. Hep bir şeye mal olur.\" Kirel yazmayı bırakmış."],
-    ["Tebeşiri al", "Eline en son ne zaman tebeşir verdiler, hatırlamıyorsun. Kirel sana yer açmak için tahtadan çekiliyor. Marra odunu bırakıyor. Sol avucunda boydan boya bir yanık var. Eski bir yanık. Bir zamanlar tuttuğu bir şeyin biçiminde."]] },
-  marraBook: { title: "Onları yaz", text: "Kirel önüne bir defter koyuyor. Mutfak çekmecesinden çıkmış. Baştaki sayfaları kesilmiş, küçük bir bıçakla, özenle. \"Herkes buraya yazılır,\" diyor. \"Neyi iyi yaptığı. Dışarıda bir şey öğrenince bundan sonra neye çalışacağını sen söylersin. Biz bunun için varız.\" Sayfayı çeviriyor. \"Bir de bizi seviyorlar mı. Seven daha azına razı olur. Sevmeyen dışarı çıkmaz olur, bir sabah da bir bardak fazla gelir.\"\n\nDefterin arkası kendiliğinden açılmış. Oraya birisi çoktan bir soru yazmış.\n\nOtuz dokuz ocağı kim söndürdü?", c: [
-    ["\"Siz ne düşünüyorsunuz?\"", "\"Biz o işi bitirdik diye düşünüyorum,\" diyor Kirel. \"Bulan herkes geç buldu diye düşünüyorum,\" diyor Marra, odanın öbür ucundan. İkisi de ötekine bakmıyor."],
-    ["Kalemi al", "Mürekkep taze. Kirel, ben hazırlamadım, diyor. Marra ateşe bakıyor."]] },
+  firstFire: { title: "Tutuşuyor", text: "Koru ızgaraya koyup oduna bakınıyorsun. Başını geri çevirdiğinde ateş yanmış bile. Oda karanlığın içinden parça parça çıkıyor: bir tezgâh, uzun bir masa, bir merdiven, epeyce toz. Aeris çoktan bir bez bulmuş. \"Birini bekliyormuş,\" diyor.\n\nKirel duvara tek eliyle bir kâğıt çiviliyor. Üstünde dört lonca yazıyor. \"Başkasının yapmadığını yapan yukarı çıkar,\" diyor. \"Biz en alttakinin altından başlıyoruz.\" Başıyla uzun masayı gösteriyor. \"{first} ile {second} arkamızdan geldi. Tezgâhta üç kişi daha var, birinin parasını verdim.\" Bir sandalye çekiyor, çeviriyor, yüzü odaya gelsin diye.", c: [
+    ["\"Sen olsan hangisini alırdın?\"", "\"Konuşurken yüzüne bakanı,\" diyor Kirel. Bunu söylerken sana bakmıyor. Aeris'e bakıyor. Aeris tezgâhı siliyor, bir şey söylüyor, sonuna kadar gelmiyor."],
+    ["Ellerini ısıt", "İyi bir ateş. Biraz sana eğiliyor, alçak sesle bir şey söylemişsin gibi. Odun hâlâ kapının yanında istifli, dört yıl önce bıraktıkları gibi. Dokunan olmamış."]] },
+  theBoard: { title: "Yapılacak iş", text: "Kirel duvardaki tahtaya tebeşirle tek bir satır yazıyor. Harfleri ufacık. \"Bataklık, buradan bir günlük yol,\" diyor. \"Vadi'den goblinler inmiş. Yol açık kalsın diye köy para veriyor.\" Satıra üç kere vuruyor. \"Ne kadar uzak. Ne kadar zor. Kaç para. Önce bunlara bakarsın, sonra kimin ayakta olduğuna. Ben yalnızca işi bulurum. Yevmiyelerini her gece isterler, iş olsun olmasın. Üç gece beklerler. Dördüncüyü beklemezler.\"\n\nBacağına bakıyor. \"Ateşin başında otur istersen,\" diyor. \"Solira bir işe yarayabilir demişti. Bir keresinde bizimkinin içinde dördümüzü görmüş. Sen odadan çıkana kadar.\"", c: [
+    ["İçine bak", "İçinde bir yol var, yolda yürüyen insanlar, ufacık. Ne kadar sıcak diye elini uzatıyorsun, içlerinden biri durup yukarı bakıyor. \"Biri düşecek gibi olursa,\" diyor Kirel, \"işte onu yap.\" Bir kora mal oldu."],
+    ["Tebeşiri al", "Eline en son ne zaman tebeşir verdiler, hatırlamıyorsun. Kirel sana yer açmak için tahtadan çekiliyor. Çekilirken dikkat ediyor: tezgâh önünde kalsın, duvar arkasında."]] },
+  kirelBook: { title: "Onları yaz", text: "Kirel önüne bir defter koyuyor. Çizgilerini kendisi çekmiş. \"Herkes buraya yazılır,\" diyor. \"Neyi iyi yaptığı. Dışarıda bir şey öğrenince bundan sonra neye çalışacağını sen söylersin. Biz bunun için varız.\" Sayfayı çeviriyor. \"Bir de bizi seviyorlar mı. Seven daha azına razı olur. Sevmeyen dışarı çıkmaz olur, bir sabah da bir bardak fazla gelir.\"\n\nDefterin arkası kendiliğinden açılmış. Orada küçük harflerle yazılmış bir soru var.\n\nNeyi öldürdük?", c: [
+    ["\"Bu senin yazın.\"", "\"Uyuyamıyorum,\" diyor Kirel. \"Bir türkü var, içinde diş var. Diş yoktu. Ne vardı, bilmek isterim.\" Mutfaktan Aeris ekmeğin ucunu isteyen var mı diye soruyor. Kirel defteri kapatıyor."],
+    ["Kalemi al", "Epey bir süre sayfanın üstünde tutuyorsun. Sonra yazıyorsun: kendi biçimi yoktu, bizimkini aldı. Bunu sana başkası anlatmış gibi yazıyorsun. Kirel tersinden okuyor, başını sallıyor, devamını bekliyor gibi."]] },
   secondRank: { title: "Çıkmayan mürekkep", text: "Kirel duvara yeni bir kâğıt getirmiş. Islanmasın diye koynunda taşımış, biraz bükülmüş. \"Bizi listeye almışlar,\" diyor. \"Asıl mürekkeple. Artık loncayız, bir evde oturan birkaç kişi değil.\" Masaya üç şey koyuyor: bir nal, bir kaşık, bir de boyalı tahta parçası. \"Öyleyse bir şeyi iyi yapalım. Her şeyi değil. Her şeyi iyi yapmak isteyen evler gördüm.\"\n\nNalı elinde çeviriyor. \"Lucan Verros çoktan okumuştur. Başkaları kim ölmüş diye okur, o bu listeyi okur. Bence gelip sana bakacak.\"", c: [
     ["Kâğıdı as", "Eskisinin üstüne geliyor. Mumu yandan tutunca altındaki öteki adlar hâlâ okunuyor. Bütün akşam önünde birileri duruyor, elleri arkalarında."],
     ["\"Biz neyi iyi yapardık?\"", "Ciddi ciddi düşünüyor. \"Geri dönmeyi,\" diyor Kirel. Masada herkes yemeyi bırakmış. Bunu görüyor, kaşığı alıyor, çorba isteyen var mı diye soruyor."]] },
@@ -80,10 +75,4 @@ export const guildEvents: Record<string, Scene> = {
   agentLooked: { title: "Mutfaktan girmiş", text: "\"Kadın onlara yumurta götürdü,\" diyor Kirel. \"Yumurta getirene kimse bakmaz.\" Masada küçük çarpılarla dolu bir kâğıt var. Üstünde {rival} yazıyor: kim nerede durur, kim önce davranır, kim davranmadan önce kime bakar. Bir köşeye köpek çizilmiş, bir ok, yanında da bir sözcük: uyuyor.", c: [
     ["Ezberle", "Akşama kadar salonlarında karanlıkta yürüyecek hâle geliyorsun. Bir dahaki sefere hangi ayakla başlayacaklarını bileceksin."],
     ["Avluya tebeşirle çiz", "Seninkiler sırayla öteki takım oluyor. Fena da değiller. Birinin köpek olması gerekiyor."]] },
-  carryOn: { title: "Ondan sonraki sabah", text: "Kapının pervazında çentik kalmadı. Biri emin olmak için başparmağını baştan aşağı gezdirmiş. Kar durmuş. Ekmek var, kimseye kalk diyen de olmadı.\n\nKirel tahtayı silmiş, elinde tebeşir, önünde duruyor. \"Bundan sonrasını düşünmemiştim,\" diyor. Kendini bir şeyde yakalamış gibi. \"Yılın dokuz ayı daha var. Bu yolda otuz dokuz ev var, sofraları kurulu. Eli kılıç tutan herkes artık bizden daha fazlasını ister. Bu sabah kapıda iki kişi vardı, bir kılıçları var, burada mı öğreniliyor diye soruyorlar.\"", c: [
-    ["\"Burada öğreniliyor.\"", "Kapıyı açmaya gidiyor. Basamağı anlattığını duyuyorsun. Aşağı indiğinde dimdik oturuyorlar, elleri masada. Bacağına bakıyorlar, sonra başka bir şeye bakmaya çalışıyorlar."],
-    ["Tebeşiri al", "İlk satırı kendin yazıyorsun. Eğri olmuş, kapıdan da okunuyor. Arkandan biri, onu ben alırım, diyor. Sonra bir başkası daha diyor."]] },
-  monthsWork: { title: "Bu ayın işi", text: "Kirel tahtaya tek bir kâğıt asıyor, ötekileri ondan uzağa çekiyor. \"Her zaman biri çıkar,\" diyor. \"Sen birini indirirsin, adı yolda yatar, sonra biri eğilip alır.\" Eski ada parmağıyla vuruyor. Şimdi o adı taşıyan, eski yeri de almış, yeni dostlar da bulmuş. \"Öncekine ne yaptığımızı duymuşlardır. Demek ki düşünmüşlerdir.\"", c: [
-    ["\"Öyleyse biz de düşünelim.\"", "\"Ay sonuna kadar,\" diyor Kirel. \"Birinin bir şey yapması lazım demeyi o zaman bırakırlar. Kimin yapmadığını konuşmaya başlarlar.\""],
-    ["Geçen sefer nasıl yaptığını anlat", "Tuzlukla kaşıkları kullanıyorsun. Bütün akşam sürüyor. Biri, kaşık sola gitseydi ne yapardın, diye soruyor. Bunu hiç düşünmemiştin."]] },
 };

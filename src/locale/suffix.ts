@@ -1,6 +1,6 @@
 /**
  * Turkish hangs its little words on the end of a name, and they change with its last vowel. The text writes one form,
- * `{name'in}`, and this finds the right one: Marra'nın, Joss'un, 3'ün.
+ * `{name'in}`, and this finds the right one: Aeris'in, Joss'un, 3'ün.
  * An extra n, as in `{region'nde}`, is for names that already end in a possessive: Diken Ormanı'nda.
  */
 const BACK = "aıou", ROUND = "oöuü", VOWELS = "aeıioöuüâîû", HARD = "fstkçşhpx";

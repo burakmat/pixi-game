@@ -11,7 +11,7 @@ export interface Volumes {
   music: number;
   sounds: number;
 }
-const KEY = "last-hearth.volume";
+const KEY = "thirteenth-flame.volume";
 export const volumes: Volumes = { music: 0.6, sounds: 0.8 };
 try {
   Object.assign(volumes, JSON.parse(localStorage.getItem(KEY) ?? "{}"));
@@ -608,7 +608,7 @@ const SOUNDS = {
   },
   heartbeat: (t: number, o: Out) => { for (const [d, g, f] of [[0, 0.8, 74], [0.27, 0.6, 62]]) { osc("sine", f, 41, t + d, 0.22, env(t + d, g, 0.012, 0.03, 0.18, o.dry)); osc("triangle", f * 2, 82, t + d, 0.09, env(t + d, g * 0.45, 0.006, 0.01, 0.075, o.dry)); hiss(t + d, 0.09, "lowpass", 420, 160, 0.7, env(t + d, g * 0.7, 0.008, 0.01, 0.07, o.dry)); } },
   whisper: (t: number, o: Out) => {
-    // Four words, nearly.
+    // Not a word. Something like one.
     for (const [d, len, a, b] of [[0, 0.16, 1300, 2100], [0.2, 0.17, 700, 900], [0.42, 0.34, 2400, 1700], [0.82, 0.42, 1500, 900]]) {
       hiss(t + d, len, "bandpass", a, b, 4, env(t + d, 0.85, len * 0.3, 0.02, len * 0.6, o.room));
       hiss(t + d, len, "bandpass", a * 1.9, b * 1.7, 5, env(t + d, 0.42, len * 0.2, 0.02, len * 0.6, o.room));

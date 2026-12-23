@@ -66,10 +66,10 @@ export function windowNight(): Px {
     }
   return p;
 }
-/** The door, with nobody at it yet, or with somebody. */
-export function frontDoor(there: boolean): Px {
-  const p = door(0);
-  if (!there) for (let y = 66; y < p.h; y++) for (let x = 9; x < 48; x++) p.dot(x, y, y === 66 ? "#1a1214" : "#241a1c");
+/** The door of the farm, barred for the night. */
+export function frontDoor(): Px {
+  const p = door();
+  for (let y = 66; y < p.h; y++) for (let x = 9; x < 48; x++) p.dot(x, y, y === 66 ? "#1a1214" : "#241a1c");
   return p;
 }
 export function longTable(): Px {

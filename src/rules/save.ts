@@ -1,12 +1,10 @@
 import { keeperOf, others } from "./keeper";
-import { TROPHY, type TrophyId } from "../content/guild";
-import { newFavor, newRivals } from "../content/powers";
 import { levelOf } from "./people";
 import type { Game, Legacy } from "./types";
 
-const KEY = "last-hearth.save";
-const PAST = "last-hearth.past";
-const LEGACY = "last-hearth.legacy";
+const KEY = "thirteenth-flame.save";
+const PAST = "thirteenth-flame.past";
+const LEGACY = "thirteenth-flame.legacy";
 const store = () => (typeof localStorage === "undefined" ? undefined : localStorage);
 
 export const encode = (g: Game) => JSON.stringify(g);
@@ -14,19 +12,7 @@ export function decode(text: string | null | undefined): Game | undefined {
   if (!text) return undefined;
   try {
     const g = JSON.parse(text) as Game;
-    if (g?.v !== 3 || !Array.isArray(g.roster)) return undefined;
-    // Games begun before the Flamebearers had a sixth.
-    if (g.flags["lost:spouse"]) {
-      delete g.flags["lost:spouse"];
-      g.flags["lost:pupil"] = 1;
-    }
-    // And before there was anybody to run the house with, or anything outside the door.
-    const fresh = { staff: { kirel: 1, aeris: 1, braneth: +(g.day >= 4), mavren: +(g.day >= 5), solira: +(g.day >= 10) }, favor: newFavor(), rivals: newRivals(g.day) };
-    for (const k of ["staff", "favor", "rivals"] as const) Object.assign(g, { [k]: { ...fresh[k], ...g[k] } });
-    // Or anything over the fire.
-    g.trophies ??= g.bosses.filter((b): b is TrophyId => b in TROPHY);
-    if (g.seen.includes("lucanComes")) g.flags["open:tree"] ??= 1;
-    if (g.day > 6) for (const d of ["company", "world"]) g.flags[`open:${d}`] ??= 1;
+    if (g?.v !== 4 || !Array.isArray(g.roster)) return undefined;
     return g;
   } catch {
     return undefined;
@@ -40,6 +26,17 @@ export function save(g: Game) {
   }
 }
 export const load = () => decode(store()?.getItem(KEY));
+/** The last evening, kept to one side, so that the last night can be fought again. */
+export const DUSK = "thirteenth-flame.dusk";
+export function keepDusk(g: Game) {
+  try {
+    store()?.setItem(DUSK, encode(g));
+  } catch {
+    // See save().
+  }
+}
+export const loadDusk = () => decode(store()?.getItem(DUSK));
+export const forgetDusk = () => store()?.removeItem(DUSK);
 export const wipe = () => store()?.removeItem(KEY);
 
 export interface PastGuild {
@@ -60,8 +57,8 @@ export function remember(g: Game) {
   const entry: PastGuild = { guild: g.guild, day: g.day, win: !!g.over?.win, difficulty: g.difficulty, quests: g.totals.quests };
   try {
     store()?.setItem(PAST, JSON.stringify([entry, ...pastGuilds()].slice(0, 12)));
-    // A keeper who lost the house is the one who walks. Otherwise it is the best of the people they had.
-    const lost = !g.over?.win || g.over.ending === "dark";
+    // Whoever lost the house is the one who walks. Otherwise it is the best of the people they had.
+    const lost = !g.over?.win;
     const best = lost ? keeperOf(g) : [...others(g), ...g.fallen.filter((f) => f.day > 0).map((f) => f.who)].sort((a, b) => levelOf(b) - levelOf(a) || b.kills - a.kills)[0];
     if (best && g.day > 10) store()?.setItem(LEGACY, JSON.stringify({ who: best, guild: g.guild } satisfies Legacy));
   } catch {

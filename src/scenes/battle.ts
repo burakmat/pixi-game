@@ -3,11 +3,12 @@ import { play } from "../audio/audio";
 import { MOVES, type Fx } from "../content/moves";
 import { ENEMIES } from "../content/world";
 import { t } from "../locale";
-import { adventurerFigure, enemyFigure, hollowed, shaded, type Figure } from "../pixel/doll";
+import { adventurerFigure, enemyFigure, gilded, hollowed, shaded, type Figure } from "../pixel/doll";
 import type { Px } from "../pixel/px";
 import { arena, ARENA_H, ARENA_W, groundPiece, SLIP_H } from "../pixel/scenery";
 import { unit, type Battle, type BattleEvent, type Unit } from "../rules/battle";
 import { COLS, TILES, xOf, yOf } from "../rules/field";
+import { isKeeper } from "../rules/people";
 import type { Adventurer } from "../rules/types";
 import { Flourish } from "./flourish";
 import { Motes } from "./motes";
@@ -79,6 +80,9 @@ class Body {
   dead = false;
   fade = false;
   faded = false;
+  /** What it looks like when a flame has somebody in it. */
+  halo?: Sprite;
+  divine = false;
   /** Has nothing left to do this round. */
   spent = false;
   chosen = false;
@@ -297,7 +301,11 @@ export interface SceneWatcher {
   /** Everything that was asked for has been seen. */
   still(): void;
   signature(id: number, move: string): void;
-  phase(id: number, left: number): void;
+  phase(id: number, left: number, as?: string): void;
+  /** It gets up again. Then you do, and everything waits for `wake`. Then, perhaps, you walk over to it. */
+  despair(n: number): void;
+  awaken(): void;
+  given(): void;
   round(n: number): void;
   over(): void;
 }
@@ -396,13 +404,20 @@ export class BattleScene implements Scene {
       const w = a.gear.weapon;
       const key = `${a.look}:${a.race}:${a.cls}:${w?.base ?? ""}:${w?.tier ?? 0}:${w?.rarity ?? ""}`;
       if (u.side === 0 || a.id.startsWith("rival:")) return { key, size: SIZE, make: () => adventurerFigure(a) };
-      const worn = a.id.startsWith("shade:") ? shaded : hollowed;
+      const worn = a.id.startsWith("shade:") || a.id.startsWith("face:") ? shaded : hollowed;
       return { key: `${worn.name}:${key}`, size: SIZE * 1.15, make: () => {
         const f = adventurerFigure(a);
         return { ...f, body: worn(f.body), step: worn(f.step), weapon: f.weapon && worn(f.weapon) };
       } };
     }
-    return { key: `e:${u.enemy}`, size: ENEMIES[u.enemy!].boss ? 1 : SIZE, make: () => enemyFigure(u.enemy!) };
+    if (u.enemy === "you") {
+      const a = this.people.find(isKeeper);
+      if (a) return { key: `gilded:${a.look}:${a.race}`, size: 1.2, make: () => {
+        const f = adventurerFigure(a);
+        return { ...f, body: gilded(f.body), step: gilded(f.step), weapon: f.weapon && gilded(f.weapon) };
+      } };
+    }
+    return { key: `e:${u.enemy}`, size: u.enemy === "fear" ? 1.35 : ENEMIES[u.enemy!].boss ? 1 : SIZE, make: () => enemyFigure(u.enemy!) };
   }
   private enter(u: Unit, from: -1 | 0 | 1) {
     const old = this.bodies.get(u.id);
@@ -418,6 +433,35 @@ export class BattleScene implements Scene {
     this.bodies.set(u.id, b);
     this.field.addChild(b.root);
     this.bars.addChild(b.bar);
+  }
+  /** The same one, in another shape. */
+  private become(u: Unit, look = this.look(u)) {
+    const old = this.bodies.get(u.id);
+    const [pos, dir] = [old?.pos, old?.dir];
+    old?.root.destroy({ children: true });
+    old?.bar.destroy();
+    const b = new Body(u.id, u.side, u.faction, u.boss, u, look);
+    if (pos) [b.pos, b.dir] = [pos, dir!];
+    b.hp = b.maxHp = u.maxHp;
+    this.bodies.set(u.id, b);
+    this.field.addChild(b.root);
+    this.bars.addChild(b.bar);
+    return b;
+  }
+  private crown(b: Body, color: number) {
+    const s = (b.halo = new Sprite(glow()));
+    s.anchor.set(0.5);
+    s.tint = color;
+    s.blendMode = "add";
+    s.scale.set(0.95);
+    s.position.set(0, -b.top * 0.5);
+    b.root.addChildAt(s, 0);
+    b.divine = true;
+  }
+  private asleep = false;
+  /** Whatever it was that everything stopped for, it has been read. */
+  wake() {
+    this.asleep = false;
   }
   headOf(id: number) {
     const b = this.bodies.get(id);
@@ -544,6 +588,9 @@ export class BattleScene implements Scene {
         if (!x) return 0;
         x.hp = e.hp;
         const [cx, cy] = x.chest;
+        // The door goes back on its hinges, too.
+        if (x.dead && e.hp > 0) x.rise();
+        if (!e.n) return 0;
         play("heal");
         this.say(`+${e.n}`, cx, cy - 18, 0x9cf08c, 14, 850);
         this.motes.burst(7, () => ({ x: cx + rand(-10, 10), y: cy + rand(-4, 18), vy: rand(-46, -18), life: rand(400, 800), size: 2, color: 0x9cf08c, add: true }));
@@ -657,7 +704,7 @@ export class BattleScene implements Scene {
         const u = b.units.find((v) => v.id === e.id);
         x.fade = x.side === 1 && u?.bones === undefined;
         const [cx, cy] = x.chest;
-        const cold = x.faction === "whisper" || x.faction === "undead";
+        const cold = x.faction === "dark" || x.faction === "undead";
         this.motes.burst(x.boss ? 60 : 16, () => ({ x: cx + rand(-8, 8), y: cy + rand(-10, 16), vx: rand(-50, 50), vy: rand(-70, -6), gravity: cold ? -30 : 160, life: rand(400, 1100), size: rand(1.5, 3), color: cold ? 0x7fe0cc : 0xc8a888, add: cold }));
         this.shake = Math.max(this.shake, x.boss ? 12 : x.side === 0 ? 6 : 3);
         this.freeze = x.boss ? 380 : x.side === 0 ? 170 : 45;
@@ -693,11 +740,67 @@ export class BattleScene implements Scene {
         this.shake = 11;
         this.dim = 1.8;
         this.watch(e.id, 1.25, 1200);
-        this.flourish.ring(x.root.x, x.root.y, x.faction === "whisper" ? 0x7fe0cc : 0xff6a48, 150, 900);
+        this.flourish.ring(x.root.x, x.root.y, x.faction === "dark" ? 0x7fe0cc : 0xff6a48, 150, 900);
         const [cx, cy] = x.chest;
-        this.motes.burst(50, () => ({ x: cx, y: cy, vx: rand(-160, 160), vy: rand(-130, 40), life: rand(400, 1200), size: rand(1.5, 3.5), color: x.faction === "whisper" ? 0x7fe0cc : 0xff7a4c, add: true }));
-        this.on.phase(e.id, e.left);
+        this.motes.burst(50, () => ({ x: cx, y: cy, vx: rand(-160, 160), vy: rand(-130, 40), life: rand(400, 1200), size: rand(1.5, 3.5), color: x.faction === "dark" ? 0x7fe0cc : 0xff7a4c, add: true }));
+        this.on.phase(e.id, e.left, e.as);
         return 1250;
+      }
+      case "despair": {
+        const u = b.units.find((v) => v.id === e.id)!;
+        let x = this.bodies.get(e.id);
+        if (!e.n) {
+          this.crown((x = this.become(u)), 0xc8782c);
+          this.watch(e.id, 1.4, 2400);
+        }
+        if (!x) return 0;
+        play(e.n ? "whisper" : "boom");
+        x.hp = x.maxHp;
+        x.lit();
+        this.dim = 2.6;
+        this.shake = e.n ? 5 : 13;
+        this.flourish.ring(x.root.x, x.root.y, 0x7fe0cc, 170, 1300);
+        this.flourish.column(x.root.x, x.root.y, 0x2c6464, 34, 1500);
+        const [cx, cy] = [x.pos[0], x.pos[1]];
+        // It comes in from everybody, and goes up into it.
+        this.motes.burst(70, () => { const a = rand(0, Math.PI * 2); const r = rand(60, 190); return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * 0.6, vx: -Math.cos(a) * r * 0.9, vy: -Math.sin(a) * r * 0.6 - 26, life: rand(700, 1100), size: rand(1.5, 3), color: 0x7fe0cc, add: true }; });
+        this.on.despair(e.n);
+        return 2500;
+      }
+      case "awaken": {
+        this.asleep = true;
+        this.dim = 3;
+        this.on.awaken();
+        this.wait(40, () => {
+          const [you, it] = [b.units.find((v) => v.id === e.id)!, b.units.find((v) => v.id === e.foe)!];
+          play("ignite");
+          this.crown(this.become(it), 0x7a4a2c);
+          const old = this.bodies.get(e.id)!;
+          const at = [...old.pos] as [number, number];
+          const x = this.become(you, { ...this.look(you), size: 1 });
+          x.pos = at;
+          this.crown(x, 0xffc060);
+          x.lit();
+          this.dim = 1.2;
+          this.shake = 15;
+          this.watch(e.id, 1.5, 1500);
+          for (const [i, r] of [70, 150, 260].entries()) this.wait(i * 170, () => this.flourish.ring(x.root.x, x.root.y, 0xffd890, r, 1000));
+          this.flourish.column(at[0], at[1], 0xffe6a0, 40, 1700);
+          this.motes.burst(110, () => ({ x: at[0] + rand(-10, 10), y: at[1] - rand(0, 50), vx: rand(-190, 190), vy: rand(-190, 20), gravity: 60, life: rand(600, 1700), size: rand(1.5, 3.5), color: Math.random() > 0.4 ? 0xffc050 : 0xfff0c0, add: true }));
+        });
+        return 1500;
+      }
+      case "given": {
+        const x = this.bodies.get(e.id);
+        const it = [...this.bodies.values()].find((v) => v.side === 1 && v.boss && !v.dead);
+        if (x && it) {
+          const [to, gap] = [it.pos, x.pos[0] < it.pos[0] ? -20 : 20];
+          x["way"].push({ pts: [[...x.pos], [to[0] + gap, to[1]]], t: 0, ms: 2600, hop: 0, slide: false });
+          this.watch(it.id, 1.6, 5200);
+        }
+        play("ember");
+        this.on.given();
+        return 5600;
       }
       case "over":
         if (e.result === "win") for (const x of this.bodies.values()) if (x.side === 0 && !x.dead && x.faction !== "human") x.hop = 1;
@@ -809,6 +912,14 @@ export class BattleScene implements Scene {
       this.freeze -= raw;
       raw *= 0.12;
     }
+    // Everything holds its breath, except the snow.
+    if (this.asleep) {
+      this.dim = 3;
+      this.weather(raw);
+      this.air.update(raw);
+      this.night.alpha = Math.min(0.86, this.night.alpha + raw / 900);
+      return;
+    }
     const dt = raw * this.speed;
     this.clock += dt;
     this.using -= dt;
@@ -837,6 +948,10 @@ export class BattleScene implements Scene {
       b.update(dt, this.clock);
       if (b.st.burn && !b.dead && Math.random() < dt / 60) this.motes.add({ x: b.chest[0] + rand(-9, 9), y: b.chest[1] + rand(0, 20), vy: rand(-50, -22), life: 480, size: 2, color: 0xff9a3c, add: true });
       if (b.st.poison && !b.dead && Math.random() < dt / 130) this.motes.add({ x: b.chest[0] + rand(-9, 9), y: b.chest[1] + rand(-6, 14), vy: rand(-24, -8), life: 620, size: 2, color: 0x9cd45c });
+      if (b.halo) {
+        b.halo.alpha = b.dead ? 0 : 0.6 + Math.sin(this.clock / 240) * 0.14;
+        if (!b.dead && Math.random() < dt / 70) this.motes.add({ x: b.pos[0] + rand(-15, 15), y: b.pos[1] - rand(0, b.top), vy: rand(-56, -20), wave: 7, life: rand(400, 1000), size: rand(1.5, 2.6), color: b.side ? 0xb8682c : 0xffd070, add: true });
+      }
       if (b.faded) b.root.visible = false;
       else b.root.visible = true;
       low ||= b.side === 0 && !b.dead && b.hp < b.maxHp * 0.25;

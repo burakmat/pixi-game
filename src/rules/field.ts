@@ -7,12 +7,16 @@ export const ROWS = 5;
 export const TILES = COLS * ROWS;
 export const at = (x: number, y: number) => y * COLS + x;
 export const xOf = (i: number) => i % COLS;
-export const yOf = (i: number) => Math.floor(i / COLS);
+export const yOf = (i: number) => (i / COLS) | 0;
 export const inside = (x: number, y: number) => x >= 0 && y >= 0 && x < COLS && y < ROWS;
 export const dist = (a: number, b: number) => Math.abs(xOf(a) - xOf(b)) + Math.abs(yOf(a) - yOf(b));
 export const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const;
-export const beside = (i: number) => DIRS.map(([dx, dy]) => [xOf(i) + dx, yOf(i) + dy] as const).filter(([x, y]) => inside(x, y)).map(([x, y]) => at(x, y));
-export const around = (i: number, r = 1) => Array.from({ length: TILES }, (_, k) => k).filter((k) => k !== i && Math.max(Math.abs(xOf(k) - xOf(i)), Math.abs(yOf(k) - yOf(i))) <= r);
+const EACH = Array.from({ length: TILES }, (_, i) => i);
+// Asked thousands of times a turn by whoever is thinking ahead, and never different.
+const BESIDE = EACH.map((i) => DIRS.map(([dx, dy]) => [xOf(i) + dx, yOf(i) + dy] as const).filter(([x, y]) => inside(x, y)).map(([x, y]) => at(x, y)));
+const AROUND = EACH.map((i) => EACH.filter((k) => k !== i && Math.max(Math.abs(xOf(k) - xOf(i)), Math.abs(yOf(k) - yOf(i))) <= 1));
+export const beside = (i: number): readonly number[] => BESIDE[i];
+export const around = (i: number): readonly number[] => AROUND[i];
 
 export type Ground =
   | "open"
@@ -36,7 +40,8 @@ export interface Tile {
   v: number;
 }
 export const SOLID: Ground[] = ["rock", "wall", "stone", "lamp", "brazier"];
-export const solid = (t: Tile) => SOLID.includes(t.k);
+const HARD = new Set<Ground>(SOLID);
+export const solid = (t: Tile) => HARD.has(t.k);
 export const LIGHTS: Ground[] = ["lamp", "brazier"];
 
 /** What a place puts under your feet. Each asks for a different way of standing. */

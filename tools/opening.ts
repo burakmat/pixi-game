@@ -17,7 +17,7 @@ await shoot(async (page, snap) => {
   await page.click(".end-row .ember"); await page.waitForTimeout(2500); await snap("6-shutters");
   if (process.argv[4]) { await page.click(".vigil-foot .btn"); await page.waitForTimeout(3000); await snap("6-fight"); await page.waitForTimeout(3000); await snap("6-fight2"); return; }
   await page.click(".vigil .skip"); await page.waitForTimeout(2500); await snap("7-after");
-  for (const k of ["8-sledge", "8-knock", "9-her", "a-think"]) { await page.click(".vigil-foot .btn"); await page.waitForTimeout(2500); await snap(k); }
-  await page.click(".losses button >> nth=2"); await page.waitForTimeout(2000); await snap("b-blank");
-  for (const k of ["road0", "road1", "road2", "road3", "z0-inn", "z1-aeris", "z2-letter", "z3-dinner", "z4-offer", "z5-hand", "z6-buy", "z7-hall"]) { await page.click(".vigil-foot .btn"); await page.waitForTimeout(3000); await snap(`c-${k}`); }
+  for (const k of ["8-follow", "9-face"]) { await page.click(".vigil-foot .btn"); await page.waitForTimeout(3800); await snap(k); }
+  await page.click(".vigil-foot .btn"); await page.waitForTimeout(250); await snap("a-strike"); await page.waitForTimeout(3500); await snap("b-blank");
+  for (const k of ["road0", "road1", "road2", "z0-inn", "z1-aeris", "z2-letter", "z3-dinner", "z4-offer", "z5-hand", "z6-buy", "z7-hall"]) { await page.click(".vigil-foot .btn"); await page.waitForTimeout(3000); await snap(`c-${k}`); }
 }, dir, wh ? { width: wh[0], height: wh[1] } : undefined);

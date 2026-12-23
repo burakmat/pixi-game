@@ -14,7 +14,7 @@ export const move: Record<string, string> = {
   comeHome: "Rung In from the Fog", oneOfThem: "The Blue Bottle", notYet: "Breathe, Now", layOut: "One Last Word", behindMe: "A Light Left Burning", markedStraw: "The Short Straw",
   // Rogues
   snare: "Snare", runOn: "Straight through", politeWord: "A polite word", tunnel: "Go under", collect: "Collect", fiveNotes: "Five notes",
-  thirtyEighth: "The Thirty-Eighth Winter", ownGrave: "Ahead of the Date", contract: "The Outstanding Engagement", roofFall: "Pull the Props", inFull: "Called In", endPart: "Both of Us",
+  lastFarm: "The Last Farm", ownGrave: "Ahead of the Date", contract: "The Outstanding Engagement", roofFall: "Pull the Props", inFull: "Called In", endPart: "Both of Us",
   // You
   halberd: "Halberd", hook: "Hook them in", breakRanks: "Break Ranks", headstone: "Headstone", fillItIn: "Fill It In", pin: "Pin", openSeason: "Open Season", bramble: "Bramble", letItBurn: "Let It Burn",
   pole: "Lamp pole", setLamp: "Set down a lamp", allLamps: "Every Lamp in the Street", oneMoreVerse: "One more verse", sourNote: "Sour note", unfinishedSong: "The Unfinished Song",
@@ -22,7 +22,10 @@ export const move: Record<string, string> = {
   // Them
   bite: "Attack", venomBite: "Poisoned bite", chill: "Freezing bite", sling: "Shot", darkBolt: "Dark bolt", touch: "Cold hand", gnaw: "Gnaw", mendAlly: "Bog medicine", web: "Web", hex: "Hex", beckon: "Beckon", hurl: "Hurl", cudgel: "Cudgel",
   charge: "Charge", slam: "Slam", sweep: "Great sweep", volley: "Volley", aimed: "Taking aim", blizzard: "Blizzard", gaze: "The gaze", warcry: "War cry", shadowstep: "Out of the dark", raiseDead: "\"Stand.\"", greatSweep: "Royal sweep",
-  keepHouse: "Keeping house", longNight: "The Long Night", byTheHand: "By the hand",
+  keepHouse: "As it was", longNight: "The Long Night", byTheHand: "By the hand",
+  bury: "Bury", pourOut: "Pour it out", emberRain: "Ember rain", shortenDay: "Shorten the day", longCut: "The long cut", verse: "The verse", joinIn: "Join in", riseForMe: "\"Get up.\"", hisWord: "That voice",
+  // You, on the last night
+  flameStrike: "The Flame", letThereBe: "Let There Be Light", getUp: "Get Up", giveMeYourFear: "Give Me Your Fear", giveYourself: "Give Yourself",
 };
 /** Name, and what it means. */
 export const status: Record<string, [string, string]> = {
@@ -59,14 +62,14 @@ export const does = {
   heal: "heals {n}% of health", healSelf: "they heal {n}% of their own health", shield: "a shield worth {n}% of health", shieldSelf: "a shield for themselves, {n}% of their health", raise: "brings the fallen back at {n}% health",
   ward: "a ward that turns the next blow aside", wardSelf: "a ward on themselves", again: "they may act again", againOther: "lets them act again", clear: "takes off everything that ails them", fleet: "may walk again", fleetSelf: "they may walk again",
   fire: "leaves fire for {n} {n|round|rounds}", lay: { pit: "opens a pit", wall: "puts up a barricade for {n} rounds", stone: "puts up a headstone for {n} rounds", trap: "leaves a snare", thorn: "leaves thorns for {n} rounds", lamp: "leaves a lamp for {n} rounds" },
-  leap: "jumps there", swap: "changes places with them", ember: "gives one ember back", pay: "costs them {n}% of their health", cool: "makes their other moves ready {n} rounds sooner", call: "calls up {n} more",
+  leap: "jumps there", swap: "changes places with them", ember: "gives one ember back", pay: "costs them {n}% of their health", cool: "makes their other moves ready {n} rounds sooner", call: "calls up {n} more", given: "the flame goes into it, and you go with the flame. The night is over",
 };
 export const area: Record<string, string> = {
   cross: "That tile and the four beside it", square: "Three tiles by three", ring: "Everyone round them", disc: "Everyone within two steps", line: "{n} tiles in a line", path: "Everyone on the way", bolt: "The first one in line", row: "The whole row",
   arc: "Three tiles in front", foes: "Every enemy", few: "The {n} weakest enemies", party: "The whole party", dark: "Every tile the light does not reach",
 };
 export const fightUi = {
-  reach: "Reach {lo} to {hi}", close: "Up close", self: "No target", cd: "Every {n} rounds", once: "Once a fight", free: "Does not use their turn", key: "Key {key}", wait: "{n} more {n|round|rounds}", used: "Used", first: "From the third round",
+  reach: "Reach {lo} to {hi}", close: "Up close", self: "No target", cd: "Every {n} rounds", once: "Once a fight", free: "Does not use their turn", key: "Key {key}", wait: "{n} more {n|round|rounds}", used: "Used", low: "Only once it is below half", first: "From the third round",
   end: "End the round", undo: "Step back", auto: "Let them", autoTip: "They fight on their own, and well enough. Press again to take over.", skip: "Skip to the end", retreat: "Fall back", stay: "Stay after all",
   retreatTip: "They take one more round of blows, and then everyone still standing goes home. The job is lost.", 
   mend: ["Mend", "Spend an ember: one of yours heals 40% and is rid of whatever ails them."], again: ["Again", "Spend an ember: someone who has had their turn gets another one."],
@@ -74,7 +77,7 @@ export const fightUi = {
   hp: "{n} of {of}", onWhom: "{move}, on {who}", onGround: "{move}, on the marked ground", nothing: "Can do nothing next round", tooFar: "Will not get there this round", 
   steps: "{n} {n|step|steps}", armor: "{n}% off blows up close", dodge: "{n}% off arrows and spells", shield: "{n} shield", bones: "Gets up again next round, unless someone stands on the bones",
   smart: { near: "Goes for whoever is nearest", alone: "Goes for whoever stands alone", frail: "Goes for the weakest", hurt: "Goes for whoever is hurt worst", door: "Goes for the door" },
-  who: "Whose turn?", what: "{name}: walk, or choose a move", where: "{move}: choose where", whoMend: "Who needs it?", whoAgain: "Who goes again?", whoDrink: "Who drinks it?", doneAll: "Everyone has had their turn", noTarget: "Nobody in reach", 
+  who: "Whose turn?", what: "{name}: walk, or choose a move", where: "{move}: choose where", onSelf: "{move}: press the lit square", whoMend: "Who needs it?", whoAgain: "Who goes again?", whoDrink: "Who drinks it?", doneAll: "Everyone has had their turn", noTarget: "Nobody in reach", 
   class: { warrior: "Nobody walks past a warrior.", mage: "A mage who has not moved hits 25% harder.", cleric: "Whoever stands beside a cleric mends a little every round.", rogue: "A rogue may walk again after striking, and a kill gives them their legs back." },
   stillTurn: "{n} can still act. End?", begin: "To it", 
 };

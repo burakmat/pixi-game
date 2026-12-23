@@ -1,12 +1,11 @@
 import { useSyncExternalStore } from "react";
 import { fire, music, play, setDread } from "../audio/audio";
-import { EVENTS } from "../content/events";
 import { LONG_NIGHT } from "../content/world";
 import { finish, type Battle } from "../rules/battle";
 import { endDay, finishBattle, newGame } from "../rules/days";
 import type { EventResult } from "../rules/events";
 import { isOpen, light } from "../rules/story";
-import { lastKeeper, load, remember, save, wipe } from "../rules/save";
+import { forgetDusk, keepDusk, lastKeeper, load, loadDusk, remember, save, wipe } from "../rules/save";
 import type { Difficulty, DayReport, Game } from "../rules/types";
 
 export type Panel = "board" | "bar" | "book" | "hall" | "world" | "talk" | "settings";
@@ -51,6 +50,7 @@ export function act<T>(rule: (g: Game) => T): T {
 
 export function begin(guild: string, difficulty: Difficulty) {
   const g = newGame(Math.floor(Math.random() * 2 ** 30), guild, difficulty, lastKeeper());
+  forgetDusk();
   save(g);
   set({ game: g, view: "game", panel: undefined, result: undefined, dawn: undefined });
 }
@@ -63,6 +63,15 @@ function leave() {
 export function abandon() {
   wipe();
   set({ view: "title", game: undefined, panel: undefined, result: undefined, dawn: undefined });
+}
+
+/** The last night over again, from how things stood when the sun did not come up. */
+export const mayAgain = (g: Game) => g.over?.reason === "siege" && !!loadDusk();
+export function lastNightAgain() {
+  const g = loadDusk();
+  if (!g) return;
+  save(g);
+  set({ game: g, view: "game", panel: undefined, result: undefined, dawn: undefined });
 }
 
 /** The first thing the player ever does. */
@@ -101,6 +110,7 @@ export function sleep(murmur?: string) {
   };
   setTimeout(() => {
     act((g) => endDay(g));
+    if (state.game!.day === LONG_NIGHT && !state.game!.over) keepDusk(state.game!);
     slept = true;
     set({ dawn: state.game!.report });
   }, NIGHT_MS * 0.5);
@@ -112,6 +122,9 @@ export function concludeBattle(questId: string, b: Battle) {
   act((g) => finishBattle(g, questId, b));
 }
 
+/** Scenes in which nobody would want a tune. */
+const HUSHED = new Set(["towerLog", "aerisSong", "whoFollows", "theGrave", "oneTable", "wishQuiet", "wishRaise", "wishLighten", "whatYouKilled", "lastVerse", "aerisAsks", "aerisFinds", "bringHerHome", "lastEvening"]);
+
 /** What should be playing follows from the state, so no screen has to remember to change it. */
 export function score(s: State) {
   const g = s.game;
@@ -122,19 +135,19 @@ export function score(s: State) {
   }
   const p = g.pending[0];
   const q = p && "questId" in p ? g.active.find((x) => x.id === p.questId) : undefined;
-  setDread(g.flags.after ? 0.1 : Math.min(1, g.day / LONG_NIGHT));
+  setDread(Math.min(1, g.day / LONG_NIGHT));
   // The first night looks after its own music.
   if (p?.t === "opening") return;
   const fighting = p?.t === "battle" && !s.night;
   fire(!fighting && !!g.flags.lit && p?.t !== "chapter");
-  if (g.over) return music(!g.over.win ? "dark" : g.over.ending === "dark" ? "whisper" : "dawn");
-  if (p?.t === "chapter") return music(p.n ? "dark" : "whisper");
+  if (g.over) return music(!g.over.win ? "dark" : g.over.ending === "risen" ? "flame" : "dawn");
+  if (p?.t === "chapter") return music(p.n && p.n < 10 ? "verse" : "dark");
   if (!g.flags.lit) return music(undefined);
-  if (fighting) return music(q?.kind === "siege" ? "siege" : q && ["boss", "hollow", "truth", "tourney"].includes(q.kind) ? "boss" : "battle");
+  if (fighting) return music(q?.kind === "siege" ? "siege" : q && ["boss", "hollow", "tourney"].includes(q.kind) ? "boss" : "battle");
   if (s.night) return s.murmur ? music(undefined) : undefined;
   const scene = s.result?.event ?? (p?.t === "event" ? p.event : undefined);
-  if (scene && EVENTS[scene]?.speaker === "whisper") return music("whisper");
+  if (scene && HUSHED.has(scene)) return music("verse");
   if (p?.t === "delve" || p?.t === "omen") return music("dark");
-  music(g.day > 18 && !g.flags.after ? "tavernLate" : "tavern");
+  music(g.seen.includes("theGrave") ? "tavernLate" : "tavern");
 }
 subscribe(() => score(state));

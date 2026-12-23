@@ -1,11 +1,11 @@
 import { COMPANY, companyOf } from "../content/company";
-import { CLASS_KIT, COMPANY_KIT, KITS, MOVES, ORIGIN_KIT, type Effect, type Status } from "../content/moves";
+import { CLASS_KIT, COMPANY_KIT, GOD_KIT, KITS, MOVES, ORIGIN_KIT, type Effect, type Status } from "../content/moves";
 import { POTION } from "../content/guild";
 import { PATH } from "../content/paths";
-import { ENEMIES, HOLLOW_PHASES, PHASES, type Faction, type Phase } from "../content/world";
+import { ENEMIES, HOLLOW_PHASES, LAST, PHASES, type Faction, type Phase } from "../content/world";
 import { isKeeperLook, unpackFace } from "../pixel/face";
 import { around, at, beside, COLS, dist, inside, lit, makeField, ROWS, solid, TILES, xOf, yOf, type Tile } from "./field";
-import { addMods, bondOf, BOND_SWORN, derive, levelOf, partyMods } from "./people";
+import { addMods, bondOf, BOND_SWORN, derive, KEEPER, levelOf, partyMods } from "./people";
 import { int } from "./rng";
 import type { Adventurer, ClassId, Game, Mods, RegionId } from "./types";
 
@@ -60,6 +60,10 @@ export interface Unit {
   phases: Phase[];
   /** Rounds until the bones get up again. */
   bones?: number;
+  /** It may be cut down, and it gets up. */
+  deathless?: true;
+  /** You, once you know what you are: twice a round, and not like anybody else. */
+  divine?: true;
   dealt: number;
   healed: number;
   kills: number;
@@ -86,6 +90,17 @@ export interface Battle {
   waves: Unit[][];
   reserve: Unit[];
   leaving?: boolean;
+  /** When this wave came. The dark gets impatient, counting from here. */
+  clock: number;
+  /** The last night only: how much of the thirteenth flame you have used. Without it nobody gets up. */
+  flame?: number;
+  /** The round it first got up again, and the round you did. */
+  despair?: number;
+  awake?: number;
+  /** You gave yourself for it. */
+  given?: true;
+  /** Looking ahead: a forecast does not promise miracles. */
+  blind?: true;
   noRecall?: boolean;
   over?: "win" | "loss" | "recalled";
 }
@@ -112,7 +127,11 @@ export type BattleEvent =
   | { k: "down"; id: number }
   | { k: "rise"; id: number; hp: number }
   | { k: "spawn"; ids: number[]; why: "wave" | "adds" | "rally" | "bones"; old?: boolean }
-  | { k: "phase"; id: number; left: number }
+  | { k: "phase"; id: number; left: number; as?: string }
+  /** It is whole again. `n` counts the rounds of it. */
+  | { k: "despair"; id: number; n: number }
+  | { k: "awaken"; id: number; foe: number }
+  | { k: "given"; id: number }
   | { k: "over"; result: NonNullable<Battle["over"]> };
 
 const BLANK = { shield: 0, ward: false, cds: {}, used: [], st: {}, steps: 0, walked: false, acted: false, sworn: [], phases: [], dealt: 0, healed: 0, kills: 0 };
@@ -133,7 +152,9 @@ export function unitFromAdventurer(a: Adventurer, mods: Mods, id: number, side: 
     atk: d.atk, armor: d.armor, dodge: d.dodge, flank: d.flank, move: d.move, mods, kit: kitOf(a),
   };
 }
-export const enemyScale = (level: number) => ({ hp: 1.6 + 0.84 * (level - 1), atk: 2 + 1.0 * (level - 1) });
+/** What yours carry adds up faster than their levels do, so what comes against them has to as well. */
+const late = (level: number) => Math.max(0, level - 4) ** 2;
+export const enemyScale = (level: number) => ({ hp: 1.6 + 0.84 * (level - 1) + 0.045 * late(level), atk: 2 + 1.0 * (level - 1) + 0.028 * late(level) });
 function unitFromEnemy(key: string, level: number, id: number, tougher = 1): Unit {
   const e = ENEMIES[key];
   const s = enemyScale(level);
@@ -150,11 +171,11 @@ function unitFromHollow(h: Adventurer, level: number, id: number, watched = fals
   const [as] = h.id.split(":");
   const lvl = Math.max(level, levelOf(h));
   const u = unitFromAdventurer({ ...h, wounds: 0 }, partyMods(h, [h], { hung: [], bonds: {} }), id, 1);
-  u.hp = u.maxHp = Math.round(u.maxHp * (as === "rival" ? 2.4 + lvl * 0.22 : as === "shade" ? 1 : kin ? 0.9 + lvl * 0.03 : 1.5 + lvl * 0.07));
+  u.hp = u.maxHp = Math.round(u.maxHp * (as === "rival" || as === "face" ? 2.4 + lvl * 0.22 : as === "shade" ? 1 : kin ? 0.9 + lvl * 0.03 : 1.5 + lvl * 0.07));
   // They have one action a turn where yours have two, so each has to count for more.
-  if (as === "rival") u.atk = Math.round(u.atk * (watched ? 1.9 : 2.2));
+  if (as === "rival" || as === "face") u.atk = Math.round(u.atk * (watched ? 1.9 : 2.2));
   u.boss = !kin;
-  u.faction = as === "rival" ? "human" : "whisper";
+  u.faction = as === "rival" ? "human" : "dark";
   u.phases = kin ? [] : HOLLOW_PHASES;
   return u;
 }
@@ -175,6 +196,8 @@ export interface BattleSetup {
   reserve?: Adventurer[];
   /** Somebody has had a look at them first, and yours know what is coming. */
   watched?: boolean;
+  /** See Battle. */
+  flame?: number;
   guild: Pick<Game, "hung" | "bonds" | "embers" | "mood" | "trophies" | "tree" | "potions"> & { staff?: Game["staff"] };
 }
 
@@ -184,7 +207,7 @@ export function startBattle(s: BattleSetup): Battle {
   const b: Battle = {
     rng: s.seed, round: 1, region: s.region, tiles: [], units: [], nextId: 0, embers: s.guild.embers, freeOrders: 0, spent: 0,
     potions: s.guild.potions ?? 0, drunk: 0, brew: POTION.heals[s.guild.staff?.braneth ?? 0],
-    sting: Math.round(4 + s.level * 0.9), hold: s.hold, waves: [], reserve: [], noRecall: s.noRecall,
+    sting: Math.round(4 + s.level * 0.9), hold: s.hold, waves: [], reserve: [], noRecall: s.noRecall, clock: 1, flame: s.flame,
   };
   b.tiles = makeField(b, s.region);
   const all = s.party.map((a) => partyMods(a, s.party, s.guild, boss));
@@ -192,7 +215,7 @@ export function startBattle(s: BattleSetup): Battle {
   for (const m of all) addMods(shared, { regen: m.partyRegen ?? 0, dodge: m.partyDodge ?? 0, dmgPct: m.partyDmg ?? 0 });
   s.party.forEach((a, i) => {
     const mods = addMods(all[i], shared);
-    // Living with the Whisper is a bargain. What it gives is in darkMods, and this is what it takes.
+    // Living with the dark is a bargain. What it gives is in darkMods, and this is what it takes.
     if (a.corruption >= 40) addMods(mods, { frenzy: a.corruption >= 70 ? 8 : 4 });
     b.units.push(unitFromAdventurer(a, mods, b.nextId++, 0));
     b.freeOrders += mods.freeOrder ?? 0;
@@ -243,7 +266,9 @@ function enter(b: Battle, u: Unit): Unit {
 }
 
 // ---- looking at the board ----
-export const unitAt = (b: Battle, tile: number) => b.units.find((u) => u.tile === tile && u.hp > 0);
+export function unitAt(b: Battle, tile: number): Unit | undefined {
+  for (const u of b.units) if (u.tile === tile && u.hp > 0) return u;
+}
 export const unit = (b: Battle, id: number) => b.units.find((u) => u.id === id)!;
 export const alive = (b: Battle, side: 0 | 1) => b.units.filter((u) => u.side === side && u.hp > 0);
 export const heroes = (b: Battle) => b.units.filter((u) => u.side === 0 && !u.door);
@@ -322,10 +347,12 @@ export function targets(b: Battle, u: Unit, id: string, from = u.tile): number[]
   const out: number[] = [];
   const line = m.area === "line" || m.area === "path" || m.area === "bolt";
   const leaps = m.does.some((d) => d.e === "leap") && m.aim === "empty" && m.area !== "path";
+  const on: (Unit | undefined)[] = [];
+  for (const v of b.units) if (v.hp > 0) on[v.tile] ??= v;
   for (let k = 0; k < TILES; k++) {
     const d = dist(from, k);
     if (d < lo || d > hi || (line && d > 0 && !straight(from, k))) continue;
-    const v = k === from ? u : k === u.tile ? undefined : unitAt(b, k);
+    const v = k === from ? u : k === u.tile ? undefined : on[k];
     if (m.aim === "foe" && !(v && v.side !== u.side && !is(v, "hidden"))) continue;
     if (m.aim === "ally" && !(v && v.side === u.side && (!v.door || m.does.some((e) => e.e === "heal" || e.e === "ward")))) continue;
     if (m.aim === "other" && !(v && v !== u && v.side === u.side && !v.door)) continue;
@@ -346,7 +373,7 @@ export function caught(b: Battle, u: Unit, id: string, to: number, from = u.tile
     case "one": return [to];
     case "cross": return [to, ...beside(to)].filter((k) => !solid(b.tiles[k]));
     case "square": return [to, ...around(to)].filter((k) => !solid(b.tiles[k]));
-    case "ring": return around(m.does.some((d) => d.e === "leap") ? to : from);
+    case "ring": return [...around(m.does.some((d) => d.e === "leap") ? to : from)];
     case "disc": return Array.from({ length: TILES }, (_, k) => k).filter((k) => k !== from && dist(k, from) <= 2);
     case "line": return ray(b, from, to, m.len ?? 3);
     case "path": return ray(b, from, to, dist(from, to));
@@ -364,7 +391,7 @@ export function caught(b: Battle, u: Unit, id: string, to: number, from = u.tile
 export const cooldown = (u: Unit, id: string) => u.cds[id] ?? 0;
 export const spentMove = (u: Unit, id: string) => !!MOVES[id].once && u.used.includes(id);
 export function ready(b: Battle, u: Unit, id: string): boolean {
-  return !b.over && u.hp > 0 && !is(u, "stun") && u.kit.includes(id) && !cooldown(u, id) && !spentMove(u, id) && (!u.acted || !!MOVES[id].free);
+  return !b.over && u.hp > 0 && !is(u, "stun") && u.kit.includes(id) && !cooldown(u, id) && !spentMove(u, id) && (!u.acted || !!MOVES[id].free) && (!MOVES[id].low || alive(b, u.side === 0 ? 1 : 0).some((v) => v.boss && !v.deathless && v.hp < v.maxHp / 2));
 }
 
 /** What a blow comes to. The one place that decides it, for the fight, the forecast and the tooltip alike. */
@@ -372,7 +399,7 @@ export function worth(b: Battle, u: Unit, v: Unit, id: string, pow: number, from
   const close = melee(id);
   let k = 1;
   const foe = v.faction ?? "human";
-  if (foe === "undead" || foe === "whisper") k += (u.mods.vsUndead ?? 0) / 100;
+  if (foe === "undead" || foe === "dark") k += (u.mods.vsUndead ?? 0) / 100;
   if (foe === "beast" || foe === "frost") k += (u.mods.vsBeast ?? 0) / 100;
   if (v.boss) k += (u.mods.vsBoss ?? 0) / 100;
   if (u.mods.rage) k += (u.mods.rage / 100) * (1 - u.hp / u.maxHp);
@@ -441,6 +468,8 @@ function hurt(b: Battle, u: Unit | undefined, v: Unit, n: number, cause: Cause, 
   if (u) u.dealt += n;
   const line = v.phases[0] && Math.round(v.maxHp * v.phases[0].at);
   if (line !== undefined && v.hp <= line) v.hp = Math.max(1, line);
+  // It bleeds. It does not mind.
+  if (v.deathless) v.hp = Math.max(v.hp, Math.ceil(v.maxHp * 0.3));
   out.push({ k: "hit", to: v.id, from: u?.id, n, hp: Math.max(0, v.hp), shield: v.shield, cause, flank, big: n >= v.maxHp * 0.3 });
   if (line !== undefined && v.hp <= line) return turnPhase(b, v, out);
   if (v.hp > 0) return;
@@ -488,7 +517,7 @@ function turnPhase(b: Battle, u: Unit, out: Out) {
   u.phases = rest;
   interrupt(u, out);
   u.st = {};
-  out.push({ k: "phase", id: u.id, left: rest.length });
+  out.push({ k: "phase", id: u.id, left: rest.length, as: u.enemy });
   if (p.ability && !u.kit.includes(p.ability)) u.kit = [p.ability, ...u.kit];
   if (p.dmg) u.atk = Math.round(u.atk * (1 + p.dmg / 100));
   if (p.dodge) u.dodge += p.dodge;
@@ -497,6 +526,12 @@ function turnPhase(b: Battle, u: Unit, out: Out) {
   // For a moment they know you.
   if (u.who) u.st.stun = 1;
   if (p.adds) spawn(b, u, p.adds, "adds", out);
+  if (p.despair && b.flame !== undefined) {
+    // Your own face, as it would be if nobody had ever said your name to it again.
+    Object.assign(u, { enemy: "you", deathless: true, hp: u.maxHp, atk: Math.round(u.atk * 1.25), kit: ENEMIES.you.kit, cds: {} });
+    b.despair = b.round;
+    out.push({ k: "despair", id: u.id, n: 0 });
+  }
   if (p.dread) for (const v of heroes(b)) afflict(b, v, "weak", 1, out);
   if (p.rally) {
     // The old party, if they are in the house, and then room for one more.
@@ -626,7 +661,7 @@ function perform(b: Battle, u: Unit, id: string, to: number, tiles: number[], ou
         u.tile = spot;
         out.push({ k: "leap", id: u.id, tile: spot });
         land(b, u, out);
-        if (m.area === "ring") { on = around(u.tile); hit = foes(); }
+        if (m.area === "ring") { on = [...around(u.tile)]; hit = foes(); }
         break;
       }
       case "hit":
@@ -650,7 +685,7 @@ function perform(b: Battle, u: Unit, id: string, to: number, tiles: number[], ou
           const near = alive(b, u.side === 0 ? 1 : 0).find((v) => v !== target && dist(v.tile, u.tile) === 1);
           if (near) hurt(b, u, near, worth(b, u, near, id, (e.pow * u.mods.cleave) / 100).n, "blow", out);
         }
-        // Too close to the Whisper to tell which side is which.
+        // Too deep in the dark to tell which side is which.
         if (u.mods.frenzy && u.side === 0 && m.melee) for (const v of alive(b, 0)) if (v !== u && !v.door && dist(v.tile, u.tile) === 1) hurt(b, undefined, v, Math.round((u.atk * u.mods.frenzy) / 100) + 1, "blow", out);
         break;
       case "push":
@@ -739,6 +774,16 @@ function perform(b: Battle, u: Unit, id: string, to: number, tiles: number[], ou
       case "ember":
         b.freeOrders++;
         break;
+      case "given":
+        out.push({ k: "given", id: u.id });
+        for (const v of [...alive(b, 1), u]) {
+          out.push({ k: "hit", to: v.id, n: v.hp, hp: 0, shield: 0, cause: "blow", big: true });
+          v.hp = 0;
+          v.bones = undefined;
+          out.push({ k: "down", id: v.id });
+        }
+        b.given = true;
+        break;
       case "call":
         spawn(b, u, Array.from({ length: e.n }, () => e.who), "adds", out);
         break;
@@ -776,6 +821,11 @@ export function use(b: Battle, id: number, move: string, to: number): BattleEven
     if (!u.mods.light) u.used = u.used.filter((x) => x !== `fleet${b.round}`);
   }
   if (m.once) u.used.push(move);
+  if (u.divine && !m.free && !u.used.includes(`god${b.round}`)) {
+    u.used.push(`god${b.round}`);
+    u.acted = false;
+    u.steps = u.move;
+  }
   // The round it is used in counts as one.
   if (m.cd) u.cds[move] = Math.max(1, m.cd + 1 - ((u.mods.mana ?? 0) >= 30 ? 1 : 0));
   perform(b, u, move, to, caught(b, u, move, to), out);
@@ -883,7 +933,7 @@ export function plan(b: Battle) {
       if (cooldown(e, id) || spentMove(e, id)) continue;
       if (m.aim === "self" && !m.ground) {
         const mates = alive(b, 1).length;
-        if (m.does.some((d) => d.e === "call") ? mates < 6 : m.area === "party" ? mates > 1 : around(e.tile).some((k) => unitAt(b, k)?.side === 0)) { e.intent = { move: id, to: e.id }; break; }
+        if (m.area === "foes" && !e.who ? true : m.does.some((d) => d.e === "call") ? mates < 6 : m.area === "party" ? mates > 1 : around(e.tile).some((k) => unitAt(b, k)?.side === 0)) { e.intent = { move: id, to: e.id }; break; }
         continue;
       }
       if (m.aim === "ally" || m.aim === "other") {
@@ -1027,22 +1077,75 @@ export function endTurn(b: Battle): BattleEvent[] {
     return out;
   }
   // The dark gets impatient.
-  if (b.round > 9) for (const e of alive(b, 1)) e.atk = Math.ceil(e.atk * 1.15);
+  if (b.round - b.clock > 8) for (const e of alive(b, 1)) e.atk = Math.ceil(e.atk * 1.15);
   begin(b, out);
+  const it = b.awake ? undefined : alive(b, 1).find((u) => u.deathless);
+  if (it) {
+    heal(undefined, it, it.maxHp, out);
+    out.push({ k: "despair", id: it.id, n: b.round - b.despair! });
+    if (b.round - b.despair! >= HOPELESS && !b.blind) awaken(b, out);
+  }
   plan(b);
   out.push({ k: "round", n: b.round }, { k: "turn", side: 0 });
   return out;
 }
+/** Rounds of cutting it down and watching it get up. */
+const HOPELESS = 2;
+/**
+ * The worst moment of the last night. You say to all of them what you said once to one of them, and this time you know what you are saying.
+ * Everybody gets up. So do you, and what is standing at the other end of the yard can bleed now, because there are two of you.
+ */
+function awaken(b: Battle, out: Out): boolean {
+  const you = b.units.find((u) => u.who === KEEPER && u.side === 0);
+  const it = alive(b, 1).find((u) => u.enemy === LAST || u.enemy === "you");
+  if (b.awake || b.blind || b.flame === undefined || !you || !it) return false;
+  b.awake = b.clock = b.round;
+  b.leaving = false;
+  out.push({ k: "awaken", id: you.id, foe: it.id });
+  const power = Math.min(6, b.flame);
+  for (const u of heroes(b)) {
+    if (u.hp <= 0) {
+      u.tile = free(b, u.tile) ? u.tile : standing(b, 1, 2);
+      u.hp = Math.round(u.maxHp * 0.6);
+      out.push({ k: "rise", id: u.id, hp: u.hp });
+    } else heal(undefined, u, u.maxHp * 0.6, out);
+    Object.assign(u, { st: {}, steps: u.move, acted: false, bones: undefined });
+  }
+  Object.assign(you, { divine: true, maxHp: Math.round(you.maxHp * (2.4 + power * 0.12)), atk: Math.round(you.atk * (1.6 + power * 0.08)), move: you.move + 1, kit: GOD_KIT, cds: {}, ward: true });
+  you.hp = you.maxHp;
+  you.steps = you.move;
+  you.mods = { ...you.mods, frenzy: 0, stunResist: 100 };
+  const door = b.units.find((u) => u.door);
+  if (door) {
+    door.hp = Math.max(door.hp, Math.round(door.maxHp * 0.6));
+    out.push({ k: "heal", to: door.id, n: 0, hp: door.hp });
+  }
+  // Those who came to watch are only what they were afraid of, and somebody has just turned round.
+  const s = enemyScale(it.level);
+  Object.assign(it, { enemy: "you", deathless: undefined, kit: ENEMIES.you.kit, cds: {}, st: {}, shield: 0, intent: undefined, phases: PHASES.you, maxHp: Math.round(ENEMIES.you.hp * s.hp * (1 + power * 0.04)) });
+  it.hp = it.maxHp;
+  out.push({ k: "heal", to: it.id, n: 0, hp: it.hp });
+  plan(b);
+  return true;
+}
 function settle(b: Battle, out: Out) {
   if (b.over) return;
+  if (b.given) {
+    b.over = "win";
+    return void out.push({ k: "over", result: "win" });
+  }
   const door = b.units.find((u) => u.door);
-  if (!heroes(b).some((u) => u.hp > 0) || (door && door.hp <= 0) || b.round > 30) {
+  // Once it is you, it is only you.
+  const gone = !!b.awake && !b.units.some((u) => u.divine && u.hp > 0);
+  if (!heroes(b).some((u) => u.hp > 0) || (door && door.hp <= 0) || gone || b.round - b.clock > 29) {
+    if (awaken(b, out)) return;
     b.over = "loss";
     return void out.push({ k: "over", result: "loss" });
   }
   if (alive(b, 1).length || b.units.some((u) => u.side === 1 && u.bones !== undefined)) return;
   const wave = b.waves.shift();
   if (wave) {
+    b.clock = b.round;
     for (const u of wave) b.units.push(enter(b, u));
     out.push({ k: "spawn", ids: wave.map((u) => u.id), why: "wave" });
     return plan(b);
@@ -1063,6 +1166,7 @@ export interface Forecast {
 }
 export function forecast(b: Battle): Forecast {
   const c = structuredClone(b);
+  c.blind = true;
   const out = endTurn(c);
   const lost = new Map<number, number>();
   for (const e of out) if (e.k === "hit") lost.set(e.to, (lost.get(e.to) ?? 0) + e.n);
@@ -1083,6 +1187,7 @@ export function forecast(b: Battle): Forecast {
 /** The same for one move, before it is made. */
 export function preview(b: Battle, id: number, move: string, to: number): Map<number, { n: number; hp: number; heal: number; broken?: boolean }> {
   const c = structuredClone(b);
+  c.blind = true;
   const seen = new Map<number, { n: number; hp: number; heal: number; broken?: boolean }>();
   const on = (x: number) => { if (!seen.has(x)) seen.set(x, { n: 0, hp: unit(b, x).hp, heal: 0 }); return seen.get(x)!; };
   for (const e of use(c, id, move, to)) {
@@ -1154,6 +1259,8 @@ function value(b: Battle, u: Unit, id: string, to: number, from: number): number
     if (e.e === "pay") s -= u.maxHp * e.pct * (u.hp < u.maxHp * 0.5 ? 3 : 0.6);
     if (e.e === "swap" || (e.e === "leap" && m.does.length <= 2)) s -= 1;
   }
+  // Nobody else may decide this for you.
+  if (m.low) return -1;
   // Not on the first thing that moves.
   if (m.once) s -= u.atk * (alive(b, 1).some((v) => v.boss) || heroes(b).some((v) => v.hp < v.maxHp * 0.35) ? 0.4 : 1.1);
   return s;

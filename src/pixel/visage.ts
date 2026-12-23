@@ -11,7 +11,7 @@ const LIVED: Record<string, { age?: number; thin?: boolean }> = {
   halla: { age: 1 }, torga: { age: 2 }, krusk: { age: 1 }, edmund: { age: 0 }, vaelis: { age: 1, thin: true }, hodur: { age: 1 },
   sabine: { age: 1, thin: true }, nimue: { age: 0 }, orsik: { age: 2 }, ulric: { age: 2, thin: true }, shautha: { age: 1 }, ithil: { age: 0, thin: true },
   maud: { age: 2 }, leof: { age: 1 }, kelda: { age: 2 }, holga: { age: 1 }, elowen: { age: 0 }, yorick: { age: 1 },
-  corin: { age: 1, thin: true }, joss: { age: 0 }, sylvar: { age: 1, thin: true }, norri: { age: 0 }, vola: { age: 1 }, tamsin: { age: 0 }, marra: { age: 1 },
+  corin: { age: 1, thin: true }, joss: { age: 0 }, sylvar: { age: 1, thin: true }, norri: { age: 0 }, vola: { age: 1 }, tamsin: { age: 0 },
   kirel: { age: 1, thin: true }, aeris: { age: 1 }, braneth: { age: 2 }, solira: { age: 0 }, mavren: { age: 2 }, oswald: { age: 1 }, lucan: { age: 1 },
 };
 export function lived(l: Look) {

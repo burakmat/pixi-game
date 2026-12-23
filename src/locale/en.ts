@@ -6,11 +6,11 @@ import { talk } from "./cast/talk";
 import type { CastText } from "./cast/types";
 import { weave } from "./weave";
 import { companyEvents, companyFate, companyTalk, outside, ring, staff } from "./en.company";
-import { agent, carryOnButton, door, drink, goal, guildEvents, hearth, outcome, tree, trophy, ui as guildUi, year } from "./en.guild";
+import { agent, beacons, door, drink, guildEvents, outcome, tree, trophy, ui as guildUi } from "./en.guild";
 import { houseEvents, mood, path, vow } from "./en.house";
 import { events } from "./en.events";
 import { area, coach, does, fightUi, ground, mod, move, status } from "./en.fight";
-import { chat, face, lost, opening, origin, originLines } from "./en.keeper";
+import { chat, face, opening, origin, originLines } from "./en.keeper";
 import { jobs } from "./en.quests";
 import { story, storyEvents } from "./en.story";
 import { world } from "./en.world";
@@ -18,8 +18,8 @@ import { world } from "./en.world";
 const cast: Record<string, CastText> = { ...warriors, ...mages, ...clerics, ...rogues };
 
 export const en = {
-  title: "The Last Hearth",
-  tagline: "Thirty-nine doors have been opened from the inside. Yours is the last.",
+  title: "The Thirteenth Flame",
+  tagline: "Four winters ago you killed something. Nobody has asked what it was.",
   ui: {
     newGuild: "Found a new guild", continue: "Return to {guild}", continueSub: "Day {day}", nameLabel: "Name your guild", start: "Open the door",
     defaultGuild: "The Lantern Company", back: "Back", close: "Close", settings: "Settings", music: "Music", language: "Language", sounds: "Sounds", chronicle: "Chronicle",
@@ -30,13 +30,13 @@ export const en = {
     cantPay: "You are {n} gold short of tonight's wages. {left} {left|day|days} unpaid and the guild folds.",
     idle: "{n} {n|person is|people are} idle and could be on a quest.", tithe: "Tithes in {n} {n|day|days}",
     skip: "Skip", speed: "Speed", recall: "Recall", continueBtn: "Continue",
-    difficulty: "How dark should it get?", past: "Hearths before this one", pastWin: "saw the morning, {d}", pastLoss: "lasted until day {day}", or: "or", itemName: "{tier} {item} {affix}", itemKind: "{rarity} {slot}", itemFor: "{rarity} {slot}, for a {cls}", wearing: "Wearing now", beaten: "beaten",
+    difficulty: "How dark should it get?", past: "Guilds before this one", pastWin: "saw the morning, {d}", pastLoss: "lasted until day {day}", or: "or", itemName: "{tier} {item} {affix}", itemKind: "{rarity} {slot}", itemFor: "{rarity} {slot}, for a {cls}", wearing: "Wearing now", beaten: "beaten",
     mishap: "The candle went out",
     mishapText: "Something broke on this screen. Your guild is saved.",
     mishapGo: "Light it again",
     turnPhone: "Turn your phone on its side. The hall is wider than it is tall.",
-    something: "Something is coming on day {day}", longNight: "The Long Night, on day 36", wagesTip: "You pay {n} gold in wages at the end of today.", emberTip: "Embers let you step into a fight, or burn the Whisper out of someone. The hearth makes more.",
-    choose: "Choose who stands", endAnyway: "End it anyway", unpaid: "Nobody was paid. {left} {left|day|days} left.", paid: "{n} gold paid in wages.", tithed: "{n} gold in tithes from the safe roads.", healed: "{names} can walk again.", away: "{n} {n|party is|parties are} on the road.", prize: "The Crown's list: place {place}, {n} gold.", wolfTook: "The Red Wolf got to {n} of your {n|notice|notices} first.", wontGo: "Will not go out for you. Loyalty is under {n}: pay them, sit with them, or win something.", mentorBy: "+25% learned", mentor: "You are going too. The others learn a quarter more.", ringSoon: "The ring at Harl is open. It is on the board, for a few days.", blackLeg: "The black in your leg does not come out. {n} is as clean as you get.",
+    something: "Something is coming on day {day}", longNight: "The Long Night, on day {day}", wagesTip: "You pay {n} gold in wages at the end of today.", emberTip: "Embers let you step into a fight, or burn the dark out of someone. The hearth makes more, and nobody knows out of what.",
+    choose: "Choose who stands", endAnyway: "End it anyway", unpaid: "Nobody was paid. {left} {left|day|days} left.", paid: "{n} gold paid in wages.", tithed: "{n} gold in tithes from the safe roads.", healed: "{names} can walk again.", away: "{n} {n|party is|parties are} on the road.", prize: "The Crown's list: place {place}, {n} gold.", wolfTook: "The Red Wolf got to {n} of your {n|notice|notices} first.", wontGo: "Will not go out for you. Loyalty is under {n}: pay them, sit with them, or win something.", mentorBy: "+25% learned", mentor: "You are going too. The others learn a quarter more.", ringSoon: "The ring at Harl is open. It is on the board, for a few days.", blackLeg: "The black in your leg does not come out. {n} is as clean as you get. Braneth has tried.",
     boardTitle: "The blackboard", partyLabel: "Party", posted: "Work going", boardEmpty: "Nothing is posted today. The road is quiet, or there is nobody left on it to ask.", threatHint: "The bar under a place is how near it is to being lost. Work done there brings it down.", onRoad: "On the road", questLine: "Level {level}, {days} {days|day|days} away", expires: "gone in {n} {n|day|days}",
     allQuests: "All quests", arrives: "Arrives in {n} {n|day|days}", awayTag: "Away", hpLine: "{n} of {of} health", taintLine: "{n} corrupted. Stronger, and harder to trust.", friendsWith: "Friends with {name}",
     lostText: "Lost. No tithes, and it feeds the Long Night. Take it back.", deepText: "Nobody lives here to be threatened.", threatText: "Threat {n}, rising {d} a day. At 100 it is lost. Safe, it pays up to {gold} in tithes.", threatLabel: "Threat {n} of 100",
@@ -54,15 +54,15 @@ export const en = {
     cleanse: "Burn it out", cleanseTip: "Spend one ember to take away {n} corruption.", dismiss: "Let go", dismissSure: "Say goodbye?",
     stashText: "Give gear to people on their own page.", stashEmpty: "Empty. Quests, delves and the smith fill it.", sellFor: "Sell for {n}", noFallen: "Nobody yet. Keep it that way.", isHollow: "Out there, wearing their own face", didLeave: "Left on day {day}", atRest: "Laid to rest", didFall: "{region}, day {day}",
     hallTitle: "The hall", ofThree: "{n} of 3", next: "Next:", improve: "Improve, {n}", build: "Build, {n}", finished: "Finished", noSmith: "The smith has an anvil, and nowhere to put it. Build the forge, under Rooms.", forSale: "For sale", buyFor: "Buy for {n}", shopEmpty: "Sold out.", shopNext: "New stock in {n} {n|day|days}.",
-    temper: "Temper", temperFor: "{tier}, {n}", temperMax: "As good as this forge gets", nothingToTemper: "Bring something to work on.", bannerText: "{n} of {of} hung. Renown gives you more wall.", noBanners: "No banners yet. Big wins and odd bargains bring them.", hang: "Hang", takeDown: "Take down",
+    temper: "Temper", temperFor: "{tier}, {n}", temperMax: "As good as this forge gets", nothingToTemper: "Bring something to work on.", bannerText: "{n} of {of} hung. Renown gives you more wall.", noBanners: "No banners yet. Big wins and odd evenings bring them.", hang: "Hang", takeDown: "Take down",
     checkLine: "{who} tries, {stat} +{bonus} against {dc}", needsCls: "takes a {cls}", against: "against", leaveWith: "Climb out with {n}", carryOut: "Carry them out with {n}", xpEach: "experience each",
-    siegeOpen: "They stop at the edge of the firelight. Three knocks, evenly spaced.", arrived: "They have reached {region}.", fight: "Fight", 
-    taleTheirs: "This is {name}'s business. They are going, whoever goes with them.", keeperStays: "The fire has to be kept. You can never be more than a night from it.", siegeYou: "This is your door. You stand in it.", you: "You", taleNeeds: "This one waits for {name}. Nobody else will do.",
+    siegeOpen: "They stop at the edge of the firelight, and the humming stops with them.", arrived: "They have reached {region}.", fight: "Fight", 
+    taleTheirs: "This is {name}'s business. They are going, whoever goes with them.", keeperStays: "The leg will not take you further than a night from the house.", siegeYou: "This is your door. You stand in it.", you: "You", taleNeeds: "This one waits for {name}. Nobody else will do.",
     who: "Who they are", kit: "How they fight",
     raidOpen: "They are in the yard. There is nowhere to fall back to.",
     fullscreen: "Full screen", keys: "Keys", keyList: ["W A S D: walk about the hall", "E: speak to whoever is near", "Space: end the day, end the round, continue", "Q: quests", "H: hire", "B: guild book", "R: hall", "G: beyond the door", "1 to 7: choices, and moves in a fight", "Tab: next of yours", "Q W E: Mend, Again, and a bottle", "Z: take back a step", "A: let them fight on their own", "F: fight speed", "Esc: close, or settings"],
   },
-  fight: { laststand: "Last stand", notyet: "Not yet", sworn: "{name} takes the blow", wave: "More of them", recall: "Fall back", broken: "Broken!", rise: "Not tonight", bones: "Up again", crash: "Crash", fall: "Down", warded: "Turned aside" },
+  fight: { laststand: "Last stand", notyet: "Not yet", sworn: "{name} takes the blow", wave: "More of them", recall: "Fall back", broken: "Broken!", rise: "Not tonight", bones: "Up again", crash: "Crash", fall: "Down", warded: "Turned aside", up: "It gets up", stand: "Get up" },
   move, status, ground, does, area, fightUi: { ...fightUi, drink }, coach, mod,
   difficulty: { gentle: "Gentle", true: "True", grim: "Grim" },
   difficultyText: { gentle: "Weaker foes, better pay. The fallen usually get back up.", true: "The way it was meant to be told.", grim: "Stronger foes, and half your fallen stay down." },
@@ -89,11 +89,12 @@ export const en = {
   affix: { keen: "of the Keen Eye", brutal: "of Brutality", burning: "of Embers", venomous: "of the Adder", thirsty: "of Thirst", swift: "of Haste", stout: "of the Ox", spiked: "of Thorns", warded: "of Warding", blessed: "of the Hearth", gravebane: "of Quiet Graves", slayers: "of Giantkilling" },
   rarity: { common: "Common", uncommon: "Uncommon", rare: "Rare", legendary: "Legendary" },
   slot: { weapon: "Weapon", armor: "Armour", helm: "Helm", boots: "Boots", trinket: "Trinket", trinket2: "Trinket" },
-  region: { marsh: "Grubfang Marsh", wood: "Thornwood", road: "The King's Road", barrows: "The Old Barrows", pass: "Frostfell Pass", deep: "Whisperdeep" },
+  region: { marsh: "Grubfang Marsh", wood: "Thornwood", road: "The King's Road", barrows: "The Old Barrows", pass: "Frostfell Pass", deep: "The Unlit Vale" },
   enemy: {
     goblin: "Goblin", goblinShield: "Goblin shieldbearer", slinger: "Goblin slinger", shaman: "Bog shaman", wolf: "Wolf", boar: "Tusked boar", spider: "Thorn spider", skeleton: "Skeleton", boneArcher: "Bone archer", ghoul: "Ghoul", wraith: "Wraith",
-    bandit: "Bandit", crossbow: "Crossbow", brute: "Brute", iceWolf: "Ice wolf", raider: "Raider", yeti: "Yeti", frostWitch: "Frost witch", cultist: "Whisperer", hollow: "Hollow knight", gazer: "Gazer",
-    grukthak: "Gruk'thak Bone-Eater", barrowKing: "The Barrow King", redLedger: "The Red Ledger", whisper: "The Whisper", warden: "The Last Keeper", door: "The door",
+    bandit: "Bandit", crossbow: "Crossbow", brute: "Brute", iceWolf: "Ice wolf", raider: "Raider", yeti: "Yeti", frostWitch: "Frost witch", cultist: "One who hums", hollow: "Hollow knight", gazer: "Gazer",
+    grukthak: "Gruk'thak Bone-Eater", barrowKing: "The Barrow King", redLedger: "The Red Ledger", door: "The door",
+    digger: "The Digger", lampwright: "The Lamplighter", daykeeper: "The Day-Counter", chosen: "The Candidate", oldBearer: "The One Before", lucan: "Lucan Verros", choir: "The Choir", her: "What wears her face", fear: "The World's Fear", you: "You, as it would have been",
   },
   danger: { sure: "They will manage", good: "Good odds", even: "Even odds", bad: "Poor odds", doom: "Hopeless" },
   goal: { walk: "W A S D to walk, or point at the floor. E speaks to whoever is near.", learn: "{name} has something to learn. Open the guild book.", build: "There is gold in the box. Put some of it into the hall." },
@@ -101,11 +102,11 @@ export const en = {
     gold: "gold", pot: "gold in the pot", embers: "{n|ember|embers}", rep: "renown", days: "{n|day|days} on the road", threat: "threat in {region}", loyalty: "loyalty, {who}", corruption: "corruption, {who}", heal: "{who} healed", wound: "{who} wounded",
     xp: "experience, {who}", bond: "They are closer now", trait: "{who} is now {trait}", item: "Found: {item}", banner: "New banner: {banner}", recruit: "{who} joins the guild", full: "No bed free, so they carry your name down the road instead", left: "{who} is gone", poached: "{who} wears a red cloak now", joins: "{who} is here to stay", favor: "favour: {power}", word: "{who} will be there on the last night", stat: "{stat}, {who}", level: "{who} gained a level", died: "{who} is dead", lost: "Gone: {thing}", promise: "You gave your word: {thing}", mood: "All over the house: {thing}",
     every: { warrior: "every warrior", mage: "every mage", cleric: "every cleric", rogue: "every rogue" },
-    turned: "{who} walks out into the dark", returned: "{who} is home", nothing: "Nothing changes.", all: "everyone", party: "the party", open: "New: {door}", clue: "Written in the back of the book, under the question", quiet: "Nothing will move in {region} for a week", lightened: "Nobody is corrupted. The hearth holds one ember less", step: "She is one step closer to the fire",
+    turned: "{who} walks out into the dark", returned: "{who} is home", nothing: "Nothing changes.", all: "everyone", party: "the party", open: "New: {door}", clue: "Written in the back of the book, under the question", quiet: "Nothing will move in {region} for a week", lightened: "It has gone out of everybody. It has not gone far", flame: "The fire leans a little closer to you", raised: "{who} got up",
   },
   path, vow, mood,
   jobs, staff, companyTalk, companyFate, outside, ring,
-  tree, trophy, agent, hearth,
+  tree, trophy, agent, beacons,
   outcome: {
     ...outcome,
     win: "They did it", price: "At a price", taken: "They took {n} gold, and broke what they could", loss: "It went badly", recalled: "Called home", delveWin: "Out, and richer", delveLoss: "Carried out", died: "Dead", down: "Badly hurt", hurt: "{n}% hurt", fine: "Unhurt",
@@ -122,10 +123,9 @@ export const en = {
     tree: door, company: ["Old friends", "In the hall, press R. Gold makes them better at what they do, and they are very good."], world: ["Beyond the door", "Who sends the work, and which guild is ahead of you. Press G."],
   },
   ...world,
-  end: { ...world.end, carryOn: carryOnButton },
-  story: { ...story, goal: { ...story.goal, ...goal }, year },
+  story,
   cast,
-  talk, opening, lost, face, origin, chat,
+  talk, opening, face, origin, chat,
   events: weave(cast, { ...events, ...storyEvents, ...companyEvents, ...houseEvents, ...guildEvents }, originLines),
 };
 export type Locale = typeof en;
