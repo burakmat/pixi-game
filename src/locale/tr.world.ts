@@ -22,7 +22,7 @@ export const world = {
     legend: "Efsane",
   },
   itemText: {
-    lonesoul: "Yalnız taşıyanı yalnızken ısıtır.", gravetooth: "Gömülmesinin bir sebebi vardı.", lastcandle: "Yıllardır yanıyor, hiç kısalmadı.", oathplate: "Her ezik yerin yanına bir ad kazınmış.",
+    gourdhead: "Yüzü kapıya dönük dursun ister.", gourdplate: "Eklemlerinde hâlâ biraz yosun var.", lonesoul: "Yalnız taşıyanı yalnızken ısıtır.", gravetooth: "Gömülmesinin bir sebebi vardı.", lastcandle: "Yıllardır yanıyor, hiç kısalmadı.", oathplate: "Her ezik yerin yanına bir ad kazınmış.",
     wolfmantle: "Kurt yere yattı ve bıçağı bekledi.", paidcoin: "Onu taşıyan bir daha yevmiye istemez.", goblincrown: "Onu takan hiçbir başa olmamış, hepsine küçük gelmiş.",
   },
   banner: {

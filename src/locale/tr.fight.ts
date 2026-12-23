@@ -1,6 +1,8 @@
 /** Everything a fight says about itself, in Turkish. What a move does is written from its numbers, in screens/say.ts. */
 export const move: Record<string, string> = {
   strike: "Vuruş", shove: "İtiş", brace: "Sıkı dur", bolt: "Alev oku", burst: "Patlama", frost: "Kırağı", smite: "Ceza", mend: "Onar", ward: "Muska", stab: "Saplama", knife: "Atılan bıçak", slip: "Sıyrıl", shot: "Atış",
+  // Paths
+  getBehind: "Arkama geçin", redHour: "Kızıl saat", whiteHeat: "Akkor", forked: "Çatal şimşek", overThem: "Üstüne kalkan", onYourFeet: "Ayağa kalk", oneBreath: "Tek nefes", sandInTheEyes: "Göze kum",
   // Warriors
   barway: "Yolu kes", dig: "Kaz", millburner: "Üstüne in", inHisPlace: "Yerine geç", longBlade: "Uzun kılıç", noMaam: "\"Hayır hanımefendi\"",
   gateShut: "Kapanan Kapı", belowFrost: "Donun Altı", allOfThem: "Değirmen Kapısı", whereHeStood: "Onun Durduğu Yer", theOath: "Yol Kapalı", answerHer: "Cevap Vermiyor",

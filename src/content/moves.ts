@@ -140,6 +140,16 @@ export const MOVES: Record<string, Move> = {
   onMe: { aim: "self", area: "party", does: [{ e: "set", s: "roused", n: 1, on: "allies" }, { e: "set", s: "taunt", n: 1, on: "self" }], cd: 3, free: true, fx: "fire", icon: "again" },
   carryFlame: { aim: "foe", range: near, area: "line", len: 4, melee: true, does: [{ e: "hit", pow: 1.9 }, { e: "fire", n: 2 }, { e: "set", s: "burn", n: 2 }], once: true, fx: "fire", icon: "sig" },
 
+  // ---- what a path teaches ----
+  getBehind: { aim: "self", area: "disc", does: [{ e: "shield", pct: 0.18, on: "allies" }, { e: "set", s: "taunt", n: 1, on: "self" }], cd: 2, fx: "quake", icon: "ward" },
+  redHour: { aim: "foe", range: near, melee: true, does: [{ e: "pay", pct: 0.1 }, { e: "hit", pow: 1.5 }, { e: "fleet", on: "self" }], cd: 2, fx: "blood", icon: "sword" },
+  whiteHeat: { aim: "foe", range: [1, 5], does: [{ e: "hit", pow: 1.5 }, { e: "set", s: "burn", n: 2 }], cd: 3, fx: "fire", icon: "flame" },
+  forked: { aim: "self", area: "foes", most: 3, does: [{ e: "hit", pow: 0.6 }], cd: 2, fx: "storm", icon: "bolt" },
+  overThem: { aim: "ally", range: [0, 4], does: [{ e: "shield", pct: 0.35, on: "allies" }], cd: 2, fx: "light", icon: "ward" },
+  onYourFeet: { aim: "other", range: [1, 4], does: [{ e: "set", s: "roused", n: 1, on: "allies" }, { e: "heal", pct: 0.1, on: "allies" }], cd: 2, free: true, fx: "bell", icon: "bell" },
+  oneBreath: { aim: "foe", range: near, melee: true, does: [{ e: "hit", pow: 1.2, execute: 90 }], cd: 2, fx: "blades", icon: "dagger" },
+  sandInTheEyes: { aim: "foe", range: [1, 2], does: [{ e: "hit", pow: 0.4 }, { e: "set", s: "stun", n: 1 }], cd: 3, fx: "shadow", icon: "hush" },
+
   // ---- the old party ----
   bothHands: { aim: "self", area: "foes", most: 5, does: [{ e: "hit", pow: 1.1 }, { e: "set", s: "hidden", n: 1, on: "self" }], once: true, fx: "blades", icon: "sig" },
   highNoon: { aim: "self", area: "party", does: [{ e: "raise", pct: 0.5, on: "allies" }, { e: "heal", pct: 0.4, on: "allies" }, { e: "clear", on: "allies" }, { e: "shield", pct: 0.15, on: "allies" }], once: true, fx: "light", icon: "sig" },

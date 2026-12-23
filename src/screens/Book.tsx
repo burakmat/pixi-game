@@ -1,17 +1,18 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { play } from "../audio/audio";
 import { ITEMS } from "../content/items";
+import { PATH_LEVEL, PATHS } from "../content/paths";
 import { SKILL_LEVELS, SKILL_TREE } from "../content/people";
 import { ANSWERS, CLUES, CLUES_NEEDED } from "../content/story";
 import { act, getState, set, useStore } from "../game/store";
 import { list, low, raw, t } from "../locale";
-import { canWear, cleanse, cleanseBy, dismiss, equip, learn, rosterCap, saleValue, sell, setPay, spendPoint, unequip } from "../rules/guild";
-import { BLACK_LEG, cleanest, bondOf, BOND_FRIEND, BOND_SWORN, derive, isKeeper, LEVEL_XP, levelOf, maxHp, openSkillTier, totalStats, wageOf } from "../rules/people";
+import { canWear, cleanse, cleanseBy, dismiss, equip, learn, rosterCap, saleValue, sell, setPay, spendPoint, takePath, unequip } from "../rules/guild";
+import { BLACK_LEG, cleanest, bondOf, BOND_FRIEND, BOND_SWORN, derive, isKeeper, LEVEL_XP, levelOf, maxHp, openPath, openSkillTier, totalStats, undecided, wageOf } from "../rules/people";
 import { others } from "../rules/keeper";
 import { answer, hasClue, isOpen } from "../rules/story";
 import { SLOTS, STATS, type Adventurer, type Game, type Item } from "../rules/types";
 import { story } from "./Hire";
-import { Bar, Button, Doll, face, first, Gifts, hpLeft, Icon, ItemIcon, itemName, ItemText, Panel, Portrait, SkillText, Tip, trade, Trait, useKeys, what } from "./ui";
+import { Bar, Button, Doll, face, first, Gifts, hpLeft, Icon, ItemIcon, itemName, ItemText, Panel, PathText, Portrait, SkillText, Tip, trade, Trait, useKeys, what } from "./ui";
 
 type Side = "who" | "kit";
 type Tab = "people" | "stash" | "fallen" | "chronicle" | "question";
@@ -40,7 +41,7 @@ export function Book() {
                 <li key={x.id}><button type="button" className={x.id === a.id ? "on" : ""} data-first={x.id === a.id || undefined} onFocus={() => turn(x.id)} onClick={() => turn(x.id)}>
                   <Portrait a={face(x)} size={3.4} />
                   <span><b>{x.name}</b><small>{x.questId ? t("ui.awayTag") : what(x)}</small><Bar kind="hp" n={hpLeft(x)} of={maxHp(x)} /></span>
-                  {(x.points > 0 || openSkillTier(x) !== undefined) && <em className="hot">!</em>}
+                  {(x.points > 0 || undecided(x)) && <em className="hot">!</em>}
                 </button></li>
               ))}
             </ul>
@@ -79,7 +80,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
           <p className="meta">{t("ui.whoIs", { race: t(`race.${a.race}`), cls: trade(a), n: level })}{away && <>, <b>{low(t("ui.awayTag"))}</b></>}</p>
           <div className="traits">{a.traits.map((x) => <Trait key={x} k={x} />)}</div>
           <div className="sides" role="tablist">
-            {(["who", "kit"] as const).map((k) => <button key={k} type="button" role="tab" aria-selected={side === k} className={side === k ? "on" : ""} onClick={() => { play("page"); onSide(k); }}>{t(`ui.${k}`)}{k === "kit" && (a.points > 0 || tier !== undefined) && <em className="hot">!</em>}</button>)}
+            {(["who", "kit"] as const).map((k) => <button key={k} type="button" role="tab" aria-selected={side === k} className={side === k ? "on" : ""} onClick={() => { play("page"); onSide(k); }}>{t(`ui.${k}`)}{k === "kit" && (a.points > 0 || undecided(a)) && <em className="hot">!</em>}</button>)}
           </div>
         </div>
       </div>
@@ -151,17 +152,21 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
             <section>
           <h4>{t("ui.skills")}</h4>
           <ol className="skills">
-            {SKILL_TREE[a.cls].map((pair, i) => (
-              <li key={i} className={i === tier ? "open" : a.skills[i] ? "" : "shut"}>
+            {SKILL_TREE[a.cls].map((pair, i) => <Fragment key={i}>
+              {i === 1 && <li className={`way ${openPath(a) ? "open" : a.path ? "" : "shut"}`}>
+                <small>{t("ui.lv", { n: PATH_LEVEL })}</small>
+                {PATHS[a.cls].map((k) => <Tip key={k} content={<PathText k={k} atk={d.atk} />}><button type="button" className={a.path === k ? "has" : a.path ? "passed" : ""} aria-disabled={!openPath(a)} onClick={() => { if (openPath(a) && act((x) => takePath(x, a.id, k))) play("learn"); }}>{t(`path.${k}.0`)}</button></Tip>)}
+              </li>}
+              <li className={i === tier ? "open" : a.skills[i] ? "" : "shut"}>
                 <small>{t("ui.lv", { n: SKILL_LEVELS[i] })}</small>
                 {pair.map((k) => {
                   const has = a.skills[i] === k;
                   return <Tip key={k} content={<SkillText k={k} />}><button type="button" className={has ? "has" : a.skills[i] ? "passed" : ""} aria-disabled={i !== tier} onClick={() => { if (i === tier && act((x) => learn(x, a.id, k))) play("learn"); }}>{t(`skill.${k}`)}</button></Tip>;
                 })}
               </li>
-            ))}
+            </Fragment>)}
           </ol>
-          {tier !== undefined && <p className="hint">{t("ui.pickSkill")}</p>}
+          {(tier !== undefined || openPath(a)) && <p className="hint">{t(openPath(a) ? "ui.pickPath" : "ui.pickSkill")}</p>}
             </section>
           </div>
         </>
@@ -180,7 +185,7 @@ function Stash({ g }: { g: Game }) {
           <li key={i.uid}>
             <Tip content={<ItemText i={i} />}><span tabIndex={0}><ItemIcon i={i} size={3.6} /></span></Tip>
             <span><b className={`r-${i.rarity}`}>{itemName(i)}</b><small>{t(`slot.${ITEMS[i.base].slot}`)}</small></span>
-            <Button look="plain" sound={null} onClick={() => act((x) => sell(x, i.uid)) && play("coin")}>{t("ui.sellFor", { n: saleValue(g, i) })}</Button>
+            {!ITEMS[i.base].keep && <Button look="plain" sound={null} onClick={() => act((x) => sell(x, i.uid)) && play("coin")}>{t("ui.sellFor", { n: saleValue(g, i) })}</Button>}
           </li>
         ))}
       </ul>

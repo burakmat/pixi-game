@@ -5,6 +5,8 @@ import type { CLUES, Door } from "./story";
 import type { CompanyId } from "./company";
 import type { PowerId } from "./powers";
 import type { StaffId } from "./staff";
+import type { MoodId, PromiseId } from "./promises";
+import type { Game } from "../rules/types";
 
 /** `who`: hero is the one the event is about; party is everyone on the quest; all is the roster. */
 export type Who = "hero" | "other" | "party" | "all";
@@ -18,7 +20,20 @@ export type Effect =
   | { k: "banner"; id?: string }
   /** Somebody gives you their hand on something. */
   | { k: "word"; name: string }
-  | { k: "recruit"; cls?: ClassId }
+  /** `up`: this many levels better than whoever walks in off the road. */
+  | { k: "recruit"; cls?: ClassId; up?: number }
+  /** For good. `main` is whatever they fight with. Everybody of a calling, or only the one it is about. */
+  | { k: "stat"; stat: StatKey | "main"; n: number; cls?: ClassId }
+  /** A whole level, to them or to everybody of a calling. */
+  | { k: "level"; cls?: ClassId }
+  /** Killed, outside your own door. */
+  | { k: "die" }
+  /** One thing in particular, given or handed over. */
+  | { k: "gift" | "lose"; base: string }
+  /** Three things out of the stash go into the fire, and one comes out. */
+  | { k: "forge" }
+  | { k: "promise"; id: PromiseId }
+  | { k: "mood"; id: MoodId }
   | { k: "leave" }
   /** To the Red Wolf, with everything they are wearing. */
   | { k: "poach" }
@@ -27,7 +42,7 @@ export type Effect =
   | { k: "hold" }
   | { k: "redeem" }
   /** `house` is the household you left behind. */
-  | { k: "raid"; house?: true }
+  | { k: "raid"; house?: true; /** Men, for once, and after one thing. */ band?: true }
   /** She comes one step nearer to the fire. */
   | { k: "step" }
   | { k: "tale"; tale: string }
@@ -54,15 +69,18 @@ export interface Choice {
 export interface EventDef {
   at: "tavern" | "road" | "delve" | "story";
   /** Which kind of person it is about. */
-  hero?: "any" | "wounded" | "unhappy" | "touched" | "tempted" | "drunk" | "bonded" | ClassId;
+  hero?: "any" | "wounded" | "unhappy" | "touched" | "tempted" | "drunk" | "bonded" | "strongest" | ClassId;
   two?: boolean;
   regions?: RegionId[];
   from?: number;
   /** A flag without which it cannot come up. */
   needs?: string;
+  when?: (g: Game) => boolean;
   weight?: number;
   repeat?: boolean;
   /** Whose face goes with it, when it is not one of yours. */
+  /** A picture for a scene that nobody in it is the face of. */
+  icon?: string;
   speaker?: "marra" | "whisper" | CompanyId;
   /** What it puts in the player's hands, whatever they answer. */
   opens?: Door[];
@@ -72,6 +90,9 @@ export interface EventDef {
   clues?: (typeof CLUES)[number][];
   choices: Choice[];
 }
+
+/** Beds with nobody in them. The same sum as rosterCap, which cannot be asked from here. */
+const room = (g: Game) => 5 + [40, 100, 180, 280, 400].filter((r) => g.rep >= r).length - g.roster.filter((a) => a.id !== "keeper").length;
 
 /** Everyone's own story runs on the same three scenes. What is said in them is in locale/cast. */
 function personal(id: string): Record<string, EventDef> {
@@ -382,6 +403,87 @@ export const EVENTS: Record<string, EventDef> = {
     { win: [{ k: "favor", who: "crown", n: -3 }, { k: "loyalty", who: "all", n: 7 }] },
     { gold: 20, win: [{ k: "favor", who: "crown", n: 7 }] },
   ] },
+  // ---- From the board the four of them drew on, before there was a game ----
+  gourdHead: { at: "tavern", icon: "gourd", from: 5, weight: 2, choices: [
+    { win: [{ k: "gift", base: "gourdhead" }, { k: "follow", event: "gourdBandits", days: 2 }] },
+    { win: [{ k: "loyalty", who: "all", n: -3 }, { k: "threat", n: -6, region: "road" }] },
+  ] },
+  gourdBandits: { at: "story", icon: "gourd", choices: [
+    { win: [{ k: "lose", base: "gourdhead" }, { k: "loan", n: 60 }, { k: "loyalty", who: "all", n: -6 }] },
+    { check: { stat: "cha", dc: 11 }, win: [{ k: "loyalty", who: "all", n: 5 }, { k: "follow", event: "gourdBody", days: 2 }], lose: [{ k: "raid", band: true }, { k: "follow", event: "gourdBody", days: 2 }] },
+    { win: [{ k: "loyalty", who: "all", n: 8 }, { k: "raid", band: true }, { k: "follow", event: "gourdBody", days: 2 }] },
+  ] },
+  gourdBody: { at: "story", icon: "gourd", choices: [
+    { win: [{ k: "lose", base: "gourdhead" }, { k: "gift", base: "gourdplate" }, { k: "loyalty", who: "all", n: 5 }] },
+    { win: [{ k: "corruption", who: "all", n: 5 }, { k: "embers", n: 1 }] },
+  ] },
+  stranger: { at: "tavern", hero: "strongest", from: 7, weight: 1.5, choices: [
+    { check: { stat: "con", dc: 12 }, win: [{ k: "recruit", up: 1 }, { k: "rep", n: 10 }, { k: "xp", who: "hero", n: 40 }], lose: [{ k: "die" }] },
+    { win: [{ k: "rep", n: -6 }] },
+    { gold: 60, win: [{ k: "loyalty", who: "hero", n: 6 }] },
+  ] },
+  trainee: { at: "tavern", from: 6, speaker: "aeris", weight: 1.5, choices: [
+    { win: [{ k: "recruit" }] },
+    { win: [{ k: "follow", event: "traineeDone", days: 9 }] },
+  ] },
+  traineeDone: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "recruit", up: 2 }] }, { win: [{ k: "embers", n: 1 }, { k: "rep", n: 12 }] }] },
+  heirloom: { at: "tavern", from: 6, needs: "here:mavren", speaker: "mavren", weight: 1.5, choices: [
+    { win: [{ k: "loan", n: 45 }] },
+    { win: [{ k: "follow", event: "heirloomSold", days: 5 }] },
+  ] },
+  heirloomSold: { at: "story", speaker: "mavren", choices: [{ win: [{ k: "loan", n: 110 }] }, { win: [{ k: "item", rarity: "rare" }] }] },
+  yardAltar: { at: "tavern", icon: "shrine", from: 8, weight: 1.5, when: (g) => ["warrior", "cleric"].every((c) => g.roster.some((a) => a.cls === c && a.id !== "keeper")), choices: [
+    { win: [{ k: "stat", stat: "str", n: 2, cls: "warrior" }] },
+    { win: [{ k: "stat", stat: "fai", n: 2, cls: "cleric" }] },
+  ] },
+  boneSetter: { at: "tavern", hero: "any", from: 10, weight: 1.5, choices: [
+    { win: [{ k: "stat", stat: "con", n: -3 }, { k: "stat", stat: "main", n: 4 }] },
+    { win: [{ k: "loyalty", who: "hero", n: 4 }] },
+  ] },
+  loosePage: { at: "tavern", hero: "any", from: 9, weight: 1.5, choices: [
+    { check: { stat: "int", dc: 11 }, win: [{ k: "level" }], lose: [{ k: "corruption", who: "hero", n: 24 }, { k: "wound", who: "hero", n: 25 }] },
+    { win: [{ k: "embers", n: 1 }] },
+  ] },
+  coldSpring: { at: "tavern", from: 11, needs: "here:solira", speaker: "solira", weight: 1.5, when: (g) => g.roster.some((a) => a.cls === "mage"), choices: [
+    { gold: 100, check: { stat: "int", dc: 11 }, win: [{ k: "level", cls: "mage" }, { k: "favor", who: "college", n: 6 }], lose: [{ k: "item", rarity: "uncommon" }] },
+    { win: [] },
+  ] },
+  grandmother: { at: "story", icon: "charm", choices: [
+    { gold: 70, win: [{ k: "loyalty", who: "all", n: 8 }] },
+    { check: { stat: "cha", dc: 11 }, win: [{ k: "embers", n: 1 }, { k: "loyalty", who: "all", n: 4 }], lose: [{ k: "mood", id: "curse" }] },
+    { win: [{ k: "mood", id: "curse" }] },
+  ] },
+  greatSmith: { at: "tavern", from: 10, needs: "here:mavren", speaker: "mavren", weight: 2, when: (g) => g.stash.filter((i) => i.rarity !== "legendary").length >= 3, choices: [
+    { win: [{ k: "forge" }] },
+    { win: [{ k: "loan", n: 25 }] },
+  ] },
+  accused: { at: "tavern", hero: "any", needs: "open:world", from: 9, speaker: "oswald", weight: 1.5, choices: [
+    { win: [{ k: "leave" }, { k: "favor", who: "crown", n: 12 }, { k: "loyalty", who: "all", n: -6 }] },
+    { win: [{ k: "loyalty", who: "hero", n: 24 }, { k: "loyalty", who: "all", n: 4 }, { k: "favor", who: "crown", n: -10 }, { k: "rep", n: -8 }] },
+    { check: { stat: "int", dc: 12 }, win: [{ k: "favor", who: "crown", n: 6 }, { k: "loyalty", who: "hero", n: 14 }], lose: [{ k: "favor", who: "crown", n: -12 }, { k: "rep", n: -8 }] },
+  ] },
+  talkPride: { at: "tavern", hero: "any", two: true, from: 4, weight: 1.5, choices: [
+    { win: [{ k: "mood", id: "pride" }] },
+    { win: [{ k: "loyalty", who: "all", n: 3 }] },
+  ] },
+  talkBlood: { at: "tavern", hero: "any", two: true, from: 6, weight: 1.5, when: (g) => new Set(g.roster.map((a) => a.race)).size > 1, choices: [
+    { check: { stat: "cha", dc: 10 }, win: [{ k: "bond", who: "all", n: 6 }], lose: [{ k: "mood", id: "quarrel" }] },
+    { gold: 30, win: [{ k: "loyalty", who: "all", n: 3 }] },
+    { win: [{ k: "mood", id: "quarrel" }] },
+  ] },
+  // Things you say you will do.
+  houseTalk: { at: "tavern", needs: "open:world", from: 7, weight: 2, speaker: "aeris", when: (g) => room(g) >= 2, choices: [{ win: [{ k: "promise", id: "beds" }] }, { win: [{ k: "loyalty", who: "all", n: -4 }] }] },
+  crownEye: { at: "tavern", needs: "open:world", from: 8, weight: 2, speaker: "oswald", choices: [{ win: [{ k: "promise", id: "crown" }] }, { win: [{ k: "favor", who: "crown", n: -3 }] }] },
+  nightWatch: { at: "tavern", from: 9, weight: 2, speaker: "kirel", when: (g) => g.roster.length >= 5 && g.gold >= 120, choices: [{ win: [{ k: "promise", id: "watch" }] }, { win: [{ k: "loan", n: -80 }, { k: "rep", n: -4 }] }] },
+  quietClerk: { at: "tavern", icon: "bell", needs: "lucan", from: 12, weight: 2, choices: [{ win: [{ k: "promise", id: "lose" }, { k: "loan", n: 40 }] }, { win: [{ k: "loyalty", who: "all", n: 5 }, { k: "rep", n: 4 }] }] },
+  bedsKept: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "loyalty", who: "all", n: 12 }, { k: "rep", n: 10 }] }] },
+  bedsBroken: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "loyalty", who: "all", n: -8 }] }] },
+  crownKept: { at: "story", speaker: "oswald", choices: [{ win: [{ k: "item", rarity: "uncommon" }, { k: "item", rarity: "rare" }, { k: "favor", who: "crown", n: 8 }] }] },
+  crownBroken: { at: "story", speaker: "oswald", choices: [{ win: [{ k: "favor", who: "crown", n: -8 }, { k: "rep", n: -6 }] }] },
+  watchKept: { at: "story", speaker: "kirel", choices: [{ win: [{ k: "rep", n: 12 }, { k: "threat", n: -18, region: "road" }] }, { win: [{ k: "loan", n: 90 }, { k: "loyalty", who: "all", n: 3 }] }] },
+  watchBroken: { at: "story", speaker: "kirel", choices: [{ win: [{ k: "loan", n: -140 }, { k: "loyalty", who: "all", n: -5 }] }] },
+  loseKept: { at: "story", icon: "bell", choices: [{ win: [{ k: "recruit", up: 2 }, { k: "rep", n: -10 }] }, { win: [{ k: "loan", n: 160 }, { k: "rep", n: -10 }] }] },
+  loseBroken: { at: "story", icon: "bell", choices: [{ win: [{ k: "loan", n: -40 }, { k: "rep", n: 6 }] }] },
   aerisWindow: { at: "tavern", from: 8, speaker: "aeris", weight: 1.5, choices: [{ win: [{ k: "corruption", who: "all", n: -8 }] }, { win: [{ k: "loyalty", who: "all", n: 7 }] }] },
   kirelRoof: { at: "tavern", from: 4, speaker: "kirel", weight: 1.5, choices: [{ win: [{ k: "xp", who: "all", n: 18 }] }, { win: [{ k: "embers", n: 1 }] }] },
 };

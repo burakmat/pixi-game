@@ -22,7 +22,7 @@ export const world = {
     legend: "Legend",
   },
   itemText: {
-    lonesoul: "It is only warm when its bearer is alone.", gravetooth: "It was buried for a reason.", lastcandle: "It has burned for years and is no shorter.", oathplate: "Every dent has a name scratched beside it.",
+    gourdhead: "It likes to face the door.", gourdplate: "There is still some moss in the joints.", lonesoul: "It is only warm when its bearer is alone.", gravetooth: "It was buried for a reason.", lastcandle: "It has burned for years and is no shorter.", oathplate: "Every dent has a name scratched beside it.",
     wolfmantle: "The wolf lay down and let the knife come.", paidcoin: "Whoever carries it never asks for wages again.", goblincrown: "Too small for any head that ever wore it.",
   },
   banner: {

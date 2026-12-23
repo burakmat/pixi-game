@@ -14,6 +14,7 @@ import { bannerPx, icon } from "../pixel/icons";
 import { portrait } from "../pixel/portrait";
 import type { Px } from "../pixel/px";
 import { set } from "../game/store";
+import { MASTER_LEVEL, PATH, type PathId } from "../content/paths";
 import { kitOf } from "../rules/battle";
 import { derive, isKeeper, itemMods, levelOf, maxHp } from "../rules/people";
 import type { Adventurer, Item } from "../rules/types";
@@ -148,6 +149,7 @@ export const Trait = ({ k }: { k: string }) => (
   <Tip content={<><b>{t(`trait.${k}`)}</b><Lines of={modLines(TRAITS[k].mods)} /></>}><span className={`trait t-${k}`} tabIndex={0}>{t(`trait.${k}`)}</span></Tip>
 );
 export const SkillText = ({ k }: { k: string }) => <><b>{t(`skill.${k}`)}</b><Lines of={modLines(SKILLS[k])} /></>;
+export const PathText = ({ k, atk }: { k: PathId; atk: number }) => <><b>{t(`path.${k}.0`)}</b><small>{t(`path.${k}.1`)}</small><MoveText k={PATH[k].move} atk={atk} /><Lines of={modLines(PATH[k].mods)} /><small>{t("ui.master", { n: MASTER_LEVEL, what: modLines(PATH[k].master).join(". ") })}</small></>;
 export const BannerText = ({ k }: { k: string }) => <><b>{t(`banner.${k}`)}</b><small>{t(`bannerWhen.${BANNERS[k].cond}`)}</small><Lines of={modLines(BANNERS[k].mods)} /></>;
 export const MoveText = ({ k, atk, extra }: { k: string; atk: number; extra?: string }) => <span className="move-text"><b>{moveName(k)}</b><span className="line">{moveDoes(k, atk)}</span><small>{[...moveFacts(k), extra].filter(Boolean).join(". ")}</small></span>;
 /** How somebody fights, move by move. */
@@ -170,7 +172,7 @@ export const first = (name: string) => name.split(" ")[0];
 /** What the keeper brings to a house: in words when it is not only a number. */
 export const giftOf = (o: OriginId) => (raw(`origin.${o}`) as { gift?: string }).gift ?? modLines(ORIGIN[o].mods).join(". ");
 /** You are what you were. Everybody else is what they do. */
-export const trade = (a: Adventurer) => low(isKeeper(a) ? t(`origin.${unpackFace(a.look).origin}.name`) : t(`cls.${a.cls}`));
+export const trade = (a: Adventurer) => low(isKeeper(a) ? t(`origin.${unpackFace(a.look).origin}.name`) : a.path ? t(`path.${a.path}.0`) : t(`cls.${a.cls}`));
 export const what = (a: Adventurer) => t("ui.levelClass", { n: levelOf(a), cls: trade(a) });
 export const hpLeft = (a: Adventurer) => Math.max(0, maxHp(a) - a.wounds);
 export const woundPct = (a: Adventurer) => (a.wounds / maxHp(a)) * 100;

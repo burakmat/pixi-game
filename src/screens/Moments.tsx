@@ -83,9 +83,9 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
           {id === "oneTable" && <div className="pair">{(["kirel", "braneth", "solira", "mavren"] as const).map((k) => <Portrait key={k} a={COMPANY[k]} size={3.8} />)}</div>}
           {id === "marraFire" && <div className="pair">{others(g).slice(0, 2).map((a) => <figure key={a.id}><Portrait a={a} size={3.8} /><figcaption>{first(a.name)}</figcaption></figure>)}</div>}
           {speaker === "whisper" && <Pix k={`door:${steps(g)}`} make={() => door(steps(g))} size={11} />}
-          {hero && named && (!speaker || speaker === "lucan") && <figure><Portrait a={face(hero)} turned={g.hollows.some((h) => h.id === hero.id)} size={8} /><figcaption>{first(hero.name)}</figcaption></figure>}
+          {hero && named && (!speaker || speaker === "lucan" || EVENTS[id].hero) && <figure><Portrait a={face(hero)} turned={g.hollows.some((h) => h.id === hero.id)} size={8} /><figcaption>{first(hero.name)}</figcaption></figure>}
           {other && EVENTS[id].two && <figure><Portrait a={face(other)} size={8} /><figcaption>{first(other.name)}</figcaption></figure>}
-          {!(hero && named) && !speaker && <Icon kind={delve ? "delve" : "ember"} size={7} />}
+          {!(hero && named) && !speaker && <Icon kind={EVENTS[id].icon ?? (delve ? "delve" : "ember")} size={7} />}
         </div>
         <div className="telling">
           <h2>{say(words.title)}</h2>
@@ -172,12 +172,12 @@ function Changes({ list }: { g: Game; list: Change[] }) {
     {clues.map((c) => <p key={c.id} className="clue"><b>{t("change.clue")}</b> {t(`story.question.clue.${c.id}`)}</p>)}
     <ul className="changes">
       {list.filter((c) => c.k !== "open" && c.k !== "clue").map((c, i) => {
-        const who = c.who === "@all" ? t("change.all") : c.who === "@party" ? t("change.party") : c.who ? first(c.who) : "";
+        const who = c.who === "@all" ? t("change.all") : c.who === "@party" ? t("change.party") : c.who?.startsWith("@") ? t(`change.every.${c.who.slice(1)}`) : c.who ? first(c.who) : "";
         const healed = c.k === "wound" && (c.n ?? 0) < 0;
-        const p = { who, n: Math.abs(c.n ?? 0), region: c.k === "threat" || c.k === "quiet" ? t(`region.${c.id}`) : "", trait: c.k === "trait" ? low(t(`trait.${c.id}`)) : "", item: c.item ? itemName(c.item) : "", banner: c.k === "banner" ? t(`banner.${c.id}`) : "", power: c.k === "favor" ? t(`outside.power.${c.id}.0`) : "" };
-        const signed = ["gold", "pot", "embers", "rep", "days", "threat", "loyalty", "corruption", "xp", "favor"].includes(c.k) && c.n;
+        const p = { who, n: Math.abs(c.n ?? 0), region: c.k === "threat" || c.k === "quiet" ? t(`region.${c.id}`) : "", trait: c.k === "trait" ? low(t(`trait.${c.id}`)) : "", item: c.item ? itemName(c.item) : "", banner: c.k === "banner" ? t(`banner.${c.id}`) : "", power: c.k === "favor" ? t(`outside.power.${c.id}.0`) : "", stat: c.k === "stat" ? low(t(`stat.${c.id}`)) : "", thing: c.k === "lost" ? t(`item.${c.id}`) : c.k === "promise" ? t(`vow.${c.id}.0`) : c.k === "mood" ? t(`mood.${c.id}.0`) : "" };
+        const signed = ["gold", "pot", "embers", "rep", "days", "threat", "loyalty", "corruption", "xp", "favor", "stat"].includes(c.k) && c.n;
         const up = (c.n ?? 1) > 0;
-        const tone = c.k === "left" || c.k === "turned" || c.k === "poached" ? "bad" : c.n === undefined || c.k === "bond" ? "good" : up !== bad.has(c.k) ? "good" : "bad";
+        const tone = c.k === "left" || c.k === "turned" || c.k === "poached" || c.k === "died" || c.k === "lost" || (c.k === "mood" && c.id !== "pride") ? "bad" : c.n === undefined || c.k === "bond" ? "good" : up !== bad.has(c.k) ? "good" : "bad";
         if (c.k === "step") return <li key={i} className="step">{t("change.step")}</li>;
         return <li key={i} className={tone}>{signed ? `${up ? "+" : "−"}${Math.abs(c.n!)} ` : ""}{t(`change.${healed ? "heal" : c.k}`, p)}{c.item && <Tip content={<ItemText i={c.item} />}><span tabIndex={0}><ItemIcon i={c.item} size={2} /></span></Tip>}</li>;
       })}

@@ -12,6 +12,7 @@ import { story, storyEvents } from "./tr.story";
 import { world } from "./tr.world";
 import { weave } from "./weave";
 import { companyEvents, companyFate, companyTalk, outside, ring, staff } from "./tr.company";
+import { houseEvents, mood, path, vow } from "./tr.house";
 
 const cast: Record<string, CastText> = { ...warriors, ...mages, ...clerics, ...rogues };
 
@@ -47,7 +48,7 @@ export const tr = {
     bookTitle: "{guild}", tab: { people: "İnsanlar", stash: "Sandık", fallen: "Gidenler", chronicle: "Günlük", question: "Soru", rooms: "Odalar", smith: "Demirci", banners: "Sancaklar", company: "Eski yoldaşlar" },
     hpTip: "Evde günde yaklaşık %{n} iyileşir.", xpTip: "Sonraki seviyeye {n} kaldı.", xpTop: "Öğrenecek bir şeyi kalmadı.", loyalTip: "Sıfırda toplanıp gider. Yevmiye, zafer ve iyi bir tezgâh artırır.", taintTip: "100 olunca karanlığa yürür, başka bir şey olup döner. 40'tan sonra daha sert vurur, bazen dosta da vurur.",
     health: "Can", experience: "Tecrübe", loyalty: "Sadakat", corruption: "Karanlık", lv: "Seviye {n}", abilities: "Yetenekler", points: "{n} puan", raise: "Artır: {stat}", gear: "Donanım", emptySlot: "Boş: {slot}", takeOff: "Çıkar", nothingFits: "Sandıkta uyan bir şey yok.",
-    skills: "Beceriler", pickSkill: "Birini seç. Öteki temelli gider.", friends: "Dostlar", noFriends: "Henüz yakını yok. Birlikte işe gönder.", sworn: "Can dostu", friend: "Dost", know: "Isınıyorlar", swornTip: "Birlikte daha sert dövüşürler. Dövüşte bir kez, biri öldürücü darbeyi ötekinin yerine alır.", friendTip: "Birlikte dövüşünce %4 fazla hasar verirler.", knowTip: "Henüz dost değiller.",
+    skills: "Beceriler", pickPath: "Mesleği burada ikiye ayrılıyor. Hangi yola girerse orada kalır.", master: "{n}. seviyede: {what}", daysLeft: "{n} gün", pickSkill: "Birini seç. Öteki temelli gider.", friends: "Dostlar", noFriends: "Henüz yakını yok. Birlikte işe gönder.", sworn: "Can dostu", friend: "Dost", know: "Isınıyorlar", swornTip: "Birlikte daha sert dövüşürler. Dövüşte bir kez, biri öldürücü darbeyi ötekinin yerine alır.", friendTip: "Birlikte dövüşünce %4 fazla hasar verirler.", knowTip: "Henüz dost değiller.",
     pay: "Yevmiye", payName: ["Kısık", "Hakkı", "Cömert"], payTip: ["Dörtte bir az. Sadakat günde 2 düşer.", "Ne konuşulduysa o.", "Üçte bir fazla. Sadakat günde 2 artar."],
     cleanse: "Yakıp çıkar", cleanseTip: "Bir kor harca, karanlığı {n} azalt.", dismiss: "Yol ver", dismissSure: "Vedalaşılsın mı?",
     stashText: "Donanımı herkese kendi sayfasında verirsin.", stashEmpty: "Boş. İşler, inişler ve demirci doldurur.", sellFor: "Sat, {n}", noFallen: "Henüz kimse. Böyle kalsın.", isHollow: "Dışarıda, kendi yüzüyle geziyor", didLeave: "{day}. gün gitti", atRest: "Huzura kavuştu", didFall: "{region}, {day}. gün",
@@ -80,7 +81,7 @@ export const tr = {
   },
   item: {
     sword: "Kılıç", axe: "Balta", hammer: "Çekiç", dagger: "Hançer", staff: "Asa", tome: "Kitap", censer: "Buhurdan", plate: "Levha zırh", mail: "Zincir zırh", leather: "Deri zırh", robe: "Cüppe", cloak: "Pelerin",
-    ring: "Yüzük", amulet: "Kolye", charm: "Nazarlık", boots: "Çizme", lonesoul: "Yalnız Canın Gerdanlığı", gravetooth: "Mezar Dişi", lastcandle: "Son Mum", oathplate: "Yemin Zırhı",
+    ring: "Yüzük", amulet: "Kolye", charm: "Nazarlık", boots: "Çizme", gourdhead: "Balkabağı", gourdplate: "Kabağın Zırhı", lonesoul: "Yalnız Canın Gerdanlığı", gravetooth: "Mezar Dişi", lastcandle: "Son Mum", oathplate: "Yemin Zırhı",
     wolfmantle: "Boz Ananın Postu", paidcoin: "Ödeyen Sikke", goblincrown: "Gruk'thak'ın Tacı",
   },
   tier: ["", "Paslı", "Düzgün", "İyi işçilik", "Usta işi"],
@@ -97,9 +98,11 @@ export const tr = {
   goal: { walk: "Yürümek için W A S D, ya da yere tıkla. E ile yakınındakiyle konuşursun.", learn: "{name} yeni bir şey öğrenebilir. Lonca defterini aç.", build: "Kasada altın var. Birazını konağa harca." },
   change: {
     gold: "altın", pot: "altın, torbaya", embers: "kor", rep: "nam", days: "gün yolda", threat: "tehdit: {region}", loyalty: "sadakat, {who}", corruption: "karanlık, {who}", heal: "{who} iyileşti", wound: "{who} yaralandı",
-    xp: "tecrübe, {who}", bond: "Birbirlerine yakınlaştılar", trait: "{who} artık {trait}", item: "Bulundu: {item}", banner: "Yeni sancak: {banner}", recruit: "{who} loncaya katıldı", full: "Boş yatak yok. Bunun yerine adını yol boyu taşıyacak", left: "{who} gitti", poached: "{who} artık kırmızı pelerin giyiyor", joins: "{who} artık burada kalıyor", favor: "itibar: {power}", word: "{who} son gece orada olacak",
+    xp: "tecrübe, {who}", bond: "Birbirlerine yakınlaştılar", trait: "{who} artık {trait}", item: "Bulundu: {item}", banner: "Yeni sancak: {banner}", recruit: "{who} loncaya katıldı", full: "Boş yatak yok. Bunun yerine adını yol boyu taşıyacak", left: "{who} gitti", poached: "{who} artık kırmızı pelerin giyiyor", joins: "{who} artık burada kalıyor", favor: "itibar: {power}", word: "{who} son gece orada olacak", stat: "{stat}, {who}", level: "{who} seviye atladı", died: "{who} öldü", lost: "Gitti: {thing}", promise: "Söz verdin: {thing}", mood: "Bütün evde: {thing}",
+    every: { warrior: "bütün savaşçılar", mage: "bütün büyücüler", cleric: "bütün rahipler", rogue: "bütün düzenbazlar" },
     turned: "{who} karanlığa yürüdü", returned: "{who} evde", nothing: "Değişen bir şey yok.", all: "herkes", party: "ekip", open: "Yeni: {door}", clue: "Defterin arkasına, sorunun altına yazıldı", quiet: "{region} bir hafta kıpırdamayacak", lightened: "Kimsede karanlık kalmadı. Ocak bir kor az tutuyor", step: "Ateşe bir adım daha yaklaştı",
   },
+  path, vow, mood,
   jobs, staff, companyTalk, companyFate, outside, ring,
   outcome: {
     win: "Başardılar", price: "Bedeli oldu", taken: "{n} altın aldılar, kırabildiklerini de kırdılar", loss: "Kötü gitti", recalled: "Eve çağrıldılar", delveWin: "Çıktılar, cepleri dolu", delveLoss: "Taşınarak çıktılar", died: "Öldü", down: "Ağır yaralı", hurt: "%{n} yaralı", fine: "Yarasız",
@@ -119,5 +122,5 @@ export const tr = {
   story,
   cast,
   talk, opening, lost, face, origin, chat,
-  events: weave(cast, { ...events, ...storyEvents, ...companyEvents }, originLines),
+  events: weave(cast, { ...events, ...storyEvents, ...companyEvents, ...houseEvents }, originLines),
 };

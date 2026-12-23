@@ -1,5 +1,7 @@
 import type { PowerId, RivalId } from "../content/powers";
 import type { StaffId } from "../content/staff";
+import type { PathId } from "../content/paths";
+import type { MoodId, PromiseId } from "../content/promises";
 
 export const STATS = ["str", "dex", "con", "int", "fai", "cha"] as const;
 export type StatKey = (typeof STATS)[number];
@@ -52,6 +54,8 @@ export interface Adventurer {
   xp: number;
   points: number;
   skills: string[];
+  /** Which of the two ways their calling went. */
+  path?: PathId;
   gear: Partial<Record<Slot, Item>>;
   /** -1 frugal, 0 fair, 1 generous. */
   pay: -1 | 0 | 1;
@@ -144,6 +148,13 @@ export type Pending =
   /** The first night, before there is anybody to play. */
   | { t: "opening" };
 
+/** Something you gave your word on. `from` is how things stood when you did. */
+export interface Vow {
+  id: PromiseId;
+  until: number;
+  from: Record<string, number>;
+}
+
 export interface ChronicleEntry {
   day: number;
   k: string;
@@ -209,6 +220,9 @@ export interface Game {
   bosses: string[];
   flags: Record<string, number>;
   seen: string[];
+  vows?: Vow[];
+  /** What the house is talking about, through this day. */
+  mood?: { id: MoodId; until: number };
   pending: Pending[];
   chronicle: ChronicleEntry[];
   report?: DayReport;

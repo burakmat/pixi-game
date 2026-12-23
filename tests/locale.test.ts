@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { POWER_IDS, RING, RIVAL_IDS } from "../src/content/powers";
 import { RANKS, STAFF_IDS } from "../src/content/staff";
+import { PATH } from "../src/content/paths";
+import { MOOD_IDS, PROMISE_IDS } from "../src/content/promises";
 import { LOST } from "../src/content/keeper";
 import { MOVES } from "../src/content/moves";
 import { ORIGINS } from "../src/pixel/face";
@@ -55,6 +57,9 @@ describe("text", () => {
     POWER_IDS.forEach((k) => expect(list(`outside.power.${k}`).length).toBe(5));
     RIVAL_IDS.forEach((k) => has(`outside.rival.${k}`));
     expect(list("ring.quest").length).toBe(RING.length);
+    PROMISE_IDS.forEach((k) => has(`vow.${k}`));
+    MOOD_IDS.forEach((k) => has(`mood.${k}`));
+    Object.keys(PATH).forEach((k) => has(`path.${k}`));
     Object.values(BANNERS).forEach((b) => has(`bannerWhen.${b.cond}`));
   });
   it("covers every event choice, and every way it can go", () => {

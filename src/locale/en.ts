@@ -6,6 +6,7 @@ import { talk } from "./cast/talk";
 import type { CastText } from "./cast/types";
 import { weave } from "./weave";
 import { companyEvents, companyFate, companyTalk, outside, ring, staff } from "./en.company";
+import { houseEvents, mood, path, vow } from "./en.house";
 import { events } from "./en.events";
 import { area, coach, does, fightUi, ground, mod, move, status } from "./en.fight";
 import { chat, face, lost, opening, origin, originLines } from "./en.keeper";
@@ -46,7 +47,7 @@ export const en = {
     bookTitle: "{guild}", tab: { people: "People", stash: "Stash", fallen: "Gone", chronicle: "Chronicle", question: "The question", rooms: "Rooms", smith: "Smith", banners: "Banners", company: "Old friends" },
     hpTip: "Heals about {n}% a day at home.", xpTip: "{n} more to the next level.", xpTop: "Nothing left to teach them.", loyalTip: "At zero they pack and leave. Pay, wins and a good bar raise it.", taintTip: "At 100 they walk out into the dark, and come back as something else. From 40 they hit harder and sometimes hit friends.",
     health: "Health", experience: "Experience", loyalty: "Loyalty", corruption: "Corruption", lv: "Level {n}", abilities: "Abilities", points: "{n} to spend", raise: "Raise {stat}", gear: "Gear", emptySlot: "No {slot}", takeOff: "Take off", nothingFits: "Nothing in the stash fits.",
-    skills: "Skills", pickSkill: "Pick one. The other is gone for good.", friends: "Friends", noFriends: "Nobody close yet. Send them out together.", sworn: "Sworn", friend: "Friends", know: "Getting on", swornTip: "Fight harder together. Once a fight, one takes a killing blow for the other.", friendTip: "4% more damage when they fight together.", knowTip: "Not friends yet.",
+    skills: "Skills", pickPath: "Their calling parts here. Whichever way they go, they stay on it.", master: "At level {n}: {what}", daysLeft: "{n} {n|day|days}", pickSkill: "Pick one. The other is gone for good.", friends: "Friends", noFriends: "Nobody close yet. Send them out together.", sworn: "Sworn", friend: "Friends", know: "Getting on", swornTip: "Fight harder together. Once a fight, one takes a killing blow for the other.", friendTip: "4% more damage when they fight together.", knowTip: "Not friends yet.",
     pay: "Pay", payName: ["Thin", "Fair", "Generous"], payTip: ["A quarter less. Loyalty drops 2 a day.", "What was agreed.", "A third more. Loyalty rises 2 a day."],
     cleanse: "Burn it out", cleanseTip: "Spend one ember to take away {n} corruption.", dismiss: "Let go", dismissSure: "Say goodbye?",
     stashText: "Give gear to people on their own page.", stashEmpty: "Empty. Quests, delves and the smith fill it.", sellFor: "Sell for {n}", noFallen: "Nobody yet. Keep it that way.", isHollow: "Out there, wearing their own face", didLeave: "Left on day {day}", atRest: "Laid to rest", didFall: "{region}, day {day}",
@@ -79,7 +80,7 @@ export const en = {
   },
   item: {
     sword: "Sword", axe: "Axe", hammer: "Hammer", dagger: "Dagger", staff: "Staff", tome: "Tome", censer: "Censer", plate: "Plate", mail: "Mail", leather: "Leathers", robe: "Robe", cloak: "Cloak",
-    ring: "Ring", amulet: "Amulet", charm: "Charm", boots: "Boots", lonesoul: "Necklace of the Lonely Soul", gravetooth: "Gravetooth", lastcandle: "The Last Candle", oathplate: "Oathplate",
+    ring: "Ring", amulet: "Amulet", charm: "Charm", boots: "Boots", gourdhead: "The Gourd", gourdplate: "The Gourd's Coat", lonesoul: "Necklace of the Lonely Soul", gravetooth: "Gravetooth", lastcandle: "The Last Candle", oathplate: "Oathplate",
     wolfmantle: "Mantle of the Grey Mother", paidcoin: "The Coin That Pays", goblincrown: "Gruk'thak's Crown",
   },
   tier: ["", "Rusty", "Honest", "Fine", "Masterwork"],
@@ -96,9 +97,11 @@ export const en = {
   goal: { walk: "W A S D to walk, or point at the floor. E speaks to whoever is near.", learn: "{name} has something to learn. Open the guild book.", build: "There is gold in the box. Put some of it into the hall." },
   change: {
     gold: "gold", pot: "gold in the pot", embers: "{n|ember|embers}", rep: "renown", days: "{n|day|days} on the road", threat: "threat in {region}", loyalty: "loyalty, {who}", corruption: "corruption, {who}", heal: "{who} healed", wound: "{who} wounded",
-    xp: "experience, {who}", bond: "They are closer now", trait: "{who} is now {trait}", item: "Found: {item}", banner: "New banner: {banner}", recruit: "{who} joins the guild", full: "No bed free, so they carry your name down the road instead", left: "{who} is gone", poached: "{who} wears a red cloak now", joins: "{who} is here to stay", favor: "favour: {power}", word: "{who} will be there on the last night",
+    xp: "experience, {who}", bond: "They are closer now", trait: "{who} is now {trait}", item: "Found: {item}", banner: "New banner: {banner}", recruit: "{who} joins the guild", full: "No bed free, so they carry your name down the road instead", left: "{who} is gone", poached: "{who} wears a red cloak now", joins: "{who} is here to stay", favor: "favour: {power}", word: "{who} will be there on the last night", stat: "{stat}, {who}", level: "{who} gained a level", died: "{who} is dead", lost: "Gone: {thing}", promise: "You gave your word: {thing}", mood: "All over the house: {thing}",
+    every: { warrior: "every warrior", mage: "every mage", cleric: "every cleric", rogue: "every rogue" },
     turned: "{who} walks out into the dark", returned: "{who} is home", nothing: "Nothing changes.", all: "everyone", party: "the party", open: "New: {door}", clue: "Written in the back of the book, under the question", quiet: "Nothing will move in {region} for a week", lightened: "Nobody is corrupted. The hearth holds one ember less", step: "She is one step closer to the fire",
   },
+  path, vow, mood,
   jobs, staff, companyTalk, companyFate, outside, ring,
   outcome: {
     win: "They did it", price: "At a price", taken: "They took {n} gold, and broke what they could", loss: "It went badly", recalled: "Called home", delveWin: "Out, and richer", delveLoss: "Carried out", died: "Dead", down: "Badly hurt", hurt: "{n}% hurt", fine: "Unhurt",
@@ -119,6 +122,6 @@ export const en = {
   story,
   cast,
   talk, opening, lost, face, origin, chat,
-  events: weave(cast, { ...events, ...storyEvents, ...companyEvents }, originLines),
+  events: weave(cast, { ...events, ...storyEvents, ...companyEvents, ...houseEvents }, originLines),
 };
 export type Locale = typeof en;

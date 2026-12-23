@@ -1,13 +1,17 @@
 import { REGIONS } from "../content/world";
 import { EVENTS, type Choice, type Effect, type EventDef, type Who } from "../content/events";
 import { others } from "./keeper";
-import { addBond, bondOf, BOND_FRIEND, giveXp, isKeeper, KEEPER, levelOf, newcomer, maxHp, ownMods, partyMods, taint, totalStats } from "./people";
-import { houseQuest, makeItem, makeQuest, newBanner, raidQuest, taleQuest } from "./quests";
+import { addBond, bondOf, BOND_FRIEND, giveXp, growStats, isKeeper, KEEPER, LEVEL_XP, levelOf, POINTS_PER_LEVEL, newcomer, maxHp, ownMods, partyMods, taint, totalStats } from "./people";
+import { bandQuest, houseQuest, makeItem, makeQuest, newBanner, raidQuest, taleQuest } from "./quests";
 import { int, pick, shuffle, weighted } from "./rng";
-import type { Adventurer, Game, Item, Pending, Quest, RegionId, StatKey } from "./types";
+import { SLOTS, type Adventurer, type Game, type Item, type Pending, type Quest, type RegionId, type StatKey } from "./types";
 import { strike } from "./story";
 import { COMPANY } from "../content/company";
 import { please } from "./outside";
+import { promise } from "./promises";
+import { MOODS } from "../content/promises";
+import { CLASS } from "../content/people";
+import { RARITY } from "../content/items";
 import { emberMax, log, rosterCap, turnHollow } from "./guild";
 
 type EventPending = Extract<Pending, { t: "event" }>;
@@ -38,6 +42,7 @@ export const partyOf = (g: Game, q: Quest) => q.party.map((id) => g.roster.find(
 
 function heroFor(g: Game, def: EventDef, from: Adventurer[]): Adventurer | undefined {
   const want = def.hero ?? "any";
+  if (want === "strongest") return [...from].sort((a, b) => levelOf(b) - levelOf(a) || b.xp - a.xp)[0];
   const fit = from.filter((a) => {
     switch (want) {
       case "any": return true;
@@ -72,7 +77,7 @@ export function rollEvent(g: Game, at: "tavern" | "road", quest?: Quest): EventP
   if (!from.length) return undefined;
   const pool = shuffle(g, Object.keys(EVENTS).filter((id) => {
     const e = EVENTS[id];
-    return e.at === at && (e.repeat || !g.seen.includes(id)) && g.day >= (e.from ?? 1) && (!e.needs || !!g.flags[e.needs]) && (!e.regions || (quest && e.regions.includes(quest.region))) && g.flags.lastEvent !== hash(id);
+    return e.at === at && (e.repeat || !g.seen.includes(id)) && g.day >= (e.from ?? 1) && (!e.needs || !!g.flags[e.needs]) && (!e.when || e.when(g)) && (!e.regions || (quest && e.regions.includes(quest.region))) && g.flags.lastEvent !== hash(id);
   }));
   while (pool.length) {
     const id = weighted(g, pool, (e) => (EVENTS[e].weight ?? 1) * (EVENTS[e].repeat ? 0.6 : 1));
@@ -228,7 +233,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       break;
     }
     // A loan is a flat sum: it does not grow with the days like found gold does.
-    case "loan": g.gold += e.n; r.changes.push({ k: "gold", n: e.n }); break;
+    case "loan": g.gold = Math.max(0, g.gold + e.n); r.changes.push({ k: "gold", n: e.n }); break;
     case "embers": {
       const n = Math.max(0, Math.min(e.n, emberMax(g) - g.embers));
       g.embers += n;
@@ -294,13 +299,69 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
         r.changes.push({ k: "full" }, { k: "rep", n: 8 });
         break;
       }
-      const a = newcomer(g, { cls: e.cls, level: 1 + Math.floor(g.day / 9), quality: 1 });
+      const a = newcomer(g, { cls: e.cls, level: 1 + Math.floor(g.day / 9) + (e.up ?? 0), quality: 1 });
       a.loyalty = 65;
       g.roster.push(a);
       r.changes.push({ k: "recruit", who: a.name, id: a.id });
       log(g, "joined", { name: a.name });
       break;
     }
+    case "stat":
+      for (const a of e.cls ? g.roster.filter((x) => x.cls === e.cls) : people(g, p, "hero")) {
+        const key = e.stat === "main" ? CLASS[a.cls].main : e.stat;
+        a.stats[key] = Math.max(1, a.stats[key] + e.n);
+        if (!e.cls) r.changes.push({ k: "stat", n: e.n, id: key, who: a.name });
+      }
+      if (e.cls) r.changes.push({ k: "stat", n: e.n, id: e.stat, who: `@${e.cls}` });
+      break;
+    case "level":
+      for (const a of e.cls ? g.roster.filter((x) => x.cls === e.cls) : people(g, p, "hero")) {
+        const next = LEVEL_XP[levelOf(a)];
+        if (next === undefined) continue;
+        a.xp = Math.max(next, a.xp);
+        a.points += POINTS_PER_LEVEL;
+        growStats(g, a, 2);
+        r.changes.push({ k: "level", who: a.name });
+      }
+      break;
+    case "die":
+      for (const a of people(g, p, "hero")) {
+        g.roster = g.roster.filter((x) => x !== a);
+        g.stash.push(...Object.values(a.gear).filter((i): i is Item => !!i));
+        g.fallen.push({ who: { ...a, gear: {} }, day: g.day, cause: "battle", region: "road" });
+        for (const b of others(g)) if (bondOf(g, a.id, b.id) >= BOND_FRIEND) b.loyalty = clamp(b.loyalty - 8);
+        r.changes.push({ k: "died", who: a.name });
+        log(g, "fell", { name: a.name, region: "road" });
+      }
+      break;
+    case "gift": {
+      const item = makeItem(g, "legendary", { base: e.base });
+      g.stash.push(item);
+      r.changes.push({ k: "item", item });
+      break;
+    }
+    case "lose": {
+      g.stash = g.stash.filter((i) => i.base !== e.base);
+      for (const a of g.roster) for (const slot of SLOTS) if (a.gear[slot]?.base === e.base) delete a.gear[slot];
+      r.changes.push({ k: "lost", id: e.base });
+      break;
+    }
+    case "forge": {
+      // The three you would miss least, and something better than the best of them.
+      const three = g.stash.filter((i) => i.rarity !== "legendary").sort((a, b) => RARITY[a.rarity].price * a.tier - RARITY[b.rarity].price * b.tier).slice(0, 3);
+      g.stash = g.stash.filter((i) => !three.includes(i));
+      const item = makeItem(g, three.some((i) => i.rarity !== "common") ? "rare" : "uncommon", { tier: Math.min(4, Math.max(1, ...three.map((i) => i.tier)) + 1) });
+      g.stash.push(item);
+      r.changes.push({ k: "item", item });
+      break;
+    }
+    case "promise":
+      if (promise(g, e.id)) r.changes.push({ k: "promise", id: e.id });
+      break;
+    case "mood":
+      g.mood = { id: e.id, until: g.day + MOODS[e.id] - 1 };
+      r.changes.push({ k: "mood", id: e.id, n: MOODS[e.id] });
+      break;
     case "leave":
       for (const a of people(g, p, "hero")) {
         g.roster = g.roster.filter((x) => x !== a);
@@ -356,7 +417,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       const here = g.roster.filter((a) => !a.questId);
       const able = here.filter((a) => a.wounds < maxHp(a) * 0.75).sort((a, b) => Number(isKeeper(b)) - Number(isKeeper(a)) || levelOf(b) - levelOf(a)).slice(0, 5);
       const party = able.length ? able : here.slice(0, 5);
-      const q = e.house ? houseQuest(g, party.map((a) => a.id)) : raidQuest(g, worstRegion(g), party.map((a) => a.id));
+      const q = e.house ? houseQuest(g, party.map((a) => a.id)) : e.band ? bandQuest(g, party.map((a) => a.id)) : raidQuest(g, worstRegion(g), party.map((a) => a.id));
       for (const a of party) a.questId = q.id;
       g.active.push(q);
       g.pending.unshift({ t: "battle", questId: q.id });

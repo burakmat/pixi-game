@@ -5,8 +5,10 @@ import { kindle, set, sleep, useStore, type Panel as PanelId } from "../game/sto
 import { t } from "../locale";
 import { canEndDay, payroll, TITHE_EVERY, UNPAID_LIMIT } from "../rules/days";
 import { emberMax, guildLevel, REP_LEVELS, rosterCap } from "../rules/guild";
+import { PROMISES } from "../content/promises";
 import { others } from "../rules/keeper";
-import { openSkillTier, wageOf } from "../rules/people";
+import { progress } from "../rules/promises";
+import { undecided, wageOf } from "../rules/people";
 import { isOpen } from "../rules/story";
 import type { Game } from "../rules/types";
 import { murmur } from "./Night";
@@ -33,7 +35,7 @@ function errand(g: Game): string | undefined {
   if (g.day === 1) return isOpen(g, "board") ? undefined : t("goal.walk");
   const home = g.roster.filter((a) => !a.questId);
   if (g.board.some((q) => q.kind === "tourney")) return t("ui.ringSoon");
-  const eager = home.find((a) => a.points >= 3 || openSkillTier(a) !== undefined);
+  const eager = home.find((a) => a.points >= 3 || undecided(a));
   if (eager && isOpen(g, "book") && g.day <= 20) return t("goal.learn", { name: first(eager.name) });
   if (isOpen(g, "hall") && g.day <= 14 && Object.values(g.rooms).every((r) => !r) && g.gold > 200) return t("goal.build");
   if (home.length >= 3 && g.board.length) return t("ui.idle", { n: home.length });
@@ -83,7 +85,7 @@ export function Hud({ busy }: { busy: boolean }) {
   };
   useKeys({ " ": end, q: () => open("board"), h: () => open("bar"), b: () => open("book"), r: () => open("hall"), g: () => open("world"), Escape: () => open("settings") }, !busy && !night);
   const tip = errand(g);
-  const news = g.roster.some((a) => a.points >= 3 || openSkillTier(a) !== undefined);
+  const news = g.roster.some((a) => a.points >= 3 || undecided(a));
   const nextTithe = TITHE_EVERY - (g.day % TITHE_EVERY);
   if (!g.flags.lit) return <Dark busy={busy} />;
   return (
@@ -104,6 +106,7 @@ export function Hud({ busy }: { busy: boolean }) {
         </div>
       </div>
 
+      <Word g={g} />
       {dawn && !busy && <Dawn />}
       {can.board && <button type="button" className={`spot spot-board ${dawn && !busy ? "hushed" : ""}`} onClick={() => open("board")}><span>{t("ui.board")}</span></button>}
       {can.bar && <button type="button" className="spot spot-bar" onClick={() => open("bar")}><span>{t("ui.bar")}</span></button>}
@@ -127,6 +130,18 @@ export function Hud({ busy }: { busy: boolean }) {
       </div>
       <span className="sr" aria-live="polite">{t("ui.day", { day: g.day })}</span>
     </div>
+  );
+}
+
+/** What you have promised, and what they are all talking about. */
+function Word({ g }: { g: Game }) {
+  const vows = g.day >= LONG_NIGHT ? [] : g.vows ?? [];
+  if (!vows.length && !g.mood) return null;
+  return (
+    <ul className="word">
+      {vows.map((v) => <li key={v.id}><Tip content={<><b>{t(`vow.${v.id}.0`)}</b><span className="line">{t(`vow.${v.id}.1`)}</span></>}><span tabIndex={0}><b>{t(`vow.${v.id}.0`)}</b><i>{progress(g, v)}/{PROMISES[v.id].goal}</i><small>{t("ui.daysLeft", { n: v.until - g.day })}</small></span></Tip></li>)}
+      {g.mood && <li className={g.mood.id === "pride" ? "good" : "bad"}><Tip content={<><b>{t(`mood.${g.mood.id}.0`)}</b><span className="line">{t(`mood.${g.mood.id}.1`)}</span></>}><span tabIndex={0}><b>{t(`mood.${g.mood.id}.0`)}</b><small>{t("ui.daysLeft", { n: g.mood.until - g.day + 1 })}</small></span></Tip></li>}
+    </ul>
   );
 }
 

@@ -13,6 +13,7 @@ import { here, rankOf, seeking } from "./company";
 import { isCold, please, powersCall, ringQuest, rivalsWork, standsBy, takenByWolf } from "./outside";
 import { addBond, bondOf, BOND_FRIEND, cleanest, giveXp, isKeeper, KEEPER, levelOf, makeAdventurer, maxHp, newcomer, ownMods, partyMods, taint, wageOf } from "./people";
 import { bossQuest, canSend, DIFFICULTY, makeItem, newBanner, openRegions, partyLimit, reclaimQuest, refillBoard, siegeQuest, titleKey, truthQuest } from "./quests";
+import { settle, watched } from "./promises";
 import { chance, next, pick, shuffle } from "./rng";
 import { isBorrowed, isOpen, tellStory } from "./story";
 import { CLASSES, type Adventurer, type DayReport, type Difficulty, type Game, type Item, type Legacy, type Outcome, type Pending, type Quest, type RegionId, type RoomId } from "./types";
@@ -75,6 +76,7 @@ export const canEndDay = (g: Game) => !g.over && isOpen(g, "board") && !g.pendin
 
 export function endDay(g: Game): boolean {
   if (!canEndDay(g)) return false;
+  const guarded = watched(g);
   const report: DayReport = { day: g.day, wages: payroll(g), tithe: 0, unpaid: false, healed: [], lost: [] };
 
   if (g.gold >= report.wages) {
@@ -159,6 +161,8 @@ export function endDay(g: Game): boolean {
     return true;
   }
 
+  if (g.mood && g.mood.until < g.day) delete g.mood;
+  settle(g, guarded);
   travel(g);
   for (const key of Object.keys(g.flags)) {
     if (!key.startsWith("follow:") || g.flags[key] !== g.day) continue;
@@ -487,6 +491,11 @@ function mourn(g: Game, a: Adventurer, q: Quest, foul: number) {
     for (const i of Object.values(a.gear)) if (i) g.stash.push(i);
     g.fallen.push({ who: { ...a, gear: {} }, day: g.day, cause: "battle", region: q.region });
     log(g, "fell", { name: a.name, region: q.region });
+  }
+  // Everybody has somebody. Hers was a mage.
+  if (a.cls === "mage" && !g.seen.includes("grandmother") && g.day < LONG_NIGHT - 4) {
+    g.seen.push("grandmother");
+    g.flags["follow:grandmother"] = g.day + 2;
   }
   for (const b of g.roster) {
     const bond = bondOf(g, a.id, b.id);

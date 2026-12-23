@@ -1,5 +1,6 @@
 import { COMPANY, companyOf } from "../content/company";
 import { CLASS_KIT, COMPANY_KIT, KITS, MOVES, ORIGIN_KIT, type Effect, type Status } from "../content/moves";
+import { PATH } from "../content/paths";
 import { ENEMIES, HOLLOW_PHASES, PHASES, type Faction, type Phase } from "../content/world";
 import { isKeeperLook, unpackFace } from "../pixel/face";
 import { around, at, beside, COLS, dist, inside, lit, makeField, ROWS, solid, TILES, xOf, yOf, type Tile } from "./field";
@@ -111,9 +112,10 @@ const BLANK = { shield: 0, ward: false, cds: {}, used: [], st: {}, steps: 0, wal
 const fresh = () => structuredClone(BLANK) as typeof BLANK;
 
 /** What somebody can do, before anything they carry. The last one is theirs alone. */
-export const kitOf = (a: Pick<Adventurer, "cast" | "cls" | "look" | "learned">): string[] => {
+export const kitOf = (a: Pick<Adventurer, "cast" | "cls" | "look" | "learned" | "path">): string[] => {
   const kit = isKeeperLook(a.look) ? ORIGIN_KIT[unpackFace(a.look).origin].kit : (a.cast && KITS[a.cast]) || COMPANY_KIT[companyOf(a.look)!] || CLASS_KIT[a.cls];
-  return a.learned ? [...kit.slice(0, -1), a.learned, kit.at(-1)!] : kit;
+  const more = [a.learned, a.path && PATH[a.path].move].filter((m): m is string => !!m);
+  return more.length ? [...kit.slice(0, -1), ...more, kit.at(-1)!] : kit;
 };
 
 export function unitFromAdventurer(a: Adventurer, mods: Mods, id: number, side: 0 | 1): Unit {
@@ -164,7 +166,7 @@ export interface BattleSetup {
   door?: number;
   hold?: number;
   reserve?: Adventurer[];
-  guild: Pick<Game, "hung" | "bonds" | "embers">;
+  guild: Pick<Game, "hung" | "bonds" | "embers" | "mood">;
 }
 
 const LINE: Record<number, number[]> = { 1: [2], 2: [1, 3], 3: [2, 0, 4] };

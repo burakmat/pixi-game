@@ -145,6 +145,11 @@ export function raidQuest(g: Game, region: RegionId, party: string[]): Quest {
   const q = makeQuest(g, region, "raid", { level, days: 0, gold: 60 + level * 16, xp: 60 + level * 18, rep: 14, loot: "uncommon", expires: g.day });
   return { ...q, party, started: g.day, arrives: g.day, enemies: q.enemies.slice(0, Math.max(2, Math.min(5, party.length + 1))) };
 }
+/** Men with a grievance: whoever has come for the head. */
+export function bandQuest(g: Game, party: string[]): Quest {
+  const q = raidQuest(g, "road", party);
+  return { ...q, enemies: ["bandit", "crossbow", "brute", "bandit"].slice(0, Math.max(2, Math.min(4, party.length))) };
+}
 /** The people you kept the last house with. They would like you to come home. */
 export function houseQuest(g: Game, party: string[]): Quest {
   const q = raidQuest(g, "deep", party);

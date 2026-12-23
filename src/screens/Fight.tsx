@@ -319,7 +319,7 @@ export function Bout({ setup, name, where, horn, again = false, done: tell }: Bo
   const kit = me?.kit ?? [];
   useKeys({
     " ": () => (begun ? finishRound() : go()), Enter: () => (begun ? undefined : go()),
-    ...Object.fromEntries([1, 2, 3, 4, 5, 6].map((n) => [String(n), () => kit[n - 1] && arm(kit[n - 1])])),
+    ...Object.fromEntries([1, 2, 3, 4, 5, 6, 7].map((n) => [String(n), () => kit[n - 1] && arm(kit[n - 1])])),
     Tab: next, q: () => bid("mend"), w: () => bid("again"), z: undo, r: retreat, a: () => setAuto(!auto), f: swift,
     Escape: () => (move || order ? (setMove(undefined), setOrder(undefined)) : setSel(undefined)),
   });

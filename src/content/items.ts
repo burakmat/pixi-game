@@ -1,7 +1,7 @@
 import type { ClassId, Mods, Rarity, Slot } from "../rules/types";
 
 /** `mods` are per tier (1 to 4) and scale with rarity. */
-export const ITEMS: Record<string, { slot: Slot; classes?: ClassId[]; mods: Mods; icon: string; legendary?: true }> = {
+export const ITEMS: Record<string, { slot: Slot; classes?: ClassId[]; mods: Mods; icon: string; legendary?: true; /** Not yours to sell. */ keep?: true }> = {
   sword: { slot: "weapon", classes: ["warrior", "rogue"], mods: { dmgPct: 7, crit: 2 }, icon: "sword" },
   axe: { slot: "weapon", classes: ["warrior"], mods: { dmgPct: 9 }, icon: "axe" },
   hammer: { slot: "weapon", classes: ["warrior", "cleric"], mods: { dmgPct: 6, jolt: 14 }, icon: "hammer" },
@@ -25,6 +25,9 @@ export const ITEMS: Record<string, { slot: Slot; classes?: ClassId[]; mods: Mods
   oathplate: { slot: "armor", classes: ["warrior", "cleric"], mods: { armor: 20, thorns: 25, lastStand: 1 }, icon: "plate", legendary: true },
   wolfmantle: { slot: "armor", mods: { move: 2, hpPct: 14, lifesteal: 6 }, icon: "cloak", legendary: true },
   paidcoin: { slot: "trinket", mods: { goldPct: 25, luck: 3, wagePct: -100 }, icon: "ring", legendary: true },
+  /** It is looking for the rest of itself. */
+  gourdhead: { slot: "trinket", mods: { stunResist: 60, vsUndead: 15, hpPct: 6, cha: -2 }, icon: "gourd", legendary: true, keep: true },
+  gourdplate: { slot: "armor", classes: ["warrior", "cleric"], mods: { armor: 12, hpPct: 14, thorns: 15 }, icon: "plate", legendary: true },
   goblincrown: { slot: "trinket", mods: { dmgPct: 14, crit: 14, cha: -2 }, icon: "ring", legendary: true },
 };
 export const AFFIXES: Record<string, { mods: Mods; slots?: Slot[] }> = {

@@ -1,8 +1,10 @@
 import { AFFIXES, BANNERS, ITEMS, RARITY, type BannerCond } from "../content/items";
 import { CAST } from "../content/cast";
+import { MASTER_LEVEL, PATH, PATH_LEVEL, PATHS, type PathId } from "../content/paths";
 import { ORIGIN } from "../content/keeper";
 import { CLASS, NAMES, RACE, ROLLED_BAD, ROLLED_GOOD, SKILLS, SKILL_LEVELS, SKILL_TREE, TRAITS } from "../content/people";
 import { isKeeperLook, unpackFace } from "../pixel/face";
+import type { MoodId } from "../content/promises";
 import { chance, int, pick, weighted } from "./rng";
 import { CLASSES, RACES, STATS, type Adventurer, type ClassId, type Game, type Item, type ModKey, type Mods, type Stats } from "./types";
 
@@ -52,6 +54,10 @@ export function ownMods(a: Adventurer): Mods {
   if (isKeeperLook(a.look)) addMods(out, ORIGIN[unpackFace(a.look).origin].mods);
   for (const t of a.traits) addMods(out, TRAITS[t].mods);
   for (const s of a.skills) addMods(out, SKILLS[s]);
+  if (a.path) {
+    addMods(out, PATH[a.path].mods);
+    if (levelOf(a) >= MASTER_LEVEL) addMods(out, PATH[a.path].master);
+  }
   for (const item of Object.values(a.gear)) if (item) addMods(out, itemMods(item));
   if (a.rested) addMods(out, { startShield: a.rested });
   return out;
@@ -83,9 +89,18 @@ export function bannerActive(cond: BannerCond, party: Adventurer[], bonds: Recor
   }
 }
 
+/** Whatever was said in the taproom last night goes out of the door with them. */
+export function moodMods(id: MoodId, a: Adventurer, party: Adventurer[]): Mods {
+  const rest = party.filter((b) => b.id !== a.id);
+  if (id === "pride") return { dmgPct: 9 * rest.filter((b) => b.cls === a.cls).length };
+  if (id === "quarrel") return { dmgPct: -4 * rest.filter((b) => b.race !== a.race).length };
+  return Object.fromEntries(STATS.map((s) => [s, -2]));
+}
+
 /** Everything that applies to one member of a party. */
-export function partyMods(a: Adventurer, party: Adventurer[], g: Pick<Game, "hung" | "bonds">, boss = false): Mods {
+export function partyMods(a: Adventurer, party: Adventurer[], g: Pick<Game, "hung" | "bonds" | "mood">, boss = false): Mods {
   const out = ownMods(a);
+  if (g.mood) addMods(out, moodMods(g.mood.id, a, party));
   for (const b of g.hung) if (bannerActive(BANNERS[b].cond, party, g.bonds, boss)) addMods(out, BANNERS[b].mods);
   for (const other of party) {
     if (other.id === a.id) continue;
@@ -159,6 +174,11 @@ export const openSkillTier = (a: Adventurer): number | undefined => {
   const tier = a.skills.length;
   return tier < SKILL_LEVELS.length && levelOf(a) >= SKILL_LEVELS[tier] ? tier : undefined;
 };
+
+/** The two ways open to them, from the level where they part until one is taken. */
+export const openPath = (a: Adventurer): readonly PathId[] | undefined => (!a.path && levelOf(a) >= PATH_LEVEL ? PATHS[a.cls] : undefined);
+/** Something to be decided in the book. */
+export const undecided = (a: Adventurer) => openSkillTier(a) !== undefined || !!openPath(a);
 
 export function giveXp(g: { rng: number }, a: Adventurer, amount: number): number {
   const before = levelOf(a);

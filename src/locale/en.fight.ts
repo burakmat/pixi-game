@@ -1,6 +1,8 @@
 /** Everything a fight says about itself. What a move does is written from its numbers, in screens/say.ts, so it can never be out of date. */
 export const move: Record<string, string> = {
   strike: "Strike", shove: "Shove", brace: "Hold fast", bolt: "Bolt", burst: "Burst", frost: "Rime", smite: "Smite", mend: "Mend", ward: "Ward", stab: "Stab", knife: "Thrown knife", slip: "Slip away", shot: "Shot",
+  // Paths
+  getBehind: "Get behind me", redHour: "The red hour", whiteHeat: "White heat", forked: "Forked", overThem: "A shield over them", onYourFeet: "On your feet", oneBreath: "One breath", sandInTheEyes: "Sand in the eyes",
   // Warriors
   barway: "Bar the way", dig: "Dig", millburner: "Come down hard", inHisPlace: "Take their place", longBlade: "The long blade", noMaam: "\"No, ma'am\"",
   gateShut: "The Gate, Shut", belowFrost: "Below the Frost", allOfThem: "The Mill Door", whereHeStood: "Stand Where He Stood", theOath: "The Road Is Closed", answerHer: "He Stops Answering",

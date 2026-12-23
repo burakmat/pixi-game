@@ -5,9 +5,9 @@ import { ANSWERS } from "../content/story";
 import { finish, odds, startBattle } from "./battle";
 import { canEndDay, delveDeeper, delveLeave, endDay, finishBattle, newGame, payroll, send } from "./days";
 import { checkBonus, checkDc, checker, checkOdds, choiceOpen, partyOf, resolveEvent } from "./events";
-import { askingPrice, bannerSlots, build, buy, canWear, cleanse, equip, hang, hire, learn, roomCost, rosterCap, shopPrice } from "./guild";
+import { askingPrice, bannerSlots, build, buy, canWear, cleanse, equip, hang, hire, learn, roomCost, takePath, rosterCap, shopPrice } from "./guild";
 import { mayGo, others } from "./keeper";
-import { autoSpend, isKeeper, itemMods, levelOf, maxHp, openSkillTier } from "./people";
+import { autoSpend, isKeeper, itemMods, levelOf, maxHp, openPath, openSkillTier } from "./people";
 import { canSend, setupFor } from "./quests";
 import { here, promote, staffCost } from "./company";
 import { pick } from "./rng";
@@ -28,6 +28,8 @@ export function playDay(g: Game, skill = 1) {
     autoSpend(a);
     const tier = openSkillTier(a);
     if (tier !== undefined) learn(g, a.id, SKILL_TREE[a.cls][tier][Math.abs(a.look + tier) % 2]);
+    const ways = openPath(a);
+    if (ways) takePath(g, a.id, ways[Math.abs(a.look) % 2]);
     a.pay = a.loyalty < 35 ? 1 : 0;
     if (a.corruption > 55 && g.embers > 1) cleanse(g, a.id);
   }
@@ -126,7 +128,7 @@ function resolve(g: Game, skill: number) {
       if (!who) return;
       s += (checkOdds(checkBonus(who, c.check.stat), checkDc(g, p, c)) - 45) / 25;
     }
-    s += c.win.reduce((x, e) => x + ("n" in e ? (["wound", "corruption", "threat", "days"].includes(e.k) ? -e.n / 15 : e.n / 25) : e.k === "turn" || e.k === "leave" || e.k === "bargain" ? -4 : 1.5), 0);
+    s += c.win.reduce((x, e) => x + ("n" in e ? (["wound", "corruption", "threat", "days"].includes(e.k) ? -e.n / 15 : e.n / 25) : e.k === "turn" || e.k === "leave" || e.k === "bargain" || e.k === "die" || (e.k === "promise" && e.id === "lose") || (e.k === "mood" && e.id !== "pride") ? -4 : 1.5), 0);
     if (s > score) [score, best] = [s, i];
   });
   if (!resolveEvent(g, best)) throw new Error(`stuck on event ${p.event}`);

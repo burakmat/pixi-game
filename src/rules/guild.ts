@@ -6,7 +6,7 @@ import { SCOUT, TEACHER, TRADER } from "../content/staff";
 import { rankOf } from "./company";
 import { log } from "./log";
 import { standsBy } from "./outside";
-import { cleanest, hireCost, isKeeper, openSkillTier } from "./people";
+import { cleanest, hireCost, isKeeper, openPath, openSkillTier } from "./people";
 import { hollowQuest, makeItem, priceOf, sellPrice } from "./quests";
 import { chance } from "./rng";
 import { isOpen } from "./story";
@@ -86,7 +86,7 @@ export function unequip(g: Game, id: string, slot: Slot): boolean {
 }
 export function sell(g: Game, uid: string): boolean {
   const item = g.stash.find((i) => i.uid === uid);
-  if (!item) return false;
+  if (!item || ITEMS[item.base].keep) return false;
   g.stash = g.stash.filter((i) => i !== item);
   g.gold += saleValue(g, item);
   return true;
@@ -121,6 +121,13 @@ export function learn(g: Game, id: string, skill: string): boolean {
   const tier = a && openSkillTier(a);
   if (!a || tier === undefined || !SKILL_TREE[a.cls][tier].includes(skill)) return false;
   a.skills.push(skill);
+  return true;
+}
+export function takePath(g: Game, id: string, path: string): boolean {
+  const a = find(g, id);
+  const way = a && openPath(a)?.find((p) => p === path);
+  if (!way) return false;
+  a.path = way;
   return true;
 }
 export function setPay(g: Game, id: string, pay: Adventurer["pay"]): boolean {
