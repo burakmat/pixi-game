@@ -55,6 +55,8 @@ export interface Bout {
   about?: string;
   /** Whose death it is for, if it is for one. */
   whose?: string;
+  /** The year gets darker as it goes. */
+  day?: number;
   done(b: Battle): void;
 }
 export function Fight({ questId }: { questId: string }) {
@@ -64,10 +66,10 @@ export function Fight({ questId }: { questId: string }) {
   const from = useMemo(() => (q.late ? startLate(setup) : undefined), []);
   // If the first round was already the wrong one, nothing had been going well.
   const late = !!from && from.round > 1;
-  return <Bout setup={setup} name={questName(g, q)} horn={q.kind === "hunt" || q.kind === "tale"} again={isOpen(g, "again")} about={goalKey(q)} whose={q.owed && first(q.owed.name)} done={(b) => concludeBattle(questId, b)} from={from} wait={late ? 1900 : undefined}
+  return <Bout setup={setup} name={questName(g, q)} horn={q.kind === "hunt" || q.kind === "tale"} again={isOpen(g, "again")} about={goalKey(q)} day={g.day} whose={q.owed && first(q.owed.name)} done={(b) => concludeBattle(questId, b)} from={from} wait={late ? 1900 : undefined}
     where={late ? t("ui.late") : q.kind === "siege" ? t("ui.siegeOpen") : q.kind === "raid" ? t("ui.raidOpen") : q.kind === "tourney" ? t("ring.open") : t("ui.arrived", { region: t(`region.${q.region}`) })} />;
 }
-export function Bout({ setup, name, where, horn, wait = 750, again = false, from, about, whose, done: tell }: Bout) {
+export function Bout({ setup, name, where, horn, wait = 750, again = false, from, about, whose, day, done: tell }: Bout) {
   const people = useRef([...setup.party, ...(setup.reserve ?? []), ...[setup, ...(setup.later ?? [])].flatMap((w) => w.hollows ?? [])]).current;
   const [version, redraw] = useReducer((n: number) => n + 1, 0);
   const [begun, setBegun] = useState(false);
@@ -82,7 +84,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
   /** For this fight, and not for the next one. */
   const [auto, setAuto] = useState(false);
   const [cut, setCut] = useState<{ a: Adventurer; move: string; key: number; again: boolean }>();
-  const [line, setLine] = useState<{ who: string; text: string; key: number; long?: boolean; low?: boolean }>();
+  const [line, setLine] = useState<{ text: string; key: number; long?: boolean; low?: boolean }>();
   const [cry, setCry] = useState<{ x: number; y: number; text: string; key: number }>();
   const [banner, setBanner] = useState<{ text: string; side: 0 | 1; key: number }>();
   /** What stops everything: one of yours goes down, once, and the two moments at the end. */
@@ -144,20 +146,20 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
       phase: (id, left, as) => {
         const u = at.current!.units.find((x) => x.id === id)!;
         const said = raw(`story.phase.${u.who ? "hollow" : as}`) as string[] | undefined;
-        if (said) setLine({ who: u.who ? u.name : t(`enemy.${u.enemy}`), text: said[Math.max(0, said.length - 1 - left)], key: Math.random() });
+        if (said) setLine({ text: said[Math.max(0, said.length - 1 - left)], key: Math.random() });
       },
       despair: (n) => {
         if (!n) music("dark");
-        setLine({ who: "", text: (raw("story.despair") as string[])[n], key: Math.random(), long: true });
+        setLine({ text: (raw("story.despair") as string[])[n], key: Math.random(), long: true });
       },
       awaken: () => { music(undefined); setLine(undefined); setCry(undefined); setBanner(undefined); setMoment("awaken"); },
       given: () => { music(undefined); setMoment("given"); },
-      leaderless: () => { play("whisper"); setLine({ who: "", text: t("lead.fell"), key: Math.random(), low: true }); },
-      faces: () => { music("dark"); setLine({ who: "", text: t("story.faces"), key: Math.random(), long: true }); },
-      herself: () => { if (at.current!.rose === 1) { play("whisper"); setLine({ who: "", text: t("story.herself"), key: Math.random(), long: true, low: true }); } },
+      leaderless: () => { play("whisper"); setLine({ text: t("lead.fell"), key: Math.random(), low: true }); },
+      faces: () => { music("dark"); setLine({ text: t("story.faces"), key: Math.random(), long: true }); },
+      herself: () => { if (at.current!.rose === 1) { play("whisper"); setLine({ text: t("story.herself"), key: Math.random(), long: true, low: true }); } },
       round: () => undefined,
       over: conclude,
-    }, about);
+    }, about, day);
     scene.current = s;
     stage.show(s);
     if (import.meta.env.DEV) Object.assign(window, { fight: { s, b: () => at.current } });
@@ -169,7 +171,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
   useEffect(() => { if (cut) { const x = setTimeout(() => setCut(undefined), 1150 / speed); return () => clearTimeout(x); } }, [cut]);
   useEffect(() => { if (line) { const x = setTimeout(() => setLine(undefined), line.long ? 5200 : 3200); return () => clearTimeout(x); } }, [line]);
   useEffect(() => { if (cry) { const x = setTimeout(() => setCry(undefined), 2200); return () => clearTimeout(x); } }, [cry]);
-  useEffect(() => { if (banner) { const x = setTimeout(() => setBanner(undefined), 1300); return () => clearTimeout(x); } }, [banner]);
+  useEffect(() => { if (banner) { const x = setTimeout(() => setBanner(undefined), 800); return () => clearTimeout(x); } }, [banner]);
   useEffect(() => { if (sure) { const x = setTimeout(() => setSure(false), 3000); return () => clearTimeout(x); } }, [sure]);
 
   const wake = () => {
@@ -191,7 +193,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
     const text = fill((raw("story.fallen") as string[])[2], { hero: first(who.name) });
     show(callUp(b, who.id));
     scene.current!.answer(who.id);
-    setLine({ who: "", text, key: Math.random(), long: true, low: true });
+    setLine({ text, key: Math.random(), long: true, low: true });
   };
 
   const mine = begun && !theirs && !b.over && !moment;
@@ -473,7 +475,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
       {lesson && !line ? <p className={`coach ${boss ? "low" : ""}`} key={lesson}>{t(`coach.${lesson}`)}</p> : hint && <p className="aim-text">{hint}</p>}
       {mine && !busy && <Plate b={b} tile={hover} name={nameOf} soon={soon} falls={under && later.units.find((u) => u.id === under.id)!.hp <= 0} />}
       {cry && !cut && <p key={cry.key} className="bubble cry" style={{ left: `${cry.x}%`, top: `${cry.y}%` }}>{cry.text}</p>}
-      {line && <div key={line.key} className={`boss-line ${line.long ? "long" : ""} ${line.low ? "low" : ""}`}>{line.who && <b>{line.who}</b>}<p className="prose">{line.text}</p></div>}
+      {line && <div key={line.key} className={`boss-line ${line.long ? "long" : ""} ${line.low ? "low" : ""}`}><p className="prose">{line.text}</p></div>}
       {cut && (
         <div key={cut.key} className={`cut-in ${cut.again ? "again" : ""}`} aria-live="polite" style={{ animationDuration: `${1.1 / speed}s` }}>
           <Portrait a={cut.a} size={cut.again ? 5 : 13} />

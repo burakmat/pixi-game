@@ -222,7 +222,7 @@ function emptyPlace(g: Game) {
   delete g.flags.theirs;
   delete g.flags.heir;
   if (g.pending.length > 1) return;
-  const friend = (a: Adventurer) => others(g).filter((b) => bondOf(g, a.id, b.id) >= BOND_FRIEND).sort((x, y) => bondOf(g, a.id, y.id) - bondOf(g, a.id, x.id))[0];
+  const friend = (a: Adventurer) => others(g).filter((b) => !b.questId && bondOf(g, a.id, b.id) >= BOND_FRIEND).sort((x, y) => bondOf(g, a.id, y.id) - bondOf(g, a.id, x.id))[0];
   // One a night. The first of them has been told already, over the grave.
   const f = g.fallen.filter((x) => x.cause === "battle" && x.who.cast && g.day - x.day <= 2 && !g.flags[`told:${x.who.id}`] && !g.pending.some((p) => p.t === "event" && p.hero === x.who.id)).sort((x, y) => (friend(y.who) ? 1 : 0) - (friend(x.who) ? 1 : 0))[0];
   if (!f) return;
@@ -230,7 +230,7 @@ function emptyPlace(g: Game) {
   const other = friend(f.who);
   const weapon = g.stash.find((i) => i.uid === f.weapon);
   if (weapon) g.flags.theirs = 1;
-  if (weapon && other && !other.questId && canWear(other, weapon)) g.flags.heir = 1;
+  if (weapon && other && canWear(other, weapon)) g.flags.heir = 1;
   g.pending.push({ t: "event", event: "emptyPlace", hero: f.who.id, other: other?.id });
 }
 /** Something that happens to the house, and to nobody in particular. */
@@ -499,7 +499,8 @@ function conclude(g: Game, q: Quest, r: Result) {
   if (grade === "ruin") g.rep = Math.max(0, g.rep + rep);
   const region = g.regions[q.region];
   const out: Outcome = { questId: q.id, kind: q.kind, region: q.region, title: q.title, boss: q.boss, hollowId: q.hollowId, tale: q.tale, owed: q.owed, sponsor: q.sponsor, rival: q.rival, win: r.win, grade, recalled: r.recalled, gold: r.gold, xp: r.xp, rep, item: r.items[0], people: [] };
-  if (lead) out.led = { name: lead.name, way: way!, found: way === "alone" && !!r.items.length || undefined };
+  // Whoever stayed to hold the road did not bring anybody home.
+  if (lead && r.stays !== lead.id) out.led = { name: lead.name, way: way!, found: way === "alone" && !!r.items.length || undefined };
   g.gold += r.gold;
   g.totals.gold += r.gold;
   g.stash.push(...r.items);

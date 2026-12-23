@@ -83,7 +83,8 @@ export function Hud({ busy }: { busy: boolean }) {
   const can = { board: isOpen(g, "board"), bar: isOpen(g, "bar"), book: isOpen(g, "book"), hall: isOpen(g, "hall"), world: isOpen(g, "world"), settings: true, talk: false };
   const open = (panel: PanelId) => {
     if (!can[panel]) return play("no"); play(panel === "book" ? "page" : "click");
-    set({ panel, focus: undefined });
+    // The news has been read by whoever is already busy with something else.
+    set({ panel, focus: undefined, dawn: undefined });
   };
   const end = () => {
     if (siege) return open("board");

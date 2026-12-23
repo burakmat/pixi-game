@@ -1,4 +1,4 @@
-import { Px } from "./px";
+import { noise, Px, type Rgb } from "./px";
 
 /** The same drawing, after something has happened to whoever is in it. */
 const again = (src: Px, f: Parameters<Px["each"]>[0]) => {
@@ -29,3 +29,23 @@ export const gilded = (src: Px) =>
     const vein = l > 0.16 && (x + Math.round(Math.sin(y / 5) * 2 + Math.sin(y / 2.3))) % 12 === 0;
     return vein ? [255, 216, 128] : l > 0.6 ? [150 + l * 90, 104 + l * 90, 44 + l * 70] : [24 + l * 120, 17 + l * 78, 26 + l * 56];
   });
+/** How many pictures it takes for somebody to be gone. */
+export const BURNS = 5;
+/** What is left of a drawing when `step` of its five parts have burned away, from the head down, with the edge still alight. */
+export function burnt(src: Px, step: number, edge: Rgb): Px {
+  const p = new Px(src.w, src.h);
+  p.data.set(src.data);
+  let top = src.h;
+  for (let i = 3; i < p.data.length; i += 4) if (p.data[i]) { top = Math.floor(i / 4 / p.w); break; }
+  const tall = Math.max(1, src.h - top);
+  const line = (step + 0.6) / (BURNS + 0.4) * 1.5;
+  for (let y = top; y < p.h; y++) for (let x = 0; x < p.w; x++) {
+    const i = (y * p.w + x) * 4;
+    if (!p.data[i + 3]) continue;
+    const at = noise(x >> 1, y >> 1, 5) * 0.5 + (y - top) / tall;
+    if (at < line) p.data[i + 3] = 0;
+    else if (at < line + 0.16) p.data.set([...edge, 255], i);
+    else for (let c = 0; c < 3; c++) p.data[i + c] *= 0.72 - step * 0.08;
+  }
+  return p;
+}

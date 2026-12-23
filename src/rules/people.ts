@@ -171,11 +171,11 @@ export function derive(a: Adventurer, mods: Mods = ownMods(a)): Derived {
 }
 
 export const maxHp = (a: Adventurer) => derive(a).hp;
-/** What they think of you, in four steps: dear friends ask for less, and people who have had enough ask for more, and then will not go. */
 /** Easy to win over, and hard to keep. The better somebody thinks of you, the less one more good night is worth. */
 export function warm(a: Adventurer, n: number) {
   a.loyalty = Math.max(0, Math.min(100, a.loyalty + (n > 0 ? n * Math.min(1, ((100 - a.loyalty) / 50) ** 2) : n)));
 }
+/** What they think of you, in four steps: dear friends ask for less, and people who have had enough ask for more, and then will not go. */
 export const standing = (a: Pick<Adventurer, "loyalty">): 0 | 1 | 2 | 3 => (a.loyalty > 75 ? 3 : a.loyalty > 50 ? 2 : a.loyalty > 25 ? 1 : 0);
 export const STANDING_PAY = [1.15, 1.15, 1, 0.9];
 

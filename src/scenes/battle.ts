@@ -4,6 +4,7 @@ import { MOVES, type Fx } from "../content/moves";
 import { ENEMIES } from "../content/world";
 import { t } from "../locale";
 import { adventurerFigure, enemyFigure, gilded, hollowed, shaded, type Figure } from "../pixel/doll";
+import { BURNS, burnt } from "../pixel/tints";
 import { keptFigure } from "../pixel/kept";
 import type { Px } from "../pixel/px";
 import { arena, ARENA_H, ARENA_W, groundPiece, SLIP_H } from "../pixel/scenery";
@@ -14,6 +15,7 @@ import type { Adventurer } from "../rules/types";
 import { Flourish } from "./flourish";
 import { Motes } from "./motes";
 import { glow, shades, silhouette, tex } from "./pix";
+import { Shine } from "./shine";
 import { calm, clamp01, rand, W, type Scene } from "./stage";
 
 export const TW = 48;
@@ -27,6 +29,8 @@ const tileAt = ([x, y]: [number, number]) => Math.max(0, Math.min(ROWS - 1, Math
 /** A box around a tile, as shares of the picture. The menus lay their buttons over it. */
 export const tileBox = (tile: number) => ({ left: ((BOARD_X + xOf(tile) * TW) / ARENA_W) * 100, top: ((BOARD_Y + yOf(tile) * TH) / ARENA_H) * 100, width: (TW / ARENA_W) * 100, height: (TH / ARENA_H) * 100 });
 
+/** How long somebody is only a white shape, in milliseconds. */
+const FLASH = 45;
 /** People are drawn two tiles tall. On the board they are a little less, so whoever stands behind can be seen. */
 const SIZE = 0.8;
 
@@ -76,14 +80,21 @@ class Body {
   private actLen = 1;
   private reach: [number, number] = [0, 0];
   private flashFor = 0;
+  /** How far a blow has pushed them, and which way. */
   private knock = 0;
+  private away: [number, number] = [0, 0];
   private breath = Math.random() * 7;
   private stride = 0;
   private fall = 0;
   hop = 0;
+  /** How much more light there is round this one than there should be. */
+  flame = 0;
   dead = false;
   fade = false;
   faded = false;
+  /** Burning up: for how long, and how many of the five pictures have gone by. */
+  private ash = 0;
+  burnt = 0;
   /** What it looks like when a flame has somebody in it. */
   halo?: Sprite;
   divine = false;
@@ -95,9 +106,13 @@ class Body {
   /** Stands in front of somebody who is being looked at. */
   veiled = false;
   private veil = 1;
+  private figure: Figure;
+  get cold() {
+    return this.faction === "dark" || this.faction === "undead";
+  }
 
-  constructor(readonly id: number, readonly side: 0 | 1, readonly faction: string | undefined, readonly boss: boolean, u: Unit, look: Look) {
-    const f = look.make();
+  constructor(readonly id: number, readonly side: 0 | 1, readonly faction: string | undefined, readonly boss: boolean, u: Unit, private look: Look) {
+    const f = (this.figure = look.make());
     this.dir = side === 0 ? 1 : -1;
     this.pos = foot(u.tile);
     [this.hp, this.maxHp, this.shield, this.ward, this.st] = [u.hp, u.maxHp, u.shield, u.ward, { ...u.st }];
@@ -162,12 +177,19 @@ class Body {
   face(x: number) {
     if (Math.abs(x - this.pos[0]) > 4) this.dir = x > this.pos[0] ? 1 : -1;
   }
-  struck(heavy: boolean) {
-    this.flashFor = heavy ? 130 : 80;
-    this.knock = Math.max(this.knock, heavy ? 6 : 3);
+  /** White for an instant, and then warm. They go the way the blow was going. */
+  struck(heavy: boolean, from?: [number, number]) {
+    this.flashFor = FLASH + 90;
+    this.knock = Math.max(this.knock, heavy ? 9 : 3);
+    const [dx, dy] = from ? [this.pos[0] - from[0], this.pos[1] - from[1]] : [-this.dir, 0];
+    const far = Math.hypot(dx, dy) || 1;
+    this.away = [dx / far, dy / far];
   }
   lit() {
     this.flashFor = 200;
+  }
+  get aglow() {
+    return this.flashFor > 0;
   }
   die() {
     this.dead = true;
@@ -175,12 +197,12 @@ class Body {
   }
   rise() {
     this.dead = this.fade = this.faded = false;
-    this.fall = 0;
+    this.fall = this.ash = this.burnt = 0;
     this.lean.rotation = 0;
     this.root.alpha = this.shadow.alpha = 1;
     this.lit();
   }
-  update(dt: number, clock: number) {
+  update(dt: number, clock: number, real: number) {
     let hop = 0;
     let sliding = false;
     const w = this.way[0];
@@ -209,10 +231,10 @@ class Body {
     // Wind up, snap forward, drift back.
     const push = !this.act ? 0 : p < 0.28 ? -0.14 * (p / 0.28) : p < 0.45 ? -0.14 + 1.14 * ((p - 0.28) / 0.17) : 1 - (p - 0.45) / 0.55;
     this.knock *= Math.exp(-dt / 70);
-    this.lean.x = Math.round(push * this.reach[0] - this.knock * this.dir);
+    this.lean.x = Math.round(push * this.reach[0] + this.knock * this.away[0]);
     const frozen = (this.st.stun ?? 0) > 0 || this.dead;
     const walking = !!w && !w.hop && !sliding;
-    let y = push * this.reach[1] - hop;
+    let y = push * this.reach[1] + this.knock * this.away[1] - hop;
     if (walking) {
       this.stride += dt;
       const up = Math.floor(this.stride / 90) % 2;
@@ -228,26 +250,26 @@ class Body {
       const swing = !this.act ? Math.sin(this.breath * 2.4) * 0.05 : p < 0.28 ? -1.1 * (p / 0.28) : p < 0.45 ? -1.1 + 2.5 * ((p - 0.28) / 0.17) : 1.4 * (1 - (p - 0.45) / 0.55);
       this.arm.rotation = this.armFlash!.rotation = this.hop ? -0.9 : swing;
     }
-    this.flashFor = Math.max(0, this.flashFor - dt);
-    this.flash.alpha = this.flashFor > 0 ? 0.85 : 0;
+    // By the clock on the wall, so it still ends while everything is held.
+    this.flashFor = Math.max(0, this.flashFor - real);
+    this.flash.alpha = this.flashFor > 90 ? 0.95 : 0;
     if (this.armFlash) this.armFlash.alpha = this.flash.alpha;
     const s = this.st;
     this.body.tint = s.slow || s.root ? 0x9cc4f0 : s.poison ? 0xb4e08c : s.weak ? 0xc0a4e0 : this.unseen ? 0x7c80a4 : this.spent ? 0xa49cb0 : 0xffffff;
+    if (this.flashFor > 0) this.body.tint = 0xffb090;
     if (this.arm) this.arm.tint = this.unseen ? 0x7c80a4 : this.spent ? 0xa49cb0 : 0xffffff;
     this.veil += ((this.veiled && !this.dead ? 0.32 : 1) - this.veil) * Math.min(1, dt / 70);
     this.lean.alpha = (s.hidden ? 0.45 : 1) * this.veil;
     this.bubble.visible = this.ward && !this.dead;
     if (this.ward) this.bubble.alpha = 0.75 + Math.sin(clock / 260) * 0.25;
-    if (this.fall) {
+    if (this.dead && this.fade) this.burn(dt);
+    else if (this.fall) {
       this.fall = Math.min(1, this.fall + dt / 380);
       const f = this.fall ** 2;
       this.lean.rotation = -this.dir * f * (Math.PI / 2) * 0.96;
       this.lean.y = -f * 5;
       this.shadow.alpha = 1 - f * 0.5;
-      if (this.fade && this.fall === 1) {
-        this.root.alpha = Math.max(0, this.root.alpha - dt / 700);
-        this.faded = this.root.alpha <= 0;
-      } else if (this.side === 0) this.body.tint = 0x9c8ca0;
+      if (this.side === 0) this.body.tint = 0x9c8ca0;
     }
     this.stars.forEach((x, i) => {
       x.visible = (s.stun ?? 0) > 0 && !this.dead;
@@ -255,6 +277,24 @@ class Body {
       x.position.set(Math.cos(a) * 9 - 1, -this.top + 1 + Math.sin(a) * 3);
     });
     this.drawBar(dt, clock);
+  }
+  /** What the dark sends does not lie down. It goes, from the head to the feet, with its edges alight. */
+  private burn(dt: number) {
+    this.ash += dt;
+    const step = Math.floor((this.ash - 60) / (this.boss ? 150 : 70));
+    this.lean.rotation = 0;
+    this.shadow.alpha = 1 - clamp01(this.ash / 420);
+    this.flash.alpha = step < 0 ? 1 : 0;
+    if (this.armFlash) this.armFlash.alpha = this.flash.alpha;
+    if (step < 0) return;
+    this.burnt = step + 1;
+    this.faded = step >= BURNS;
+    if (this.faded) return;
+    const edge = this.cold ? ([127, 224, 204] as const) : ([255, 138, 52] as const);
+    const gone = (k: string, p: Px) => tex(`burn:${this.cold}:${step}:${k}`, () => burnt(p, step, [...edge]));
+    this.body.texture = gone(`f:${this.look.key}`, this.figure.body);
+    this.body.tint = 0xffffff;
+    if (this.arm) this.arm.texture = gone(`w:${this.look.key}`, this.figure.weapon!);
   }
   /** At their feet, so nobody's face is behind somebody else's health. */
   private drawBar(dt: number, clock: number) {
@@ -335,6 +375,8 @@ export class BattleScene implements Scene {
   private floor = new Container();
   private grid = new Graphics();
   private lines = new Graphics();
+  /** Where something has burned, for as long as the round lasts. */
+  private scorch = new Graphics();
   private field = new Container();
   private bars = new Container();
   private over = new Container();
@@ -343,7 +385,7 @@ export class BattleScene implements Scene {
   private pieces = new Map<number, { k: string; s: Sprite; light?: Sprite }>();
   private bodies = new Map<number, Body>();
   private shots: Shot[] = [];
-  private texts: { t: BitmapText; life: number; vy: number }[] = [];
+  private texts: { t: BitmapText; life: number; vy: number; of?: number }[] = [];
   private later: { at: number; f: () => void }[] = [];
   private queue: { e: BattleEvent; b: Battle }[] = [];
   private busyFor = 0;
@@ -353,6 +395,11 @@ export class BattleScene implements Scene {
   private lamps = "";
   private clock = 0;
   private shake = 0;
+  /** Which way the last heavy blow was going. */
+  private kick?: [number, number];
+  private shine: Shine;
+  /** In real time, since the board was first seen. */
+  private age = 0;
   private freeze = 0;
   private dim = 0;
   private flourish = new Flourish();
@@ -374,12 +421,13 @@ export class BattleScene implements Scene {
   private grave = false;
   private region: Battle["region"];
 
-  constructor(public battle: Battle, private people: Adventurer[], private on: SceneWatcher, about?: string) {
+  constructor(public battle: Battle, private people: Adventurer[], private on: SceneWatcher, about?: string, private day = 1) {
     this.region = battle.region;
     this.root.scale.set(SCALE);
     const back = new Sprite(tex(`arena:${this.region}:${about ?? ""}`, () => arena(this.region, about)));
     this.night = new Graphics().rect(-20, -20, ARENA_W + 40, ARENA_H + 40).fill(0x0a0616);
     this.night.alpha = 0;
+    this.shine = new Shine(this.region, day, !!battle.dark);
     this.field.sortableChildren = true;
     // The board is a little darker than the country round it, and every other tile a little darker again.
     const plate = new Graphics();
@@ -387,7 +435,7 @@ export class BattleScene implements Scene {
     for (let x = 0; x <= COLS; x++) plate.rect(BOARD_X + x * TW - 0.5, BOARD_Y, 1, 5 * TH).fill({ color: 0x080614, alpha: 0.28 });
     for (let y = 0; y <= 5; y++) plate.rect(BOARD_X, BOARD_Y + y * TH - 0.5, COLS * TW, 1).fill({ color: 0x080614, alpha: 0.28 });
     if (battle.dark) this.gloom = new Sprite();
-    this.world.addChild(back, plate, this.floor, ...(this.gloom ? [this.gloom] : []), this.grid, this.air.root, this.night, this.lines, this.field, this.bars, this.flourish.root, this.motes.root, this.over);
+    this.world.addChild(back, plate, this.scorch, this.floor, ...(this.gloom ? [this.gloom] : []), this.grid, this.air.root, this.night, this.field, this.shine.root, this.lines, this.bars, this.flourish.root, this.motes.root, this.over);
     this.root.addChild(this.world);
     this.laid(battle);
     for (const u of battle.units) if (u.hp > 0) this.enter(u, u.side === 0 ? -1 : 1);
@@ -463,6 +511,8 @@ export class BattleScene implements Scene {
     old?.root.destroy({ children: true });
     old?.bar.destroy();
     const b = new Body(u.id, u.side, u.faction, u.boss, u, this.look(u));
+    // Nobody has remarked on it. It is there from the first night, and there is a little more of it every month.
+    if (u.side === 0 && u.who && this.people.some((p) => p.id === u.who && isKeeper(p))) b.flame = 0.1 + 0.5 * clamp01(this.day / 90);
     if (from && !u.door) {
       const [x, y] = b.pos;
       b.pos = [x + from * 120, y];
@@ -509,12 +559,12 @@ export class BattleScene implements Scene {
   private wait(ms: number, f: () => void) {
     this.later.push({ at: this.clock + ms, f });
   }
-  private say(text: string, x: number, y: number, color: number, size = 10, life = 750) {
+  private say(text: string, x: number, y: number, color: number, size = 10, life = 750, of?: number) {
     const s = new BitmapText({ text, style: { fontFamily: "hit", fontSize: size }, anchor: 0.5 });
     s.tint = color;
     s.position.set(Math.max(24, Math.min(ARENA_W - 24, x)), Math.max(26, y));
     this.over.addChild(s);
-    this.texts.push({ t: s, life, vy: -34 });
+    this.texts.push({ t: s, life, vy: -34, of });
   }
   announce(text: string, color: number, size: number, life: number) {
     const s = new BitmapText({ text, style: { fontFamily: "hit", fontSize: size }, anchor: 0.5 });
@@ -585,6 +635,7 @@ export class BattleScene implements Scene {
   private show(e: BattleEvent, b: Battle): number {
     switch (e.k) {
       case "round":
+        this.scorch.clear();
         this.on.round(e.n);
         return 0;
       case "turn":
@@ -611,19 +662,24 @@ export class BattleScene implements Scene {
         if (slow && (e.cause !== "fire" || e.n < x.maxHp * 0.2)) {
           this.say(String(e.n), cx + rand(-4, 4), cy - 14, slow, 11, 800);
           x.struck(false);
+          this.shine.spark(cx, cy, slow, 0.7);
           this.motes.burst(5, () => ({ x: cx + rand(-9, 9), y: cy + rand(0, 16), vy: rand(-50, -20), life: 480, size: 2, color: slow, add: true }));
           return e.cause === "dark" ? 60 : 130;
         }
-        x.struck(!!e.big);
         const by = e.from === undefined ? undefined : this.bodies.get(e.from);
+        x.struck(!!e.big, by?.pos);
         if (by && e.cause === "blow" && MOVES[this.lastUse]?.melee) this.flourish.slash(cx - by.dir * 5, cy, by.dir, e.flank ? 0xffe0a0 : by.side === 0 ? 0xf4ecdc : 0xffb4a0, e.big ? 1.45 : 1, rand(-0.5, 0.5));
         play(e.cause === "crash" || e.cause === "fall" ? "interrupt" : e.big ? "crit" : "hit");
         if (e.cause === "crash") this.say(t("fight.crash"), cx, cy - 32, 0xffe0b0, 10, 700);
         if (e.cause === "fall") this.say(t("fight.fall"), cx, cy - 32, 0xffe0b0, 10, 900);
-        this.say(String(e.n), cx + rand(-5, 5), cy - 16, ours ? 0xff7a64 : e.big ? 0xffd050 : 0xffffff, e.big ? 20 : 15, e.big ? 1050 : 850);
+        // Gold is for what settles something.
+        const dire = e.hp <= 0 || e.n >= x.maxHp * 0.45;
+        this.say(String(e.n), cx + rand(-5, 5), cy - 16, ours ? 0xff7a64 : dire ? 0xffd050 : 0xffffff, dire ? 20 : 15, dire ? 1050 : 850, e.to);
         this.motes.burst(e.big ? 14 : 7, () => ({ x: cx, y: cy, vx: rand(-80, 80), vy: rand(-90, 10), gravity: 260, life: rand(200, 480), size: rand(1, 2.6), color: e.big ? 0xffd888 : 0xf0c8a0 }));
         if (e.big) {
           this.shake = Math.max(this.shake, 4);
+          const [dx, dy] = by ? [cx - by.pos[0], x.pos[1] - by.pos[1]] : [0, 1];
+          this.kick = [dx / (Math.hypot(dx, dy) || 1), dy / (Math.hypot(dx, dy) || 1)];
           this.freeze = 55;
         }
         return this.using > 0 ? 55 : 130;
@@ -731,6 +787,7 @@ export class BattleScene implements Scene {
         if (x) {
           this.flourish.column(x.root.x, x.root.y, e.order === "mend" ? 0xffc070 : 0xff6a28, 22, 700);
           x.lit();
+          this.shine.spark(...x.chest, e.order === "mend" ? 0xffc070 : 0xff6a28, 2.2, 700);
         }
         return 260;
       }
@@ -758,9 +815,11 @@ export class BattleScene implements Scene {
         x.hp = 0;
         x.die();
         const u = b.units.find((v) => v.id === e.id);
-        x.fade = x.side === 1 && u?.bones === undefined;
+        // In the ring nobody dies of it.
+        x.fade = x.side === 1 && u?.bones === undefined && !u?.who?.startsWith("rival:");
         const [cx, cy] = x.chest;
-        const cold = x.faction === "dark" || x.faction === "undead";
+        const cold = x.cold;
+        if (x.fade) this.shine.spark(cx, cy, cold ? 0x7fe0cc : 0xff8a34, x.boss ? 3 : 1.1, x.boss ? 1100 : 480);
         this.motes.burst(x.boss ? 60 : 16, () => ({ x: cx + rand(-8, 8), y: cy + rand(-10, 16), vx: rand(-50, 50), vy: rand(-70, -6), gravity: cold ? -30 : 160, life: rand(400, 1100), size: rand(1.5, 3), color: cold ? 0x7fe0cc : 0xc8a888, add: cold }));
         this.shake = Math.max(this.shake, x.boss ? 12 : x.side === 0 ? 6 : 3);
         this.freeze = x.boss ? 380 : x.side === 0 ? 170 : 45;
@@ -772,6 +831,7 @@ export class BattleScene implements Scene {
           return 420;
         }
         if (x.side === 0) this.dim = 0.8;
+        else if (x.boss) { this.freeze = 520; this.watch(e.id, 1.35, 1100); if (!this.quiet) this.shine.flare(80); }
         else if (b.over === "win") { this.freeze = 520; this.watch(e.id, 1.2, 1100); }
         return x.side === 0 ? 420 : 150;
       }
@@ -826,6 +886,8 @@ export class BattleScene implements Scene {
         const x = this.bodies.get(e.id);
         if (!x) return 0;
         play("phase");
+        for (const n of this.texts) if (n.of === e.id) n.life = 0;
+        this.shine.spark(...x.chest, x.cold ? 0x7fe0cc : 0xff6a48, 3, 900);
         this.shake = 11;
         this.dim = 1.8;
         this.watch(e.id, 1.25, 1200);
@@ -892,6 +954,7 @@ export class BattleScene implements Scene {
         return 5600;
       }
       case "over":
+        this.shine.leave();
         if (e.result === "win") for (const x of this.bodies.values()) if (x.side === 0 && !x.dead && x.faction !== "human") x.hop = 1;
         play(e.result === "win" ? "good" : e.result === "loss" ? "bad" : "horn");
         if (e.result === "recalled") {
@@ -950,6 +1013,7 @@ export class BattleScene implements Scene {
       s.height = arrow ? 2 : 6;
       this.over.addChild(s);
       const [cx, cy] = x.chest;
+      if (!arrow) this.shine.spark(cx, cy, color, 0.9, 200);
       this.shots.push({ s, from: [cx + x.dir * 14, cy - 4], to, t: 0, ms: 160, arc: arrow ? 12 : 5, trail: arrow ? 0 : color });
     });
   }
@@ -959,8 +1023,18 @@ export class BattleScene implements Scene {
     const each = (ms: number, g: (s: [number, number]) => void) => spots.slice(0, 24).forEach((s, i) => this.wait(i * ms, () => g(s)));
     if (big) this.shake = Math.max(this.shake, 8);
     play("cast");
+    for (const s of spots.slice(0, 5)) this.shine.spark(s[0], s[1] - 12, color, big ? 2 : 1.6, big ? 480 : 240);
     switch (fx) {
-      case "fire": each(26, (s) => { f.column(s[0], s[1], 0xff7a28, 28, 560); spray(s, 140); }); break;
+      case "fire": {
+        // It starts where it was thrown and runs outwards.
+        const far = spots.map((s) => Math.hypot((s[0] - spots[0][0]) / TW, (s[1] - spots[0][1]) / TH));
+        spots.slice(0, 24).forEach((s, i) => this.wait(far[i] * 45, () => {
+          f.blaze(s[0], s[1], big ? 1.4 : 1);
+          this.scorch.rect(s[0] - TW / 2 + 1, s[1] - 20, TW - 2, TH - 2).fill({ color: 0x0c0810, alpha: 0.35 });
+          spray(s, 110, 5);
+        }));
+        break;
+      }
       case "ice": each(26, (s) => { f.spikes(s[0], s[1], 0x9cdcff, 5); spray(s, 50, 6); }); break;
       case "roots": each(26, (s) => { f.spikes(s[0], s[1], 0x54743c, 5); spray(s, 50, 5); }); break;
       case "quake": each(20, (s) => f.spikes(s[0], s[1], 0x8c7058, 3)); break;
@@ -977,6 +1051,26 @@ export class BattleScene implements Scene {
       const a = (i / 12) * Math.PI * 2;
       return { x: x + Math.cos(a) * 15, y: y + Math.sin(a) * 22, vx: Math.cos(a) * 7, vy: Math.sin(a) * 7, life: 420, size: 2, color, add: true };
     });
+  }
+  /** Who is carrying a light, and what else is burning. */
+  private glows(real: number) {
+    this.age += real;
+    const flick = (i: number) => (this.quiet ? 0 : Math.sin(this.clock / 130 + i * 2) * 0.02);
+    const first = this.age < 900 && !this.quiet;
+    let n = 0;
+    for (const b of this.bodies.values()) {
+      if (b.faded) continue;
+      const mine = b.side === 0;
+      const base = (mine ? 0.62 : 0.55) * (b.dead ? 0.25 : b.unseen ? 0.5 : 1);
+      const color = b.st.burn && !b.dead ? 0xff9040 : mine ? 0xffcf90 : 0x8498c8;
+      this.shine.lamp(`b${b.id}`, b.root.x, b.root.y - b.top * 0.45, color, b.divine ? 2 : mine ? 0.95 + b.flame : b.boss ? 0.95 : 0.62, base + (b.aglow ? 0.35 : 0) + flick(b.id), !first ? 0 : mine ? n++ * 90 : 450);
+    }
+    for (const [i, p] of this.pieces) if (p.light) this.shine.lamp(`p${i}`, p.light.x, p.light.y, 0xffa450, 1.25, (0.92 + flick(i) * 3) * this.shine.left);
+    (this.burning ?? this.battle).tiles.forEach((tile, i) => { if (tile.fire) this.shine.lamp(`t${i}`, foot(i)[0], foot(i)[1] - 8, 0xff8030, 0.6, (0.5 + flick(i) * 3) * this.shine.left); });
+    // The windows of the house, and the fires that are always kept in its yard.
+    if (this.region === "siege") for (const y of [94, 206]) this.shine.lamp(`w${y}`, 26, y, 0xffb060, 0.8, 0.7 * this.shine.left);
+    this.bars.alpha = Math.min(this.quiet ? 1 : clamp01((this.age - 450) / 300), this.shine.left);
+    this.shine.update(real);
   }
   private burning?: Battle;
   private weather(dt: number) {
@@ -999,6 +1093,8 @@ export class BattleScene implements Scene {
   }
 
   update(raw: number) {
+    // What the eye does goes on while everything on the board is held.
+    const real = raw;
     if (this.freeze > 0) {
       this.freeze -= raw;
       raw *= 0.12;
@@ -1043,7 +1139,9 @@ export class BattleScene implements Scene {
     for (const b of this.bodies.values()) {
       b.veiled = !watched.includes(b) && watched.some((w) => Math.abs(w!.pos[0] - b.pos[0]) < 26 && b.pos[1] - w!.pos[1] > 4 && b.pos[1] - w!.pos[1] < 40);
       if (this.gloom) b.unseen = this.lamps[tileAt(b.pos)] !== "1";
-      b.update(dt, this.clock);
+      const was = b.burnt;
+      b.update(dt, this.clock, real);
+      if (b.burnt !== was) this.motes.burst(b.boss ? 9 : 3, () => ({ x: b.pos[0] + rand(-10, 10), y: b.pos[1] - b.top * (1 - b.burnt / (BURNS + 1)) + rand(-4, 4), vx: rand(-10, 10), vy: rand(-52, -20), wave: 8, life: rand(400, 900), size: 2, color: b.cold ? 0x7fe0cc : 0xff8a34, add: true }));
       if (b.st.burn && !b.dead && Math.random() < dt / 60) this.motes.add({ x: b.chest[0] + rand(-9, 9), y: b.chest[1] + rand(0, 20), vy: rand(-50, -22), life: 480, size: 2, color: 0xff9a3c, add: true });
       if (b.st.poison && !b.dead && Math.random() < dt / 130) this.motes.add({ x: b.chest[0] + rand(-9, 9), y: b.chest[1] + rand(-6, 14), vy: rand(-24, -8), life: 620, size: 2, color: 0x9cd45c });
       if (b.halo) {
@@ -1060,6 +1158,7 @@ export class BattleScene implements Scene {
     }
     for (const p of this.pieces.values()) if (p.light) p.light.alpha = 0.42 + Math.sin(this.clock / 130 + p.s.x) * 0.05 + Math.sin(this.clock / 47) * 0.03;
     this.drawLights();
+    this.glows(real);
     this.flourish.update(dt);
     this.shots = this.shots.filter((s) => {
       s.t += dt / s.ms;
@@ -1086,16 +1185,18 @@ export class BattleScene implements Scene {
     this.air.update(raw);
     this.dim = Math.max(0, this.dim - raw / 700);
     this.night.alpha = Math.min(0.6, this.dim * 0.55);
-    this.shake *= Math.exp(-raw / 90);
-    this.look2.left -= raw;
+    this.shake *= Math.exp(-real / 90);
+    this.look2.left -= real;
     const goal = this.look2.left > 0 ? this.look2 : { x: ARENA_W / 2, y: ARENA_H / 2, z: 1 };
-    const ease = Math.min(1, raw / (this.look2.left > 0 ? 110 : 200));
+    const ease = Math.min(1, real / (this.look2.left > 0 ? 110 : 200));
     for (const k of ["x", "y", "z"] as const) this.cam[k] += (goal[k] - this.cam[k]) * ease;
     const z = this.cam.z < 1.004 ? 1 : this.cam.z;
     const pan = (c: number, size: number) => Math.min(0, Math.max(size * (1 - z), size / 2 - c * z));
     const jolt = this.shake < 0.3 || this.quiet ? 0 : this.shake;
     this.world.scale.set(z);
-    this.world.position.set(pan(this.cam.x, ARENA_W) + rand(-1, 1) * jolt, pan(this.cam.y, ARENA_H) + rand(-1, 1) * jolt * 0.6);
+    if (!jolt) this.kick = undefined;
+    const [jx, jy] = this.kick ? this.kick.map((k) => k * Math.cos(this.age / 14)) : [rand(-1, 1), rand(-1, 1) * 0.6];
+    this.world.position.set(pan(this.cam.x, ARENA_W) + jx * jolt, pan(this.cam.y, ARENA_H) + jy * jolt);
   }
   /** Everything on the ground that tells you something. */
   private drawLights() {
@@ -1108,12 +1209,12 @@ export class BattleScene implements Scene {
       if (edge) g.rect(x + 1.5, y + 1.5, TW - 3, TH - 3).stroke({ color, width: 1, alpha: edge });
     };
     for (const i of l.marked ?? []) {
-      box(i, 0xe0402c, 0.2 + beat * 0.14, 0.8);
+      box(i, 0xff4c34, 0.3 + beat * 0.18, 1);
       const [x, y] = [BOARD_X + xOf(i) * TW, BOARD_Y + yOf(i) * TH];
       for (let k = 0; k < 4; k++) g.moveTo(x + 4 + k * 12, y + TH - 4).lineTo(x + 4 + k * 12 + 8, y + 4);
       g.stroke({ color: 0xff6a48, width: 1, alpha: 0.35 });
     }
-    for (const i of l.walk ?? []) box(i, 0x7cb4e8, 0.2, 0.5);
+    for (const i of l.walk ?? []) box(i, 0x8cc4ff, 0.3, 0.75);
     for (const i of l.aim ?? []) box(i, l.kind === "help" ? 0x9ce08c : 0xffb040, 0.16 + beat * 0.1, 0.85);
     for (const i of l.area ?? []) box(i, l.kind === "help" ? 0x9ce08c : 0xffc860, 0.42, 1);
     if (l.path?.length) {

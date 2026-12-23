@@ -127,6 +127,10 @@ wait for them, but what only a dead boss could have told you is told when it is 
   (`src/screens/Staged.tsx`, `src/scenes/reveal.ts`) and not a letter over the hall.
 - **Two of her.** After the fight on the grave there are two, and the player takes one of them by the hand. Nothing says how to tell them apart: one of them breathes, and Aeris
   has never been cold. Both ways she comes home. If you took the wrong hand she saw it, and says so on the last evening.
+- **The board is as bright as whoever is standing on it** (`src/scenes/shine.ts`). One layer is multiplied over the ground and the
+  people: a dim colour for the country, darker every month, and a pool of light for each of yours, each brazier and each fire. Theirs is
+  smaller and cold. A fight opens in the dark with yours lit one by one, and closes with only what your people are carrying. There is more light
+  round you than round anybody else, and more of it every month. Nobody in the game says so.
 - **Lights on the hills.** From the tenth month the stars go out, and what gold is for is twelve fires, one hill after another. Each weakens the last night, and every two give one country its light back.
 
 ## Beyond the door
