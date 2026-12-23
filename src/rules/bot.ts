@@ -2,7 +2,7 @@ import { EVENTS } from "../content/events";
 import { ITEMS } from "../content/items";
 import { SKILL_TREE } from "../content/people";
 import { ANSWERS, RIGHT_ANSWER } from "../content/story";
-import { finish, odds, startBattle } from "./battle";
+import { finish, odds, startBattle, startLate } from "./battle";
 import { canEndDay, delveDeeper, delveLeave, endDay, finishBattle, newGame, payroll, send } from "./days";
 import { checkBonus, checkDc, checker, checkOdds, choiceOpen, partyOf, resolveEvent } from "./events";
 import { askingPrice, bannerSlots, build, buy, canWear, cleanse, equip, hang, hire, learn, roomCost, takePath, rosterCap, shopPrice } from "./guild";
@@ -114,7 +114,7 @@ function resolve(g: Game, skill: number) {
   if (p.t === "battle") {
     const q = g.active.find((x) => x.id === p.questId)!;
     const last = q.kind === "boss" || q.kind === "siege";
-    const b = finish(startBattle(setupFor(g, q, partyOf(g, q))), skill > 0, last ? 0 : 1, skill === 0);
+    const b = finish((q.late ? startLate : startBattle)(setupFor(g, q, partyOf(g, q))), skill > 0, last ? 0 : 1, skill === 0);
     return void finishBattle(g, q.id, b);
   }
   if (p.t === "delve" && !p.event) {

@@ -134,7 +134,7 @@ board, the map, travel by days, Grubfang and its shaman, warrior skills (Shield 
 | Health, damage and hit formulas from the file | Its ideas (steps, places, points), with numbers of our own | Theirs were written for lines that hit each other by turns, and these fights are on a board |
 | The guild is run by one helper | Kirel explains, and has a secret; Aeris is one | The first file's guide is a friend, and the bard at the bar was already there |
 | 9 gear slots | Six: weapon, helm, armour, boots, two trinkets | Nine was busywork, three was nothing to look for |
-| Broke = nothing happens | Three unpaid days in a row ends the guild | Clear stakes, with room to recover |
+| Broke = nothing happens | Three unpaid days in a row ends the guild. Once, Mavren pays the third himself | Clear stakes, with room to recover |
 | Corruption 100 = TODO | They walk out at night and become the Hollow | See pillar 2 |
 
 ## Shape of a run

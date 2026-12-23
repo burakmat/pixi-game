@@ -163,7 +163,7 @@ function Detail({ g, q, party, own, setOwn, onBack, onBest, onGo }: { g: Game; q
   const late = !canSend(g, q);
   const hero = q.hero ? g.roster.find((a) => a.id === q.hero) : undefined;
   // They would win it every time, and this one is not news until you say so.
-  const news = useMemo(() => danger === "sure" && plain(g, q, people), [danger, g, q, party.join()]);
+  const news = useMemo(() => plain(g, q, people), [g, q, party.join()]);
   const team = useMemo(() => (q.kind === "tourney" ? ringTeam(g, q) : []), [q]);
   const hollow = q.hollowId ? g.hollows.find((h) => h.id === q.hollowId) : undefined;
   const counts = Object.entries(q.enemies.reduce<Record<string, number>>((m, e) => ({ ...m, [e]: (m[e] ?? 0) + 1 }), {}));

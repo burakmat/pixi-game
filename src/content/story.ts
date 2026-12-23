@@ -55,7 +55,7 @@ export const BEATS: Beat[] = [
   { event: "greatTable", day: night(11, 2) },
   { event: "aerisAsks", day: night(12, 2), when: (g) => !!g.flags.told },
   { event: "aerisFinds", day: night(12, 2), when: (g) => !g.flags.told },
-  { event: "sheWalksHome", day: night(13, 1), when: (g) => !g.bosses.includes("her") && !g.active.some((q) => q.boss === "her") },
+  { event: "sheWalksHome", day: night(13, 1), when: (g) => !g.bosses.includes("her") && !g.seen.includes("bringHerHome") && !g.active.some((q) => q.boss === "her") },
   { event: "twelfth", day: night(13, 2) },
   { event: "fears", day: night(13, 4), hero: "home" },
   { event: "lastEvening", day: night(13, 5) },

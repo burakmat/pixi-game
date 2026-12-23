@@ -45,8 +45,8 @@ export interface Bout {
   horn?: boolean;
   /** How long that needs, if it is not only a place name. */
   wait?: number;
-  /** They were doing so well. */
-  late?: boolean;
+  /** A fight that is already under way. */
+  from?: Battle;
   /** Can an ember give someone a second turn yet? */
   again?: boolean;
   done(b: Battle): void;
@@ -55,10 +55,13 @@ export function Fight({ questId }: { questId: string }) {
   const g = useRef(useStore().game!).current;
   const q = g.active.find((x) => x.id === questId)!;
   const setup = useRef(setupFor(g, q, partyOf(g, q))).current;
-  return <Bout setup={setup} name={questName(g, q)} horn={q.kind === "hunt" || q.kind === "tale"} again={isOpen(g, "again")} done={(b) => concludeBattle(questId, b)} late={q.late} wait={q.late ? 1900 : undefined}
-    where={q.late ? t("ui.late") : q.kind === "siege" ? t("ui.siegeOpen") : q.kind === "raid" ? t("ui.raidOpen") : q.kind === "tourney" ? t("ring.open") : t("ui.arrived", { region: t(`region.${q.region}`) })} />;
+  const from = useMemo(() => (q.late ? startLate(setup) : undefined), []);
+  // If the first round was already the wrong one, nothing had been going well.
+  const late = !!from && from.round > 1;
+  return <Bout setup={setup} name={questName(g, q)} horn={q.kind === "hunt" || q.kind === "tale"} again={isOpen(g, "again")} done={(b) => concludeBattle(questId, b)} from={from} wait={late ? 1900 : undefined}
+    where={late ? t("ui.late") : q.kind === "siege" ? t("ui.siegeOpen") : q.kind === "raid" ? t("ui.raidOpen") : q.kind === "tourney" ? t("ring.open") : t("ui.arrived", { region: t(`region.${q.region}`) })} />;
 }
-export function Bout({ setup, name, where, horn, wait = 750, again = false, late = false, done: tell }: Bout) {
+export function Bout({ setup, name, where, horn, wait = 750, again = false, from, done: tell }: Bout) {
   const people = useRef([...setup.party, ...(setup.reserve ?? []), ...[setup, ...(setup.later ?? [])].flatMap((w) => w.hollows ?? [])]).current;
   const [version, redraw] = useReducer((n: number) => n + 1, 0);
   const [begun, setBegun] = useState(false);
@@ -80,7 +83,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, late
   const [moment, setMoment] = useState<"fallen" | "awaken" | "given">();
   const [learned, setLearned] = useState<Lesson[]>(() => JSON.parse(kept(LEARNED) ?? "[]") as Lesson[]);
   const at = useRef<Battle>(undefined);
-  at.current ??= late ? startLate(setup) : startBattle(setup);
+  at.current ??= from ?? startBattle(setup);
   const b = at.current;
   const past = useRef<Battle[]>([]);
   const scene = useRef<BattleScene>(undefined);

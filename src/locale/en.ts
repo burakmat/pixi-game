@@ -94,7 +94,7 @@ export const en = {
     goblin: "Goblin", goblinShield: "Goblin shieldbearer", slinger: "Goblin slinger", shaman: "Bog shaman", wolf: "Wolf", boar: "Tusked boar", spider: "Thorn spider", skeleton: "Skeleton", boneArcher: "Bone archer", ghoul: "Ghoul", wraith: "Wraith",
     bandit: "Bandit", crossbow: "Crossbow", brute: "Brute", iceWolf: "Ice wolf", raider: "Raider", yeti: "Yeti", frostWitch: "Frost witch", cultist: "One who hums", hollow: "Hollow knight", gazer: "Gazer",
     grukthak: "Gruk'thak Bone-Eater", barrowKing: "The Barrow King", redLedger: "The Red Ledger", door: "The door",
-    digger: "The Digger", lampwright: "The Lamplighter", daykeeper: "The Day-Counter", chosen: "The Candidate", oldBearer: "The One Before", lucan: "Lucan Verros", choir: "The Choir", her: "What wears her face", fear: "The World's Fear", you: "You, as it would have been",
+    digger: "The Digger", lampwright: "The Lamplighter", daykeeper: "The Day-Counter", chosen: "The Candidate", oldBearer: "The One Before", lucan: "Lucan Verros", fourFaces: "Your own four faces", choir: "The Choir", her: "What wears her face", fear: "The World's Fear", you: "You, as it would have been",
   },
   danger: { sure: "They will manage", good: "Good odds", even: "Even odds", bad: "Poor odds", doom: "Hopeless" },
   goal: { walk: "W A S D to walk, or point at the floor. E speaks to whoever is near.", learn: "{name} has something to learn. Open the guild book.", build: "There is gold in the box. Put some of it into the hall." },

@@ -39,7 +39,9 @@ export const lendable = (g: Game): Adventurer[] => g.fallen.filter((f) => f.caus
 
 /** From this night on, if one of yours falls and you are there, you will find that you know what to say. */
 const VOICE_FROM = 15;
-export const mayCall = (g: Game) => g.day >= VOICE_FROM && !g.flags.calledUp && !g.seen.includes("wishRaise");
+export const mayCall = (g: Game) => g.day >= VOICE_FROM && !g.flags.calledUp
+  // Asked already, or Aeris is not at home to open the door to you afterwards.
+  && !["wishRaise", "aerisAsks", "aerisFinds"].some((e) => g.seen.includes(e));
 /** What it costs, each time. */
 function spoken(g: Game) {
   g.flags.flame = flame(g) + 1;

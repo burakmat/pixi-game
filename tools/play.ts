@@ -15,7 +15,7 @@ await shoot(async (page, snap) => {
   let sat = "";
   let seats = 0;
   let idle = 0;
-  const purse = async () => page.evaluate(() => { const g = (window as any).hearth.getState().game; return { gold: g.gold as number, people: (g.roster.length - 1) as number }; });
+  const purse = async () => page.evaluate(() => { const g = (window as any).hearth.getState().game; return { gold: g.gold as number, people: (g.roster.length - 1) as number, spare: g.gold > Math.max(1000, 4 * g.roster.reduce((n: number, a: any) => n + (a.wage ?? 0), 0)) }; });
   /** Points, skills, gear and rooms, the way anybody would after a good night. */
   const grow = async () => {
     if (await has(".spot-book")) {
@@ -33,14 +33,14 @@ await shoot(async (page, snap) => {
       }
       await page.keyboard.press("Escape");
     }
-    if ((await has(".spot-fire:not(.kindle)")) && (await purse()).gold > 1000) {
+    if ((await has(".spot-fire:not(.kindle)")) && (await purse()).spare) {
       await page.keyboard.press("r"); await page.waitForSelector(".tabs");
       const build = page.locator(".panel .btn.ember:not([disabled])");
       if (await build.count()) await build.last().click();
       const friends = page.locator(".tabs button").nth(1);
       if ((await page.locator(".tabs button").count()) > 1) {
         await friends.click();
-        if ((await has(".friends")) && (await build.count()) && (await purse()).gold > 1000) { await build.first().click(); await once(`friends-${await page.locator(".rank").count()}`); }
+        if ((await has(".friends")) && (await build.count()) && (await purse()).spare) { await build.first().click(); await once(`friends-${await page.locator(".rank").count()}`); }
         const guild = page.locator(".tabs button:has(.hot)");
         if (await guild.count()) { await guild.first().click(); while (await has(".branches .btn")) await page.locator(".branches .btn").last().click(); await once(`guild-${await page.locator(".branches .got").count()}`); }
       }
@@ -125,7 +125,7 @@ await shoot(async (page, snap) => {
           const danger = (await has(".danger")) ? await page.locator(".danger").getAttribute("class") : "";
           const siege = !(await has(".detail > .link"));
           const go = page.locator(".detail > .btn");
-          if ((siege || !danger || /sure|good/.test(danger)) && (await go.isEnabled())) { await go.click(); if (siege) return; n = -1; }
+          if ((siege || !danger || /sure|good|own/.test(danger)) && (await go.isEnabled())) { await go.click(); if (siege) return; n = -1; }
           else await page.click(".detail > .link");
         }
         await page.keyboard.press("Escape");

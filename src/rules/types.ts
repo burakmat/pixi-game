@@ -196,9 +196,9 @@ export interface DayReport {
   taken?: number;
   /** Somebody who has never been out, and has black under the nails. */
   stained?: string;
-  /** The month that began tonight, when it is not worth stopping for. */
   /** Mavren has paid them himself. */
   lent?: boolean;
+  /** The month that began tonight, when it is not worth stopping for. */
   month?: number;
   /** Kirel's person is back, and it went as it did the last time. */
   spied?: { event: string; rival: RivalId };
