@@ -58,7 +58,7 @@ export const storyEvents: Record<string, Scene> = {
     ["\"O kesiği kim attı?\"", "Cevabı fazla gecikiyor. \"O şey,\" diyor Kirel. \"Karanlıktaki. Herkese öyle söylüyorum.\" Sonra küreği alıyor, eve kadar önünden yürüyor ki yüzünü görmeyesin."]] },
 
   // ---- Two: the flame ----
-  atTheDoor: { title: "Kendi kapında", text: "Uyumamış, seni beklemiş. Bir lamba, mavi yeni, bir tabağın altında yemeğin. \"Sırılsıklamsın,\" diyor Aeris. Diz çöküp çizmenin bağını çözüyor, bacağın yüzünden, dört yıldır her gece yaptığı gibi. Saçında bir beyaz tel var. Onda olabileceğini bilmiyordun.\n\n\"Bir hâlin var,\" diyor. \"Ne dedi sana?\" Ormanda üstünde adı yazan bir taş duruyor. Başını kaldırmış, sana bakıyor. Bu o. Baştan aşağı o.", c: [
+  atTheDoor: { title: "Kendi kapında", text: "Uyumamış, seni beklemiş. Bir lamba, mavi yeni, bir tabağın altında yemeğin. \"Sırılsıklamsın,\" diyor Aeris. Diz çöküp çizmenin bağını çözüyor, bacağın yüzünden, dört yıldır her gece yaptığı gibi. Saçında bir beyaz tel var. Onda olabileceğini bilmiyordun.\n\n\"Ormandan döndüğünden beri bir hâlin var,\" diyor. \"Ne dedi sana?\" Ormanda üstünde adı yazan bir taş duruyor. Başını kaldırmış, sana bakıyor. Bu o. Baştan aşağı o.", c: [
     ["Anlat", "Hepsini söylüyorsun. Bağ parmaklarında, öyle kalıyor. \"Yok,\" diyor bir süre sonra, sanki biri bir şey ikram etmiş gibi. \"Üşüyordum. Çok üşüdüğümü hatırlıyorum, sonra sen adımı söyledin.\" Sabah ekmek var, dilimleri dümdüz kesmiş. \"Bilmek istiyorum,\" diyor. \"Ne çıkarsa çıksın. Benden önce öğrenmeyeceksin.\""],
     ["\"Hiç. Kar yağıyor işte.\"", "\"Gel yat o zaman,\" diyor Aeris. Uzanıp nefesini dinliyorsun. Sen dinlediğinde nefes alıyor. Bunu nereden bildiğini bilmiyorsun."]] },
   oneTable: { title: "Herkes neyi sakladı", text: "Kirel onlara öğrendiğini söylemiş. Hepsi aynı masada, kapı kapalı, Aeris kuyuda. Kimse bir şey koymamış.\n\n\"O sabah yolda elini tuttum,\" diyor Braneth. \"Nabza bakarım hep. Alışkanlık.\" Başparmağına bakıyor. \"Soğuktandır dedim kendime.\" Mavren atları tutuyordu. \"Beşinizi girerken saydım,\" diyor. \"Beşinizi çıkarken saydım. Biri de hâlâ içerideydi. O hesap hiç tutmadı. Her gece baştan yapıyorum.\" Solira'nın gözleri kapalı. \"Elle değil, tek kelimeyle yapılan bir iş vardır,\" diyor. \"Okumuştum. Hiçbir insan yapamadı diye okumuştum. Üstünde gördüm onu, camda kırağı görür gibi. Eve gittim, unutmak için uğraştım.\" Artık kapıya bakmıyorlar. Sana bakıyorlar.", c: [
@@ -77,8 +77,11 @@ export const storyEvents: Record<string, Scene> = {
     ["\"Neyin sırası, Oswald?\"", "\"Siz söylersiniz diye umuyordum,\" diyor. \"Türküde adı geçen sizsiniz.\" Deriyi sana bırakıyor. Alışkanlıktan kendi adına bir makbuz imzalıyor, onu da yırtıyor."],
     ["Loncanı listeden sil", "Onun kalemiyle siliyorsun. Mürekkebin kurumasını izliyor. \"Böyle olmuyor bu,\" diyor Oswald. \"Ama birinin yaptığını gördüğüme çok sevindim.\""]] },
   candidate: { title: "Büyüttükleri", text: "Zırhın içinden çıkan Aday on dokuz yaşında. Miğferini çıkarmışlar, altında sakalı yeni terlemiş bir yüz, saç dibine kadar kara. Taht onu altı yaşında satın almış. Eline kılıç vermişler, her sabah sütüne biraz karanlık katıp nasıl dayandığına bakmışlar. Başlangıçta kırk kişilermiş.\n\n\"Ben bir ay olacaktım,\" diyor. Terbiyeli. Bugüne kadar not tutmayan kimseyle konuşmamış. \"Bir yer boş dediler, beni oraya koyacaklardı. Ondan sonra hiç korkmayacaksın dediler.\" Sana bakıyor, sonra bacağına. Yüzündeki bütün kaygı gidiyor. O kara haliyle yerden kalkıp önünde eğiliyor. Niye, söylemiyor.", c: [
-    ["Onu eve al", "Masada yemek yemeyi bilmiyor. Aeris gösteriyor. Burası çok aydınlık, diyor. Senin yanın hep böyle sıcak mı, onu soruyor."],
+    ["Onu eve al", "Adı Orrin'miş. Kırk kişilermiş, hepsinin adı Orrin'miş. Masada yemek yemeyi bilmiyor, Aeris gösteriyor. Senin yanın hep böyle sıcak mı, diye soruyor."],
     ["Taht'a bir haberle geri yolla", "Haberin parasını ödüyorlar. Haberde listeyi gördüğün yazıyor. Çocuğun önünde eğildiği yazmıyor, sen de kimseye söylemiyorsun."]] },
+  supperForTwo: { title: "İki kişilik sofra", text: "Kimi dışarıda, kimi uyuyor. Uzun masanın ucunda bir siz varsınız, bir de lamba. Senin tabağın boş. Onunki dolu, çoktan soğumuş. Deminden beri keçiden konuşuyorsunuz.\n\n\"Her gece ona bakıyorsun,\" diyor Aeris. \"Başka şeylerden konuşuyorsun, ona bakıyorsun.\" Tabağı kenarından tutup çeviriyor. \"Unutuyorum işte. Beğenmediğimden değil. Ben yaptım.\" Kaşığı alıp bekliyor, birinin haydi demesi gerekirmiş gibi.", c: [
+    ["Yemesini iste", "Hepsini yiyor, son havuca kadar, gözü sende. Tuzu az olmuş, diyor. Sevinçten bağırabilirsin. Gece uyanıyorsun. Kuyunun başında biri var, kovayı indirip çekiyor, indirip çekiyor, başka bir şey duyulmasın diye. Sabah sana iyi uyudun mu diye soruyor."],
+    ["Tabağını önüne çek, sen ye", "Soğumuş, yine de çok güzel. \"Oldu,\" diyor Aeris. \"Şimdi ödeştik.\" O günden sonra her akşam iki tabak koyuyor, biri görünsün diye. Masada kimse anlamıyor. Kirel anlıyor."]] },
   legGrows: { title: "Dizin üstü", text: "\"Bir bakayım,\" diyor Braneth. Daha önce hiç istememişti. Bir lamba getirmiş, bir de testere, testereyi arkasında tutuyor. Dört yıl dizine kadardı. Şimdi bir karış üstünde. Avucunu karanın üstüne koyuyor, çekiyor, avucuna bakıyor.\n\n\"Ben insanlardan karanlık kestim,\" diyor. \"Islaktır, kokar. Evde kimse olmayınca öyle olur. Bu öyle değil.\" Duvarı dinler gibi kulağını bacağına dayıyor. \"Bu kuru. Temiz. Güneşte kalmış taş gibi sıcak.\" Takkesini çıkarıyor. Öğle'nin rahibi o. Ömrünün her günü, elini güneşte kalmış bir taşa koyup dua eder. \"Takkemi niye çıkardım, bilmiyorum,\" diyor Braneth.", c: [
     ["\"Testereyi kaldır.\"", "İrkiliyor. Elinde olduğunu unutmuş. O gece ateş öyle yükseliyor ki sıraları geri çekiyorlar. Bacağın hiç ağrımıyor. Bu daha kötü."],
     ["\"İstiyorsan dua et.\"", "Usulünce yapıyor, diz çöküp gözlerini kapatarak. Evdeki herkes sabaha kadar deliksiz uyuyor. \"Cevap geldi,\" diyor kahvaltıda. Sesi seninkiymiş."]] },
@@ -210,7 +213,7 @@ export const story = {
     ["Öğle ayı", "Yılın ortası. Lambalar üçte yakılıyor."],
     ["Terazi ayı", "Taht'ta biri seni tartıyor."],
     ["Türkü ayı", "Artık her handa söylüyorlar, hepsi aynı yerde duruyor."],
-    ["Duman ayı", "Sönmeye başladılar.", "Üç. Sönüş"],
+    ["Duman ayı", "Hiç rüzgâr yok. Geceleri herkes avlusunda duruyor, ne beklediğini söyleyen yok.", "Üç. Sönüş"],
     ["Bıçak ayı", "Gökte birkaç ışık kaldı. Herkes saymayı öğrendi."],
     ["Mezar ayı", "Bahar ne zaman diye soran yok."],
     ["Adı olmayan ay", "Bir adı vardı. Birinin söylemesi gerekecek."],
@@ -286,6 +289,8 @@ export const story = {
     wrong: "Eli sıcak, elini kavrıyor. Nefesini veriyor. Öyle memnun ki. Sonra boynunda bir bıçak, bıçağın öbür ucunda Aeris.\n\n\"Nefes alan oydu,\" diyor Aeris. Bıçağı silerken yüzüne bakmıyor.",
     evening: { knew: "\"Nefes alıyordu,\" diyor Aeris bir süre sonra, kimseye bakmadan, tabağına gülüyor.", wrong: "\"Onun elini tuttun,\" diyor Aeris bir süre sonra. \"Kızgın değilim. Gördüğümü bil istedim.\"" },
   },
+  supper: { ate: "\"Bu sefer içimde kalıyor,\" diyor Aeris, yalnız senin duyacağın kadar. O gece uyanık olduğunu bildiğini bilmiyordun.", leftIt: "\"Bundan sonra kendi tabağına bak,\" diyor Aeris, ekmeğin son parçasıyla tabağı sıyırıyor." },
+  newArmour: "Mareşalin sandalyesinin arkasında yeni bir beyaz zırh duruyor, siperliği inik. Elleri çok küçük.",
   /** What the house is afraid of, said into the dark while the day turns. */
   murmur: {
     any: ["Benim suçumdu, onlar da biliyor.", "Mahzen. Bu yaşta, hâlâ.", "Gittiğimi kimse fark etmeyecek.", "Bahçe kapısını açık bıraktım.", "Adımı duyacağım, döneceğim.", "Yalnızca nazik davranıyorlar.", "Ya iyi günler bunlarsa.", "Biri soracak, ben de söyleyeceğim."],

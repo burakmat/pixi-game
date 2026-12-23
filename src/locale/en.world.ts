@@ -55,6 +55,8 @@ export const world = {
     delve: "No fight. Go room by room, and get out before your luck does.", hollow: "They still have their weapon, and they still know your people.",
     tourney: "Blunt edges, a rope, and a crowd. Nobody dies of it, and wounds are light. The winner takes the purse, and some of the other side's name.",
     raid: "Whoever is home answers the door. Nobody can be called back.",
+    owedBeast: "A farmer saw it at the edge of his field, after dark. Something was stuck in its side, and swung when it walked, and he knew whose it was.",
+    owedBare: "A farmer saw it at the well, after dark. He says that it was in no hurry.",
     owed: "A farmer saw it at the well, after dark. It had something with it that it did not have before, he says, and it was holding it the right way round.",
   },
   room: {

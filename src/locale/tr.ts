@@ -69,7 +69,7 @@ export const tr = {
     blood: ["Birinin sözü geçiyor. Biri düştükçe kalanlar daha sert vuruyor.", "Başlarında {name} var. Biri düştükçe ötekiler sertleşiyor"],
     fell: "Artık onlara ne yapacaklarını söyleyen yok.",
   },
-  fight: { own: "Kendi adamı", laststand: "Son direniş", notyet: "Daha değil", sworn: "Darbeyi {name} aldı", wave: "Daha geliyorlar", recall: "Geri çekilin", broken: "Kırıldı!", rise: "Bu gece değil", bones: "Yine kalktı", crash: "Çarptı", fall: "Düştü", warded: "Savuşturdu", up: "Kalkıyor", stand: "Kalk" },
+  fight: { own: "Kendilerinden biri", laststand: "Son direniş", notyet: "Daha değil", sworn: "Darbeyi {name} aldı", wave: "Daha geliyorlar", recall: "Geri çekilin", broken: "Kırıldı!", rise: "Bu gece değil", bones: "Yine kalktı", crash: "Çarptı", fall: "Düştü", warded: "Savuşturdu", up: "Kalkıyor", stand: "Kalk" },
   move, status, ground, does, area, fightUi: { ...fightUi, drink }, coach, mod,
   difficulty: { gentle: "Yumuşak", true: "Gerçek", grim: "Amansız" },
   difficultyText: { gentle: "Düşman zayıf, kazanç bol. Düşen çoğu zaman yine kalkar.", true: "Hikâye nasıl anlatılmalıysa öyle.", grim: "Düşman güçlü, düşenlerin yarısı kalkmaz." },

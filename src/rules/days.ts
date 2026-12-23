@@ -176,7 +176,9 @@ export function endDay(g: Game): boolean {
   const before = g.pending;
   g.pending = [];
   const raided = RAID_DAYS.includes(g.day) && raid(g);
-  const told = raided || tellStory(g) || powersCall(g) || (before.length < 2 && confide(g));
+  // Everybody has a story of their own, and the house has some too. Left to themselves the people would talk every night.
+  const evening = () => g.day >= (g.flags.house ?? 0) + 4 && !g.pending.length && !before.length && house(g);
+  const told = raided || tellStory(g) || powersCall(g) || evening() || (before.length < 2 && confide(g));
   const tale = g.pending;
   g.pending = before;
   travel(g, !told && !before.length);
@@ -188,10 +190,7 @@ export function endDay(g: Game): boolean {
     if (dead || event !== "firstGrave") g.pending.push({ t: "event", event, hero: dead });
   }
   g.pending.push(...tale);
-  if (g.day > 2 && !g.pending.length && chance(g, 42)) {
-    const e = rollEvent(g, "tavern");
-    if (e) g.pending.push(e);
-  }
+  if (g.day > 2 && !g.pending.length && chance(g, 42)) house(g);
 
   if (g.debt && g.debt.day <= g.day && ![...g.board, ...g.active].some((q) => q.owed) && !g.regions[g.debt.region].lost && g.day < LONG_NIGHT - 2) {
     g.board.unshift(owedQuest(g, g.debt));
@@ -214,6 +213,16 @@ export function endDay(g: Game): boolean {
   return true;
 }
 
+/** Something that happens to the house, and to nobody in particular. */
+function house(g: Game): boolean {
+  const e = g.day > 2 ? rollEvent(g, "tavern") : undefined;
+  if (!e) return false;
+  g.pending.push(e);
+  g.flags.house = g.day;
+  return true;
+}
+/** Nights that belong to something else. */
+const SPOKEN_FOR = [27, 52, 56, 62, 68, 74];
 function raid(g: Game): boolean {
   const last = g.day === RAID_DAYS.at(-1);
   // Safe roads let nothing through, and that is worth knowing. The last time they have not come for the silver.
@@ -230,7 +239,7 @@ function raid(g: Game): boolean {
 }
 /** Someone who trusts you tells you what happened to them, and later asks you to help them end it. One thing at a time. */
 function confide(g: Game, back?: Adventurer[], sure = false): boolean {
-  if (g.day < 4 || g.day > LONG_NIGHT - 3 || g.flags.talked === g.day || (!sure && g.pending.length > 1) || (!sure && !chance(g, back ? 75 : 45))) return false;
+  if (g.day < 4 || g.day > LONG_NIGHT - 3 || g.flags.talked === g.day || (!sure && (g.pending.length > 1 || SPOKEN_FOR.includes(g.day))) || (!sure && !chance(g, back ? 75 : 45))) return false;
   const busy = [...g.board, ...g.active].filter((q) => q.tale).length > 1 || g.day > LONG_NIGHT - 5;
   const ready: string[][] = (back ?? g.roster).flatMap((a) => {
     if (!g.roster.includes(a) || a.questId || !a.cast || isRaised(a) || a.corruption >= 100) return [];
@@ -493,7 +502,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   for (const x of r.people) for (const y of r.people) if (x.a.id < y.a.id) addBond(g, x.a.id, y.a.id, r.win ? 8 : 11);
   for (const a of dead) mourn(g, a, q, r.stays === a.id ? 99 : foul);
   // Whatever did it took what was in their hand. In a few nights somebody will have seen it.
-  const by = r.win || ["raid", "siege", "tourney"].includes(q.kind) || g.debt || g.board.some((x) => x.owed) ? undefined : r.people.find((p) => p.by && p.by !== q.owed?.enemy && g.fallen.some((f) => f.who.id === p.a.id));
+  const by = r.win || ["raid", "siege", "tourney"].includes(q.kind) || g.debt || g.board.some((x) => x.owed) ? undefined : r.people.find((p) => p.by && p.by !== q.owed?.enemy && g.fallen.some((f) => f.who.id === p.a.id && f.cause === "battle"));
   if (by) {
     const item = by.a.gear.weapon;
     if (item) g.stash = g.stash.filter((i) => i !== item);

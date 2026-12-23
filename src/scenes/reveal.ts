@@ -2,7 +2,7 @@ import { Container, Graphics, Sprite } from "pixi.js";
 import { play } from "../audio/audio";
 import { COMPANY } from "../content/company";
 import { unarmed } from "../pixel/doll";
-import { bigTable, drift, grave, headstone, longRoom, proof, STONE, type Proof } from "../pixel/reveal";
+import { bigTable, drift, grave, headstone, longRoom, plate, proof, STONE, type Proof } from "../pixel/reveal";
 import { VIEW_H, VIEW_W } from "../pixel/scenery";
 import { Someone, type Who } from "./kitchen";
 import { Motes } from "./motes";
@@ -235,6 +235,75 @@ export class LongTable implements Scene {
       this.her.update(dt);
     }
     if (this.lit > 0.1 && !this.quiet && Math.random() < dt / 60) this.motes.add({ x: 192 + rand(-16, 16), y: rand(120, 150), vy: rand(-26, -8), wave: 8, life: rand(900, 2200), size: 1.5, color: 0xffd070, add: true });
+    this.motes.update(dt);
+    this.cover.alpha = toward(this.cover.alpha, 0, dt, 900);
+  }
+  destroy() {
+    this.root.destroy({ children: true });
+  }
+}
+
+export type SupperView = "asked" | "ate" | "leftIt";
+/** The end of the long table, one candle, and two plates. She has made it, and she has not touched it. */
+export class TwoPlates implements Scene {
+  readonly root = new Container();
+  private you: Someone;
+  private her = new Someone(236, 170, -1);
+  private world = new Container();
+  private room = new Sprite(tex("r:room", longRoom));
+  private table = new Sprite(tex("r:table", bigTable));
+  private flame = new Graphics().rect(-1, -7, 3, 4).fill(0xffe8a0).rect(0, -9, 1, 2).fill(0xff9a3c);
+  private lamp = halo(192, 146, 0xff9440, 0.95);
+  private moon = halo(342, 100, 0x7898d8, 0.8);
+  private plates = [150, 232].map((x) => { const p = new Sprite(); p.anchor.set(0.5, 0.6); p.position.set(x, 160); return p; });
+  private motes = new Motes(60);
+  private cover = new Graphics().rect(0, 0, VIEW_W, VIEW_H).fill(0x04030a);
+  private clock = 0;
+  private dark = 0;
+  private quiet = calm();
+  constructor(you: Who, private view: SupperView) {
+    this.root.scale.set(W / VIEW_W);
+    this.you = new Someone(146, 170, 1);
+    this.you.wear(`r:${you.look}:${you.race}`, unarmed(you));
+    this.her.wear("r:her", unarmed(COMPANY.aeris));
+    this.table.position.set(42, 146);
+    this.serve();
+    this.flame.position.set(192, 152);
+    this.world.addChild(this.room, this.moon, this.you.root, this.her.root, this.table, ...this.plates, new Graphics().rect(191, 149, 3, 8).fill(0xd8ccb0), this.lamp, this.flame, this.motes.root);
+    this.world.pivot.set(192, 122);
+    this.world.position.set(192, 108);
+    this.world.scale.set(1.35);
+    this.root.addChild(this.world, this.cover);
+    if (view === "ate") this.dark = 1;
+    if (view === "leftIt") this.plates[1].x = 184;
+  }
+  private serve() {
+    this.plates.forEach((p, i) => { const full = i > 0 && this.view === "asked"; p.texture = tex(`r:plate${+full}`, () => plate(full)); });
+  }
+  show(v: SupperView) {
+    if (v === this.view) return;
+    this.view = v;
+    this.serve();
+    if (v !== "ate") return;
+    play("whisper");
+    this.motes.burst(9, () => ({ x: 192 + rand(-1, 2), y: 142, vx: rand(-4, 4), vy: rand(-26, -12), wave: 7, life: rand(900, 2000), size: 1.5, color: 0x9a90a0, alpha: 0.6 }));
+  }
+  update(dt: number) {
+    this.clock += dt;
+    const out = this.view === "ate";
+    this.dark = toward(this.dark, out ? 1 : 0, dt, 900);
+    this.flame.visible = !out;
+    const beat = this.quiet ? 0 : Math.sin(this.clock / 97) * 0.05 + Math.sin(this.clock / 41) * 0.04;
+    this.lamp.alpha = (0.8 + beat) * (1 - this.dark);
+    this.moon.alpha = 0.16 + this.dark * 0.3;
+    const shade = (day: number, night: number) => [16, 8, 0].reduce((c, s) => c | (Math.round(((day >> s) & 255) * (1 - this.dark) + ((night >> s) & 255) * this.dark) << s), 0);
+    this.room.tint = shade(0x8a6a5c, 0x28304c);
+    this.table.tint = shade(0xf0d0b0, 0x343c58);
+    for (const p of this.plates) p.tint = shade(0xffffff, 0x4c5878);
+    for (const s of [this.you, this.her]) { s.update(dt); s.tint(shade(0xf0d8c0, 0x3c4868)); }
+    // Down to the well, and she is not back yet.
+    this.her.root.alpha = 1 - Math.max(0, this.dark - 0.5) * 2;
+    if (this.view === "leftIt") this.plates[1].x = toward(this.plates[1].x, 184, dt, this.quiet ? 1 : 320);
     this.motes.update(dt);
     this.cover.alpha = toward(this.cover.alpha, 0, dt, 900);
   }

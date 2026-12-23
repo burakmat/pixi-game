@@ -9,13 +9,15 @@ import { choiceOpen, resolveEvent, type EventResult } from "../rules/events";
 import { keeperOf } from "../rules/keeper";
 import { hasClue } from "../rules/story";
 import type { Game, Pending } from "../rules/types";
-import { Grave, LongTable, TwoAtTheGrave } from "../scenes/reveal";
+import { beacons } from "../rules/lodge";
+import { Grave, LongTable, TwoAtTheGrave, TwoPlates } from "../scenes/reveal";
 import { stage } from "../scenes/stage";
 import { Changes, Prose, type Words } from "./Moments";
+import { useVigil } from "./Tale";
 import { Button, useKeys } from "./ui";
 
-/** The three nights that are not a letter over the hall, but a place of their own. */
-const PLACES = { theGrave: AtTheGrave, whatYouKilled: AtTheTable, bringHerHome: TwoOfHer };
+/** The nights that are not a letter over the hall, but a place of their own. */
+const PLACES = { theGrave: AtTheGrave, whatYouKilled: AtTheTable, bringHerHome: TwoOfHer, supperForTwo: AtSupper, starsOut: FirstStar, twelfth: LastStar };
 type Place = keyof typeof PLACES;
 export const placeOf = (g: Game, r?: EventResult): Place | undefined => {
   const p = g.pending[0];
@@ -29,10 +31,10 @@ export function Staged({ place }: { place: Place }) {
 }
 interface Told { g: Game; r?: EventResult }
 
-function Line({ text, children, go, label = "story.next" }: { text?: string; children?: React.ReactNode; go?(): void; label?: string }) {
+function Line({ text, children, go, label = "story.next", sky }: { sky?: boolean; text?: string; children?: React.ReactNode; go?(): void; label?: string }) {
   useKeys({ " ": () => go?.(), Enter: () => go?.(), ArrowRight: () => go?.() }, !!go);
   return (
-    <div className="vigil inside staged" role="dialog" aria-modal="true" onClick={go}>
+    <div className={`vigil inside staged ${sky ? "sky" : ""}`} role="dialog" aria-modal="true" onClick={go}>
       <div className="telling-line" aria-live="polite">{text && <Prose text={text} />}{children}</div>
       {go && <div className="vigil-foot"><span /><Button sound={null} autoFocus onClick={(e) => { e.stopPropagation(); go(); }}>{t(label)}</Button></div>}
     </div>
@@ -43,7 +45,7 @@ function Options({ list, className = "" }: { list: [text: string, go: () => void
   return <ol className={`choices ${className}`}>{list.map(([text, go], n) => <li key={text}><button type="button" onClick={go}><kbd>{n + 1}</kbd><span>{text}</span></button></li>)}</ol>;
 }
 /** What was said, and what you say to it. Then what came of that, in the same place. */
-function Said({ g, r, id, text }: Told & { id: Place; text: string }) {
+function Said({ g, r, id, text, sky }: Told & { id: Place; text: string; sky?: boolean }) {
   const words = raw(`events.${id}`) as Words;
   const p = g.pending[0] as Extract<Pending, { t: "event" }> | undefined;
   const open = r || !p ? [] : EVENTS[id].choices.map((_, i) => i).filter((i) => choiceOpen(g, p, EVENTS[id].choices[i]));
@@ -53,8 +55,8 @@ function Said({ g, r, id, text }: Told & { id: Place; text: string }) {
     act((x) => (out = resolveEvent(x, i)));
     if (out) set({ result: out });
   };
-  if (r) return <Line text={words.c[r.choice][1]} go={() => { play("click"); set({ result: undefined }); }} label="ui.continueBtn"><Changes list={r.changes} /></Line>;
-  return <Line text={text}><Options list={open.map((i) => [words.c[i][0], () => choose(i)])} /></Line>;
+  if (r) return <Line sky={sky} text={words.c[r.choice][1]} go={() => { play("click"); set({ result: undefined }); }} label="ui.continueBtn"><Changes list={r.changes} /></Line>;
+  return <Line sky={sky} text={text}><Options list={open.map((i) => [words.c[i][0], () => choose(i)])} /></Line>;
 }
 
 function AtTheGrave({ g, r }: Told) {
@@ -133,3 +135,29 @@ function TwoOfHer({ g, r }: Told) {
     </Line>
   );
 }
+
+/** She does not eat. You have both been very careful not to say it. */
+function AtSupper({ g, r }: Told) {
+  const scene = useRef<TwoPlates>(undefined);
+  const view = r ? (r.choice ? "leftIt" : "ate") : "asked";
+  useEffect(() => {
+    const s = (scene.current = new TwoPlates(keeperOf(g), view));
+    stage.show(s);
+    return () => { if (stage.is(s)) stage.show(undefined); };
+  }, []);
+  useEffect(() => scene.current?.show(view), [view]);
+  return <Said g={g} r={r} id="supperForTwo" text={(raw("events.supperForTwo") as Words).text} />;
+}
+
+/** One paragraph at a time, with everybody's head back. */
+function Star({ g, r, id, n }: Told & { id: "starsOut" | "twelfth"; n: 1 | 12 }) {
+  const parts = (raw(`events.${id}`) as Words).text.split("\n\n");
+  const [at, setAt] = useState(r ? parts.length - 1 : 0);
+  const scene = useVigil({ k: "star", n, hills: beacons(g) });
+  useEffect(() => { scene.current?.fall(n); }, []);
+  useEffect(() => { if (n === 12 && at) scene.current?.rise(); }, [at]);
+  if (r || at === parts.length - 1) return <Said sky g={g} r={r} id={id} text={parts.at(-1)!} />;
+  return <Line sky key={at} text={parts[at]} go={() => { play("page"); setAt(at + 1); }} />;
+}
+function FirstStar(p: Told) { return <Star {...p} id="starsOut" n={1} />; }
+function LastStar(p: Told) { return <Star {...p} id="twelfth" n={12} />; }

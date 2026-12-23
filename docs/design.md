@@ -108,7 +108,7 @@ wait for them, but what only a dead boss could have told you is told when it is 
   person is dead, or worse, and it is never the keeper. In the first two months falling back costs a round and nothing else.
 - **The dark is a place.** Once the stars go out, a country without its two fires on the hills is fought over by the light of three braziers, and whoever ends a round
   outside it loses a twentieth. It never kills by itself. So the hills are worth lighting before the last night.
-- **The question at the back of the book.** Twelve clues can be found: in quests, at the fire, in people's own stories. With five of them the player may write
+- **The question at the back of the book.** Twelve clues can be found: in quests, at the fire, in people's own stories. With nine of them (about night 30, after the temple's lamp) the player may write
   an answer down, one a day. The right one makes the last night a little weaker and opens choices.
 - **Three wishes.** On some nights the player may say a thing in that voice, and it happens: a quiet road, somebody back from the dead, the dark out of
   everybody at once. All three really work, and are worth having. Each makes the flame stronger, which is counted (`flame` in `src/rules/story.ts`): it

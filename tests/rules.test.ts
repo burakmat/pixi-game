@@ -19,7 +19,7 @@ import { answer, isOpen, light } from "../src/rules/story";
 import { canEndDay, endDay, finishBattle, newGame, payroll, send, sitWith } from "../src/rules/days";
 import { castEvent, partyOf, resolveEvent } from "../src/rules/events";
 import { askingPrice, cleanse, saleValue, shopPrice, dismiss, equip, hire, turnHollow } from "../src/rules/guild";
-import { BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
+import { makeAdventurer, BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
 import { makeItem, makeQuest, partyLimit, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
 import { ITEMS } from "../src/content/items";
@@ -289,6 +289,13 @@ describe("story", () => {
   it("survives a keeper who says anything to anyone", () => {
     for (let s = 0; s < 6; s++) expect(playGame(5090 + s, "gentle", -1).over).toBeDefined();
   }, 60_000);
+  it("finds a bed for the boy from the Crown, however full the house is", () => {
+    const g = fresh();
+    while (g.roster.length < 30) g.roster.push(makeAdventurer(g));
+    g.pending = [{ t: "event", event: "candidate" }];
+    expect(resolveEvent(g, 0)?.changes[0]).toMatchObject({ k: "recruit", who: "Orrin" });
+    expect(g.roster.at(-1)).toMatchObject({ race: "human", cls: "warrior" });
+  });
   it("takes one answer a day, and knows the right one", () => {
     const g = fresh();
     expect(answer(g, "god")).toBe(false);

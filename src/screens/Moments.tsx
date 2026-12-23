@@ -87,7 +87,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
         </div>
         <div className="telling">
           <h2>{say(words.title)}</h2>
-          {!r && <Prose text={say(words.text) + (id === "lastEvening" && g.flags.knewHer ? `\n\n${t(`story.two.evening.${g.flags.knewHer > 0 ? "knew" : "wrong"}`)}` : "")} />}
+          {!r && <Prose text={say(words.text) + (id === "lastEvening" && g.flags.knewHer ? `\n\n${t(`story.two.evening.${g.flags.knewHer > 0 ? "knew" : "wrong"}`)}` : "") + (id === "lastEvening" && (g.flags.ate || g.flags.leftIt) ? `\n\n${t(`story.supper.${g.flags.ate ? "ate" : "leftIt"}`)}` : "") + (id === "greatTable" && g.flags.sentBack ? `\n\n${t("story.newArmour")}` : "")} />}
           {r?.roll && <Die g={g} r={r} done={() => setRolled(true)} />}
           {r && rolled && (
             <div className="result" aria-live="polite">

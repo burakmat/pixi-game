@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { play } from "../audio/audio";
 import { goalKey, goalOf } from "../content/goals";
 import { BANNERS } from "../content/items";
-import { LONG_NIGHT, REGIONS, REGION_IDS } from "../content/world";
+import { ENEMIES, LONG_NIGHT, REGIONS, REGION_IDS } from "../content/world";
 import { act, getState, set, useStore } from "../game/store";
 import { low, raw, t } from "../locale";
 import { worldMap } from "../pixel/scenery";
@@ -188,7 +188,7 @@ function Detail({ g, q, party, own, setOwn, onBack, onBest, onGo }: { g: Game; q
       {q.guest && <p className="goal">{t("ui.withAeris")}</p>}
       {dark && <p className="goal unlit">{t("ui.noStar")}</p>}
       {(q.kind === "hunt" || q.kind === "delve") && <p className="prose">{t(`jobs.${q.kind === "delve" ? "delve" : q.region}.${q.title}.0`)}</p>}
-      {(raw("questKindText") as Record<string, string>)[q.kind] && <p className="prose">{t(`questKindText.${q.kind}`)}</p>}
+      {(raw("questKindText") as Record<string, string>)[q.kind] && <p className="prose">{t(`questKindText.${q.kind}${q.owed ? (ENEMIES[q.owed.enemy].faction === "beast" ? "Beast" : q.owed.item ? "" : "Bare") : ""}`)}</p>}
       {goalOf(q) && <p className="goal">{t(`aim.${goalKey(q)}.0`, { name: first(q.owed?.name ?? "") })}</p>}
       {leadOf(g, q) && <p className="goal">{t(`lead.${leadOf(g, q)}.0`)}</p>}
       {q.kind === "siege" ? (

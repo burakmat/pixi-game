@@ -114,7 +114,7 @@ export const mages: Record<string, CastText> = {
     quirk: "An Old Hand at Fires",
     confide: {
       title: "A man he used to know",
-      text: "It is long past midnight, and Ulric has let his cup go dry. \"I knew the fellow who had the inn at Marl,\" he says. \"In the Vale. \"Big fellow. Fond of a drink. When it knocked, he was awake. His wife said his name to him, twice, and he lay there and breathed like a man asleep.\" He does the breathing for you. It is very good. \"So she went down in his place. I forget what became of him.\"",
+      text: "It is long past midnight, and Ulric has let his cup go dry. \"I knew the fellow who had the inn at Marl,\" he says. \"In the Vale. Big fellow. Fond of a drink. When it knocked, he was awake. His wife said his name to him, twice, and he lay there and breathed like a man asleep.\" He does the breathing for you. It is very good. \"So she went down in his place. I forget what became of him.\"",
       c: [
         ["Let him tell it his own way", "\"You would have liked her, landlord,\" he says. \"He did.\" He turns his cup over on the table, and for once he finds the stairs without help."],
         ["Say that you know who the fellow was", "\"Do you?\" says Ulric. \"Then you are ahead of me.\" Next morning he calls you by the wrong name, and waits to see whether you will put him right."],

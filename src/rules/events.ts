@@ -1,7 +1,7 @@
 import { REGIONS } from "../content/world";
 import { EVENTS, type Choice, type Effect, type EventDef, type Who } from "../content/events";
 import { others } from "./keeper";
-import { addBond, bondOf, BOND_FRIEND, giveXp, isKeeper, KEEPER, LEVEL_XP, levelOf, POINTS_PER_LEVEL, newcomer, maxHp, ownMods, partyMods, taint, totalStats } from "./people";
+import { addBond, bondOf, BOND_FRIEND, giveXp, isKeeper, KEEPER, LEVEL_XP, levelOf, POINTS_PER_LEVEL, newcomer, makeAdventurer, maxHp, ownMods, partyMods, taint, totalStats } from "./people";
 import { bandQuest, houseQuest, makeItem, makeQuest, newBanner, raidQuest, taleQuest } from "./quests";
 import { int, pick, shuffle, weighted } from "./rng";
 import { SLOTS, type Adventurer, type Game, type Item, type Pending, type Quest, type RegionId, type StatKey } from "./types";
@@ -298,12 +298,13 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       break;
     }
     case "recruit": {
-      if (others(g).length >= rosterCap(g)) {
+      if (!e.named && others(g).length >= rosterCap(g)) {
         g.rep += 8;
         r.changes.push({ k: "full" }, { k: "rep", n: 8 });
         break;
       }
-      const a = newcomer(g, { cls: e.cls, level: Math.min(LEVEL_XP.length - 2, 1 + Math.floor(g.day / 9)) + (e.up ?? 0), quality: 1 });
+      const want = { cls: e.cls, level: Math.min(LEVEL_XP.length - 2, 1 + Math.floor(g.day / 9)) + (e.up ?? 0), quality: 1 };
+      const a = e.named ? { ...makeAdventurer(g, { ...want, race: "human" }), name: e.named } : newcomer(g, want);
       a.loyalty = 65;
       g.roster.push(a);
       r.changes.push({ k: "recruit", who: a.name, id: a.id });

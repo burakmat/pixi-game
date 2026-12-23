@@ -114,7 +114,7 @@ export const mages: Record<string, CastText> = {
     quirk: "Ateşten Anlayan El",
     confide: {
       title: "Eskiden tanıdığı bir adam",
-      text: "Gece yarısını çoktan geçmiş, Ulric'in bardağı boş, doldurtmamış. \"Marl'daki hanın sahibini tanırdım,\" diyor. \"Vadi'de. \"İri adamdı. İçkiyi severdi. Kapı çalındığında uyanıktı. Karısı adını söyledi, iki kere, o da yattığı yerden uyuyan adam gibi nefes aldı.\" O nefesi sana gösteriyor. Çok iyi yapıyor. \"Onun yerine kadın indi. Adama ne oldu, unuttum gitti.\"",
+      text: "Gece yarısını çoktan geçmiş, Ulric'in bardağı boş, doldurtmamış. \"Marl'daki hanın sahibini tanırdım,\" diyor. \"Vadi'de. İri adamdı. İçkiyi severdi. Kapı çalındığında uyanıktı. Karısı adını söyledi, iki kere, o da yattığı yerden uyuyan adam gibi nefes aldı.\" O nefesi sana gösteriyor. Çok iyi yapıyor. \"Onun yerine kadın indi. Adama ne oldu, unuttum gitti.\"",
       c: [
         ["Bırak bildiği gibi anlatsın", "\"Karısını görsen severdin hancı,\" diyor. \"O severdi.\" Bardağını masaya ters kapatıyor, ilk defa merdiveni yardımsız buluyor."],
         ["O adamın kim olduğunu bildiğini söyle", "\"Öyle mi?\" diyor Ulric. \"Benden ilerdesin o zaman.\" Ertesi sabah sana yanlış bir adla sesleniyor, düzeltecek misin diye bekliyor."],

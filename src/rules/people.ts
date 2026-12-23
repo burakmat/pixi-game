@@ -7,7 +7,7 @@ import { CLASS, NAMES, RACE, ROLLED_BAD, ROLLED_GOOD, SKILLS, SKILL_LEVELS, SKIL
 import { isKeeperLook, unpackFace } from "../pixel/face";
 import type { MoodId } from "../content/promises";
 import { chance, int, pick, weighted } from "./rng";
-import { CLASSES, RACES, STATS, type Adventurer, type ClassId, type Game, type Item, type ModKey, type Mods, type StatKey, type Stats } from "./types";
+import { CLASSES, RACES, STATS, type Adventurer, type ClassId, type Game, type Item, type ModKey, type Mods, type RaceId, type StatKey, type Stats } from "./types";
 
 /** You are in the book like everybody else, under this. */
 export const KEEPER = "keeper";
@@ -219,6 +219,7 @@ export function giveXp(a: Adventurer, amount: number): number {
 
 interface Wanted {
   cls?: ClassId;
+  race?: RaceId;
   level?: number;
   quality?: number;
   /** Only one of these people. */
@@ -241,7 +242,7 @@ export function newcomer(g: Game, opts: Wanted = {}): Adventurer {
 
 export function makeAdventurer(g: Game, opts: Wanted = {}): Adventurer {
   const cls = opts.cls ?? pick(g, CLASSES);
-  const race = weighted(g, RACES, (r) => (r === "human" ? 5 : 2));
+  const race = opts.race ?? weighted(g, RACES, (r) => (r === "human" ? 5 : 2));
   const taken = new Set([...g.roster, ...g.candidates, ...g.hollows, ...g.fallen.map((f) => f.who), ...(g.legacy ? [g.legacy.who] : [])].map((a) => a.name.split(" ")[0]));
   const free = NAMES[race].filter((n) => !taken.has(n));
   const first = pick(g, free.length ? free : NAMES[race]);

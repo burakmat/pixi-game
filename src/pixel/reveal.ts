@@ -111,6 +111,15 @@ export function bigTable(): Px {
   p.paint(rect(p.mask(), 0, 24, 300, 7), ramp("#4a2f26", 0.3), { depth: 2, grain: 0.1 });
   return p.outline();
 }
+export function plate(full: boolean): Px {
+  const p = new Px(34, 16);
+  p.paint(ellipse(p.mask(), 17, 10, 14, 4.6), ramp("#c8bca4", 0.4), { depth: 2 }).paint(ellipse(p.mask(), 17, 9.4, 9.5, 2.6), ramp("#8c8070", 0.3), { depth: 0, rim: false });
+  if (full) {
+    p.paint(ellipse(p.mask(), 17, 7.6, 7.6, 3.2), ramp("#a8642c", 0.4), { depth: 2, grain: 0.2 });
+    for (const [x, y] of [[12, 6], [19, 5], [16, 8], [22, 8]]) p.paint(rect(p.mask(), x, y, 2, 2), ramp("#e08a30"), { depth: 0, rim: false });
+  }
+  return p.outline();
+}
 /** What you found, one thing for each of the people who did not want to tell you. */
 export type Proof = "lamp" | "sheet" | "skin" | "word";
 export function proof(k: Proof): Px {

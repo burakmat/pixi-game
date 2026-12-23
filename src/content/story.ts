@@ -41,12 +41,14 @@ export const BEATS: Beat[] = [
   { event: "whoFollows", day: 21 },
   // Two. The flame.
   { event: "theGrave", day: night(5, 1) },
-  { event: "atTheDoor", day: night(5, 2), when: knew("theGrave") },
+  { event: "atTheDoor", day: night(4, 5), when: knew("theGrave") },
   { event: "oneTable", day: night(5, 3), when: (g) => g.staff.solira > 0 && g.staff.braneth > 0 && g.seen.includes("theGrave") },
   { event: "thirteenthLamp", day: night(6, 1) },
   { event: "shortDays", day: night(6, 2) },
   { event: "wishLighten", day: night(6, 3), until: 60, hero: "touched" },
+  { event: "aerisWindow", day: night(6, 6) },
   { event: "oswaldPaper", day: night(7, 2) },
+  { event: "supperForTwo", day: night(8, 1) },
   { event: "legGrows", day: night(8, 2) },
   { event: "lucanDrinks", day: night(9, 2) },
   { event: "whatYouKilled", day: night(9, 4) },
@@ -56,9 +58,9 @@ export const BEATS: Beat[] = [
   { event: "aerisAsks", day: night(12, 2), when: (g) => !!g.flags.told },
   { event: "aerisFinds", day: night(12, 2), when: (g) => !g.flags.told },
   { event: "sheWalksHome", day: night(13, 1), when: (g) => !g.bosses.includes("her") && !g.seen.includes("bringHerHome") && !g.active.some((q) => q.boss === "her") },
+  { event: "twelfth", day: night(13, 2) },
   // She has seen the stone, and she has come home from it. Now she would like to see the rest.
   { event: "herCoat", day: night(12, 5), until: night(13, 4), when: (g) => g.seen.includes("bringHerHome") || g.seen.includes("sheWalksHome") },
-  { event: "twelfth", day: night(13, 2) },
   { event: "fears", day: night(13, 4), hero: "home" },
   { event: "lastEvening", day: night(13, 5) },
 ];
@@ -77,6 +79,6 @@ export type Door = (typeof DOORS)[number];
 export const CLUES = ["flee", "faces", "fire", "home", "song", "captain", "grave", "lamp", "days", "list", "word", "carried"] as const;
 export const ANSWERS = ["beast", "sorcerer", "dead", "faces", "alive", "god"] as const;
 /** Fewer than this and there is nothing to write but a guess. */
-export const CLUES_NEEDED = 5;
+export const CLUES_NEEDED = 9;
 export type Answer = (typeof ANSWERS)[number];
 export const RIGHT_ANSWER: Answer = "god";

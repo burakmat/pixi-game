@@ -23,7 +23,7 @@ export type Effect =
   /** Somebody gives you their hand on something. */
   | { k: "word"; name: string }
   /** `up`: this many levels better than whoever walks in off the road. */
-  | { k: "recruit"; cls?: ClassId; up?: number }
+  | { k: "recruit"; cls?: ClassId; up?: number; /** Somebody in particular, and there is always a bed for them. */ named?: string }
   /** For good. `main` is whatever they fight with. Everybody of a calling, or only the one it is about. */
   | { k: "stat"; stat: StatKey | "main"; n: number; cls?: ClassId }
   /** A whole level, to them or to everybody of a calling. */
@@ -353,7 +353,9 @@ export const EVENTS: Record<string, EventDef> = {
     { win: [{ k: "favor", who: "college", n: -10 }, { k: "embers", n: 2 }, { k: "rep", n: 15 }] },
   ] },
   oswaldPaper: { at: "story", speaker: "oswald", clues: ["list"], choices: [{ win: [{ k: "favor", who: "crown", n: 8 }, { k: "loan", n: 60 }] }, { win: [{ k: "favor", who: "crown", n: -8 }, { k: "loyalty", who: "all", n: 8 }] }] },
-  candidate: { at: "story", icon: "crown", clues: ["list"], choices: [{ win: [{ k: "recruit", cls: "warrior", up: 1 }, { k: "favor", who: "crown", n: -10 }] }, { win: [{ k: "loan", n: 200 }, { k: "favor", who: "crown", n: 10 }] }] },
+  candidate: { at: "story", icon: "crown", clues: ["list"], choices: [{ win: [{ k: "recruit", cls: "warrior", up: 1, named: "Orrin" }, { k: "favor", who: "crown", n: -10 }] }, { win: [{ k: "flag", flag: "sentBack" }, { k: "loan", n: 200 }, { k: "favor", who: "crown", n: 10 }] }] },
+  /** Whether she eats, and for whom. What you say to her is not forgotten: `supper`. */
+  supperForTwo: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "flag", flag: "ate" }, { k: "corruption", who: "all", n: -6 }] }, { win: [{ k: "flag", flag: "leftIt" }, { k: "loyalty", who: "all", n: 6 }] }] },
   legGrows: { at: "story", speaker: "braneth", choices: [{ win: [{ k: "embers", n: 2 }, { k: "flame" }] }, { win: [{ k: "corruption", who: "all", n: -8 }] }] },
   oneWord: { at: "story", speaker: "solira", clues: ["word"], choices: [{ win: [{ k: "embers", n: 2 }] }, { win: [{ k: "xp", who: "all", n: 30 }] }] },
   lucanDrinks: { at: "story", speaker: "lucan", choices: [{ win: [{ k: "loyalty", who: "all", n: 5 }] }, { win: [{ k: "xp", who: "all", n: 25 }] }] },
@@ -515,7 +517,7 @@ export const EVENTS: Record<string, EventDef> = {
   watchBroken: { at: "story", speaker: "kirel", choices: [{ win: [{ k: "loan", n: -140 }, { k: "loyalty", who: "all", n: -5 }] }] },
   loseKept: { at: "story", icon: "bell", choices: [{ win: [{ k: "recruit", up: 2 }, { k: "rep", n: -10 }] }, { win: [{ k: "loan", n: 160 }, { k: "rep", n: -10 }] }] },
   loseBroken: { at: "story", icon: "bell", choices: [{ win: [{ k: "loan", n: -40 }, { k: "rep", n: 6 }] }] },
-  aerisWindow: { at: "tavern", from: 8, speaker: "aeris", weight: 1.5, choices: [{ win: [{ k: "corruption", who: "all", n: -8 }] }, { win: [{ k: "loyalty", who: "all", n: 7 }] }] },
+  aerisWindow: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "corruption", who: "all", n: -8 }] }, { win: [{ k: "loyalty", who: "all", n: 7 }] }] },
   kirelRoof: { at: "tavern", from: 4, speaker: "kirel", weight: 1.5, choices: [{ win: [{ k: "xp", who: "all", n: 18 }] }, { win: [{ k: "embers", n: 1 }] }] },
 };
 for (const id of Object.keys(CAST)) Object.assign(EVENTS, personal(id));

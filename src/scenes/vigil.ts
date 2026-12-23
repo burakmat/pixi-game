@@ -8,7 +8,7 @@ import { Motes } from "./motes";
 import { glow, silhouette, tex } from "./pix";
 import { calm, rand, W, type Scene } from "./stage";
 
-export type VigilView = { k: "prologue" } | { k: "chapter"; n: number; hills?: number } | { k: Ending | "lost" };
+export type VigilView = { k: "prologue" } | { k: "chapter"; n: number; hills?: number } | { k: "star"; n: 1 | 12; hills?: number } | { k: Ending | "lost" };
 
 /** Something that burns, or did. */
 interface Light {
@@ -22,10 +22,15 @@ interface Light {
   /** Clock at which `want` changes to `next`. */
   at: number;
   next: number;
+  /** Clock at which it began to go. A star takes its time about it: yellow, and then red. */
+  dying?: number;
+  color: number;
 }
-/** In what order the twelve go. The last of them is the Grave's. */
-const OUT = [2, 5, 8, 0, 3, 6, 9, 1, 4, 7, 10, 11];
-const gone = (month: number) => (month < 11 ? 0 : [3, 7, 11][month - 11]);
+/** In what order the twelve go: the one over everybody's door first, and last of them the Grave's. */
+const OUT = [0, 2, 5, 8, 3, 6, 9, 1, 4, 7, 10, 11];
+const gone = (month: number) => (month < 11 ? 0 : [5, 8, 11][month - 11]);
+const DYING = 3400;
+const mix = (a: number, b: number, k: number) => [16, 8, 0].reduce((c, s) => c | (Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k) << s), 0);
 const LAST = 12;
 
 /** The Vale at night, with the thirteen over it, and one inn. The lights tell it, the text does not have to. */
@@ -45,6 +50,8 @@ export class Vigil implements Scene {
   private quiet = calm();
   private warm = 0;
   private snowing = 1;
+  private grown = 0;
+  private grow = 0;
   constructor(view: VigilView) {
     this.root.scale.set(W / VIEW_W);
     this.root.addChild(new Sprite(tex("bg:vale", vale)));
@@ -77,11 +84,22 @@ export class Vigil implements Scene {
     halo.position.set(x, y);
     core.position.set(x, y);
     this.root.addChild(halo, core);
-    return { x, y, halo, core, size, on: 0, want: 0, at: Infinity, next: 0 };
+    return { x, y, halo, core, size, on: 0, want: 0, at: Infinity, next: 0, color };
   }
   private set(l: Light, on: number, after = 0) {
     if (after) [l.at, l.next] = [this.clock + after, on];
     else [l.at, l.want] = [Infinity, on];
+  }
+  /** The one they are all looking at. */
+  fall(n: 1 | 12) {
+    const l = this.flames[OUT[n - 1]];
+    if (l.dying !== undefined) return;
+    l.dying = this.clock + 1500;
+    this.set(l, 0, 1500 + DYING);
+  }
+  /** And what there is to see by, after that. */
+  rise() {
+    this.grow = 1;
   }
   show(v: VigilView, now = false) {
     const all = (of: Light[], f: (i: number) => number) => of.forEach((l, i) => {
@@ -95,6 +113,13 @@ export class Vigil implements Scene {
       all(this.farms, (i) => (i % 3 === 1 ? 1 : 0));
       this.set(this.flames[LAST], 0, 3600);
       this.sledge();
+    } else if (v.k === "star") {
+      alone(1);
+      all(this.hills, (i) => (i < (v.hills ?? 0) ? 1 : 0));
+      const left = OUT.slice(v.n - 1);
+      all(this.flames, (i) => (left.includes(i) ? (i === left[0] ? 1.4 : 0.6) : 0));
+      // Nobody has gone to bed.
+      if (v.n === 1) all(this.farms, () => 1);
     } else if (v.k === "chapter") {
       alone(1);
       all(this.hills, (i) => (i < (v.hills ?? 0) ? 1 : 0));
@@ -104,7 +129,7 @@ export class Vigil implements Scene {
         this.flames.forEach((_, i) => this.set(this.flames[i], 1, 300 + i * 170));
         setTimeout(() => this.root.destroyed || this.set(this.flames[LAST], 0, 1), 300 + 13 * 170 + 900);
       } else {
-        const before = OUT.slice(0, gone(v.n - 1)), dark = OUT.slice(0, gone(v.n));
+        const before = OUT.slice(0, v.n === 11 ? 1 : gone(v.n - 1)), dark = OUT.slice(0, gone(v.n));
         all(this.flames, (i) => (i === LAST || before.includes(i) ? 0 : i === v.n - 1 ? 1.5 : 0.55));
         dark.filter((i) => !before.includes(i)).forEach((i, k) => this.set(this.flames[i], 0, 900 + k * 700));
       }
@@ -183,11 +208,23 @@ export class Vigil implements Scene {
       }
       l.on += Math.max(-dt / 700, Math.min(dt / 700, l.want - l.on));
       const b = beat(i);
+      if (l.dying !== undefined && this.clock > l.dying) {
+        const k = Math.min(1, (this.clock - l.dying) / DYING);
+        const c = k < 0.5 ? mix(l.color, 0xffd24a, k * 2) : mix(0xffd24a, 0xd8301c, k * 2 - 1);
+        l.halo.tint = c;
+        if (l.core instanceof Sprite) l.core.tint = c;
+      }
       l.halo.alpha = Math.min(1, l.on) * 0.85 * b;
       l.halo.scale.set(l.size * (0.5 + Math.min(2, l.on) * 0.6) * b);
       l.core.alpha = Math.min(1, l.on * 1.5);
       if (i < 13) l.core.scale.set((0.55 + Math.min(2, l.on) * 0.45) * (Math.sin(this.clock / 340 + i * 2) > 0 ? 1 : -1), (0.55 + Math.min(2, l.on) * 0.45) * b);
     });
+    this.grown += (this.grow - this.grown) * Math.min(1, dt / 2600);
+    if (this.grown > 0.01) {
+      this.inn.halo.scale.set(this.inn.halo.scale.x * (1 + this.grown * 2.6));
+      this.inn.halo.alpha = Math.min(1, this.inn.halo.alpha + this.grown * 0.15);
+      this.dawn.alpha = this.grown * 0.12;
+    }
     for (const w of this.walkers) {
       w.x -= (dt / 1000) * 5;
       w.s.position.set(w.x, 137 + Math.sin(w.x / 30) * 1.5 + (w.s.rotation ? 1 : Math.round(Math.abs(Math.sin(w.x * 0.9)) * -1)));
@@ -201,7 +238,7 @@ export class Vigil implements Scene {
       p.root.alpha = Math.min(1, k * 14);
       p.halo.alpha = 0.65 * beat(i);
     });
-    this.dawn.alpha += (this.warm - this.dawn.alpha) * Math.min(1, dt / 4200);
+    if (!this.grow) this.dawn.alpha += (this.warm - this.dawn.alpha) * Math.min(1, dt / 4200);
     if (!this.quiet && Math.random() < (dt / 40) * this.snowing) this.motes.add({ x: rand(0, VIEW_W + 70), y: -3, vy: rand(14, 34), vx: rand(-18, -6), wave: 8, life: 13000, size: Math.random() > 0.75 ? 2 : 1, color: 0xc8d4e8, alpha: 0.6 });
     this.motes.update(dt);
   }

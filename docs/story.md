@@ -110,20 +110,22 @@ the Crown's list: each has a piece, and in the ninth month they are on one table
 | 26 to 45 | **Second wish**, if you have not said it by then. "Get up." One of the dead does. | |
 | 19, 21 | Kirel goes out with a spade. Somebody follows him, and it is you. | |
 | 22 | **The Digger** (month 4): Kirel's fear, with earth to the elbows. Then the stone, in a place of its own: at first there is only the name. **Tells:** she is buried here. | |
-| 26 | At your own door. Tell her, or do not. | |
+| 23 | At your own door, the night after. Tell her, or do not. | |
 | 27 | Four at one table, and each says what they kept. | their banner |
 | 28 | **The Lamplighter** (month 5), in the crypt of Saint Orrin's. He was feeding people to the thirteenth lamp, to make it burn. | |
 | 32 | Solira and a stick in the yard. Noon is short. | |
 | 33 | **Third wish.** You take the dark out of everyone, and into the leg. | |
 | 34 | **The Day-Counter** (month 6), in the College's tower in the pass. | |
+| 36 | Aeris at the window. "You talk in your sleep." What you say is "Get up", and she does. | |
 | 38 | Oswald, sober, with an old paper. | |
-| 40 | **The Candidate** (month 7), whom the Crown raised to be next. | |
+| 40 | **The Candidate** (month 7), whom the Crown raised to be next. He is called Orrin, as all forty of them were. Take him home, or send him back, and see what stands behind the marshal's chair on 62. | a man of yours |
+| 43 | Supper for two. She has not touched her plate, and you have both noticed. Ask her to eat it, and she does, and you hear her at the well; or eat it yourself. She comes back to it on 77. | |
 | 44 | The black is over the knee. | |
 | 46 | **The One Before** (month 8), who held a flame, and dropped it. In his tongue the two words are one word. | |
 | 50 | Lucan has been drinking the dark, and is winning. | |
 | 52 | They ask you what you killed, and you say it. If you are wrong, somebody pushes a thing you found across the table. **Tells:** what you are. If Aeris was told, she is in the room. | |
 | 53 | **Lucan** (month 9). Give him your hand, or leave him in the snow. | |
-| 56 | The first star goes out. | beacons on the hills |
+| 56 | The first star goes out, and you watch it go. It is the one over everybody's door. | beacons on the hills |
 | 57 | The household from the Vale is at the door. | |
 | 58 | **Four faces** (month 10): yours, again. | |
 | 62 | One table for all of them. Who comes depends on how you have treated them. | |
@@ -131,7 +133,7 @@ the Crown's list: each has a piece, and in the ninth month they are on one table
 | 68 | She asks, because you told her. Or she finds out, because you did not. She goes to see the stone. | |
 | 70 | **Her** (month 12): your fear, wearing her face, on the grave. Then there are two of her beside the stone, and you have to take one by the hand. The false one breathes in the cold. She does not. (She is the real one.) If you never went, she walks home by herself on 73. | |
 | 71-75 | Aeris takes her coat down and asks to go out with them, once. They are all after her, whoever else is there. If she falls, she gets up, and nobody had said anything to her, and all of them saw it. If she does not, she comes home knowing what they do all day. | one quest with her |
-| 74 | The twelfth star. Nothing left but you. | |
+| 74 | The twelfth star, watched like the first. Nothing left to see by but you. | |
 | 77 | The last evening. | |
 | 78 | The Long Night. | |
 

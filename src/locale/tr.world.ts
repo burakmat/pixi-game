@@ -55,6 +55,8 @@ export const world = {
     delve: "Dövüş yok. Oda oda ilerle, şansın bitmeden çık.", hollow: "Silahı hâlâ elinde, seninkileri de hâlâ tanıyor.",
     tourney: "Kör kılıçlar, bir halat, bir kalabalık. Kimse ölmez, yaralar hafif olur. Kazanan keseyi alır, karşı tarafın namından da biraz.",
     raid: "Kapıya evde kim varsa o bakar. Kimse geri çağrılamaz.",
+    owedBeast: "Bir çiftçi onu karanlık basınca tarlasının ucunda görmüş. Böğrüne bir şey saplıymış, yürüdükçe sallanıyormuş. Kimin olduğunu bilmiş.",
+    owedBare: "Bir çiftçi onu karanlık basınca kuyunun başında görmüş. Hiç acelesi yokmuş.",
     owed: "Bir çiftçi onu karanlık basınca kuyunun başında görmüş. Yanında eskiden olmayan bir şey varmış, onu da doğru tutuyormuş.",
   },
   room: {
