@@ -113,22 +113,22 @@ export const companyTalk: Record<string, { greet: string[]; about: [string, stri
   },
 };
 /** What became of them. `lived` is for any morning that has none of its own. */
-export const companyFate: Record<string, { lived: string; given?: string; risen?: string; loosed?: string; lost: string; ruin: string }> = {
+export const companyFate: Record<string, { lived: string; given?: string; risen?: string; shared?: string; loosed?: string; lost: string; ruin: string }> = {
   kirel: { ruin: "Walked in front, as he always does. He came back once, for the book, and tore out the page at the back, and would not say what he had done with it.",
     lived: "Runs the guild, and says that he does not. There are houses with lights in them again, all the way up to the Vale. He has sat in every one of them with his back to the window.",
     given: "Goes to Thornwood on that day every winter, with a spade, to clear the snow. He takes his time. He talks the whole way there.",
     risen: "Has a feeling, some nights, that there were four of them and somebody else. He sets a fifth cup, and cannot say why, and nobody asks.",
-    loosed: "Buried her once already, and will not have it talked about. He reads to her. He sits with his back to her, and she could do anything to him.",
+    loosed: "Went with you. He walked in front, and did not once turn round to see who was behind him.",
     lost: "Went out with a lamp in his good hand. He walked in front, so that you would not have to see his face." },
   aeris: { ruin: "Went home with you. She has not once complained of the cold in that house.",
     lived: "Runs the taproom, burns her tongue, has had two colds. She has a second grey hair, and shows it to people.",
     given: "Eats like a horse. Sings it all the way through now, once a year, in the wood, to a stone. She has changed the last line, and will not tell anybody to what.",
     risen: "Keeps the house. She is the only one who remembers that you had a bad leg, and that you took up most of the bed. She tells the lamp what sort of day it was.",
-    loosed: "Is asleep, upstairs, with a blue sleeve over the edge of the bed. Her hair goes on growing. Braneth says that that is something.",
+    loosed: "Is up there, by a small flame, with a child's hand in hers. She has begun a new song. It is about people coming up a hill.",
     lost: "Was at the door when it was opened. She had hold of the back of your shirt." },
-  braneth: { ruin: "Walked home with the goat, and wept at every milestone. He says that it was the wind.", lived: "Has a chapel now, with a window that faces south. He prays there at noon, and does not say to whom. The goat has its own chair.", risen: "Prays at midnight, on one night of the year, as well as at noon. The rest of the clergy think that it is eccentric. He says that it is only manners.", lost: "Stood in the doorway with the hammer until there was no more of the night left, or of him." },
-  mavren: { ruin: "Bought the benches, for less than they were worth. He keeps them in a barn, and will not sell them.", lived: "Counted them out in the morning. It came to the right number. He sat down on the step of his cart and wept, and then he sent somebody a bill.", given: "Counted them out in the morning, and was one short, and counted again. He has held the horses at the bend every year since, until noon.", lost: "Was holding the horses. In the end he let them go." },
-  solira: { ruin: "Went last. She left a lamp burning in the cellar, at the head of the stair, for whoever comes next.", lived: "Has started to write things down. It is a long book. On the first page it says: this happened, and I was there, and I am not to forget it.", loosed: "Has started to write things down. On the last page there is a village, and a date, and the age of a child. She has not shown it to anybody.", lost: "Burned until morning. It was the last light on the road, and it was blue." },
+  braneth: { shared: "Has the god that he used to pray to at his own table, and tells him to finish his soup.", loosed: "Went with you. He has prayed to Noon for sixty years, and has some things to say to its face.", ruin: "Walked home with the goat, and wept at every milestone. He says that it was the wind.", lived: "Has a chapel now, with a window that faces south. He prays there at noon, and does not say to whom. The goat has its own chair.", risen: "Prays at midnight, on one night of the year, as well as at noon. The rest of the clergy think that it is eccentric. He says that it is only manners.", lost: "Stood in the doorway with the hammer until there was no more of the night left, or of him." },
+  mavren: { loosed: "Held the horses, as far as the road goes. Then he tied them to a tree, and came too.", ruin: "Bought the benches, for less than they were worth. He keeps them in a barn, and will not sell them.", lived: "Counted them out in the morning. It came to the right number. He sat down on the step of his cart and wept, and then he sent somebody a bill.", given: "Counted them out in the morning, and was one short, and counted again. He has held the horses at the bend every year since, until noon.", lost: "Was holding the horses. In the end he let them go." },
+  solira: { ruin: "Went last. She left a lamp burning in the cellar, at the head of the stair, for whoever comes next.", lived: "Has started to write things down. It is a long book. On the first page it says: this happened, and I was there, and I am not to forget it.", loosed: "Went with you. She says that she was there the last time somebody tried it, and that until now she had managed to forget.", lost: "Burned until morning. It was the last light on the road, and it was blue." },
 };
 
 export const outside = {

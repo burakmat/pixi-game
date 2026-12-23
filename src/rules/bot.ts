@@ -1,7 +1,7 @@
 import { EVENTS } from "../content/events";
 import { ITEMS } from "../content/items";
 import { SKILL_TREE } from "../content/people";
-import { ANSWERS } from "../content/story";
+import { ANSWERS, RIGHT_ANSWER } from "../content/story";
 import { finish, odds, startBattle } from "./battle";
 import { canEndDay, delveDeeper, delveLeave, endDay, finishBattle, newGame, payroll, send } from "./days";
 import { checkBonus, checkDc, checker, checkOdds, choiceOpen, partyOf, resolveEvent } from "./events";
@@ -16,7 +16,7 @@ import { pick } from "./rng";
 import { answer, isOpen, light } from "./story";
 import type { Adventurer, Difficulty, Game, Quest, RoomId } from "./types";
 
-/** A sensible but unremarkable player, used to measure balance and to prove a run can be finished. At skill 0 it uses neither embers nor bottles nor the yard, and sends people out on an even chance. Below that it says anything to anyone, to see what breaks. */
+/** A sensible but unremarkable player, used to measure balance and to prove a run can be finished. At skill 0 it uses neither embers nor bottles nor the yard, does not look, one turn in three, at where the enemy has said that it will strike, never answers the question in the book, and sends people out on an even chance. Below that it says anything to anyone, to see what breaks. */
 export function playDay(g: Game, skill = 1) {
   let guard = 0;
   while (g.pending.length && !g.over && guard++ < 60) resolve(g, skill);
@@ -40,6 +40,7 @@ export function playDay(g: Game, skill = 1) {
   if (skill > 0 && g.gold > payroll(g) * 4 && !agentIn(g) && g.gold > agentCost(g)) spy(g, "wolf", g.day % 8 < 4 ? "spoil" : "look");
   while (g.flags.beacons && g.gold - (beaconCost(g) ?? Infinity) > payroll(g) * 4 && beacon(g));
   if (skill < 0 && answer(g, pick(g, [...ANSWERS]))) return playDay(g, skill);
+  if (skill > 0 && answer(g, RIGHT_ANSWER)) return playDay(g, skill);
   outfit(g);
   while (isOpen(g, "banners") && g.hung.length < bannerSlots(g) && g.banners.some((b) => !g.hung.includes(b))) hang(g, g.banners.find((b) => !g.hung.includes(b))!);
 
@@ -113,7 +114,7 @@ function resolve(g: Game, skill: number) {
   if (p.t === "battle") {
     const q = g.active.find((x) => x.id === p.questId)!;
     const last = q.kind === "boss" || q.kind === "siege";
-    const b = finish(startBattle(setupFor(g, q, partyOf(g, q))), skill > 0, last ? 0 : 1);
+    const b = finish(startBattle(setupFor(g, q, partyOf(g, q))), skill > 0, last ? 0 : 1, skill === 0);
     return void finishBattle(g, q.id, b);
   }
   if (p.t === "delve" && !p.event) {

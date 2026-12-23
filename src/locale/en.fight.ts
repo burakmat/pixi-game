@@ -25,7 +25,7 @@ export const move: Record<string, string> = {
   keepHouse: "As it was", longNight: "The Long Night", byTheHand: "By the hand",
   bury: "Bury", pourOut: "Pour it out", emberRain: "Ember rain", shortenDay: "Shorten the day", longCut: "The long cut", verse: "The verse", joinIn: "Join in", riseForMe: "\"Get up.\"", hisWord: "That voice",
   // You, on the last night
-  flameStrike: "The Flame", letThereBe: "Let There Be Light", getUp: "Get Up", giveMeYourFear: "Give Me Your Fear", giveYourself: "Give Yourself",
+  flameStrike: "The Flame", letThereBe: "Let There Be Light", getUp: "Get Up", giveMeYourFear: "Give Me Your Fear", giveYourself: "Sacrifice",
 };
 /** Name, and what it means. */
 export const status: Record<string, [string, string]> = {
@@ -62,7 +62,7 @@ export const does = {
   heal: "heals {n}% of health", healSelf: "they heal {n}% of their own health", shield: "a shield worth {n}% of health", shieldSelf: "a shield for themselves, {n}% of their health", raise: "brings the fallen back at {n}% health",
   ward: "a ward that turns the next blow aside", wardSelf: "a ward on themselves", again: "they may act again", againOther: "lets them act again", clear: "takes off everything that ails them", fleet: "may walk again", fleetSelf: "they may walk again",
   fire: "leaves fire for {n} {n|round|rounds}", lay: { pit: "opens a pit", wall: "puts up a barricade for {n} rounds", stone: "puts up a headstone for {n} rounds", trap: "leaves a snare", thorn: "leaves thorns for {n} rounds", lamp: "leaves a lamp for {n} rounds" },
-  leap: "jumps there", swap: "changes places with them", ember: "gives one ember back", pay: "costs them {n}% of their health", cool: "makes their other moves ready {n} rounds sooner", call: "calls up {n} more", given: "the flame goes into it, and you go with the flame. The night is over",
+  leap: "jumps there", swap: "changes places with them", ember: "gives one ember back", pay: "costs them {n}% of their health", cool: "makes their other moves ready {n} rounds sooner", call: "calls up {n} more", given: "you give your life, and it goes out with you. The night is over",
 };
 export const area: Record<string, string> = {
   cross: "That tile and the four beside it", square: "Three tiles by three", ring: "Everyone round them", disc: "Everyone within two steps", line: "{n} tiles in a line", path: "Everyone on the way", bolt: "The first one in line", row: "The whole row",

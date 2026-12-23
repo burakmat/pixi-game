@@ -175,7 +175,7 @@ export function siegeQuest(g: Game): Quest {
 
 export const lostRegions = (g: Game) => REGION_IDS.filter((r) => g.regions[r].lost);
 /** How strong the Long Night is, 1 being neither helped nor hurt by what you did. */
-export const siegeStrength = (g: Game) => 1.05 + lostRegions(g).length * 0.05 - g.bosses.length * 0.02 + flame(g) * 0.02 - (g.flags.answered ? 0.03 : 0) - POWER_IDS.filter((p) => standsBy(g, p)).length * 0.03 - beacons(g) * BEACONS.weakens;
+export const siegeStrength = (g: Game) => 1.3 + lostRegions(g).length * 0.05 - g.bosses.length * 0.03 + flame(g) * 0.02 - (g.flags.answered ? 0.08 : 0) - POWER_IDS.filter((p) => standsBy(g, p)).length * 0.04 - beacons(g) * BEACONS.weakens;
 
 export const DIFFICULTY = {
   gentle: { tougher: 0.85, death: 18, gold: 1.15 },

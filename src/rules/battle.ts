@@ -1201,7 +1201,8 @@ export function preview(b: Battle, id: number, move: string, to: number): Map<nu
 
 // ---- playing by itself: for the odds, for skipping, and for measuring ----
 /** Plays one of yours sensibly. Not brilliantly: whoever is at the table should do better. */
-export function autoHero(b: Battle, u: Unit): BattleEvent[] {
+/** `heedless` does not look at where they have said that they will strike: one turn in three, in `autoTurn`. */
+export function autoHero(b: Battle, u: Unit, heedless = false): BattleEvent[] {
   const out: Out = [];
   for (let n = 0; n < 5 && !b.over && u.hp > 0 && !is(u, "stun"); n++) {
     const usable = u.kit.filter((id) => ready(b, u, id));
@@ -1211,7 +1212,7 @@ export function autoHero(b: Battle, u: Unit): BattleEvent[] {
       let d = b.tiles[k].fire ? b.sting : b.tiles[k].k === "thorn" ? b.sting * 0.7 : 0;
       for (const e of foes) {
         if (is(e, "stun")) continue;
-        if (e.intent?.tiles) { if (e.intent.tiles.includes(k)) d += e.atk * 1.7; }
+        if (e.intent?.tiles) { if (!heedless && e.intent.tiles.includes(k)) d += e.atk * 1.7; }
         else if (dist(e.tile, k) <= e.move + (MOVES[e.kit.at(-1)!].range?.[1] ?? 1)) d += e.atk * (u.cls === "warrior" ? 0.05 : 0.22);
       }
       return d * (u.hp < u.maxHp * 0.4 ? 1.6 : 1);
@@ -1267,14 +1268,14 @@ function value(b: Battle, u: Unit, id: string, to: number, from: number): number
 }
 const FIRST: ClassId[] = ["warrior", "mage", "rogue", "cleric"];
 /** One round of yours, played for you. `careful` spends embers on whoever is about to fall. */
-export function autoTurn(b: Battle, careful = false, keep = 0): BattleEvent[] {
+export function autoTurn(b: Battle, careful = false, keep = 0, heedless = false): BattleEvent[] {
   const out: Out = [];
   if (careful && bottlesLeft(b)) {
     const f = forecast(b);
     const going = heroes(b).filter((u) => u.hp > 0 && ((f.hp.get(u.id) ?? 1) <= 0 || u.hp < u.maxHp * 0.3) && u.hp < u.maxHp * 0.6)[0];
     if (going) out.push(...drink(b, going.id));
   }
-  for (const u of [...heroes(b)].sort((x, y) => FIRST.indexOf(x.cls!) - FIRST.indexOf(y.cls!))) if (u.hp > 0 && !b.over) out.push(...autoHero(b, u));
+  for (const u of [...heroes(b)].sort((x, y) => FIRST.indexOf(x.cls!) - FIRST.indexOf(y.cls!))) if (u.hp > 0 && !b.over) out.push(...autoHero(b, u, heedless && (u.id + b.round) % 3 === 0));
   if (careful && !b.over && ordersLeft(b) > keep) {
     const f = forecast(b);
     const going = heroes(b).filter((u) => u.hp > 0 && (f.hp.get(u.id) ?? 1) <= 0 && u.hp < u.maxHp * 0.7)[0];
@@ -1286,9 +1287,9 @@ export function autoTurn(b: Battle, careful = false, keep = 0): BattleEvent[] {
   }
   return out;
 }
-export function finish(b: Battle, careful = false, keep = 0): Battle {
+export function finish(b: Battle, careful = false, keep = 0, heedless = false): Battle {
   while (!b.over) {
-    autoTurn(b, careful, keep);
+    autoTurn(b, careful, keep, heedless);
     endTurn(b);
   }
   return b;

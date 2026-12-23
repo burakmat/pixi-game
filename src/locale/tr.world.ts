@@ -80,8 +80,8 @@ export const world = {
   news: {
     beacons: "Tepelerde {n} ateş yanıyor.", grew: "Loncanın seçtiği: {node}.",
     robbed: "Konağa hırsız girdi.", wish: "Gece geç vakit bir şey söylendi, oldu.", wentHome: "{name} evine gitti.",
-    won_given: "Geri verildi. {guild} sabahı gördü.", won_risen: "On üçüncü ayın bir adı var. {guild} sabahı gördü.",
-    won_shared: "Adam başına bir avuç düştü. {guild} sabahı gördü.", won_loosed: "Bırakıldı. {guild} sabahı gördü.",
+    won_given: "Alev bir daha yanmamak üzere söndü. {guild} sabahı gördü.", won_risen: "On üçüncü ayın bir adı var. {guild} sabahı gördü.",
+    won_shared: "Nöbet paylaşıldı. {guild} sabahı gördü.", won_loosed: "Alev sahibine geri verildi. {guild} sabahı gördü.",
     quest: "{title}: tamam. Başlarında {name} vardı.", failed: "{title}: {name'in} ekibi için kötü gitti.",
     founded: "{guild}, Harl'dan çıkan yolda bir ateş yaktı.", joined: "{name} loncaya katıldı.", left: "{name} temelli gitti.", came: "{name} kalmaya geldi.", poached: "{name} Kızılkurt'a geçti.", promoted: "{who} artık daha iyi malzemeyle çalışıyor: {rank}.", prize: "Taht loncaları saydı. Sıra: {place}.", ringWon: "Harl meydanında kazanıldı. Karşıda {rival} vardı.", ringLost: "Harl meydanında kaybedildi. Karşıda {rival} vardı.", dismissed: "{name'e} yol verildi.", fell: "{name} öldü. Yer: {region}.", turned: "{name} karanlığa yürüdü, dönmedi.",
     held: "{name'i} sabaha dek ateşin başında tuttular. Kaldı.", returned: "{name} eve döndü.", freed: "{name} huzura kavuşturuldu.", vengeful: "{name}, {friend'in} öcünü almaya yemin etti.", unpaid: "Kimseye yevmiye verilmedi.", omen: "{boss} görüldü.",

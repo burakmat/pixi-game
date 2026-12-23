@@ -25,7 +25,7 @@ export const move: Record<string, string> = {
   keepHouse: "Eskisi gibi", longNight: "Uzun Gece", byTheHand: "El ele",
   bury: "Gömme", pourOut: "Boca etme", emberRain: "Kor yağmuru", shortenDay: "Günü kısaltma", longCut: "Uzun kesik", verse: "Kıta", joinIn: "Eşlik edin", riseForMe: "\"Kalkın.\"", hisWord: "O ses",
   // You, on the last night
-  flameStrike: "Alev", letThereBe: "Işık Olsun", getUp: "Kalkın", giveMeYourFear: "Korkunu Bana Ver", giveYourself: "Kendini Ver",
+  flameStrike: "Alev", letThereBe: "Işık Olsun", getUp: "Kalkın", giveMeYourFear: "Korkunu Bana Ver", giveYourself: "Feda",
 };
 /** Name, and what it means. */
 export const status: Record<string, [string, string]> = {
@@ -62,7 +62,7 @@ export const does = {
   heal: "canın %{n} kadarını iyileştirir", healSelf: "kendi canının %{n} kadarını iyileştirir", shield: "canın %{n} kadarı değerinde kalkan", shieldSelf: "kendine, canının %{n} kadarı değerinde kalkan", raise: "düşeni %{n} canla geri getirir",
   ward: "sıradaki darbeyi savuşturan bir muska", wardSelf: "kendine bir muska", again: "bir hamle daha yapabilir", againOther: "ona bir hamle daha verir", clear: "üstündeki bütün dertleri alır", fleet: "yeniden yürüyebilir", fleetSelf: "yeniden yürüyebilir",
   fire: "{n} tur yanan bir ateş bırakır", lay: { pit: "bir çukur açar", wall: "{n} tur duran bir barikat kurar", stone: "{n} tur duran bir mezar taşı diker", trap: "bir tuzak bırakır", thorn: "{n} tur kalan dikenler bırakır", lamp: "{n} tur yanan bir fener bırakır" },
-  leap: "oraya sıçrar", swap: "onunla yer değiştirir", ember: "bir kor geri verir", pay: "kendi canının %{n} kadarına mal olur", cool: "öteki hamleleri {n} tur erken hazır olur", call: "{n} kişi daha çağırır", given: "alev ona geçer, sen de alevle gidersin. Gece biter",
+  leap: "oraya sıçrar", swap: "onunla yer değiştirir", ember: "bir kor geri verir", pay: "kendi canının %{n} kadarına mal olur", cool: "öteki hamleleri {n} tur erken hazır olur", call: "{n} kişi daha çağırır", given: "kendini feda edersin, o da seninle söner. Gece biter",
 };
 export const area: Record<string, string> = {
   cross: "O kare ve yanındaki dört kare", square: "Üçe üç kare", ring: "Çevresindeki herkes", disc: "İki adım içindeki herkes", line: "Düz çizgide {n} kare", path: "Yolunun üstündeki herkes", bolt: "Çizgideki ilk kişi", row: "Bütün sıra",

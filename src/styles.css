@@ -694,8 +694,9 @@ kbd { font: 700 .92rem/1.5rem var(--ui); min-width: 1.5rem; padding: 0 .35rem; t
 .finale { background: linear-gradient(#08060f00 36%, #08060fe0 66%); }
 .finale h2 { font-size: 4.6rem; line-height: 1; margin-bottom: .7rem; }
 .finale .telling-line { top: 50%; }
+.f-shared .telling-line, .f-loosed .telling-line { top: 45%; width: 66rem; margin-left: -33rem; }
 .finale .prose { font-size: 1.5rem; line-height: 1.36; color: #efe4d0; text-shadow: 0 .1rem .6rem #08060f, .1rem .1rem #08060f; text-wrap: balance; animation: surface 1.6s 1s backwards; }
-.f-risen h2, .f-shared h2 { color: #ffe2b0; } .f-given h2 { color: #fff6e4; } .f-loosed h2 { color: #c8d4ec; } .f-lost h2 { color: var(--cold); }
+.f-risen h2, .f-shared h2 { color: #ffe2b0; } .f-given h2 { color: #fff6e4; } .f-loosed h2 { color: #ffd9c4; } .f-lost h2 { color: var(--cold); }
 .aftermath { cursor: default; display: grid; place-items: start center; padding-top: 2.4rem; background: #08060f66; }
 .aftermath .letter { width: 60rem; max-height: 35rem; }
 .fates { display: grid; gap: .8rem; margin: .8rem 0; }
@@ -786,7 +787,8 @@ input[type="range"]::-moz-range-thumb { width: 1rem; height: 1.6rem; border: 0; 
   .tells .prose { font-size: 1.12rem; line-height: 1.25; }
   .tells .gifts, .who .gifts { font-size: .9rem; }
   .vigil .telling-line { top: 52%; width: 48rem; margin-left: -24rem; } .inside .telling-line { top: 5%; width: 44rem; margin-left: -22rem; } .chapter .telling-line, .finale .telling-line { top: 46%; gap: .4rem; }
-  .vigil p.telling-line, .chapter .prose, .finale .prose { font-size: 1.4rem; }
+  .finale .telling-line, .f-shared .telling-line, .f-loosed .telling-line { top: 40%; width: 58rem; margin-left: -29rem; }
+  .vigil p.telling-line, .chapter .prose { font-size: 1.4rem; } .finale .prose { font-size: 1.22rem; line-height: 1.32; }
   .vigil div.prose.telling-line { font-size: 1.35rem; }
   .coach { left: 18.5rem; width: 21rem; font-size: .92rem; } .coach.low { left: 18rem; }
   .vigil, .talk { position: fixed; }

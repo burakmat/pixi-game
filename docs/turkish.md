@@ -38,7 +38,7 @@ People's names stay as they are. Places and things are translated:
 | raised (trait: "Got up") | "Kalkmış" |
 | the months, in order | Eşik, Don, Tohum, Su, Yol, Başak, Öğle, Terazi, Türkü, Duman, Bıçak, Mezar, adı olmayan ay |
 | the god of Noon | Öğle |
-| the god's moves: The Flame, Let There Be Light, Get Up, Give Me Your Fear, Give Yourself | Alev, Işık Olsun, Kalkın, Korkunu Bana Ver, Kendini Ver |
+| the god's moves: The Flame, Let There Be Light, Get Up, Give Me Your Fear, Sacrifice | Alev, Işık Olsun, Kalkın, Korkunu Bana Ver, Feda |
 | the lights on the hills (beacons) | tepelerdeki ateşler |
 | the Hollow | Kovuk, plural Kovuklar |
 | corruption | karanlık (the number), "karanlığa bulaşmış" |

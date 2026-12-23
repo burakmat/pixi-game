@@ -126,7 +126,7 @@ board, the map, travel by days, Grubfang and its shaman, warrior skills (Shield 
 ## Shape of a run
 
 The night-by-night table is in `docs/story.md`. In short: one ember and three strangers on day 1, a new tool every
-day or two until day 14, a boss a month, four raids if the roads are bad enough (13, 23, 37, 57), and the Long Night on day 78. Each boss beaten,
+day or two until day 14, a boss a month, four raids if the roads are bad enough (13, 23, 37, 57), and the Long Night on day 78. Each boss beaten, the right answer in the book,
 each power that stands by you and each fire on the hills weakens the last night; each region lost and each wish strengthens it.
 
 People tell their own stories on the night they come home from a quest, not only when they are idle, because good
@@ -143,9 +143,9 @@ When two rounds of that have gone by, or when everybody is down, or the door is,
 (`awaken` in `src/rules/battle.ts`). Everybody gets up. The keeper is a god, with four moves nobody has seen before, and the thing takes the keeper's own shape and can bleed.
 From then on only the keeper matters: if the keeper falls, it is over, and this half can be lost.
 
-- Under half its health a fifth move opens, **Give Yourself**, which ends the fight and the keeper. That is the first ending, and it is a move, not a menu.
-- Whoever wins without it is asked what they are going to be: the thirteenth god, a man again, or, if Aeris was told and six people love the house, one
-  of many who each carry a little.
+- Under half its health a fifth move opens, **Sacrifice**, which ends the fight and the keeper. That is the first ending, and it is a move, not a menu.
+- Whoever wins without it is asked what they are going to be: the thirteenth god; the one who gives the flame back to the god it was taken from;
+  or, if Aeris was told and six people love the house, the first name on a list of people who take it in turns.
 - Whoever loses may fight that one night again from the evening before (`keepDusk` in `src/rules/save.ts`). Seventy-eight nights are too many to pay for one mistake.
 
 ## Between runs

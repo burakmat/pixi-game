@@ -36,7 +36,9 @@ export class Vigil implements Scene {
   private farms: Light[];
   private inn: Light;
   private walkers: { s: Sprite; x: number }[] = [];
-  private spark?: { s: Sprite; t: number };
+  /** Twelve of them with something in the middle, once they have turned round. */
+  private eyes?: { g: Graphics; at: number };
+  private pilgrims: { root: Container; halo: Sprite; at: number }[] = [];
   private motes = new Motes(260);
   private dawn: Graphics;
   private clock = 0;
@@ -128,20 +130,37 @@ export class Vigil implements Scene {
       }
       if (v.k === "shared") {
         this.warm = 1;
-        [...this.farms, ...this.hills].forEach((l, i) => this.set(l, 1, 600 + ((i * 7) % 20) * 210));
+        this.farms.forEach((l, i) => this.set(l, 1, 600 + ((i * 5) % 8) * 260));
+        this.set(this.flames[LAST], 0.9, 400);
+        this.descend();
       }
       if (v.k === "loosed") {
-        this.warm = 0.62;
-        this.snowing = 0.25;
-        const s = new Sprite(glow());
-        s.anchor.set(0.5);
-        s.tint = 0xffa050;
-        s.scale.set(0.12);
-        s.blendMode = "add";
-        s.alpha = 0;
-        this.root.addChild(s);
-        this.spark = { s, t: -1600 };
+        this.snowing = 0.4;
+        // She goes up first. Then all the others, in their order, brighter than anybody has ever seen them.
+        this.set(this.flames[LAST], 0.7, 500);
+        for (let i = 0; i < LAST; i++) this.set(this.flames[i], 1.35, 2200 + i * 230);
+        const g = new Graphics();
+        for (const { x, y } of FLAMES.slice(0, LAST)) g.ellipse(x, y - 2.5, 0.8, 3).fill(0x05030a);
+        g.alpha = 0;
+        this.root.addChild(g);
+        this.eyes = { g, at: this.clock + 6200 };
       }
+    }
+  }
+  /** Twelve old people on the road out of the hills, each with a light that they would like to put down. */
+  private descend() {
+    for (let i = 0; i < LAST; i++) {
+      const root = new Container();
+      const halo = new Sprite(glow());
+      halo.anchor.set(0.5);
+      halo.tint = FLAMES[i].color;
+      halo.blendMode = "add";
+      halo.scale.set(0.1);
+      halo.position.set(-2, -4);
+      root.addChild(halo, new Graphics().rect(-1, -8, 2, 2).rect(-2, -6, 4, 6).fill(0x0a0812).rect(-4, -6, 2, 3).fill(FLAMES[i].color));
+      root.alpha = 0;
+      this.root.addChild(root);
+      this.pilgrims.push({ root, halo, at: 1500 + i * 850 });
     }
   }
   /** Two in front, one on it, one holding his arm, one behind them all. */
@@ -184,15 +203,15 @@ export class Vigil implements Scene {
       w.x -= (dt / 1000) * 5;
       w.s.position.set(w.x, 137 + Math.sin(w.x / 30) * 1.5 + (w.s.rotation ? 1 : Math.round(Math.abs(Math.sin(w.x * 0.9)) * -1)));
     }
-    if (this.spark) {
-      // Out of the chimney, over the ridge, and down on the other side.
-      const k = Math.max(0, Math.min(1, (this.spark.t += dt) / 6500));
-      const e = k * k * (3 - 2 * k);
-      this.spark.s.position.set(INN.x + e * 150, INN.y - 12 - Math.sin(e * Math.PI) * 82 + e * -14);
-      this.spark.s.alpha = this.spark.t < 0 ? 0 : k < 1 ? 1 : 0.75 + Math.sin(this.clock / 400) * 0.2;
-      this.spark.s.scale.set(k < 1 ? 0.12 : 0.22);
-      if (k > 0 && k < 1 && Math.random() < dt / 50) this.motes.add({ x: this.spark.s.x, y: this.spark.s.y, vy: rand(2, 8), life: 1400, size: 1, color: 0xffb060, add: true });
-    }
+    if (this.eyes) this.eyes.g.alpha = Math.max(0, Math.min(1, (this.clock - this.eyes.at) / 900)) * (this.quiet || this.clock % 5200 > 130 ? 1 : 0);
+    this.pilgrims.forEach((p, i) => {
+      // Down off the ridge on the right, along the road, and in at the gate. The first is there before the last has set out.
+      const k = Math.max(0, Math.min(1 - i * 0.075, (this.clock - p.at) / 15000));
+      const x = 372 - k * 158, step = this.quiet ? 0 : Math.abs(Math.sin(this.clock / 210 + i)) * (k < 1 - i * 0.075 ? 1 : 0);
+      p.root.position.set(x, 101 + Math.sin(k * 1.5) * 33 - step);
+      p.root.alpha = Math.min(1, k * 14);
+      p.halo.alpha = 0.65 * beat(i);
+    });
     this.dawn.alpha += (this.warm - this.dawn.alpha) * Math.min(1, dt / 4200);
     if (!this.quiet && Math.random() < (dt / 40) * this.snowing) this.motes.add({ x: rand(0, VIEW_W + 70), y: -3, vy: rand(14, 34), vx: rand(-18, -6), wave: 8, life: 13000, size: Math.random() > 0.75 ? 2 : 1, color: 0xc8d4e8, alpha: 0.6 });
     this.motes.update(dt);

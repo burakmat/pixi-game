@@ -109,22 +109,22 @@ export const companyTalk: Record<string, { greet: string[]; about: [string, stri
     barks: ["Hayır. Öbür sol.", "Büyükannene de ben ders verdim. Daha iyiydi.", "Alt tarafı ateş. Herkes ne istiyorsa onu istiyor.", "Akşam yemeği yedik mi?"],
   },
 };
-export const companyFate: Record<string, { lived: string; given?: string; risen?: string; loosed?: string; lost: string; ruin: string }> = {
+export const companyFate: Record<string, { lived: string; given?: string; risen?: string; shared?: string; loosed?: string; lost: string; ruin: string }> = {
   kirel: { ruin: "Her zamanki gibi önden yürüdü. Bir kere defter için geri döndü, arkasındaki sayfayı yırttı, ne yaptığını söylemedi.",
     lived: "Loncayı o yönetiyor, sorsan ben yönetmiyorum diyor. Vadi'ye kadar bütün evlerde yine ışık var. Hepsinde oturdu, hepsinde sırtını pencereye verdi.",
     given: "Her kış o gün elinde kürekle Diken Ormanı'na gidiyor, karı temizliyor. Acele etmiyor. Yol boyunca konuşuyor.",
     risen: "Bazı geceler, dört kişiydik, bir kişi daha vardı gibi geliyor ona. Beşinci bir bardak koyuyor, nedenini söyleyemiyor, soran da yok.",
-    loosed: "Onu bir kere gömdü, lafını ettirmiyor. Ona gazete okuyor. Sırtı dönük oturuyor, istese ona her şeyi yapabilir.",
+    loosed: "Seninle gitti. Önden yürüdü, arkasında kim var diye bir kere bile dönüp bakmadı.",
     lost: "Sağlam elinde bir lamba, dışarı çıktı. Yüzünü görmeyesin diye önünden yürüdü." },
   aeris: { ruin: "Seninle eve döndü. O evde bir kere olsun üşüdüğünü söylemedi.",
     lived: "Meyhaneye bakıyor, dilini yakıyor, iki kere nezle oldu. Bir beyaz saç teli daha çıktı, herkese gösteriyor.",
     given: "At gibi yiyor. Türküyü artık sonuna kadar söylüyor, yılda bir kere, ormanda, bir taşa. Son satırı değiştirmiş, ne yaptığını kimseye söylemiyor.",
     risen: "Hana o bakıyor. Bacağının sakat olduğunu, yatağın çoğunu kapladığını hatırlayan bir o var. Lambaya o günün nasıl geçtiğini anlatıyor.",
-    loosed: "Yukarıda uyuyor, mavi yeni yatağın kenarından sarkıyor. Saçları uzamaya devam ediyor. Braneth, bu da bir şeydir diyor.",
+    loosed: "Yukarıda, küçük bir alevin yanında, elinde bir çocuk eli. Yeni bir türküye başladı. Tepeye tırmanan birilerini anlatıyor.",
     lost: "Kapı açıldığında oradaydı. Gömleğinin arkasından tutuyordu." },
-  braneth: { ruin: "Keçiyle eve yürüdü, her mil taşında ağladı. Rüzgârdandı diyor.", lived: "Artık güneye bakan pencereli bir şapeli var. Öğleleri dua ediyor, kime ettiğini söylemiyor. Keçinin kendi sandalyesi var.", risen: "Öğleden başka, yılda bir gece, gece yarısı da dua ediyor. Öteki rahipler tuhaf buluyor. O, görgü meselesi diyor.", lost: "Elinde çekiçle kapıda durdu. Gece bitene kadar, kendisi bitene kadar." },
-  mavren: { ruin: "Sıraları değerinden ucuza aldı. Bir ahırda duruyorlar, satmıyor.", lived: "Sabah çıkanları saydı. Sayı tuttu. Arabasının basamağına oturup ağladı, sonra birine fatura yolladı.", given: "Sabah çıkanları saydı, bir eksik çıktı, baştan saydı. O günden beri her yıl yolun dönemecinde, öğlene kadar atları tutuyor.", lost: "Atları tutuyordu. Sonunda bıraktı." },
-  solira: { ruin: "En son o gitti. Mahzende, merdivenin başında bir lamba yanık bıraktı, sonra gelecek olan için.", lived: "Her şeyi yazmaya başladı. Uzun bir kitap. İlk sayfasında şöyle diyor: bu oldu, ben oradaydım, unutmayacağım.", loosed: "Her şeyi yazmaya başladı. Son sayfada bir köy var, bir tarih, bir de bir çocuğun yaşı. Kimseye göstermedi.", lost: "Sabaha kadar yandı. Yoldaki son ışık oydu, maviydi." },
+  braneth: { shared: "Bir zamanlar dua ettiği tanrı şimdi sofrasında oturuyor. Braneth ona çorbanı bitir diyor.", loosed: "Seninle gitti. Altmış yıl Öğle'ye dua etmiş, şimdi yüzüne söyleyecekleri var.", ruin: "Keçiyle eve yürüdü, her mil taşında ağladı. Rüzgârdandı diyor.", lived: "Artık güneye bakan pencereli bir şapeli var. Öğleleri dua ediyor, kime ettiğini söylemiyor. Keçinin kendi sandalyesi var.", risen: "Öğleden başka, yılda bir gece, gece yarısı da dua ediyor. Öteki rahipler tuhaf buluyor. O, görgü meselesi diyor.", lost: "Elinde çekiçle kapıda durdu. Gece bitene kadar, kendisi bitene kadar." },
+  mavren: { loosed: "Yolun bittiği yere kadar atları tuttu. Sonra onları bir ağaca bağladı, bu sefer o da geldi.", ruin: "Sıraları değerinden ucuza aldı. Bir ahırda duruyorlar, satmıyor.", lived: "Sabah çıkanları saydı. Sayı tuttu. Arabasının basamağına oturup ağladı, sonra birine fatura yolladı.", given: "Sabah çıkanları saydı, bir eksik çıktı, baştan saydı. O günden beri her yıl yolun dönemecinde, öğlene kadar atları tutuyor.", lost: "Atları tutuyordu. Sonunda bıraktı." },
+  solira: { ruin: "En son o gitti. Mahzende, merdivenin başında bir lamba yanık bıraktı, sonra gelecek olan için.", lived: "Her şeyi yazmaya başladı. Uzun bir kitap. İlk sayfasında şöyle diyor: bu oldu, ben oradaydım, unutmayacağım.", loosed: "Seninle gitti. Bunu en son deneyenlerin yanında ben de vardım, diyor. Şimdiye kadar unutmayı başarmış.", lost: "Sabaha kadar yandı. Yoldaki son ışık oydu, maviydi." },
 };
 
 export const outside = {

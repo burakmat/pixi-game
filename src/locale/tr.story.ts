@@ -178,8 +178,8 @@ export const storyEvents: Record<string, Scene> = {
   // ---- The end of the night ----
   reckoning: { title: "Geriye kalan", text: "Karın içinde dizlerinin üstünde, senin biçiminde, büyük de değil. Bir şeye benzemeye çalışmayı bırakmış. Çevrende insanlar ayağa kalkıyor. Sevinen yok. Sana bakıyorlar, bakabilmek için ellerini gözlerine siper ediyorlar.\n\nDünyanın bütün korkusu avluda, sahipsiz yatıyor. Gökte tam senin boyunda bir boşluk var, sandalyeden kalkar gibi kalkıp oraya geçebilirsin. \"{you},\" diyor Aeris. Yanına yaklaşan bir o. Yenini tutmuş. \"Ne yapacaksan,\" diyor, \"kendi yüzünle yap.\"", c: [
     ["Boş yeri al", "Eğilip topluyorsun, hepsini, mahzeni, kapıdaki vuruşu, ertesi sabahı. Ağır, ama tutabiliyorsun. Sonra ayağa kalkıyorsun. Kalkman bitmiyor. Bu yanda duyduğun son şey, yenini çeken küçük bir el."],
-    ["Onlara uzat. \"Biraz da siz alın\"", "Bir an kimse anlamıyor. Sonra {hand} avluyu geçiyor, çıplak elini bileğine kadar sokuyor. \"Ha,\" diyor. \"Bu kadarmış.\" Ardından hepsi geliyor. Lucan'ın adamları, başrahip, demirci, yenlerini kıvırmış Oswald. Bir tanrının taşıdığı kadar korku. Adam başına bir avuç düşüyor."],
-    ["Bırak gitsin", "Ellerini açıyorsun. Bu kadar kolaymış, bunca zaman hiçbirinin aklına gelmemiş. Bir şeylerin sürüsü gibi havalanıyor. Bacağın acıyor. Pembe, incecik, acıyor, yüksek sesle gülüyorsun. Sonra yenini tutan el artık orada değil."]] },
+    ["\"Bu tek kişilik iş değildi. Sıradaki nöbet kimin?\"", "Bir tanrıya ağır gelmemişti. Uzun gelmişti. Bunca zaman bir kişi çıkıp da, sen git yat, bende, dememişti. Kimse soluk almıyor. Sonra {hand} avluyu geçip çıplak elini uzatıyor. \"Gece yarısına kadar,\" diyor. \"Gece yarısına kadar her şeye dayanırım.\" Arkasında bir sıra oluyor, ucu kapının dışında. Kirel lonca defterini açmış, adları yazıyor."],
+    ["\"Kalk.\" Bunu öldürdüğün tanrıya söyle", "Bir kere daha diz çöküyorsun, son kez söylüyorsun, bu sefer seninkilerden birine değil. Kardaki şey senin biçimini bırakıyor. Kalkan, dokuz yaşlarında, yalınayak bir kız. Tepelerden yaşlı. Alevi bacağından kıymık çıkarır gibi çekip alıyor. \"Geciktin,\" diyor on üçüncü tanrı. Bacağın acıyor. Pembe, incecik, acıyor, yüksek sesle gülüyorsun. Sonra yenini kimsenin tutmadığını fark ediyorsun."]] },
 };
 
 export const story = {
@@ -304,16 +304,16 @@ export const story = {
   end: {
     given: ["Sabah", "Sabah oluyor. İnce, sarı bir sabah, kimse ömründe bu kadar güzel bir şey görmemiş. Karda ev kadar geniş kara bir halka var, ortasında hiçbir şey yok.\n\nİnsanların korktuğunu artık tutan yok. Herkeste yalnız kendininki var. O akşam Aeris lavtayı indirip türküyü baştan söylüyor, son kıtaya gelince bir kelimeyi değiştiriyor. Diken Ormanı'nda biri taşı çevirmiş, temiz yüzüne başka bir ad oymuş: {you}."],
     risen: ["Ayın bir adı var", "On üçü de yine yukarıda. Harl'da son ayın adı neydi diye tartışıyorlar, meğer herkes biliyormuş. Çocuklar uyuyor. Eski askerler uyuyor. Ölüler onu ıslak palto gibi kapıda bırakıyor, biri de ellerinden alıyor.\n\nOnun bir zamanlar insan olduğunu hatırlayan yok. Eski hanı hep bir kadın işletti sanıyorlar. O kadın her yılın son gecesi pencerede bir lamba bırakıyor, sofraya iki tabak koyuyor. Sabah tabaklardan biri boş."],
-    shared: ["Adam başına bir avuç", "Kimsenin onlar için hazırlamadığı ilk sabah. Gök bomboş, yine de aydınlanıyor. Meğer birinin yapması yetiyormuş, kim olduğu da pek önemli değilmiş.\n\nArtık tanrı yok. Avucunda küçük kara bir iz olan pek çok insan var. Yakınlarında biri korkunca kaşınıyor. Çoğu zaman gidip nesi olduğunu soruyorlar. Loncaya girmek için sıra var. Sen topallıyorsun. Aeris kilo aldı."],
-    loosed: ["Sönmez", "Bir bacağın var. Pencerenin yanında bir sandalyen var. Bahar geldi, öyle yeşil ki göz acıtıyor. Yukarıda Aeris saçları taranmış uyuyor, insanın uyandığı uykulardan değil bu. Kirel de sonunda ona sırtını dönüp oturdu, gazeteyi okuyor.\n\nAlev sönmez. Tepelerin ardındaki bir köyde dokuz yaşında bir kız yolun ortasında diz çökmüş. Önünde bir kuş var, dümdüz. Kimse bakmıyor. \"Kalk,\" diyor kız."],
+    shared: ["Nöbet", "On üçüncü alev yine yanıyor, içinde tanrı yok. Bir sandalye var, bir battaniye, bir de Kirel'in yazısıyla bir ad listesi. Her gece loncadan biri orada oturup dünyanın korkusunu tutuyor. Sabah bir başkası geliyor. Sen git yat, diyor, bende. Bu yüzden deliren olmadı. Korku da bir daha yürümedi.\n\nBaharda tepelerden yalınayak yaşlı bir adam iniyor, ellerinde bir ışık. Altı bin yıldır oturmamış. \"Ben Öğle,\" diyor kapıda. \"Bu evde nöbet devralınıyormuş, öyle duydum.\" Aeris önüne bir tabak koyuyor. Sen adamın arkasına, yola bakıyorsun. On bir kişi daha var, sıra olmuş iniyorlar."],
+    loosed: ["Öteki On İki", "Kız basamakta oturuyor, ayakları karda, üstünde senin palton. Hiç dolup taşmadım, diyor. İnsanlar o kadar da korkmaz. \"Öteki on ikisi kendi korkusunu nereye koydu sanıyorsun?\" Altı bin yıl ona doldurmuşlar, sonunda korku yürümüş. Köylüler seni tutarken de seslerini çıkarmamışlar. \"Bir tanrı neyden korkar?\" diyor Kirel. Kız sana bakıyor. \"Bunun yapılabildiğini bilen birinden.\"\n\nYukarı çıkıyor. Aeris'i de elinden tutup götürüyor, sen gelene kadar saklayacak. Sende incecik bir bacak kaldı, bir de eski kılıcın. Tepelerin üstünde on iki yıldız sırayla yanıyor, her biri dönüp sana bakıyor. \"Kaç ettiler?\" diyor Kirel. Çizmelerini bağlamaya başlamış bile."],
   },
   epilogue: "Sonra ne oldu", again: "Son geceye yeniden gir",
   fate: {
     you: {
       given: "Diken Ormanı'nda, büyük çamın altında bir taşı var. Önü hep süpürülmüş.",
       risen: "Karanlıkta, onu fark edecek kadar uzun uyanık kaldıysan orada. Neyden korktuğunu söylemen yeter.",
-      shared: "Loncayı yönetiyor. Çizmeler yüzünden bağırıyor. Avucunda bir avuç var, herkes gibi.",
-      loosed: "Her akşam yanında oturup kim ne dedi, anlatıyor. Bir kere bile o sesle konuşmadı.",
+      shared: "Loncayı yönetiyor. En uzun gecenin nöbetini her yıl kendi tutuyor, başkasına bırakmıyor.",
+      loosed: "Baharda tepelere çıktı. İncecik bir bacak, eski bir kılıç, bir de kimsenin yenemediği o dört kişi.",
       lost: "Sonunda bir şey söyledi. Ne dediğini duyacak kadar yakında kimse yoktu.",
       ruin: "Anahtarları kancasına astı, kapıyı çekti, evine, onun yanına döndü. Ateş bahçe kapısına kadar peşlerinden geldi.",
     },

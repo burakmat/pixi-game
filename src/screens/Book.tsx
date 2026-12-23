@@ -3,7 +3,7 @@ import { play } from "../audio/audio";
 import { ITEMS } from "../content/items";
 import { PATH_LEVEL, PATHS } from "../content/paths";
 import { SKILL_LEVELS, SKILL_TREE } from "../content/people";
-import { ANSWERS, CLUES, CLUES_NEEDED } from "../content/story";
+import { ANSWERS, CLUES, CLUES_NEEDED, RIGHT_ANSWER } from "../content/story";
 import { act, getState, set, useStore } from "../game/store";
 import { list, low, raw, t } from "../locale";
 import { canWear, cleanse, cleanseBy, dismiss, equip, learn, rosterCap, saleValue, sell, setPay, spendPoint, takePath, unequip } from "../rules/guild";
@@ -226,7 +226,7 @@ function Question({ g }: { g: Game }) {
       </div>
       <div className="page answers">
         <h3>{t("story.question.answer")}</h3>
-        {g.flags.answered ? <p className="prose">{t("story.question.yours")} <b>{t("story.question.options.keepers")}</b></p> : known.length < CLUES_NEEDED ? <p className="prose">{t("story.question.early", { n: CLUES_NEEDED - known.length })}</p> : (
+        {g.flags.answered ? <p className="prose">{t("story.question.yours")} <b>{t(`story.question.options.${RIGHT_ANSWER}`)}</b></p> : known.length < CLUES_NEEDED ? <p className="prose">{t("story.question.early", { n: CLUES_NEEDED - known.length })}</p> : (
           <>
             <p className="prose">{t(asked ? "story.question.wait" : "story.question.ask")}</p>
             <ul>{ANSWERS.map((a) => <li key={a}><button type="button" disabled={asked} onClick={() => write(a)}>{t(`story.question.options.${a}`)}</button></li>)}</ul>

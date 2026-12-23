@@ -147,8 +147,12 @@ Then you say "Get up", in that voice, and everybody does, and you walk out to it
 - **Given.** In the fight, once it is weak enough, you give yourself. The flame goes into it, and both are gone. No one holds the fears and nothing makes them walk; people
   will have to carry their own. Aeris does not fall. She finds the last verse. On the stone in the wood somebody cuts out her name and cuts in yours.
 - **Risen.** You take the empty place. The thirteenth month has a name again. Nobody remembers that you were ever a man, except her. There is a lamp out for you, in one window.
-- **Shared.** You hold it out, and they put their hands in. A god's worth of fear is only a handful each, if there are enough hands. Needs a house that loves you, and that you told her. No more gods.
-- **Loosed.** You let it go. The leg is a leg. Aeris sits down by the fire and does not wake. In a village over the hills a girl of nine kneels by a dead bird, and says "Get up."
+- **Shared: the Watch.** It was never too heavy for one god. It was too long, and nobody ever came to relieve them. The guild takes the thirteenth flame in turns, a night each,
+  from a list in Kirel's writing. Needs a house that loves you, and that you told her; Aeris lives for as long as somebody is on watch. In spring the god of Noon comes down the road
+  on foot and asks to be relieved, and there are eleven more behind him.
+- **Loosed: the Other Twelve.** You say your last "Get up" to the god you killed, and give her back what is hers. She is a girl of nine. **The last secret:** she was never too full of people's
+  fears. The other twelve gods had poured theirs into her, and let the farmers hire you. What a god fears is somebody who knows that gods can be killed. You are mortal again, she keeps
+  Aeris safe up there, the twelve light up and look at you, and Kirel laces his boots. This is the door to a second game.
 - **Lost.** The fire goes out.
 
 They are for now; the owner may change them.
