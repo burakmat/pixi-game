@@ -1,4 +1,3 @@
-import { ITEMS } from "../content/items";
 import { MOVES, type Effect } from "../content/moves";
 import { cap, low, raw, t } from "../locale";
 import type { Mods } from "../rules/types";
@@ -61,4 +60,3 @@ export function modLines(mods: Mods): string[] {
     return [t(`mod.${k}`, { n: `${r > 0 ? "+" : "−"}${Math.abs(r)}`, u: Math.abs(r) })];
   });
 }
-export const slotOf = (base: string) => ITEMS[base].slot;

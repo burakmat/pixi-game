@@ -79,6 +79,8 @@ export interface EventDef {
   two?: boolean;
   regions?: RegionId[];
   from?: number;
+  /** The last night it can come up, so that a promise is not due when there is nobody left to keep it to. */
+  to?: number;
   /** A flag without which it cannot come up. */
   needs?: string;
   when?: (g: Game) => boolean;
@@ -513,10 +515,10 @@ export const EVENTS: Record<string, EventDef> = {
     { win: [{ k: "mood", id: "quarrel" }] },
   ] },
   // Things you say you will do.
-  houseTalk: { at: "tavern", needs: "open:world", from: 7, weight: 2, speaker: "aeris", when: (g) => room(g) >= 2, choices: [{ win: [{ k: "promise", id: "beds" }] }, { win: [{ k: "loyalty", who: "all", n: -4 }] }] },
-  crownEye: { at: "tavern", needs: "open:world", from: 8, weight: 2, speaker: "oswald", choices: [{ win: [{ k: "promise", id: "crown" }] }, { win: [{ k: "favor", who: "crown", n: -3 }] }] },
-  nightWatch: { at: "tavern", from: 9, weight: 2, speaker: "kirel", when: (g) => g.roster.length >= 5 && g.gold >= 120, choices: [{ win: [{ k: "promise", id: "watch" }] }, { win: [{ k: "loan", n: -80 }, { k: "rep", n: -4 }] }] },
-  quietClerk: { at: "tavern", icon: "bell", needs: "lucan", from: 12, weight: 2, choices: [{ win: [{ k: "promise", id: "lose" }, { k: "loan", n: 40 }] }, { win: [{ k: "loyalty", who: "all", n: 5 }, { k: "rep", n: 4 }] }] },
+  houseTalk: { at: "tavern", needs: "open:world", from: 7, to: 66, weight: 2, speaker: "aeris", when: (g) => room(g) >= 2, choices: [{ win: [{ k: "promise", id: "beds" }] }, { win: [{ k: "loyalty", who: "all", n: -4 }] }] },
+  crownEye: { at: "tavern", needs: "open:world", from: 8, to: 66, weight: 2, speaker: "oswald", choices: [{ win: [{ k: "promise", id: "crown" }] }, { win: [{ k: "favor", who: "crown", n: -3 }] }] },
+  nightWatch: { at: "tavern", from: 9, to: 66, weight: 2, speaker: "kirel", when: (g) => g.roster.length >= 5 && g.gold >= 120, choices: [{ win: [{ k: "promise", id: "watch" }] }, { win: [{ k: "loan", n: -80 }, { k: "rep", n: -4 }] }] },
+  quietClerk: { at: "tavern", icon: "bell", needs: "lucan", from: 12, to: 66, weight: 2, choices: [{ win: [{ k: "promise", id: "lose" }, { k: "loan", n: 40 }] }, { win: [{ k: "loyalty", who: "all", n: 5 }, { k: "rep", n: 4 }] }] },
   bedsKept: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "loyalty", who: "all", n: 12 }, { k: "rep", n: 10 }] }] },
   bedsBroken: { at: "story", speaker: "aeris", choices: [{ win: [{ k: "loyalty", who: "all", n: -8 }] }] },
   crownKept: { at: "story", speaker: "oswald", choices: [{ win: [{ k: "item", rarity: "uncommon" }, { k: "item", rarity: "rare" }, { k: "favor", who: "crown", n: 8 }] }] },

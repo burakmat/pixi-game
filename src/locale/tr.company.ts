@@ -69,7 +69,7 @@ export const staff = {
     solira: ["", "Evde kalan her gece biraz öğrenir.", "Her gece daha çok öğrenirler.", "Daha da çok. Avlu bir seferde 2 verir. Bir kor 6 karanlık daha yakar.", "Çok şey öğrenirler. Bir kor 10 karanlık daha yakar.", "Ondan iyi öğreten yok. Bir kor 14 karanlık daha yakar."],
   },
   last: "Son gece Kirel, Braneth ve Solira dışarı çıkıp dövüşür. Rütbeleri ne kadar yüksekse o kadar güçlüler.",
-  seek: "Kimi arasın?", seekAny: "Kim olursa", seekOn: "Bir {cls} arıyor. {n} güne yeni yüzler gelir.", about: "aşağı yukarı", hidden: "Kirel diyor ki: \"Bunda bir şey var. Daha dibine inemedim.\"", exactly: "Bunlardan emin.", guess: "Kirel'in tahmini",
+  seek: "Kimi arasın?", seekOn: "Bir {cls} arıyor. {n} güne yeni yüzler gelir.", hidden: "Kirel diyor ki: \"Bunda bir şey var. Daha dibine inemedim.\"", guess: "Kirel'in tahmini",
 };
 
 export const companyTalk: Record<string, { greet: string[]; about: [string, string]; night: string; own: [string, string]; barks: string[] }> = {

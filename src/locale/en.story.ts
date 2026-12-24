@@ -227,8 +227,8 @@ export const story = {
     ["The month of the Grave", "Nobody is asking when the spring will be."],
     ["The month that has no name", "It had one. Somebody will have to say it."],
   ],
-  begin: "Light the fire", skip: "Skip", next: "Go on", enter: "Go inside", dark: "Dark, and not taken back: {names}.",
-  now: "Now", seen: "What you know", hint: "Ask Kirel",
+  begin: "Light the fire", next: "Go on", enter: "Go inside", dark: "Dark, and not taken back: {names}.",
+
   goal: {
     light: "The house took all the money there was. The ember from that morning is still alight in its tin. Put it in the hearth.",
     hire: "You cannot do this alone, and nor can Kirel. Speak to the strangers at the bar. The first one is on the house.",

@@ -176,6 +176,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
     const boss = b.units.find((u) => u.boss && !u.door);
     if (boss) s.watch(boss.id, 1.35, 3200);
     if (from?.awake) music("flame");
+    else if (from?.despair !== undefined) music("dark");
     return () => { if (stage.is(s)) stage.show(undefined); };
   }, []);
   useEffect(() => { if (scene.current) scene.current.speed = speed * (auto ? 2.2 : 1.65); keep(SPEED, String(speed)); }, [speed, auto]);
@@ -354,6 +355,8 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
   const go = () => {
     if (begun) return;
     play(horn ? "send" : "boom");
+    // It has opened, so it is not the fight that is broken.
+    note?.(at.current!);
     setBegun(true);
     scene.current!.home();
     setSel(pickNext());
@@ -380,7 +383,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
   const boss = b.units.find((u) => u.boss && u.side === 1 && u.hp > 0);
   /** You have not seen what it does yet. */
   const fresh = !!boss?.phases.length && boss.phases.length === PHASES[boss.enemy!]?.length;
-  const intro = boss && !boss.who ? (raw(`story.boss.${boss.enemy}`) as string[] | undefined) : undefined;
+  const intro = boss && !boss.who && !from ? (raw(`story.boss.${boss.enemy}`) as string[] | undefined) : undefined;
   // Nothing to press before an ordinary fight. The big ones get their moment.
   useEffect(() => { if (!intro) { const x = setTimeout(go, wait); return () => clearTimeout(x); } }, []);
 
@@ -478,7 +481,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
           {begun && <span>{t("fightUi.round", { n: b.round })}{b.hold ? `. ${t(until > 1 ? "fightUi.hold" : "fightUi.holdLast", { n: until })}` : ""}{b.waves.length ? `. ${t("fightUi.waves", { n: b.waves.length })}` : ""}</span>}
           {begun && goal?.k === "mark" && <span className="warn"> {t("fightUi.mark", { name: t(`aim.${about}.1`, { name: whose ?? "" }) })}</span>}
           {begun && chief && <span className="warn"> {t(`lead.${b.order}.1`, { name: nameOf(chief) })}</span>}
-          {begun && b.units.some((u) => u.door) && <span className="warn"> {t(goal?.k === "keep" ? `aim.${about}.2` : "fightUi.door")}</span>}
+          {begun && b.units.some((u) => u.door) && <span className="warn"> {t(goal?.k === "keep" ? `aim.${about}.2` : b.awake ? "fightUi.doorStill" : "fightUi.door")}</span>}
           {begun && b.dark && <span className="unlit"> {t("fightUi.dark")}</span>}
         </div>
         {boss && begun && <div className="boss-bar"><b>{nameOf(boss)}</b><span><i style={{ transform: `scaleX(${boss.hp / boss.maxHp})` }} />{boss.phases.map((p, i) => <u key={i} style={{ left: `${p.at * 100}%` }} />)}</span></div>}

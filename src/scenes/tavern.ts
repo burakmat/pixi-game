@@ -4,7 +4,7 @@ import { here as inHouse } from "../rules/company";
 import { Container, Graphics, Sprite, Texture } from "pixi.js";
 import { LONG_NIGHT } from "../content/world";
 import { fill, list, t } from "../locale";
-import { adventurerFigure, DOLL_H, DOLL_W, hollowed } from "../pixel/doll";
+import { adventurerFigure, DOLL_H, DOLL_W } from "../pixel/doll";
 import { cat, plainTable, plainTavern, roundTable } from "../pixel/furniture";
 import { Px } from "../pixel/px";
 import { fire } from "../pixel/scenery";
@@ -636,6 +636,4 @@ export class Tavern implements Scene {
   }
 }
 
-/** Someone the dark kept, for menus. */
-export const hollowTex = (a: Adventurer) => tex(`hollow:${a.look}`, () => hollowed(adventurerFigure(a).body));
 export { DOLL_W };

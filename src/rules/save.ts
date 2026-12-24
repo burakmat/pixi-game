@@ -2,7 +2,7 @@ import { BEACONS } from "../content/guild";
 import { REGION_IDS } from "../content/world";
 import { keeperOf, others } from "./keeper";
 import type { Battle } from "./battle";
-import { levelOf } from "./people";
+import { KEEPER, levelOf } from "./people";
 import type { Ending, Game, Legacy, Quest } from "./types";
 
 const KEY = "thirteenth-flame.save";
@@ -53,7 +53,8 @@ export function decode(text: string | null | undefined): Game | undefined {
   if (!text) return undefined;
   try {
     const g = JSON.parse(text) as Game;
-    if (g?.v !== 4 || !Array.isArray(g.roster)) return undefined;
+    if (g?.v !== 4 || ![g.day, g.gold].every(Number.isFinite) || typeof g.flags !== "object" || !g.flags) return undefined;
+    if (![g.roster, g.board, g.active, g.pending, g.candidates, g.fallen, g.stash].every(Array.isArray) || !g.roster.some((a) => a?.id === KEEPER)) return undefined;
     // They used to be lit from the house outwards, for money, and only counted.
     if (g.flags.lit12) REGION_IDS.forEach((r, i) => { g.flags[`hills:${r}`] = Math.max(0, Math.min(BEACONS.each, g.flags.lit12 - i * BEACONS.each)); });
     delete g.flags.lit12;

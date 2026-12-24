@@ -45,7 +45,7 @@ export const ui = {
   enough: "No more than three of each level's five may go into one thing.",
   yard: "The yard", yardPlaces: "{n} {n|place|places} free", yardFull: "The yard has nothing more for them until they go up a level.", yardTip: "+{n} for every {nights} nights at home. Whoever trains also learns more. Not while they are hurt or away.",
   short: { str: "Str", dex: "Dex", con: "Con", int: "Int", fai: "Fai", cha: "Cha" },
-  month: "Month {n}", monthDay: "night {n} of 6", monthEnd: "The end of month {n}. The Crown pays, and counts.",
+  month: "Month {n}", monthDay: "night {n} of 6",
   potionTip: "Braneth's bottles. In a fight one gives somebody back {n}% of their health, and nobody loses a turn. He makes one every fourth day, and there is room for three.",
   drilled: "{who}: +{n} {stat}, out of the yard.", brewed: "Braneth has put another bottle on the shelf.",
   owed: "What killed {name} has been seen.",

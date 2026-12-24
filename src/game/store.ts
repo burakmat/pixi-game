@@ -37,7 +37,6 @@ export function set(next: Partial<State>) {
   listeners.forEach((f) => f());
 }
 export const useStore = () => useSyncExternalStore(subscribe, getState);
-export const useGame = () => useStore().game!;
 
 /** Rules mutate, React compares: every change happens on a copy, and a refused one leaves no trace. */
 export function act<T>(rule: (g: Game) => T): T {
@@ -78,6 +77,12 @@ export function takeBook() {
   a.download = `${g.guild.replace(/[^\p{L}\p{N}]+/gu, "-")}-${g.day}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+/** The guild that will not open leaves as a file, and the title comes back without it. */
+export function asideBook() {
+  if (state.game) takeBook();
+  wipe();
+  setTimeout(() => location.reload(), 600);
 }
 export function openBook(text: string): boolean {
   const g = decode(text);

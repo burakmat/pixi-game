@@ -82,7 +82,7 @@ export const world = {
   },
   news: {
     beacons: "{n} fires are burning on the hills.", grew: "The guild chose: {node}.",
-    robbed: "The hall was broken into.", wish: "Something was said, late, and it happened.", wentHome: "{name} went home.",
+    robbed: "The hall was broken into.", wish: "Something was said, late, and it happened.",
     won_given: "The flame was put out for good. {guild} saw the morning.", won_risen: "The thirteenth month has a name. {guild} saw the morning.",
     won_shared: "The watch was shared out. {guild} saw the morning.", won_loosed: "It was given back to its owner. {guild} saw the morning.",
     quest: "{title}: done. {name} led.", failed: "{title}: it went badly for {name}'s party.",
@@ -107,8 +107,8 @@ export const world = {
   },
   end: {
     winTitle: "Morning", winText: "The longest night is over. Grey light comes in under the shutters.",
-    siegeTitle: "There is no morning", siegeText: "They held for as long as anybody could. Then the fire went out, and there was nothing left anywhere to light it from.\n\nNobody is afraid. It is quite dark, and quiet, and everyone is walking the same way.",
+    siegeDoor: "You are still standing. The door is not.", siegeTitle: "There is no morning", siegeText: "They held for as long as anybody could. Then the fire went out, and there was nothing left anywhere to light it from.\n\nNobody is afraid. It is quite dark, and quiet, and everyone is walking the same way.",
     ruinTitle: "The guild broke up", ruinText: "Three nights without wages. They left one at a time, and each of them looked back at the smoke. The last one banked the fire and shut the door. It was cold by evening.",
-    stood: "Still standing", gone: "Gone", again: "Light another fire", story: "Read the chronicle", stats: "{quests} quests done, {lost} lost, {kills} foes put down, {gold} gold earned.",
+    again: "Light another fire", story: "Read the chronicle", stats: "{quests} quests done, {lost} lost, {kills} foes put down, {gold} gold earned.",
   },
 };

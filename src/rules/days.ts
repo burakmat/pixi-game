@@ -479,6 +479,7 @@ export function finishBattle(g: Game, questId: string, b: Battle): boolean {
       return { a, hp: Math.max(0, u.hp / u.maxHp), dealt: Math.round(u.dealt), healed: Math.round(u.healed), kills: u.kills, down: u.hp <= 0, by: u.by && b.units.some((x) => x.enemy === u.by && x.hp > 0 && !x.boss) ? u.by : undefined };
     }),
   });
+  if (g.over && !win && b.units.some((u) => u.divine && u.hp > 0) && b.units.some((u) => u.door && u.hp <= 0)) g.over.door = true;
   return true;
 }
 

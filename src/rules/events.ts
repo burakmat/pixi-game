@@ -78,7 +78,7 @@ export function rollEvent(g: Game, at: "tavern" | "road", quest?: Quest): EventP
   if (!from.length) return undefined;
   const pool = shuffle(g, Object.keys(EVENTS).filter((id) => {
     const e = EVENTS[id];
-    return e.at === at && (e.repeat || !g.seen.includes(id)) && g.day >= (e.from ?? 1) && (!e.needs || !!g.flags[e.needs]) && (!e.when || e.when(g)) && (!e.regions || (quest && e.regions.includes(quest.region))) && g.flags.lastEvent !== hash(id);
+    return e.at === at && (e.repeat || !g.seen.includes(id)) && g.day >= (e.from ?? 1) && g.day <= (e.to ?? 99) && (!e.needs || !!g.flags[e.needs]) && (!e.when || e.when(g)) && (!e.regions || (quest && e.regions.includes(quest.region))) && g.flags.lastEvent !== hash(id);
   }));
   while (pool.length) {
     const id = weighted(g, pool, (e) => (EVENTS[e].weight ?? 1) * (EVENTS[e].repeat ? 0.6 : 1));

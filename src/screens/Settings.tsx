@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { play, setVolumes, volumes } from "../audio/audio";
 import { abandon, openBook, set, takeBook, toTitle, useStore } from "../game/store";
 import { list, t } from "../locale";
+import { decode } from "../rules/save";
 import { still } from "../scenes/stage";
 import { Button, Panel, Tip, Tongue, useKeys } from "./ui";
 
@@ -19,7 +20,17 @@ export function Settings() {
     const [a, b] = [setTimeout(() => setHeard(true), 900), setTimeout(() => { setSure(false); setHeard(false); }, 7000)];
     return () => { clearTimeout(a); clearTimeout(b); };
   }, [sure]);
-  const open = async (f?: File) => { if (f && !openBook(await f.text().catch(() => ""))) { play("no"); setBad(true); } };
+  /** Read, and waiting for a yes, because there is a guild here already. */
+  const [held, setHeld] = useState<string>();
+  const open = async (f?: File) => {
+    if (!f) return;
+    const text = await f.text().catch(() => "");
+    const there = !!decode(text);
+    setBad(!there);
+    setHeld(there && game ? text : undefined);
+    if (!there) play("no");
+    else if (!game) openBook(text);
+  };
   const close = () => set({ panel: undefined });
   useKeys({ Escape: close });
   const change = (k: "music" | "sounds", n: number) => {
@@ -42,6 +53,7 @@ export function Settings() {
           <Button onClick={() => file.current!.click()}>{t("ui.open")}</Button>
           <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => { void open(e.target.files?.[0]); e.target.value = ""; }} />
         </div>
+        {held && <div className="row"><p className="warn">{t("ui.openOver", { guild: game?.guild ?? "" })}</p><Button onClick={() => openBook(held)}>{t("ui.openYes")}</Button></div>}
         {bad && <p className="warn">{t("ui.unreadable")}</p>}
         <h3>{t("ui.keys")}</h3>
         <ul className="keys">{list("ui.keyList").map((l) => { const [k, ...x] = l.split(": "); return <li key={l}><kbd>{k}</kbd>{x.join(": ")}</li>; })}</ul>

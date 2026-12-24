@@ -52,13 +52,13 @@ export const storyEvents: Record<string, Scene> = {
   kingsCrown: { title: "Kimse uyuyamıyor", text: "Tepenin altındaki salon dolu. Kendi mezarlarının üstünde oturuyorlar, elleri kucaklarında: askerler, ebeler, köpekli bir adam. Hiçbiri seninkilere dokunmamış. Yalnız saatin kaç olduğunu sormuşlar.\n\n\"Demek sizsiniz,\" demiş kral, tacı çıkınca, yumuşak bir sesle. \"Onu bizim yerimize tutan biri vardı. Son anda neden korktuysak onu. Islak palto gibi kapıda ona bırakır, uyurduk. Dört kış önce uyandım, hepsi yine üstümdeydi. Hepimiz öyle uyandık.\" Elini başına götürmüş, sanki başı ağırmış gibi. \"Ne işe yaradığını sormalıydınız,\" demiş kral.", c: [
     ["Gün ışıyana kadar yanlarında otur", "Birer birer başlarını kollarına koyuyorlar. Braneth bunun uyku olmadığını söylüyor. Ama en azından rüzgâr almıyorlar."],
     ["Kralın işine yaramayanı al", "Güzel iş, çok da eski. Seninkiler sıraların arasından geçirip çıkarıyor. Ölülerden birkaçı, zahmet olmazsa kapıyı kapatmalarını istiyor."]] },
-  theGrave: { title: "Tek kelime", text: "\"Hadi gel,\" diyor Kirel. \"Zaten gittin oraya. Hatırlamıyorsun, o kadar.\" Uzak değil. Büyük bir çam var, dalla süpürülmüş kar, bir de taş. Yazıyı keskiyle değil, bıçakla oymuşlar.\n\nAERIS.\n\n\"O gece peşimizden gelmiş,\" diyor. \"İki gün yürümüş. Orada, karanlıkta, yerdeydi. Kılıcın için geri dönünce buldum. Tek kesik vardı. Ben kesikten anlarım.\" Sağlam eliyle kötü kolunu tutuyor. \"Kazdım. Sana söyleyeyim diye yola indim, orada duruyordu, mavi yeniyle koluna girmiş.\" Kar başlıyor. \"Dört yıldır bunu söylemeye çalışıyorum,\" diyor Kirel. \"Sensiz yapamam dedim. Ne demek istediğimi anladın sandım.\"", c: [
+  theGrave: { title: "Tek kelime", text: "\"Hadi gel,\" diyor Kirel. \"Zaten gittin oraya. Hatırlamıyorsun, o kadar.\" Uzak değil. Büyük bir çam var, dalla süpürülmüş kar, bir de taş. Yazıyı keskiyle değil, bıçakla oymuşlar.\n\nAERIS.\n\n\"O gece peşimizden gelmiş,\" diyor. \"İki gün yürümüş. Orada, karanlıkta, yerdeydi. Kılıcın için geri dönünce buldum. Tek kesik vardı. Ben kesikten anlarım.\" Sağlam eliyle kötü kolunu tutuyor. \"Kazdım. Sana söyleyeyim diye yola indim, orada duruyordu, mavi elbisesiyle, koluna girmiş.\" Kar başlıyor. \"Dört yıldır bunu söylemeye çalışıyorum,\" diyor Kirel. \"Sensiz yapamam dedim. Ne demek istediğimi anladın sandım.\"", c: [
     ["\"O zaman evimdeki kim?\"", "\"Çoraplarımı yamıyor,\" diyor Kirel. \"Kolumu soruyor. Bir kötülüğünü görmedim.\" Taşa bakıyor. \"Ona bir kere bile sırtımı dönmedim,\" diyor."],
     ["Diz çök", "Dizin yerdeki iki çukura oturuyor, sana göreler. Eskiler, içleri çam iğnesi dolmuş. Ortalık çok sessiz. Kendi sesini hatırlıyorsun, ne kadar yüksek çıktığını."],
     ["\"O kesiği kim attı?\"", "Cevabı fazla gecikiyor. \"O şey,\" diyor Kirel. \"Karanlıktaki. Herkese öyle söylüyorum.\" Sonra küreği alıyor, eve kadar önünden yürüyor ki yüzünü görmeyesin."]] },
 
   // ---- Two: the flame ----
-  atTheDoor: { title: "Kendi kapında", text: "Uyumamış, seni beklemiş. Bir lamba, mavi yeni, bir tabağın altında yemeğin. \"Sırılsıklamsın,\" diyor Aeris. Diz çöküp çizmenin bağını çözüyor, bacağın yüzünden, dört yıldır her gece yaptığı gibi. Saçında bir beyaz tel var. Onda olabileceğini bilmiyordun.\n\n\"Ormandan döndüğünden beri bir hâlin var,\" diyor. \"Ne dedi sana?\" Ormanda üstünde adı yazan bir taş duruyor. Başını kaldırmış, sana bakıyor. Bu o. Baştan aşağı o.", c: [
+  atTheDoor: { title: "Kendi kapında", text: "Uyumamış, seni beklemiş. Bir lamba, mavi elbisesi, bir tabağın altında yemeğin. \"Sırılsıklamsın,\" diyor Aeris. Diz çöküp çizmenin bağını çözüyor, bacağın yüzünden, dört yıldır her gece yaptığı gibi. Saçında bir beyaz tel var. Onda olabileceğini bilmiyordun.\n\n\"Ormandan döndüğünden beri bir hâlin var,\" diyor. \"Ne dedi sana?\" Ormanda üstünde adı yazan bir taş duruyor. Başını kaldırmış, sana bakıyor. Bu o. Baştan aşağı o.", c: [
     ["Anlat", "Hepsini söylüyorsun. Bağ parmaklarında, öyle kalıyor. \"Yok,\" diyor bir süre sonra, sanki biri bir şey ikram etmiş gibi. \"Üşüyordum. Çok üşüdüğümü hatırlıyorum, sonra sen adımı söyledin.\" Sabah ekmek var, dilimleri dümdüz kesmiş. \"Bilmek istiyorum,\" diyor. \"Ne çıkarsa çıksın. Benden önce öğrenmeyeceksin.\""],
     ["\"Hiç. Kar yağıyor işte.\"", "\"Gel yat o zaman,\" diyor Aeris. Uzanıp nefesini dinliyorsun. Sen dinlediğinde nefes alıyor. Bunu nereden bildiğini bilmiyorsun."]] },
   oneTable: { title: "Herkes neyi sakladı", text: "Kirel onlara öğrendiğini söylemiş. Hepsi aynı masada, kapı kapalı, Aeris kuyuda. Kimse bir şey koymamış.\n\n\"O sabah yolda elini tuttum,\" diyor Braneth. \"Nabza bakarım hep. Alışkanlık.\" Başparmağına bakıyor. \"Soğuktandır dedim kendime.\" Mavren atları tutuyordu. \"Beşinizi girerken saydım,\" diyor. \"Beşinizi çıkarken saydım. Biri de hâlâ içerideydi. O hesap hiç tutmadı. Her gece baştan yapıyorum.\" Solira'nın gözleri kapalı. \"Elle değil, tek kelimeyle yapılan bir iş vardır,\" diyor. \"Okumuştum. Hiçbir insan yapamadı diye okumuştum. Üstünde gördüm onu, camda kırağı görür gibi. Eve gittim, unutmak için uğraştım.\" Artık kapıya bakmıyorlar. Sana bakıyorlar.", c: [
@@ -225,8 +225,8 @@ export const story = {
     ["Mezar ayı", "Bahar ne zaman diye soran yok."],
     ["Adı olmayan ay", "Bir adı vardı. Birinin söylemesi gerekecek."],
   ],
-  begin: "Ateşi yak", skip: "Geç", next: "Devam et", enter: "İçeri gir", dark: "Kara, geri de alınmadı: {names}.",
-  now: "Şimdi", seen: "Bildiklerin", hint: "Kirel'e sor",
+  begin: "Ateşi yak", next: "Devam et", enter: "İçeri gir", dark: "Kara, geri de alınmadı: {names}.",
+
   goal: {
     light: "Eldeki bütün para bu konağa gitti. O sabahki kor tenekesinde hâlâ yanıyor. Onu ocağa koy.",
     hire: "Bunu tek başına yapamazsın, Kirel de yapamaz. Tezgâhtaki yabancılarla konuş. İlki müesseseden.",
@@ -288,7 +288,7 @@ export const story = {
   },
   /** After the fight on the grave. Nothing here says how to tell them apart, except the cold. */
   two: {
-    look: "Kestiğin şey mezarın üstünde yatıyor, ıslak kâğıt gibi dağılıyor. Yüzü karının yüzü. İki tane daha var, taşın iki yanında, aynı mavi yenle.\n\n\"Hangimiz olduğunu bilemezsin demişti,\" diyor biri. \"Onu bana demişti,\" diyor öbürü.",
+    look: "Kestiğin şey mezarın üstünde yatıyor, ıslak kâğıt gibi dağılıyor. Yüzü karının yüzü. İki tane daha var, taşın iki yanında, aynı mavi elbiseyle.\n\n\"Hangimiz olduğunu bilemezsin demişti,\" diyor biri. \"Onu bana demişti,\" diyor öbürü.",
     ask: "\"Üşüyor musun?\"",
     asked: "\"Her gece,\" diyor ikisi de. \"Her gece bunu soruyorsun.\" Aynı kelimede susuyorlar, dönüp birbirlerine bakıyorlar.\n\nHava çok soğuk. İnsanın ağzından çıkanın göründüğü bir soğuk.",
     left: "Soldakinin elini tut", right: "Sağdakinin elini tut",
@@ -323,7 +323,7 @@ export const story = {
     lucan: ["Lucan Verros", "İkinci", "\"Kalkan yok. Seyirci yok. Öğrenelim bakalım.\""],
     fourFaces: ["Kendi dört yüzünüz", "Alıştırma yapmışlar", "\"Kalk,\" diyor seninki."],
     choir: ["Koro", "Kırk kişi, tek ses", "\"Alevi söndüren... alevi söndüren...\""],
-    her: ["Gözünü kapatınca gördüğün", "Mavi yeni üstünde", "\"Yüzüme bakmadın bile.\""],
+    her: ["Gözünü kapatınca gördüğün", "Mavi elbise üstünde", "\"Yüzüme bakmadın bile.\""],
     fear: ["Dünyanın Korkusu", "Onu tutan yok", "Bir şey söylemiyor. Herkes duyuyor."],
     you: ["{you}", "Olsaydı böyle olurdu", "\"Kalkın,\" diyor, kalkıyorlar."],
   },

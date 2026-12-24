@@ -221,7 +221,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
         </div>
       )}
       {q.kind === "hill" && <p className="goal">{t("aim.hill.0")}</p>}
-      {dark && q.kind === "hill" && <p className="goal unlit">{t("ui.noStar")}</p>}
+      {dark && q.kind === "hill" && <p className="goal unlit">{t("ui.noStarHill")}</p>}
       {q.guest && <p className="goal">{t("ui.withAeris")}</p>}
       {(q.kind === "hunt" || q.kind === "delve") && <p className="prose">{t(`jobs.${q.kind === "delve" ? "delve" : q.region}.${q.title}.0`)}</p>}
       {q.kind === "hill" && <p className="prose">{t(`hills.${q.region}.${q.title}.1`)}</p>}

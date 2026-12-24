@@ -192,7 +192,7 @@ It is meant to feel lost. Two waves come first, and then the World's Fear, which
 down, and the people at the door say so out loud. The forecast tells the truth as far as anybody there knows it, so the numbers say that you are going to lose.
 When two rounds of that have gone by, or when everybody is down, or the door is, the player says "Get up", once, with a button of its own
 (`awaken` in `src/rules/battle.ts`). Everybody gets up. The keeper is a god, with four moves nobody has seen before, and the thing takes the keeper's own shape and can bleed.
-From then on only the keeper matters: if the keeper falls, it is over, and this half can be lost.
+From then on the others can fall and be got up, but if the keeper falls, or the door, it is over, and this half can be lost. The screen says so about the door.
 The dead get up as well. Everybody the house ever lost comes to the fence, by name (`b.lost`, eight at most), and each of them takes one killing blow for somebody and goes out.
 
 What was done in the year is on the sheet for that night as things that can be seen (`muster` in `src/screens/Board.tsx`): fires on the hills, pikes at the bridge, bells, Lucan at the gate.

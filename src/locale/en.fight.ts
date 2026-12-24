@@ -69,19 +69,19 @@ export const area: Record<string, string> = {
   arc: "Three tiles in front", foes: "Every enemy", few: "The {n} weakest enemies", party: "The whole party", dark: "Every tile the light does not reach",
 };
 export const fightUi = {
-  reach: "Reach {lo} to {hi}", close: "Up close", self: "No target", cd: "Every {n} rounds", once: "Once a fight", free: "Does not use their turn", key: "Key {key}", wait: "{n} more {n|round|rounds}", used: "Used", low: "Only once it is below half", first: "From the third round",
+  reach: "Reach {lo} to {hi}", close: "Up close", cd: "Every {n} rounds", once: "Once a fight", free: "Does not use their turn", key: "Key {key}", used: "Used", low: "Only once it is below half",
   end: "End the round", undo: "Step back", auto: "Let them", autoTip: "They fight on their own, and well enough. Press again to take over.", skip: "Skip to the end", retreat: "Fall back", stay: "Stay after all",
   retreatTip: "They take one more round of blows, and then everyone still standing goes home. The job is lost.",
   tollTip: "Everyone gets away at once, except one. You will have to say who.", tollTitle: "Somebody has to be the last one on the road", tollText: "The rest will be over the hill before anybody is past them. Whoever you say will not be coming home.", tollNo: "Nobody. We stand", mark: "Only one of them has to fall: {name}", dark: "No star here. Stay in the light",
   mend: ["Mend", "Spend an ember: one of yours heals 40% and is rid of whatever ails them."], again: ["Again", "Spend an ember: someone who has had their turn gets another one."],
-  shade: "What looks like {name}", round: "Round {n}", mine: "Your turn", theirs: "Their turn", hold: "Hold out for {n} more {n|round|rounds}", holdLast: "Last round. Hold", door: "The door must stand", waves: "{n} more {n|wave|waves} on the way",
-  hp: "{n} of {of}", onWhom: "{move}, on {who}", onGround: "{move}, on the marked ground", nothing: "Can do nothing next round", tooFar: "Will not get there this round", 
-  steps: "{n} {n|step|steps}", armor: "{n}% off blows up close", dodge: "{n}% off arrows and spells", shield: "{n} shield", bones: "Gets up again next round, unless someone stands on the bones",
+  shade: "What looks like {name}", round: "Round {n}", theirs: "Their turn", hold: "Hold out for {n} more {n|round|rounds}", holdLast: "Last round. Hold", door: "The door must stand", doorStill: "The door can still fall", waves: "{n} more {n|wave|waves} on the way",
+  hp: "{n} of {of}", onWhom: "{move}, on {who}", onGround: "{move}, on the marked ground", nothing: "Can do nothing next round", tooFar: "Will not get there this round",
+  steps: "{n} {n|step|steps}", armor: "{n}% off blows up close", dodge: "{n}% off arrows and spells", shield: "{n} shield",
   smart: { near: "Goes for whoever is nearest", alone: "Goes for whoever stands alone", frail: "Goes for the weakest", hurt: "Goes for whoever is hurt worst", door: "Goes for the door" },
   lastOfThese: "That is the last of these. There are more behind them.",
-  flanked: "from two sides", who: "Whose turn?", what: "{name}: walk, or choose a move", where: "{move}: choose where", onSelf: "{move}: press the lit square", whoMend: "Who needs it?", whoAgain: "Who goes again?", whoDrink: "Who drinks it?", doneAll: "Everyone has had their turn", noTarget: "Nobody in reach", 
+  flanked: "from two sides", who: "Whose turn?", where: "{move}: choose where", onSelf: "{move}: press the lit square", whoMend: "Who needs it?", whoAgain: "Who goes again?", whoDrink: "Who drinks it?", doneAll: "Everyone has had their turn", noTarget: "Nobody in reach",
   class: { warrior: "Nobody walks past a warrior.", mage: "A mage who has not moved hits 25% harder.", cleric: "Whoever stands beside a cleric mends a little every round.", rogue: "A rogue may walk again after striking, and a kill gives them their legs back." },
-  stillTurn: "{n} can still act. End?", begin: "To it", 
+  stillTurn: "{n} can still act. End?", begin: "To it",
 };
 /** One at a time, the first time each of them matters. */
 export const coach: Record<string, string> = {

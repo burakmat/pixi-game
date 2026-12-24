@@ -293,6 +293,6 @@ export interface Game {
   pending: Pending[];
   chronicle: ChronicleEntry[];
   report?: DayReport;
-  over?: { win: boolean; reason: "siege" | "ruin"; day: number; ending?: Ending };
+  over?: { win: boolean; reason: "siege" | "ruin"; day: number; ending?: Ending; /** The keeper was on their feet, and it came in all the same. */ door?: true };
   totals: { quests: number; lost: number; gold: number; kills: number };
 }

@@ -82,7 +82,7 @@ export const world = {
   },
   news: {
     beacons: "Tepelerde {n} ateş yanıyor.", grew: "Loncanın seçtiği: {node}.",
-    robbed: "Konağa hırsız girdi.", wish: "Gece geç vakit bir şey söylendi, oldu.", wentHome: "{name} evine gitti.",
+    robbed: "Konağa hırsız girdi.", wish: "Gece geç vakit bir şey söylendi, oldu.",
     won_given: "Alev bir daha yanmamak üzere söndü. {guild} sabahı gördü.", won_risen: "On üçüncü ayın bir adı var. {guild} sabahı gördü.",
     won_shared: "Nöbet paylaşıldı. {guild} sabahı gördü.", won_loosed: "Alev sahibine geri verildi. {guild} sabahı gördü.",
     quest: "{title}: tamam. Başlarında {name} vardı.", failed: "{title}: {name'in} ekibi için kötü gitti.",
@@ -107,8 +107,8 @@ export const world = {
   },
   end: {
     winTitle: "Sabah", winText: "En uzun gece bitti. Kepenklerin altından gri bir ışık giriyor.",
-    siegeTitle: "Sabah olmuyor", siegeText: "Kim ne kadar dayanabilirse o kadar dayandılar. Sonra ateş söndü, onu yeniden yakacak bir şey de hiçbir yerde kalmadı.\n\nKorkan yok. Ortalık karanlık, sessiz, herkes aynı yöne yürüyor.",
+    siegeDoor: "Sen hâlâ ayaktasın. Kapı değil.", siegeTitle: "Sabah olmuyor", siegeText: "Kim ne kadar dayanabilirse o kadar dayandılar. Sonra ateş söndü, onu yeniden yakacak bir şey de hiçbir yerde kalmadı.\n\nKorkan yok. Ortalık karanlık, sessiz, herkes aynı yöne yürüyor.",
     ruinTitle: "Lonca dağıldı", ruinText: "Üç gece yevmiyesiz. Birer birer gittiler, her biri dönüp dumana baktı. Sonuncusu közü örttü, kapıyı çekti. Akşama soğumuştu.",
-    stood: "Hâlâ ayakta", gone: "Yok", again: "Başka bir ateş yak", story: "Günlüğü oku", stats: "{quests} iş yapıldı, {lost} iş kaybedildi, {kills} düşman yere serildi, {gold} altın kazanıldı.",
+    again: "Başka bir ateş yak", story: "Günlüğü oku", stats: "{quests} iş yapıldı, {lost} iş kaybedildi, {kills} düşman yere serildi, {gold} altın kazanıldı.",
   },
 };

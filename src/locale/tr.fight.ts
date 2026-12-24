@@ -69,17 +69,17 @@ export const area: Record<string, string> = {
   arc: "Önündeki üç kare", foes: "Bütün düşmanlar", few: "En zayıf {n} düşman", party: "Bütün ekip", dark: "Işığın ulaşmadığı her kare",
 };
 export const fightUi = {
-  reach: "Menzil {lo} ile {hi} arası", close: "Yakından", self: "Hedefsiz", cd: "{n} turda bir", once: "Dövüşte bir kez", free: "Hamlesini harcamaz", key: "{key} tuşu", wait: "{n} tur daha", used: "Kullanıldı", low: "Ancak canı yarının altına inince", first: "Üçüncü turdan sonra",
+  reach: "Menzil {lo} ile {hi} arası", close: "Yakından", cd: "{n} turda bir", once: "Dövüşte bir kez", free: "Hamlesini harcamaz", key: "{key} tuşu", used: "Kullanıldı", low: "Ancak canı yarının altına inince",
   end: "Turu bitir", undo: "Geri al", auto: "Onlara bırak", autoTip: "Kendileri dövüşür, fena da dövüşmezler. Yeniden basarsan yönetimi sen alırsın.", skip: "Sona geç", retreat: "Geri çekil", stay: "Yok, kal",
   retreatTip: "Bir tur daha darbe yerler, sonra ayakta kalan herkes eve döner. İş kaybedilir.",
   tollTip: "Biri dışında herkes hemen kurtulur. Kim olduğunu senin söylemen gerekecek.", tollTitle: "Yolda en son birinin kalması lazım", tollText: "Kimse onu geçemeden ötekiler tepeyi aşmış olur. Kimi söylersen eve dönmeyecek.", tollNo: "Hiç kimse. Duruyoruz", mark: "Yalnız biri düşmeli: {name}", dark: "Burada yıldız yok. Işıkta kal",
   mend: ["Onar", "Bir kor harca: seninkilerden biri %40 iyileşir, üstündeki dertlerden kurtulur."], again: ["Bir daha", "Bir kor harca: hamlesini yapmış biri bir hamle daha yapar."],
-  shade: "{name'e} benzeyen", round: "{n}. tur", mine: "Sıra sende", theirs: "Sıra onlarda", hold: "{n} tur daha dayan", holdLast: "Son tur. Dayan", door: "Kapı ayakta kalmalı", waves: "{n} dalga daha yolda",
+  shade: "{name'e} benzeyen", round: "{n}. tur", theirs: "Sıra onlarda", hold: "{n} tur daha dayan", holdLast: "Son tur. Dayan", door: "Kapı ayakta kalmalı", doorStill: "Kapı hâlâ yıkılabilir", waves: "{n} dalga daha yolda",
   hp: "{n}/{of} can", onWhom: "{move}, hedef: {who}", onGround: "{move}, işaretli zemine", nothing: "Sıradaki tur bir şey yapamaz", tooFar: "Bu tur yetişemez",
-  steps: "{n} adım", armor: "yakın darbelerden %{n} az", dodge: "ok ve büyüden %{n} az", shield: "{n} kalkan", bones: "Biri kemiklerin üstünde durmazsa sıradaki tur yeniden kalkar",
+  steps: "{n} adım", armor: "yakın darbelerden %{n} az", dodge: "ok ve büyüden %{n} az", shield: "{n} kalkan",
   smart: { near: "En yakındakine gider", alone: "Yalnız duranın üstüne gider", frail: "En çelimsize gider", hurt: "En ağır yaralıya gider", door: "Kapıya gider" },
   lastOfThese: "Bunların sonuncusu bu. Arkalarında dahası var.",
-  flanked: "iki yandan", who: "Sıra kimde?", what: "{name}: yürüt ya da bir hamle seç", where: "{move}: yerini seç", onSelf: "{move}: ışıklı kareye bas", whoMend: "Kimin ihtiyacı var?", whoAgain: "Kim bir daha oynasın?", whoDrink: "Kim içsin?", doneAll: "Herkes hamlesini yaptı", noTarget: "Menzilde kimse yok",
+  flanked: "iki yandan", who: "Sıra kimde?", where: "{move}: yerini seç", onSelf: "{move}: ışıklı kareye bas", whoMend: "Kimin ihtiyacı var?", whoAgain: "Kim bir daha oynasın?", whoDrink: "Kim içsin?", doneAll: "Herkes hamlesini yaptı", noTarget: "Menzilde kimse yok",
   class: { warrior: "Bir savaşçının yanından kimse yürüyüp geçemez.", mage: "Yerinden kıpırdamamış büyücü %25 daha sert vurur.", cleric: "Rahibin yanında duran her tur biraz iyileşir.", rogue: "Düzenbaz vurduktan sonra yine yürüyebilir. Birini öldürürse adımları tazelenir." },
   stillTurn: "{n} kişinin hamlesi var. Bitsin mi?", begin: "Başla",
 };

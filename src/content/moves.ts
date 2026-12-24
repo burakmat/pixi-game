@@ -209,7 +209,6 @@ export const MOVES: Record<string, Move> = {
 };
 /** What you can do on the last night, once there is nothing else to do. */
 export const GOD_KIT = ["flameStrike", "letThereBe", "getUp", "giveMeYourFear", "giveYourself"];
-export type MoveId = keyof typeof MOVES;
 
 /** The last one is the thing they are known for: once in a fight. Its name is their `heroic` in locale/cast. */
 export const KITS: Record<string, string[]> = {

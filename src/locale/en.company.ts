@@ -71,7 +71,7 @@ export const staff = {
     solira: ["", "Whoever is at home learns a little every night.", "They learn more every night.", "And more. The yard gives 2 at a time. An ember burns out 6 more corruption.", "They learn a great deal. An ember burns out 10 more.", "Nobody teaches better. An ember burns out 14 more."],
   },
   last: "On the last night Kirel, Braneth and Solira come out and fight. The higher their rank, the stronger they are.",
-  seek: "Whom should he look for?", seekAny: "Anyone", seekOn: "He is looking for a {cls}. New faces in {n} {n|day|days}.", about: "about", hidden: "Kirel says: \"There is something about this one. I have not got to the bottom of it.\"", exactly: "He is sure of these.", guess: "Kirel's guess",
+  seek: "Whom should he look for?", seekOn: "He is looking for a {cls}. New faces in {n} {n|day|days}.", hidden: "Kirel says: \"There is something about this one. I have not got to the bottom of it.\"", guess: "Kirel's guess",
 };
 
 /** What they say when you go over to them. `own` is a question only for them. `about` is Aeris, before you have seen the stone and after. She is asked about Kirel. */

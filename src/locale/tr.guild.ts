@@ -23,7 +23,7 @@ export const trophy = {
 export const way = {
   home: ["Eve getirir", "Düşen orada bırakılmaz. Dörtte bir az altın: ağır ne varsa atarlar."],
   on: ["Durmaz", "Üçte bir fazla altın. Herkes daha kötü halde döner."],
-  alone: ["Önden yürür", "Arada bir fazladan bir şey çıkar. Kimse kimseyi tanımaz."],
+  alone: ["Önden yürür", "Arada bir fazladan bir şey çıkar. Kimse kimseye ısınmaz."],
   unknown: "{name'in} başa geçtiğini daha görmedin.",
 };
 export const led = {
@@ -45,14 +45,14 @@ export const ui = {
   enough: "Her seviyenin beş puanından en çok üçü tek bir şeye gidebilir.",
   yard: "Avlu", yardPlaces: "{n} yer boş", yardFull: "Seviye atlayana kadar avluda öğreneceği bir şey kalmadı.", yardTip: "Evde geçen her {nights} gece için +{n}. Talim yapan ayrıca daha çok öğrenir. Yaralıyken ve yoldayken olmaz.",
   short: { str: "Güç", dex: "Çev", con: "Day", int: "Akl", fai: "İnç", cha: "Kar" },
-  month: "{n}. ay", monthDay: "6 gecenin {n}. gecesi", monthEnd: "{n}. ayın sonu. Taht parayı verir, bir de sayar.",
+  month: "{n}. ay", monthDay: "6 gecenin {n}. gecesi",
   potionTip: "Braneth'in şişeleri. Dövüşte biri, canının %{n} kadarını geri verir, kimse sırasını kaybetmez. Dört günde bir tane yapar, rafta üç tanelik yer var.",
   drilled: "{who}: +{n} {stat}, avludan.", brewed: "Braneth rafa bir şişe daha koydu.",
   owed: "{name'i} öldüren görülmüş.",
   stained: "{who'in} eline karanlık bulaşmış, oysa evden hiç çıkmadı.",
   kirelPays: "İşe al. Parası ödendi",
   loyalTip: "Sıfırda toplanıp gider. Zafer, seninle geçen akşamlar ve iyi bir tezgâh artırır. Boş geçen geceler eksiltir.",
-  restless: "{n} gecedir evde", lantern: "Feneri kim taşısın?", tidy: "Kendileri halletsin", tidyTip: "Herkes işine ne lazımsa ona çalışır, sandıktaki en iyisini alır. Yetenekleri ve yolları yine sen seçersin.", sellRest: "Mavren kimsenin takmayacağı {count} parçayı satsın, {n}", orrin: "Bir ay olsun diye büyütmüşler. Her sabah battaniyesini dört köşe katlıyor, kime geri vereceğini soruyor.",
+  restless: "{n} gecedir evde", lantern: "Fener kimde?", tidy: "Kendileri halletsin", tidyTip: "Herkes işine ne lazımsa ona çalışır, sandıktaki en iyisini alır. Yetenekleri ve yolları yine sen seçersin.", sellRest: "Mavren kimsenin takmayacağı {count} parçayı satsın, {n}", orrin: "Bir ay olsun diye büyütmüşler. Her sabah battaniyesini dört köşe katlıyor, kime geri vereceğini soruyor.",
   taintTip: "Her 10 karanlık, en iyi olduğu şeye 2 ekler, Dayanıklılığından 1 alır. Bir şey yapılmazsa günde bir artar. 40'tan sonra bazen dosta vurur, 50'den sonra Aziz Orrin bunu hoş görmez. 100 olunca karanlığa yürür, başka bir şey olup döner.",
 };
 export const outcome = {

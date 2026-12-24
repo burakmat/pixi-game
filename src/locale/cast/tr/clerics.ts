@@ -87,13 +87,13 @@ export const clerics: Record<string, CastText> = {
     },
     ask: {
       title: "Dört parça kâğıt",
-      text: "Not katlana katlana dağılmış. Kelda dört parçayı masada yan yana getiriyor, başparmaklarıyla bastırıyor. Gelebildiğinde gel anne, erken başladı. \"Brenna'nın kocası Diken Ormanı'nda kömür yakardı,\" diyor. \"Bu geldiğinde elimde ters gelen bir çocuk vardı, bir de avaz avaz bir yabancı. Gün ağarsın giderim, dedim. Gün ağardı, kar yolu kapatmıştı. Yol açılınca da bir baktım, uğranacak ne çok evim varmış.\"",
+      text: "Not katlana katlana dağılmış. Kelda dört parçayı masada yan yana getiriyor, başparmaklarıyla bastırıyor. Gelebildiğinde gel, anne, erken başladı. \"Brenna'nın kocası Diken Ormanı'nda kömür yakardı,\" diyor. \"Bu geldiğinde elimde ters gelen bir çocuk vardı, bir de avaz avaz bir yabancı. Gün ağarsın giderim, dedim. Gün ağardı, kar yolu kapatmıştı. Yol açılınca da bir baktım, uğranacak ne çok evim varmış.\"",
       c: [
         ["Onunla git", "\"Yünlüyü içine giy,\" diye buyuruyor. \"Önce de ye.\" Ebe çantasını hazırlıyor, eksiksiz, küçük battaniyeye kadar. Kimse bunun lafını etmiyor."],
         ["Şimdi olmaz", "\"Olmaz. Hiç olmadı zaten,\" diyor Kelda, birinin çürük dişine bakmaya gidiyor. Dört parça akşama kadar masada kalıyor, yemeği etrafından yiyorlar."],
       ],
     },
-    quest: "Gelebildiğinde gel anne",
+    quest: "Gelebildiğinde gel, anne",
     end: {
       title: "Kömürcünün kulübesi",
       text: "Avluya kurtlar girmiş, ama kapı dayanmış, kepenkler hâlâ kapalı. Brenna yatakta, saçı taranmış, çocuk kolunun kıvrımında. Kelda battaniyeyi açıyor. Uzun uzun göbek bağına bakıyor. İki yerinden bağlanmış, arası temiz kesilmiş. \"Yardım edeni olmamış,\" diyor. \"Ama şuna bak. Benim düğümüm bu. Hepsini doğru yapmış, bir bir. Soğuktanmış, başka şeyden değil.\"",

@@ -43,7 +43,7 @@ export function End() {
     stage.show(s);
     return () => { if (stage.is(s)) stage.show(undefined); };
   }, [stone]);
-  const parts = text.split("\n\n");
+  const parts = [...(over.door ? [t("end.siegeDoor")] : []), ...text.split("\n\n")];
   const after = () => { play("page"); if (ending === "given" && !stone) setStone(true); else setPage("after"); };
   const unseen = useMemo(() => { const seen = pastGuilds().map((p) => p.ending); return over.win ? ENDINGS.filter((k) => k !== ending && !seen.includes(k)) : []; }, []);
   useKeys({ " ": () => page === "tell" && after(), Enter: () => page === "tell" && after() }, page === "tell");

@@ -230,6 +230,8 @@ export function useKeys(keys: Record<string, () => void>, on = true, unread = UN
       const typing = e.target instanceof HTMLInputElement && e.target.type === "text";
       if (typing && e.key !== "Escape") return;
       // Space and Enter already press the focused button. On the board only Enter does, because Space ends the round.
+      // Not on a screen that has only just come up under the thumb, though.
+      if ((e.key === " " || e.key === "Enter") && e.target instanceof HTMLButtonElement && performance.now() - since < unread) return e.preventDefault();
       if ((e.key === " " || e.key === "Enter") && e.target instanceof HTMLButtonElement && !(e.key === " " && e.target.matches(".tile, .move, .fighter"))) return;
       const go = latest.current[e.key] ?? latest.current[e.key.toLowerCase()];
       if (!go) return;
