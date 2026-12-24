@@ -43,6 +43,7 @@ export const BEATS: Beat[] = [
   { event: "theGrave", day: night(5, 1) },
   { event: "atTheDoor", day: night(4, 5), when: knew("theGrave") },
   { event: "oneTable", day: night(5, 3), when: (g) => g.staff.solira > 0 && g.staff.braneth > 0 && g.seen.includes("theGrave") },
+  { event: "kirelsPeople", day: night(5, 6), when: (g) => g.staff.kirel > 0 },
   { event: "thirteenthLamp", day: night(6, 1) },
   { event: "shortDays", day: night(6, 2) },
   { event: "wishLighten", day: night(6, 3), until: 60, hero: "touched" },
@@ -73,7 +74,7 @@ export const GRAND_MONTHS = [5, 10, 13];
 export const OLD_CAPTAIN_DAY = 13;
 
 /** Parts of the game that stay shut until the story opens them. */
-export const DOORS = ["bar", "board", "book", "question", "hall", "room-beds", "room-hearth", "room-bar", "room-forge", "room-yard", "room-shrine", "room-tower", "cleanse", "again", "delve", "banners", "company", "world", "tree"] as const;
+export const DOORS = ["bar", "board", "book", "question", "hall", "room-beds", "room-hearth", "room-bar", "room-forge", "room-yard", "room-shrine", "room-tower", "cleanse", "again", "delve", "banners", "company", "world", "tree", "agents"] as const;
 export type Door = (typeof DOORS)[number];
 
 export const CLUES = ["flee", "faces", "fire", "home", "song", "captain", "grave", "lamp", "days", "list", "word", "carried"] as const;

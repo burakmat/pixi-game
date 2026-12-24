@@ -74,6 +74,7 @@ export const aim: Record<string, string[]> = {
   "deep:3": ["Cevap veren yalnız biri. Ötekiler diz çökmüş insanlar.", "Kuyudan cevap veren"],
   "deep:4": ["Birinin lambayı doldurup yakması lazım. Ne kadar sürerse o kadar."],
   owed: ["Bunun hesabı {name'e} verilecek. O düşerse ötekiler kaçar.", "{name'i} öldüren"],
+  hill: ["Ateş tutuşana kadar başında durun."],
   reclaim: ["Tepede bir ateş yakın, tutuşana kadar başında durun."],
   "tale:halla": ["Başlarında Çavuş Pell var. O düşerse ötekiler silah bırakır.", "Çavuş Pell"],
   "tale:yorick": ["İri olan ne yaparsa ötekiler de onu yapar. Hep öyleydi.", "İri olan"],
@@ -87,4 +88,32 @@ export const aim: Record<string, string[]> = {
   "tale:torga": ["Bir mezarın üstünde yalnız tahta var. Ona yaklaşmasınlar.", "Duvar dibindeki mezar", "Tahtalar dayanmalı"],
   "tale:leof": ["Kızı ipiyle birlikte getirmişler. Yaşaması lazım.", "Kız", "Kız yaşamalı"],
   "tale:norri": ["Osk, Dree ve Bettan kenara çekilemez.", "Osk, Dree ve Bettan", "Üçüne hiçbir şey değmemeli"],
+};
+
+/** Two hills to a country. What they are called, who is asking, and what came of it. */
+export const hills: Record<string, [name: string, ask: string, lit: string][]> = {
+  marsh: [
+    ["Salın üstündeki tepe", "Çevredeki tek kuru yer orası. Salın oradakiler yukarı dokuz kapı, bir de beşik çıkarmış. Bir türlü tutuşturamıyorlar.", "Sudan bakınca bir pencereye benziyor. Biri salın çanını yerine asmış."],
+    ["Kara arpanın tepesi", "Arpadan ne kaldıysa biçip yığmışlar. Goblinler yanına yaklaşmıyor. Tepenin eteğinde durmuş, karanlığı bekliyorlar.", "Çok duman çıkardı, ekmek gibi koktu. İnsanlar bunun için kapıya çıktı."],
+  ],
+  wood: [
+    ["Kömürcülerin tepesi", "Çizmelerini almaya dönmüşler. Bir hafta yanan ateş nasıl kurulur, bilirler. Ağaçlarla aralarında duracak birilerini istiyorlar.", "Üstü çimle örtülü, kimse dokunmasa bir hafta yanar. Yine de başından ayrılmadılar."],
+    ["Taşın arkasındaki tepe", "Diken Ormanı'nda bir mezar var, insanlar oraya yürümeye başladı. Arkasındaki tepede ateş istiyorlar, dönüş yolunu bulmak için. Kimin mezarı olduğunu onlara söyleyen yok.", "Sonunda dokuz kişi olmuşlardı. Taşın kimin olduğunu biri bile sormadı."],
+  ],
+  road: [
+    ["Taş ocağının tepesi", "Ocakçılar kendi arabalarını yığmış. Geceleri biri geliyor, karanlık kalsın diye para teklif ediyor.", "Arabalar sabaha kadar yandı. Parayı alanlar, aldıklarını sıradaki tepeye verdi."],
+    ["Darağacı tepesi", "Burada dokuz adam vardı, bir de on ip. Kirişi indirdiler, çünkü yolun en kuru odunu o.", "Orada bir şeyin yanmasına ilk defa sevinen oldu."],
+  ],
+  barrows: [
+    ["Mezarcının tepesi", "Sedyeyi, çanın iskelesini, üstünde oturduğu sırayı yukarı taşımış. Aşağıdakiler ışıktan rahatsız olmaz, diyor. Rahatsız olan başka bir şey.", "Ölüler kendi taraflarında kaldı. Mezarcı hepsine adıyla iyi geceler diledi."],
+    ["İçinde kapı olan tepe", "Bir kralın tepesi, kral da evde. Ateşi damına kuracaklar. Önce kapıdan izin istemişler.", "Kapıya vuran olmadı. Ateş tutuşunca, içeride biri sandalyesini yaklaştırdı."],
+  ],
+  pass: [
+    ["Yüksek sığınağın tepesi", "Bir zamanlar on bir kişi oradan iple inmişti. Dördü ipi alıp geri çıktı, yakmak için.", "Geçidin iki yanından da görünüyor. Gün ışımadan, öte yanda biri karşılık olarak bir tane yaktı."],
+    ["Kurtların oturduğu tepe", "Her gece tepede halka olup oturuyor, yıldızların olduğu yere bakıyorlar. Orayı vermek istemeyecekler.", "Kurtlar biraz öteye gidip yine oturdu. Şimdi ona bakıyorlar."],
+  ],
+  deep: [
+    ["Çiftliğin üstündeki tepe", "O mutfakta bir gece uyumuştun. Masadan ne kaldıysa yukarı taşınmış, sandalyeler de. Kimin taşıdığını bilen yok.", "Bütün Vadi görünüyor. Kırk ev var. Birinde, biri perdeyi çekti."],
+    ["En uzaktaki tepe", "Üstünden dördünüzün durduğu yer görünüyor. Hâlâ ot bitmiyor. Birinin sabaha kadar sırtını oraya verip oturması lazım.", "Sabaha kadar sırtları dönük oturdular. Bir daha oraya gönderilmemeyi istediler."],
+  ],
 };

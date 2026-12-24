@@ -207,7 +207,7 @@ const AT: Record<string, keyof typeof DRAW> = {
   "barrows:1": "graves", "barrows:2": "bones", "barrows:3": "cottage", "barrows:4": "slab",
   "pass:0": "sled", "pass:1": "shelter", "pass:2": "doors", "pass:3": "street", "pass:4": "shelter", "pass:5": "inn",
   "deep:1": "blind", "deep:3": "well", "deep:4": "lamp",
-  reclaim: "beacon",
+  reclaim: "beacon", hill: "beacon",
   "tale:halla": "bridge", "tale:torga": "graves", "tale:krusk": "mill", "tale:vaelis": "gate", "tale:hodur": "cottage", "tale:sabine": "school", "tale:nimue": "web", "tale:ulric": "inn",
   "tale:maud": "bell", "tale:leof": "toll", "tale:yorick": "toll", "tale:vola": "toll", "tale:norri": "mine",
 };
@@ -216,6 +216,8 @@ const PLACE: Record<RegionId, [wall: string, roof: string, x: number]> = {
   marsh: ["#6a564a", "#4a4040", 222], wood: ["#5a5348", "#3a403e", 262], road: ["#7c5c56", "#5a4048", 262],
   barrows: ["#545c70", "#363e54", 150], pass: ["#66606c", "#46505e", 240], deep: ["#3c3a5c", "#26263e", 256],
 };
+/** Where the wood is stacked, if there is any. */
+export const pyreAt = (about: string | undefined, region: RegionId): [number, number] | undefined => (about && AT[about] === "beacon" ? [PLACE[region][2], 74] : undefined);
 export const landmarkAt = (key?: string) => (key ? AT[key] : undefined);
 export function landmark(p: Px, name: keyof typeof DRAW, region: RegionId) {
   const [wall, roof, x] = PLACE[region];

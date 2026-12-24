@@ -11,7 +11,7 @@ import { houseEvents, mood, path, vow } from "./en.house";
 import { events } from "./en.events";
 import { area, coach, does, fightUi, ground, mod, move, status } from "./en.fight";
 import { chat, face, opening, origin, originLines } from "./en.keeper";
-import { aim, jobs } from "./en.quests";
+import { aim, hills, jobs } from "./en.quests";
 import { story, storyEvents } from "./en.story";
 import { world } from "./en.world";
 
@@ -45,7 +45,7 @@ export const en = {
       wolf: "Lucan is at the gate, with his hands bare.", word: "You know what it is. You wrote it down.", dark: "{n} {n|part|parts} of the Vale went dark. What was in {n|it|them} is on the road.", faces: "{n} of the faces out there {n|is one|are ones} that you know.",
     },
     taglineKnown: "You know what it was.", taglineLoosed: "That was one. There are twelve.",
-    asDeep: "as deep as you dare", lootOf: "{r} find", pickParty: "Pick up to {n} from the row below the map.", pickForMe: "Pick for me", beforeEmbers: "before any embers", cameBack: "Home, and nothing to tell", cameWell: "Home, with hardly a scratch", owned: ["They will manage. You will hear in the morning.", "You will be there when it begins."], own: ["Go and see", "Going to see"], risky: "They would win it. Not all of them might walk home.", withAeris: "Aeris is coming with them.", noStar: "There is no star over this place. Whoever ends a round outside the light is the worse for it.", spent: "{name} can hardly stand.", delveBest: "Best at:", tooLate: "They would not be back before the Long Night on day {day}.", stand: "Bar the door", sendThem: "Send them",
+    asDeep: "as deep as you dare", lootOf: "{r} find", pickParty: "Pick up to {n} from the row below the map.", pickForMe: "Pick for me", beforeEmbers: "before any embers", paidOnce: "You have been paid for this once. It has started again.", cameBack: "Home, and nothing to tell", cameWell: "Home, with hardly a scratch", owned: ["They will manage. You will hear in the morning.", "You will be there when it begins."], own: ["Go and see", "Going to see"], risky: "They would win it. Not all of them might walk home.", withAeris: "Aeris is coming with them.", noStar: "There is no star over this place. Whoever ends a round outside the light is the worse for it.", spent: "{name} can hardly stand.", delveBest: "Best at:", tooLate: "They would not be back before the Long Night on day {day}.", stand: "Bar the door", sendThem: "Send them",
     stranger: ["Will not say where they are from. Has eaten everything put in front of them.", "Came in out of the snow and has not taken the coat off.", "Knows how to hold a weapon, and does not like to be asked who taught them.", "Says that any house will do, as long as there is a light in it."],
     barTitle: "Looking for work", beds: "{n} of {of} beds taken", whoIs: "{Race} {cls}, level {n}", levelClass: "Level {n} {cls}", fightLine: "{hp} health, {atk} damage, {move} {move|step|steps} a round", fightLine2: "{armor}% off blows up close, {dodge}% off arrows and spells, {flank}% more from the flank",
     hireFor: "Hire for {n}", aNight: "{n} gold a night", barEmpty: "The bar is empty tonight.", full: "Every bed is taken. Raise your renown for more room.", newFaces: "New faces in {n} {n|day|days}.",
@@ -106,7 +106,7 @@ export const en = {
     grukthak: "Gruk'thak Bone-Eater", barrowKing: "The Barrow King", redLedger: "The Red Ledger", door: "The door",
     digger: "The Digger", lampwright: "The Lamplighter", daykeeper: "The Day-Counter", chosen: "The Candidate", oldBearer: "The One Before", lucan: "Lucan Verros", fourFaces: "What wears your four faces", choir: "The Choir", her: "What wears her face", fear: "The World's Fear", you: "You, as it would have been",
   },
-  danger: { sure: "They will manage", good: "Good odds", even: "Even odds", bad: "Poor odds", doom: "Hopeless" },
+  danger: { sure: "They will manage", good: "Good odds", even: "Even odds", bad: "Poor odds", doom: "Hopeless", unknown: "Nobody has come back to say" },
   goal: { hands: "Hardly anybody here can stand. There is a bed free, and there are people at the bar.", walk: "W A S D to walk, or point at the floor. E speaks to whoever is near.", learn: "{name} has something to learn. Open the guild book.", build: "There is gold in the box. Put some of it into the hall." },
   change: {
     gold: "gold", pot: "gold in the pot", embers: "{n|ember|embers}", rep: "renown", days: "{n|day|days} on the road", threat: "threat in {region}", loyalty: "loyalty, {who}", corruption: "corruption, {who}", heal: "{who} healed", wound: "{who} wounded",
@@ -115,7 +115,7 @@ export const en = {
     turned: "{who} walks out into the dark", returned: "{who} is home", nothing: "Nothing changes.", all: "everyone", party: "the party", open: "New: {door}", clue: "Written in the back of the book, under the question", quiet: "Nothing will move in {region} for a week", lightened: "It has gone out of everybody. It has not gone far", flame: "The fire leans a little closer to you", raised: "{who} got up",
   },
   path, vow, mood,
-  aim, jobs, staff, companyTalk, companyFate, outside, ring,
+  aim, hills, jobs, staff, companyTalk, companyFate, outside, ring,
   tree, trophy, agent, beacons, way, led,
   outcome: {
     ...outcome,
@@ -130,7 +130,7 @@ export const en = {
     hall: ["The hall", "Spend gold on the house. Press R."], "room-beds": ["Beds", "The wounded heal faster."], "room-hearth": ["The hearth", "Hold more embers."], "room-bar": ["A better bar", "Better strangers."], "room-forge": ["The forge", "Buy and temper gear."], "room-yard": ["The yard", "Three can train at a time, each at one thing. Choose it in the guild book."],
     "room-shrine": ["The shrine", "Corruption fades faster."], "room-tower": ["The watchtower", "Threat rises more slowly."], cleanse: ["Burning it out", "In the guild book, spend an ember to take corruption out of someone."], again: ["Carrying the fire out", "In a fight, an ember can give someone a second turn."],
     delve: ["The stair in the cellar", "Delves are on the board now. Go down as far as you dare."], banners: ["Banners", "Hang them in the hall. Each one changes how a party fights."],
-    tree: door, company: ["Old friends", "In the hall, press R. Gold makes them better at what they do, and they are very good."], world: ["Beyond the door", "Who sends the work, and which guild is ahead of you. Press G."],
+    tree: door, agents: ["Kirel's people", "They will look into another guild for you, or do it some harm. Press G."], company: ["Old friends", "In the hall, press R. Gold makes them better at what they do, and they are very good."], world: ["Beyond the door", "Who sends the work, and which guild is ahead of you. Press G."],
   },
   ...world,
   story,

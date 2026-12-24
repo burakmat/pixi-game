@@ -406,6 +406,7 @@ export const EVENTS: Record<string, EventDef> = {
   carriedHome: { at: "story", icon: "heart", repeat: true, clues: ["carried"], choices: [{ win: [{ k: "corruption", who: "hero", n: 15 }, { k: "flame" }] }, { embers: 1, win: [{ k: "corruption", who: "hero", n: 5 }, { k: "flame" }] }] },
 
   // ---- What comes to the door in daylight ----
+  kirelsPeople: { at: "story", speaker: "kirel", opens: ["agents"], choices: [{ win: [] }, { win: [] }] },
   oswald: { at: "story", speaker: "oswald", opens: ["world"], choices: [{ win: [{ k: "favor", who: "crown", n: 8 }, { k: "rep", n: 4 }] }, { win: [{ k: "loan", n: 60 }] }] },
   lucanComes: { at: "story", speaker: "lucan", choices: [
     { win: [{ k: "flag", flag: "lucan" }, { k: "loyalty", who: "all", n: 5 }] },

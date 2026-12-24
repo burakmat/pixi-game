@@ -6,7 +6,8 @@ import { log } from "./log";
 import { LEVEL_XP, levelOf } from "./people";
 import { chance } from "./rng";
 import { isOpen } from "./story";
-import type { Adventurer, Game, StatKey } from "./types";
+import { REGION_IDS } from "../content/world";
+import type { Adventurer, Game, RegionId, StatKey } from "./types";
 
 /** The guild as a thing of its own: what it has learned, what hangs on its wall, who is in its yard, and whom it has watched. */
 export const guildLevel = (g: Pick<Game, "rep">) => REP_LEVELS.filter((r) => g.rep >= r).length;
@@ -64,7 +65,7 @@ export const agentIn = (g: Pick<Game, "flags" | "day">) => (g.flags.agent ? Math
 export const agentCost = (g: Pick<Game, "staff">) => AGENT.cost + rankOf(g, "kirel") * 15;
 /** Send one of Kirel's people to look, or to do harm. You hear in the morning. */
 export function spy(g: Game, rival: RivalId, how: "look" | "spoil"): boolean {
-  if (!isOpen(g, "world") || agentIn(g) || g.gold < agentCost(g) || !rankOf(g, "kirel")) return false;
+  if (!isOpen(g, "agents") || agentIn(g) || g.gold < agentCost(g) || !rankOf(g, "kirel")) return false;
   if (how === "look" && !RIVALS[rival].team.length) return false;
   g.gold -= agentCost(g);
   g.flags.agent = g.day;
@@ -101,15 +102,14 @@ export function agentBack(g: Game): { event: string; rival: RivalId } | undefine
 export const known = (g: Pick<Game, "flags">, r: RivalId) => !!g.flags[`eye:${r}`];
 
 // ---- the hills, once the stars start to go ----
-export const beacons = (g: Pick<Game, "flags">) => g.flags.lit12 ?? 0;
-export const beaconCost = (g: Pick<Game, "flags">) => (beacons(g) < BEACONS.all ? BEACONS.cost(beacons(g)) : undefined);
-/** Wood, a hill, and two people to sit by it. One for every star that is not there any more. */
-export function beacon(g: Game): boolean {
-  const cost = beaconCost(g);
-  if (!g.flags.beacons || cost === undefined || g.gold < cost) return false;
-  g.gold -= cost;
-  g.flags.lit12 = beacons(g) + 1;
-  g.rep += BEACONS.rep;
+export const hillsLit = (g: Pick<Game, "flags">, r: RegionId) => g.flags[`hills:${r}`] ?? 0;
+export const beacons = (g: Pick<Game, "flags">) => REGION_IDS.reduce((n, r) => n + hillsLit(g, r), 0);
+/** Two fires on its hills, and a country can be seen by them, and nothing more creeps into it. */
+export const bright = (g: Pick<Game, "flags">, r: RegionId) => hillsLit(g, r) >= BEACONS.each;
+/** For as long as there is a dark hill left, that is what the work is. */
+export const hillsCall = (g: Pick<Game, "flags">) => !!g.flags.beacons && beacons(g) < BEACONS.all;
+export function kindle(g: Game, r: RegionId) {
+  if (bright(g, r)) return;
+  g.flags[`hills:${r}`] = hillsLit(g, r) + 1;
   if (beacons(g) % 4 === 0) log(g, "beacons", { n: beacons(g) });
-  return true;
 }

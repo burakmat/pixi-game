@@ -7,7 +7,7 @@ import type { CastText } from "./cast/types";
 import { events } from "./tr.events";
 import { area, coach, does, fightUi, ground, mod, move, status } from "./tr.fight";
 import { chat, face, opening, origin, originLines } from "./tr.keeper";
-import { aim, jobs } from "./tr.quests";
+import { aim, hills, jobs } from "./tr.quests";
 import { story, storyEvents } from "./tr.story";
 import { world } from "./tr.world";
 import { weave } from "./weave";
@@ -46,7 +46,7 @@ export const tr = {
       wolf: "Lucan kapıda, elleri çıplak.", word: "Onun ne olduğunu biliyorsun. Kendin yazdın.", dark: "Vadi'nin {n} yeri karanlıkta kaldı. Oradakiler şimdi yolda.", faces: "Dışarıdaki yüzlerden {n} tanesini tanıyorsun.",
     },
     taglineKnown: "Ne olduğunu biliyorsun.", taglineLoosed: "Bu biriydi. On iki tane daha var.",
-    asDeep: "ne kadar inersen", lootOf: "{r} buluntu", pickParty: "Haritanın altındaki sıradan en çok {n} kişi seç.", pickForMe: "Benim yerime seç", beforeEmbers: "korları saymadan", cameBack: "Döndüler, anlatacak bir şey yok", cameWell: "Döndüler, çizik bile almadan", owned: ["Sensiz hallederler. Haberi sabah gelir.", "Başladığında başlarında olacaksın."], own: ["Başında dur", "Başındasın"], risky: "Kazanırlar. Hepsi eve yürüyerek dönmeyebilir.", withAeris: "Aeris de onlarla geliyor.", noStar: "Buranın üstünde yıldız yok. Turu ışığın dışında bitiren bundan zarar görür.", spent: "{name} ayakta zor duruyor.", delveBest: "En iyi oldukları:", tooLate: "{day}. gün, Uzun Gece'den önce dönemezler.", stand: "Sürgüyü indir", sendThem: "Yola çıkar",
+    asDeep: "ne kadar inersen", lootOf: "{r} buluntu", pickParty: "Haritanın altındaki sıradan en çok {n} kişi seç.", pickForMe: "Benim yerime seç", beforeEmbers: "korları saymadan", paidOnce: "Bunun parasını bir kere almıştın. Yeniden başlamış.", cameBack: "Döndüler, anlatacak bir şey yok", cameWell: "Döndüler, çizik bile almadan", owned: ["Sensiz hallederler. Haberi sabah gelir.", "Başladığında başlarında olacaksın."], own: ["Başında dur", "Başındasın"], risky: "Kazanırlar. Hepsi eve yürüyerek dönmeyebilir.", withAeris: "Aeris de onlarla geliyor.", noStar: "Buranın üstünde yıldız yok. Turu ışığın dışında bitiren bundan zarar görür.", spent: "{name} ayakta zor duruyor.", delveBest: "En iyi oldukları:", tooLate: "{day}. gün, Uzun Gece'den önce dönemezler.", stand: "Sürgüyü indir", sendThem: "Yola çıkar",
     stranger: ["Nereli olduğunu söylemiyor. Önüne ne konduysa yedi.", "Kardan geldi, paltosunu hâlâ çıkarmadı.", "Silah tutmayı biliyor. Kimden öğrendiği sorulsun istemiyor.", "İçinde ışık olsun da, hangi ev olursa olsun, diyor."],
     barTitle: "İş arayanlar", beds: "{of} yataktan {n} tanesi dolu", whoIs: "{Race} {cls}, seviye {n}", levelClass: "Seviye {n} {cls}", fightLine: "{hp} can, {atk} hasar, turda {move} adım", fightLine2: "yakın darbelerden %{armor} az, ok ve büyüden %{dodge} az, yandan %{flank} fazla",
     hireFor: "İşe al, {n}", aNight: "gecelik {n} altın", barEmpty: "Bu gece tezgâhta kimse yok.", full: "Bütün yataklar dolu. Yer açmak için namını artır.", newFaces: "{n} gün sonra yeni yüzler.",
@@ -107,7 +107,7 @@ export const tr = {
     grukthak: "Kemikyiyen Gruk'thak", barrowKing: "Höyük Kralı", redLedger: "Kızıl Defter", door: "Kapı",
     digger: "Kazıcı", lampwright: "Fenerci", daykeeper: "Gün Sayan", chosen: "Aday", oldBearer: "Bir Önceki", lucan: "Lucan Verros", fourFaces: "Dört yüzünüzü takan", choir: "Koro", her: "Onun yüzünü takan", fear: "Dünyanın Korkusu", you: "Sen, olsaydın",
   },
-  danger: { sure: "Hakkından gelirler", good: "Şansları iyi", even: "Yarı yarıya", bad: "Şansları az", doom: "Umutsuz" },
+  danger: { sure: "Hakkından gelirler", good: "Şansları iyi", even: "Yarı yarıya", bad: "Şansları az", doom: "Umutsuz", unknown: "Dönüp de anlatan olmadı" },
   goal: { hands: "Ayakta duran kalmadı gibi. Boş yatak var, tezgâhta da iş arayanlar.", walk: "Yürümek için W A S D, ya da yere tıkla. E ile yakınındakiyle konuşursun.", learn: "{name} yeni bir şey öğrenebilir. Lonca defterini aç.", build: "Kasada altın var. Birazını konağa harca." },
   change: {
     gold: "altın", pot: "altın, torbaya", embers: "kor", rep: "nam", days: "gün yolda", threat: "tehdit: {region}", loyalty: "sadakat, {who}", corruption: "karanlık, {who}", heal: "{who} iyileşti", wound: "{who} yaralandı",
@@ -116,7 +116,7 @@ export const tr = {
     turned: "{who} karanlığa yürüdü", returned: "{who} evde", nothing: "Değişen bir şey yok.", all: "herkes", party: "ekip", open: "Yeni: {door}", clue: "Defterin arkasına, sorunun altına yazıldı", quiet: "{region} bir hafta kıpırdamayacak", lightened: "Hepsinin içinden çıktı. Uzağa gitmedi", flame: "Ateş sana biraz daha eğiliyor", raised: "{who} kalktı",
   },
   path, vow, mood,
-  aim, jobs, staff, companyTalk, companyFate, outside, ring,
+  aim, hills, jobs, staff, companyTalk, companyFate, outside, ring,
   tree, trophy, agent, beacons, way, led,
   outcome: {
     ...outcome,
@@ -131,7 +131,7 @@ export const tr = {
     hall: ["Konak", "Eve altın harca. R'ye bas."], "room-beds": ["Yataklar", "Yaralılar daha çabuk iyileşir."], "room-hearth": ["Ocak", "Daha çok kor tut."], "room-bar": ["Daha iyi bir tezgâh", "Daha iyi yabancılar."], "room-forge": ["Demirhane", "Donanım al, döv."], "room-yard": ["Avlu", "Aynı anda üç kişi talim yapar, her biri tek bir şeye çalışır. Lonca defterinden seç."],
     "room-shrine": ["Sunak", "Karanlık daha çabuk azalır."], "room-tower": ["Gözcü kulesi", "Tehdit daha yavaş artar."], cleanse: ["Yakıp çıkarmak", "Lonca defterinde bir kor harca, birinin içinden karanlığı al."], again: ["Ateşi dışarı taşımak", "Dövüşte bir kor, birine ikinci bir hamle verebilir."],
     delve: ["Mahzendeki merdiven", "İnişler artık tahtada. Nereye kadar göze alırsan."], banners: ["Sancaklar", "Konağa as. Her biri ekibin dövüşünü değiştirir."],
-    tree: door, company: ["Eski yoldaşlar", "Konakta, R tuşu. Altın verdikçe işlerini daha iyi yaparlar, zaten iyiler."], world: ["Kapının ötesi", "İşi kim veriyor, hangi lonca önünde. G tuşu."],
+    tree: door, agents: ["Kirel'in adamları", "Senin için başka bir loncanın içine bakarlar, ya da ona zarar verirler. G'ye bas."], company: ["Eski yoldaşlar", "Konakta, R tuşu. Altın verdikçe işlerini daha iyi yaparlar, zaten iyiler."], world: ["Kapının ötesi", "İşi kim veriyor, hangi lonca önünde. G tuşu."],
   },
   ...world,
   story,

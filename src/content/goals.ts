@@ -27,6 +27,7 @@ const GOALS: Record<string, Goal> = {
   "deep:3": { k: "mark", enemy: "gazer" },
   "deep:4": { k: "hold" },
   reclaim: { k: "hold" },
+  hill: { k: "hold" },
   "tale:halla": { k: "mark", enemy: "brute" },
   "tale:yorick": { k: "mark", enemy: "brute" },
   "tale:shautha": { k: "mark", enemy: "shaman" },

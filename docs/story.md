@@ -113,6 +113,7 @@ the Crown's list: each has a piece, and in the ninth month they are on one table
 | 23 | At your own door, the night after. Tell her, or do not. | |
 | 27 | Four at one table, and each says what they kept. | their banner |
 | 28 | **The Lamplighter** (month 5), in the crypt of Saint Orrin's. He was feeding people to the thirteenth lamp, to make it burn. | |
+| 30 | A woman with a basket of eggs, whom nobody saw come in. "I still know some people," says Kirel. | looking into other guilds |
 | 32 | Solira and a stick in the yard. Noon is short. | |
 | 33 | **Third wish.** You take the dark out of everyone, and into the leg. | |
 | 34 | **The Day-Counter** (month 6), in the College's tower in the pass. | |

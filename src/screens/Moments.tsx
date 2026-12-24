@@ -267,6 +267,7 @@ function Outcome({ g }: { g: Game }) {
         <h2>{title}</h2>
         <p className="meta">{questName(g, o)}</p>
         {o.win && (o.kind === "hunt" || o.kind === "delve") && <p className="prose">{t(`jobs.${o.kind === "delve" ? "delve" : o.region}.${o.title}.1`)}</p>}
+        {o.win && o.kind === "hill" && <p className="prose">{t(`hills.${o.region}.${o.title}.2`)}</p>}
         {o.led && <p className="prose">{ledText(o)}</p>}
         {o.grade && <p className="meta">{t(`outcome.${o.grade}Why`)}</p>}
         {!!o.taken && <p className="warn">{t("outcome.taken", { n: o.taken })}</p>}

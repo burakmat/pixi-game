@@ -3,7 +3,7 @@ import { heat, music, play, playing } from "../audio/audio";
 import { CAST } from "../content/cast";
 import { goalKey } from "../content/goals";
 import { MOVES } from "../content/moves";
-import { ENEMIES } from "../content/world";
+import { ENEMIES, PHASES } from "../content/world";
 import { concludeBattle, useStore } from "../game/store";
 import { fill, raw, t } from "../locale";
 import type { CastText } from "../locale/cast/types";
@@ -70,7 +70,7 @@ export function Fight({ questId }: { questId: string }) {
   const from = useMemo(() => (q.late ? startLate(setup) : undefined), []);
   // If the first round was already the wrong one, nothing had been going well.
   const late = !!from && from.round > 1;
-  return <Bout setup={setup} name={questName(g, q)} horn={q.kind === "hunt" || q.kind === "tale"} again={isOpen(g, "again")} about={goalKey(q)} day={g.day} fires={q.kind === "siege" ? beacons(g) : 0} whose={q.owed && first(q.owed.name)} done={(b) => concludeBattle(questId, b)} from={from} wait={late ? 1900 : undefined}
+  return <Bout setup={setup} name={questName(g, q)} horn={["hunt", "tale", "hill"].includes(q.kind)} again={isOpen(g, "again")} about={goalKey(q)} day={g.day} fires={q.kind === "siege" ? beacons(g) : 0} whose={q.owed && first(q.owed.name)} done={(b) => concludeBattle(questId, b)} from={from} wait={late ? 1900 : undefined}
     where={late ? t("ui.late") : q.kind === "siege" ? t("ui.siegeOpen") : q.kind === "raid" ? t("ui.raidOpen") : q.kind === "tourney" ? t("ring.open") : t("ui.arrived", { region: t(`region.${q.region}`) })} />;
 }
 export function Bout({ setup, name, where, horn, wait = 750, again = false, from, about, whose, day, fires, done: tell }: Bout) {
@@ -372,6 +372,8 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
   }, [auto, mine, busy, version]);
 
   const boss = b.units.find((u) => u.boss && u.side === 1 && u.hp > 0);
+  /** You have not seen what it does yet. */
+  const fresh = !!boss?.phases.length && boss.phases.length === PHASES[boss.enemy!]?.length;
   const intro = boss && !boss.who ? (raw(`story.boss.${boss.enemy}`) as string[] | undefined) : undefined;
   // Nothing to press before an ordinary fight. The big ones get their moment.
   useEffect(() => { if (!intro) { const x = setTimeout(go, wait); return () => clearTimeout(x); } }, []);
@@ -477,7 +479,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
         <div className="row">
           <Tip content={t("fightUi.autoTip")}><Button onClick={() => setAuto(!auto)} title="A" aria-pressed={auto} className={auto ? "on" : ""}>{t("fightUi.auto")}</Button></Tip>
           <Button onClick={swift} title="F" aria-label={`${t("ui.speed")} ${speed}×`}>{speed}×</Button>
-          {b.flame === undefined && <Button onClick={conclude}>{t("fightUi.skip")}</Button>}
+          {b.flame === undefined && !fresh && <Button onClick={conclude}>{t("fightUi.skip")}</Button>}
         </div>
       </div>
       {!begun && intro && (

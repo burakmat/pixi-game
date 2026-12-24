@@ -72,6 +72,10 @@ export function icon(kind: string, tier = 2, glow = false): Px {
     case "bar": p.paint(rect(m(), 4, 6, 12, 16), ramp("#a86c34"), { depth: 2 }).paint(line(line(m(), 17, 9, 20, 11, 2), 20, 11, 17, 18, 2), R.iron).paint(ellipse(m(), 10, 5, 7, 3), R.white, { depth: 2 }).paint(line(m(), 4, 11, 15, 11, 1), R.iron, { rim: false, depth: 0 }).paint(line(m(), 4, 18, 15, 18, 1), R.iron, { rim: false, depth: 0 }); break;
     case "forge": p.paint(poly(m(), [2, 8], [20, 8], [20, 12], [15, 14], [15, 18], [18, 22], [5, 22], [8, 18], [8, 14], [4, 12]), R.iron, { depth: 2 }); p.dots(R.fire[3], [10, 4], [14, 2], [17, 5], [7, 3]); break;
     case "shrine": p.paint(rect(m(), 5, 18, 14, 5), ramp("#8c909c"), { depth: 2 }).paint(rect(m(), 10, 9, 5, 10), R.white, { depth: 2 }).paint(poly(m(), [12, 1], [15, 6], [12, 9], [9, 6]), R.fire); break;
+    case "pyre":
+      for (const [y, w] of [[19, 9], [15, 7], [11, 5]]) p.paint(rect(rect(m(), 12 - w, y, w * 2, 3), 12 - w + 2, y - 2, 3, 2), R.wood, { depth: 1 }).paint(rect(m(), 12 + w - 4, y - 2, 3, 2), R.wood, { depth: 1 });
+      p.paint(line(line(m(), 5, 22, 11, 3, 1), 19, 22, 13, 3, 1), ramp("#b08848"), { depth: 1 });
+      break;
     case "tower": p.paint(poly(m(), [6, 22], [7, 9], [17, 9], [18, 22]), ramp("#8c909c"), { depth: 2 }).paint(rect(rect(rect(m(), 4, 4, 4, 6), 10, 4, 4, 6), 16, 4, 4, 6), ramp("#8c909c")).paint(rect(m(), 10, 14, 4, 6), ramp("#1c1424"), { depth: 0 }); break;
     case "book": p.paint(poly(m(), [2, 5], [11, 7], [11, 21], [2, 19]), ramp("#d8c498")).paint(poly(m(), [13, 7], [22, 5], [22, 19], [13, 21]), ramp("#d8c498")); p.dots("#8c7454", [4, 9], [5, 9], [7, 10], [8, 10], [4, 12], [6, 12], [8, 13], [15, 10], [17, 10], [19, 9], [15, 13], [18, 12]); break;
     case "board": p.paint(rect(m(), 2, 3, 20, 16), R.wood, { depth: 2 }).paint(rect(m(), 5, 6, 6, 8), ramp("#d8c498")).paint(rect(m(), 13, 7, 6, 9), ramp("#d8c498")); break;

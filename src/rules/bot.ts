@@ -8,7 +8,7 @@ import { askingPrice, bannerSlots, build, buy, cleanse, hang, hire, learn, roomC
 import { mayGo, others } from "./keeper";
 import { isKeeper, levelOf, maxHp, openPath, openSkillTier } from "./people";
 import { canSend, partyLimit, setupFor } from "./quests";
-import { agentCost, agentIn, beacon, beaconCost, grow, inYard, nextNodes, spy, train, treePoints } from "./lodge";
+import { agentCost, agentIn, grow, inYard, nextNodes, spy, train, treePoints } from "./lodge";
 import { CLASS } from "../content/people";
 import { here, promote, staffCost } from "./company";
 import { pick } from "./rng";
@@ -35,7 +35,6 @@ export function playDay(g: Game, skill = 1) {
   if (treePoints(g) > 0) for (const n of nextNodes(g)) grow(g, n);
   if (skill > 0 && g.rooms.yard) for (const a of [...others(g)].sort((x, y) => levelOf(y) - levelOf(x))) if (!a.train && inYard(g).length < 3) train(g, a.id, CLASS[a.cls].main);
   if (skill > 0 && g.gold > payroll(g) * 4 && !agentIn(g) && g.gold > agentCost(g)) spy(g, "wolf", g.day % 8 < 4 ? "spoil" : "look");
-  while (g.flags.beacons && g.gold - (beaconCost(g) ?? Infinity) > payroll(g) * 4 && beacon(g));
   if (skill < 0 && answer(g, pick(g, [...ANSWERS]))) return playDay(g, skill);
   if (skill > 0 && answer(g, RIGHT_ANSWER)) return playDay(g, skill);
   tidy(g);
@@ -71,7 +70,7 @@ export function playDay(g: Game, skill = 1) {
     while (g.pending.length && !g.over) resolve(g, skill);
     return;
   }
-  const rank = (q: Quest) => (q.kind === "boss" ? 500 : q.kind === "hollow" ? 260 : q.kind === "reclaim" ? 200 : q.kind === "tale" ? 300 : q.kind === "owed" ? 220 : q.kind === "tourney" ? 180 : 0) + q.gold / q.days + g.regions[q.region].threat + (q.kind === "delve" ? 70 : 0);
+  const rank = (q: Quest) => (q.kind === "boss" ? 500 : q.kind === "hollow" ? 260 : q.kind === "reclaim" ? 200 : q.kind === "tale" ? 300 : q.kind === "owed" ? 220 : q.kind === "tourney" ? 180 : q.kind === "hill" ? 150 : 0) + q.gold / q.days + g.regions[q.region].threat + (q.kind === "delve" ? 70 : 0);
   for (const q of [...g.board].sort((a, b) => rank(b) - rank(a))) {
     const party = pickParty(g, q);
     if (q.hero && !party.some((a) => a.id === q.hero)) continue;

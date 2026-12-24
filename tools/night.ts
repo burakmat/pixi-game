@@ -1,5 +1,7 @@
 import { CHAPTER_DAYS } from "../src/content/story";
 import type { Ending } from "../src/rules/types";
+import { REGION_IDS } from "../src/content/world";
+import { kindle } from "../src/rules/lodge";
 import { playGame } from "../src/rules/bot";
 import { send } from "../src/rules/days";
 import { isKeeper, levelOf, makeAdventurer } from "../src/rules/people";
@@ -32,7 +34,7 @@ await shoot(async (page, snap) => {
   const party = [...g.roster].sort((a, b) => Number(isKeeper(b)) - Number(isKeeper(a)) || levelOf(b) - levelOf(a)).slice(0, 6).map((a) => a.id);
   // A year in which somebody lit the hills, and not everybody came home.
   if (process.env.DEAD) g.fallen.push(...Array.from({ length: +process.env.DEAD }, (_, i) => ({ who: makeAdventurer(g), day: 9 + i, cause: "battle" as const })));
-  if (process.env.HILLS) g.flags.lit12 = +process.env.HILLS;
+  if (process.env.HILLS) for (let i = 0; i < +process.env.HILLS; i++) kindle(g, REGION_IDS[i >> 1]);
   const field = structuredClone(g);
   field.pending = [];
   if (!send(field, quest.id, party)) throw new Error("they would not go");

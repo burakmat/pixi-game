@@ -14,9 +14,9 @@ import { HEALER, SCOUT, TAPROOM, TEACHER } from "../content/staff";
 import { here, rankOf, seeking } from "./company";
 import { isCold, please, powersCall, ringQuest, ringToday, rivalsWork, standsBy, takenByWolf } from "./outside";
 import { addBond, bondOf, BOND_FRIEND, cleanest, giveXp, isKeeper, KEEPER, levelOf, makeAdventurer, maxHp, newcomer, ownMods, partyMods, taint, wageOf, warm } from "./people";
-import { bossQuest, owedQuest, canSend, DIFFICULTY, makeItem, newBanner, openRegions, partyLimit, reclaimQuest, refillBoard, setupFor, siegeQuest, titleKey } from "./quests";
+import { bossQuest, owedQuest, canSend, DIFFICULTY, HEAVY, makeItem, newBanner, openRegions, partyLimit, reclaimQuest, refillBoard, setupFor, siegeQuest, titleKey } from "./quests";
 import { FAME_PAY, monthOf, NODE, POTION, TROPHY, type TrophyId } from "../content/guild";
-import { agentBack, drill, has, mount, trophies } from "./lodge";
+import { agentBack, bright, drill, has, kindle, mount, trophies } from "./lodge";
 import { settle, watched } from "./promises";
 import { chance, int, next, pick, shuffle } from "./rng";
 import { calledUp, hands, HANDS, isOpen, isRaised, tellStory } from "./story";
@@ -180,11 +180,13 @@ export function endDay(g: Game): boolean {
   g.pending = [];
   const raided = RAID_DAYS.includes(g.day) && raid(g);
   // Everybody has a story of their own, and the house has some too. Left to themselves the people would talk every night.
+  // When they get to the one the month was about, that is the evening, and nobody has anything to add to it.
+  const big = g.active.some((q) => q.boss && g.day >= q.arrives!);
   const evening = () => g.day >= (g.flags.house ?? 0) + 4 && !g.pending.length && !before.length && house(g);
-  const told = raided || tellStory(g) || powersCall(g) || evening() || (before.length < 2 && confide(g));
+  const told = raided || tellStory(g) || (!big && (powersCall(g) || evening() || (before.length < 2 && confide(g))));
   const tale = g.pending;
   g.pending = before;
-  travel(g, !told && !before.length);
+  travel(g, !told && !before.length && !big);
   for (const key of Object.keys(g.flags)) {
     if (!key.startsWith("follow:") || g.flags[key] !== g.day) continue;
     delete g.flags[key];
@@ -194,7 +196,7 @@ export function endDay(g: Game): boolean {
   }
   emptyPlace(g);
   g.pending.push(...tale);
-  if (g.day > 2 && !g.pending.length && chance(g, 42)) house(g);
+  if (g.day > 2 && !big && !g.pending.length && chance(g, 42)) house(g);
 
   if (g.debt && g.debt.day <= g.day && ![...g.board, ...g.active].some((q) => q.owed) && !g.regions[g.debt.region].lost && g.day < LONG_NIGHT - 2) {
     g.board.unshift(owedQuest(g, g.debt));
@@ -203,7 +205,7 @@ export function endDay(g: Game): boolean {
   }
   refillBoard(g);
   if (g.day % 4 === 0) refreshCandidates(g);
-  const back = agentBack(g);
+  const back = big ? undefined : agentBack(g);
   if (back) {
     if (back.event === "agentCaught") please(g, "crown", -4);
     // The first time he tells you how it was done. After that he only nods.
@@ -345,7 +347,7 @@ function walkOut(g: Game, a: Adventurer) {
 }
 
 export const threatPerDay = (g: Game, r: RegionId) =>
-  (3 + Math.min(g.day, 45) * 0.05 + (g.board.some((q) => q.boss && q.region === r) ? 1.8 : 0)) * (1 - g.rooms.tower * 0.14);
+  bright(g, r) ? 0 : (3 + Math.min(g.day, 45) * 0.05 + (g.board.some((q) => q.boss && q.region === r) ? 1.8 : 0)) * (1 - g.rooms.tower * 0.14);
 
 function spreadThreat(g: Game, report: DayReport) {
   for (const r of openRegions(g)) {
@@ -364,7 +366,8 @@ function spreadThreat(g: Game, report: DayReport) {
 }
 
 function travel(g: Game, quiet: boolean) {
-  for (const q of g.active) {
+  // Small news first.
+  for (const q of [...g.active].sort((a, b) => Number(!!a.boss) - Number(!!b.boss))) {
     const midway = q.days === 1 ? q.arrives! : q.started! + 1;
     if (!q.roadDone && g.day >= midway) {
       q.roadDone = true;
@@ -391,7 +394,7 @@ const TAUGHT = 4;
 /** They do not spend what is yours. */
 const alone = (g: Game, q: Quest, party: Adventurer[]) => { const s = setupFor(g, q, party); return { ...s, guild: { ...s.guild, embers: 0, potions: 0 } }; };
 /** Would they manage this without you, every time? The quest sheet says so, and whether they would all be back, and then nobody has to watch it. */
-export const plain = (g: Game, q: Quest, party: Adventurer[]) => q.kind === "hunt" && !q.guest && g.totals.quests + g.totals.lost >= TAUGHT && !!g.flags[`been:${q.region}`] ? certain(alone(g, q, party), 8) : undefined;
+export const plain = (g: Game, q: Quest, party: Adventurer[]) => (q.kind === "hunt" || q.kind === "hill") && !q.guest && g.totals.quests + g.totals.lost >= TAUGHT && !!g.flags[`been:${q.region}`] ? certain(alone(g, q, party), 8) : undefined;
 /** A plain job comes home as news. If somebody would not have come home from it, you get there while there is still something to be done. */
 function settled(g: Game, q: Quest): boolean {
   const party = partyOf(g, q);
@@ -562,7 +565,8 @@ function conclude(g: Game, q: Quest, r: Result) {
   } else if (r.win) {
     g.rep += rep;
     g.totals.quests++;
-    region.threat = Math.max(0, region.threat - (q.kind === "delve" ? 9 : q.kind === "boss" ? 45 : 22));
+    region.threat = Math.max(0, region.threat - (q.kind === "delve" ? 9 : q.kind === "boss" ? 45 : q.kind === "hunt" && monthOf(g.day) >= HEAVY ? 30 : 22));
+    if (q.kind === "hill") kindle(g, q.region);
     if (q.kind === "reclaim") {
       region.lost = false;
       region.threat = 45;
@@ -640,7 +644,7 @@ function conclude(g: Game, q: Quest, r: Result) {
     else g.pending.push({ t: "event", event: "firstGrave", hero: buried.id });
   }
   // The road loosens tongues, and the good ones are never at home for long. The night they come back is the night they talk.
-  if (r.win && !dead.length && ["hunt", "delve", "reclaim"].includes(q.kind)) confide(g, people);
+  if (r.win && !dead.length && ["hunt", "delve", "reclaim", "hill"].includes(q.kind)) confide(g, people);
 }
 
 /** What it does to people, to see her get up. */

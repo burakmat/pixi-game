@@ -102,7 +102,7 @@ export interface Region {
   lost: boolean;
 }
 
-export type QuestKind = "hunt" | "delve" | "boss" | "hollow" | "reclaim" | "siege" | "raid" | "tale" | "tourney" | "owed";
+export type QuestKind = "hunt" | "delve" | "boss" | "hollow" | "reclaim" | "siege" | "raid" | "tale" | "tourney" | "owed" | "hill";
 export interface Quest {
   id: string;
   kind: QuestKind;

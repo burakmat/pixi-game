@@ -7,11 +7,12 @@ import { adventurerFigure, enemyFigure, gilded, hollowed, shaded, unarmed, type 
 import { BURNS, burnt } from "../pixel/tints";
 import { keptFigure } from "../pixel/kept";
 import type { Px } from "../pixel/px";
+import { pyreAt } from "../pixel/landmarks";
 import { arena, ARENA_H, ARENA_W, groundPiece, SLIP_H } from "../pixel/scenery";
 import { unit, type Battle, type BattleEvent, type Unit } from "../rules/battle";
 import { COLS, lit, ROWS, TILES, xOf, yOf } from "../rules/field";
 import { isKeeper } from "../rules/people";
-import type { Adventurer } from "../rules/types";
+import type { Adventurer, RegionId } from "../rules/types";
 import { Flourish } from "./flourish";
 import { Motes } from "./motes";
 import { glow, shades, silhouette, tex } from "./pix";
@@ -430,7 +431,7 @@ export class BattleScene implements Scene {
   private grave = false;
   private region: Battle["region"];
 
-  constructor(public battle: Battle, private people: Adventurer[], private on: SceneWatcher, about?: string, private day = 1, fires = 0) {
+  constructor(public battle: Battle, private people: Adventurer[], private on: SceneWatcher, private about?: string, private day = 1, fires = 0) {
     this.region = battle.region;
     this.root.scale.set(SCALE);
     const back = new Sprite(tex(`arena:${this.region}:${about ?? ""}`, () => arena(this.region, about)));
@@ -955,6 +956,10 @@ export class BattleScene implements Scene {
         this.asleep = true;
         this.dim = 3;
         this.on.awaken();
+        // Every lamp in the house has gone out, and that is the last anybody sees of its windows.
+        this.windows = new Graphics();
+        for (const y of [84, 196]) this.windows.rect(10, y, 7, 9).rect(19, y, 7, 9).rect(10, y + 11, 7, 9).rect(19, y + 11, 7, 9);
+        this.world.addChildAt(this.windows.fill(0x16141f), this.world.getChildIndex(this.scorch));
         this.wait(40, () => {
           const [you, it] = [b.units.find((v) => v.id === e.id)!, b.units.find((v) => v.id === e.foe)!];
           play("ignite");
@@ -972,7 +977,8 @@ export class BattleScene implements Scene {
           this.flourish.column(at[0], at[1], 0xffe6a0, 40, 1700);
           this.motes.burst(110, () => ({ x: at[0] + rand(-10, 10), y: at[1] - rand(0, 50), vx: rand(-190, 190), vy: rand(-190, 20), gravity: 60, life: rand(600, 1700), size: rand(1.5, 3.5), color: Math.random() > 0.4 ? 0xffc050 : 0xfff0c0, add: true }));
         });
-        return 3400;
+        // Long enough to be read, however fast everything else is going.
+        return 5200 * this.speed;
       }
       case "lost": {
         this.on.lost(e.ids.length);
@@ -1016,8 +1022,18 @@ export class BattleScene implements Scene {
         return Infinity;
       }
       case "over":
-        this.shine.leave();
         if (e.result === "win") for (const x of this.bodies.values()) if (x.side === 0 && !x.dead && x.faction !== "human") x.hop = 1;
+        this.pyre = e.result === "win" ? pyreAt(this.about, this.region as RegionId) : undefined;
+        this.shine.leave(this.pyre && 0xa8765c);
+        if (this.pyre) {
+          play("ignite");
+          this.shake = 5;
+          const s = (this.blaze = new Sprite(glow()));
+          s.anchor.set(0.5, 0.62);
+          s.position.set(this.pyre[0], this.pyre[1] - 16);
+          Object.assign(s, { tint: 0xff7a28, blendMode: "add", alpha: 0 });
+          this.world.addChildAt(s, this.world.getChildIndex(this.air.root));
+        }
         play(e.result === "win" ? "good" : e.result === "loss" ? "bad" : "horn");
         if (e.result === "recalled") {
           this.announce(t("fight.recall"), 0xffe6a0, 18, 1500);
@@ -1025,8 +1041,8 @@ export class BattleScene implements Scene {
           const last = b.stays && b.units.find((u) => u.who === b.stays)?.id;
           for (const x of this.bodies.values()) if (x.side === 0 && !x.dead && x.id !== last && !b.units.find((u) => u.id === x.id)?.door) x["way"].push({ pts: [[...x.pos], [x.pos[0] - 260, x.pos[1]]], t: 0, ms: 1500, hop: 0, slide: false });
         }
-        this.wait(e.result === "win" ? 1500 : 1300, () => this.on.over());
-        return 1400;
+        this.wait(this.pyre ? 2700 * this.speed : e.result === "win" ? 1500 : 1300, () => this.on.over());
+        return this.pyre ? 2600 * this.speed : 1400;
     }
   }
   /** The motion of doing something, up to the moment it lands. */
@@ -1130,7 +1146,20 @@ export class BattleScene implements Scene {
     for (const [i, p] of this.pieces) if (p.light) this.shine.lamp(`p${i}`, p.light.x, p.light.y, 0xffa450, 1.25, (0.92 + flick(i) * 3) * this.shine.left);
     (this.burning ?? this.battle).tiles.forEach((tile, i) => { if (tile.fire) this.shine.lamp(`t${i}`, foot(i)[0], foot(i)[1] - 8, 0xff8030, 0.6, (0.5 + flick(i) * 3) * this.shine.left); });
     // The windows of the house, and the fires that are always kept in its yard.
-    if (this.region === "siege") for (const y of [94, 206]) this.shine.lamp(`w${y}`, 26, y, 0xffb060, 0.8, 0.7 * this.shine.left);
+    if (this.region === "siege" && !this.windows) for (const y of [94, 206]) this.shine.lamp(`w${y}`, 26, y, 0xffb060, 0.8, 0.7 * this.shine.left);
+    if (this.pyre) {
+      this.caught += real;
+      const [x, y] = this.pyre;
+      const up = clamp01(this.caught / 1300);
+      // It goes up from the bottom, and then everybody can see everybody.
+      if (this.gloom) this.gloom.alpha = 1 - up;
+      this.shine.lamp("pyre", x, y - 14 - up * 12, 0xffa04a, 0.8 + up * 4.4, 0.95 * up + flick(3) * 3);
+      this.blaze!.alpha = 0.75 * up + flick(5) * 4;
+      this.blaze!.scale.set(0.25 + up * 0.75, 0.3 + up * 1.1);
+      const high = Math.random();
+      for (let k = 0; k < Math.min(8, real / 5); k++) this.air.add({ x: x + rand(-21, 21) * (1.05 - high * 0.8), y: y - high * (10 + up * 38), vx: rand(-4, 4), vy: rand(-64, -24), wave: 5, life: rand(260, 720), size: rand(3, 6.5) * (1.15 - high * 0.6), color: high > 0.5 ? 0xff6a20 : Math.random() > 0.5 ? 0xffb040 : 0xffe49a, add: true });
+      if (Math.random() < real / 40) this.motes.add({ x: x + rand(-14, 14), y: y - 44, vx: rand(-22, 22), vy: rand(-80, -40), wave: 12, life: rand(900, 1900), size: 1.6, color: 0xffb050, add: true });
+    }
     this.ghosts.forEach((v, i) => {
       v.root.alpha = clamp01(v.root.alpha + (v.going ? -real / 700 : v.root.alpha < 0.85 ? real / 1200 : 0));
       if (v.root.alpha) this.shine.lamp(`g${i}`, v.root.x, v.root.y - 26, 0xffdca0, 0.75, 0.75 * v.root.alpha * this.shine.left);
@@ -1139,6 +1168,11 @@ export class BattleScene implements Scene {
     this.shine.update(real);
   }
   private burning?: Battle;
+  private windows?: Graphics;
+  /** The wood on the hill, once it has caught, and how long ago that was. */
+  private pyre?: [number, number];
+  private blaze?: Sprite;
+  private caught = 0;
   private weather(dt: number) {
     const often = (ms: number) => Math.random() < dt / ms;
     const ground = (this.burning ??= this.battle);

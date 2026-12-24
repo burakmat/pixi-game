@@ -81,6 +81,7 @@ export const aim: Record<string, string[]> = {
   "deep:3": ["Only one of them answers. The others are people who knelt down.", "What answers from the well"],
   "deep:4": ["Somebody has to fill the lamp and light it, and that takes as long as it takes."],
   owed: ["{name} is owed this one. The rest will run when it falls.", "The one that killed {name}"],
+  hill: ["Stand by the fire until it has caught."],
   reclaim: ["Light a fire on the hill, and stand by it until it catches."],
   "tale:halla": ["Sergeant Pell leads them. When he goes down, the rest will stand down.", "Sergeant Pell"],
   "tale:yorick": ["The others do what the big one does. It has always been so.", "The big one"],
@@ -94,4 +95,32 @@ export const aim: Record<string, string[]> = {
   "tale:torga": ["One plot has only boards over it. Keep them off it.", "The plot by the wall", "The boards must hold"],
   "tale:leof": ["They have brought the girl along on her rope. She must live.", "The girl", "The girl must live"],
   "tale:norri": ["Osk and Dree and Bettan cannot get out of the way.", "Osk, Dree and Bettan", "Nothing may reach the three"],
+};
+
+/** Two hills to a country. What they are called, who is asking, and what came of it. */
+export const hills: Record<string, [name: string, ask: string, lit: string][]> = {
+  marsh: [
+    ["The hill above the ferry", "It is the only dry ground for miles. The people from the ferry have carried up nine doors and a cradle, and they cannot get them to light.", "From the water it looks like a window. Somebody has hung the ferry bell back up."],
+    ["The hill by the black barley", "They have cut what was left of the barley and stacked it. The goblins will not go near it. They stand round the foot of the hill and wait for it to be dark.", "It gave a great deal of smoke, and smelled of bread. People came to their doors for that."],
+  ],
+  wood: [
+    ["The charcoal burners' hill", "They have come back for their boots, and they know how to build a fire that lasts a week. They ask for somebody to stand between them and the trees.", "It has a roof of turf on it, and would burn for a week if nobody touched it. They have stayed with it anyway."],
+    ["The hill behind the stone", "There is a grave in Thornwood that people have begun to walk to. They want a fire on the hill behind it, to find the way back by. Nobody has told them whose it is.", "There were nine people up there by the end. Not one of them asked whose stone it was."],
+  ],
+  road: [
+    ["The hill by the quarry", "The quarrymen have stacked their own carts. Somebody comes by night, and offers them money to leave it dark.", "The carts burned until morning. Those who had taken the money gave it to the next hill."],
+    ["The gallows hill", "There were nine men here, and ten ropes. They have taken down the beam, because it is the driest wood on the road.", "It is the first time that anybody has been glad to see something burn there."],
+  ],
+  barrows: [
+    ["The sexton's hill", "He has carried up the bier, and the frame of the bell, and the bench that he used to sit on. He says that the ones below do not mind a light. It is something else that minds.", "The dead kept to their own side of it. The sexton said good night to all of them, by name."],
+    ["The hill with a door in it", "It is a king's hill, and he is at home. They mean to build the fire on his roof. They have asked him first, through the door.", "Nothing knocked. When it caught, something inside was heard to pull its chair closer."],
+  ],
+  pass: [
+    ["The hill above the high shelter", "Eleven people came down from there once, on a rope. Four of them have gone back up with the rope, to burn it.", "You can see it from both sides of the pass. Before it was light, somebody on the far side had lit one back."],
+    ["The hill that the wolves sit on", "They sit in a ring at the top every night, and look at where the stars were. They will not want to give it up.", "The wolves went a little way off, and sat down again. They are watching that instead."],
+  ],
+  deep: [
+    ["The hill above the farm", "You slept in that kitchen once. What is left of the table has been carried up there, and the chairs. Nobody can say who carried them.", "It lights the whole Vale. There are forty houses in it. In one of them, somebody drew the curtains."],
+    ["The farthest hill", "From the top you can see the place where the four of you stood. Nothing grows on it. Somebody has to sit with their back to that until morning.", "They sat with their backs to it until morning. They have asked not to be sent there again."],
+  ],
 };

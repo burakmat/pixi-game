@@ -62,8 +62,8 @@ export const outcome = {
 export const drink = ["Bottle", "Gives one of yours {n}% of their health back and clears poison. One a round. Costs no ember and no turn."];
 export const door = ["The guild itself", "In the hall, press R. Every level gives you something to choose, and what you have won hangs over the fire."];
 export const beacons = {
-  title: "Fires on the hills", lit: "{n} of twelve lit", light: "Light the next hill, {n}",
-  tip: "Twelve hills between here and Harl, and nothing on them. It takes wood, and somebody who will sit by it all night. Each one brings {n} renown, and whatever comes on the last night has to come past it first. Two of them, and a country can be seen again when you fight there: the marsh first, and then outwards.",
+  title: "Fires on the hills", lit: "{n} of twelve lit",
+  tip: "Twelve hills between here and Harl, two to a country. Send people to stand on one until the fire has caught. When both are lit, nothing more creeps into that country, and it can be seen again when you fight there. Whatever comes on the last night has to come past every one of them first.",
 };
 
 export const guildEvents: Record<string, Scene> = {

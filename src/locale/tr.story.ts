@@ -103,6 +103,9 @@ export const storyEvents: Record<string, Scene> = {
   starsOut: { title: "İlki", text: "Herkes avluda, başlar yukarıda. İlk ayın bir yıldızı vardır. Bu memlekette her evin kapısının üstünde durur, çocuklara onu bulmak öğretilir, çünkü onu bulabilen kaybolmaz. Sararmasını izliyorsun, sonra kızarmasını, sonra yerini.\n\nÇok uzakta bir köpek başlıyor, ardından bütün köpekler. \"Bir etti,\" diyor Kirel. Boğazını temizliyor. \"Bak, düşündüm de. Yukarıya bir şey yapamayız. Ama buradan Harl'a on iki tepe var. Her birinde bir ateş olsa, insan neyin nerede olduğunu görür. Yürüyecek bir yeri olur.\" Utanmış. \"Gelen de önce onları geçmek zorunda kalır,\" diyor.", c: [
     ["\"Taş ocağının oradakinden başla.\"", "Millet elinde ne varsa getiriyor: bir kapı, bir beşik, yarım araba. Mavren ömründe ilk defa elini kendi cebine atıyor, çıkardığında içinde para var."],
     ["İçeri gir, insanlarını say", "Arkandan birer birer giriyorlar, kimse yatmaya çıkmıyor. Biri, kim hangi ateşin başında bekler diye bir liste tutmaya başlamış. Şimdiden on ikiyi geçmiş."]] },
+  kirelsPeople: { title: "Hâlâ cevap veren var", text: "Tezgâhın ucunda bir kadın oturuyor, girdiğini gören yok. Yanında bir sepet yumurta var. Kirel önce sepete, sonra uzun uzun sana bakıyor. \"Hâlâ birilerini tanıyorum,\" diyor. \"Tanımıyorumdur diye ummuştum.\"\n\nEski işinden söz ediyor. O işi biliyorsun. \"Senin için başka bir evin içine bakarlar,\" diyor. \"Ya da orada bir iş ters gider. İyidirler. Ben öğrettim.\" Kadın tek kelime etmiyor. Kim nerede oturuyor, ona bakıyor.", c: [
+    ["\"Para alıyorlar mı?\"", "\"Her zaman,\" diyor Kirel. \"Dosttan öyle ayırırsın.\""],
+    ["Kadına bir sandalye bul", "İki kapıyı da gören sandalyeyi seçiyor. Öbürüne Kirel oturuyor. Bir kere bile birbirlerine bakmıyorlar. Kadın gidince Kirel onun yaşlandığını söylüyor. Buna üzüleceğini sanmazmış."]] },
   household: { title: "Çiftliktekiler", text: "Günün son ışığında yoldan geliyorlar, gömlekle, elleri boş. Birgit'i tanıyorsun, çorbayı o yapmıştı. İhtiyar Bertram'ı baltasından tanıyorsun. Lambalara bakan Tobias'ı tanıyorsun, on yaşındaydı, hâlâ on yaşında. Bir gece mutfaklarında uyuyasın, sabah gidip bir şeyi öldüresin diye inek satmışlardı. Işığının bittiği yerde duruyorlar. Yüzleri kapına dönük, hepsi mırıldanıyor.\n\n\"{you},\" diyor Tobias, çok tatlı bir sesle. \"Ne oldu, bize hiç anlatmadın.\"", c: [
     ["Herkesle birlikte yanlarına çık", "Sürgüyü kendi elinle indiriyorsun. \"Kötü oldu, Tobias,\" diyorsun. Başını sallıyor. Öyledir diye düşünmüş."],
     ["Kim olduklarını söyle, sonra çık", "Açıkça söylüyorsun: bunu biz yaptık. Duyması zor, ama kimse gözünü kaçırmıyor. Arkandan değil, önünden çıkıyorlar."]] },
@@ -243,7 +246,7 @@ export const story = {
       fourFaces: "Dördünüz Diken Ormanı'nda duruyor. Oysa hepiniz evdesiniz.", choir: "Koro Vadi'de. Son kıta onda.", her: "Onu eve getir.",
     },
     captain: "Senden önceki hancı hâlâ Diken Ormanı'nda yürüyor. Buna bir son ver.",
-    beacons: "Yıldızlar sönüyor. Dışarının haritasından tepeleri birer birer yak.",
+    beacons: "Yıldızlar sönüyor. Her yerde iki tepe var. Yanana kadar başlarında dursunlar diye birilerini gönder.",
     main: "Ayakta durabilecek bir lonca kur. Neyi öldürdüğünüzü de öğren.",
     main2: "Diken Ormanı'nda gömülü, ama mutfakta. Ne yaptığını öğren.",
     main3: "Ya sen ya hiç kimse. Yılın son gecesine hazırlan.",

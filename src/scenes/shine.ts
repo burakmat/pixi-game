@@ -23,6 +23,7 @@ export class Shine {
   private white = 0;
   private out = 0;
   private leaving = false;
+  private after = 0;
 
   constructor(region: Battle["region"], day: number, unlit: boolean) {
     this.ambient = mix(AMBIENT[region], 0x2c2e58, 0.35 * clamp01(day / YEAR));
@@ -65,9 +66,10 @@ export class Shine {
   flare(ms: number) {
     this.white = ms;
   }
-  /** It is over, and all that is left is what people are carrying. */
-  leave() {
+  /** It is over, and all that is left is what people are carrying, unless something large has caught. */
+  leave(to = 0x080610) {
     this.leaving = true;
+    this.after = to;
   }
   get left() {
     return 1 - this.out;
@@ -75,7 +77,7 @@ export class Shine {
   update(dt: number) {
     this.white = Math.max(0, this.white - dt);
     if (this.leaving) this.out = Math.min(1, this.out + dt / 500);
-    this.dark.tint = this.white ? 0xffffff : mix(this.ambient, 0x080610, this.out);
+    this.dark.tint = this.white ? 0xffffff : mix(this.ambient, this.after, this.out);
     for (const [k, l] of this.lamps) {
       l.age += dt;
       if (!l.kept) { l.s.destroy(); this.lamps.delete(k); }

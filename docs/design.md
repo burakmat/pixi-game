@@ -134,7 +134,12 @@ wait for them, but what only a dead boss could have told you is told when it is 
 - **The music looks at the board.** A fight begins on its drums. The low strings come in with the first blood, the horns when somebody is
   about to die or a boss is on its last strength, and when one of yours is left there is only the drum and a heart (`heat` in
   `src/audio/audio.ts`). Some rooms get no music at all (`SILENT` in the store).
-- **Lights on the hills.** From the tenth month the stars go out, and what gold is for is twelve fires, one hill after another. Each weakens the last night, and every two give one country its light back.
+- **Lights on the hills are the work of the last act.** From the tenth month the stars go out, plain hunts stop, and there is one dark hill on the board in every country that has any left (`raiseHills` in `src/rules/quests.ts`). Lighting one
+  is a fight in the dark: stand by it for five rounds, and when it catches the whole field can be seen. Two of them, and the country has its light back and nothing more creeps into it. Each weakens the last night. There are twelve, the map goes dark
+  as the country does, and nobody gets all of them without splitting their people: who goes where, and which country first, is the question. Whoever would manage alone comes home as news.
+- **Nothing is added to a great fight.** On the night a party reaches the one the month was about, nobody else drops in, and Kirel's people wait until tomorrow (`big` in `endDay`). The sheet of a great fight never says that it will go well: nobody
+  has come back to say. It can only be skipped once you have seen it change.
+- **Fewer notices, and each worth more, from the fourth month** (`HEAVY`). One that comes round again says so.
 
 ## Beyond the door
 

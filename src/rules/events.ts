@@ -3,7 +3,7 @@ import { EVENTS, type Choice, type Effect, type EventDef, type Who } from "../co
 import { ORRIN } from "../content/cast";
 import { others } from "./keeper";
 import { addBond, bondOf, BOND_FRIEND, giveXp, isKeeper, KEEPER, LEVEL_XP, levelOf, POINTS_PER_LEVEL, newcomer, makeAdventurer, maxHp, ownMods, partyMods, taint, totalStats, warm } from "./people";
-import { bandQuest, houseQuest, makeItem, makeQuest, newBanner, raidQuest, taleQuest } from "./quests";
+import { bandQuest, houseQuest, makeItem, makeQuest, newBanner, raidQuest, raiseHills, taleQuest } from "./quests";
 import { int, pick, shuffle, weighted } from "./rng";
 import { SLOTS, type Adventurer, type Game, type Item, type Pending, type Quest, type RegionId, type StatKey } from "./types";
 import { wish } from "./story";
@@ -469,7 +469,10 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       log(g, `won_${e.ending}`, { guild: g.guild });
       break;
     case "follow": g.flags[`follow:${e.event}`] = g.day + e.days; break;
-    case "flag": g.flags[e.flag] = 1; break;
+    case "flag":
+      g.flags[e.flag] = 1;
+      if (e.flag === "beacons") raiseHills(g);
+      break;
     case "unflag": delete g.flags[e.flag]; break;
   }
 }

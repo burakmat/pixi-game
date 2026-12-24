@@ -5,7 +5,7 @@ import type { BattleSetup } from "./battle";
 import { goalOf, HOLD, LEADS, type Lead } from "../content/goals";
 import { BEACONS, monthOf, night, NODE } from "../content/guild";
 import { companion, household, keeperOf, seasoned } from "./keeper";
-import { beacons, has, known } from "./lodge";
+import { beacons, bright, has, hillsCall, hillsLit, known } from "./lodge";
 import { bondOf, BOND_FRIEND, isKeeper, KEEPER, levelOf } from "./people";
 import { chance, int, next, pick, weighted } from "./rng";
 import { flame, isOpen, mayCall } from "./story";
@@ -92,6 +92,7 @@ export function makeQuest(g: Game, region: RegionId, kind: QuestKind = "hunt", o
     party: [],
     ...over,
   };
+  if (kind === "hunt" && monthOf(g.day) >= HEAVY) for (const k of ["gold", "xp", "rep"] as const) q[k] = Math.round(q[k] * WEIGHT);
   // Whoever the notice is about is there.
   const goal = goalOf(q);
   if (goal?.k === "mark" && !q.enemies.includes(goal.enemy)) q.enemies = [goal.enemy, ...without(q.enemies, goal.enemy)];
@@ -112,14 +113,34 @@ export function boardSize(g: Game) {
   return 3 + Math.min(2, Math.floor(g.day / 20)) + (g.rooms.tower >= 2 ? 1 : 0) + (has(g, "maps") ? NODE.maps.notices : 0);
 }
 
+/** From this month on there are fewer notices, and each is worth more. */
+export const HEAVY = 4;
+const WEIGHT = 1.35;
+/** The nearest are the easiest, and the Vale is the Vale. By the second they know what you are doing. */
+const STEEPER = [-1, -0.5, 0, 0.5, 1, 2];
+const SECOND = 1.5;
+/** One dark hill in every country that has any left. Which to go to first is for you to say. */
+export function raiseHills(g: Game) {
+  for (const [i, r] of REGION_IDS.entries()) {
+    if (bright(g, r) || [...g.board, ...g.active].some((q) => q.kind === "hill" && q.region === r)) continue;
+    const q = makeQuest(g, r, "hill", { title: hillsLit(g, r), level: Math.round(dayLevel(g.day) + STEEPER[i] + hillsLit(g, r) * SECOND), days: 1, expires: 999 });
+    // They give what they have. It is not much.
+    q.gold = Math.round(q.gold / 10) * 5;
+    q.xp = Math.round(q.xp * WEIGHT);
+    g.board.push(q);
+  }
+}
+
 export function refillBoard(g: Game) {
   // The first notice is always the same one: near, and small.
   if (g.day === 1) return void (g.board = [makeQuest(g, "marsh", "hunt", { level: 1, days: 1, title: 0, expires: 9, enemies: ["goblin", "goblin", "slinger"], gold: 110 })]);
+  // Nobody asks about wolves any more. There is a hill in every country, and people on it who cannot get it to light.
+  if (hillsCall(g)) return raiseHills(g);
   const calm = (r: RegionId) => (g.flags[`quiet:${r}`] ?? 0) > g.day;
   const open = openRegions(g).filter((r) => !calm(r));
   const plain = () => g.board.filter((q) => q.kind === "hunt" || q.kind === "delve");
   // After the first week a notice comes in most nights, and not a wall of them: there is always one you are glad of and one you have to let go.
-  let come = g.day <= 7 ? 9 : (chance(g, 80) ? 1 : 0) + (chance(g, 10 + (has(g, "maps") ? 12 : 0) + (g.rooms.tower >= 2 ? 12 : 0)) ? 1 : 0);
+  let come = g.day <= 7 ? 9 : (chance(g, monthOf(g.day) >= HEAVY ? 60 : 80) ? 1 : 0) + (chance(g, 10 + (has(g, "maps") ? 12 : 0) + (g.rooms.tower >= 2 ? 12 : 0)) ? 1 : 0);
   while (open.length && plain().length < boardSize(g) && come-- > 0) {
     const region = weighted(g, open, (r) => (15 + g.regions[r].threat) / (1 + g.board.filter((q) => q.region === r).length * 1.5));
     // Once a month at the most: there are only so many cellars.
@@ -188,7 +209,7 @@ export function siegeQuest(g: Game): Quest {
 
 export const lostRegions = (g: Game) => REGION_IDS.filter((r) => g.regions[r].lost);
 /** How strong the Long Night is, 1 being neither helped nor hurt by what you did. */
-export const siegeStrength = (g: Game) => 1.3 + lostRegions(g).length * 0.05 - g.bosses.length * 0.03 + flame(g) * 0.02 - (g.flags.answered ? 0.08 : 0) - POWER_IDS.filter((p) => standsBy(g, p)).length * 0.04 - beacons(g) * BEACONS.weakens;
+export const siegeStrength = (g: Game) => 1.5 + lostRegions(g).length * 0.05 - g.bosses.length * 0.03 + flame(g) * 0.02 - (g.flags.answered ? 0.08 : 0) - POWER_IDS.filter((p) => standsBy(g, p)).length * 0.04 - beacons(g) * BEACONS.weakens;
 
 export const DIFFICULTY = {
   gentle: { tougher: 0.85, death: 18, gold: 1.15 },
@@ -208,9 +229,6 @@ export const insideEmbers = (g: Game, out: number) => Math.floor(Math.max(0, g.r
 const TOLL = 3;
 /** The night the first star went. */
 const STARLESS = night(10, 2);
-/** Two fires on its hills, and a place can be seen by them. They are lit from the house outwards. */
-export const BRIGHT = 2;
-export const bright = (g: Pick<Game, "flags">, r: RegionId) => beacons(g) >= (REGION_IDS.indexOf(r) + 1) * BRIGHT;
 /** All of them but one of these. If there was none, whoever was last stays at home. */
 const without = (list: string[], e: string) => { const i = list.indexOf(e); return list.filter((_, k) => k !== (i < 0 ? list.length - 1 : i)); };
 

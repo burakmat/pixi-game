@@ -8,9 +8,10 @@ import type { Game } from "../rules/types";
 import { play } from "../audio/audio";
 import { act } from "../game/store";
 import { AGENT, BEACONS } from "../content/guild";
-import { agentCost, agentIn, beacon, beaconCost, beacons, known, spy } from "../rules/lodge";
+import { agentCost, agentIn, beacons, known, spy } from "../rules/lodge";
 import { rankOf } from "../rules/company";
-import { Button, Icon, Panel, Portrait, Tip, useKeys } from "./ui";
+import { isOpen } from "../rules/story";
+import { Icon, Panel, Portrait, Tip, useKeys } from "./ui";
 
 /** Who sends the work, and who else is after it. */
 export function World() {
@@ -27,16 +28,14 @@ export function World() {
   );
 }
 
-/** Once the stars begin to go: a fire on every hill you can pay for. */
+/** Once the stars begin to go: a fire on every hill that somebody has stood on. */
 function Hills({ g }: { g: Game }) {
   const lit = beacons(g);
-  const cost = beaconCost(g);
   return (
     <div className="relight">
-      <Tip content={<><b>{t("beacons.title")}</b><span className="line">{t("beacons.tip", { n: BEACONS.rep })}</span></>}>
+      <Tip content={<><b>{t("beacons.title")}</b><span className="line">{t("beacons.tip")}</span></>}>
         <span className="hills" tabIndex={0} role="img" aria-label={t("beacons.lit", { n: lit })}>{Array.from({ length: BEACONS.all }, (_, i) => <i key={i} className={i < lit ? "on" : ""} />)}<small>{t("beacons.lit", { n: lit })}</small></span>
       </Tip>
-      {cost !== undefined && <Button look="ember" sound={null} disabled={g.gold < cost} onClick={() => act(beacon) && play("ignite")}>{t("beacons.light", { n: cost })}<Icon kind="gold" size={1.1} /></Button>}
     </div>
   );
 }
@@ -86,7 +85,7 @@ function Ladder({ g }: { g: Game }) {
           <li key={r.id} className={r.id === "you" ? "you" : ""}>
             <b>{r.place}</b>
             <span><strong>{r.id === "you" ? g.guild : t(`outside.rival.${r.id}.0`)}</strong><small>{r.id === "you" ? t("outside.you") : t(`outside.rival.${r.id}.1`)}</small></span>
-            <span className="agent">{r.id !== "you" && (["look", "spoil"] as const).filter((how) => how === "spoil" || RIVALS[r.id as RivalId].team.length > 0).map((how) => (
+            <span className="agent">{r.id !== "you" && isOpen(g, "agents") && (["look", "spoil"] as const).filter((how) => how === "spoil" || RIVALS[r.id as RivalId].team.length > 0).map((how) => (
               <Tip key={how} content={<><b>{t(`agent.${how}.0`)}</b><span className="line">{t(`agent.${how}.1`)}</span><small>{busy ? t("agent.wait", { n: busy }) : t("agent.odds", { n: AGENT.chance(rankOf(g, "kirel")), cost })}</small></>}>
                 <button type="button" aria-label={t(`agent.${how}.0`)} disabled={busy > 0 || g.gold < cost || (how === "look" && known(g, r.id as RivalId))} onClick={() => act((x) => spy(x, r.id as RivalId, how)) && play("send")}><Icon kind={how === "look" ? "eye" : "m:dagger"} size={1.7} /></button>
               </Tip>))}</span>
@@ -95,7 +94,7 @@ function Ladder({ g }: { g: Game }) {
         ))}
       </ol>
       {g.day + prizeIn(g) < LONG_NIGHT && <p className="hint">{t("outside.prize", { n: prizeIn(g), list: PRIZES.slice(0, 4).join(", ") })}</p>}
-      {(!!g.flags.spy || !g.flags.agent) && <p className="hint">{t(g.flags.spy ? "agent.out" : "agent.hint")}</p>}
+      {isOpen(g, "agents") && (!!g.flags.spy || !g.flags.agent) && <p className="hint">{t(g.flags.spy ? "agent.out" : "agent.hint")}</p>}
       <p className="hint ring">{open ? t("outside.ringNow") : next && next.day > g.day ? t("outside.ring", { n: next.day - g.day, rival: t(`outside.rival.${next.rival}.0`) }) : g.day > RING.at(-1)!.day ? t("outside.ringDone") : ""}</p>
     </section>
   );

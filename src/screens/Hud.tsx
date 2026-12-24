@@ -6,7 +6,7 @@ import { low, t } from "../locale";
 import { canEndDay, payroll, TITHE_EVERY, UNPAID_LIMIT } from "../rules/days";
 import { emberMax, guildLevel, REP_LEVELS, rosterCap } from "../rules/guild";
 import { dayOfMonth, monthOf, POTION } from "../content/guild";
-import { beacons, treePoints } from "../rules/lodge";
+import { hillsCall, treePoints } from "../rules/lodge";
 import { rankOf } from "../rules/company";
 import { PROMISES } from "../content/promises";
 import { others } from "../rules/keeper";
@@ -32,7 +32,7 @@ export function goalText(g: Game): string {
   if (next) return t(`story.goal.coming.${next[0]}`, { n: next[1].day - g.day });
   if (g.day < 8 && others(g).length < 3) return say("party");
   if (g.board.some((q) => q.kind === "hollow" && g.hollows.find((h) => h.id === q.hollowId)?.joined === 0)) return say("captain");
-  if (g.flags.beacons && beacons(g) < 6) return say("beacons");
+  if (hillsCall(g)) return say("beacons");
   return say(g.seen.includes("whatYouKilled") ? "main3" : g.seen.includes("theGrave") ? "main2" : "main");
 }
 /** Hardly anybody can stand, there is a bed, and there is somebody at the bar who would take it. */
@@ -47,7 +47,7 @@ function errand(g: Game): string | undefined {
   const eager = home.find((a) => a.points > 0 || undecided(a));
   if (eager && isOpen(g, "book") && g.day <= 20) return t("goal.learn", { name: first(eager.name) });
   if (isOpen(g, "hall") && g.day <= 14 && Object.values(g.rooms).every((r) => !r) && g.gold > 200) return t("goal.build");
-  if (home.length >= 3 && g.board.length) return t("ui.idle", { n: home.length });
+  if (home.length >= 3 && g.board.length > 1) return t("ui.idle", { n: home.length });
   return undefined;
 }
 

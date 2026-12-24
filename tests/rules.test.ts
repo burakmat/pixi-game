@@ -13,19 +13,21 @@ import { please, powersCall, ringQuest, ringTeam, yourPlace } from "../src/rules
 import { PRIZES } from "../src/content/powers";
 import { STAFF_IDS, TAPROOM } from "../src/content/staff";
 import { BEACONS, REP_LEVELS, TRAINING, TROPHY } from "../src/content/guild";
-import { agentBack, beacon, beaconCost, beacons, drill, grow, mount, spy, train, treePoints } from "../src/rules/lodge";
+import { agentBack, beacons, bright, drill, grow, hillsCall, kindle, mount, spy, train, treePoints } from "../src/rules/lodge";
 import { promise, settle } from "../src/rules/promises";
 import { answer, isOpen, light } from "../src/rules/story";
-import { canEndDay, endDay, finishBattle, newGame, payroll, send, sitWith } from "../src/rules/days";
+import { canEndDay, endDay, finishBattle, newGame, payroll, send, sitWith, threatPerDay } from "../src/rules/days";
 import { castEvent, partyOf, resolveEvent } from "../src/rules/events";
 import { askingPrice, cleanse, saleValue, shopPrice, dismiss, equip, hire, turnHollow } from "../src/rules/guild";
 import { makeAdventurer, BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
-import { makeItem, makeQuest, partyLimit, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
+import { makeItem, makeQuest, partyLimit, raiseHills, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
 import { ITEMS } from "../src/content/items";
 import type { Game, Item } from "../src/rules/types";
 import { CAST } from "../src/content/cast";
 import { LEADS } from "../src/content/lantern";
+import { HOLD } from "../src/content/goals";
+import { REGION_IDS } from "../src/content/world";
 import { carrier, wayOf } from "../src/rules/lantern";
 
 /** A guild with every door open and three people in it, as it is a few days in. */
@@ -274,7 +276,7 @@ describe("story", () => {
     expect(canEndDay(g)).toBe(true);
   });
   it("opens every door by the day the last of them is due", () => {
-    const g = playGame(11, "gentle", 1, 24);
+    const g = playGame(11, "gentle", 1, 34);
     if (!g.over) for (const d of DOORS) expect(isOpen(g, d), d).toBe(true);
   });
   it("never puts the same named person in two places", () => {
@@ -583,18 +585,25 @@ describe("the rules of the house", () => {
     settle(g, false);
     expect(g.pending.at(-1)).toMatchObject({ event: "crownBroken" });
   });
-  it("lights the hills one at a time, for more each time, once the stars have started to go", () => {
+  it("puts a hill in every country once the stars have started to go, and lights them two by two", () => {
     const g = fresh();
-    g.gold = 1e6;
-    expect(beacon(g)).toBe(false);
+    g.day = 57;
+    raiseHills(g);
+    raiseHills(g);
+    expect(g.board.filter((q) => q.kind === "hill").map((q) => q.region)).toEqual(REGION_IDS);
     g.flags.beacons = 1;
-    const [first, before] = [beaconCost(g)!, siegeStrength(g)];
-    expect(beacon(g)).toBe(true);
-    expect(beaconCost(g)).toBeGreaterThan(first);
-    while (beacon(g));
-    expect([beacons(g), beaconCost(g)]).toEqual([BEACONS.all, undefined]);
+    const before = siegeStrength(g);
+    const hill = g.board.find((q) => q.kind === "hill" && q.region === "wood")!;
+    expect(setupFor(g, hill, g.roster)).toMatchObject({ dark: true, hold: HOLD.rounds });
+    kindle(g, "wood");
+    expect([threatPerDay(g, "wood") > 0, bright(g, "wood")]).toEqual([true, false]);
+    kindle(g, "wood");
+    kindle(g, "wood");
+    expect([threatPerDay(g, "wood"), bright(g, "wood"), beacons(g), setupFor(g, hill, g.roster).dark]).toEqual([0, true, BEACONS.each, undefined]);
     // Every fire on a hill is something that does not get as far as your door.
     expect(siegeStrength(g)).toBeLessThan(before);
+    for (const r of REGION_IDS) for (let i = 0; i < 3; i++) kindle(g, r);
+    expect([beacons(g), hillsCall(g)]).toEqual([BEACONS.all, false]);
   });
   it("lets the yard teach only so much to somebody who has not been anywhere", () => {
     const g = fresh();

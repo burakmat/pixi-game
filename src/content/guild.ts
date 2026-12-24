@@ -61,6 +61,6 @@ export const dayOfMonth = (day: number) => ((day - 1) % MONTH) + 1;
 /** The night of a month. */
 export const night = (month: number, n: number) => (month - 1) * MONTH + n;
 /** Once the stars start to go: a fire on a hill for each of the twelve, and what it takes to have the next one. */
-export const BEACONS = { all: 12, cost: (lit: number) => 260 + lit * 70, rep: 10, weakens: 0.02 };
+export const BEACONS = { all: 12, each: 2, weakens: 0.035 };
 /** What a known name adds to a wage for every month after the fourth. */
 export const FAME_PAY = 0.09;
