@@ -194,7 +194,7 @@ export const warriors: Record<string, CastText> = {
     },
     ask: {
       title: "Kapı iki kere çalındı",
-      text: "\"Kulübe,\" diyor Hodur. \"Diken Ormanı'nda. Benim.\" Akşam yemeğinden beri bunu söylemeye hazırlanıyor. \"En uzun gece. Kapı çalındı. Neden korktuğumu sordu. Hiçbir şeyden hanımefendi, üzgünüm, dedim. Gitti.\" Parmaklarının boğumları masaya değiyor, hafifçe. \"Sonra yine çalındı. Hiçbir şeyden hanımefendi, üzgünüm, dedim.\" Masaya bir daha dokunuyor. Bu sefer daha aşağıdan, elinde hiç güç yok. \"Şimdi kurt var orada,\" diyor Hodur.",
+      text: "\"Kulübe,\" diyor Hodur. \"Diken Ormanı'nda. Benim.\" Akşam yemeğinden beri bunu söylemeye hazırlanıyor. \"En uzun gece. Kapı çalındı. Neyden korktuğumu sordu. Hiçbir şeyden hanımefendi, üzgünüm, dedim. Gitti.\" Parmaklarının boğumları masaya değiyor, hafifçe. \"Sonra yine çalındı. Hiçbir şeyden hanımefendi, üzgünüm, dedim.\" Masaya bir daha dokunuyor. Bu sefer daha aşağıdan, elinde hiç güç yok. \"Şimdi kurt var orada,\" diyor Hodur.",
       c: [
         ["Onunla kulübeye git", "Tabureyi sırtına bağlıyor, üstüne de bir kürek. \"Çıkıyorum hanımefendi,\" diyor kapıya. \"Evet. Hancı da.\""],
         ["Şimdi olmaz", "\"Acelesi yok,\" diyor Hodur. Yeninden tutmuştu. Bırakıyor."],

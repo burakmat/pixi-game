@@ -13,6 +13,7 @@ tale from a cold road, told low, by a tired person who is exact about small thin
   through the Choir, say **sen**. Hodur is polite to the dark, and says **siz** to it.
 - Dry, tired, plain. No jokes from the narrator, no exclamation marks, no fantasy-novel Ottoman ("ey", "kadim", "lanet olsun"),
   no slang from today. An old Turkish word is good when it is a kitchen or a village word: kor, köz, sürgü, sini, heybe, tütsü, eşik.
+- "Neden" is why. What somebody is afraid **of**, or ran from, is **neyden**: half of the questions in this story turn on it.
 - No em dashes. Quotes stay `\"...\"`. Paragraph breaks `\n\n` stay where they are.
 - Turkish has no gendered pronoun, so "she" is lost. Where it matters that it is a woman, say "kadın", "kızı", "annesi" once.
 - Keep to the length of the English, or shorter: buttons and barks have to fit the same boxes.

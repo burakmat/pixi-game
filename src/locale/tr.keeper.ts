@@ -1,19 +1,19 @@
 /** You, in Turkish: the first night, who you were, and what you say to people in the evenings. */
 export const opening = {
-  night: "Vadi'deki son çiftlik, yılın en uzun gecesi. Sizin paranız için bir inek satmışlar. Sabah yukarı çıkıp karanlıktaki şeyi öldüreceksiniz. Siz Alev Taşıyanlar'sınız. Hakkınızda bir türkü var.\n\nKarına kurt avına gidiyorum demiştin. Hava karardığından beri pencerenin önünden kurtlar geçiyor. Kümese bakmıyorlar bile. Bir şeyden kaçıyorlar.",
+  night: "Vadi'deki son çiftlik, yılın en uzun gecesi. Size para verebilmek için bir inek satmışlar. Sabah yukarı çıkıp karanlıktaki şeyi öldüreceksiniz. Siz Alev Taşıyanlar'sınız. Hakkınızda bir türkü var.\n\nKarına kurt avına gidiyorum demiştin. Hava karardığından beri pencerenin önünden kurtlar geçiyor. Kümese bakmıyorlar bile. Bir şeyden kaçıyorlar.",
   ask: "Lambalara Tobias bakıyor. On yaşında, türküyü baştan sona biliyor. \"Eskiden kimdin, onu söylemiyor,\" diyor. \"Türküden önce.\" Kirel tavana bakıyor. Bu soruya verdiğin cevabı epeyce evde dinledi.",
   mirror: "Çocuk, ateşin öbür yanından ne görüyor?",
   held: "En son düşen, senin yüzünü taşıyan. Hiçbirinden kan akmıyor. Kancadan kayan paltolar gibi katlanıyorlar. \"Bizi kullanıyor,\" diyor Solira. \"En çok neyi görmek istemiyorsak onu.\"\n\nKirel sol koluna bakıyor. Omzuna kadar kararmış. Yanına gitmek için kalkıyorsun, bacağın seninle gelmiyor.",
   broke: "Sonuncusu düştüğünde dizlerinin üstündesin. Kan akmıyor. Kancadan kayan bir palto gibi katlanıyor. \"Bizi kullanıyor,\" diyor Solira. \"En çok neyi görmek istemiyorsak onu.\"\n\nKirel sol koluna bakıyor. Omzuna kadar kararmış. Yanına gitmek için kalkıyorsun, bacağın seninle gelmiyor.",
-  follow: "Dışarıda uzaklaşan izler var. Onu yaşadığı yere kadar takip ediyorsunuz. İçeride hiçbir lamba yanık kalmıyor. Tek başına giriyorsun.\n\nTürküde anlatılacağından çok daha küçük. Öldürüyorsun. Zor bile olmuyor. Baştan sona, geç kalmışsın gibi bakıyor sana.",
-  face: "Sonra bir tane daha geliyor. Arkandan, kardan giriyor, soluk soluğa, üstünde o mavi elbise. Karının yüzünü takmış. \"{you}?\" diyor.\n\nBu oyunu artık biliyorsun.",
+  follow: "Dışarıda uzaklaşan izler var. Onu yaşadığı yere kadar takip ediyorsunuz. İçeride hiçbir lamba yanık kalmıyor. Tek başına giriyorsun.\n\nTürküde anlatılacağından çok daha küçük. Öldürüyorsun. Zor bile olmuyor. Baştan sona sana bakıyor, geç kalmışsın gibi.",
+  face: "Sonra bir tane daha geliyor. Arkandan, kardan giriyor, soluk soluğa, üstünde o mavi elbise. Yüzü karının yüzü. \"{you}?\" diyor.\n\nBu oyunu artık biliyorsun.",
   strike: "Vur",
   blank: "Ondan sonrasını pek hatırlamıyorsun.\n\nDiz çöktüğünü hatırlıyorsun. Bir de kendi sesini, ne kadar yüksek çıktığını.",
   road: "Seni odun kızağıyla indiriyorlar. Aeris seni bulmak için karda iki gün yürümüş, kolunu bırakmıyor. Eli sıcak. Kirel en arkadan geliyor. Dirseklerine kadar toprak içinde.\n\nGökte on üç ışık var, yılın her ayı için bir tane. Ortalık ağarmadan biri onları saymış, şimdi baştan sayıyor.",
   aeris: "Dört kış sonra, Harl'da bir meyhane. Sakat bacağın öbür taburenin üstünde. \"Türküdeki bu işte,\" diyor biri. \"Değil,\" diyor bir başkası. \"Türküdekinin iki bacağı da sağlamdı.\"\n\nOmzunda bir el, mavi bir elbise kolu. \"{you},\" diyor Aeris. \"Hadi eve. Akşama Kirel geliyor.\"",
   dinner: "Kirel zayıflamış, sol elini masanın altında tutuyor. Sandalyesini çekmiş, bütün odayı görüyor, Aeris'i de. \"Hâlâ o yola çıkıyorlar,\" diyor. \"Çocuklar, dillerinde bizim türkü. Bir lonca açıp onlara öğretmek istiyorum. Bunu sensiz yapamam.\"\n\nAeris elini tutup çeviriyor, avcundaki yanığa bakıyor. Hiç kapanmadı. \"Dört yıldır uyumadın,\" diyor. \"Madem uyanıksın, bari bir işe yarasın.\"",
   title: "Vadi'deki çiftlik", fight: "\"Bu, türküde yok,\" diyor Tobias. Sonra kepenkler içeri göçüyor.",
-  answer: "Böyle söyle", more: "Bu benim", back: "Başka bir şey", name: "Sana derler ki", someone: "Başka biri", closer: "Yakından bak",
+  answer: "Böyle söyle", more: "Bu benim", back: "Başka bir şey", name: "Sana ne derler", someone: "Başka biri", closer: "Yakından bak",
   gift: "Getirdiğin şey.", unnamed: "Kael", before: "{part}, önceki", after: "{part}, sonraki",
 };
 export const face = { race: "Soy", fem: "Yapı", skin: "Ten", hair: "Saç", style: "Kesim", beard: "Sakal", brow: "Kaş", eyes: "Göz", mark: "İz", garb: "Palto" };
@@ -33,7 +33,7 @@ export const chat = {
   sitDone: "Bu gece zaten biriyle oturdun.", teachTip: "{move}. Bunlardan yalnız birini aklında tutabilirsin.", teachHave: "Bunu artık yapabiliyorsun: {move}.", teachWait: "Sana daha çok güvenmesi gerek. Sadakat {n}, gereken {of}.",
   bye: "Kendi haline bırak",
   friend: { goal: "Yapılacak ne var?", work: "İşler nasıl?", night: "O geceden ne hatırlıyorsun?", kirel: "Kirel hakkında ne düşünüyorsun?", better: "Daha iyisi için neye ihtiyacın var?" },
-  stranger: { aeris: "\"Bardağımı ben istemeden getirdi,\" diyor. \"Kendisinin içtiğini görmedim. Sen gördün mü?\"", fear: "Gülüyor, sonra pencereye bakıyor. \"Herkes neden korkarsa,\" diyor. \"Yalnız, sesi biraz yükseldi.\"" },
+  stranger: { aeris: "\"Bardağımı ben istemeden getirdi,\" diyor. \"Kendisinin içtiğini görmedim. Sen gördün mü?\"", fear: "Gülüyor, sonra pencereye bakıyor. \"Herkes neyden korkarsa,\" diyor. \"Yalnız, sesi biraz yükseldi.\"" },
   sat: [
     "Ateş alçalana dek kalıyorsun. Pek konuşulmuyor. Sonra kalkmak, oturmaktan kolay geliyor.",
     "Sana bir zamanlarki köpeğini anlatıyor. Akşamın çoğu böyle geçiyor. Kaçırmak istemezdin.",
@@ -67,7 +67,7 @@ export const originLines: Record<string, C[]> = {
   towerLog: [["Kulenin lambasını yak", "O gittiğinden beri yakılmamış. Yağı alıp çıkıyorsun, bir zamanlar her gece dokuz yüz kez yaptığın şeyi yapıyorsun. Avludan bakanlar onun ışığında bütün yolun göründüğünü söylüyor. Bembeyaz, bomboş, dönemece kadar."]],
   laidToRest: [["Sözlerin hepsini söyle", "Çoğu insan başını bilir. Sen gerisini de biliyorsun. Biraz sürüyor, kimse ayak değiştirmiyor. Bitirdiğinde {hero} gitmiş, olduğu yer de yalnızca bir yer."]],
   raid: [["Daha önce bir surda durdun. Yerlerini göster", "Ağırları gediğe, çevikleri arkaya koyuyorsun, her birine yapacağı tek şeyi söylüyorsun. Sesinde eski çavuşunu duyuyorsun. Bu sefer bırakıp gitmiyorsun."], ["Odunluğun yanından dolan", "Karda yatıyorsun, hepsi önünden geçene dek, gözleri kapıda. Sonra arkalarında ayağa kalkıyorsun. Öteki işe çok benziyor. Başlarını bile aynı biçimde çeviriyorlar."]],
-  darkHand: [["Senin de bunun için sözlerin var", "Eli ateşten çekip üstüne eski sözleri söylüyorsun, bir zamanlar çiftçilerin karılarına söylediklerini. Hiçbir zaman pek işe yaramazlardı. Şimdi karanlık {hero'in} parmaklarının arasından akıyor, ocak taşını geçip çizmene giriyor. Braneth arkasından bakıyor. \"Bu işe yaramaz,\" diyor. \"Bugüne kadar hiç yaramadı.\""]],
+  darkHand: [["Senin de bunun için sözlerin var", "Eli ateşten çekip üstüne eski sözleri söylüyorsun, bir zamanlar çiftçilerin karılarına söylediklerini. Hiçbir zaman pek işe yaramamışlardı. Şimdi karanlık {hero'in} parmaklarının arasından akıyor, ocak taşını geçip çizmene giriyor. Braneth arkasından bakıyor. \"Bu işe yaramaz,\" diyor. \"Bugüne kadar hiç yaramadı.\""]],
   raise: [["Geri döndüğün yıl sana ne ödendiğini {hero'e} anlat", "Çok iyi paraydı. {hero'e} ne kadar olduğunu söylüyorsun, sonra o parayı bölüşecek olanların adlarını. Bir süre ses çıkmıyor. \"Ben yalnızca biri sorsun istemiştim,\" diyor {hero}."]],
   wolfsLetter: [["Böyle mektuplar sana da geldi. Arkasını yüksek sesle oku", "Arkasında her zaman ince yazıyla bir şey vardır. Bunda atın parasını kimin, gömme parasını kimin ödeyeceği yazıyor. {hero} iki kere okuyor. \"Ben onu süs sanmıştım,\" diyor {hero}, mektubu ateşe bırakıyor."]],
   bridge: [["Sen bundan kötüsünü arabayla geçtin. Öne geç", "Çizmelerini çıkarıp boynuna asıyorsun, kılıcı enine alıyorsun, düşersen kirişlere takılsın diye. Ne yaparsan aynısını yapıyorlar. Karşıya geçince hepsi birden konuşmaya başlıyor. Biri arabaya ne olduğunu soruyor."]],

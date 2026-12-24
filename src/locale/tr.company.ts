@@ -17,10 +17,10 @@ export const companyEvents: typeof en = {
   collegeSends: { title: "Akademi adına", text: "Kış Akademisi sana bir öğrenci yollamış, bir sandık, bir de sandıkta yan yana durmaması gerekenlerin listesi. \"Bir tane görmek sana iyi gelir dediler,\" diyor öğrenci. Sonra bütün konağın dinlediğini fark ediyor. \"Ateş,\" diyor. \"Yani bir ateş görmek.\"", c: [
     ["Sandığı içeri taşı, dikkatle", "Merdivende hafiften uğulduyor. Akşama kadar dört ayrı kişi öğrenciye hangi sandalyeye oturulmayacağını söylemiş, o da yazmış."],
     ["Sandık kalsın, öğrenci evine dönsün", "Çok sevindi, belli etmemeye çalışıyor. Sandığın dibinde, listenin altında, yol parasından epey değerli bir şey var."]] },
-  lucanBeaten: { title: "Türkünün hatırı", text: "Lucan çenesine bir avuç kar bastırarak geliyor, meydanın senden yanına oturuyor. Kalabalık hâlâ bağırıyor. İlk kez dönüp onlara bakmıyor. \"Bunu ağabeyimden sonra yapan olmamıştı,\" diyor. Karı çenesinden çekip bakıyor, yine bastırıyor.\n\n\"O işe ben de talip olmuştum, biliyor musun,\" diyor Lucan. \"Vadi'dekine. Elli istedim. Ellileri yoktu, bir inek satıp sizi tuttular. Herkese, zahmetine değmezdi dedim. Geceleri yatıp, ben olmalıydım diye düşünürdüm.\"", c: [
+  lucanBeaten: { title: "Türkünün hatırı", text: "Lucan çenesine bir avuç kar bastırarak geliyor, meydanın senden yanına oturuyor. Kalabalık hâlâ bağırıyor. İlk kez dönüp onlara bakmıyor. \"Bunu ağabeyimden sonra yapan olmamıştı,\" diyor. Karı çenesinden çekip bakıyor, yine bastırıyor.\n\n\"O işe ben de talip olmuştum, biliyor musun,\" diyor Lucan. \"Vadi'dekine. Elli altın istedim. O kadar paraları yoktu, bir inek satıp sizi tuttular. Herkese, zahmetine değmezdi dedim. Geceleri yatıp, ben olmalıydım diye düşünürdüm.\"", c: [
     ["\"Gel, bizimle dur.\"", "Gülmeye başlıyor, sonunu getirmiyor. \"Manzarası iyi mi bari?\" diyor Lucan. Sonra elini uzatıyor, kar olmayanı. Eli hiç de sağlam tutmuyor. Sen sözünü etmiyorsun, o da etmiyor."],
     ["Ödülü al, ona bir içki ısmarla", "Dövüşü bütün çadıra anlatıyor, hem de iki kere. İkincisinde hâli çok daha iyi. İddianın borcunu son kuruşuna kadar ödedi. Sen kalkarken o hâlâ kuzeye giden yola bakıyor."]] },
-  lucanWins: { title: "Kazanmasını bilen", text: "Lucan hakkında kısa bir konuşma yapıyor. Cömert bir konuşma, çeyrek saat sürüyor. Sonra elinde iki bardakla yanına oturuyor, dolu olanı sana veriyor. \"Bacağın gidince sol yanını açık bırakıyorsun,\" diyor alçak sesle. \"Oradan girmedim. Gördüğümü bil istedim.\"\n\nKendi bardağını çeviriyor. \"O işe ben de talip olmuştum, biliyor musun,\" diyor Lucan. \"Vadi'dekine. Elli istedim, bulamadılar. Ben olmalıydım.\"", c: [
+  lucanWins: { title: "Kazanmasını bilen", text: "Lucan hakkında kısa bir konuşma yapıyor. Cömert bir konuşma, çeyrek saat sürüyor. Sonra elinde iki bardakla yanına oturuyor, dolu olanı sana veriyor. \"Bacağın gidince sol yanını açık bırakıyorsun,\" diyor alçak sesle. \"Oradan girmedim. Gördüğümü bil istedim.\"\n\nKendi bardağını çeviriyor. \"O işe ben de talip olmuştum, biliyor musun,\" diyor Lucan. \"Vadi'dekine. Elli altın istedim, bulamadılar. Ben olmalıydım.\"", c: [
     ["\"Olmadığına şükret.\"", "O kadar uzun susuyor ki çadırın gürültüsü uzaklaşmış gibi oluyor. \"Şu sol yanı ne yapacağımı bana da göster,\" diyor Lucan, \"belki bulaşıcıdır.\" Elini veriyor.", "\"Bir gün,\" diyor Lucan, içten. Omzuna vurup ışığın olduğu yere dönüyor. Konuşmaya baştan başladığını duyuyorsun."],
     ["Onun sağlığına iç", "Söyleyecek doğru bir şey buluyorsun. Biraz zaman alıyor. Seninkiler buna masaya vuruyor, gereğinden sert. Eve, sanki kazanmışlar gibi yürüyorlar."]] },
   wolfsLetter: { title: "Kâğıdı da iyi", text: "{hero'e} bir mektup gelmiş, mührü kurt. {hero} onu tezgâhın üstünde açık bırakmış, görmemen mümkün değil. Kızılkurt iki kat yevmiye veriyormuş. Pencere kenarında bir yatak varmış, bir de astarlı pelerin. Pelerinin resmini de çizmişler.\n\n\"Cevap yazmadım,\" diyor {hero}.", c: [
@@ -43,7 +43,7 @@ export const companyEvents: typeof en = {
     ["Kalanını göster", "Çevirip bakıyor. Bir süre keçiye bakıyor, keçi de ona. Sonunda \"Görev sırasında hasar görmüştür,\" yazıyor. O gün merdivende kim kime rastlasa bunu söylüyor."],
     ["Mavren yenisini yapsın", "Hiç vaktini almıyor, nedenini sormamaya karar veriyorsun. Mühür eskisinden güzel olmuş. Oswald'ın adamı tek söz etmeden imzalıyor, giderken Mavren'den bir kemer alıyor."]] },
   aerisWindow: { title: "Uykunda konuşuyorsun", text: "Gece yarısı. Aeris pencerenin önünde oturuyor, dizlerini battaniyenin altına çekmiş. \"Uykunda konuşuyorsun,\" diyor. \"Sana hiç söylemedim. Her seferinde aynı şey. 'Kalk,' diyorsun.\" Dönüp bakmıyor. \"Öyle tatlı söylüyorsun ki. Ben de doğruluyorum. Her seferinde, uyandığımı anlamadan. Sonra yatıp gömleğinin arkasından tutuyorum.\"", c: [
-    ["Ona bacağı anlat. Hepsini", "Dört kıştır biliyormuş. Yine de anlatmana izin veriyor. Sabaha karşı, gerekirse gömleği yatağa bağlarım diyor, dokuz çeşit düğüm bilirim. Ondan sonra ikiniz de uyuyorsunuz. Sanki bütün eve yayılıyor."],
+    ["Ona bacağı anlat. Hepsini", "Dört kıştır biliyormuş. Yine de anlatmana izin veriyor. Sabaha karşı, gerekirse gömleği yatağa bağlarım diyor, dokuz çeşit düğüm bilirim. Ondan sonra ikiniz de uyuyorsunuz. Uyku sanki bütün eve yayılıyor."],
     ["Bahara kadar güneye gitmesini iste", "\"Ben, başkaları uyuyabilsin diye geceleri elin evine giren biriyle evlendim,\" diyor Aeris. \"O zaman da hoşuma gitmiyordu. Bu işi tek başına yapmak yok.\" İnip meyhaneyi erkenden açıyor, açarken türkü söylüyor, dinlemeye iniyorlar."]] },
   kirelRoof: { title: "Kim horluyor", text: "Kirel yine dama çıkmış. Bir evin dışarıdan nasıl duyulduğunu bilmek hoşuna gidiyor. \"Üçü horluyor,\" diyor. \"Biri dua ediyor, sözlerini de yanlış söylüyor. Yeni gelen, inip sürgüyü yokluyor, kimse fark etmedi sanıyor.\" Sağlam elini ısıtıyor, sonra alışkanlıkla ötekini de ateşe tutuyor. \"Onlara merdiveni bütün yola duyurmadan çıkmayı öğretebilirim.\"", c: [
     ["Öğretsin", "Basamaklara kuru bezelye döküyor, karanlıkta çıkartıyor. İki gece evde kimse uyumuyor. Üçüncüsünde uyanıyorsun, çünkü hiçbir şey duymadın."],
@@ -57,7 +57,7 @@ export const staff = {
   who: {
     kirel: "Adam bulur. Onlar seni görmeden o onları görmüş olur.",
     aeris: "Meyhaneye bakar. Yolcular çorbaya uğrar, ikinci türküye kalır.",
-    braneth: "Eve döneni yamar, öğle güneşi adına, bağıra bağıra.",
+    braneth: "Eve döneni yamar, Öğle adına, bağıra bağıra.",
     mavren: "Alır, satar. Kaça aldığını sana bir kez olsun söylemedi.",
     solira: "Evde kim varsa ders verir. İstemiş mi, istememiş mi, sormaz.",
   },
@@ -81,7 +81,7 @@ export const companyTalk: Record<string, { greet: string[]; about: [string, stri
     own: ["\"Bu kimin fikriydi?\"", "\"Benim,\" diyor Kirel. \"Her bahar ellerinde ödünç kılıç, o yola çıkıyorlar. Onlara bir şey anlatan yok. Kenarda durup bakan olmak istemedim. Bir kere oldum.\""],
     later: {
       "seen:theGrave": { night: "\"Başının altına koyacak bir şey bulamadım,\" diyor Kirel. \"Senin atkını koydum. Bütün kış bana atkını sordun.\"" },
-      "seen:oneTable": { about: "\"Tabakları hâlâ sayıyorum,\" diyor Kirel. \"Braneth, söylemek zalimlik olur diyor. O elini tuttu, sustu. Ben küreği tuttum, sustum. Dört yıl. Buna ne diyor, bilmem.\"" },
+      "seen:oneTable": { about: "\"Tabakları hâlâ sayıyorum,\" diyor Kirel. \"Braneth, söylemek zalimlik olur diyor. O, Aeris'in elini tuttu, sustu. Ben küreği tuttum, sustum. Dört yıl. Buna ne diyor, bilmem.\"" },
       "seen:oneTable told": { about: "\"Sen söyledikten sonra yanıma geldi,\" diyor Kirel. \"Toprak çok sert miydi, diye sordu. Sertti, dedim. Kusura bakma, dedi.\"" },
       "out": { about: "\"Tabakları saydım,\" diyor Kirel. \"Hesap tutuyor.\" Kapıya bakıyor. \"Hoşuma gitmedi.\"" },
       "back": { about: "\"A'yı eğri kesmişsin dedi,\" diyor Kirel. \"Taştakini.\" Düşünüyor. \"Eğri değil,\" diyor." },
@@ -96,7 +96,7 @@ export const companyTalk: Record<string, { greet: string[]; about: [string, stri
     own: ["\"Yolları özlüyor musun?\"", "\"Kasabaları özlüyorum,\" diyor Aeris. \"Susmak için para vermiş insanlarla dolu bir oda, onu özlüyorum.\" Seninkilere bakıyor. Para vermemişler, susmuyorlar da. \"Bunlar da olur.\""],
     later: {
       "told": { night: "\"İki gün yürüdüm, sana ateş püskürerek,\" diyor Aeris. \"Kapı gibi bir yer vardı, sırtın bana dönüktü.\" Orada duruyor. \"Gerisini hatırlamıyorum. Eskiden yorgunluktandır derdim.\"" },
-      "back": { night: "\"Artık hepsini,\" diyor Aeris. \"İki günlük bağırmam birikmişti. Sonra döndün, yüzünü gördüm. Neyse, dedim, sonra bağırırım.\"" },
+      "back": { night: "\"Artık hepsini hatırlıyorum,\" diyor Aeris. \"İki günlük bağırmam birikmişti. Sonra döndün, yüzünü gördüm. Neyse, dedim, sonra bağırırım.\"" },
       "mourning": { greet: "\"{dead'in} bardağını da doldurmuşum,\" diyor Aeris. Bardak tezgâhın ucunda tek başına duruyor, dolu." },
     },
     barks: ["İyi kepçeyi kim aldı, biliyorum.", "Bir kıta daha, sonra yatağa. Hepiniz.", "Bu çorba. Tartışma konusu değil.", "Ayağa dikkat. Seninki değil. Masanınki."],
@@ -105,11 +105,11 @@ export const companyTalk: Record<string, { greet: string[]; about: [string, stri
     greet: ["\"Geldin mi! Göster bakayım bacağı,\" diyor Braneth, bütün konak duyuyor.", "\"Otur, otur. Sıradaki hastam keçi. Bekler.\"", "Sakalını tarıyor. İki tarakla. Bitirmeden başını kaldırmıyor, öyle yapılır."],
     about: ["\"Bir gün hasta olmadı!\" diyor Braneth. \"Nezle bile! Beni işimden edeceksin diyorum.\" Gülüyor, başparmağını önlüğüne siliyor, üstünde bir şey varmış gibi.", "\"Dua ettim bunun için,\" diyor Braneth. \"Günah mı, diye sordum. Ses çıkmadı. Sonra yukarıda senin sandalyen gıcırdadı.\""],
     night: "Elini kaburgalarının üstüne koyuyor, sonra koyduğunu fark ediyor. \"Peynirdendir,\" diyor Braneth, başka hiçbir şeyi böyle alçak sesle söylemez.",
-    own: ["\"Neden öğle güneşi?\"", "\"Çünkü arkanda hiçbir şeyin duramadığı tek saat odur,\" diyor Braneth. \"Yazın uzun sürer. Bu mevsimde elini çabuk tutacaksın.\""],
+    own: ["\"Neden Öğle?\"", "\"Çünkü arkanda hiçbir şeyin duramadığı tek saat odur,\" diyor Braneth. \"Yazın uzun sürer. Bu mevsimde elini çabuk tutacaksın.\""],
     later: {
-      "seen:oneTable": { about: "\"Kirel, söyleyelim diyor,\" diyor Braneth. \"Altmış yıldır can çekişenin başında otururum. Sorana söylersin. O sormadı.\" Başparmağını önlüğüne siliyor.", night: "\"Elini anlattım ya,\" diyor Braneth. Kendi eli kaburgalarının üstünde, bu sefer çekmiyor. \"Yemekten de değil,\" diyor." },
+      "seen:oneTable": { about: "\"Kirel, söyleyelim diyor,\" diyor Braneth. \"Altmış yıldır can çekişenin başında otururum. Sorana söylersin. O sormadı.\" Başparmağını önlüğüne siliyor.", night: "\"Onun elini anlattım ya,\" diyor Braneth. Kendi eli kaburgalarının üstünde, bu sefer çekmiyor. \"Yemekten de değil,\" diyor." },
       "seen:oneTable told": { about: "\"Ben olsam söylemezdim,\" diyor Braneth. \"Sabah geldi, bileğini uzattı. Ee, dedi.\" Başparmağına bakıyor. \"Sayıyı karıştırdım, dedim.\"" },
-      "clue:name": { night: "\"Biz ona ayakta dua ederiz,\" diyor Braneth. \"Ayıp olmasın diye.\" Altındaki tabureye uzun uzun bakıyor." },
+      "clue:name": { night: "\"Biz Öğle'ye ayakta dua ederiz,\" diyor Braneth. \"Ayıp olmasın diye.\" Altındaki tabureye uzun uzun bakıyor." },
       "seen:greatTable": { own: "\"Yazın sor,\" diyor Braneth. Bu hafta her öğlen avluya çıktı, biraz durdu, içeri girdi." },
       "out": { about: "\"Bu havada donup ölecek,\" diyor Braneth, bütün konak duyuyor. Sonra kendi de duyuyor." },
       "back": { about: "\"Elini bir saat tuttum,\" diyor Braneth. \"Hiçbir şey saymadım.\"" },
@@ -119,7 +119,7 @@ export const companyTalk: Record<string, { greet: string[]; about: [string, stri
   },
   mavren: {
     greet: ["\"Sana bir fiyat yaparım,\" diyor Mavren, ağız alışkanlığı. Sonra sen olduğunu görüyor, yapmıyor.", "\"Ona yaslanma. Satıldı.\"", "Küçücük bir deftere yazıyor. Kapatıyor, ama bir şey saklar gibi değil."],
-    about: ["\"Dürüst,\" diyor Mavren. \"Ne istersem ödüyor. Maliyetinden fazlasını istemeyi bıraktım, tadı yok. Siz dört kişi miydiniz, beş mi? Akşam yemeği için soruyorum.\"", "\"Onu deftere yazdım,\" diyor Mavren. \"Bir satır boş bırakmıştım. İnsan bir satırı dört yıl boş bırakmak istemiyor.\""],
+    about: ["\"Dürüst,\" diyor Mavren. \"Ne istersem ödüyor. Maliyetinden fazlasını istemeyi bıraktım, tadı yok. Siz dört kişi misiniz, beş mi? Akşam yemeği için soruyorum.\"", "\"Onu deftere yazdım,\" diyor Mavren. \"Bir satır boş bırakmıştım. İnsan bir satırı dört yıl boş bırakmak istemiyor.\""],
     night: "\"Ben atları tutuyordum,\" diyor Mavren. \"Bunu epey kasabada şaka diye anlattım. Ertesi gün öğlen hâlâ tutuyordum. Bitti diye haber vermek kimsenin aklına gelmemiş.\"",
     own: ["\"Bu arabaya kaç para verdin?\"", "\"Bak şimdi ayıp ediyorsun,\" diyor Mavren."],
     later: {
@@ -154,7 +154,7 @@ export const companyFate: Record<string, { lived: string; given?: string; risen?
   aeris: { ruin: "Seninle eve döndü. O evde bir kere olsun üşüdüğünü söylemedi.",
     lived: "Meyhaneye bakıyor, dilini yakıyor, iki kere nezle oldu. Bir beyaz saç teli daha çıktı, herkese gösteriyor.",
     given: "At gibi yiyor. Türküyü artık sonuna kadar söylüyor, yılda bir kere, ormanda, bir taşa. Yanında iki tabak götürüyor, ikisi de boş dönüyor.",
-    risen: "Hana o bakıyor. Bacağının sakat olduğunu, yatağın çoğunu kapladığını hatırlayan bir o var. Lambaya o günün nasıl geçtiğini anlatıyor.",
+    risen: "Hana o bakıyor. Senin sakat bacağını, yatağın çoğunu kapladığını hatırlayan bir o var. Lambaya o günün nasıl geçtiğini anlatıyor.",
     loosed: "Yukarıda, küçük bir alevin yanında, elinde bir çocuk eli. Yeni bir türküye başladı. Tepeye tırmanan birilerini anlatıyor.",
     lost: "Kapı açıldığında oradaydı. Gömleğinin arkasından tutuyordu." },
   braneth: { shared: "Bir zamanlar dua ettiği tanrı şimdi sofrasında oturuyor. Braneth ona çorbanı bitir diyor.", loosed: "Seninle gitti. Altmış yıl Öğle'ye dua etmiş, şimdi yüzüne söyleyecekleri var.", ruin: "Keçiyle eve yürüdü, her mil taşında ağladı. Rüzgârdandı diyor.", lived: "Artık güneye bakan pencereli bir şapeli var. Öğleleri dua ediyor, kime ettiğini söylemiyor. Keçinin kendi sandalyesi var.", risen: "Öğleden başka, yılda bir gece, gece yarısı da dua ediyor. Öteki rahipler tuhaf buluyor. O, görgü meselesi diyor.", lost: "Elinde çekiçle kapıda durdu. Gece bitene kadar, kendisi bitene kadar." },
@@ -173,7 +173,7 @@ export const outside = {
   rival: { wolf: ["Kızılkurt", "Lucan Verros, altmış kılıç, bir ayna"], bell: ["Dokuzuncu Çan", "Öteki sekizine ne olduğunu bilen yok"], salt: ["Tuz Yolu Bölüğü", "Fersah başına para alırlar, dönüş de dahil"], widow: ["Dulun Feneri", "Küçük, eski, bir kez olsun geç kalmadı"] } as Record<string, string[]>,
   prize: "Taht {n} gün sonra sıraya göre ödüyor: {list}.", ring: "Harl meydanı {n} gün sonra. Karşınızda {rival}.", ringNow: "Harl meydanı açık. Kara tahtada yazıyor.", ringDone: "Uzun Gece'den önce Harl'da başka meydan kurulmayacak.", noLucan: "Öteki loncalardan seni görmeye gelen olmadı daha.",
   oswald: ["\"Sizi 'umut vadediyor' diye yazdım,\" diyor Oswald. \"Bir o seçenek var, bir de 'merhum'.\"", "\"Üçü de bana sizin hakkınızda yazdı,\" diyor Oswald. \"Mektupları ayrı ceplerde taşıyorum.\"", "\"Taht adınızın nasıl yazıldığını sordu,\" diyor Oswald. \"Bakmam gerekir dedim.\"", "\"Bir şikâyet var,\" diyor Oswald. \"Kimden olduğunu söylemem yasak. Çanı olan.\"", "\"Akademi son mektubunuzu geri yolladı,\" diyor Oswald. \"Yanlışlarını düzeltmişler.\"", "\"Dolmak üzere,\" diyor Oswald. Listeyi kastediyor. \"Vadi yolunda bir kapı açıkta kalmıştı. Kendimi yazdım.\""],
-  lucan: { ahead: "\"İçine dert etme,\" diyor Lucan. \"Birinin de elinden geleni yapan olması lazım.\"", behind: "\"Bir daha saymalarını istedim,\" diyor Lucan.", first: "\"Birinci,\" diyor Lucan. \"Demek öyle. Bacak nasıl?\"", gone: "Listenin kenarına bir kart sıkıştırılmış, üstünde kurt var. Ne zaman uygunsanız, yazıyor.", stands: "\"Artık listeye bakmıyorum,\" diyor Lucan. Bakmış.", left: "Kalkanını Kral Yolu'nun kenarında bulmuşlar. Kurt silinmiş, altından tahta çıkmış." },
+  lucan: { ahead: "\"İçine dert etme,\" diyor Lucan. \"Elinden geleni yapan biri de lazım.\"", behind: "\"Bir daha saymalarını istedim,\" diyor Lucan.", first: "\"Birinci,\" diyor Lucan. \"Demek öyle. Bacak nasıl?\"", gone: "Listenin kenarına bir kart sıkıştırılmış, üstünde kurt var. Ne zaman uygunsanız, yazıyor.", stands: "\"Artık listeye bakmıyorum,\" diyor Lucan. Bakmış.", left: "Kalkanını Kral Yolu'nun kenarında bulmuşlar. Kurt silinmiş, altından tahta çıkmış." },
   sponsor: "Bunu isteyen: {power}. Sonucu her durumda duyulur.", sealed: "Mühür: {power}",
 };
 export const ring = { quest: ["Harl meydanı: Tuz Yolu Bölüğü", "Harl meydanı: Dokuzuncu Çan", "Harl meydanı: Kızılkurt"], open: "Halatla çevrili bir meydan, çiğnenmiş kar, iki uçta birer mangal. Biri adlarınızı tahtaya yazmış, bir tanesini de doğru yazmış.", win: "Omuzlarda çıkıyorsunuz", loss: "Kalabalık anlayışlıydı" };

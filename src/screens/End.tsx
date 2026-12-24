@@ -3,7 +3,8 @@ import { play } from "../audio/audio";
 import { lastNightAgain, mayAgain, toTitle, useStore } from "../game/store";
 import { raw, t } from "../locale";
 import { COMPANY } from "../content/company";
-import { here } from "../rules/company";
+import { STAFF_IDS } from "../content/staff";
+import { rankOf } from "../rules/company";
 import { keeperOf } from "../rules/keeper";
 import { isKeeper } from "../rules/people";
 import type { Adventurer, Game } from "../rules/types";
@@ -67,7 +68,7 @@ export function End() {
         <h2>{page === "after" ? t("story.epilogue") : t("ui.tab.chronicle")}</h2>
         {page === "chronicle" ? <Chronicle g={g} /> : (
           <ul className="fates">
-            {here(g).map((id) => <li key={id}><Portrait a={COMPANY[id]} size={5} /><div><b>{COMPANY[id].name}</b><p className="prose">{friend(id)}</p></div></li>)}
+            {STAFF_IDS.filter((id) => rankOf(g, id)).map((id) => <li key={id}><Portrait a={COMPANY[id]} size={5} /><div><b>{COMPANY[id].name}</b><p className="prose">{friend(id)}</p></div></li>)}
             {g.roster.filter((a) => !isKeeper(a)).map((a, i) => <li key={a.id}><Portrait a={a} size={5} /><div><b>{a.name}</b><p className="prose">{fate(g, a, over.win, i)}</p></div></li>)}
             {gone.map((a) => <li key={a.id} className="dead"><Portrait a={a} turned={g.hollows.some((h) => h.id === a.id)} size={5} /><div><b>{a.name}</b><p className="prose">{fate(g, a, false)}</p></div></li>)}
             {/* You come last, whatever became of you. */}
