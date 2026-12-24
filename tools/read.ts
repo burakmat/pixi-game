@@ -11,6 +11,7 @@ const scene = (id: string, note = "") => {
   const e = raw(`events.${id}`) as Scene | undefined;
   if (!e) return say(`(no words for ${id})`);
   say(`### ${e.title}  [${id}${note}]`, "", e.text, "", ...e.c.flatMap(([ask, ...then]) => [`> ${ask}`, ...then.map((x) => `    ${x}`)]), "");
+  for (const [k, x] of Object.entries((raw(`story.echo.${id}`) as Record<string, string> | undefined) ?? {})) say(`(at the end of it, if ${k}: ${x})`, "");
 };
 const show = (path: string) => say(`[${path}]`, JSON.stringify(raw(path), null, 1), "");
 

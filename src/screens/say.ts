@@ -1,6 +1,6 @@
 import { MOVES, type Effect } from "../content/moves";
 import { cap, low, raw, t } from "../locale";
-import type { Mods } from "../rules/types";
+import type { Game, Mods } from "../rules/types";
 
 /** Words written from numbers, so that no text can promise what the rules do not keep. */
 export const moveName = (id: string) => t(`move.${id}`);
@@ -60,3 +60,9 @@ export function modLines(mods: Mods): string[] {
     return [t(`mod.${k}`, { n: `${r > 0 ? "+" : "−"}${Math.abs(r)}`, u: Math.abs(r) })];
   });
 }
+
+/** What a scene adds for somebody who has done a certain thing before it. */
+export const echoes = (g: Game, id: string): string[] =>
+  Object.entries((raw(`story.echo.${id}`) as Record<string, string> | undefined) ?? {})
+    .filter(([k]) => (k.startsWith("no:") ? !g.flags[k.slice(3)] : k === "orrin" ? g.roster.some((a) => a.name === "Orrin") : g.flags[k]))
+    .map(([, line]) => line);

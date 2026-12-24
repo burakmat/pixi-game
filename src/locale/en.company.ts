@@ -75,7 +75,7 @@ export const staff = {
 };
 
 /** What they say when you go over to them. `own` is a question only for them. `about` is Aeris, before you have seen the stone and after. She is asked about Kirel. */
-export const companyTalk: Record<string, { greet: string[]; about: [string, string]; night: string; own: [string, string]; barks: string[]; /** Only Kirel: who paid for that night, before the one table and after. */ paid?: [string, string, string]; /** Only Braneth: what he says of that night, once the boy from the farm has spoken. */ late?: string }> = {
+export const companyTalk: Record<string, { greet: string[]; about: [string, string]; night: string; own: [string, string]; barks: string[]; /** Only Kirel: who paid for that night, before the one table and after. */ paid?: [string, string, string]; /** What Braneth says of that night once the boy from the farm has spoken, and Aeris once she has been told. */ late?: string }> = {
   kirel: {
     greet: ["\"Sit where you can see the door,\" says Kirel. He has already left you that chair.", "\"Nobody new,\" says Kirel. \"I looked twice.\"", "He nods, and goes on watching the room in the back of a spoon."],
     about: ["\"She makes a good stew,\" says Kirel. He thinks. \"She has made it exactly the same for four years,\" he says. \"I could not do that. Could you do that?\"", "\"I still count the plates,\" says Kirel. \"And she still darns my socks. I have stopped trying to make it come out even.\""],
@@ -88,6 +88,7 @@ export const companyTalk: Record<string, { greet: string[]; about: [string, stri
     greet: ["\"You are standing on it again,\" says Aeris, meaning the leg, and pushes a stool out with her foot.", "\"Taste that,\" says Aeris. It is better if you do not ask first.", "She is singing something under her breath. When she sees you she changes it for another one."],
     about: ["\"He never sits with his back to me,\" says Aeris. \"I thought at first that it was the arm. I asked him once if I had done something. He said no. He said it so quickly.\"", "\"He sat down next to me this morning,\" says Aeris. \"Next to me. He was shaking like a leaf, and he asked for the salt.\""],
     night: "\"I walked for two days, being furious with you,\" says Aeris. \"I remember that I was cold. I remember a sort of doorway, and you with your back to me. Then you said my name.\" She frowns. \"I do not remember walking home. I expect that I was tired.\"",
+    late: "\"I walked for two days, being furious with you,\" says Aeris. \"There was a sort of doorway, and you with your back to me.\" She stops there. \"I do not remember the rest. I used to say that I had been tired.\"",
     own: ["\"Do you miss the road?\"", "\"I miss the towns,\" says Aeris. \"I miss a room full of people who have paid to be quiet.\" She looks round at yours, who have not paid, and are not quiet. \"These will do.\""],
     barks: ["Whoever took the good ladle, I know.", "One more verse, and then bed. All of you.", "That is soup, not a discussion.", "Mind the leg. Not you. The table."],
   },
@@ -95,7 +96,7 @@ export const companyTalk: Record<string, { greet: string[]; about: [string, stri
     greet: ["\"There you are! Show me the leg,\" says Braneth, so that the whole hall can hear it.", "\"Sit, sit. I have only one patient tonight, and she is a goat.\"", "He is combing his beard. It takes two combs. He finishes before he looks up, because one does."],
     about: ["\"Never a day ill!\" says Braneth. \"Not a cold! I tell her that she will put me out of business.\" He laughs, and rubs his thumb on his apron, as if there were something on it.", "\"I have prayed about it,\" says Braneth. \"I asked if it was a sin. There was a silence. Then your chair creaked upstairs.\""],
     night: "He puts his hand flat over his ribs, and then sees that he has done it. \"It is the cheese,\" says Braneth, much more quietly than he says anything else.",
-    late: "\"We stand up, to pray to him,\" says Braneth. \"It is only manners. He never sits.\" He looks at the stool that he is on. He gets off it.",
+    late: "\"We stand up, to pray to him,\" says Braneth. \"It is only manners.\" He looks for some time at the stool that he is on.",
     own: ["\"Why the noon?\"", "\"Because it is the one hour when nothing can stand behind you,\" says Braneth. \"In the summer it lasts for ages. At this time of the year you have to be quick.\""],
     barks: ["Who has fed the goat a candle?", "Breathe in. No. Properly.", "It is nearly noon somewhere.", "That is not a wound, that is an opinion."],
   },

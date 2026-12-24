@@ -13,7 +13,7 @@ import { PROMISES } from "../content/promises";
 import { others } from "../rules/keeper";
 import { progress } from "../rules/promises";
 import { maxHp, undecided, wageOf } from "../rules/people";
-import { isOpen } from "../rules/story";
+import { hasClue, isOpen } from "../rules/story";
 import type { Game } from "../rules/types";
 import { ledText } from "./Moments";
 import { murmur } from "./Night";
@@ -34,7 +34,7 @@ export function goalText(g: Game): string {
   if (g.day < 8 && others(g).length < 3) return say("party");
   if (g.board.some((q) => q.kind === "hollow" && g.hollows.find((h) => h.id === q.hollowId)?.joined === 0)) return say("captain");
   if (hillsCall(g)) return say("beacons");
-  return say(g.seen.includes("whatYouKilled") ? "main3" : g.seen.includes("theGrave") ? "main2" : "main");
+  return say(g.seen.includes("whatYouKilled") ? "main3" : g.seen.includes("theGrave") ? (hasClue(g, "fee") ? "paid" : "main2") : "main");
 }
 /** Hardly anybody can stand, there is a bed, and there is somebody at the bar who would take it. */
 const shorthanded = (g: Game) => isOpen(g, "bar") && g.day > 1 && g.candidates.length > 0 && g.gold > 150 && others(g).length < rosterCap(g) && g.roster.filter((a) => !a.questId && a.wounds < maxHp(a) / 2).length < 3 && !g.active.length;

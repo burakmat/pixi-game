@@ -15,6 +15,7 @@ import { pronouns } from "../pixel/doll";
 import { calm } from "../scenes/stage";
 import { questName } from "./Board";
 import { BannerCloth, Bar, Button, face, first, Foe, Icon, ItemIcon, itemName, ItemText, Portrait, Tip, useKeys } from "./ui";
+import { echoes } from "./say";
 
 /** Whoever is always in the story, whatever it is about. The hand is held out by the one who would hold it out first. */
 export const told = (g: Game) => ({ you: first(keeperOf(g).name), first: first(others(g)[0]?.name ?? ""), second: first(others(g)[1]?.name ?? ""), hand: first([...others(g)].sort((a, b) => b.loyalty - a.loyalty)[0]?.name ?? ""), guild: g.legacy?.guild ?? "", before: g.legacy?.who.name ?? "" });
@@ -82,10 +83,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
     id === "emptyPlace" && other && say(words.text),
     id === "lastEvening" && g.flags.knewHer && t(`story.two.evening.${g.flags.knewHer > 0 ? "knew" : "wrong"}`),
     id === "lastEvening" && (g.flags.ate || g.flags.leftIt) && t(`story.supper.${g.flags.ate ? "ate" : "leftIt"}`),
-    id === "greatTable" && g.flags.lampTold && t("story.lampTold"),
-    id === "greatTable" && g.flags.lampKept && t("story.lampKept"),
-    id === "greatTable" && g.flags.sentBack && t("story.newArmour"),
-    id === "greatTable" && g.roster.some((a) => a.name === "Orrin") && t("story.soup"),
+    ...echoes(g, id),
   ].filter(Boolean).join("\n\n");
   return (
     <div className={`veil story ${id.startsWith("wish") ? "wish" : ""}`}>

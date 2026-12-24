@@ -15,6 +15,7 @@ import { stage } from "../scenes/stage";
 import { Changes, Prose, told, type Words } from "./Moments";
 import { useVigil } from "./Tale";
 import { Button, useKeys } from "./ui";
+import { echoes } from "./say";
 
 /** The nights that are not a letter over the hall, but a place of their own. */
 const PLACES = { theGrave: AtTheGrave, whatYouKilled: AtTheTable, bringHerHome: TwoOfHer, supperForTwo: AtSupper, reckoning: InTheYard, starsOut: FirstStar, twelfth: LastStar };
@@ -146,7 +147,7 @@ function AtSupper({ g, r }: Told) {
     return () => { if (stage.is(s)) stage.show(undefined); };
   }, []);
   useEffect(() => scene.current?.show(view), [view]);
-  return <Said g={g} r={r} id="supperForTwo" text={(raw("events.supperForTwo") as Words).text} />;
+  return <Said g={g} r={r} id="supperForTwo" text={[(raw("events.supperForTwo") as Words).text, ...echoes(g, "supperForTwo")].join("\n\n")} />;
 }
 
 /** The last thing that you decide, and everybody can see you do it. */

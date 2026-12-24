@@ -85,7 +85,7 @@ function Friend({ g, id }: { g: Game; id: StaffId }) {
     { label: t("chat.friend.work"), note: t(`staff.who.${id}`), go: () => t(`staff.does.${id}.${n}`) },
     { label: words.own[0], go: () => words.own[1] },
     ...(words.paid && hasClue(g, "fee") ? [{ label: words.paid[0], go: () => words.paid![hasClue(g, "lamps") ? 2 : 1] }] : []),
-    { label: t("chat.friend.night"), go: () => (words.late && hasClue(g, "name") ? words.late : words.night) },
+    { label: t("chat.friend.night"), go: () => (words.late && (id === "aeris" ? g.flags.told : hasClue(g, "name")) ? words.late : words.night) },
     { label: t(id === "aeris" ? "chat.friend.kirel" : "chat.ask.aeris"), go: () => words.about[g.seen.includes("theGrave") ? 1 : 0] },
     ...(id === "kirel" && g.candidates.length ? [{ label: t("ui.bar"), icon: "bar", go: () => { set({ panel: "bar", focus: undefined }); } }] : []),
     ...(isOpen(g, "company") ? [{ label: t("chat.friend.better"), icon: "gold", go: () => { set({ panel: "hall", focus: "company" }); } }] : []),

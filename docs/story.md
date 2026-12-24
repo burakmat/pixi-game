@@ -121,14 +121,14 @@ the Crown's list: each has a piece, and in the ninth month they are on one table
 | 19, 21 | Kirel goes out with a spade. Somebody follows him, and it is you. | |
 | 22 | **The Digger** (month 4): Kirel's fear, with earth to the elbows. Then the stone, in a place of its own: at first there is only the name. **Tells:** she is buried here. | |
 | 23 | At your own door, the night after. Tell her, or do not. | |
-| 27 | Four at one table, and each says what they kept. | their banner |
+| 27 | Four at one table, and each says what they kept. Mavren wiped the sword: "You had told me that those things do not bleed." You say nothing about it, then or later. You are not somebody who forgot to ask. | their banner |
 | 28 | **The Lamplighter** (month 5), in the crypt of Saint Orrin's. He was feeding people to the thirteenth lamp, to make it burn. The other twelve flames lean away from you, whichever side you stand on. | |
 | 30 | A woman with a basket of eggs, whom nobody saw come in. "I still know some people," says Kirel. And then the sum: ninety, and a cow is eleven. | looking into other guilds, the second question |
 | 32 | Solira and a stick in the yard. Noon is short. | |
 | 33 | **Third wish.** You take the dark out of everyone, and into the leg. | |
 | 34 | **The Day-Counter** (month 6), in the College's tower in the pass. One stroke is missing from his wall. | |
 | 36 | Aeris at the window. "You talk in your sleep." What you say is "Get up", and she does. | |
-| 38 | Oswald, sober, with an old paper. | |
+| 38 | Oswald, sober, with an old paper, and a question about your leg that he has to answer by tonight. | |
 | 40 | **The Candidate** (month 7), whom the Crown raised to be next. He is called Orrin, as all forty of them were. Take him home, or send him back, and see what stands behind the marshal's chair on 62. | a man of yours |
 | 43 | Supper for two. She has not touched her plate, and you have both noticed. Ask her to eat it, and she does, and you hear her at the well; or eat it yourself. She comes back to it on 77. | |
 | 44 | The black is over the knee. | |
@@ -147,6 +147,8 @@ the Crown's list: each has a piece, and in the ninth month they are on one table
 | 74 | The twelfth star, watched like the first. Nothing left to see by but you. | |
 | 77 | The last evening. | |
 | 78 | The Long Night. | |
+
+A scene can end on one more line for somebody who has done a certain thing before it (`echo` in the locale): it is how having told her, or not, goes on being felt between 23 and 68.
 
 A month's quest stays on the board until it is done. The story does not wait for it. What only a beaten boss could tell (the paper of the Candidate, the one word,
 the last verse, the count of the days, bringing her home) is told on the night that boss falls, and every other scene has to make sense if it never did.
