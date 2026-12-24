@@ -93,7 +93,10 @@ await shoot(async (page, snap) => {
           if (await has(".end-round:not([disabled])")) await page.click(".end-round");
           return page.waitForTimeout(3500);
         }
-        return page.click(".fight-top .btn >> nth=-1");
+        // A great one cannot be skipped until it has shown what it does, so they fight it themselves until then.
+        if (await page.locator(".fight-top .btn").count() > 2) return page.click(".fight-top .btn >> nth=-1");
+        if (!(await has(".fight-top .btn.on"))) await page.keyboard.press("a");
+        return page.waitForTimeout(500);
       }
       if (await has(".said")) { await page.locator(".said button").nth(Math.floor(Math.random() * 7)).click(); return page.click(`.end-row .btn >> nth=${seen.has("mirror") ? 1 : 0}`); }
       if (await has(".likeness")) { await once("mirror"); return page.click(".end-row .ember"); }
