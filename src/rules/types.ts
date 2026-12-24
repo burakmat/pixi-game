@@ -32,7 +32,7 @@ export type ModKey =
   | "stun" | "thorns" | "healPct" | "startShield" | "mana" | "stunResist"
   | "shieldBreak" | "rage" | "payback" | "execute" | "opening" | "burn" | "poison" | "slow" | "cleave"
   | "taunt" | "lastStand" | "dive" | "healShield" | "revive" | "soloPct" | "vsUndead" | "vsBeast" | "vsBoss"
-  | "legend" | "move" | "holds" | "still" | "light" | "pack" | "guards" | "ghost" | "rises" | "jolt" | "warded" | "hungry" | "oath" | "candle" | "deadkin" | "alone" | "paid"
+  | "move" | "holds" | "still" | "light" | "pack" | "guards" | "ghost" | "rises" | "jolt" | "warded" | "hungry" | "oath" | "candle" | "deadkin" | "alone" | "paid"
   | "partyRegen" | "partyDodge" | "partyDmg" | "freeOrder" | "frenzy"
   | "goldPct" | "xpPct" | "wagePct" | "healDay" | "check" | "corruptPct" | "loyaltyDay" | "luck";
 export type Mods = Partial<Record<ModKey, number>>;
@@ -183,6 +183,8 @@ export interface Outcome {
   item?: Item;
   /** What there was. One of them can be carried home. */
   offer?: Item[];
+  /** What somebody will be known for from now on, or will not get rid of. */
+  mark?: { who: string; trait: string };
   /** Whose weapon has a name now. */
   named?: { who: string; boss: string };
   banner?: string;

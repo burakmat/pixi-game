@@ -78,6 +78,10 @@ export interface Unit {
   dealt: number;
   healed: number;
   kills: number;
+  /** What they will be known for, if they live: see rules/deeds.ts. */
+  took?: number;
+  slew?: true;
+  brought?: true;
 }
 export interface Battle {
   /** Owed for a blow that did not kill. */
@@ -557,6 +561,7 @@ function hurt(b: Battle, u: Unit | undefined, v: Unit, n: number, cause: Cause, 
   v.shield -= soak;
   v.hp -= n - soak;
   if (u) u.dealt += n;
+  if (v.side === 0 && cause === "blow") v.took = (v.took ?? 0) + n + Math.min(0, v.hp);
   const line = v.phases[0] && Math.round(v.maxHp * v.phases[0].at);
   if (line !== undefined && v.hp <= line) v.hp = Math.max(1, line);
   // It bleeds. It does not mind.
@@ -591,6 +596,7 @@ function hurt(b: Battle, u: Unit | undefined, v: Unit, n: number, cause: Cause, 
   const saviour = v.door ? undefined : b.units.find((x) => x.side === v.side && x.hp > 0 && x !== v && x.mods.revive && !x.used.includes("notyet"));
   if (saviour) {
     saviour.used.push("notyet");
+    saviour.brought = true;
     v.hp = Math.round(v.maxHp * 0.35);
     out.push({ k: "save", to: v.id, by: saviour.id, how: "notyet" });
     return;
@@ -607,6 +613,7 @@ function hurt(b: Battle, u: Unit | undefined, v: Unit, n: number, cause: Cause, 
   v.intent = undefined;
   if (u && u !== v) {
     u.kills++;
+    if (v.boss) u.slew = true;
     // It has a taste for it.
     const slow = u.mods.hungry ? u.kit.filter((k) => u.cds[k] > 0 && !MOVES[k].once).sort((x, y) => u.cds[y] - u.cds[x])[0] : undefined;
     if (slow) u.cds[slow] = 0;
@@ -839,6 +846,8 @@ function perform(b: Battle, u: Unit, id: string, to: number, tiles: number[], ou
         for (const v of friends(e)) if (v.hp <= 0 && v !== u) {
           v.tile = free(b, v.tile) ? v.tile : standing(b, xOf(u.tile), yOf(u.tile));
           v.hp = Math.round(v.maxHp * e.pct);
+          u.brought = true;
+          v.bones = undefined;
           v.st = {};
           v.steps = v.move;
           v.acted = false;

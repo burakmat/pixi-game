@@ -161,7 +161,7 @@ export const ItemIcon = ({ i, size = 3 }: { i: Item; size?: number }) => (
 );
 export const Lines = ({ of }: { of: string[] }) => <>{of.map((l) => <span className="line" key={l}>{l}</span>)}</>;
 export const Trait = ({ k }: { k: string }) => (
-  <Tip content={<><b>{t(`trait.${k}`)}</b><Lines of={modLines(TRAITS[k].mods)} /></>}><span className={`trait t-${k}`} tabIndex={0}>{t(`trait.${k}`)}</span></Tip>
+  <Tip content={<><b>{t(`trait.${k}`)}</b><Lines of={modLines(TRAITS[k].mods)} /></>}><span className={`trait t-${k} ${TRAITS[k].earned ?? ""}`} tabIndex={0}>{t(`trait.${k}`)}</span></Tip>
 );
 export const SkillText = ({ k }: { k: string }) => <><b>{t(`skill.${k}`)}</b><Lines of={modLines(SKILLS[k])} /></>;
 /** What more of it would be good for, for somebody who does not live by it. */

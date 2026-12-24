@@ -124,7 +124,7 @@ export const en = {
   goal: { hands: "Hardly anybody here can stand. There is a bed free, and there are people at the bar.", walk: "W A S D to walk, or point at the floor. E speaks to whoever is near.", learn: "{name} has something to learn. Open the guild book.", build: "There is gold in the box. Put some of it into the hall." },
   change: {
     gold: "gold", pot: "gold in the pot", embers: "{n|ember|embers}", rep: "renown", days: "{n|day|days} on the road", threat: "threat in {region}", loyalty: "loyalty, {who}", corruption: "corruption, {who}", heal: "{who} healed", wound: "{who} wounded",
-    xp: "experience, {who}", bond: "They are closer now", trait: "{who} is now {trait}", item: "Found: {item}", banner: "New banner: {banner}", recruit: "{who} joins the guild", full: "No bed free, so they carry your name down the road instead", left: "{who} is gone", poached: "{who} wears a red cloak now", joins: "{who} is here to stay", favor: "favour: {power}", word: "{who} will be there on the last night", stat: "{stat}, {who}", level: "{who} gained a level", died: "{who} is dead", lost: "Gone: {thing}", promise: "You gave your word: {thing}", mood: "All over the house: {thing}",
+    xp: "experience, {who}", bond: "They are closer now", trait: "{who}: {trait}", item: "Found: {item}", banner: "New banner: {banner}", recruit: "{who} joins the guild", full: "No bed free, so they carry your name down the road instead", left: "{who} is gone", poached: "{who} wears a red cloak now", joins: "{who} is here to stay", favor: "favour: {power}", word: "{who} will be there on the last night", stat: "{stat}, {who}", level: "{who} gained a level", died: "{who} is dead", lost: "Gone: {thing}", promise: "You gave your word: {thing}", mood: "All over the house: {thing}",
     every: { warrior: "every warrior", mage: "every mage", cleric: "every cleric", rogue: "every rogue" },
     turned: "{who} walks out into the dark", returned: "{who} is home", nothing: "Nothing changes.", all: "everyone", party: "the party", open: "New: {door}", clue: "Written in the back of the book, under the question", quiet: "Nothing will move in {region} for a week", lightened: "It has gone out of everybody. It has not gone far", flame: "The fire leans a little closer to you", raised: "{who} got up",
   },
@@ -132,6 +132,7 @@ export const en = {
   aim, hills, jobs, staff, companyTalk, companyFate, outside, ring,
   tree, trophy, agent, beacons, way, led,
   outcome: {
+    deed: "{name} will be known for this: {trait}.", scar: "{name} came home with something that will stay: {trait}.",
     named: "What {name} carries has a name now: {thing}.", takeOne: "Take one. The other two go to Mavren.", ...outcome,
     win: "They did it", price: "At a price", taken: "They took {n} gold, and broke what they could", loss: "It went badly", recalled: "Called home", delveWin: "Out, and richer", delveLoss: "Carried out", died: "Dead", down: "Badly hurt", hurt: "{n}% hurt", fine: "Unhurt", stayed: "Held the road",
     level: "Level up!", dealt: "{n} damage", healed: "{n} healed", corrupt: "+{n} corruption",

@@ -125,7 +125,7 @@ export const tr = {
   goal: { hands: "Ayakta duran kalmadı gibi. Boş yatak var, tezgâhta da iş arayanlar.", walk: "Yürümek için W A S D, ya da yere tıkla. E ile yakınındakiyle konuşursun.", learn: "{name} yeni bir şey öğrenebilir. Lonca defterini aç.", build: "Kasada altın var. Birazını konağa harca." },
   change: {
     gold: "altın", pot: "altın, torbaya", embers: "kor", rep: "nam", days: "gün yolda", threat: "tehdit: {region}", loyalty: "sadakat, {who}", corruption: "karanlık, {who}", heal: "{who} iyileşti", wound: "{who} yaralandı",
-    xp: "tecrübe, {who}", bond: "Birbirlerine yakınlaştılar", trait: "{who} artık {trait}", item: "Bulundu: {item}", banner: "Yeni sancak: {banner}", recruit: "{who} loncaya katıldı", full: "Boş yatak yok. Bunun yerine adını yol boyu taşıyacak", left: "{who} gitti", poached: "{who} artık kırmızı pelerin giyiyor", joins: "{who} artık burada kalıyor", favor: "itibar: {power}", word: "{who} son gece orada olacak", stat: "{stat}, {who}", level: "{who} seviye atladı", died: "{who} öldü", lost: "Gitti: {thing}", promise: "Söz verdin: {thing}", mood: "Bütün evde: {thing}",
+    xp: "tecrübe, {who}", bond: "Birbirlerine yakınlaştılar", trait: "{who}: {trait}", item: "Bulundu: {item}", banner: "Yeni sancak: {banner}", recruit: "{who} loncaya katıldı", full: "Boş yatak yok. Bunun yerine adını yol boyu taşıyacak", left: "{who} gitti", poached: "{who} artık kırmızı pelerin giyiyor", joins: "{who} artık burada kalıyor", favor: "itibar: {power}", word: "{who} son gece orada olacak", stat: "{stat}, {who}", level: "{who} seviye atladı", died: "{who} öldü", lost: "Gitti: {thing}", promise: "Söz verdin: {thing}", mood: "Bütün evde: {thing}",
     every: { warrior: "bütün savaşçılar", mage: "bütün büyücüler", cleric: "bütün rahipler", rogue: "bütün düzenbazlar" },
     turned: "{who} karanlığa yürüdü", returned: "{who} evde", nothing: "Değişen bir şey yok.", all: "herkes", party: "ekip", open: "Yeni: {door}", clue: "Defterin arkasına, sorunun altına yazıldı", quiet: "{region} bir hafta kıpırdamayacak", lightened: "Hepsinin içinden çıktı. Uzağa gitmedi", flame: "Ateş sana biraz daha eğiliyor", raised: "{who} kalktı",
   },
@@ -133,6 +133,7 @@ export const tr = {
   aim, hills, jobs, staff, companyTalk, companyFate, outside, ring,
   tree, trophy, agent, beacons, way, led,
   outcome: {
+    deed: "{name'i} artık bununla anacaklar: {trait}.", scar: "{name'in} üstünde kalacak bir şey var: {trait}.",
     named: "{name'in} silahının artık bir adı var: {thing}.", takeOne: "Birini al. Öteki ikisi Mavren'e gider.", ...outcome,
     win: "Başardılar", price: "Bedeli oldu", taken: "{n} altın aldılar, kırabildiklerini de kırdılar", loss: "Kötü gitti", recalled: "Eve çağrıldılar", delveWin: "Çıktılar, cepleri dolu", delveLoss: "Taşınarak çıktılar", died: "Öldü", down: "Ağır yaralı", hurt: "%{n} yaralı", fine: "Yarasız", stayed: "Yolu tuttu",
     level: "Seviye atladı!", dealt: "{n} hasar", healed: "{n} iyileştirme", corrupt: "+{n} karanlık",

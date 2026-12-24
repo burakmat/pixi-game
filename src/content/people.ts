@@ -19,7 +19,7 @@ export const RACE: Record<RaceId, Mods> = {
   halforc: { str: 2, dmgPct: 8, jolt: 60, cha: -1 },
 };
 
-export const TRAITS: Record<string, { mods: Mods; good: boolean; clash?: string }> = {
+export const TRAITS: Record<string, { mods: Mods; good: boolean; /** By what they did, or what was done to them, and not by whoever they were born to. */ earned?: "deed" | "scar" | "own"; clash?: string }> = {
   brave: { mods: { opening: 30, dmgPct: 5 }, good: true, clash: "craven" },
   sturdy: { mods: { hpPct: 14 }, good: true, clash: "frail" },
   quick: { mods: { move: 1 }, good: true, clash: "slow" },
@@ -44,13 +44,50 @@ export const TRAITS: Record<string, { mods: Mods; good: boolean; clash?: string 
   vengeful: { mods: { dmgPct: 15, corruptPct: 20 }, good: true },
   scarred: { mods: { hpPct: -5, dmgPct: 7 }, good: true },
   hearthsworn: { mods: { corruptPct: -50, loyaltyDay: 1 }, good: true },
-  legend: { mods: { legend: 1, dmgPct: 10, hpPct: 10 }, good: true },
+  /** What everybody used to get for their own story. There are still people about who have it. */
+  legend: { mods: { dmgPct: 10, hpPct: 10 }, good: true },
   /** You told them to get up. */
   raised: { mods: { lastStand: 1, dmgPct: 14, hpPct: 10, corruptPct: -100, wagePct: -100, stunResist: 60 }, good: false },
   touched: { mods: { dmgPct: 18, frenzy: 6 }, good: false },
+  // What they have done, as it happened. Never rolled, never chosen: see deeds in rules/deeds.ts.
+  lastUp: { mods: { rage: 25 }, good: true, earned: "deed" },
+  giantFeller: { mods: { vsBoss: 12 }, good: true, earned: "deed" },
+  held: { mods: { armor: 6 }, good: true, earned: "deed" },
+  tookIt: { mods: { stunResist: 60, armor: 3 }, good: true, earned: "deed" },
+  broughtBack: { mods: { healPct: 15 }, good: true, earned: "deed" },
+  notAMark: { mods: { dodge: 6 }, good: true, earned: "deed" },
+  limp: { mods: { move: -1, armor: 8 }, good: false, earned: "scar" },
+  oneEye: { mods: { critDmg: -10, dmgPct: 6 }, good: false, earned: "scar" },
+  badHand: { mods: { dmgPct: -5, startShield: 8 }, good: false, earned: "scar" },
+  cough: { mods: { hpPct: -6, corruptPct: -20 }, good: false, earned: "scar" },
+  // How each of the twenty-four came out of their own story.
+  hallaOwn: { mods: { guards: 20, hpPct: 8 }, good: true, earned: "own" },
+  torgaOwn: { mods: { vsUndead: 20, hpPct: 10 }, good: true, earned: "own" },
+  kruskOwn: { mods: { rage: 30, armor: 6 }, good: true, earned: "own" },
+  edmundOwn: { mods: { still: 20, armor: 6 }, good: true, earned: "own" },
+  vaelisOwn: { mods: { payback: 50, armor: 5 }, good: true, earned: "own" },
+  hodurOwn: { mods: { corruptPct: -40, armor: 6 }, good: true, earned: "own" },
+  sabineOwn: { mods: { burn: 25, dmgPct: 8 }, good: true, earned: "own" },
+  nimueOwn: { mods: { lastStand: 1, hpPct: 6 }, good: true, earned: "own" },
+  orsikOwn: { mods: { opening: 25, dmgPct: 6 }, good: true, earned: "own" },
+  ulricOwn: { mods: { warded: 1, dmgPct: 5 }, good: true, earned: "own" },
+  shauthaOwn: { mods: { hpPct: 14, dmgPct: 5 }, good: true, earned: "own" },
+  ithilOwn: { mods: { mana: 30, dodge: 4 }, good: true, earned: "own" },
+  maudOwn: { mods: { vsUndead: 20, healPct: 12 }, good: true, earned: "own" },
+  leofOwn: { mods: { healPct: 18, hpPct: 5 }, good: true, earned: "own" },
+  keldaOwn: { mods: { move: 1, healPct: 8 }, good: true, earned: "own" },
+  holgaOwn: { mods: { corruptPct: -35, hpPct: 8 }, good: true, earned: "own" },
+  elowenOwn: { mods: { partyDodge: 4, warded: 1 }, good: true, earned: "own" },
+  yorickOwn: { mods: { opening: 25, armor: 6 }, good: true, earned: "own" },
+  corinOwn: { mods: { move: 1, vsBeast: 15 }, good: true, earned: "own" },
+  jossOwn: { mods: { dodge: 8, hpPct: 8 }, good: true, earned: "own" },
+  sylvarOwn: { mods: { execute: 25, crit: 6 }, good: true, earned: "own" },
+  norriOwn: { mods: { startShield: 10, hpPct: 6 }, good: true, earned: "own" },
+  volaOwn: { mods: { lifesteal: 8, dmgPct: 5 }, good: true, earned: "own" },
+  tamsinOwn: { mods: { warded: 1, crit: 5 }, good: true, earned: "own" },
 };
-export const ROLLED_GOOD = Object.keys(TRAITS).filter((t) => TRAITS[t].good && !["vengeful", "scarred", "hearthsworn", "legend"].includes(t));
-export const ROLLED_BAD = Object.keys(TRAITS).filter((t) => !TRAITS[t].good && t !== "touched" && t !== "raised");
+export const ROLLED_GOOD = Object.keys(TRAITS).filter((t) => TRAITS[t].good && !TRAITS[t].earned && !["vengeful", "scarred", "hearthsworn", "legend"].includes(t));
+export const ROLLED_BAD = Object.keys(TRAITS).filter((t) => !TRAITS[t].good && !TRAITS[t].earned && t !== "touched" && t !== "raised");
 
 /** Two options at each of three levels. You take one. */
 export const SKILL_LEVELS = [2, 4, 6];

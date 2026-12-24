@@ -28,6 +28,8 @@ import { DEEP_LEVELS, PLAIN } from "../src/content/deep";
 import { KNACK_AT, knacksFor, knacksIn } from "../src/content/knacks";
 import { WORK } from "../src/content/items";
 import { takeSpoil } from "../src/rules/guild";
+import { ROLLED_BAD, ROLLED_GOOD, TRAITS } from "../src/content/people";
+import { known, seenOf } from "../src/rules/deeds";
 import type { EntryId } from "../src/content/entries";
 import { enterBy, waysIn } from "../src/rules/entry";
 import { ITEMS } from "../src/content/items";
@@ -284,6 +286,47 @@ describe("what they carry", () => {
     for (const x of alive(b, 1)) if (x !== foe) x.hp = 0;
     endTurn(b);
     expect([b.fee, u.used.includes("paid")]).toEqual([60, true]);
+  });
+});
+describe("what they are known for", () => {
+  const seen = (over: Partial<ReturnType<typeof heroes>[number]> = {}) => {
+    const g = fresh();
+    g.roster.push(makeAdventurer(g), makeAdventurer(g));
+    const b = fight(g, 3);
+    Object.assign(heroes(b)[1], over);
+    return { g, b, id: g.roster[1].id };
+  };
+  it("is what was seen of them", () => {
+    const at = (over: Parameters<typeof seen>[0]) => { const { b, id } = seen(over); return seenOf(b, id); };
+    expect(at({})).toEqual({});
+    expect(at({ slew: true })).toEqual({ giantFeller: true });
+    expect(at({ kills: 4 })).toEqual({ notAMark: true });
+    expect(at({ kills: 4, took: 9999 })).toEqual({ held: true });
+    expect(at({ slew: true, hp: 0 })).toEqual({});
+    const { b, id } = seen();
+    for (const u of heroes(b)) if (u.who !== id) u.hp = 0;
+    expect(seenOf(b, id)).toEqual({ lastUp: true });
+  });
+  it("is one thing at a time, two in a life, and not every night", () => {
+    const { g } = seen();
+    const a = g.roster[1];
+    const say = (k: string) => known(g, [{ a, down: false, seen: { [k]: true } }], true);
+    expect(say("held")).toEqual({ who: a.name, trait: "held" });
+    expect(say("giantFeller")).toBeUndefined();
+    g.day += 3;
+    expect(say("held")).toBeUndefined();
+    expect(say("giantFeller")!.trait).toBe("giantFeller");
+    g.day += 3;
+    expect(say("notAMark")).toBeUndefined();
+  });
+  it("leaves one scar, now and then, and none on you", () => {
+    const { g } = seen();
+    for (let i = 0; i < 200; i++) known(g, g.roster.map((a) => ({ a, down: true })), false);
+    for (const a of g.roster) expect(a.traits.filter((t) => TRAITS[t].earned === "scar").length).toBe(a.id === KEEPER ? 0 : 1);
+  });
+  it("is never what somebody comes through the door with", () => {
+    for (const t of [...ROLLED_GOOD, ...ROLLED_BAD]) expect(TRAITS[t].earned, t).toBeUndefined();
+    for (const k in CAST) expect(TRAITS[`${k}Own`].earned).toBe("own");
   });
 });
 describe("the way in", () => {

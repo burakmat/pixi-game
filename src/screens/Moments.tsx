@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { play } from "../audio/audio";
 import { EVENTS } from "../content/events";
 import { TROPHY } from "../content/guild";
+import { TRAITS } from "../content/people";
 import { LAST } from "../content/world";
 import { FAVOR, POWERS, type RivalId } from "../content/powers";
 import { act, set, useStore } from "../game/store";
@@ -187,7 +188,7 @@ export function Changes({ list }: { list: Change[] }) {
       {list.filter((c) => c.k !== "open" && c.k !== "clue").map((c, i) => {
         const who = c.who === "@all" ? t("change.all") : c.who === "@party" ? t("change.party") : c.who?.startsWith("@") ? t(`change.every.${c.who.slice(1)}`) : c.who ? first(c.who) : "";
         const healed = c.k === "wound" && (c.n ?? 0) < 0;
-        const p = { who, n: Math.abs(c.n ?? 0), region: c.k === "threat" || c.k === "quiet" ? t(`region.${c.id}`) : "", trait: c.k === "trait" ? low(t(`trait.${c.id}`)) : "", item: c.item ? itemName(c.item) : "", banner: c.k === "banner" ? t(`banner.${c.id}`) : "", power: c.k === "favor" ? t(`outside.power.${c.id}.0`) : "", stat: c.k === "stat" ? low(t(`stat.${c.id}`)) : "", thing: c.k === "lost" ? t(`item.${c.id}`) : c.k === "promise" ? t(`vow.${c.id}.0`) : c.k === "mood" ? t(`mood.${c.id}.0`) : "" };
+        const p = { who, n: Math.abs(c.n ?? 0), region: c.k === "threat" || c.k === "quiet" ? t(`region.${c.id}`) : "", trait: c.k === "trait" ? t(`trait.${c.id}`) : "", item: c.item ? itemName(c.item) : "", banner: c.k === "banner" ? t(`banner.${c.id}`) : "", power: c.k === "favor" ? t(`outside.power.${c.id}.0`) : "", stat: c.k === "stat" ? low(t(`stat.${c.id}`)) : "", thing: c.k === "lost" ? t(`item.${c.id}`) : c.k === "promise" ? t(`vow.${c.id}.0`) : c.k === "mood" ? t(`mood.${c.id}.0`) : "" };
         const signed = ["gold", "pot", "embers", "rep", "days", "threat", "loyalty", "corruption", "xp", "favor", "stat"].includes(c.k) && c.n;
         const up = (c.n ?? 1) > 0;
         const tone = c.k === "left" || c.k === "turned" || c.k === "poached" || c.k === "died" || c.k === "lost" || (c.k === "mood" && c.id !== "pride") ? "bad" : c.n === undefined || c.k === "bond" ? "good" : up !== bad.has(c.k) ? "good" : "bad";
@@ -286,6 +287,7 @@ function Outcome({ g }: { g: Game }) {
           {o.item && <Tip content={<ItemText i={o.item} />}><span tabIndex={0}><ItemIcon i={o.item} size={3} /><b className={`r-${o.item.rarity}`}>{itemName(o.item)}</b></span></Tip>}
           {o.banner && <span><BannerCloth k={o.banner} size={4} /><b>{t(`banner.${o.banner}`)}</b></span>}
         </div>
+        {o.mark && <p className="prose">{t(TRAITS[o.mark.trait].earned === "scar" ? "outcome.scar" : "outcome.deed", { name: first(o.mark.who), trait: t(`trait.${o.mark.trait}`) })}</p>}
         {o.named && <p className="prose">{t("outcome.named", { name: first(o.named.who), thing: t(`named.${o.named.boss}`) })}</p>}
         {o.offer && <div className="three"><p className="meta">{t("outcome.takeOne")}</p>{o.offer.map((i) => <Tip key={i.uid} content={<ItemText i={i} />}><button type="button" onClick={() => take(i)}><ItemIcon i={i} size={3.4} /><b className={`r-${i.rarity}`}>{itemName(i)}</b></button></Tip>)}</div>}
         {!o.offer && <ul className="party-report">

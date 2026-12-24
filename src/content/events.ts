@@ -108,8 +108,8 @@ function personal(id: string): Record<string, EventDef> {
     [`${id}Confide`]: { at: "story", hero: "any", choices: [{ win: [{ k: "loyalty", who: "hero", n: 14 }] }, { win: [{ k: "xp", who: "hero", n: 45 }, { k: "loyalty", who: "hero", n: -3 }] }] },
     [`${id}Ask`]: { at: "story", hero: "any", choices: [{ win: [{ k: "tale", tale: id }, { k: "loyalty", who: "hero", n: 8 }] }, { win: [{ k: "loyalty", who: "hero", n: -10 }] }] },
     [`${id}End`]: { at: "story", hero: "any", choices: [
-      { win: [{ k: "trait", who: "hero", trait: "legend" }, { k: "loyalty", who: "all", n: 8 }, { k: "corruption", who: "hero", n: -30 }] },
-      { win: [{ k: "trait", who: "hero", trait: "legend" }, { k: "xp", who: "hero", n: 60 }, { k: "corruption", who: "hero", n: 12 }] },
+      { win: [{ k: "trait", who: "hero", trait: `${id}Own` }, { k: "loyalty", who: "all", n: 8 }, { k: "corruption", who: "hero", n: -30 }] },
+      { win: [{ k: "trait", who: "hero", trait: `${id}Own` }, { k: "xp", who: "hero", n: 60 }, { k: "corruption", who: "hero", n: 12 }] },
     ] },
   };
 }

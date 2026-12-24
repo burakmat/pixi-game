@@ -19,6 +19,7 @@ import { bossQuest, owedQuest, canSend, DIFFICULTY, HEAVY, makeItem, newBanner, 
 import { FAME_PAY, monthOf, NODE, POTION, TROPHY, type TrophyId } from "../content/guild";
 import { agentBack, bright, drill, has, kindle, mount, trophies } from "./lodge";
 import { settle, watched } from "./promises";
+import { known, seenOf, type Seen } from "./deeds";
 import { chance, int, next, pick, shuffle } from "./rng";
 import { calledUp, hands, HANDS, isOpen, isRaised, tellStory } from "./story";
 import { CLASSES, type Adventurer, type DayReport, type Difficulty, type Game, type Item, type Legacy, type Outcome, type Pending, type Quest, type RegionId, type RoomId } from "./types";
@@ -452,7 +453,7 @@ interface Result {
   stays?: string;
   /** She got up. They all saw it. */
   rose?: number;
-  people: { a: Adventurer; hp: number; dealt: number; healed: number; kills: number; down: boolean; /** What put them down, if it is still on its feet. */ by?: string }[];
+  people: { a: Adventurer; hp: number; dealt: number; healed: number; kills: number; down: boolean; /** What put them down, if it is still on its feet. */ by?: string; seen?: Seen }[];
 }
 
 /** Called once, when the fight on screen (or skipped) is over. */
@@ -485,7 +486,7 @@ export function finishBattle(g: Game, questId: string, b: Battle): boolean {
     win, given: !!b.given, called: b.called, stays: b.stays, rose: b.rose, recalled: b.over === "recalled", gold, xp: win ? q.xp : Math.round(q.xp * 0.3), items, offer,
     people: party.map((a) => {
       const u = b.units.find((x) => x.who === a.id && x.side === 0)!;
-      return { a, hp: Math.max(0, u.hp / u.maxHp), dealt: Math.round(u.dealt), healed: Math.round(u.healed), kills: u.kills, down: u.hp <= 0 && u.bones === undefined, by: u.by && b.units.some((x) => x.enemy === u.by && x.hp > 0 && !x.boss) ? u.by : undefined };
+      return { a, hp: Math.max(0, u.hp / u.maxHp), seen: seenOf(b, a.id), dealt: Math.round(u.dealt), healed: Math.round(u.healed), kills: u.kills, down: u.hp <= 0 && u.bones === undefined, by: u.by && b.units.some((x) => x.enemy === u.by && x.hp > 0 && !x.boss) ? u.by : undefined };
     }),
   });
   if (g.over && !win && b.units.some((u) => u.divine && u.hp > 0) && b.units.some((u) => u.door && u.hp <= 0)) g.over.door = true;
@@ -583,6 +584,7 @@ function conclude(g: Game, q: Quest, r: Result) {
       log(g, "named", { name: who.name, named: q.boss });
     }
   }
+  if (fought && !ring && !first) { const mark = known(g, r.people.filter((p) => !dead.includes(p.a)), r.win); if (mark) out.mark = mark; }
   for (const a of dead) mourn(g, a, q, r.stays === a.id ? 99 : foul);
   // Whatever did it took what was in their hand. In a few nights somebody will have seen it.
   const by = r.win || ["raid", "siege", "tourney"].includes(q.kind) || g.debt || g.board.some((x) => x.owed) ? undefined : r.people.find((p) => p.by && p.by !== q.owed?.enemy && g.fallen.some((f) => f.who.id === p.a.id && f.cause === "battle"));
