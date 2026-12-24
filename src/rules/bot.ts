@@ -3,6 +3,7 @@ import { KNACK_AT, knacksFor } from "../content/knacks";
 import { SKILL_TREE } from "../content/people";
 import { ANSWERS, RIGHT_ANSWER } from "../content/story";
 import { finish, odds, startBattle, startLate } from "./battle";
+import { enterBy, waysIn } from "./entry";
 import { canEndDay, delveDeeper, delveLeave, endDay, finishBattle, newGame, payroll, send, sitWith } from "./days";
 import { checkBonus, checkDc, checker, checkOdds, choiceOpen, partyOf, resolveEvent } from "./events";
 import { askingPrice, bannerSlots, build, buy, cleanse, deepen, hang, hire, learn, roomCost, takePath, tidy, rosterCap, shopPrice } from "./guild";
@@ -112,7 +113,11 @@ function resolve(g: Game, skill: number) {
   if (p.t === "battle") {
     const q = g.active.find((x) => x.id === p.questId)!;
     const last = q.kind === "boss" || q.kind === "siege";
-    const b = finish((q.late ? startLate : startBattle)(setupFor(g, q, partyOf(g, q))), skill > 0, last ? 0 : 1, skill === 0);
+    const first = (q.late ? startLate : startBattle)(setupFor(g, q, partyOf(g, q)));
+    // The first way that is open, unless it would put somebody in a robe behind them all.
+    const way = skill > 0 && waysIn(first, q, partyOf(g, q)).find((w) => w.open && !(w.k === "quiet" && ["mage", "cleric"].includes(w.who.cls)));
+    if (way) enterBy(first, way.k, way.who.id);
+    const b = finish(first, skill > 0, last ? 0 : 1, skill === 0);
     return void finishBattle(g, q.id, b);
   }
   if (p.t === "delve" && !p.event) {

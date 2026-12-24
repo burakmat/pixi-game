@@ -26,6 +26,8 @@ import { deepen } from "../src/rules/guild";
 import { growing, kitOf, openDeep, turnsOf } from "../src/rules/kit";
 import { DEEP_LEVELS, PLAIN } from "../src/content/deep";
 import { KNACK_AT, knacksFor, knacksIn } from "../src/content/knacks";
+import type { EntryId } from "../src/content/entries";
+import { enterBy, waysIn } from "../src/rules/entry";
 import { ITEMS } from "../src/content/items";
 import { STATS, type Game, type Item } from "../src/rules/types";
 import { CAST } from "../src/content/cast";
@@ -233,6 +235,45 @@ describe("battle", () => {
   });
 });
 
+describe("the way in", () => {
+  const at8 = (region: "marsh" | "wood" | "pass" | "barrows", kind: "tale" | "hill" | "hollow" = "tale") => {
+    const g = fresh();
+    for (const a of g.roster) for (const s of STATS) a.stats[s] = Math.max(a.stats[s], 9);
+    const q = makeQuest(g, region, kind, { level: 4, title: 0, enemies: ["goblin", "goblinShield", "slinger", "goblin"] });
+    return { g, q, b: startBattle(setupFor(g, q, g.roster)) };
+  };
+  it("is one of two that the country has, and is shut to those who have not enough", () => {
+    const { g, q, b } = at8("marsh");
+    expect(waysIn(b, q, g.roster).map((w) => [w.k, w.open])).toEqual([["talk", true], ["break", true]]);
+    for (const a of g.roster) a.stats.cha = 3;
+    expect(waysIn(b, q, g.roster)[0].open).toBe(false);
+    expect(waysIn(b, { ...q, kind: "hunt" }, g.roster)).toEqual([]);
+    expect(waysIn(b, { ...q, kind: "siege" }, g.roster)).toEqual([]);
+  });
+  it("does what it says, before the first round, and takes what it says", () => {
+    const go = (region: Parameters<typeof at8>[0], k: EntryId) => { const { g, b } = at8(region); const who = g.roster[0].id; const was = structuredClone(b); const out = enterBy(b, k, who); expect(out.length, k).toBeGreaterThan(0); expect([b.round, b.over], k).toEqual([1, undefined]); return { b, was, you: heroes(b).find((u) => u.who === who)! }; };
+    const talk = go("marsh", "talk");
+    expect(alive(talk.b, 1).length).toBe(3);
+    expect(alive(talk.b, 1).every((u) => u.st.roused === 3)).toBe(true);
+    const brk = go("marsh", "break");
+    expect([brk.you.st.mark, brk.you.st.taunt, brk.you.st.roused]).toEqual([2, 1, 1]);
+    const quiet = go("wood", "quiet");
+    expect(alive(quiet.b, 1).filter((u) => u.st.stun).length).toBe(2);
+    expect(quiet.you.tile).not.toBe(quiet.was.units.find((u) => u.id === quiet.you.id)!.tile);
+    const read = go("wood", "read");
+    expect(read.b.tiles.filter((x) => x.trap).length).toBe(2);
+    expect(reach(read.b, read.you).size).toBeLessThanOrEqual(read.was.tiles.length);
+    expect(walk(read.b, read.you.id, read.you.tile + 1)).toEqual([]);
+    const pray = go("barrows", "pray");
+    expect(heroes(pray.b).filter((u) => u.ward).length).toBe(2);
+    expect(pray.you.acted).toBe(true);
+  });
+  it("sends nobody home whom the fight is about", () => {
+    const { g, q, b } = at8("marsh");
+    for (const u of alive(b, 1)) u.mark = true;
+    expect(waysIn(b, q, g.roster).map((w) => w.k)).toEqual(["break"]);
+  });
+});
 describe("the keeper", () => {
   it("can be anyone, and the first night can be lost or won", () => {
     for (const origin of ORIGINS) {

@@ -142,3 +142,13 @@ export const turn: Record<string, [string, string]> = {
   cheap: ["For less", "It costs almost nothing by now."],
   reach: ["From a step away", "They do not have to touch them any more."],
 };
+/** How they go in, when there is more than one way: a name, and what it does and costs. */
+export const entry = {
+  ask: "How do you go in?", shut: "Nobody here has {n} {stat} of their own.",
+  walk: ["Walk in", "As you are. It costs nothing."],
+  quiet: ["{hero} goes round first", "The two at the back lose their first turn. {hero} starts behind them, alone."],
+  break: ["{hero} goes straight at them", "Their front goes back a step, and yours are Roused for a round. {hero} is Loud and Marked."],
+  read: ["{hero} reads the ground", "Two snares where they mean to step. Nobody of yours walks in the first round."],
+  pray: ["{hero} prays first", "A ward on your two weakest. {hero} loses the first turn."],
+  talk: ["{hero} talks to one of them", "One goes home: {foe}. The rest are Roused for two rounds."],
+};

@@ -6,6 +6,7 @@ import { MOOD_IDS, PROMISE_IDS } from "../src/content/promises";
 import { BRANCH_IDS, TREE, TROPHY } from "../src/content/guild";
 import { MOVES } from "../src/content/moves";
 import { ORIGINS } from "../src/pixel/face";
+import { ENTRY } from "../src/content/entries";
 import { KNACKS } from "../src/content/knacks";
 import { modLines, moveDoes } from "../src/screens/say";
 import { EVENTS } from "../src/content/events";
@@ -53,6 +54,9 @@ describe("text", () => {
       if (goal.k !== "hold") has(`aim.${k}.1`);
       if (goal.k === "keep") has(`aim.${k}.2`);
     }
+  });
+  it("says how they can go in", () => {
+    for (const k of ["walk", ...Object.keys(ENTRY)]) [0, 1].forEach((i) => has(`entry.${k}.${i}`));
   });
   it("says what is in somebody that nobody taught them", () => {
     for (const [s, both] of Object.entries(KNACKS)) both.forEach((m, i) => { [0, 1].forEach((j) => has(`knack.${s}.${i}.${j}`)); expect(modLines(m).length, s).toBe(Object.keys(m).length); });

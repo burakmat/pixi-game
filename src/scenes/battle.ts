@@ -869,6 +869,18 @@ export class BattleScene implements Scene {
         else if (b.over === "win") { this.freeze = 520; this.watch(e.id, 1.2, 1100); }
         return x.side === 0 ? 420 : 150;
       }
+      case "goes": {
+        const x = this.bodies.get(e.id);
+        if (!x) return 0;
+        this.bodies.delete(e.id);
+        x.dir = 1;
+        const from = x.root.x;
+        const ms = 1100;
+        for (let i = 1; i <= 30; i++) this.wait((ms / 30) * i, () => { x.root.x = from + i * 7; x.root.alpha = x.bar.alpha = 1 - i / 30; });
+        for (let i = 0; i < 6; i++) this.wait(i * 170, () => play("step"));
+        this.wait(ms + 60, () => { x.root.destroy({ children: true }); x.bar.destroy(); });
+        return 500;
+      }
       case "leaderless": {
         const x = this.bodies.get(e.id);
         this.freeze = 420;

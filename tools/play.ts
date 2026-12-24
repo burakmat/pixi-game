@@ -62,7 +62,7 @@ await shoot(async (page, snap) => {
       return;
     }
     const step = async () => {
-      if (await has(".face-off")) { const n = await page.locator(".face-off h2").innerText(); await once(`fight-${n.replace(/\W+/g, "")}`); if (await has(".face-off .btn")) await page.click(".face-off .btn"); await page.waitForTimeout(2400); return; }
+      if (await has(".face-off")) { const n = await page.locator(".face-off h2").innerText(); await once(`fight-${n.replace(/\W+/g, "")}`); if (await has(".face-off .btn")) await page.click(".face-off .btn"); if (await has(".ways-in button")) { await once("ways"); await page.locator(".ways-in button:not(:disabled)").last().click(); } await page.waitForTimeout(2400); return; }
       if (await has(".moment .btn")) { const down = (await page.locator(".moment .btn").count()) > 1; await page.waitForTimeout(down ? 1500 : 4500); await once(down ? "fallen" : "awaken"); return page.click(".moment .btn >> nth=0"); }
       if (await has(".fight")) {
         // Nobody can skip the last one, and it goes on for a while.

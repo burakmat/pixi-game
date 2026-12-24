@@ -12,9 +12,11 @@ import { partyOf } from "../rules/events";
 import { COLS, dist, TILES, xOf, yOf } from "../rules/field";
 import { beacons } from "../rules/lodge";
 import { keepFight, keptFight } from "../rules/save";
+import { ENTRY, ENTRY_AT, type EntryId } from "../content/entries";
+import { enterBy, talkedTo, waysIn } from "../rules/entry";
 import { setupFor } from "../rules/quests";
 import { isOpen } from "../rules/story";
-import type { Adventurer, Mods } from "../rules/types";
+import type { Adventurer, Mods, Quest } from "../rules/types";
 import { BattleScene, tileBox } from "../scenes/battle";
 import { stage } from "../scenes/stage";
 import { questName } from "./Board";
@@ -58,6 +60,8 @@ export interface Bout {
   about?: string;
   /** Whose death it is for, if it is for one. */
   whose?: string;
+  /** What they came for, if there is more than one way to come for it. */
+  quest?: Quest;
   /** The year gets darker as it goes. */
   day?: number;
   /** On how many of the twelve hills somebody has lit something. */
@@ -74,10 +78,23 @@ export function Fight({ questId }: { questId: string }) {
   const from = useMemo(() => kept ?? (q.late ? startLate(setup) : undefined), []);
   // If the first round was already the wrong one, nothing had been going well.
   const late = !kept && !!from && from.round > 1;
-  return <Bout setup={setup} name={questName(g, q)} horn={["hunt", "tale", "hill"].includes(q.kind)} again={isOpen(g, "again")} about={goalKey(q)} day={g.day} fires={q.kind === "siege" ? beacons(g) : 0} whose={q.owed && first(q.owed.name)} keep={(b) => keepFight(q, b)} done={(b) => concludeBattle(questId, b)} from={from} wait={late ? 1900 : undefined}
+  return <Bout setup={setup} quest={q} name={questName(g, q)} horn={["hunt", "tale", "hill"].includes(q.kind)} again={isOpen(g, "again")} about={goalKey(q)} day={g.day} fires={q.kind === "siege" ? beacons(g) : 0} whose={q.owed && first(q.owed.name)} keep={(b) => keepFight(q, b)} done={(b) => concludeBattle(questId, b)} from={from} wait={late ? 1900 : undefined}
     where={kept ? t("fightUi.round", { n: kept.round }) : late ? t("ui.late") : q.kind === "siege" ? t("ui.siegeOpen") : q.kind === "raid" ? t("ui.raidOpen") : q.kind === "tourney" ? t("ring.open") : t("ui.arrived", { region: t(`region.${q.region}`) })} />;
 }
-export function Bout({ setup, name, where, horn, wait = 750, again = false, from, about, whose, day, fires, keep: note, done: tell }: Bout) {
+/** How to go in. What it does and what it costs are both on the button. */
+function Doors({ b, of, walk, by }: { b: Battle; of: ReturnType<typeof waysIn>; walk(): void; by(k: EntryId, who: string): void }) {
+  const foe = talkedTo(b);
+  return (
+    <ol className="ways-in" aria-label={t("entry.ask")}>
+      <li><button type="button" autoFocus onClick={walk}><b>{t("entry.walk.0")}</b><small>{t("entry.walk.1")}</small></button></li>
+      {of.map(({ k, who, open }) => {
+        const words = { hero: first(who.name), foe: foe ? t(`enemy.${foe.enemy}`) : "" };
+        return <li key={k}><button type="button" disabled={!open} onClick={() => by(k, who.id)}><Portrait a={who} size={3.2} /><b>{t(`entry.${k}.0`, words)}</b><small>{open ? t(`entry.${k}.1`, words) : t("entry.shut", { n: ENTRY_AT, stat: t(`stat.${ENTRY[k].stat}`) })}</small></button></li>;
+      })}
+    </ol>
+  );
+}
+export function Bout({ setup, name, where, horn, quest, wait = 750, again = false, from, about, whose, day, fires, keep: note, done: tell }: Bout) {
   const people = useRef([...setup.party, ...(setup.reserve ?? []), ...(setup.lost ?? []), ...[setup, ...(setup.later ?? [])].flatMap((w) => w.hollows ?? [])]).current;
   const [version, redraw] = useReducer((n: number) => n + 1, 0);
   const [begun, setBegun] = useState(false);
@@ -352,6 +369,8 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
     setBanner({ text: t("fightUi.theirs"), side: 1, key: Math.random() });
     show(endTurn(b));
   };
+  const doors = useMemo(() => (from || !quest ? [] : waysIn(b, quest, setup.party.filter((a) => a.id !== setup.guest))), []);
+  const goBy = (k: EntryId, who: string) => { if (begun) return; const out = enterBy(b, k, who); go(); if (out.length) show(out); };
   const go = () => {
     if (begun) return;
     play(horn ? "send" : "boom");
@@ -385,7 +404,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
   const fresh = !!boss?.phases.length && boss.phases.length === PHASES[boss.enemy!]?.length;
   const intro = boss && !boss.who && !from ? (raw(`story.boss.${boss.enemy}`) as string[] | undefined) : undefined;
   // Nothing to press before an ordinary fight. The big ones get their moment.
-  useEffect(() => { if (!intro) { const x = setTimeout(go, wait); return () => clearTimeout(x); } }, []);
+  useEffect(() => { if (!intro && !doors.length) { const x = setTimeout(go, wait); return () => clearTimeout(x); } }, []);
 
   const next = () => { const n = pickNext(sel); if (n !== undefined) choose(n); };
   /** Nobody needs to watch the fourth goblin make up its mind. */
@@ -406,10 +425,11 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
     show(leave(b, id));
   };
   const kit = me?.kit ?? [];
+  const doorway = (i: number) => { const d = doors[i]; if (d?.open) goBy(d.k, d.who.id); };
   useKeys({
-    1: () => (moment ? press(true) : kit[0] && arm(kit[0])), 2: () => (moment ? press(false) : kit[1] && arm(kit[1])),
+    1: () => (moment ? press(true) : !begun ? go() : kit[0] && arm(kit[0])), 2: () => (moment ? press(false) : !begun ? doorway(0) : kit[1] && arm(kit[1])),
     " ": () => (moment ? (wake(), lieDown()) : theirs || busy ? hasten() : begun ? finishRound() : go()), Enter: () => (moment ? (wake(), lieDown()) : begun ? undefined : go()),
-    ...Object.fromEntries([3, 4, 5, 6, 7].map((n) => [String(n), () => kit[n - 1] && arm(kit[n - 1])])),
+    ...Object.fromEntries([3, 4, 5, 6, 7].map((n) => [String(n), () => !begun ? n === 3 && doorway(1) : kit[n - 1] && arm(kit[n - 1])])),
     Tab: next, q: () => bid("mend"), w: () => bid("again"), e: () => b.potions > 0 && bid("drink"), z: undo, r: retreat, a: () => setAuto(!auto), f: swift,
     Escape: () => (moment === "toll" ? stay() : move || order ? (setMove(undefined), setOrder(undefined)) : setSel(undefined)),
   }, true, 0);
@@ -492,12 +512,12 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
         </div>
       </div>
       {!begun && intro && (
-        <div className="face-off grand">
+        <div className={`face-off grand ${doors.length ? "asked" : ""}`}>
           <h2>{intro[0]}</h2><p className="under">{intro[1]}</p><p className="said">{intro[2]}</p>
-          <Button look="ember" sound={null} onClick={go} autoFocus>{t("fightUi.begin")}</Button>
+          {doors.length ? <Doors b={b} of={doors} walk={go} by={goBy} /> : <Button look="ember" sound={null} onClick={go} autoFocus>{t("fightUi.begin")}</Button>}
         </div>
       )}
-      {!begun && !intro && <div className="face-off"><h2>{name}</h2><p>{where}</p></div>}
+      {!begun && !intro && <div className={`face-off ${doors.length ? "asked" : ""}`}><h2>{name}</h2><p>{where}</p>{!!doors.length && <Doors b={b} of={doors} walk={go} by={goBy} />}</div>}
       {banner && !cut && !line && begun && <p key={banner.key} className={`round-banner s${banner.side}`}>{banner.text}</p>}
       {lesson && !line ? <p className={`coach ${boss ? "low" : ""}`} key={lesson}>{t(`coach.${lesson}`)}</p> : hint && <p className="aim-text">{hint}</p>}
       {mine && !busy && <Plate b={b} tile={hover} name={nameOf} soon={soon} falls={under && later.units.find((u) => u.id === under.id)!.hp <= 0} />}

@@ -24,7 +24,7 @@ await shoot(async (page, snap) => {
   await page.waitForSelector(".fight");
   await page.waitForTimeout(500);
   await snap("f0");
-  if (await page.locator(".face-off .btn").count()) await page.click(".face-off .btn");
+  if (await page.locator(".face-off button").count()) await page.locator(".face-off button").first().click();
   await page.waitForSelector(".moves");
   await page.waitForTimeout(700);
   await snap("f1");

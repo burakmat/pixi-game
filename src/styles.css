@@ -584,6 +584,12 @@ kbd { font: 700 .92rem/1.5rem var(--ui); min-width: 1.5rem; padding: 0 .35rem; t
 .face-off .btn { text-shadow: none; min-width: 12rem; min-height: 3.6rem; font-size: 1.5rem; margin-top: .6rem; }
 .face-off.grand { inset: 20% auto auto 5rem; justify-items: start; width: 32rem; animation-delay: .9s; }
 .grand h2 { font-size: 6rem; text-align: left; }
+.face-off.asked { inset: 12% 0 auto; animation-delay: .1s; }
+.ways-in { display: grid; grid-auto-flow: column; grid-auto-columns: 19rem; gap: .8rem; margin-top: .8rem; text-shadow: none; }
+.ways-in li, .ways-in button { height: 100%; } .ways-in button { width: 100%; display: grid; grid-template-columns: auto 1fr; align-content: start; gap: .2rem .7rem; padding: .7rem .8rem .8rem; text-align: left; background: #2a1c26f2; color: #f1e2c6; border: .12rem solid #8a6238; }
+.ways-in button:not(:disabled):is(:hover, :focus-visible) { background: #432a24; border-color: var(--ember); } .ways-in button:disabled { opacity: .6; }
+.ways-in b { font-size: 1.2rem; line-height: 1.15; align-self: center; } .ways-in small { grid-column: 1 / -1; font-size: 1rem; line-height: 1.25; color: #dcc9a6; } .ways-in b:first-child { grid-column: 1 / -1; }
+.grand .ways-in { width: max-content; margin-top: .4rem; } .face-off.grand.asked { inset: auto auto 5.4rem 5rem; gap: .3rem; } .grand.asked h2 { font-size: 4.4rem; }
 .face-off .under { font: 400 1.5rem/1.2 var(--ui); color: #ecdcc0; }
 .face-off .said { font: italic 400 1.7rem/1.35 var(--prose); color: #ffe0b4; }
 .lines { padding: .2rem .7rem; background: #120d16cc; font-size: .95rem; }
@@ -868,6 +874,7 @@ input[type="range"]::-moz-range-thumb { width: 1rem; height: 1.6rem; border: 0; 
   .face-off.grand { inset: 16% auto auto 2rem; width: 24rem; }
   .grand h2 { font-size: 3.6rem; }
   .face-off .btn { min-height: 2.8rem; }
+  .face-off.grand.asked { inset: auto auto 5.1rem 1rem; } .grand.asked h2 { font-size: 3rem; } .grand.asked p { font-size: 1.2rem; } .ways-in { grid-auto-columns: 16.5rem; gap: .5rem; } .ways-in button { padding: .4rem .6rem .5rem; }
   .cut-in { height: 9rem; padding-left: 3rem; } .moment { gap: .8rem; } .moment h2 { font-size: 3.4rem; } .moment .prose { width: 44rem; font-size: 1.3rem; } .moment .btn { min-height: 2.8rem; font-size: 1.2rem; }
   .cut-in b { font-size: 3rem; }
   .spread { grid-template-columns: 12.5rem 1fr; }

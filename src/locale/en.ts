@@ -9,7 +9,7 @@ import { companyEvents, companyFate, companyTalk, outside, ring, staff } from ".
 import { agent, beacons, door, drink, guildEvents, led, outcome, tree, trophy, ui as guildUi, way } from "./en.guild";
 import { houseEvents, mood, path, vow } from "./en.house";
 import { events } from "./en.events";
-import { area, coach, does, fightUi, ground, mod, move, status, turn } from "./en.fight";
+import { area, coach, does, fightUi, ground, mod, move, status, turn, entry } from "./en.fight";
 import { chat, face, opening, origin, originLines } from "./en.keeper";
 import { aim, hills, jobs } from "./en.quests";
 import { story, storyEvents } from "./en.story";
@@ -87,7 +87,7 @@ export const en = {
     fell: "Nobody is telling them what to do.",
   },
   fight: { own: "Their own", laststand: "Last stand", notyet: "Not yet", sworn: "{name} takes the blow", dead: "{name}: not this one", wave: "More of them", recall: "Fall back", broken: "Broken!", rise: "Not tonight", bones: "Up again", crash: "Crash", fall: "Down", warded: "Turned aside", up: "It gets up", stand: "Get up" },
-  move, turn, status, ground, does, area, fightUi: { ...fightUi, drink }, coach, mod,
+  move, turn, entry, status, ground, does, area, fightUi: { ...fightUi, drink }, coach, mod,
   difficulty: { gentle: "Gentle", true: "True", grim: "Grim" },
   difficultyText: { gentle: "Weaker foes, better pay. The fallen usually get back up.", true: "The way it was meant to be told.", grim: "Stronger foes, and half your fallen stay down." },
   stat: { str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intellect", fai: "Faith", cha: "Charisma" },

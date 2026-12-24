@@ -5,7 +5,7 @@ import { talk } from "./cast/tr/talk";
 import { warriors } from "./cast/tr/warriors";
 import type { CastText } from "./cast/types";
 import { events } from "./tr.events";
-import { area, coach, does, fightUi, ground, mod, move, status, turn } from "./tr.fight";
+import { area, coach, does, fightUi, ground, mod, move, status, turn, entry } from "./tr.fight";
 import { chat, face, opening, origin, originLines } from "./tr.keeper";
 import { aim, hills, jobs } from "./tr.quests";
 import { story, storyEvents } from "./tr.story";
@@ -88,7 +88,7 @@ export const tr = {
     fell: "Artık onlara ne yapacaklarını söyleyen yok.",
   },
   fight: { own: "Kendilerinden biri", laststand: "Son direniş", notyet: "Daha değil", sworn: "Darbeyi {name} aldı", dead: "{name}: bunu alamazsın", wave: "Daha geliyorlar", recall: "Geri çekilin", broken: "Kırıldı!", rise: "Bu gece değil", bones: "Yine kalktı", crash: "Çarptı", fall: "Düştü", warded: "Savuşturdu", up: "Kalkıyor", stand: "Kalk" },
-  move, turn, status, ground, does, area, fightUi: { ...fightUi, drink }, coach, mod,
+  move, turn, entry, status, ground, does, area, fightUi: { ...fightUi, drink }, coach, mod,
   difficulty: { gentle: "Yumuşak", true: "Gerçek", grim: "Amansız" },
   difficultyText: { gentle: "Düşman zayıf, kazanç bol. Düşen çoğu zaman yine kalkar.", true: "Hikâye nasıl anlatılmalıysa öyle.", grim: "Düşman güçlü, düşenlerin yarısı kalkmaz." },
   stat: { str: "Güç", dex: "Çeviklik", con: "Dayanıklılık", int: "Akıl", fai: "İnanç", cha: "Karizma" },

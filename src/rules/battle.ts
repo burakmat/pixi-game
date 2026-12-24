@@ -154,6 +154,8 @@ export type BattleEvent =
   | { k: "drink"; to: number }
   | { k: "save"; to: number; by?: number; how: "laststand" | "notyet" | "sworn" | "dead"; ghost?: string }
   | { k: "down"; id: number }
+  /** They were talked to, and they have gone home. */
+  | { k: "goes"; id: number }
   /** Whoever told the others what to do has gone down. */
   | { k: "leaderless"; id: number }
   | { k: "rise"; id: number; hp: number }
@@ -326,7 +328,7 @@ export function startBattle(s: BattleSetup): Battle {
   return b;
 }
 /** The nearest free ground to where somebody meant to stand. */
-function standing(b: Battle, x: number, y: number): number {
+export function standing(b: Battle, x: number, y: number): number {
   const want = at(x, y);
   return Array.from({ length: TILES }, (_, i) => i).filter((i) => free(b, i) && b.tiles[i].k !== "pit").sort((p, q) => dist(p, want) - dist(q, want) || p - q)[0];
 }
@@ -514,7 +516,7 @@ function heal(u: Unit | undefined, v: Unit, n: number, out: Out) {
   out.push({ k: "heal", to: v.id, n, hp: v.hp });
 }
 const BUFFS: Status[] = ["hidden", "taunt", "brace", "roused"];
-function afflict(_b: Battle, v: Unit, s: Status, n: number, out: Out) {
+export function afflict(_b: Battle, v: Unit, s: Status, n: number, out: Out) {
   if (v.hp <= 0 || v.door) return;
   if (s === "stun") {
     // The big ones get their breath back between one stun and the next.
@@ -659,7 +661,7 @@ function spawn(b: Battle, by: Unit, keys: string[], why: "adds" | "wave", out: O
 }
 
 /** Moved by someone else. Walls, people and holes are all there to be used. */
-function shove(b: Battle, u: Unit, v: Unit, dx: number, dy: number, n: number, out: Out) {
+export function shove(b: Battle, u: Unit, v: Unit, dx: number, dy: number, n: number, out: Out) {
   if (v.hp <= 0 || v.door) return;
   if (v.enemy && ENEMIES[v.enemy].boss) n = Math.min(1, n);
   if ((v.mods.stunResist ?? 0) >= 60) n = Math.max(0, n - 1);

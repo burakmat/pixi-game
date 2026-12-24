@@ -142,3 +142,13 @@ export const turn: Record<string, [string, string]> = {
   cheap: ["Daha ucuza", "Artık neredeyse bedava."],
   reach: ["Bir adım öteden", "Artık dokunması gerekmez."],
 };
+/** İçeri nasıl girilir: adı, ne yaptığı ve bedeli. */
+export const entry = {
+  ask: "Nasıl gireceksin?", shut: "Burada kendi puanı {n} olan yok: {stat}.",
+  walk: ["Yürü, gir", "Olduğunuz gibi. Bedeli yok."],
+  quiet: ["{hero} arkadan dolanır", "Arkadaki ikisi ilk turunu kaçırır. {hero} arkalarında başlar, tek başına."],
+  break: ["{hero} üstlerine yürür", "Öndekiler bir adım geri gider, seninkiler bir tur Bilenmiş. {hero} Göz önünde ve İşaretli."],
+  read: ["{hero} yeri okur", "Basacakları yere iki tuzak. İlk tur seninkilerden kimse yürüyemez."],
+  pray: ["{hero} önce dua eder", "En zayıf iki kişine birer muska. {hero} ilk turunu kaçırır."],
+  talk: ["{hero} içlerinden biriyle konuşur", "Biri evine döner: {foe}. Kalanlar iki tur Bilenmiş."],
+};
