@@ -70,7 +70,9 @@ export function send(g: Game, questId: string, party: string[], own = false, lea
   if (!q || !isOpen(g, "board") || !party.length || party.length > partyLimit(g, q) || !canSend(g, q) || people.some((a) => !a || !mayGo(a, q)) || (q.hero && !party.includes(q.hero))) return false;
   g.board = g.board.filter((x) => x !== q);
   q.party = [...party];
-  q.days = daysWith(q, people as Adventurer[]);
+  const near = daysWith(q, people as Adventurer[]);
+  if (near < q.days) q.far = q.days;
+  q.days = near;
   q.own = own;
   q.lead = lead;
   q.started = g.day;
@@ -90,11 +92,14 @@ function bind(g: Game): DayReport["beside"] {
   for (const a of g.roster) {
     const b = g.roster.find((x) => x.id === a.beside);
     // They wait for the dead. Whoever went out by the gate is not waited for.
-    if (a.beside && (b ? b.beside !== a.id : g.fallen.some((f) => f.who.id === a.beside && f.cause === "left"))) delete a.beside;
+    if (a.beside && (b ? b.beside !== a.id : g.fallen.some((f) => f.who.id === a.beside && f.cause === "left"))) {
+      delete a.beside;
+      if (!b) log(g, "unbeside", { name: a.name });
+    }
   }
   if (g.day - (g.flags.bound ?? -99) < BESIDE) return undefined;
-  const free = others(g).filter((a) => !a.beside && !a.questId);
-  const [two] = free.flatMap((a) => free.filter((b) => a.id < b.id && bondOf(g, a.id, b.id) >= BOND_SWORN).map((b) => [a, b])).sort((x, y) => bondOf(g, y[0].id, y[1].id) - bondOf(g, x[0].id, x[1].id));
+  const free = others(g).filter((a) => !a.beside);
+  const [two] = free.flatMap((a) => free.filter((b) => a.id < b.id && a.questId === b.questId && bondOf(g, a.id, b.id) >= BOND_SWORN).map((b) => [a, b])).sort((x, y) => bondOf(g, y[0].id, y[1].id) - bondOf(g, x[0].id, x[1].id));
   if (!two) return undefined;
   const [a, b] = two;
   [a.beside, b.beside] = [b.id, a.id];
@@ -643,7 +648,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   } else if (q.kind !== "delve") {
     g.totals.lost++;
     region.threat = Math.min(99, region.threat + 6);
-    if (q.kind === "boss" || q.kind === "reclaim" || q.kind === "owed" || (q.kind === "tale" && g.roster.some((a) => a.id === q.hero))) g.board.unshift({ ...q, party: [], started: undefined, arrives: undefined, roadDone: false, seed: q.seed + 1 });
+    if (q.kind === "boss" || q.kind === "reclaim" || q.kind === "owed" || (q.kind === "tale" && g.roster.some((a) => a.id === q.hero))) g.board.unshift({ ...q, days: q.far ?? q.days, far: undefined, party: [], started: undefined, arrives: undefined, roadDone: false, seed: q.seed + 1 });
   }
   if (q.kind === "hunt" || q.kind === "delve") log(g, r.win ? "quest" : "failed", { region: q.region, kind: q.kind, title: q.title, name: r.people[0].a.name });
   // After the last night nobody counts the takings.

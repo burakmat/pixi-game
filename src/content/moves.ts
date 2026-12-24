@@ -263,3 +263,13 @@ export const ORIGIN_KIT: Record<OriginId, { cls: ClassId; kit: string[]; row: nu
   fiddler: { cls: "rogue", kit: ["stab", "sourNote", "oneMoreVerse", "slip", "unfinishedSong"], row: 1 },
   sellsword: { cls: "warrior", kit: ["wideSwing", "shove", "onMe", "brace", "carryFlame"], row: 1 },
 };
+/** How somebody's own story ended is how the last thing they can do goes from then on: something of it for the others, or all of it, and it costs them. */
+export const ENDED = ["theirs", "alone"] as const;
+export const LAST = { shield: 0.1, more: 1.2, pay: 0.1 };
+for (const id in KITS) {
+  const k = KITS[id].at(-1)!;
+  const m = MOVES[k];
+  const paid = m.does.reduce((n, e) => n + (e.e === "pay" ? e.pct : 0), 0);
+  MOVES[`${k}~theirs`] = { ...m, does: [...m.does, { e: "shield", pct: LAST.shield, on: "all" }] };
+  MOVES[`${k}~alone`] = { ...m, does: [{ e: "pay", pct: paid + LAST.pay }, ...m.does.filter((e) => e.e !== "pay").map((e) => ("pow" in e ? { ...e, pow: e.pow * LAST.more } : "pct" in e ? { ...e, pct: e.pct * LAST.more } : e))] };
+}

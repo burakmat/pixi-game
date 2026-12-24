@@ -7,7 +7,7 @@ import { ENEMIES, LONG_NIGHT, REGIONS, REGION_IDS } from "../content/world";
 import { act, getState, set, useStore } from "../game/store";
 import { low, raw, t } from "../locale";
 import { worldMap } from "../pixel/scenery";
-import { odds } from "../rules/battle";
+import { odds, startBattle } from "../rules/battle";
 import { plain, send, threatPerDay } from "../rules/days";
 import { checkBonus } from "../rules/events";
 import { carrier, seenLead, wayOf } from "../rules/lantern";
@@ -16,6 +16,10 @@ import { POWERS } from "../content/powers";
 import { beacons, hillsLit } from "../rules/lodge";
 import { ringTeam, standsBy } from "../rules/outside";
 import { bannerActive, bondOf, BOND_FRIEND, isKeeper, levelOf, maxHp, paired } from "../rules/people";
+import { suits } from "../rules/suits";
+import { waysIn } from "../rules/entry";
+import { ENTRY, ENTRY_KINDS } from "../content/entries";
+import { LISTEN } from "../content/keeper";
 import { canSend, leadOf, lostRegions, paidKey, partyLimit, setupFor } from "../rules/quests";
 import { STATS, type Adventurer, type Debt, type Game, type Quest, type RegionId } from "../rules/types";
 import { Bar, Button, face, first, Foe, hpLeft, Icon, ItemIcon, itemName, Panel, Pix, Portrait, Tip, useKeys, what } from "./ui";
@@ -148,14 +152,16 @@ export function Board() {
           const n = party.indexOf(a.id);
           const others = party.filter((p) => p !== a.id);
           const stays = !!q && !a.questId && !mayGo(a, q);
+          const fit = q && !a.questId ? suits(g, q, a) : [];
           return (
-            <Tip key={a.id} content={<><b>{a.name}</b><br />{what(a)}<br />{t("ui.hpLine", { n: Math.round(hpLeft(a)), of: maxHp(a) })}{!!a.idle && a.idle > 3 && <><br />{t("ui.restless", { n: a.idle })}</>}{stays && <><br />{wontGo(a, q) ? t("ui.wontGo", { n: WONT_GO }) : t("ui.keeperStays")}</>}{a.corruption >= 40 && <><br />{t("ui.taintLine", { n: Math.round(a.corruption) })}</>}{others.filter((o) => bondOf(g, a.id, o) >= BOND_FRIEND).map((o) => <span key={o}><br />{t("ui.friendsWith", { name: first(g.roster.find((x) => x.id === o)!.name) })}</span>)}</>}>
+            <Tip key={a.id} content={<><b>{a.name}</b><br />{what(a)}<br />{t("ui.hpLine", { n: Math.round(hpLeft(a)), of: maxHp(a) })}{!!a.idle && a.idle > 3 && <><br />{t("ui.restless", { n: a.idle })}</>}{stays && <><br />{wontGo(a, q) ? t("ui.wontGo", { n: WONT_GO }) : t("ui.keeperStays")}</>}{a.corruption >= 40 && <><br />{t("ui.taintLine", { n: Math.round(a.corruption) })}</>}{fit.map((x) => <span key={x.k}><br />{t(`ui.suits.${x.k}`, { n: Math.round(x.n ?? 0) })}</span>)}{others.filter((o) => bondOf(g, a.id, o) >= BOND_FRIEND).map((o) => <span key={o}><br />{paired(a, g.roster.find((x) => x.id === o)!) ? t("ui.sideBySide", { a: first(a.name), b: first(g.roster.find((x) => x.id === o)!.name) }) : t("ui.friendsWith", { name: first(g.roster.find((x) => x.id === o)!.name) })}</span>)}</>}>
               <button type="button" className={`mini ${n >= 0 ? "on" : ""} ${isKeeper(a) ? "you" : ""}`} disabled={!!a.questId || !q || stays} aria-pressed={n >= 0} onClick={() => toggle(a.id)}>
                 <Portrait a={face(a)} size={4} />
                 <span>{first(a.name)}</span>
                 <Bar kind="hp" n={hpLeft(a)} of={maxHp(a)} />
                 {a.questId ? <i>{t("ui.awayTag")}</i> : (a.idle ?? 0) > 3 && <em className="idle"><Icon kind="moon" size={1} />{a.idle}</em>}
                 <b className="lv">{levelOf(a)}</b>
+                {fit.some((x) => x.k !== "frenzy") && <em className="fit"><Icon kind="sword" size={1} /></em>}
               </button>
             </Tip>
           );
@@ -192,6 +198,11 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
     if (!people.length || q.kind === "delve") return undefined;
     // The fight's own seed is never one of the samples, so this is an estimate and not a spoiler.
     return odds(setupFor(g, q, people), 24);
+  }, [g, q, party.join()]);
+  // Who could go in first, and how. It is only said once somebody here can.
+  const ways = useMemo(() => {
+    if (!people.length || !ENTRY_KINDS.includes(q.kind)) return [];
+    return waysIn(startBattle(setupFor(g, q, people)), q, people, still(g, "listen") ? LISTEN : 0).filter((w) => w.open);
   }, [g, q, party.join()]);
   // Nobody has met the great ones before. Only when it looks bad is there anything to say about it.
   const danger = chance === undefined ? undefined : q.boss && chance >= 0.72 ? "unknown" : chance >= 0.93 ? "sure" : chance >= 0.72 ? "good" : chance >= 0.42 ? "even" : chance >= 0.15 ? "bad" : "doom";
@@ -246,6 +257,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
       </div>
       {people.filter(hurt).map((a) => <p key={a.id} className="warn">{t("ui.spent", { name: first(a.name) })}</p>)}
       {!people.length && <p className="hint">{t("ui.pickParty", { n: partyLimit(g, q) })} <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></p>}
+      {ways.map((w) => <p key={w.k} className="hint"><Icon kind={ENTRY[w.k].icon} size={1.2} />{" "}{t("ui.suits.way", { way: t(`entry.${w.k}.0`, { hero: first(w.who.name), foe: "" }) })}</p>)}
       {danger && !news && <p className={`danger d-${danger}`}><b>{t(`danger.${danger}`)}</b>{danger !== "unknown" && <span>{t("ui.beforeEmbers")}</span>}</p>}
       {news && <button type="button" className={`danger own ${own ? "on" : ""} ${news === "won" ? "d-even" : ""}`} aria-pressed={own} onClick={() => { play("click"); setOwn(!own); }}><b>{t(own ? "ui.own.1" : "ui.own.0")}</b><span>{t(own ? "ui.owned.1" : news === "won" ? "ui.risky" : "ui.owned.0")}</span></button>}
       {q.kind === "delve" && people.length > 0 && <p className="hint">{t("ui.delveBest")} {STATS.map((s) => [s, Math.max(...people.map((a) => checkBonus(a, s)))] as const).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s, n]) => `${t(`stat.${s}`)} +${n}`).join(", ")}</p>}

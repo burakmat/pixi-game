@@ -59,7 +59,7 @@ export const does = {
   hit: "{n} damage", pierce: "ignores armour", drain: "heals them by {n}% of it", execute: "{n}% more to anyone below 40% health",
   push: "shoves {n} {n|tile|tiles}", pull: "drags {n} {n|tile|tiles} closer",
   set: "{what} for {n} {n|round|rounds}", setSelf: "they are {what} for {n} {n|round|rounds}",
-  heal: "heals {n}% of health", healSelf: "they heal {n}% of their own health", shield: "a shield worth {n}% of health", shieldSelf: "a shield for themselves, {n}% of their health", raise: "brings the fallen back at {n}% health",
+  heal: "heals {n}% of health", healSelf: "they heal {n}% of their own health", shield: "a shield worth {n}% of health", shieldAll: "a shield for everyone of yours, {n}% of their health", shieldSelf: "a shield for themselves, {n}% of their health", raise: "brings the fallen back at {n}% health",
   ward: "a ward that turns the next blow aside", wardSelf: "a ward on themselves", again: "they may act again", againOther: "lets them act again", clear: "takes off everything that ails them", fleet: "may walk again", fleetSelf: "they may walk again",
   fire: "leaves fire for {n} {n|round|rounds}", lay: { pit: "opens a pit", wall: "puts up a barricade for {n} rounds", stone: "puts up a headstone for {n} rounds", trap: "leaves a snare", thorn: "leaves thorns for {n} rounds", lamp: "leaves a lamp for {n} rounds" },
   leap: "jumps there", swap: "changes places with them", ember: "gives one ember back", pay: "costs them {n}% of their health", cool: "makes their other moves ready {n} rounds sooner", call: "calls up {n} more", given: "you give your life, and it goes out with you. The night is over",
@@ -79,7 +79,7 @@ export const fightUi = {
   steps: "{n} {n|step|steps}", armor: "{n}% off blows up close", dodge: "{n}% off arrows and spells", shield: "{n} shield",
   smart: { near: "Goes for whoever is nearest", alone: "Goes for whoever stands alone", frail: "Goes for the weakest", hurt: "Goes for whoever is hurt worst", door: "Goes for the door" },
   lastOfThese: "That is the last of these. There are more behind them.",
-  flanked: "from two sides", who: "Whose turn?", where: "{move}: choose where", onSelf: "{move}: press the lit square", whoMend: "Who needs it?", whoAgain: "Who goes again?", whoDrink: "Who drinks it?", doneAll: "Everyone has had their turn", noTarget: "Nobody in reach",
+  flanked: "from two sides", with: "with {name}", who: "Whose turn?", where: "{move}: choose where", onSelf: "{move}: press the lit square", whoMend: "Who needs it?", whoAgain: "Who goes again?", whoDrink: "Who drinks it?", doneAll: "Everyone has had their turn", noTarget: "Nobody in reach",
   class: { warrior: "Nobody walks past a warrior.", mage: "A mage who has not moved hits 25% harder.", cleric: "Whoever stands beside a cleric mends a little every round.", rogue: "A rogue may walk again after striking, and a kill gives them their legs back." },
   stillTurn: "{n} can still act. End?", begin: "To it",
 };
@@ -141,6 +141,8 @@ export const turn: Record<string, [string, string]> = {
   heavy: ["Thicker", "It takes more to get through."],
   warm: ["Still warm", "It was carried inside the coat."],
   cheap: ["For less", "It costs almost nothing by now."],
+  theirs: ["For the others", "Whoever is still standing gets something of it."],
+  alone: ["All of it", "Nothing is kept back, and nothing is left over."],
   reach: ["From a step away", "They do not have to touch them any more."],
 };
 /** How they go in, when there is more than one way: a name, and what it does and costs. */

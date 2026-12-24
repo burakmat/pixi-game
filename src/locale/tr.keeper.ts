@@ -29,12 +29,12 @@ export const origin: Record<string, { name: string; said: string; was: string; s
 };
 /** Hâlâ sende olan: 4, 8 ve 12. seviyede ikisinden biri. */
 export const still = {
-  way: ["Kestirmeyi biliyorum", "İki gecelik işlere de gidebilirsin. Sen varsan bir gece sürer."],
+  way: ["Kestirmeyi biliyorum", "İki günlük yola da gidebilirsin. Sen varsan bir gün sürer."],
   tell: ["Otur da anlatayım", "Sensiz gidenler, yanlarındaymışsın gibi öğrenir."],
-  seen: ["Bunu daha önce gördüm", "Sen oradaysan en tehlikelileri ilk turunu kaçırır. Büyük düşmanlar yalnızca Güçsüz kalır."],
+  seen: ["Bunu daha önce gördüm", "Sen oradaysan en güçlüleri ilk turunu kaçırır. Büyük düşmanlar kaçırmaz, ama tek başınalarsa ilk tur Güçsüz kalırlar."],
   listen: ["Önce beni dinle", "Öteki giriş yolları, öne geçenden üç puan az ister. Sen olsan da olmasan da."],
-  now: ["Beklemeyeceğim", "Seni sen yapan hamle üçüncü turda değil, ilk turda hazır."],
-  hand: ["Elden ele", "Bir akşam birine {move} öğretirsin, onda kalır. Bunu bir kez yapabilirsin."],
+  now: ["Beklemeyeceğim", "Herkesin bildiği hamlen üçüncü turu beklemez, ilk turda hazır."],
+  hand: ["Sende kalsın", "Bir akşam birine {move} öğretirsin, onda kalır. Bunu bir kez yapabilirsin."],
 };
 export const chat = {
   you: "Sen", ask: { mood: "Nasılsın, idare ediyor musun?", aeris: "Aeris hakkında ne düşünüyorsun?", teach: "Şunu nasıl yaptığını göster", hand: "Dur, sana bir şey göstereyim", sit: "Yanında biraz otur", book: "Deftere bak" },

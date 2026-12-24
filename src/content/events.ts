@@ -1,4 +1,4 @@
-import type { ClassId, Ending, RegionId, StatKey } from "../rules/types";
+import type { ClassId, Ending, RaceId, RegionId, StatKey } from "../rules/types";
 import type { OriginId } from "../pixel/face";
 import { CAST } from "./cast";
 import type { CLUES, TRAIL, Door } from "./story";
@@ -68,6 +68,11 @@ export interface Choice {
   origin?: OriginId;
   /** Flags that close it for good. */
   unless?: string[];
+  /** Only if somebody there is this, or has one of these, or so much of it of their own. There is no roll, and it is never for nothing. */
+  race?: RaceId;
+  trait?: string[];
+  stat?: [StatKey, 8 | 14];
+  deed?: "deed" | "scar";
   check?: { stat: StatKey; dc: number };
   win: Effect[];
   lose?: Effect[];
@@ -196,6 +201,7 @@ export const EVENTS: Record<string, EventDef> = {
     { check: { stat: "str", dc: 11 }, win: [{ k: "xp", who: "party", n: 12 }], lose: [{ k: "wound", who: "party", n: 12 }] },
     { gold: 25, win: [] },
     { win: [{ k: "days", n: 1 }] },
+    { race: "dwarf", win: [{ k: "xp", who: "party", n: 14 }, { k: "rep", n: 4 }, { k: "wound", who: "hero", n: 16 }] },
   ] },
   toll: { at: "road", regions: ["road", "wood", "marsh"], choices: [
     { gold: 30, win: [] },
@@ -216,33 +222,40 @@ export const EVENTS: Record<string, EventDef> = {
     { win: [{ k: "days", n: 1 }, { k: "rep", n: 12 }, { k: "loyalty", who: "party", n: 8 }] },
     { check: { stat: "dex", dc: 12 }, win: [{ k: "rep", n: 10 }, { k: "xp", who: "party", n: 14 }], lose: [{ k: "corruption", who: "party", n: 6 }, { k: "wound", who: "hero", n: 20 }] },
     { win: [{ k: "loyalty", who: "party", n: -6 }] },
+    { trait: ["hunter", "quick"], win: [{ k: "rep", n: 10 }, { k: "xp", who: "party", n: 14 }, { k: "corruption", who: "hero", n: 8 }] },
   ] },
   merchantWagon: { at: "road", hero: "any", choices: [
     { check: { stat: "str", dc: 10 }, win: [{ k: "gold", n: 40 }, { k: "rep", n: 4 }], lose: [{ k: "wound", who: "hero", n: 18 }] },
     { check: { stat: "dex", dc: 13 }, win: [{ k: "item", rarity: "uncommon" }], lose: [{ k: "rep", n: -8 }, { k: "loyalty", who: "party", n: -3 }] },
     { win: [] },
+    { trait: ["greedy"], win: [{ k: "gold", n: 65 }, { k: "rep", n: -6 }] },
   ] },
   whispers: { at: "road", hero: "any", regions: ["barrows", "pass", "deep"], repeat: true, choices: [
     { check: { stat: "fai", dc: 12 }, win: [{ k: "xp", who: "party", n: 30 }], lose: [{ k: "corruption", who: "party", n: 12 }] },
     { win: [{ k: "corruption", who: "hero", n: 18 }, { k: "threat", n: -12 }] },
     { embers: 1, win: [{ k: "corruption", who: "party", n: -8 }] },
+    { deed: "deed", win: [{ k: "xp", who: "party", n: 26 }, { k: "threat", n: -10 }, { k: "corruption", who: "hero", n: 12 }] },
   ] },
   deserter: { at: "road", regions: ["road", "pass"], choices: [
     { win: [{ k: "recruit", cls: "warrior" }] },
     { check: { stat: "cha", dc: 12 }, win: [{ k: "threat", n: -15 }, { k: "xp", who: "party", n: 15 }], lose: [] },
     { win: [{ k: "gold", n: 40 }, { k: "loyalty", who: "party", n: -5 }] },
+    { deed: "scar", win: [{ k: "threat", n: -22 }, { k: "xp", who: "party", n: 18 }, { k: "days", n: 1 }] },
   ] },
   mushrooms: { at: "road", regions: ["marsh", "wood"], hero: "any", choices: [
     { check: { stat: "int", dc: 10 }, win: [{ k: "wound", who: "party", n: -35 }], lose: [{ k: "wound", who: "party", n: 10 }, { k: "bond", who: "party", n: 10 }] },
     { win: [] },
+    { stat: ["con", 8], win: [{ k: "wound", who: "party", n: -30 }, { k: "wound", who: "hero", n: 14 }] },
   ] },
   duel: { at: "road", hero: "warrior", choices: [
     { check: { stat: "str", dc: 12 }, win: [{ k: "xp", who: "hero", n: 60 }, { k: "rep", n: 8 }], lose: [{ k: "wound", who: "hero", n: 35 }, { k: "xp", who: "hero", n: 25 }] },
     { win: [{ k: "loyalty", who: "hero", n: -5 }] },
+    { trait: ["gravewarden", "devout"], win: [{ k: "rep", n: 10 }, { k: "loyalty", who: "party", n: 5 }, { k: "days", n: 1 }] },
   ] },
   frozenCamp: { at: "road", regions: ["pass"], choices: [
     { win: [{ k: "item", rarity: "uncommon" }, { k: "corruption", who: "party", n: 6 }] },
     { win: [{ k: "loyalty", who: "party", n: 8 }, { k: "days", n: 1 }] },
+    { stat: ["fai", 8], win: [{ k: "item", rarity: "uncommon" }, { k: "loyalty", who: "party", n: 5 }, { k: "corruption", who: "hero", n: 12 }] },
   ] },
   // ---- In a delve. Rewards go in the pot until you climb out. ----
   dTrap: { at: "delve", repeat: true, choices: [
@@ -252,26 +265,32 @@ export const EVENTS: Record<string, EventDef> = {
   dRunes: { at: "delve", repeat: true, choices: [
     { check: { stat: "int", dc: 11 }, win: [{ k: "xp", who: "party", n: 22 }, { k: "gold", n: 18 }], lose: [{ k: "corruption", who: "party", n: 7 }] },
     { check: { stat: "str", dc: 12 }, win: [{ k: "gold", n: 38 }], lose: [{ k: "wound", who: "party", n: 14 }] },
+    { race: "elf", win: [{ k: "gold", n: 34 }, { k: "xp", who: "party", n: 12 }, { k: "corruption", who: "hero", n: 10 }] },
   ] },
   dIdol: { at: "delve", repeat: true, choices: [
     { win: [{ k: "gold", n: 55 }, { k: "corruption", who: "party", n: 10 }] },
     { check: { stat: "fai", dc: 11 }, win: [{ k: "xp", who: "party", n: 25 }, { k: "corruption", who: "party", n: -8 }], lose: [{ k: "corruption", who: "hero", n: 14 }] },
+    { trait: ["frugal", "loyal", "lucky"], win: [{ k: "gold", n: 55 }, { k: "xp", who: "party", n: 10 }, { k: "loyalty", who: "hero", n: -12 }] },
   ] },
   dChest: { at: "delve", repeat: true, choices: [
     { check: { stat: "dex", dc: 12 }, win: [{ k: "item", rarity: "uncommon" }], lose: [{ k: "wound", who: "hero", n: 22 }, { k: "gold", n: 10 }] },
     { check: { stat: "str", dc: 11 }, win: [{ k: "gold", n: 30 }], lose: [{ k: "wound", who: "hero", n: 15 }] },
+    { race: "halforc", win: [{ k: "item", rarity: "uncommon" }, { k: "gold", n: 12 }, { k: "wound", who: "hero", n: 18 }] },
   ] },
   dGhost: { at: "delve", repeat: true, choices: [
     { check: { stat: "cha", dc: 11 }, win: [{ k: "gold", n: 40 }, { k: "xp", who: "party", n: 10 }], lose: [{ k: "corruption", who: "party", n: 8 }] },
     { check: { stat: "fai", dc: 11 }, win: [{ k: "embers", n: 1 }], lose: [{ k: "wound", who: "party", n: 15 }] },
+    { trait: ["drunk", "charming", "restless"], win: [{ k: "gold", n: 40 }, { k: "xp", who: "party", n: 10 }, { k: "wound", who: "hero", n: 14 }] },
   ] },
   dRiver: { at: "delve", repeat: true, choices: [
     { check: { stat: "con", dc: 11 }, win: [{ k: "gold", n: 32 }, { k: "xp", who: "party", n: 10 }], lose: [{ k: "wound", who: "party", n: 16 }] },
     { check: { stat: "int", dc: 12 }, win: [{ k: "item", rarity: "common" }, { k: "gold", n: 20 }], lose: [{ k: "wound", who: "hero", n: 20 }] },
+    { stat: ["dex", 8], win: [{ k: "gold", n: 40 }, { k: "xp", who: "party", n: 8 }, { k: "wound", who: "hero", n: 16 }] },
   ] },
   dCollapse: { at: "delve", repeat: true, choices: [
     { check: { stat: "str", dc: 11 }, win: [{ k: "xp", who: "party", n: 20 }, { k: "gold", n: 25 }], lose: [{ k: "wound", who: "party", n: 18 }] },
     { win: [{ k: "gold", n: -20 }] },
+    { trait: ["sturdy", "slow"], win: [{ k: "gold", n: 34 }, { k: "xp", who: "party", n: 14 }, { k: "wound", who: "hero", n: 18 }] },
   ] },
   dHeart: { at: "delve", weight: 0, repeat: true, choices: [
     { win: [{ k: "item", rarity: "rare" }, { k: "gold", n: 60 }] },

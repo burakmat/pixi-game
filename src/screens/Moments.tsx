@@ -11,14 +11,15 @@ import { keeperOf, others } from "../rules/keeper";
 import { delveDeeper, delveLeave } from "../rules/days";
 import { takeSpoil } from "../rules/guild";
 import { isOpen } from "../rules/story";
-import { bonusFor, checkDc, checker, checkOdds, choiceOpen, resolveEvent, type Change, type EventResult } from "../rules/events";
+import { askCost, asks, bonusFor, checkDc, checker, checkOdds, choiceOpen, opener, resolveEvent, type Change, type EventResult } from "../rules/events";
 import type { Adventurer, Game, Item, Outcome as OutcomeOf, Pending } from "../rules/types";
 import { COMPANY, type CompanyId } from "../content/company";
 import { pronouns } from "../pixel/doll";
 import { calm } from "../scenes/stage";
 import { questName } from "./Board";
 import { BannerCloth, Bar, Button, face, first, Foe, Icon, ItemIcon, itemName, ItemText, Portrait, Tip, useKeys } from "./ui";
-import { echoes } from "./say";
+import { echoes, moveName } from "./say";
+import { KITS } from "../content/moves";
 
 /** Whoever is always in the story, whatever it is about. The hand is held out by the one who would hold it out first. */
 export const told = (g: Game) => ({ you: first(keeperOf(g).name), first: first(others(g)[0]?.name ?? ""), second: first(others(g)[1]?.name ?? ""), hand: first([...others(g)].sort((a, b) => b.loyalty - a.loyalty)[0]?.name ?? ""), guild: g.legacy?.guild ?? "", before: g.legacy?.who.name ?? "" });
@@ -55,13 +56,13 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
   const names = { hero: first(hero?.name ?? ""), other: first(other?.name ?? "") };
   const who = pronouns(hero);
   // A scene that never names them is not about them, so it does not show their face. Their own stories say the name outright.
-  const named = id === "emptyPlace" || /(Confide|Ask|End)$/.test(id) || /\{hero['}]/.test(JSON.stringify(words)) || !!r?.roll;
-  const say = (text: string) => fill(text, { ...told(g), ...names, their: who.their, them: who.them, rival: rival ? t(`outside.rival.${rival}.0`) : "" });
+  const named = id === "emptyPlace" || /(Confide|Ask|End)$/.test(id) || /\{hero['}]/.test(JSON.stringify(words)) || !!r?.roll || (!!r && asks(EVENTS[id].choices[r.choice]));
+  const say = (text: string) => fill(text, { ...told(g), ...names, who: names.hero, their: who.their, them: who.them, rival: rival ? t(`outside.rival.${rival}.0`) : "" });
   const [rolled, setRolled] = useState(!r?.roll);
   const delve = p?.t === "delve" ? p : g.pending[0]?.t === "delve" ? (g.pending[0] as DelveP) : undefined;
   const defs = EVENTS[id].choices;
   // What you have not earned is not shown to you, not even greyed out.
-  const shown = defs.map((_, i) => i).filter((i) => !p || !(defs[i].needs || defs[i].unless) || choiceOpen(g, p, defs[i]));
+  const shown = defs.map((_, i) => i).filter((i) => !p || !(defs[i].needs || defs[i].unless || asks(defs[i])) || choiceOpen(g, p, defs[i]));
   const choose = (i: number) => {
     if (!p || !choiceOpen(g, p, defs[i])) return play("no");
     play("click");
@@ -117,12 +118,15 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
                 const open = choiceOpen(g, p, c);
                 const who = c.check && checker(g, p, c.check.stat);
                 const dc = c.check ? checkDc(g, p, c) : 0;
+                const one = asks(c) ? opener(g, p, c) : undefined;
                 const bonus = who ? bonusFor(g, p, who, c.check!.stat) : 0;
                 return (
                   <li key={i}><button type="button" aria-disabled={!open} onClick={() => choose(i)}>
                     <kbd>{n + 1}</kbd>
                     <span>{say(words.c[i][0])}
                       {who && <small>{t("ui.checkLine", { who: first(who.name), stat: low(t(`stat.${c.check!.stat}`)), bonus, dc })}</small>}
+                      {one && <small className="mine">{t("ui.canDo", { who: first(one.who.name), why: c.stat ? `${low(t(`stat.${one.why}`))} ${one.who.stats[c.stat[0]]}` : low(t(`${c.race ? "race" : "trait"}.${one.why}`)), cost: askCost(g, p, c, one.who).map((x) => t(`ui.cost.${x.k}`, { n: x.n })).join(" ") })}</small>}
+                      {i < 2 && id.endsWith("End") && hero?.cast && <small className="mine">{t(`ui.lastForm.${i}`, { move: moveName(KITS[hero.cast].at(-1)!), who: first(hero.name) })}</small>}
                       {c.origin && <small className="mine">{t(`origin.${c.origin}.name`)}</small>}
                       {c.cls && <small>{t("ui.needsCls", { cls: low(t(`cls.${c.cls}`)) })}</small>}
                     </span>

@@ -96,12 +96,15 @@ describe("text", () => {
     ["str", "dex", "con", "int", "fai", "cha"].forEach((k) => has(`ui.short.${k}`));
     ["standing", "standingTip"].forEach((k) => expect(list(`ui.${k}`).length).toBe(4));
     PROMISE_IDS.forEach((k) => has(`vow.${k}`));
+    ["beast", "dead", "great", "owed", "frenzy", "way"].forEach((k) => has(`ui.suits.${k}`));
+    ["wound", "corruption", "loyalty", "days", "rep"].forEach((k) => has(`ui.cost.${k}`));
+    ["ui.canDo", "ui.lastForm.0", "ui.lastForm.1", "fightUi.with", "ui.sideBySide", "ui.beside"].forEach(has);
     MOOD_IDS.forEach((k) => has(`mood.${k}`));
     Object.keys(PATH).forEach((k) => has(`path.${k}`));
     Object.values(BANNERS).forEach((b) => has(`bannerWhen.${b.cond}`));
   });
   it("leaves nothing in a story that nobody would fill in", () => {
-    const known = ["hero", "other", "you", "their", "them", "first", "second", "hand", "guild", "before", "rival"];
+    const known = ["who", "hero", "other", "you", "their", "them", "first", "second", "hand", "guild", "before", "rival"];
     for (const table of [en, tr]) {
       const left = [...JSON.stringify(table.events).matchAll(/\{(\w+)/g)].map((m) => m[1].toLowerCase()).filter((k) => !known.includes(k));
       expect([...new Set(left)]).toEqual([]);

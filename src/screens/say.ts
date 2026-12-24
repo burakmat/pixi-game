@@ -29,7 +29,8 @@ export function moveDoes(id: string, atk: number): string {
       case "hit": return [t("does.hit", { n: Math.max(1, Math.round(atk * e.pow)) }), e.pierce && t("does.pierce"), e.execute && t("does.execute", { n: e.execute }), e.drain && t("does.drain", { n: e.drain })].filter(Boolean).join(", ");
       case "push": case "pull": return t(`does.${e.e}`, { n: e.n });
       case "set": return t(`does.set${e.on === "self" ? "Self" : ""}`, { what: low(t(`status.${e.s}.0`)), n: e.n });
-      case "heal": case "shield": return t(`does.${e.e}${mine && m.aim !== "ally" ? "Self" : ""}`, { n: Math.round(e.pct * 100) });
+      case "heal": case "shield": if (e.on === "all") return t("does.shieldAll", { n: Math.round(e.pct * 100) });
+        return t(`does.${e.e}${mine && m.aim !== "ally" ? "Self" : ""}`, { n: Math.round(e.pct * 100) });
       case "raise": case "pay": return t(`does.${e.e}`, { n: Math.round(e.pct * 100) });
       case "ward": return t(`does.ward${e.on === "self" ? "Self" : ""}`);
       case "again": return t(e.on === "self" ? "does.again" : "does.againOther");

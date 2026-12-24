@@ -4,7 +4,7 @@ import { KITS, ORIGIN_KIT } from "../content/moves";
 import { CLASS, SKILL_TREE } from "../content/people";
 import { ORIGINS, packFace, unpackFace, type FaceBits, type OriginId } from "../pixel/face";
 import type { BattleSetup } from "./battle";
-import { growing } from "./kit";
+import { growing, kitOf } from "./kit";
 import { log } from "./log";
 import { addBond, autoSpend, BLACK_LEG, growStats, isKeeper, KEEPER, LEVEL_XP, openSkillTier, POINTS_PER_LEVEL, warm } from "./people";
 import type { Adventurer, Game, Quest, RaceId } from "./types";
@@ -115,7 +115,7 @@ export function learnFrom(g: Game, id: string): boolean {
 }
 /** What you do, as you do it now. */
 export const heirloom = (g: Pick<Game, "roster">): string => { const k = keeperOf(g); const m = growing(k, 1); return k.deep?.find((d) => d.startsWith(`${m}~`)) ?? m; };
-export const mayHand = (g: Game, a: Adventurer) => still(g, "hand") && !g.flags.handed && !isKeeper(a) && !a.learned;
+export const mayHand = (g: Game, a: Adventurer) => still(g, "hand") && !g.flags.handed && !isKeeper(a) && !a.learned && !kitOf(a).some((m) => m.split("~")[0] === heirloom(g).split("~")[0]);
 /** Once, and to one person. It goes wherever they go. */
 export function handOn(g: Game, id: string): boolean {
   const a = g.roster.find((x) => x.id === id);

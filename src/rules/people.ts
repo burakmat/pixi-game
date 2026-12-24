@@ -138,7 +138,6 @@ export function partyMods(a: Adventurer, party: Adventurer[], g: Pick<Game, "hun
   for (const other of party) {
     if (other.id === a.id) continue;
     if (paired(a, other)) addMods(out, { dmgPct: 8, armor: 4 });
-    else if (bondOf(g, a.id, other.id) >= BOND_FRIEND) addMods(out, { dmgPct: 4 });
   }
   if (party.length === 1) addMods(out, { dmgPct: out.soloPct ?? 0, hpPct: out.soloPct ?? 0 });
   return out;

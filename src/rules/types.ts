@@ -83,7 +83,9 @@ export interface Adventurer {
   drilled?: number;
   /** Whose people they were until last week. */
   from?: RivalId;
-  /** A move somebody showed them. Only the keeper learns this way. */
+  /** How their own story ended: the first way, or the second. */
+  ended?: 1 | 2;
+  /** A move somebody showed them. */
   learned?: string;
   /** Nights at home with nothing to do. Mending and the yard are something to do. */
   idle?: number;
@@ -121,6 +123,8 @@ export interface Quest {
   title: number;
   level: number;
   days: number;
+  /** So many it would have been, without somebody who knows a shorter way. */
+  far?: number;
   enemies: string[];
   gold: number;
   xp: number;

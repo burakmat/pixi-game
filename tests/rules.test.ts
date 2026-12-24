@@ -17,7 +17,7 @@ import { agentBack, beacons, bright, drill, grow, hillsCall, kindle, mount, spy,
 import { promise, settle } from "../src/rules/promises";
 import { answer, isOpen, light } from "../src/rules/story";
 import { canEndDay, endDay, finishBattle, newGame, payroll, send, sitWith, threatPerDay } from "../src/rules/days";
-import { castEvent, partyOf, resolveEvent } from "../src/rules/events";
+import { askCost, asks, castEvent, choiceOpen, opener, partyOf, resolveEvent } from "../src/rules/events";
 import { askingPrice, cleanse, saleValue, shopPrice, dismiss, equip, hire, turnHollow } from "../src/rules/guild";
 import { makeAdventurer, BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, ownMods, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
 import { bossQuest, makeItem, makeQuest, partyLimit, raiseHills, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
@@ -440,7 +440,7 @@ describe("story", () => {
   }, 60_000);
   it("never leaves you without a choice you can make", () => {
     // A roll is always possible where somebody is sure to be there to make it.
-    const free = (e: EventDef) => e.choices.some((c) => !c.gold && !c.embers && !c.cls && (!c.check || e.hero || ["road", "delve"].includes(e.at)) && !c.needs && !c.unless);
+    const free = (e: EventDef) => e.choices.some((c) => !c.gold && !c.embers && !c.cls && (!c.check || e.hero || ["road", "delve"].includes(e.at)) && !c.needs && !c.unless && !asks(c));
     expect(Object.keys(EVENTS).filter((k) => !free(EVENTS[k]))).toEqual([]);
   });
   it("survives a keeper who says anything to anyone", () => {
@@ -976,12 +976,65 @@ describe("events", () => {
         if (needs) g.flags[needs] = 1;
         for (const o of ORIGINS) g.flags[`origin:${o}`] = 1;
         if (id === "wishRaise") g.fallen.push({ who: g.roster.splice(g.roster.indexOf(hero), 1)[0], day: 3, cause: "battle" });
+        const c = def.choices[i];
+        const one = g.roster[1];
+        if (c.race) one.race = c.race;
+        if (c.trait) one.traits.push(c.trait[0]);
+        if (c.deed) one.traits.push(Object.keys(TRAITS).find((k) => TRAITS[k].earned === c.deed)!);
+        if (c.stat) one.stats[c.stat[0]] = 30;
         const r = resolveEvent(g, i);
         expect(r, `${id} choice ${i}`).toBeTruthy();
         const raids = [...def.choices[i].win, ...(def.choices[i].lose ?? [])].some((e) => e.k === "raid");
         if (def.at !== "delve") expect(g.pending.length, `${id} choice ${i}`).toBe(raids ? 1 : 0);
       });
     }
+  });
+  it("asks for somebody in particular only when they are there, never for you, and never for nothing", () => {
+    let n = 0;
+    for (const [id, def] of Object.entries(EVENTS)) def.choices.forEach((c, i) => {
+      if (!asks(c)) return;
+      n++;
+      for (const x of c.trait ?? []) expect(TRAITS[x], x).toBeDefined();
+      expect(c.check, id).toBeUndefined();
+      const g = fresh(3);
+      const q = g.board[0];
+      g.active = [q];
+      q.party = [KEEPER, others(g)[0].id, others(g)[1].id];
+      const [you, a, b] = partyOf(g, q);
+      for (const x of [you, a, b]) Object.assign(x, { race: "human", traits: [], stats: { ...x.stats, con: 1, fai: 1, dex: 1 } });
+      Object.assign(q, { started: 1, arrives: 2 });
+      const p = (g.pending[0] = def.at === "delve" ? { t: "delve", questId: q.id, depth: 1, gold: 0, xp: 0, items: [], event: id, hero: a.id, seen: [] } : { t: "event", event: id, hero: a.id, questId: q.id });
+      const fit = (x: typeof a) => { if (c.race) x.race = c.race; if (c.trait) x.traits.push(c.trait[0]); if (c.deed) x.traits.push(c.deed === "deed" ? "held" : "limp"); if (c.stat) x.stats[c.stat[0]] = c.stat[1]; };
+      fit(you);
+      expect([choiceOpen(g, p, c), resolveEvent(g, i)], id).toEqual([false, undefined]);
+      fit(b);
+      expect(opener(g, p, c)!.who.id).toBe(b.id);
+      const cost = askCost(g, p, c, b);
+      expect(cost.length, id).toBeGreaterThan(0);
+      b.wounds = a.wounds = 5;
+      const was = [a.wounds, b.wounds, b.corruption];
+      expect(resolveEvent(g, i)!.hero).toBe(b.id);
+      const dark = cost.find((x) => x.k === "corruption");
+      if (dark) expect(b.corruption - was[2], id).toBe(dark.n);
+      if (cost.some((x) => x.k === "wound")) expect(b.wounds, id).toBeGreaterThan(a.wounds);
+    });
+    expect(n).toBe(14);
+  });
+  it("remembers how somebody's own story ended in the last thing they can do", () => {
+    const g = fresh(5);
+    const a = others(g).find((x) => x.cast)!;
+    const last = kitOf(a).at(-1)!;
+    const pow = (id: string) => MOVES[id].does.reduce((n, e) => n + ("pow" in e ? e.pow : "pct" in e && e.e !== "pay" ? e.pct : 0), 0);
+    for (const i of [0, 1]) {
+      const h = structuredClone(g);
+      h.pending = [{ t: "event", event: `${a.cast}End`, hero: a.id }];
+      resolveEvent(h, i);
+      const now = kitOf(h.roster.find((x) => x.id === a.id)!);
+      expect([now.length, now.at(-1)]).toEqual([kitOf(a).length, `${last}~${["theirs", "alone"][i]}`]);
+      delete h.roster.find((x) => x.id === a.id)!.ended;
+      expect(decode(encode(h))!.roster.find((x) => x.id === a.id)!.ended).toBe(i + 1);
+    }
+    for (const id in KITS) { const k = KITS[id].at(-1)!; expect(pow(`${k}~theirs`), k).toBeCloseTo(pow(k) + 0.1); expect(pow(`${k}~alone`), k).toBeCloseTo(pow(k) * 1.2); }
   });
   it("finds nobody to be about when nobody fits", () => {
     expect(castEvent(fresh(), "wedding", fresh().roster)).toBeUndefined();

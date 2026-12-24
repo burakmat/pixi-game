@@ -779,7 +779,7 @@ function perform(b: Battle, u: Unit, id: string, to: number, tiles: number[], ou
     const all = on.map((k) => unitAt(b, k)).filter((v): v is Unit => !!v && v !== u && (m.ground ? true : v.side !== u.side) && !(v.door && v.side === u.side && u.side === 0));
     return m.area === "bolt" ? all.slice(0, 1) : all;
   };
-  const friends = (e: Effect & { on?: string }) => (e.on === "self" ? [u] : m.area === "party" || m.aim === "self" ? b.units.filter((v) => v.side === u.side && !v.door) : target ? [target] : [u]);
+  const friends = (e: Effect & { on?: string }) => (e.on === "self" ? [u] : e.on === "all" || m.area === "party" || m.aim === "self" ? b.units.filter((v) => v.side === u.side && !v.door) : target ? [target] : [u]);
   let hit = foes();
   for (const e of m.does) {
     switch (e.e) {
@@ -1490,7 +1490,7 @@ function value(b: Battle, u: Unit, id: string, to: number, from: number): number
   const mine = m.area === "party" || m.aim === "self" ? heroes(b) : [to === from ? u : unitAt(b, to)].filter((v): v is Unit => !!v);
   let s = 0;
   for (const e of m.does) {
-    const on = "on" in e && e.on === "self" ? [u] : mine;
+    const on = "on" in e && e.on === "self" ? [u] : "on" in e && e.on === "all" ? heroes(b) : mine;
     if (e.e === "hit") for (const v of hit) {
       const n = worth(b, u, v, id, e.pow, from).n;
       s += Math.min(n, v.hp + v.shield) * (v.mark || v.lead ? 1.5 : v.boss ? 1.1 : 1) + (n >= v.hp + v.shield ? v.atk * 1.6 + 3 : 0) + (e.drain ? Math.min(u.maxHp - u.hp, n * 0.5) * 0.6 : 0);

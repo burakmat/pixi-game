@@ -59,7 +59,7 @@ export const does = {
   hit: "{n} hasar", pierce: "zırhı tanımaz", drain: "hasarın %{n} kadarı kendisine can olur", execute: "canı %40'ın altındakine %{n} fazla",
   push: "{n} kare iter", pull: "{n} kare yakına çeker",
   set: "{n} tur {what}", setSelf: "kendisi {n} tur {what}",
-  heal: "canın %{n} kadarını iyileştirir", healSelf: "kendi canının %{n} kadarını iyileştirir", shield: "canın %{n} kadarı değerinde kalkan", shieldSelf: "kendine, canının %{n} kadarı değerinde kalkan", raise: "düşeni %{n} canla geri getirir",
+  heal: "canın %{n} kadarını iyileştirir", healSelf: "kendi canının %{n} kadarını iyileştirir", shield: "canın %{n} kadarı değerinde kalkan", shieldAll: "seninkilerin hepsine, canlarının %{n} kadarı değerinde kalkan", shieldSelf: "kendine, canının %{n} kadarı değerinde kalkan", raise: "düşeni %{n} canla geri getirir",
   ward: "sıradaki darbeyi savuşturan bir muska", wardSelf: "kendine bir muska", again: "bir hamle daha yapabilir", againOther: "ona bir hamle daha verir", clear: "üstündeki bütün dertleri alır", fleet: "yeniden yürüyebilir", fleetSelf: "yeniden yürüyebilir",
   fire: "{n} tur yanan bir ateş bırakır", lay: { pit: "bir çukur açar", wall: "{n} tur duran bir barikat kurar", stone: "{n} tur duran bir mezar taşı diker", trap: "bir tuzak bırakır", thorn: "{n} tur kalan dikenler bırakır", lamp: "{n} tur yanan bir fener bırakır" },
   leap: "oraya sıçrar", swap: "onunla yer değiştirir", ember: "bir kor geri verir", pay: "kendi canının %{n} kadarına mal olur", cool: "öteki hamleleri {n} tur erken hazır olur", call: "{n} kişi daha çağırır", given: "kendini feda edersin, o da seninle söner. Gece biter",
@@ -79,7 +79,7 @@ export const fightUi = {
   steps: "{n} adım", armor: "yakın darbelerden %{n} az", dodge: "ok ve büyüden %{n} az", shield: "{n} kalkan",
   smart: { near: "En yakındakine gider", alone: "Yalnız duranın üstüne gider", frail: "En çelimsize gider", hurt: "En ağır yaralıya gider", door: "Kapıya gider" },
   lastOfThese: "Bunların sonuncusu bu. Arkalarında dahası var.",
-  flanked: "iki yandan", who: "Sıra kimde?", where: "{move}: yerini seç", onSelf: "{move}: ışıklı kareye bas", whoMend: "Kimin ihtiyacı var?", whoAgain: "Kim bir daha oynasın?", whoDrink: "Kim içsin?", doneAll: "Herkes hamlesini yaptı", noTarget: "Menzilde kimse yok",
+  flanked: "iki yandan", with: "{name'le}", who: "Sıra kimde?", where: "{move}: yerini seç", onSelf: "{move}: ışıklı kareye bas", whoMend: "Kimin ihtiyacı var?", whoAgain: "Kim bir daha oynasın?", whoDrink: "Kim içsin?", doneAll: "Herkes hamlesini yaptı", noTarget: "Menzilde kimse yok",
   class: { warrior: "Bir savaşçının yanından kimse yürüyüp geçemez.", mage: "Yerinden kıpırdamamış büyücü %25 daha sert vurur.", cleric: "Rahibin yanında duran her tur biraz iyileşir.", rogue: "Düzenbaz vurduktan sonra yine yürüyebilir. Birini öldürürse adımları tazelenir." },
   stillTurn: "{n} kişinin hamlesi var. Bitsin mi?", begin: "Başla",
 };
@@ -141,6 +141,8 @@ export const turn: Record<string, [string, string]> = {
   heavy: ["Daha kalın", "Geçmek zorlaşır."],
   warm: ["Hâlâ sıcak", "Koynunda taşınmış."],
   cheap: ["Daha ucuza", "Artık neredeyse bedava."],
+  theirs: ["Ötekiler için", "Ayakta kim varsa ona da pay düşer."],
+  alone: ["Olanca gücüyle", "Geriye bir şey saklamaz, bir şey de kalmaz."],
   reach: ["Bir adım öteden", "Artık dokunması gerekmez."],
 };
 /** İçeri nasıl girilir: adı, ne yaptığı ve bedeli. */

@@ -29,9 +29,9 @@ export const origin: Record<string, { name: string; said: string; was: string; s
 };
 /** What you still have, one of two at 4, at 8 and at 12. */
 export const still = {
-  way: ["I know a shorter way", "You may go on jobs of two nights, and with you they take one."],
+  way: ["I know a shorter way", "You may go on jobs two days away, and with you they take one."],
   tell: ["Sit down and tell it", "Whoever goes without you learns as much as if you had gone."],
-  seen: ["I have seen this before", "When you are there, the most dangerous of them loses the first turn. A great enemy is only Weakened."],
+  seen: ["I have seen this before", "When you are there, the strongest of them loses the first turn. A great enemy does not, and if it is alone it is only Weakened."],
   listen: ["Listen to me first", "The other ways in ask three less of whoever goes first, with you or without you."],
   now: ["I will not wait", "What you are known for is ready in the first round, and not in the third."],
   hand: ["Hand it on", "On an evening, one person learns {move} from you, and keeps it. You can do this once."],

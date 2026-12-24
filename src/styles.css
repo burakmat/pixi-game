@@ -299,6 +299,7 @@ em.hot { background: var(--ember); color: #35110a; }
 .mini > i { position: absolute; top: 1.4rem; left: 0; right: 0; font-style: normal; background: #120d16cc; }
 .mini .idle { position: absolute; top: .1rem; right: .1rem; display: flex; align-items: center; gap: .1rem; padding: 0 .2rem; font: 700 .8rem/1.1rem var(--ui); color: #ffd070; background: #120d16cc; }
 .mini .lv { position: absolute; top: .15rem; left: .15rem; min-width: 1.1rem; background: #120d16; font-size: .82rem; }
+.mini .fit { position: absolute; top: .15rem; right: .15rem; padding: .1rem; line-height: 0; background: #120d16; }
 .mini.on { transform: translateY(-.3rem); box-shadow: 0 0 0 .18rem var(--ember); }
 .side { grid-column: 2; grid-row: 2 / 4; padding: .6rem .5rem; overflow-y: auto; display: flex; flex-direction: column; gap: .6rem; scrollbar-width: thin; }
 .quest-list { display: grid; gap: .15rem; }

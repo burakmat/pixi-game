@@ -11,7 +11,7 @@ import { COMPANY } from "../content/company";
 import { please } from "./outside";
 import { promise } from "./promises";
 import { MOODS } from "../content/promises";
-import { CLASS } from "../content/people";
+import { CLASS, TRAITS } from "../content/people";
 import { RARITY } from "../content/items";
 import { emberMax, equip, log, rosterCap, turnHollow } from "./guild";
 
@@ -133,10 +133,39 @@ export function checkDc(g: Game, p: EventPending | DelvePending, c: Choice): num
 }
 export const checkOdds = (bonus: number, dc: number) => Math.max(5, Math.min(95, (21 + bonus - dc) * 5));
 
+/** What only somebody in particular can do. */
+export const asks = (c: Choice) => !!(c.race || c.trait || c.stat || c.deed);
+/** Who that would be, and what it is about them. Never you: you have your own. */
+export function opener(g: Game, p: EventPending | DelvePending, c: Choice): { who: Adventurer; why: string } | undefined {
+  const q = p.questId ? g.active.find((x) => x.id === p.questId) : undefined;
+  const from = (q ? partyOf(g, q) : home(g)).filter((a) => !isKeeper(a));
+  if (c.stat) {
+    const [k, n] = c.stat;
+    const who = from.filter((a) => a.stats[k] >= n).sort((x, y) => y.stats[k] - x.stats[k])[0];
+    return who && { who, why: k };
+  }
+  for (const who of from) {
+    const why = c.race ? (who.race === c.race ? c.race : undefined) : who.traits.find((x) => (c.trait ? c.trait.includes(x) : TRAITS[x]?.earned === c.deed));
+    if (why) return { who, why };
+  }
+  return undefined;
+}
+/** Deeper rooms pay more and hurt more. */
+const depthOf = (g: Game, p: EventPending | DelvePending) => (p.t === "delve" ? 1 + (p.depth - 1) * 0.3 + (g.active.find((x) => x.id === p.questId)?.level ?? 1) * 0.12 : 1);
+const soak = (a: Adventurer, n: number) => (n > 0 ? n * (1 + (ownMods(a).corruptPct ?? 0) / 100) : n);
+/** What it takes, before it is taken. */
+export function askCost(g: Game, p: EventPending | DelvePending, c: Choice, who: Adventurer): { k: string; n: number }[] {
+  return c.win.flatMap((e): { k: string; n: number }[] =>
+    e.k === "wound" && e.n > 0 ? [{ k: e.k, n: Math.round(e.n * Math.min(1.8, depthOf(g, p))) }]
+    : e.k === "corruption" && e.n > 0 ? [{ k: e.k, n: Math.round(soak(who, e.n)) }]
+    : (e.k === "loyalty" || e.k === "rep") && e.n < 0 ? [{ k: e.k, n: -e.n }]
+    : e.k === "days" && e.n > 0 ? [{ k: e.k, n: e.n }] : []);
+}
 export function choiceOpen(g: Game, p: EventPending | DelvePending, c: Choice): boolean {
   if ((c.needs && !g.flags[c.needs]) || c.unless?.some((f) => g.flags[f])) return false;
   if (c.origin && p.questId && !g.active.find((x) => x.id === p.questId)?.party.includes(KEEPER)) return false;
   if ((c.gold ?? 0) > g.gold || (c.embers ?? 0) > g.embers) return false;
+  if (asks(c) && !opener(g, p, c)) return false;
   // With nobody home there is nobody to try it.
   if (c.check && !checker(g, p, c.check.stat)) return false;
   if (c.cls) {
@@ -157,6 +186,7 @@ export function resolveEvent(g: Game, index: number): EventResult | undefined {
     g.embers -= c.embers;
     result.changes.push({ k: "embers", n: -c.embers });
   }
+  if (asks(c)) result.hero = p.hero = opener(g, p, c)!.who.id;
   if (c.check) {
     const who = checker(g, p, c.check.stat)!;
     const die = int(g, 1, 20);
@@ -187,7 +217,11 @@ export function resolveEvent(g: Game, index: number): EventResult | undefined {
     result.changes.push({ k: "clue", id });
   }
   // How their own story ended is remembered, for one line on another night.
-  if (p.event.endsWith("End")) g.flags[`end:${p.event.slice(0, -3)}`] = index + 1;
+  if (p.event.endsWith("End")) {
+    g.flags[`end:${p.event.slice(0, -3)}`] = index + 1;
+    const a = g.roster.find((x) => x.id === p.hero);
+    if (a) a.ended = index ? 2 : 1;
+  }
   // "Not now" is not "no". They will find another evening.
   if (p.event.endsWith("Ask") && index === 1) {
     g.seen = g.seen.filter((x) => x !== p.event);
@@ -231,8 +265,7 @@ function people(g: Game, p: EventPending | DelvePending, who: Who): Adventurer[]
 
 function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResult) {
   const quest = p.questId ? g.active.find((x) => x.id === p.questId) : undefined;
-  // Deeper rooms pay more and hurt more.
-  const deep = p.t === "delve" ? 1 + (p.depth - 1) * 0.3 + (quest?.level ?? 1) * 0.12 : 1;
+  const deep = depthOf(g, p);
   switch (e.k) {
     case "gold": {
       const n = Math.round(e.n * deep * (p.t === "event" && e.n > 0 ? 1 + g.day / 30 : 1));
@@ -263,10 +296,14 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       for (const a of people(g, p, e.who)) warm(a, e.n);
       r.changes.push({ k: "loyalty", n: e.n, who: nameFor(g, p, e.who) });
       break;
-    case "corruption":
-      for (const a of people(g, p, e.who)) taint(a, a.corruption + (e.n > 0 ? e.n * (1 + (ownMods(a).corruptPct ?? 0) / 100) : e.n));
-      r.changes.push({ k: "corruption", n: e.n, who: nameFor(g, p, e.who) });
+    case "corruption": {
+      const all = people(g, p, e.who);
+      // One person's is said as it was. Among several it is what there was of it in the room.
+      const n = all.length === 1 ? Math.round(soak(all[0], e.n)) : e.n;
+      for (const a of all) taint(a, a.corruption + soak(a, e.n));
+      r.changes.push({ k: "corruption", n, who: nameFor(g, p, e.who) });
       break;
+    }
     case "wound":
       for (const a of people(g, p, e.who)) a.wounds = Math.max(0, Math.min(maxHp(a) - 1, a.wounds + Math.round((maxHp(a) * e.n * Math.min(1.8, deep)) / 100)));
       r.changes.push({ k: "wound", n: Math.round(e.n * Math.min(1.8, deep)), who: nameFor(g, p, e.who) });
