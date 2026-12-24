@@ -198,8 +198,8 @@ export function resolveEvent(g: Game, index: number): EventResult | undefined {
     const dc = checkDc(g, p, c);
     result.roll = { who: who.id, die, bonus, dc, stat: c.check.stat };
     result.win = die === 20 || (die !== 1 && die + bonus >= dc);
-    // Whoever tried it is the one it happens to.
-    result.hero = p.hero = who.id;
+    // Whoever tried it is the one it happens to, unless it is about somebody who is not here to try.
+    if (!c.win.some((e) => e.k === "redeem")) result.hero = p.hero = who.id;
   }
   const effects = result.win ? c.win : (c.lose ?? []);
   if (p.t === "event") g.pending.shift();

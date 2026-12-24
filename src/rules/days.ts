@@ -1,5 +1,5 @@
 import { askAgain, passOver } from "./passed";
-import { buryWith, gave, petition } from "./pleas";
+import { buryWith, gave, keptBy, petition } from "./pleas";
 import { pleaOf } from "../content/pleas";
 import { CAST, FIRST_CLERIC, FIRST_WARRIOR } from "../content/cast";
 import { EVENTS } from "../content/events";
@@ -268,7 +268,7 @@ function emptyPlace(g: Game) {
   const other = friend(f.who);
   const weapon = g.stash.find((i) => i.uid === f.weapon);
   if (weapon) g.flags.theirs = 1;
-  if (weapon && other && canWear(other, weapon)) g.flags.heir = 1;
+  if (weapon && other && canWear(other, weapon) && !keptBy(other, "weapon")) g.flags.heir = 1;
   g.pending.push({ t: "event", event: "emptyPlace", hero: f.who.id, other: other?.id });
 }
 /** Something that happens to the house, and to nobody in particular. */

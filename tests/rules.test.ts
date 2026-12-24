@@ -1384,6 +1384,25 @@ describe("what your people ask of you", () => {
     expect(became(g, a, false).map((x) => x.k)).toEqual(["grave.blade0"]);
     expect(g.fallen.find((f) => f.who.id === a.id)!.who.gear.weapon!.uid).toBe(uid);
   });
+  it("and comes back with them, if they are called back", () => {
+    const { g, a } = asking("blade");
+    resolveEvent(g, 0);
+    const uid = a.gear.weapon!.uid;
+    turnHollow(g, a);
+    const f = g.fallen.find((x) => x.who.id === a.id)!;
+    f.who.gear = { weapon: g.hollows.pop()!.gear.weapon };
+    let back = 0;
+    for (let seed = 1; seed < 12; seed++) {
+      const x = structuredClone(g);
+      Object.assign(x, { rng: seed, embers: 3, pending: [{ t: "event", event: "laidToRest", hero: a.id }] });
+      const won = resolveEvent(x, 1)!.win;
+      const them = x.roster.find((y) => y.id === a.id);
+      expect([!!them, x.fallen.some((y) => y.who.id === a.id)]).toEqual([won, !won]);
+      if (won) back++;
+      if (them) expect(them.gear.weapon!.uid).toBe(uid);
+    }
+    expect(back).toBeGreaterThan(0);
+  });
   it("is what is said of them afterwards, and never more than two things", () => {
     const g = fresh(4);
     const [a, b] = others(g);

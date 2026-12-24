@@ -219,6 +219,7 @@ What was done in the year is on the sheet for that night as things that can be s
 
 ## Between runs
 
-The best adventurer of a guild that got past day 10 comes back in the next run as "the landlord before
-you", the Hollow of day 13, with the same name, face and weapon. Nothing else carries over: a new run
+The keeper of a house that was lost, or the best adventurer of one that was not, if it got past day 10,
+comes back in the next run as "the landlord before you", the Hollow of day 13, with the same name, face
+and weapon. Nothing else carries over: a new run
 should be won by playing better, not by having played longer.
