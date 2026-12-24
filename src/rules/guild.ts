@@ -2,11 +2,12 @@ import { BANNERS, ITEMS } from "../content/items";
 import { SKILL_TREE } from "../content/people";
 import { ROOMS } from "../content/world";
 import { AGENT, NODE, REP_LEVELS } from "../content/guild";
-import { originOf, others } from "./keeper";
+import type { KeepId } from "../content/keeper";
+import { keeperOf, originOf, others } from "./keeper";
 import { guildLevel, has } from "./lodge";
 import { SCOUT, TEACHER, TRADER } from "../content/staff";
 import { rankOf } from "./company";
-import { openDeep } from "./kit";
+import { openDeep, openStill } from "./kit";
 import { log } from "./log";
 import { standsBy } from "./outside";
 import { autoSpend, cleanest, hireCost, isKeeper, openPath, openSkillTier, raise } from "./people";
@@ -143,6 +144,12 @@ export function deepen(g: Game, id: string, move: string): boolean {
   const a = find(g, id);
   if (!a || !openDeep(a)?.includes(move)) return false;
   (a.deep ??= []).push(move);
+  return true;
+}
+export function remember(g: Game, k: KeepId): boolean {
+  const a = keeperOf(g);
+  if (!openStill(a)?.includes(k)) return false;
+  (a.still ??= []).push(k);
   return true;
 }
 /** Worth more than what they have on. That is all anybody asks who has to choose for ten others. */

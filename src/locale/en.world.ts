@@ -109,7 +109,7 @@ export const world = {
     won_shared: "The watch was shared out. {guild} saw the morning.", won_loosed: "It was given back to its owner. {guild} saw the morning.",
     quest: "{title}: done. {name} led.", failed: "{title}: it went badly for {name}'s party.",
     founded: "{guild} lit a fire on the road out of Harl.", joined: "{name} joined the guild.", left: "{name} left for good.", came: "{name} came to stay.", poached: "{name} went over to the Red Wolf.", promoted: "{who} was given better things to work with: {rank}.", prize: "The Crown counted the guilds. Place {place}.", ringWon: "Won in the ring at Harl, against {rival}.", ringLost: "Lost in the ring at Harl, to {rival}.", dismissed: "{name} was let go.", fell: "{name} fell in {region}.", turned: "{name} walked into the dark and did not come back.",
-    beside: "{name} and {friend} walk beside each other now.", unbeside: "{name} does not walk beside anybody now.",
+    beside: "{name} and {friend} walk beside each other now.", handed: "{name} can do something now that only you could.", unbeside: "{name} does not walk beside anybody now.",
     held: "{name} was held to the fire until morning, and stayed.", returned: "{name} came home.", freed: "{name} was laid to rest.", named: "What {name} carries has a name now: {named}.", avenged: "What killed {name} has been found, and ended.", vengeful: "{name} swore to avenge {friend}.", unpaid: "Nobody was paid.", omen: "{boss} was sighted.",
     boss: "{boss} was defeated.", lost: "{region} went dark.", reclaimed: "{region} was taken back.", built: "Work on the hall: {room}.", won: "Morning came. {guild} had kept the fire.", siege: "The hearth went out.", ruin: "The guild broke up. There was no money left to keep the fire.",
   },

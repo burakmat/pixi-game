@@ -10,7 +10,7 @@ import { agent, beacons, door, drink, guildEvents, led, outcome, tree, trophy, u
 import { houseEvents, mood, path, vow } from "./en.house";
 import { events } from "./en.events";
 import { area, coach, does, fightUi, ground, mod, move, status, turn, entry } from "./en.fight";
-import { chat, face, opening, origin, originLines } from "./en.keeper";
+import { chat, face, opening, origin, originLines, still } from "./en.keeper";
 import { aim, hills, jobs } from "./en.quests";
 import { story, storyEvents } from "./en.story";
 import { world } from "./en.world";
@@ -67,7 +67,7 @@ export const en = {
     ...guildUi,
     hpTip: "Heals about {n}% a day at home.", xpTip: "{n} more to the next level.", xpTop: "Nothing left to teach them.",
     health: "Health", experience: "Experience", loyalty: "Loyalty", corruption: "Corruption", lv: "Level {n}", abilities: "Abilities", points: "{n} to spend", raise: "Raise {stat}", gear: "Gear", emptySlot: "No {slot}", takeOff: "Take off", nothingFits: "Nothing in the stash fits.",
-    skills: "Skills", pickPath: "Their calling parts here. Whichever way they go, they stay on it.", master: "At level {n}: {what}", daysLeft: "{n} {n|day|days}", knackAt: "At {n} of their own", knackNow: "Their own: {n}", pickDeep: "They have done this a thousand times. Say what it turns into. It stays that way.", pickSkill: "Pick one. The other is gone for good.", friends: "Friends", noFriends: "Nobody close yet. Send them out together.", sworn: "Beside them", friend: "Friends", know: "Getting on", sideBySide: "{a} and {b}, side by side", beside: "{a} and {b} came in together last night, and sat down on the same side of the table. Nobody asked.", swornTip: "8% more damage and 4% off blows, when both are there. Once a fight, one takes a killing blow for the other. Once a fight they strike together, if that finishes somebody within two steps of the other.", friendTip: "4% more damage when they fight together.", knowTip: "Not friends yet.",
+    skills: "Skills", pickPath: "Their calling parts here. Whichever way they go, they stay on it.", master: "At level {n}: {what}", daysLeft: "{n} {n|day|days}", knackAt: "At {n} of their own", knackNow: "Their own: {n}", pickStill: "You had this before anybody made a song of it. Say which of the two it was.", pickDeep: "They have done this a thousand times. Say what it turns into. It stays that way.", pickSkill: "Pick one. The other is gone for good.", friends: "Friends", noFriends: "Nobody close yet. Send them out together.", sworn: "Beside them", friend: "Friends", know: "Getting on", sideBySide: "{a} and {b}, side by side", beside: "{a} and {b} came in together last night, and sat down on the same side of the table. Nobody asked.", swornTip: "8% more damage and 4% off blows, when both are there. Once a fight, one takes a killing blow for the other. Once a fight they strike together, if that finishes somebody within two steps of the other.", friendTip: "4% more damage when they fight together.", knowTip: "Not friends yet.",
     pay: "Pay",
     cleanse: "Burn it out", cleanseTip: "Spend one ember to take away {n} corruption.", dismiss: "Let go", dismissSure: "Say goodbye?",
     stashText: "Give gear to people on their own page.", stashEmpty: "Empty. Quests, delves and the smith fill it.", sellFor: "Sell for {n}", noFallen: "Nobody yet. Keep it that way.", isHollow: "Out there, wearing their own face", didLeave: "Left on day {day}", atRest: "Laid to rest", didFall: "{region}, day {day}",
@@ -150,6 +150,6 @@ export const en = {
   ...world,
   story,
   cast,
-  talk, opening, face, origin, chat,
+  talk, opening, face, origin, chat, still,
   events: weave(cast, { ...events, ...storyEvents, ...companyEvents, ...houseEvents, ...guildEvents }, originLines),
 };

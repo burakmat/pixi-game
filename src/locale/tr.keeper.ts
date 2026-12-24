@@ -27,10 +27,19 @@ export const origin: Record<string, { name: string; said: string; was: string; s
   fiddler: { name: "Kemancı", said: "\"Düğünlerde çalardım.\"", was: "Sonra öteki şeyde de. Bir odanın havası ne zaman bozulacak, anlarsın.", style: "Hamle dağıtır. Bir kıta daha çalar, en sert vuran iki kez vurur.", gift: "İçinde müzik olan evden insan zor ayrılır. Sadakat kendiliğinden artar" },
   sellsword: { name: "Kiralık kılıç", said: "\"Kılıcımı kiraya verirdim. Büyük bir kılıçtı.\"", was: "Babanın demirhanesinden boyuna uzun gelen bir kılıçla çıktın. Birkaç yıla kalmadı, uzun gelmez oldu.", style: "Önde durur, geniş savurur. Üçüne birden yetişir, ötekileri de harekete geçirir." },
 };
+/** Hâlâ sende olan: 4, 8 ve 12. seviyede ikisinden biri. */
+export const still = {
+  way: ["Kestirmeyi biliyorum", "İki gecelik işlere de gidebilirsin. Sen varsan bir gece sürer."],
+  tell: ["Otur da anlatayım", "Sensiz gidenler, yanlarındaymışsın gibi öğrenir."],
+  seen: ["Bunu daha önce gördüm", "Sen oradaysan en tehlikelileri ilk turunu kaçırır. Büyük düşmanlar yalnızca Güçsüz kalır."],
+  listen: ["Önce beni dinle", "Öteki giriş yolları, öne geçenden üç puan az ister. Sen olsan da olmasan da."],
+  now: ["Beklemeyeceğim", "Seni sen yapan hamle üçüncü turda değil, ilk turda hazır."],
+  hand: ["Elden ele", "Bir akşam birine {move} öğretirsin, onda kalır. Bunu bir kez yapabilirsin."],
+};
 export const chat = {
-  you: "Sen", ask: { mood: "Nasılsın, idare ediyor musun?", aeris: "Aeris hakkında ne düşünüyorsun?", teach: "Şunu nasıl yaptığını göster", sit: "Yanında biraz otur", book: "Deftere bak" },
+  you: "Sen", ask: { mood: "Nasılsın, idare ediyor musun?", aeris: "Aeris hakkında ne düşünüyorsun?", teach: "Şunu nasıl yaptığını göster", hand: "Dur, sana bir şey göstereyim", sit: "Yanında biraz otur", book: "Deftere bak" },
   sitTip: "Gecede bir kez. Sana daha çok güvenirler, bir sonraki dövüşte yiyecekleri ilk darbe de boşa gider.",
-  sitDone: "Bu gece zaten biriyle oturdun.", teachTip: "{move}. Bunlardan yalnız birini aklında tutabilirsin.", teachHave: "Bunu artık yapabiliyorsun: {move}.", teachWait: "Sana daha çok güvenmesi gerek. Sadakat {n}, gereken {of}.",
+  sitDone: "Bu gece zaten biriyle oturdun.", handTip: "{move} öğrenir, onda kalır. Bunu bir kez yapabilirsin.", handed: "Üçüncü denemede oluyor. Senin dokuz denemen gerekmişti. Bunu söylemiyorsun.", teachTip: "{move}. Bunlardan yalnız birini aklında tutabilirsin.", teachHave: "Bunu artık yapabiliyorsun: {move}.", teachWait: "Sana daha çok güvenmesi gerek. Sadakat {n}, gereken {of}.",
   bye: "Kendi hâline bırak",
   friend: { goal: "Yapılacak ne var?", work: "İşler nasıl?", night: "O geceden ne hatırlıyorsun?", kirel: "Kirel hakkında ne düşünüyorsun?", better: "Daha iyisi için neye ihtiyacın var?" },
   stranger: { aeris: "\"Bardağımı ben istemeden getirdi,\" diyor. \"Kendisinin içtiğini görmedim. Sen gördün mü?\"", fear: "Gülüyor, sonra pencereye bakıyor. \"Herkes neyden korkarsa,\" diyor. \"Yalnız, sesi biraz yükseldi.\"" },

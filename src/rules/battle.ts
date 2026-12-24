@@ -332,7 +332,15 @@ export function startBattle(s: BattleSetup): Battle {
   for (const u of heroes(b)) if (s.roused?.includes(u.who!)) u.st.roused = 3;
   // What somebody is known for takes a moment to come to.
   for (const u of b.units) if (u.kit.length && MOVES[u.kit.at(-1)!].once) u.cds[u.kit.at(-1)!] = 3;
+  if (s.party.some((a) => a.still?.includes("now"))) { const u = b.units.find((x) => x.who === KEEPER)!; u.cds[u.kit.at(-1)!] = 1; }
   begin(b);
+  if (s.party.some((a) => a.still?.includes("seen"))) {
+    const all = alive(b, 1).sort((x, y) => y.atk - x.atk);
+    const v = all.find((x) => x.enemy && !x.boss && !x.who && (x.mods.stunResist ?? 0) < 60);
+    // The great ones do not freeze for anybody.
+    if (v) afflict(b, v, "stun", 1, []);
+    else if (all[0]) afflict(b, all[0], "weak", 1, []);
+  }
   plan(b);
   return b;
 }

@@ -8,10 +8,11 @@ import { SKILL_LEVELS, SKILL_TREE } from "../content/people";
 import { ANSWERS, CLUES, CLUES_NEEDED, RIGHT_ANSWER, TRAIL } from "../content/story";
 import { act, getState, set, useStore } from "../game/store";
 import { list, low, raw, t } from "../locale";
-import { canWear, cleanse, cleanseBy, deepen, dismiss, equip, learn, rosterCap, saleValue, sell, sellSpare, spare, spendPoint, takePath, tidy, unequip, untidy } from "../rules/guild";
+import { canWear, cleanse, cleanseBy, deepen, dismiss, equip, learn, remember, rosterCap, saleValue, sell, sellSpare, spare, spendPoint, takePath, tidy, unequip, untidy } from "../rules/guild";
 import { BLACK_LEG, cleanest, bondOf, BOND_FRIEND, derive, isKeeper, LEVEL_XP, levelOf, maxHp, mayRaise, paired, openPath, openSkillTier, standing, totalStats, wageOf } from "../rules/people";
-import { openDeep, turnsOf, undecided } from "../rules/kit";
-import { others } from "../rules/keeper";
+import { KEEP_LEVELS, KEEPS } from "../content/keeper";
+import { openDeep, openStill, turnsOf, undecided } from "../rules/kit";
+import { heirloom, others } from "../rules/keeper";
 import { answer, hasClue, isOpen } from "../rules/story";
 import { TRAINING } from "../content/guild";
 import { inYard, train, mayTrain } from "../rules/lodge";
@@ -177,13 +178,15 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
                   return <Tip key={k} content={<SkillText k={k} />}><button type="button" className={has ? "has" : a.skills[i] ? "passed" : ""} aria-disabled={i !== tier} onClick={() => { if (i === tier && act((x) => learn(x, a.id, k))) play("learn"); }}>{t(`skill.${k}`)}</button></Tip>;
                 })}
               </li>
+              {you && i > 0 && <Still a={a} step={i - 1} />}
               {i > 0 && <li className={`turns ${openDeep(a) && (a.deep?.length ?? 0) === i - 1 ? "open" : a.deep?.[i - 1] ? "" : "shut"}`}>
                 <small>{t("ui.lv", { n: DEEP_LEVELS[i - 1] })}</small>
                 {turnsOf(a, i - 1).map((k) => <Tip key={k} content={<MoveText k={k} atk={d.atk} />}><button type="button" className={a.deep?.[i - 1] === k ? "has" : a.deep?.[i - 1] ? "passed" : ""} aria-disabled={!openDeep(a)?.includes(k)} onClick={() => { if (act((x) => deepen(x, a.id, k))) play("learn"); }}><small>{moveName(k)}</small>{moveTurn(k)![0]}</button></Tip>)}
               </li>}
+              {you && i === 2 && <Still a={a} step={2} />}
             </Fragment>)}
           </ol>
-          {undecided(a) && <p className="hint">{t(openPath(a) ? "ui.pickPath" : tier !== undefined ? "ui.pickSkill" : "ui.pickDeep")}</p>}
+          {undecided(a) && <p className="hint">{t(openPath(a) ? "ui.pickPath" : tier !== undefined ? "ui.pickSkill" : openDeep(a) ? "ui.pickDeep" : "ui.pickStill")}</p>}
             </section>
           </div>
         </>
@@ -279,3 +282,15 @@ export function Chronicle({ g }: { g: Game }) {
   return <dl className="chronicle">{[...days].reverse().map(([d, lines]) => <div key={d}><dt>{t("ui.day", { day: d })}</dt><dd>{lines.map((l, i) => <p key={i}>{l}</p>)}</dd></div>)}</dl>;
 }
 export { list };
+/** Something of your own from before, and only you have a row like it. */
+function Still({ a, step }: { a: Adventurer; step: number }) {
+  const has = a.still?.[step];
+  const open = has ? undefined : openStill(a);
+  const now = !!open && (a.still?.length ?? 0) === step;
+  return (
+    <li className={`turns still ${now ? "open" : has ? "" : "shut"}`}>
+      <small>{t("ui.lv", { n: KEEP_LEVELS[step] })}</small>
+      {KEEPS[step].map((k) => <Tip key={k} content={t(`still.${k}.1`, { move: moveName(heirloom({ roster: [a] })) })}><button type="button" className={has === k ? "has" : has ? "passed" : ""} aria-disabled={!now} onClick={() => { if (now && act((x) => remember(x, k))) play("learn"); }}>{t(`still.${k}.0`)}</button></Tip>)}
+    </li>
+  );
+}

@@ -24,3 +24,10 @@ export const HOUSEHOLD: { id: string; name: string; race: RaceId; cls: ClassId; 
   { id: "house:2", name: "Birgit", race: "dwarf", cls: "cleric", look: 63365393 },
   { id: "house:3", name: "Tobias", race: "human", cls: "rogue", look: 102961048 },
 ];
+
+/** What the keeper still has from before the song. Three times, one of two: something for whoever goes without them, or something for the board. */
+export const KEEP_LEVELS = [4, 8, 12];
+export const KEEPS = [["way", "tell"], ["seen", "listen"], ["now", "hand"]] as const;
+export type KeepId = (typeof KEEPS)[number][number];
+/** So much less is asked of whoever goes first, when you have told them how. */
+export const LISTEN = 3;

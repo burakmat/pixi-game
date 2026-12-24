@@ -4,7 +4,9 @@ import { CAST } from "../content/cast";
 import { goalKey } from "../content/goals";
 import { MOVES } from "../content/moves";
 import { ENEMIES, PHASES } from "../content/world";
-import { concludeBattle, useStore } from "../game/store";
+import { LISTEN } from "../content/keeper";
+import { still as keeps } from "../rules/keeper";
+import { concludeBattle, getState, useStore } from "../game/store";
 import { fill, raw, t } from "../locale";
 import type { CastText } from "../locale/cast/types";
 import { alive, autoTurn, callUp, canStand, caught, cooldown, bottlesLeft, drink, ember, endTurn, finish, forecast, heroes, hush, known, leave, lying, mayWalk, ordersLeft, preview, reach, ready, recall, spentMove, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Seen, type Unit } from "../rules/battle";
@@ -372,7 +374,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
     setBanner({ text: t("fightUi.theirs"), side: 1, key: Math.random() });
     show(endTurn(b));
   };
-  const doors = useMemo(() => (from || !quest ? [] : waysIn(b, quest, setup.party.filter((a) => a.id !== setup.guest))), []);
+  const doors = useMemo(() => (from || !quest ? [] : waysIn(b, quest, setup.party.filter((a) => a.id !== setup.guest), keeps(getState().game!, "listen") ? LISTEN : 0)), []);
   const goBy = (k: EntryId, who: string) => { if (begun) return; const out = enterBy(b, k, who); go(); if (out.length) show(out); };
   const go = () => {
     if (begun) return;

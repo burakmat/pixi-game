@@ -1,3 +1,4 @@
+import type { KeepId } from "../content/keeper";
 import type { Way } from "../content/lantern";
 import type { PowerId, RivalId } from "../content/powers";
 import type { StaffId } from "../content/staff";
@@ -91,6 +92,8 @@ export interface Adventurer {
   joined: number;
   quests: number;
   kills: number;
+  /** What the keeper has found that they still have. Nobody else has any of it. */
+  still?: KeepId[];
   /** Whoever they walk beside, and it is only ever the one. */
   beside?: string;
 }

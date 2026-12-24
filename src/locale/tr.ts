@@ -6,7 +6,7 @@ import { warriors } from "./cast/tr/warriors";
 import type { CastText } from "./cast/types";
 import { events } from "./tr.events";
 import { area, coach, does, fightUi, ground, mod, move, status, turn, entry } from "./tr.fight";
-import { chat, face, opening, origin, originLines } from "./tr.keeper";
+import { chat, face, opening, origin, originLines, still } from "./tr.keeper";
 import { aim, hills, jobs } from "./tr.quests";
 import { story, storyEvents } from "./tr.story";
 import { world } from "./tr.world";
@@ -68,7 +68,7 @@ export const tr = {
     ...guildUi,
     hpTip: "Evde günde yaklaşık %{n} iyileşir.", xpTip: "Sonraki seviyeye {n} kaldı.", xpTop: "Öğrenecek bir şeyi kalmadı.",
     health: "Can", experience: "Tecrübe", loyalty: "Sadakat", corruption: "Karanlık", lv: "Seviye {n}", abilities: "Yetenekler", points: "{n} puan", raise: "Artır: {stat}", gear: "Donanım", emptySlot: "Boş: {slot}", takeOff: "Çıkar", nothingFits: "Sandıkta uyan bir şey yok.",
-    skills: "Beceriler", pickPath: "Mesleği burada ikiye ayrılıyor. Hangi yola girerse orada kalır.", master: "{n}. seviyede: {what}", daysLeft: "{n} gün", knackAt: "Kendi puanı {n} olunca", knackNow: "Kendi puanı: {n}", pickDeep: "Bunu bin kere yaptı. Neye dönüşeceğini sen söyle. Öyle kalır.", pickSkill: "Birini seç. Öteki temelli gider.", friends: "Dostlar", noFriends: "Henüz yakını yok. Birlikte işe gönder.", sworn: "Yanındaki", friend: "Dost", know: "Isınıyorlar", sideBySide: "{a} ile {b} yan yana", beside: "{a} ile {b} dün gece birlikte girdi, masanın aynı yanına oturdu. Kimse bir şey sormadı.", swornTip: "İkisi de oradaysa %8 fazla hasar verir, darbelerden %4 korunurlar. Dövüşte bir kez, biri öldürücü darbeyi ötekinin yerine alır. Bir kez de, ötekinden en çok iki adım uzaktaki birini bitirecekse, birlikte vururlar.", friendTip: "Birlikte dövüşünce %4 fazla hasar verirler.", knowTip: "Henüz dost değiller.",
+    skills: "Beceriler", pickPath: "Mesleği burada ikiye ayrılıyor. Hangi yola girerse orada kalır.", master: "{n}. seviyede: {what}", daysLeft: "{n} gün", knackAt: "Kendi puanı {n} olunca", knackNow: "Kendi puanı: {n}", pickStill: "Daha şarkısı yokken sende olan bir şey bu. Hangisiydi, sen söyle.", pickDeep: "Bunu bin kere yaptı. Neye dönüşeceğini sen söyle. Öyle kalır.", pickSkill: "Birini seç. Öteki temelli gider.", friends: "Dostlar", noFriends: "Henüz yakını yok. Birlikte işe gönder.", sworn: "Yanındaki", friend: "Dost", know: "Isınıyorlar", sideBySide: "{a} ile {b} yan yana", beside: "{a} ile {b} dün gece birlikte girdi, masanın aynı yanına oturdu. Kimse bir şey sormadı.", swornTip: "İkisi de oradaysa %8 fazla hasar verir, darbelerden %4 korunurlar. Dövüşte bir kez, biri öldürücü darbeyi ötekinin yerine alır. Bir kez de, ötekinden en çok iki adım uzaktaki birini bitirecekse, birlikte vururlar.", friendTip: "Birlikte dövüşünce %4 fazla hasar verirler.", knowTip: "Henüz dost değiller.",
     pay: "Yevmiye",
     cleanse: "Yakıp çıkar", cleanseTip: "Bir kor harca, karanlığı {n} azalt.", dismiss: "Yol ver", dismissSure: "Vedalaşılsın mı?",
     stashText: "Donanımı herkese kendi sayfasında verirsin.", stashEmpty: "Boş. İşler, inişler ve demirci doldurur.", sellFor: "Sat, {n}", noFallen: "Henüz kimse. Böyle kalsın.", isHollow: "Dışarıda, kendi yüzüyle geziyor", didLeave: "{day}. gün gitti", atRest: "Huzura kavuştu", didFall: "{region}, {day}. gün",
@@ -151,6 +151,6 @@ export const tr = {
   ...world,
   story,
   cast,
-  talk, opening, face, origin, chat,
+  talk, opening, face, origin, chat, still,
   events: weave(cast, { ...events, ...storyEvents, ...companyEvents, ...houseEvents, ...guildEvents }, originLines),
 };

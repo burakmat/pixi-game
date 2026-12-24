@@ -5,7 +5,7 @@ import { KITS, MOVES, ORIGIN_KIT } from "../src/content/moves";
 import { at, dist, TILES } from "../src/rules/field";
 import { alive, autoTurn, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, preview, reach, ready, recall, startBattle, stayers, targets, unit, unitAt, use, walk, worth, type Battle } from "../src/rules/battle";
 import { ORIGINS, unpackFace } from "../src/pixel/face";
-import { anyKeeper, canSit, firstNight, keeperOf, learnFrom, lessonOf, makeKeeper, mayGo, originOf, others, setKeeper } from "../src/rules/keeper";
+import { anyKeeper, canSit, handOn, heirloom, firstNight, keeperOf, learnFrom, lessonOf, makeKeeper, mayGo, originOf, others, setKeeper } from "../src/rules/keeper";
 import { KEEPER } from "../src/rules/people";
 import { playDay, playGame } from "../src/rules/bot";
 import { guess, promote, seek, staffCost } from "../src/rules/company";
@@ -22,8 +22,9 @@ import { askingPrice, cleanse, saleValue, shopPrice, dismiss, equip, hire, turnH
 import { makeAdventurer, BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, ownMods, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
 import { bossQuest, makeItem, makeQuest, partyLimit, raiseHills, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
-import { deepen } from "../src/rules/guild";
-import { growing, kitOf, openDeep, turnsOf } from "../src/rules/kit";
+import { deepen, remember } from "../src/rules/guild";
+import { KEEPS } from "../src/content/keeper";
+import { growing, kitOf, openDeep, openStill, turnsOf } from "../src/rules/kit";
 import { DEEP_LEVELS, PLAIN } from "../src/content/deep";
 import { KNACK_AT, knacksFor, knacksIn } from "../src/content/knacks";
 import { WORK } from "../src/content/items";
@@ -1081,6 +1082,46 @@ describe("outside the door", () => {
     expect(powersCall(g)).toBe(true);
     expect(g.pending.at(-1)).toMatchObject({ event: "templeSends" });
     expect(powersCall(g)).toBe(false);
+  });
+});
+
+describe("what the keeper still has", () => {
+  const at12 = () => {
+    const g = fresh(6);
+    giveXp(keeperOf(g), 1e6);
+    return { g, you: keeperOf(g), them: others(g)[0] };
+  };
+  it("is three things out of six, in order, and only the keeper is asked", () => {
+    const { g, you, them } = at12();
+    giveXp(them, 1e6);
+    expect([openStill(them), openStill(you)]).toEqual([undefined, KEEPS[0]]);
+    expect([remember(g, "seen"), remember(g, "way"), remember(g, "tell"), remember(g, "listen"), remember(g, "hand")]).toEqual([false, true, false, true, true]);
+    expect([you.still, openStill(you)]).toEqual([["way", "listen", "hand"], undefined]);
+  });
+  it("knows a shorter way, and shows somebody how it is done, once", () => {
+    const { g, you, them } = at12();
+    const q = { ...makeQuest(g, "marsh", "hunt"), days: 2, expires: 99 };
+    expect(mayGo(you, q)).toBe(false);
+    you.still = ["way", "listen", "hand"];
+    expect(mayGo(you, q)).toBe(true);
+    g.board.push(q);
+    expect([send(g, q.id, [them.id, you.id]), g.active.at(-1)!.days]).toEqual([true, 1]);
+    delete them.questId;
+    them.loyalty = 60;
+    expect(handOn(g, them.id)).toBe(false);
+    them.loyalty = 80;
+    expect([handOn(g, them.id), kitOf(them).includes(heirloom(g)), handOn(g, them.id)]).toEqual([true, true, false]);
+  });
+  it("has seen this before, and does not wait", () => {
+    const { g, you, them } = at12();
+    const go = (still: typeof you.still, enemies: string[]) => { you.still = still; return startBattle({ party: [you, them], enemies, level: 4, region: "barrows", seed: 4, guild: g } as never); };
+    const stunned = (b: Battle) => alive(b, 1).filter((u) => u.st.stun);
+    expect(stunned(go([], ["wolf", "boar"])).length).toBe(0);
+    const b = go(["way", "seen"], ["wolf", "boar"]);
+    expect(stunned(b).map((u) => u.atk)).toEqual([Math.max(...alive(b, 1).map((u) => u.atk))]);
+    expect(stunned(b)[0].intent).toBeUndefined();
+    const last = (x: Battle) => { const u = x.units.find((v) => v.who === KEEPER)!; return u.cds[u.kit.at(-1)!]; };
+    expect([last(b), last(go(["way", "seen", "now"], ["wolf"]))]).toEqual([2, 0]);
   });
 });
 

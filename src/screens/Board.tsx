@@ -11,7 +11,7 @@ import { odds } from "../rules/battle";
 import { plain, send, threatPerDay } from "../rules/days";
 import { checkBonus } from "../rules/events";
 import { carrier, seenLead, wayOf } from "../rules/lantern";
-import { mayGo, wontGo, WONT_GO } from "../rules/keeper";
+import { daysWith, mayGo, still, wontGo, WONT_GO } from "../rules/keeper";
 import { POWERS } from "../content/powers";
 import { beacons, hillsLit } from "../rules/lodge";
 import { ringTeam, standsBy } from "../rules/outside";
@@ -43,7 +43,7 @@ function muster(g: Game): string[] {
 }
 /** When they get there, how far it is, and how long it stays up. None of it in noughts. */
 const eta = (g: Game, x: Quest) => (x.arrives! > g.day ? t("ui.arrives", { n: x.arrives! - g.day }) : t("ui.arrivesNow"));
-const far = (x: Quest) => t(x.days > 0 ? "ui.questLine" : "ui.questNear", { level: x.level, days: x.days });
+const far = (x: Quest, days = x.days) => t(days > 0 ? "ui.questLine" : "ui.questNear", { level: x.level, days });
 const hurt = (a: Adventurer) => hpLeft(a) < maxHp(a) / 2;
 const WAY_ICON = { home: "recall", on: "sword", alone: "eye" } as const;
 const HEARTH = { x: 0.5, y: 0.52 };
@@ -210,7 +210,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
       <div className="notice">
       {onBack && <button type="button" className="link" onClick={onBack}>{t("ui.allQuests")}</button>}
       <h3>{questName(g, q)}</h3>
-      {q.kind !== "siege" && <p className="meta">{t(`region.${q.region}`)}<br />{far(q)}{q.expires < 900 && `, ${q.expires > g.day ? t("ui.expires", { n: q.expires - g.day }) : t("ui.expiresNow")}`}</p>}
+      {q.kind !== "siege" && <p className="meta">{t(`region.${q.region}`)}<br />{far(q, daysWith(q, people))}{q.expires < 900 && `, ${q.expires > g.day ? t("ui.expires", { n: q.expires - g.day }) : t("ui.expiresNow")}`}</p>}
       {q.kind !== "siege" && (
         <div className="reward">
           {q.gold > 0 && <span><Icon kind="gold" size={1.3} />{q.gold}</span>}
@@ -220,7 +220,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
           {q.kind === "boss" && <span className="r-rare">{t("ui.oneOfThree")}</span>}
           {q.loot && q.kind !== "boss" && <span className={`r-${q.loot}`}>{t("ui.lootOf", { r: low(t(`rarity.${q.loot}`)) })}</span>}
           {people.flatMap((a) => people.filter((b) => a.id < b.id && paired(a, b)).map((b) => <Tip key={a.id} content={t("ui.swornTip")}><span tabIndex={0}>{t("ui.sideBySide", { a: first(a.name), b: first(b.name) })}</span></Tip>))}
-          {people.length > 1 && people.some(isKeeper) && <Tip content={t("ui.mentor")}><span tabIndex={0}>{t("ui.mentorBy")}</span></Tip>}
+          {(still(g, "tell") ? people.some((a) => !isKeeper(a)) : people.length > 1 && people.some(isKeeper)) && <Tip content={t(people.some(isKeeper) ? "ui.mentor" : "still.tell.1")}><span tabIndex={0}>{t("ui.mentorBy")}</span></Tip>}
         </div>
       )}
       {q.kind === "hill" && <p className="goal">{t("aim.hill.0")}</p>}

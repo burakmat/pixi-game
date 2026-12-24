@@ -7,9 +7,10 @@ import { enterBy, waysIn } from "./entry";
 import type { EntryId } from "../content/entries";
 import { canEndDay, delveDeeper, delveLeave, endDay, finishBattle, newGame, payroll, send, sitWith } from "./days";
 import { checkBonus, checkDc, checker, checkOdds, choiceOpen, partyOf, resolveEvent } from "./events";
-import { askingPrice, bannerSlots, build, buy, canTemper, cleanse, deepen, hang, hire, learn, roomCost, sellSpare, takePath, takeSpoil, temper, temperCost, tidy, rosterCap, shopPrice } from "./guild";
-import { openDeep } from "./kit";
-import { mayGo, others } from "./keeper";
+import { askingPrice, bannerSlots, build, buy, canTemper, cleanse, deepen, hang, hire, learn, remember, roomCost, sellSpare, takePath, takeSpoil, temper, temperCost, tidy, rosterCap, shopPrice } from "./guild";
+import { LISTEN } from "../content/keeper";
+import { openDeep, openStill } from "./kit";
+import { handOn, mayGo, mayHand, others, still, TEACH_AT } from "./keeper";
 import { isKeeper, levelOf, maxHp, openPath, openSkillTier, POINTS_PER_LEVEL, raise } from "./people";
 import { canSend, partyLimit, setupFor } from "./quests";
 import { agentCost, agentIn, grow, inYard, nextNodes, spy, train, treePoints } from "./lodge";
@@ -36,6 +37,9 @@ export function playDay(g: Game, skill = 1) {
     if (ways) takePath(g, a.id, ways[Math.abs(a.look) % 2]);
     const more = openDeep(a);
     if (more) deepen(g, a.id, more[(Math.abs(a.look) >> 3) % more.length]);
+    const kept = openStill(a);
+    if (kept) remember(g, kept[g.day % 2]);
+    if (skill > 0 && mayHand(g, a) && a.loyalty >= TEACH_AT) handOn(g, a.id);
     if (a.corruption > 55 && g.embers > 1) cleanse(g, a.id);
   }
   if (treePoints(g) > 0) for (const n of nextNodes(g)) grow(g, n);
@@ -131,7 +135,7 @@ function resolve(g: Game, skill: number) {
       finish(b);
       return n + (b.over === "win" ? 1 : 0) + heroes(b).reduce((m, u) => m + Math.max(0, u.hp) / u.maxHp, 0) / heroes(b).length;
     }, 0);
-    const ways = skill > 0 ? waysIn(first, q, partyOf(g, q)).filter((w) => w.open) : [];
+    const ways = skill > 0 ? waysIn(first, q, partyOf(g, q), still(g, "listen") ? LISTEN : 0).filter((w) => w.open) : [];
     const way = ways.length ? ways.map((w) => ({ w, n: like(w.k, w.who.id) })).sort((x, y) => y.n - x.n)[0] : undefined;
     if (way && way.n > like()) enterBy(first, way.w.k, way.w.who.id);
     const b = finish(first, skill > 0, last ? 0 : 1, skill === 0);

@@ -7,7 +7,7 @@ import { castEvent, delveRoom, partyOf, rollEvent, worstRegion } from "./events"
 import { canWear, emberMax, hollowsStir, log, refreshShop, turnHollow } from "./guild";
 import { LANTERN } from "../content/lantern";
 import { carrier, wayOf } from "./lantern";
-import { anyKeeper, mayGo, others, setKeeper, sit, type KeeperChoice } from "./keeper";
+import { anyKeeper, daysWith, mayGo, others, setKeeper, sit, still, type KeeperChoice } from "./keeper";
 import { ORIGIN } from "../content/keeper";
 import { ITEMS, NAMED, WORK } from "../content/items";
 import { FAVOR, newFavor, newRivals, POWER_IDS, POWERS } from "../content/powers";
@@ -70,6 +70,7 @@ export function send(g: Game, questId: string, party: string[], own = false, lea
   if (!q || !isOpen(g, "board") || !party.length || party.length > partyLimit(g, q) || !canSend(g, q) || people.some((a) => !a || !mayGo(a, q)) || (q.hero && !party.includes(q.hero))) return false;
   g.board = g.board.filter((x) => x !== q);
   q.party = [...party];
+  q.days = daysWith(q, people as Adventurer[]);
   q.own = own;
   q.lead = lead;
   q.started = g.day;
@@ -567,7 +568,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   const first = !g.totals.quests && !g.totals.lost;
   // In the ring the edges are blunt, and somebody is counting.
   const ring = q.kind === "tourney";
-  const mentor = people.some(isKeeper);
+  const mentor = people.some(isKeeper) || still(g, "tell");
   for (const p of r.people) {
     const a = p.a;
     a.questId = undefined;

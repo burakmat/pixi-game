@@ -15,12 +15,12 @@ export const talkedTo = (b: Battle): Unit | undefined =>
 const worthIt = (b: Battle, k: EntryId) => (k === "quiet" ? back(b).length > 1 : k === "break" ? front(b).length > 0 : k === "talk" ? !!talkedTo(b) : k === "pray" ? bare(b).length > 1 : true);
 
 /** The ways in that this place has, and who would go first. It is shut if nobody has enough of it. */
-export function waysIn(b: Battle, q: Quest, party: Adventurer[]): { k: EntryId; who: Adventurer; at: number; open: boolean }[] {
+export function waysIn(b: Battle, q: Quest, party: Adventurer[], less = 0): { k: EntryId; who: Adventurer; at: number; open: boolean }[] {
   if (!ENTRY_KINDS.includes(q.kind) || q.late || b.round > 1) return [];
   return ENTRIES[q.kind === "hollow" ? "hollow" : q.region].filter((k) => worthIt(b, k)).map((k) => {
     const s = ENTRY[k].stat;
     const who = party.reduce((x, y) => (y.stats[s] > x.stats[s] ? y : x));
-    const at = entryAt(q.level);
+    const at = entryAt(q.level) - less;
     return { k, who, at, open: who.stats[s] >= at };
   });
 }

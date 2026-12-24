@@ -1,9 +1,10 @@
 import { companyOf } from "../content/company";
 import { DEEP, DEEP_LEVELS, OWN, PLAIN, TRADE } from "../content/deep";
+import { KEEP_LEVELS, KEEPS, type KeepId } from "../content/keeper";
 import { CLASS_KIT, COMPANY_KIT, KITS, ORIGIN_KIT } from "../content/moves";
 import { PATH } from "../content/paths";
 import { isKeeperLook, unpackFace } from "../pixel/face";
-import { levelOf, openPath, openSkillTier } from "./people";
+import { isKeeper, levelOf, openPath, openSkillTier } from "./people";
 import type { Adventurer } from "./types";
 
 type Who = Pick<Adventurer, "cast" | "cls" | "look">;
@@ -28,5 +29,10 @@ export function openDeep(a: Adventurer): string[] | undefined {
   const step = a.deep?.length ?? 0;
   return step < DEEP_LEVELS.length && levelOf(a) >= DEEP_LEVELS[step] ? turnsOf(a, step) : undefined;
 }
+/** The two things the keeper may have kept, until one of them turns out to be the one. */
+export function openStill(a: Adventurer): readonly KeepId[] | undefined {
+  const step = a.still?.length ?? 0;
+  return isKeeper(a) && step < KEEP_LEVELS.length && levelOf(a) >= KEEP_LEVELS[step] ? KEEPS[step] : undefined;
+}
 /** Something to be decided in the book. */
-export const undecided = (a: Adventurer) => openSkillTier(a) !== undefined || !!openPath(a) || !!openDeep(a);
+export const undecided = (a: Adventurer) => openSkillTier(a) !== undefined || !!openPath(a) || !!openDeep(a) || !!openStill(a);

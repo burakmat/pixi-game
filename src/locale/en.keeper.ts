@@ -27,10 +27,19 @@ export const origin: Record<string, { name: string; said: string; was: string; s
   fiddler: { name: "Fiddler", said: "\"I played at weddings.\"", was: "And afterwards at the other thing. You can tell when a room is about to turn.", style: "Gives turns away. One more verse, and whoever hits hardest does it twice.", gift: "People are slower to leave a house with music in it. Loyalty rises by itself" },
   sellsword: { name: "Sellsword", said: "\"I was for hire. I had a big sword.\"", was: "You left your father's smithy with a sword that was too long for you. After some years it was not.", style: "Stands in front and swings wide. Catches three at a time, and gets everybody else moving." },
 };
+/** What you still have, one of two at 4, at 8 and at 12. */
+export const still = {
+  way: ["I know a shorter way", "You may go on jobs of two nights, and with you they take one."],
+  tell: ["Sit down and tell it", "Whoever goes without you learns as much as if you had gone."],
+  seen: ["I have seen this before", "When you are there, the most dangerous of them loses the first turn. A great enemy is only Weakened."],
+  listen: ["Listen to me first", "The other ways in ask three less of whoever goes first, with you or without you."],
+  now: ["I will not wait", "What you are known for is ready in the first round, and not in the third."],
+  hand: ["Hand it on", "On an evening, one person learns {move} from you, and keeps it. You can do this once."],
+};
 export const chat = {
-  you: "You", ask: { mood: "How are you holding up?", aeris: "What do you make of Aeris?", teach: "Show me how you do that", sit: "Stay a while", book: "Look them up in the book" },
+  you: "You", ask: { mood: "How are you holding up?", aeris: "What do you make of Aeris?", teach: "Show me how you do that", hand: "Let me show you something", sit: "Stay a while", book: "Look them up in the book" },
   sitTip: "Once a night. They trust you more for it, and the first blow of their next fight does not land.",
-  sitDone: "You have sat up with somebody tonight already.", teachTip: "{move}. You can keep one of these at a time.", teachHave: "You can do this now: {move}.", teachWait: "They would have to trust you more. Loyalty {n} of {of}.",
+  sitDone: "You have sat up with somebody tonight already.", handTip: "They learn {move}, and keep it. You can do this once.", handed: "They have it on the third try. It took you nine. You do not say so.", teachTip: "{move}. You can keep one of these at a time.", teachHave: "You can do this now: {move}.", teachWait: "They would have to trust you more. Loyalty {n} of {of}.",
   bye: "Leave them to it",
   friend: { goal: "What needs doing?", work: "How is the work?", night: "What do you remember of that night?", kirel: "What do you make of Kirel?", better: "What would you need, to do it better?" },
   stranger: { aeris: "\"She brought me my cup before I had asked,\" they say. \"I have not seen her have one herself. Have you?\"", fear: "They laugh, and then they look at the window. \"The usual,\" they say. \"It has only got a bit louder.\"" },

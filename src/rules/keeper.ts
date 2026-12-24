@@ -1,9 +1,11 @@
 import { COMPANY, type CompanyId } from "../content/company";
-import { HOUSEHOLD } from "../content/keeper";
+import { HOUSEHOLD, type KeepId } from "../content/keeper";
 import { KITS, ORIGIN_KIT } from "../content/moves";
 import { CLASS, SKILL_TREE } from "../content/people";
 import { ORIGINS, packFace, unpackFace, type FaceBits, type OriginId } from "../pixel/face";
 import type { BattleSetup } from "./battle";
+import { growing } from "./kit";
+import { log } from "./log";
 import { addBond, autoSpend, BLACK_LEG, growStats, isKeeper, KEEPER, LEVEL_XP, openSkillTier, POINTS_PER_LEVEL, warm } from "./people";
 import type { Adventurer, Game, Quest, RaceId } from "./types";
 
@@ -42,8 +44,11 @@ export const anyKeeper = (seed: number): KeeperChoice => ({ ...KAEL, origin: ORI
 /** Under this they will not walk out of the door for you, except for their own reasons. */
 export const WONT_GO = 26;
 export const wontGo = (a: Adventurer, q: Pick<Quest, "kind" | "hero">) => !isKeeper(a) && a.loyalty < WONT_GO && q.kind !== "siege" && q.kind !== "raid" && q.hero !== a.id;
-/** The leg will not take you further than a night from the house. */
-export const mayGo = (a: Adventurer, q: Quest) => !a.questId && (!isKeeper(a) || q.days <= 1) && !wontGo(a, q);
+/** Whether the keeper has found that they still have it. */
+export const still = (g: Pick<Game, "roster">, k: KeepId) => !!g.roster.find(isKeeper)?.still?.includes(k);
+/** The leg will not take you further than a night from the house, unless you know a shorter way. */
+export const mayGo = (a: Adventurer, q: Quest) => !a.questId && (!isKeeper(a) || q.days <= (a.still?.includes("way") ? 2 : 1)) && !wontGo(a, q);
+export const daysWith = (q: Quest, party: Adventurer[]) => (q.days === 2 && party.some((a) => a.still?.includes("way")) ? 1 : q.days);
 
 /** The people of the farm, as strong as they are remembered. */
 export const household = (level: number): Adventurer[] =>
@@ -106,5 +111,17 @@ export function learnFrom(g: Game, id: string): boolean {
   if (!a || !move || a.loyalty < TEACH_AT || k.learned === move) return false;
   k.learned = move;
   addBond(g, KEEPER, id, 5);
+  return true;
+}
+/** What you do, as you do it now. */
+export const heirloom = (g: Pick<Game, "roster">): string => { const k = keeperOf(g); const m = growing(k, 1); return k.deep?.find((d) => d.startsWith(`${m}~`)) ?? m; };
+export const mayHand = (g: Game, a: Adventurer) => still(g, "hand") && !g.flags.handed && !isKeeper(a) && !a.learned;
+/** Once, and to one person. It goes wherever they go. */
+export function handOn(g: Game, id: string): boolean {
+  const a = g.roster.find((x) => x.id === id);
+  if (!a || !mayHand(g, a) || a.questId || a.loyalty < TEACH_AT) return false;
+  a.learned = heirloom(g);
+  g.flags.handed = g.day;
+  log(g, "handed", { name: a.name });
   return true;
 }

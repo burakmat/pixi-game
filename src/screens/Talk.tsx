@@ -6,7 +6,7 @@ import type { StaffId } from "../content/staff";
 import { fill, list, raw, t } from "../locale";
 import { rankOf } from "../rules/company";
 import { sitWith } from "../rules/days";
-import { canSit, keeperOf, learnFrom, lessonOf, TEACH_AT } from "../rules/keeper";
+import { canSit, handOn, heirloom, keeperOf, learnFrom, lessonOf, mayHand, TEACH_AT } from "../rules/keeper";
 import { derive, maxHp } from "../rules/people";
 import { hasClue, isOpen } from "../rules/story";
 import type { Adventurer, Game } from "../rules/types";
@@ -54,6 +54,11 @@ function Person({ g, a }: { g: Game; a: Adventurer }) {
       label: t("chat.ask.teach"), icon: "book", shut: has || a.loyalty < TEACH_AT,
       note: has ? t("chat.teachHave", { move: moveName(move) }) : a.loyalty < TEACH_AT ? t("chat.teachWait", { n: Math.round(a.loyalty), of: TEACH_AT }) : <Tip content={<MoveText k={move} atk={derive(keeperOf(g)).atk} />}>{t("chat.teachTip", { move: moveName(move) })}</Tip>,
       go: () => { if (!act((x) => learnFrom(x, a.id))) return; play("learn"); return own?.teach; },
+    }] : []),
+    ...(mayHand(g, a) ? [{
+      label: t("chat.ask.hand"), icon: "book", shut: a.loyalty < TEACH_AT,
+      note: a.loyalty < TEACH_AT ? t("chat.teachWait", { n: Math.round(a.loyalty), of: TEACH_AT }) : <Tip content={<MoveText k={heirloom(g)} atk={derive(a).atk} />}>{t("chat.handTip", { move: moveName(heirloom(g)) })}</Tip>,
+      go: () => { if (!act((x) => handOn(x, a.id))) return; play("learn"); return t("chat.handed"); },
     }] : []),
     {
       label: t("chat.ask.sit"), icon: "ember", shut: !canSit(g, a), note: canSit(g, a) ? t("chat.sitTip") : t("chat.sitDone"),

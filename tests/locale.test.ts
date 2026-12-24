@@ -8,6 +8,7 @@ import { MOVES } from "../src/content/moves";
 import { ORIGINS } from "../src/pixel/face";
 import { ENTRY } from "../src/content/entries";
 import { KNACKS } from "../src/content/knacks";
+import { KEEPS } from "../src/content/keeper";
 import { modLines, moveDoes } from "../src/screens/say";
 import { EVENTS } from "../src/content/events";
 import { AFFIXES, BANNERS, ITEMS, NAMED } from "../src/content/items";
@@ -35,6 +36,7 @@ describe("text", () => {
     Object.keys(BANNERS).forEach((k) => has(`banner.${k}`));
     Object.keys(TRAITS).forEach((k) => has(`trait.${k}`));
     Object.keys(SKILLS).forEach((k) => has(`skill.${k}`));
+    KEEPS.flat().forEach((k) => (has(`still.${k}.0`), has(`still.${k}.1`)));
     Object.keys(ENEMIES).forEach((k) => has(`enemy.${k}`));
     Object.keys(ROOMS).forEach((k) => has(`room.${k}`));
     Object.keys(BOSSES).forEach((k) => (has(`omen.${k}`), has(`quest.boss.${k}`), has(`story.boss.${k}`)));
