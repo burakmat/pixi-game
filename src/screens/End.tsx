@@ -13,7 +13,6 @@ import { useVigil } from "./Tale";
 import { pastGuilds } from "../rules/save";
 import { Grave } from "../scenes/reveal";
 import { stage } from "../scenes/stage";
-import { askedOf } from "../rules/became";
 import { cameBack } from "../rules/pleas";
 import { becameOf, echoes } from "./say";
 import { Button, first, Portrait, useKeys } from "./ui";
@@ -31,8 +30,7 @@ const fate = (g: Game, a: Adventurer, alive: boolean, i = 0) => {
 
 /** And what of it was your doing. Of a night that was lost there is nobody left to tell that about the living. */
 function Fate({ g, a, alive, dead, i }: { g: Game; a: Adventurer; alive: boolean; dead?: boolean; i?: number }) {
-  const { n, yes } = askedOf(g);
-  const made = isKeeper(a) ? (g.over!.win ? [t(`became.house.${originOf(g)}`), n > 0 && t(yes ? "became.asked" : "became.refused", { n, yes })].filter(Boolean).join(" ") : "") : dead || g.over!.win ? becameOf(g, a, !dead) : "";
+  const made = isKeeper(a) ? (g.over!.win ? t(`became.house.${originOf(g)}`) : "") : dead || g.over!.win ? becameOf(g, a, !dead) : "";
   const own = !!a.cast || isKeeper(a) || g.over!.reason === "ruin" || g.hollows.some((h) => h.id === a.id);
   return (
     <li className={dead ? "dead" : undefined}>

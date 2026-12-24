@@ -1382,6 +1382,7 @@ describe("what your people ask of you", () => {
     finishBattle(g, q.id, b);
     expect([g.hollows.length, g.stash.some((i) => i.uid === uid)]).toEqual([0, false]);
     expect(became(g, a, false).map((x) => x.k)).toEqual(["grave.blade0"]);
+    expect(g.fallen.find((f) => f.who.id === a.id)!.who.gear.weapon!.uid).toBe(uid);
   });
   it("is what is said of them afterwards, and never more than two things", () => {
     const g = fresh(4);

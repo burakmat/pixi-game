@@ -147,10 +147,10 @@ export const passed = {
 export const plea = {
   then: "From then on: {what}.",
   rule: {
-    cold: ["You can never burn it out of them again."],
+    cold: ["You can never burn it out of them again. The shrine can only keep it from growing."],
     song: ["Nobody out there will have heard of them.", "Everybody out there will have heard of them."],
     dead: ["Nobody out there will have heard of them."],
-    road: ["If they die, they do not get up."],
+    road: ["If they die, the dark does not get them."],
     blade: ["Nobody else will carry it. When they are buried, it is buried too."],
     hearth: ["Saint Orrin's will hear of it."],
     home: ["They leave tonight. They will see the last night from there, and come."],
@@ -226,6 +226,4 @@ export const became = {
     lamplighter: "The lamp in the road window has a wick cut the way nobody cuts them now. It does not smoke.",
     fiddler: "There is a fiddle on a nail, with three strings. Now and then somebody tunes it.",
   },
-  asked: "Was asked for {n} {n|thing|things} that winter, and gave {yes}.",
-  refused: "Was asked for {n} {n|thing|things} that winter, and gave none.",
 };

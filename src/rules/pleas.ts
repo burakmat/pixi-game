@@ -38,9 +38,12 @@ export function petition(g: Game): Extract<Pending, { t: "event" }> | undefined 
 export const gave = (a: Adventurer, k: PleaId) => a.word?.k === k && a.word.yes;
 /** Nor does anybody else carry it before then. */
 export const keptBy = (a: Adventurer, slot: Slot) => slot === "weapon" && gave(a, "blade") && !!a.gear.weapon?.named;
-/** What you said would go into the ground with them does. */
-export function buryWith(a: Adventurer) {
-  if (gave(a, "blade") && a.gear.weapon?.named) delete a.gear.weapon;
+/** What you said would go into the ground with them does, and if they are ever got up again they have it. */
+export function buryWith(a: Adventurer): Adventurer["gear"] {
+  const weapon = keptBy(a, "weapon") ? a.gear.weapon : undefined;
+  if (!weapon) return {};
+  delete a.gear.weapon;
+  return { weapon };
 }
 /** Those you let go, who said they would see it from there. */
 export const cameBack = (g: Pick<Game, "fallen">) => g.fallen.filter((f) => f.cause === "left" && gave(f.who, "home")).map((f) => f.who);

@@ -85,7 +85,7 @@ export const guildEvents: Record<string, Scene> = {
   pleaSong: { title: "Yanlış dörtlük", text: "Harl'da {hero} için yakılmış bir türkü dolaşıyor. Güzel de türkü. Ne olduysa içinde var, bir de ötekiler kaçıyor. \"Kaçmadılar,\" diyor {hero}. \"Karşımda oturuyorlar, mırıldananı da duyuyorlar. Türkü insana ne yapar, sen bilirsin. Adama para ver, sussun.\"", c: [
     ["Parasını ver, sussun", "Adam üzülüyor, işler iyi gidiyormuş. Bir sonraki pazara kadar Harl'da {hero'in} ne yaptığını bilen kalmıyor. {hero} bir kere soruyor, bitti mi diye. Sonra uyuyor."],
     ["Bırak, söylensin", "\"O zaman söylensin,\" diyor {hero}. Hangisiymiş diye görmeye gelenler oluyor. Ötekiler sırada onun yanını boş bırakmaya başladı. {hero} o boşluğa oturuyor."]] },
-  pleaCold: { title: "İçimde kalsın", text: "{hero} yatağını kuzey duvarına, kırağının dibine çekmiş. \"Dışarıda artık korkmuyorum,\" diyor. \"Ne olduğunu biliyorum. Nereye gittiğini de biliyorum.\" İki elini masaya koyuyor, tırnaklarını göresin diye. \"Bunu benden yakıp çıkarmak isteyeceksin. Yapma. Bu hafta da yapma, sonra da.\"", c: [
+  pleaCold: { title: "İçimde kalsın", text: "{hero} yatağını kuzey duvarına, kırağının dibine çekmiş. \"Dışarıda artık korkmuyorum,\" diyor. \"Ne olduğunu biliyorum. Nereye gittiğini de biliyorum.\" İki elini masaya koyuyor, tırnaklarını göresin diye. \"Bunu içimden yakıp çıkarmak isteyeceksin. Yapma. Bu hafta da yapma, sonra da.\"", c: [
     ["Söz ver", "{hero} teşekkür ediyor, ederken ağzından buhar çıkmıyor. Yanındaki yatağı biri çoktan başka yere çekmiş."],
     ["Bu gece yak, çıkar", "Tutmak için iki kişi gerekiyor. {hero} baştan sona lütfen diyor, çok alçak sesle, kendi sesiyle de değil. Sabaha ısınmış oluyor. Senin oturduğun yere oturmuyor."]] },
   pleaBeside: { title: "Yalnız biri", text: "{hero}, {other} uyuyana kadar beklemiş. \"Bunu senden istemeyecektik, öyle konuşmuştuk,\" diyor. \"Bir gece gelecek, ikimizden birini eve getirebileceksin, ikimizi değil. O gece {other'i} getir. Ben ne diyorum diye dönüp bakma.\" Yukarıda bir tahta gıcırdıyor. Ses kesilene kadar ikiniz de bekliyorsunuz.", c: [
@@ -130,7 +130,7 @@ export const heard = {
     oldBearer: "{who'e} adıyla sesleniyor. Uykudan yeni uyanmış birinin sesi bu.",
     lucan: "\"{who},\" diyor Lucan. \"Harl'da herkese seni anlattım. Onu bana bırakın, dedim.\"",
     fourFaces: "Senin yüzünü takan, sırayı tek tek süzüyor, {who'de} duruyor.",
-    choir: "Mırıldanıyorlar. Sonra içlerinden biri ezgiye {who'in} adını koyuyor.",
+    choir: "Mırıldanıyorlar. Sonra içlerinden biri {who'in} adını ezgiye katıyor.",
     her: "{who'e} gülümsüyor, sofrada yerini ayırdığı birine gülümser gibi.",
     hollow: "{foe} hepsine tek tek bakıyor, {who'i} tanıyor.",
     ring: "\"{who} bu,\" diyor ip başındaki biri. Hepsi dönüp bakıyor.",
@@ -147,10 +147,10 @@ export const passed = {
 export const plea = {
   then: "Bundan sonra: {what}.",
   rule: {
-    cold: ["Karanlığı ondan bir daha yakıp çıkaramazsın."],
+    cold: ["Karanlığı ondan bir daha yakıp çıkaramazsın. Sunak da ancak artmasını durdurur."],
     song: ["Dışarıda adını duyan kalmaz.", "Dışarıda adını duymayan kalmaz."],
     dead: ["Dışarıda adını duyan kalmaz."],
-    road: ["Ölürse bir daha kalkmaz."],
+    road: ["Ölürse karanlık onu alıp götüremez."],
     blade: ["Başka kimse taşımaz. Gömülürse yanında o da gömülür."],
     hearth: ["Bunu Aziz Orrin de duyar."],
     home: ["Bu gece gider. Son geceyi oradan görür, gelir."],
@@ -177,7 +177,7 @@ export const became = {
     beside: ["Yalnız birinin dönebileceği o gece hiç gelmedi. {other} bunu baharda öğrendi, akşama kadar konuşmadı.", "İkisi de döner denmişti, ikisi de döndü."],
     stone: ["Avlu duvarının dibinde, üstünde adı yazan bir taş var, yılı yok. {name} arada gelip okuyor.", "Taşın parasını sonunda kendi verdi. Nerede durduğunu loncadan kimse bilmiyor."],
     hearth: ["Akşam sözlerini hâlâ bir ocağa söylüyor, sırada da yer bırakıyor.", "Akşam sözlerini duvara söylüyor, nerede duvar varsa. Duvar bir kere bile cevap vermedi."],
-    dead: ["Irmağın bir dönemecinde, üstünde başka ad yazan bir taş var. Yılda bir iki adam gelip şapkalarını çıkarıyor. {name} bir seferinde arkalarında durdu.", "Artık iki ada da bakıyor. Ötekini kullanan pek yok."],
+    dead: ["Irmağın bir dönemecinde, üstünde başka ad yazan bir taş var. Yılda bir kez aynı iki adam gelip şapkalarını çıkarıyor. {name} bir seferinde arkalarında durdu.", "Artık iki adına da dönüp bakıyor. Ötekini kullanan pek yok."],
     road: ["Kürek lazım olmadı. {name} onu silip odunluğa geri koydu.", "Hangi yol olursa olsun en arkadan yürüyor, dönüp bakmıyor."],
     blade: ["{name'in} taşıdığı şey şimdi yatağının üstünde asılı. Eline alan başkası olmadı.", "{name'in} taşıdığı şey, dendiği gibi, lazım oldu. Sonra lafı hiç açılmadı."],
     home: ["Küçük bir çantayla bir kere gitti, bir gece için yoldan geri geldi.", "Baharda yeni bir çantayla gitti, kimseye de sormadı."],
@@ -220,12 +220,10 @@ export const became = {
   house: {
     sellsword: "Tezgâhta bir çentik var, birinin yevmiye için çekiştiği yerde. Rendeleyen olmadı.",
     deserter: "Kapının yanındaki paltolar hâlâ bir kolu dışarıda asılıyor, koşarken giyilsin diye.",
-    sexton: "Duvar dibindeki mezarlar dümdüz, köşeleri dik. Ondan sonra bu kadar iyi kazan çıkmadı.",
+    sexton: "Duvar dibindeki mezarlar dümdüz, köşeleri dik. Ondan sonra kimse bu kadar iyisini kazmadı.",
     poacher: "Kirişlerde hâlâ bir tuzak asılı. İndiren yok.",
     witch: "Arka basamağın yanında kimsenin ekmediği bir şey büyüyor. Keçi ona dokunmuyor.",
-    lamplighter: "Yola bakan penceredeki lambanın fitili, artık kimsenin kesmediği gibi kesilmiş. İs yapmıyor.",
+    lamplighter: "Yola bakan penceredeki lambanın fitili, artık kimsenin bilmediği bir usulle kesilmiş. İs yapmıyor.",
     fiddler: "Çivide üç telli bir keman asılı. Arada biri akort ediyor.",
   },
-  asked: "O kış ondan {n} şey istediler, {yes} tanesini verdi.",
-  refused: "O kış ondan {n} şey istediler, hiçbirini vermedi.",
 };

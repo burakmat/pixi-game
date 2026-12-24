@@ -62,7 +62,7 @@ export function decode(text: string | null | undefined): Game | undefined {
     // It used to be written down only in the book.
     for (const a of [...g.roster, ...(g.hollows ?? []), ...g.fallen.map((f) => f.who)]) if (a.cast && !a.ended && g.flags[`end:${a.cast}`]) a.ended = g.flags[`end:${a.cast}`] > 1 ? 2 : 1;
     // Anything used to be able to make somebody quicker. Now it is their boots or nothing.
-    for (const i of [...g.stash, ...(g.shop ?? []), ...[...g.roster, ...(g.hollows ?? [])].flatMap((a) => Object.values(a.gear ?? {}))]) if (i?.affix === "swift" && ITEMS[i.base]?.slot !== "boots") i.affix = "keen";
+    for (const i of [...g.stash, ...(g.shop ?? []), g.debt?.item, ...[...g.board, ...g.active].map((q) => q.owed?.item), ...[...g.roster, ...(g.hollows ?? [])].flatMap((a) => Object.values(a.gear ?? {}))]) if (i?.affix === "swift" && ITEMS[i.base]?.slot !== "boots") i.affix = "keen";
     return g;
   } catch {
     return undefined;

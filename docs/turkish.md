@@ -92,6 +92,7 @@ People's names stay as they are. Places and things are translated:
 | Saint Orrin's | Aziz Orrin |
 | Harrow Keep | Harrow Kalesi |
 | gold | altın |
+| ward, Roused, Loud, Marked, Braced, Weakened | muska, Bilenmiş, Göz önünde, İşaretli, Siperde, Güçsüz |
 
 Small villages and inns keep their names (Harl, Ashing, Low Sallow, Marrow Cross).
 

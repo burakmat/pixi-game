@@ -387,9 +387,9 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
     case "die":
       for (const a of people(g, p, "hero")) {
         g.roster = g.roster.filter((x) => x !== a);
-        buryWith(a);
+        const kept = buryWith(a);
         g.stash.push(...Object.values(a.gear).filter((i): i is Item => !!i));
-        g.fallen.push({ who: { ...a, gear: {} }, day: g.day, cause: "battle", region: "road" });
+        g.fallen.push({ who: { ...a, gear: kept }, day: g.day, cause: "battle", region: "road" });
         for (const b of others(g)) if (bondOf(g, a.id, b.id) >= BOND_FRIEND) b.loyalty = clamp(b.loyalty - 8);
         r.changes.push({ k: "died", who: a.name });
         log(g, "fell", { name: a.name, region: "road" });
@@ -479,7 +479,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
     case "redeem": {
       const f = g.fallen.findLast((x) => x.who.id === p.hero);
       if (!f) break;
-      const a: Adventurer = { ...f.who, corruption: 35, loyalty: 90, wounds: Math.round(maxHp(f.who) * 0.6), questId: undefined, gear: {} };
+      const a: Adventurer = { ...f.who, corruption: 35, loyalty: 90, wounds: Math.round(maxHp(f.who) * 0.6), questId: undefined, gear: { ...f.who.gear } };
       a.traits = [...a.traits.filter((t) => t !== "touched"), "hearthsworn"].filter((t, i, l) => l.indexOf(t) === i);
       g.fallen = g.fallen.filter((x) => x !== f);
       g.roster.push(a);

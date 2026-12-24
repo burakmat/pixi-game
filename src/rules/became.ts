@@ -1,5 +1,4 @@
 import { TRAITS } from "../content/people";
-import { isKeeper } from "./people";
 import { isRaised } from "./story";
 import type { Adventurer, Game } from "./types";
 
@@ -27,7 +26,9 @@ export function became(g: Game, a: Adventurer, alive: boolean): Became[] {
     if (!here) return { k: "left" };
     // Said once for the two of them, and not in the same words for the next two.
     const first = g.roster.filter((x) => x.beside && x.id < x.beside);
-    return a.id < home!.id && home!.word?.k !== "beside" ? { k: `both.${first.indexOf(a) % 3}`, other } : undefined;
+    // If the other one has something else to be remembered for, this one says it.
+    const speaks = home!.word ? home!.word.k !== "beside" : a.id < home!.id;
+    return speaks ? { k: `both.${first.findIndex((x) => x === a || x === home) % 3}`, other } : undefined;
   };
   const on = (): Became | undefined => {
     if (isRaised(a)) return { k: "raised" };
@@ -39,9 +40,4 @@ export function became(g: Game, a: Adventurer, alive: boolean): Became[] {
     return mark ? { k: `mark.${mark}` } : undefined;
   };
   return [between(), on()].filter((x): x is Became => !!x);
-}
-/** How often you were asked for something, and how often you gave it. */
-export function askedOf(g: Pick<Game, "roster" | "fallen">) {
-  const all = [...g.roster, ...g.fallen.filter((f) => !g.roster.some((a) => a.id === f.who.id)).map((f) => f.who)].filter((a) => !isKeeper(a) && a.word);
-  return { n: all.length, yes: all.filter((a) => a.word!.yes).length };
 }

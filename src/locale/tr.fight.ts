@@ -128,7 +128,7 @@ export const turn: Record<string, [string, string]> = {
   long: ["Daha uzun", "Bitti sanılır, bitmemiştir."],
   soon: ["Daha sık", "Biriyle öteki arası kısalır."],
   hard: ["Daha sert", "Aynı şey. Bu sefer isteyerek."],
-  set: ["Ayağını bas", "Sonra da yerinden oynamaz."],
+  set: ["Ayağını yere bas", "Sonra da yerinden oynamaz."],
   wide: ["Daha geniş", "Kimse yeterince uzakta durmuyor."],
   weak: ["Gücünü kes", "Kolunda derman kalmaz."],
   ward: ["Bir de muska", "Sıradaki darbe boşa gider."],
@@ -152,6 +152,6 @@ export const entry = {
   quiet: ["{hero} arkadan dolanır", "Arkadaki ikisi ilk turunu kaçırır. {hero} arkalarında başlar, tek başına."],
   break: ["{hero} üstlerine yürür", "Öndekiler bir adım geri gider, seninkiler bir tur Bilenmiş. {hero} Göz önünde ve İşaretli."],
   read: ["{hero} yeri okur", "Basacakları yere iki tuzak. İlk tur seninkilerden kimse yürüyemez."],
-  pray: ["{hero} önce dua eder", "En zayıf iki kişine birer muska. {hero} ilk tur vuramaz."],
+  pray: ["{hero} önce dua eder", "En zayıf iki kişine birer muska. {hero} ilk tur ne yürüyebilir ne vurabilir."],
   talk: ["{hero} içlerinden biriyle konuşur", "Biri evine döner: {foe}. Kalanlar iki tur Bilenmiş."],
 };

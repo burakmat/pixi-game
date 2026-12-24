@@ -1,4 +1,3 @@
-import { heardOf } from "./heard";
 import { askAgain, passOver } from "./passed";
 import { buryWith, gave, petition } from "./pleas";
 import { pleaOf } from "../content/pleas";
@@ -560,12 +559,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   const region = g.regions[q.region];
   const out: Outcome = { questId: q.id, kind: q.kind, region: q.region, title: q.title, boss: q.boss, hollowId: q.hollowId, tale: q.tale, owed: q.owed, sponsor: q.sponsor, rival: q.rival, win: r.win, grade, recalled: r.recalled, gold: r.gold, xp: r.xp, rep, item: r.items[0], people: [] };
   if (r.offer) out.offer = r.offer;
-  if (r.win) {
-    const heard = heardOf(g, q, r.people.map((p) => p.a));
-    const them = heard && r.people.find((p) => p.a.id === heard.who && !p.down);
-    if (them && heard.line !== "hollow") log(g, "heard", { name: them.a.name });
-    out.asks = askAgain(g, q);
-  }
+  if (r.win) out.asks = askAgain(g, q);
   if (r.fee) out.fee = r.fee;
   // Whoever stayed to hold the road did not bring anybody home.
   if (lead && r.stays !== lead.id) out.led = { name: lead.name, way: way!, found: way === "alone" && !!r.items.length || undefined };
@@ -698,7 +692,9 @@ function conclude(g: Game, q: Quest, r: Result) {
     const h = g.hollows.find((a) => a.id === q.hollowId);
     g.hollows = g.hollows.filter((a) => a.id !== q.hollowId);
     if (h) {
-      buryWith(h);
+      const kept = buryWith(h);
+      const f = g.fallen.findLast((x) => x.who.id === h.id);
+      if (f) f.who.gear = kept;
       g.stash.push(...Object.values(h.gear).filter((i): i is Item => !!i));
       log(g, "freed", { name: h.name });
       g.pending.splice(1, 0, { t: "event", event: "laidToRest", hero: h.id });
@@ -743,9 +739,9 @@ function mourn(g: Game, a: Adventurer, q: Quest, foul: number) {
   // Where the dark is thick, the dead do not always stay down.
   if (foul >= 9 && !g.flags["origin:sexton"] && !gave(a, "road") && (foul === 99 || chance(g, 45 + a.corruption / 2))) turnHollow(g, a, q.region);
   else {
-    buryWith(a);
+    const kept = buryWith(a);
     for (const i of Object.values(a.gear)) if (i) g.stash.push(i);
-    g.fallen.push({ who: { ...a, gear: {} }, day: g.day, cause: "battle", region: q.region, weapon: a.gear.weapon?.uid });
+    g.fallen.push({ who: { ...a, gear: kept }, day: g.day, cause: "battle", region: q.region, weapon: a.gear.weapon?.uid });
     log(g, "fell", { name: a.name, region: q.region });
   }
   // Everybody has somebody. Hers was a mage.

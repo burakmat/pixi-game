@@ -42,7 +42,7 @@ export const OWN: Record<string, Record<string, Partial<Move>>> = {
   collect: { hard: { does: [hit(1), { e: "pull", n: 3 }] }, stay: { does: [hit(0.6), { e: "pull", n: 3 }, set("root", 1)] } },
   fiveNotes: { hard: { does: [hit(1.25), { e: "fleet", on: "self" }] }, soon: { cd: undefined, does: [hit(0.8), { e: "fleet", on: "self" }] } },
   hook: { hard: { does: [hit(0.9), { e: "pull", n: 2 }] }, weak: { does: [hit(0.5), { e: "pull", n: 2 }, set("weak", 1)] } },
-  headstone: { long: { does: [{ e: "lay", tile: "stone", n: 5 }] }, hard: { aim: "spot", does: [hit(0.35), { e: "lay", tile: "stone", n: 3 }] } },
+  headstone: { long: { does: [{ e: "lay", tile: "stone", n: 5 }] }, hard: { aim: "spot", does: [hit(0.35), { e: "push", n: 1 }, { e: "lay", tile: "stone", n: 3 }] } },
   bramble: { far: { range: [1, 6] }, wide: { area: "square" } },
   setLamp: { far: { range: [1, 5], cd: 2 }, long: { does: [{ e: "lay", tile: "lamp", n: 6 }] } },
   oneMoreVerse: { bold: { does: [{ e: "again", on }, set("roused", 1, "allies")] }, soon: { cd: 1 } },

@@ -67,7 +67,7 @@ export function wish(g: Game, id: WishId, hero?: string) {
     const f = g.fallen.findLast((x) => x.who.id === hero);
     if (!f) return;
     g.fallen = g.fallen.filter((x) => x !== f);
-    g.roster.push({ ...gotUp(f.who), wounds: 0, questId: undefined, gear: {} });
+    g.roster.push({ ...gotUp(f.who), wounds: 0, questId: undefined, gear: { ...f.who.gear } });
   }
 }
 export const isRaised = (a: Adventurer) => a.traits.includes("raised");

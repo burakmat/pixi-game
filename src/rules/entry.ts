@@ -6,7 +6,7 @@ import type { Adventurer, Quest } from "./types";
 
 /** One of them, and nobody in particular. */
 const foes = (b: Battle) => alive(b, 1).filter((u) => u.enemy && !u.boss && !u.who);
-const front = (b: Battle) => foes(b).filter((u) => ENEMIES[u.enemy!].row === "front" && xOf(u.tile) < COLS - 1 && !unitAt(b, u.tile + 1)).sort((x, y) => xOf(y.tile) - xOf(x.tile));
+const front = (b: Battle) => foes(b).filter((u) => ENEMIES[u.enemy!].row === "front" && (u.mods.stunResist ?? 0) < 60 && xOf(u.tile) < COLS - 1 && !unitAt(b, u.tile + 1)).sort((x, y) => xOf(y.tile) - xOf(x.tile));
 const back = (b: Battle) => foes(b).filter((u) => (u.mods.stunResist ?? 0) < 60).sort((x, y) => xOf(y.tile) - xOf(x.tile) || x.id - y.id).slice(0, 2);
 const bare = (b: Battle) => heroes(b).filter((u) => u.hp > 0 && !u.ward && !u.guest).sort((x, y) => x.hp - y.hp).slice(0, 2);
 /** Whoever has least to do here, and can be spoken to. */
