@@ -68,6 +68,7 @@ export const echoes = (g: Game, id: string): string[] =>
     .filter(([k]) => {
       if (k.startsWith("no:")) return !g.flags[k.slice(3)];
       if (k.startsWith("seen:")) return g.seen.includes(k.slice(5));
+      if (k === "dead") return g.fallen.some((f) => f.cause !== "left" && f.day > 0 && ![...g.roster, ...g.hollows].some((a) => a.id === f.who.id));
       if (k === "orrin") return g.roster.some((a) => a.name === "Orrin" && !a.questId);
       // Somebody who is in the house and still themselves, and, with a number, how their own story ended.
       const [, who, end] = /^cast:(\w+)(?:\.(\d))?$/.exec(k) ?? [];

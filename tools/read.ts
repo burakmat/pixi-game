@@ -42,6 +42,7 @@ say("## The last night", "");
 for (const k of ["boss.fear", "phase.fear", "despair", "awaken", "lost", "boss.you", "phase.you", "given"]) show(`story.${k}`);
 scene("reckoning");
 show("story.end");
+for (const k of ["given", "risen"]) show(`story.echo.${k}`);
 say("## When it happens", "");
 for (const id of ["gotUp", "answerRight", "answerWrong", "carriedHome", "firstGrave", "raid", "raidAgain", "sheGotUp", "outWithThem"]) scene(id);
 show("story.fate.you");

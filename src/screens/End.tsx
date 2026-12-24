@@ -12,6 +12,7 @@ import { useVigil } from "./Tale";
 import { pastGuilds } from "../rules/save";
 import { Grave } from "../scenes/reveal";
 import { stage } from "../scenes/stage";
+import { echoes } from "./say";
 import { Button, first, Portrait, useKeys } from "./ui";
 
 const ENDINGS = ["given", "risen", "shared", "loosed"] as const;
@@ -43,7 +44,8 @@ export function End() {
     stage.show(s);
     return () => { if (stage.is(s)) stage.show(undefined); };
   }, [stone]);
-  const parts = [...(over.door ? [t("end.siegeDoor")] : []), ...text.split("\n\n")];
+  const [head, ...rest] = text.split("\n\n");
+  const parts = [...(over.door ? [t("end.siegeDoor")] : []), [head, ...(ending ? echoes(g, ending) : [])].join(" "), ...rest];
   const after = () => { play("page"); if (ending === "given" && !stone) setStone(true); else setPage("after"); };
   const unseen = useMemo(() => { const seen = pastGuilds().map((p) => p.ending); return over.win ? ENDINGS.filter((k) => k !== ending && !seen.includes(k)) : []; }, []);
   useKeys({ " ": () => page === "tell" && after(), Enter: () => page === "tell" && after() }, page === "tell");
@@ -66,8 +68,10 @@ export function End() {
         {page === "chronicle" ? <Chronicle g={g} /> : (
           <ul className="fates">
             {here(g).map((id) => <li key={id}><Portrait a={COMPANY[id]} size={5} /><div><b>{COMPANY[id].name}</b><p className="prose">{friend(id)}</p></div></li>)}
-            {g.roster.map((a, i) => <li key={a.id}><Portrait a={a} size={5} /><div><b>{a.name}</b><p className="prose">{fate(g, a, over.win, i)}</p></div></li>)}
+            {g.roster.filter((a) => !isKeeper(a)).map((a, i) => <li key={a.id}><Portrait a={a} size={5} /><div><b>{a.name}</b><p className="prose">{fate(g, a, over.win, i)}</p></div></li>)}
             {gone.map((a) => <li key={a.id} className="dead"><Portrait a={a} turned={g.hollows.some((h) => h.id === a.id)} size={5} /><div><b>{a.name}</b><p className="prose">{fate(g, a, false)}</p></div></li>)}
+            {/* You come last, whatever became of you. */}
+            {[keeperOf(g)].map((a) => <li key={a.id}><Portrait a={a} size={5} /><div><b>{a.name}</b><p className="prose">{fate(g, a, over.win)}</p></div></li>)}
           </ul>
         )}
         {page === "after" && unseen.length > 0 && <div className="unseen">{unseen.map((k) => <p key={k} className="prose">{t(`story.unseen.${k}`)}</p>)}</div>}

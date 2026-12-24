@@ -121,7 +121,7 @@ export const companyFate: Record<string, { lived: string; given?: string; risen?
     lost: "Sağlam elinde bir lamba, dışarı çıktı. Yüzünü görmeyesin diye önünden yürüdü." },
   aeris: { ruin: "Seninle eve döndü. O evde bir kere olsun üşüdüğünü söylemedi.",
     lived: "Meyhaneye bakıyor, dilini yakıyor, iki kere nezle oldu. Bir beyaz saç teli daha çıktı, herkese gösteriyor.",
-    given: "At gibi yiyor. Türküyü artık sonuna kadar söylüyor, yılda bir kere, ormanda, bir taşa. Son satırı değiştirmiş, ne yaptığını kimseye söylemiyor.",
+    given: "At gibi yiyor. Türküyü artık sonuna kadar söylüyor, yılda bir kere, ormanda, bir taşa. Yanında iki tabak götürüyor, ikisi de boş dönüyor.",
     risen: "Hana o bakıyor. Bacağının sakat olduğunu, yatağın çoğunu kapladığını hatırlayan bir o var. Lambaya o günün nasıl geçtiğini anlatıyor.",
     loosed: "Yukarıda, küçük bir alevin yanında, elinde bir çocuk eli. Yeni bir türküye başladı. Tepeye tırmanan birilerini anlatıyor.",
     lost: "Kapı açıldığında oradaydı. Gömleğinin arkasından tutuyordu." },

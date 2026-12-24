@@ -21,7 +21,7 @@ em dashes. Never explain early: a scene may show, but only the scenes marked **t
 - *Why the stars go out.* Nobody is dying up there. They are shutting their doors, the god of doors first, four nights after it was said aloud at the table what had been killed. They are hiding from **you**.
 - *What the player is meant to think instead.* First the Crown did it (the list, the forty boys, nine years too early). There is a sad and innocent answer to that: there have always been forty boys, and nobody remembers why.
   After the one table: that the gods are alive, and are hiding from what is on the road.
-- *What is never said before the endings:* the name of Noon, that it is you they are afraid of, that the others had filled her, and that she was a girl. Only Shared and Loosed say any of it.
+- *What is never said before the endings:* the name of Noon, that it is you they are afraid of, that the others had filled her, and that she was a girl. Only Shared and Loosed say any of it. Given and Risen each show one thing and do not explain it: the stars come out when you have gone by, and twelve of them stand closer together.
 - *Who may give a piece:* a child, a sum, a watchman's log, a frightened abbot. Never Solira. And nothing about it on 17 to 23, on 36, 43 and 44, or after 62. If somebody is still wondering on the last night, it has worked.
 
 ## The world
