@@ -11,6 +11,7 @@ import { alive, autoTurn, callUp, canStand, caught, cooldown, bottlesLeft, drink
 import { partyOf } from "../rules/events";
 import { COLS, dist, TILES, xOf, yOf } from "../rules/field";
 import { beacons } from "../rules/lodge";
+import { keepFight, keptFight } from "../rules/save";
 import { setupFor } from "../rules/quests";
 import { isOpen } from "../rules/story";
 import type { Adventurer, Mods } from "../rules/types";
@@ -61,19 +62,22 @@ export interface Bout {
   day?: number;
   /** On how many of the twelve hills somebody has lit something. */
   fires?: number;
+  /** A round begins. If the page is closed now, this is where it goes on. */
+  keep?(b: Battle): void;
   done(b: Battle): void;
 }
 export function Fight({ questId }: { questId: string }) {
   const g = useRef(useStore().game!).current;
   const q = g.active.find((x) => x.id === questId)!;
   const setup = useRef(setupFor(g, q, partyOf(g, q))).current;
-  const from = useMemo(() => (q.late ? startLate(setup) : undefined), []);
+  const kept = useMemo(() => keptFight(q), []);
+  const from = useMemo(() => kept ?? (q.late ? startLate(setup) : undefined), []);
   // If the first round was already the wrong one, nothing had been going well.
-  const late = !!from && from.round > 1;
-  return <Bout setup={setup} name={questName(g, q)} horn={["hunt", "tale", "hill"].includes(q.kind)} again={isOpen(g, "again")} about={goalKey(q)} day={g.day} fires={q.kind === "siege" ? beacons(g) : 0} whose={q.owed && first(q.owed.name)} done={(b) => concludeBattle(questId, b)} from={from} wait={late ? 1900 : undefined}
-    where={late ? t("ui.late") : q.kind === "siege" ? t("ui.siegeOpen") : q.kind === "raid" ? t("ui.raidOpen") : q.kind === "tourney" ? t("ring.open") : t("ui.arrived", { region: t(`region.${q.region}`) })} />;
+  const late = !kept && !!from && from.round > 1;
+  return <Bout setup={setup} name={questName(g, q)} horn={["hunt", "tale", "hill"].includes(q.kind)} again={isOpen(g, "again")} about={goalKey(q)} day={g.day} fires={q.kind === "siege" ? beacons(g) : 0} whose={q.owed && first(q.owed.name)} keep={(b) => keepFight(q, b)} done={(b) => concludeBattle(questId, b)} from={from} wait={late ? 1900 : undefined}
+    where={kept ? t("fightUi.round", { n: kept.round }) : late ? t("ui.late") : q.kind === "siege" ? t("ui.siegeOpen") : q.kind === "raid" ? t("ui.raidOpen") : q.kind === "tourney" ? t("ring.open") : t("ui.arrived", { region: t(`region.${q.region}`) })} />;
 }
-export function Bout({ setup, name, where, horn, wait = 750, again = false, from, about, whose, day, fires, done: tell }: Bout) {
+export function Bout({ setup, name, where, horn, wait = 750, again = false, from, about, whose, day, fires, keep: note, done: tell }: Bout) {
   const people = useRef([...setup.party, ...(setup.reserve ?? []), ...(setup.lost ?? []), ...[setup, ...(setup.later ?? [])].flatMap((w) => w.hollows ?? [])]).current;
   const [version, redraw] = useReducer((n: number) => n + 1, 0);
   const [begun, setBegun] = useState(false);
@@ -93,7 +97,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
   const [banner, setBanner] = useState<{ text: string; side: 0 | 1; key: number }>();
   /** What stops everything: one of yours goes down, once, and the two moments at the end. */
   const [moment, setMoment] = useState<"fallen" | "awaken" | "given" | "toll">();
-  const [learned, setLearned] = useState<Lesson[]>(() => JSON.parse(kept(LEARNED) ?? "[]") as Lesson[]);
+  const [learned, setLearned] = useState<Lesson[]>(() => { try { return [...(JSON.parse(kept(LEARNED) ?? "[]") as Lesson[])]; } catch { return []; } });
   const at = useRef<Battle>(undefined);
   at.current ??= from ?? startBattle(setup);
   const b = at.current;
@@ -134,6 +138,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
     if (lying(at.current!)) { before.current = playing(); music(undefined); play("whisper"); setLine(undefined); setCry(undefined); setMoment("fallen"); asked.current = performance.now(); }
     if (theirs) {
       setTheirs(false);
+      note?.(at.current!);
       setBanner({ text: t("fightUi.round", { n: at.current!.round }), side: 0, key: Math.random() });
       setSel(pickNext());
     } else if (sel === undefined || doneFor(at.current!, unit(at.current!, sel))) setSel(pickNext(sel));
@@ -170,6 +175,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
     if (import.meta.env.DEV) Object.assign(window, { fight: { s, b: () => at.current } });
     const boss = b.units.find((u) => u.boss && !u.door);
     if (boss) s.watch(boss.id, 1.35, 3200);
+    if (from?.awake) music("flame");
     return () => { if (stage.is(s)) stage.show(undefined); };
   }, []);
   useEffect(() => { if (scene.current) scene.current.speed = speed * (auto ? 2.2 : 1.65); keep(SPEED, String(speed)); }, [speed, auto]);
@@ -403,7 +409,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
     ...Object.fromEntries([3, 4, 5, 6, 7].map((n) => [String(n), () => kit[n - 1] && arm(kit[n - 1])])),
     Tab: next, q: () => bid("mend"), w: () => bid("again"), e: () => b.potions > 0 && bid("drink"), z: undo, r: retreat, a: () => setAuto(!auto), f: swift,
     Escape: () => (moment === "toll" ? stay() : move || order ? (setMove(undefined), setOrder(undefined)) : setSel(undefined)),
-  });
+  }, true, 0);
 
   // ---- what the board lights up ----
   const spent = useMemo(() => new Set(mine ? heroes(b).filter((u) => doneFor(b, u)).map((u) => u.id) : []), [version, mine]);

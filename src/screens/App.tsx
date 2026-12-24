@@ -23,7 +23,7 @@ import { Chapter } from "./Tale";
 import { Talk } from "./Talk";
 import { Title } from "./Title";
 import { World } from "./World";
-import { TipLayer } from "./ui";
+import { Button, TipLayer } from "./ui";
 
 export function App() {
   const s = useStore();
@@ -39,13 +39,21 @@ export function App() {
   return (
     <div className="box">
       <div className="scene" ref={host} />
-      {ready && (s.view === "title" ? <Title /> : <Game />)}
-      {ready && s.panel === "settings" && <Settings />}
+      {ready && (s.elsewhere ? <Elsewhere /> : s.view === "title" ? <Title /> : <Game />)}
+      {ready && !s.elsewhere && s.panel === "settings" && <Settings />}
       <TipLayer />
       {ready && <div className="turn"><p>{t("ui.turnPhone")}</p></div>}
     </div>
   );
 }
+
+/** Two windows on one house would write over each other. */
+const Elsewhere = () => (
+  <div className="mishap">
+    <h2>{t("ui.elsewhere")}</h2>
+    <Button look="ember" onClick={() => location.reload()}>{t("ui.elsewhereGo")}</Button>
+  </div>
+);
 
 function Game() {
   const s = useStore();

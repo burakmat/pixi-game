@@ -248,7 +248,7 @@ export const story = {
       fourFaces: "Four of you are standing in Thornwood. You are all at home.", choir: "The Choir is in the Vale. It has the last verse.", her: "Bring her home.",
     },
     captain: "The landlord before you is still walking in Thornwood. Bring it to an end.",
-    beacons: "The stars are going out. There are two hills in every country. Send people to stand on them until they are lit.",
+    beacons: "The stars are going out. There are twelve hills, two in every country. Send people to stand on each until it is lit.",
     main: "Make it a guild that can stand. And find out what it was that you killed.",
     main2: "She is buried in Thornwood, and she is in the kitchen. Find out what you did.",
     main3: "It is you, or it is nobody. Be ready for the last night of the year.",

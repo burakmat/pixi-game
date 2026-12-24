@@ -12,7 +12,7 @@ import { guess, promote, seek, staffCost } from "../src/rules/company";
 import { please, powersCall, ringQuest, ringTeam, yourPlace } from "../src/rules/outside";
 import { PRIZES } from "../src/content/powers";
 import { STAFF_IDS, TAPROOM } from "../src/content/staff";
-import { BEACONS, REP_LEVELS, TRAINING, TROPHY } from "../src/content/guild";
+import { BEACONS, night, REP_LEVELS, TRAINING, TROPHY } from "../src/content/guild";
 import { agentBack, beacons, bright, drill, grow, hillsCall, kindle, mount, spy, train, treePoints } from "../src/rules/lodge";
 import { promise, settle } from "../src/rules/promises";
 import { answer, isOpen, light } from "../src/rules/story";
@@ -432,6 +432,17 @@ describe("days", () => {
     }
     expect(b).toEqual(JSON.parse(JSON.stringify(a)));
   });
+  it("goes on with the last night from the middle of it", () => {
+    const g = playGame(1077, "true", 1, 78);
+    const q = g.board.find((x) => x.kind === "siege")!;
+    const a = startBattle(setupFor(g, q, g.roster.slice(0, 6)));
+    for (let i = 0; i < 30 && !a.over; i++) {
+      const b = JSON.parse(JSON.stringify(a)) as Battle;
+      for (const x of [a, b]) { autoTurn(x); if (!x.over) endTurn(x); }
+      expect(JSON.parse(JSON.stringify(b)), `round ${a.round}`).toEqual(JSON.parse(JSON.stringify(a)));
+    }
+    expect(a.awake).toBeTruthy();
+  }, 30_000);
   it("plays whole campaigns to an ending", () => {
     for (let s = 0; s < 4; s++) expect(playGame(s * 101 + 3).over, `seed ${s}`).toBeTruthy();
   }, 120_000);
@@ -585,12 +596,15 @@ describe("the rules of the house", () => {
     settle(g, false);
     expect(g.pending.at(-1)).toMatchObject({ event: "crownBroken" });
   });
-  it("puts a hill in every country once the stars have started to go, and lights them two by two", () => {
+  it("asks for a hill for every star that goes, the worst country first, and lights them two by two", () => {
     const g = fresh();
-    g.day = 57;
+    g.day = night(10, 2);
+    g.regions.wood.threat = 80;
+    g.regions.pass.threat = 60;
+    expect([raiseHills(g), raiseHills(g)]).toEqual([["wood", "pass"], []]);
+    g.day = night(13, 2);
     raiseHills(g);
-    raiseHills(g);
-    expect(g.board.filter((q) => q.kind === "hill").map((q) => q.region)).toEqual(REGION_IDS);
+    expect(g.board.filter((q) => q.kind === "hill").map((q) => q.region).sort()).toEqual([...REGION_IDS].sort());
     g.flags.beacons = 1;
     const before = siegeStrength(g);
     const hill = g.board.find((q) => q.kind === "hill" && q.region === "wood")!;

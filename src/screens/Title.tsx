@@ -3,7 +3,7 @@ import { play, wake } from "../audio/audio";
 import { abandon, begin, resume, set, useStore } from "../game/store";
 import { low, t } from "../locale";
 import { KAEL, keeperOf, makeKeeper } from "../rules/keeper";
-import { pastGuilds } from "../rules/save";
+import { pastGuilds, unread } from "../rules/save";
 import type { Difficulty } from "../rules/types";
 import { stage } from "../scenes/stage";
 import { Outside } from "../scenes/outside";
@@ -54,6 +54,7 @@ export function Title() {
         </form>
       ) : (
         <nav className="title-menu">
+          {unread && !game && <p className="warn">{t("ui.unread")}</p>}
           {game && <Button look="ember" sound="send" autoFocus onClick={() => { wake(); resume(); }}>{t("ui.continue", { guild: game.guild })}<small>{t("ui.continueSub", { day: game.day })}</small></Button>}
           <Button look={game ? "timber" : "ember"} onClick={() => { wake(); setFounding(true); }}>{t("ui.newGuild")}</Button>
           <Button onClick={() => { wake(); set({ panel: "settings" }); }}>{t("ui.settings")}</Button>

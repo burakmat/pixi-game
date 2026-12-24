@@ -43,7 +43,7 @@ export const BEATS: Beat[] = [
   { event: "theGrave", day: night(5, 1) },
   { event: "atTheDoor", day: night(4, 5), when: knew("theGrave") },
   { event: "oneTable", day: night(5, 3), when: (g) => g.staff.solira > 0 && g.staff.braneth > 0 && g.seen.includes("theGrave") },
-  { event: "kirelsPeople", day: night(5, 6), when: (g) => g.staff.kirel > 0 },
+  { event: "kirelsPeople", day: night(5, 6), until: 66, when: (g) => g.staff.kirel > 0 },
   { event: "thirteenthLamp", day: night(6, 1) },
   { event: "shortDays", day: night(6, 2) },
   { event: "wishLighten", day: night(6, 3), until: 60, hero: "touched" },

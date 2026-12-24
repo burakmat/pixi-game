@@ -246,7 +246,7 @@ export const story = {
       fourFaces: "Dördünüz Diken Ormanı'nda duruyor. Oysa hepiniz evdesiniz.", choir: "Koro Vadi'de. Son kıta onda.", her: "Onu eve getir.",
     },
     captain: "Senden önceki hancı hâlâ Diken Ormanı'nda yürüyor. Buna bir son ver.",
-    beacons: "Yıldızlar sönüyor. Her yerde iki tepe var. Yanana kadar başlarında dursunlar diye birilerini gönder.",
+    beacons: "Yıldızlar sönüyor. Her diyarda iki tepe var. Yanana kadar başlarında dursunlar diye birilerini gönder.",
     main: "Ayakta durabilecek bir lonca kur. Neyi öldürdüğünüzü de öğren.",
     main2: "Diken Ormanı'nda gömülü, ama mutfakta. Ne yaptığını öğren.",
     main3: "Ya sen ya hiç kimse. Yılın son gecesine hazırlan.",

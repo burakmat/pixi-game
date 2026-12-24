@@ -6,7 +6,7 @@ import { finish, type Battle } from "../rules/battle";
 import { endDay, finishBattle, newGame } from "../rules/days";
 import type { EventResult } from "../rules/events";
 import { isOpen, light } from "../rules/story";
-import { forgetDusk, keepDusk, lastKeeper, load, loadDusk, remember, save, wipe } from "../rules/save";
+import { decode, encode, forgetDusk, forgetFight, keepDusk, lastKeeper, load, loadDusk, remember, SAVE, save, wipe } from "../rules/save";
 import type { Difficulty, DayReport, Game } from "../rules/types";
 
 export type Panel = "board" | "bar" | "book" | "hall" | "world" | "talk" | "settings";
@@ -22,6 +22,8 @@ export interface State {
   dawn?: DayReport;
   /** What is said into the dark tonight, if anything is. */
   murmur?: string;
+  /** Somebody has gone on with it in another window, and this one is behind. */
+  elsewhere?: boolean;
 }
 let state: State = { view: "title", game: load(), night: false };
 const listeners = new Set<() => void>();
@@ -50,6 +52,7 @@ export function act<T>(rule: (g: Game) => T): T {
 }
 
 export function begin(guild: string, difficulty: Difficulty) {
+  wipe();
   const g = newGame(Math.floor(Math.random() * 2 ** 30), guild, difficulty, lastKeeper());
   forgetDusk();
   save(g);
@@ -67,11 +70,37 @@ export function abandon() {
   set({ view: "title", game: undefined, panel: undefined, result: undefined, dawn: undefined });
 }
 
+/** Your guild as a file, to be opened somewhere else. */
+export function takeBook() {
+  const g = state.game!;
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([encode(g)], { type: "application/json" }));
+  a.download = `${g.guild.replace(/[^\p{L}\p{N}]+/gu, "-")}-${g.day}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+export function openBook(text: string): boolean {
+  const g = decode(text);
+  if (!g) return false;
+  forgetFight();
+  forgetDusk();
+  save(g);
+  set({ game: g, view: "game", panel: undefined, result: undefined, dawn: undefined, night: false });
+  return true;
+}
+if (typeof addEventListener !== "undefined")
+  addEventListener("storage", (e) => {
+    if (e.key !== SAVE) return;
+    if (state.view === "title") set({ game: load() });
+    else set({ elsewhere: true });
+  });
+
 /** The last night over again, from how things stood when the sun did not come up. */
 export const mayAgain = (g: Game) => g.over?.reason === "siege" && !!loadDusk();
 export function lastNightAgain() {
   const g = loadDusk();
   if (!g) return;
+  forgetFight();
   save(g);
   set({ game: g, view: "game", panel: undefined, result: undefined, dawn: undefined });
 }
@@ -129,6 +158,7 @@ export function sleep(murmur?: string) {
 
 export function concludeBattle(questId: string, b: Battle) {
   finish(b);
+  forgetFight();
   act((g) => finishBattle(g, questId, b));
 }
 

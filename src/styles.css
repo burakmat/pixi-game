@@ -785,7 +785,8 @@ kbd { font: 700 .92rem/1.5rem var(--ui); min-width: 1.5rem; padding: 0 .35rem; t
 .tongue button:hover { opacity: 1; }
 .tongue button.on { opacity: 1; border-color: var(--ember, #e8762c); }
 .title-menu .tongue { color: var(--chalk); }
-.panel.settings { width: 40rem; height: auto; }
+.panel.settings { width: 44rem; height: auto; max-height: 44rem; }
+.settings .row { flex-wrap: wrap; } .settings .row .btn { white-space: normal; } .settings .row .bad { color: #a8281c; }
 .settings .vellum { display: grid; gap: .8rem; padding: .7rem 1rem; min-height: 0; overflow-y: auto; }
 .settings .check { grid-template-columns: auto 1fr; gap: .7rem; cursor: pointer; } .settings .check input { width: 1.3rem; height: 1.3rem; accent-color: var(--ember); }
 .settings label { display: grid; grid-template-columns: 7rem 1fr; align-items: center; font-weight: 700; }

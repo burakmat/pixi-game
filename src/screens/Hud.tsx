@@ -6,6 +6,7 @@ import { low, t } from "../locale";
 import { canEndDay, payroll, TITHE_EVERY, UNPAID_LIMIT } from "../rules/days";
 import { emberMax, guildLevel, REP_LEVELS, rosterCap } from "../rules/guild";
 import { dayOfMonth, monthOf, POTION } from "../content/guild";
+import { safe } from "../rules/save";
 import { hillsCall, treePoints } from "../rules/lodge";
 import { rankOf } from "../rules/company";
 import { PROMISES } from "../content/promises";
@@ -93,7 +94,7 @@ export function Hud({ busy }: { busy: boolean }) {
     setSure(false);
     sleep(g.day === 2 || Math.random() < 0.55 ? murmur(g) : undefined);
   };
-  useKeys({ " ": end, q: () => open("board"), h: () => open("bar"), b: () => open("book"), r: () => open("hall"), g: () => open("world"), Escape: () => open("settings") }, !busy && !night);
+  useKeys({ " ": end, q: () => open("board"), h: () => open("bar"), b: () => open("book"), r: () => open("hall"), g: () => open("world"), Escape: () => open("settings") }, !busy && !night, 900);
   const tip = errand(g);
   const news = g.roster.some((a) => a.points > 0 || undecided(a));
   const nextTithe = TITHE_EVERY - (g.day % TITHE_EVERY);
@@ -136,7 +137,7 @@ export function Hud({ busy }: { busy: boolean }) {
           <Button onClick={() => open("settings")} title="Esc" className="cog" aria-label={t("ui.settings")}><span>{t("ui.settings")}</span></Button>
         </nav>
         <div className="note" aria-live="polite">
-          {short > 0 && !siege ? <p className="warn">{t("ui.cantPay", { n: short, left: UNPAID_LIMIT - g.unpaid })}</p> : tip ? <p className="errand">{tip}</p> : null}
+          {!safe ? <p className="warn">{t("ui.unsafe")}</p> : short > 0 && !siege ? <p className="warn">{t("ui.cantPay", { n: short, left: UNPAID_LIMIT - g.unpaid })}</p> : tip ? <p className="errand">{tip}</p> : null}
           <p className="goal" key={goalText(g)}>{goalText(g)}</p>
         </div>
         {can.board && <Button look="ember" className={`end ${g.day === 1 && g.active.length ? "call" : ""}`} sound={null} onClick={end}>{siege ? t("ui.choose") : sure && short > 0 ? t("ui.endAnyway") : t("ui.endDay")}</Button>}
@@ -187,11 +188,12 @@ function Dawn() {
       {d.healed.length > 0 && <span className="good">{t("ui.healed", { names: d.healed.map(first).join(", ") })}</span>}
       {d.owed && <span className="bad">{t("ui.owed", { name: first(d.owed) })}</span>}
       {d.stained && <span className="bad">{t("ui.stained", { who: first(d.stained) })}</span>}
+      {d.asks?.map((r) => <span key={r} className="bad">{t("ui.starGone", { region: t(`region.${r}`) })}</span>)}
       {d.lost.map((r) => <span key={r} className="bad">{t("news.lost", { region: t(`region.${r}`) })}</span>)}
       {d.back?.map((o) => (
         <div key={o.questId} className="back">
           <span className="who">{o.people.map((p) => { const a = g.roster.find((x) => x.id === p.id); return a && <Portrait key={p.id} a={face(a)} size={2.5} />; })}</span>
-          <span><b>{questName(g, o)}</b>{o.led ? ledText(o) : t(o.grade ? "ui.cameWell" : "ui.cameBack")}</span>
+          <span><b>{questName(g, o)}</b>{o.kind === "hill" ? t(`hills.${o.region}.${o.title}.2`) : o.led ? ledText(o) : t(o.grade ? "ui.cameWell" : "ui.cameBack")}</span>
           <i>+{o.gold}<Icon kind="gold" size={1.1} />{o.item && <ItemIcon i={o.item} size={1.6} />}</i>
         </div>
       ))}

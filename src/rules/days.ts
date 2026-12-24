@@ -14,7 +14,7 @@ import { HEALER, SCOUT, TAPROOM, TEACHER } from "../content/staff";
 import { here, rankOf, seeking } from "./company";
 import { isCold, please, powersCall, ringQuest, ringToday, rivalsWork, standsBy, takenByWolf } from "./outside";
 import { addBond, bondOf, BOND_FRIEND, cleanest, giveXp, isKeeper, KEEPER, levelOf, makeAdventurer, maxHp, newcomer, ownMods, partyMods, taint, wageOf, warm } from "./people";
-import { bossQuest, owedQuest, canSend, DIFFICULTY, HEAVY, makeItem, newBanner, openRegions, partyLimit, reclaimQuest, refillBoard, setupFor, siegeQuest, titleKey } from "./quests";
+import { bossQuest, owedQuest, canSend, DIFFICULTY, HEAVY, makeItem, newBanner, openRegions, paidKey, partyLimit, reclaimQuest, refillBoard, setupFor, siegeQuest, titleKey } from "./quests";
 import { FAME_PAY, monthOf, NODE, POTION, TROPHY, type TrophyId } from "../content/guild";
 import { agentBack, bright, drill, has, kindle, mount, trophies } from "./lodge";
 import { settle, watched } from "./promises";
@@ -181,9 +181,9 @@ export function endDay(g: Game): boolean {
   const raided = RAID_DAYS.includes(g.day) && raid(g);
   // Everybody has a story of their own, and the house has some too. Left to themselves the people would talk every night.
   // When they get to the one the month was about, that is the evening, and nobody has anything to add to it.
-  const big = g.active.some((q) => q.boss && g.day >= q.arrives!);
+  const big = g.day < LONG_NIGHT - 2 && g.active.some((q) => q.boss && g.day >= q.arrives!);
   const evening = () => g.day >= (g.flags.house ?? 0) + 4 && !g.pending.length && !before.length && house(g);
-  const told = raided || tellStory(g) || (!big && (powersCall(g) || evening() || (before.length < 2 && confide(g))));
+  const told = raided || (!big && (tellStory(g) || powersCall(g) || evening() || (before.length < 2 && confide(g))));
   const tale = g.pending;
   g.pending = before;
   travel(g, !told && !before.length && !big);
@@ -194,7 +194,7 @@ export function endDay(g: Game): boolean {
     const dead = event === "firstGrave" ? g.fallen.find((f) => f.cause === "battle")?.who.id : undefined;
     if (dead || event !== "firstGrave") g.pending.push({ t: "event", event, hero: dead });
   }
-  emptyPlace(g);
+  if (!big) emptyPlace(g);
   g.pending.push(...tale);
   if (g.day > 2 && !big && !g.pending.length && chance(g, 42)) house(g);
 
@@ -311,6 +311,7 @@ function oldCaptain(g: Game) {
 
 /** The share of the warmth over fifty that goes again every night, and how long anybody sits by a fire before they ask what they were hired for. */
 const COOLS = 0.1;
+/** Once the stars go, nobody asks that any more. */
 const RESTLESS = { after: 3, most: 5 };
 function overnight(g: Game, a: Adventurer, report: DayReport) {
   const mods = ownMods(a);
@@ -318,7 +319,7 @@ function overnight(g: Game, a: Adventurer, report: DayReport) {
   warm(a, (mods.loyaltyDay ?? 0) + (away ? 0 : g.rooms.bar * 0.5) + (g.flags.cat && !away ? 0.25 : 0) + (g.flags["origin:fiddler"] ? 0.7 : 0) + (away ? 0 : TAPROOM.loyalty[rankOf(g, "aeris")])
     - (POWER_IDS.some((p) => POWERS[p].sends === a.cls && isCold(g, p)) ? 1 : 0));
   if (!isKeeper(a)) {
-    a.idle = away || a.train || a.wounds > 0 ? 0 : (a.idle ?? 0) + 1;
+    a.idle = away || a.train || a.wounds > 0 || g.flags.beacons ? 0 : (a.idle ?? 0) + 1;
     a.loyalty = clamp(a.loyalty - Math.max(0, a.loyalty - 50) * COOLS - Math.min(RESTLESS.most, Math.max(0, a.idle - RESTLESS.after)));
   }
   // Once it is in, it grows by one a day. Somewhere to kneel is what turns it round.
@@ -634,7 +635,10 @@ function conclude(g: Game, q: Quest, r: Result) {
     if (built.length) g.rooms[pick(g, built)]--;
     log(g, "robbed");
   }
-  if (q.kind === "hunt" || q.kind === "delve") g.flags[titleKey(q.kind, q.region, q.title)] = g.day;
+  if (q.kind === "hunt" || q.kind === "delve") {
+    g.flags[titleKey(q.kind, q.region, q.title)] = g.day;
+    if (r.win) g.flags[paidKey(q)] = 1;
+  }
   const buried = dead.find((a) => g.fallen.some((f) => f.who.id === a.id && f.cause === "battle"));
   if (buried && !g.seen.includes("firstGrave")) {
     g.seen.push("firstGrave");

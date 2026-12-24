@@ -134,12 +134,14 @@ wait for them, but what only a dead boss could have told you is told when it is 
 - **The music looks at the board.** A fight begins on its drums. The low strings come in with the first blood, the horns when somebody is
   about to die or a boss is on its last strength, and when one of yours is left there is only the drum and a heart (`heat` in
   `src/audio/audio.ts`). Some rooms get no music at all (`SILENT` in the store).
-- **Lights on the hills are the work of the last act.** From the tenth month the stars go out, plain hunts stop, and there is one dark hill on the board in every country that has any left (`raiseHills` in `src/rules/quests.ts`). Lighting one
-  is a fight in the dark: stand by it for five rounds, and when it catches the whole field can be seen. Two of them, and the country has its light back and nothing more creeps into it. Each weakens the last night. There are twelve, the map goes dark
-  as the country does, and nobody gets all of them without splitting their people: who goes where, and which country first, is the question. Whoever would manage alone comes home as news.
+- **Lights on the hills are the work of the last act.** From the tenth month the stars go out, plain hunts stop, and for every star that goes there is a hill where they would like to have a fire (`raiseHills` in `src/rules/quests.ts`): two on the
+  first night, the twelfth by night 74, the worst country first. Lighting one is a fight in the dark: stand by it for five rounds, and when it catches the whole field can be seen. Two of them, and the country has its light back and nothing more creeps into it.
+  Nothing else holds the countries down any more, so one that is left waiting may fall. Each fire weakens the last night. The map goes dark as the country does. A hill that they would manage alone comes home as news.
 - **Nothing is added to a great fight.** On the night a party reaches the one the month was about, nobody else drops in, and Kirel's people wait until tomorrow (`big` in `endDay`). The sheet of a great fight never says that it will go well: nobody
   has come back to say. It can only be skipped once you have seen it change.
 - **Fewer notices, and each worth more, from the fourth month** (`HEAVY`). One that comes round again says so.
+- **What a stranger does to it.** Every change is saved, and a fight is saved at the start of each round, so closing the page is neither a loss nor a second try. The guild can be taken along as a file and opened elsewhere (Settings). A second window
+  covers the first. If the browser keeps nothing, the hall says so. Space, Enter and the digits do nothing on a screen that has only just come up (`UNREAD` in `ui.tsx`), so nobody ends a day they have not seen.
 
 ## Beyond the door
 

@@ -216,11 +216,15 @@ export function Panel({ title, onClose, children, className = "", side }: { titl
 const claims = new Set<{ current: Record<string, () => void> }>();
 /** Does some open screen use this key for itself? */
 export const claimed = (key: string) => [...claims].some((c) => key in c.current);
-export function useKeys(keys: Record<string, () => void>, on = true) {
+/** Whatever is new on the screen is not answered with a key that was meant for the last thing. */
+const UNREAD = 450;
+let pressed = 0;
+export function useKeys(keys: Record<string, () => void>, on = true, unread = UNREAD) {
   const latest = useRef(keys);
   latest.current = keys;
   useEffect(() => {
     if (!on) return;
+    const since = performance.now();
     const f = (e: KeyboardEvent) => {
       if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       const typing = e.target instanceof HTMLInputElement && e.target.type === "text";
@@ -231,6 +235,11 @@ export function useKeys(keys: Record<string, () => void>, on = true) {
       if (!go) return;
       e.preventDefault();
       e.stopImmediatePropagation();
+      if (unread && /^( |Enter|\d)$/.test(e.key)) {
+        const now = performance.now();
+        if (now - since < unread || now - pressed < UNREAD * 0.7) return;
+        pressed = now;
+      }
       go();
     };
     claims.add(latest);

@@ -93,15 +93,15 @@ export const aim: Record<string, string[]> = {
 /** Two hills to a country. What they are called, who is asking, and what came of it. */
 export const hills: Record<string, [name: string, ask: string, lit: string][]> = {
   marsh: [
-    ["Salın üstündeki tepe", "Çevredeki tek kuru yer orası. Salın oradakiler yukarı dokuz kapı, bir de beşik çıkarmış. Bir türlü tutuşturamıyorlar.", "Sudan bakınca bir pencereye benziyor. Biri salın çanını yerine asmış."],
-    ["Kara arpanın tepesi", "Arpadan ne kaldıysa biçip yığmışlar. Goblinler yanına yaklaşmıyor. Tepenin eteğinde durmuş, karanlığı bekliyorlar.", "Çok duman çıkardı, ekmek gibi koktu. İnsanlar bunun için kapıya çıktı."],
+    ["Salın yukarısındaki tepe", "Çevredeki tek kuru yer orası. Salın oradakiler yukarı dokuz kapı, bir de beşik çıkarmış. Bir türlü tutuşturamıyorlar.", "Sudan bakınca bir pencereye benziyor. Biri salın çanını yerine asmış."],
+    ["Kara arpanın oradaki tepe", "Arpadan ne kaldıysa biçip yığmışlar. Goblinler yanına yaklaşmıyor. Tepenin eteğinde durmuş, karanlığı bekliyorlar.", "Çok duman çıkardı, ekmek gibi koktu. İnsanlar bunun için kapıya çıktı."],
   ],
   wood: [
     ["Kömürcülerin tepesi", "Çizmelerini almaya dönmüşler. Bir hafta yanan ateş nasıl kurulur, bilirler. Ağaçlarla aralarında duracak birilerini istiyorlar.", "Üstü çimle örtülü, kimse dokunmasa bir hafta yanar. Yine de başından ayrılmadılar."],
     ["Taşın arkasındaki tepe", "Diken Ormanı'nda bir mezar var, insanlar oraya yürümeye başladı. Arkasındaki tepede ateş istiyorlar, dönüş yolunu bulmak için. Kimin mezarı olduğunu onlara söyleyen yok.", "Sonunda dokuz kişi olmuşlardı. Taşın kimin olduğunu biri bile sormadı."],
   ],
   road: [
-    ["Taş ocağının tepesi", "Ocakçılar kendi arabalarını yığmış. Geceleri biri geliyor, karanlık kalsın diye para teklif ediyor.", "Arabalar sabaha kadar yandı. Parayı alanlar, aldıklarını sıradaki tepeye verdi."],
+    ["Taş ocağının yanındaki tepe", "Ocakçılar kendi arabalarını yığmış. Geceleri biri geliyor, karanlık kalsın diye para teklif ediyor.", "Arabalar sabaha kadar yandı. Parayı alanlar, aldıklarını sıradaki tepeye verdi."],
     ["Darağacı tepesi", "Burada dokuz adam vardı, bir de on ip. Kirişi indirdiler, çünkü yolun en kuru odunu o.", "Orada bir şeyin yanmasına ilk defa sevinen oldu."],
   ],
   barrows: [
@@ -109,7 +109,7 @@ export const hills: Record<string, [name: string, ask: string, lit: string][]> =
     ["İçinde kapı olan tepe", "Bir kralın tepesi, kral da evde. Ateşi damına kuracaklar. Önce kapıdan izin istemişler.", "Kapıya vuran olmadı. Ateş tutuşunca, içeride biri sandalyesini yaklaştırdı."],
   ],
   pass: [
-    ["Yüksek sığınağın tepesi", "Bir zamanlar on bir kişi oradan iple inmişti. Dördü ipi alıp geri çıktı, yakmak için.", "Geçidin iki yanından da görünüyor. Gün ışımadan, öte yanda biri karşılık olarak bir tane yaktı."],
+    ["Yüksek sığınağın üstündeki tepe", "Bir zamanlar on bir kişi oradan iple inmişti. Dördü ipi alıp geri çıktı, yakmak için.", "Geçidin iki yanından da görünüyor. Gün ışımadan, öte yanda biri karşılık olarak bir tane yaktı."],
     ["Kurtların oturduğu tepe", "Her gece tepede halka olup oturuyor, yıldızların olduğu yere bakıyorlar. Orayı vermek istemeyecekler.", "Kurtlar biraz öteye gidip yine oturdu. Şimdi ona bakıyorlar."],
   ],
   deep: [

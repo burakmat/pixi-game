@@ -5,7 +5,7 @@ import type { BattleSetup } from "./battle";
 import { goalOf, HOLD, LEADS, type Lead } from "../content/goals";
 import { BEACONS, monthOf, night, NODE } from "../content/guild";
 import { companion, household, keeperOf, seasoned } from "./keeper";
-import { beacons, bright, has, hillsCall, hillsLit, known } from "./lodge";
+import { beacons, bright, has, hillsLit, known } from "./lodge";
 import { bondOf, BOND_FRIEND, isKeeper, KEEPER, levelOf } from "./people";
 import { chance, int, next, pick, weighted } from "./rng";
 import { flame, isOpen, mayCall } from "./story";
@@ -60,6 +60,8 @@ function enemiesFor(g: Game, region: RegionId, level: number): string[] {
   return out;
 }
 
+/** Paid for once already. */
+export const paidKey = (q: Pick<Quest, "kind" | "region" | "title">) => `paid:${titleKey(q.kind, q.region, q.title)}`;
 export const titleKey = (kind: string, region: string, title: number) => `done:${kind === "delve" ? kind : region}:${title}`;
 export function makeQuest(g: Game, region: RegionId, kind: QuestKind = "hunt", over: Partial<Quest> = {}): Quest {
   const r = REGIONS[region];
@@ -119,23 +121,33 @@ const WEIGHT = 1.35;
 /** The nearest are the easiest, and the Vale is the Vale. By the second they know what you are doing. */
 const STEEPER = [-1, -0.5, 0, 0.5, 1, 2];
 const SECOND = 1.5;
-/** One dark hill in every country that has any left. Which to go to first is for you to say. */
-export function raiseHills(g: Game) {
-  for (const [i, r] of REGION_IDS.entries()) {
-    if (bright(g, r) || [...g.board, ...g.active].some((q) => q.kind === "hill" && q.region === r)) continue;
+/** The nights on which the first star goes and the last, and with how many hills it begins. */
+const STARS = { from: night(10, 2), to: night(13, 2), first: 2 };
+/** For every star that goes there is a hill where they would like to have something instead. The worst country asks first, and one hill at a time. */
+export function raiseHills(g: Game): RegionId[] {
+  const due = Math.min(BEACONS.all, STARS.first + Math.floor(((g.day - STARS.from) * (BEACONS.all - STARS.first)) / (STARS.to - STARS.from)));
+  const up = () => [...g.board, ...g.active].filter((q) => q.kind === "hill");
+  const asks = REGION_IDS.filter((r) => !bright(g, r) && !up().some((q) => q.region === r)).sort((a, b) => g.regions[b].threat - g.regions[a].threat).slice(0, Math.max(0, due - beacons(g) - up().length));
+  for (const r of asks) {
+    const i = REGION_IDS.indexOf(r);
     const q = makeQuest(g, r, "hill", { title: hillsLit(g, r), level: Math.round(dayLevel(g.day) + STEEPER[i] + hillsLit(g, r) * SECOND), days: 1, expires: 999 });
     // They give what they have. It is not much.
     q.gold = Math.round(q.gold / 10) * 5;
-    q.xp = Math.round(q.xp * WEIGHT);
+    q.xp *= 2;
     g.board.push(q);
   }
+  return asks;
 }
 
 export function refillBoard(g: Game) {
   // The first notice is always the same one: near, and small.
   if (g.day === 1) return void (g.board = [makeQuest(g, "marsh", "hunt", { level: 1, days: 1, title: 0, expires: 9, enemies: ["goblin", "goblin", "slinger"], gold: 110 })]);
-  // Nobody asks about wolves any more. There is a hill in every country, and people on it who cannot get it to light.
-  if (hillsCall(g)) return raiseHills(g);
+  // Nobody asks about wolves any more.
+  if (g.flags.beacons) {
+    const asks = raiseHills(g);
+    if (asks.length && g.report) g.report.asks = asks;
+    return;
+  }
   const calm = (r: RegionId) => (g.flags[`quiet:${r}`] ?? 0) > g.day;
   const open = openRegions(g).filter((r) => !calm(r));
   const plain = () => g.board.filter((q) => q.kind === "hunt" || q.kind === "delve");
@@ -228,7 +240,7 @@ export const insideEmbers = (g: Game, out: number) => Math.floor(Math.max(0, g.r
 /** From this month on, whoever runs leaves somebody behind to hold the road. */
 const TOLL = 3;
 /** The night the first star went. */
-const STARLESS = night(10, 2);
+const STARLESS = STARS.from;
 /** All of them but one of these. If there was none, whoever was last stays at home. */
 const without = (list: string[], e: string) => { const i = list.indexOf(e); return list.filter((_, k) => k !== (i < 0 ? list.length - 1 : i)); };
 

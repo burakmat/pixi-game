@@ -1,15 +1,25 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { play, setVolumes, volumes } from "../audio/audio";
-import { abandon, set, toTitle, useStore } from "../game/store";
+import { abandon, openBook, set, takeBook, toTitle, useStore } from "../game/store";
 import { list, t } from "../locale";
 import { still } from "../scenes/stage";
-import { Button, Panel, Tongue, useKeys } from "./ui";
+import { Button, Panel, Tip, Tongue, useKeys } from "./ui";
 
 export function Settings() {
-  const { view } = useStore();
+  const { view, game, night } = useStore();
   const [v, setV] = useState({ ...volumes });
   const [quiet, setQuiet] = useState(still());
   const [sure, setSure] = useState(false);
+  const [bad, setBad] = useState(false);
+  const file = useRef<HTMLInputElement>(null);
+  // The second press has to be meant, and the question does not wait for ever.
+  const [heard, setHeard] = useState(false);
+  useEffect(() => {
+    if (!sure) return;
+    const [a, b] = [setTimeout(() => setHeard(true), 900), setTimeout(() => { setSure(false); setHeard(false); }, 7000)];
+    return () => { clearTimeout(a); clearTimeout(b); };
+  }, [sure]);
+  const open = async (f?: File) => { if (f && !openBook(await f.text().catch(() => ""))) { play("no"); setBad(true); } };
   const close = () => set({ panel: undefined });
   useKeys({ Escape: close });
   const change = (k: "music" | "sounds", n: number) => {
@@ -26,7 +36,13 @@ export function Settings() {
         <label className="check"><input type="checkbox" checked={quiet} onChange={(e) => { play("click"); setQuiet(still(e.target.checked)); }} /><span>{t("ui.still")}</span></label>
         <Tongue />
         {document.fullscreenEnabled && <Button onClick={full}>{t("ui.fullscreen")}</Button>}
-        {view === "game" && <div className="row"><Button onClick={toTitle}>{t("ui.quit")}</Button><Button look="plain" onClick={() => (sure ? abandon() : setSure(true))}>{sure ? t("ui.abandonSure") : t("ui.abandon")}</Button></div>}
+        {view === "game" && <div className="row"><Button onClick={toTitle}>{t("ui.quit")}</Button><Button look="plain" onClick={() => (sure ? heard && abandon() : setSure(true))}><span className={sure && heard ? "bad" : ""}>{sure ? t("ui.abandonSure") : t("ui.abandon")}</span></Button></div>}
+        <div className="row">
+          {view === "game" && game && !night && <Tip content={t("ui.takeText")}><Button onClick={takeBook}>{t("ui.take")}</Button></Tip>}
+          <Button onClick={() => file.current!.click()}>{t("ui.open")}</Button>
+          <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => { void open(e.target.files?.[0]); e.target.value = ""; }} />
+        </div>
+        {bad && <p className="warn">{t("ui.unreadable")}</p>}
         <h3>{t("ui.keys")}</h3>
         <ul className="keys">{list("ui.keyList").map((l) => { const [k, ...x] = l.split(": "); return <li key={l}><kbd>{k}</kbd>{x.join(": ")}</li>; })}</ul>
       </div>

@@ -16,7 +16,7 @@ import { POWERS } from "../content/powers";
 import { beacons, hillsLit } from "../rules/lodge";
 import { ringTeam, standsBy } from "../rules/outside";
 import { bannerActive, bondOf, BOND_FRIEND, isKeeper, levelOf, maxHp } from "../rules/people";
-import { canSend, leadOf, lostRegions, partyLimit, setupFor, titleKey } from "../rules/quests";
+import { canSend, leadOf, lostRegions, paidKey, partyLimit, setupFor } from "../rules/quests";
 import { STATS, type Adventurer, type Debt, type Game, type Quest, type RegionId } from "../rules/types";
 import { Bar, Button, face, first, Foe, hpLeft, Icon, ItemIcon, itemName, Panel, Pix, Portrait, Tip, useKeys, what } from "./ui";
 
@@ -220,14 +220,16 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
           {people.length > 1 && people.some(isKeeper) && <Tip content={t("ui.mentor")}><span tabIndex={0}>{t("ui.mentorBy")}</span></Tip>}
         </div>
       )}
+      {q.kind === "hill" && <p className="goal">{t("aim.hill.0")}</p>}
+      {dark && q.kind === "hill" && <p className="goal unlit">{t("ui.noStar")}</p>}
       {q.guest && <p className="goal">{t("ui.withAeris")}</p>}
       {(q.kind === "hunt" || q.kind === "delve") && <p className="prose">{t(`jobs.${q.kind === "delve" ? "delve" : q.region}.${q.title}.0`)}</p>}
       {q.kind === "hill" && <p className="prose">{t(`hills.${q.region}.${q.title}.1`)}</p>}
-      {(q.kind === "hunt" || q.kind === "delve") && !!g.flags[titleKey(q.kind, q.region, q.title)] && <p className="prose">{t("ui.paidOnce")}</p>}
+      {(q.kind === "hunt" || q.kind === "delve") && !!g.flags[paidKey(q)] && <p className="prose">{t("ui.paidOnce")}</p>}
       {(raw("questKindText") as Record<string, string>)[q.kind] && <p className="prose">{t(`questKindText.${q.kind}${!q.owed ? "" : !q.owed.item ? "Bare" : ENEMIES[q.owed.enemy].faction === "beast" ? "Beast" : ""}`)}</p>}
-      {goalOf(q) && <p className="goal">{t(`aim.${goalKey(q)}.0`, { name: first(q.owed?.name ?? "") })}</p>}
+      {goalOf(q) && q.kind !== "hill" && <p className="goal">{t(`aim.${goalKey(q)}.0`, { name: first(q.owed?.name ?? "") })}</p>}
       {leadOf(g, q) && <p className="goal">{t(`lead.${leadOf(g, q)}.0`)}</p>}
-      {dark && <p className="goal unlit">{t("ui.noStar")}</p>}
+      {dark && q.kind !== "hill" && <p className="goal unlit">{t("ui.noStar")}</p>}
       {q.kind === "siege" ? (
         <div className="prose"><p>{t("ui.siegeText")}</p><ul className="muster">{muster(g).map((x) => <li key={x}>{x}</li>)}</ul></div>
       ) : q.kind !== "delve" && (

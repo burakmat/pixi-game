@@ -229,6 +229,8 @@ export interface DayReport {
   spied?: { event: string; rival: RivalId };
   /** What killed this one has been seen. */
   owed?: string;
+  /** Where they would like a fire on the hill tonight, because another star has gone. */
+  asks?: RegionId[];
   /** Jobs that went the way everybody had thought they would, while you slept. */
   back?: Outcome[];
 }
