@@ -405,7 +405,7 @@ export const EVENTS: Record<string, EventDef> = {
   answerRight: { at: "story", icon: "book", choices: [{ win: [{ k: "embers", n: 2 }] }, { win: [{ k: "loyalty", who: "all", n: 10 }] }] },
   answerWrong: { at: "story", icon: "book", repeat: true, choices: [{ win: [] }, { win: [] }] },
   /** You ought to be dead. */
-  carriedHome: { at: "story", icon: "heart", repeat: true, clues: ["carried"], choices: [{ win: [{ k: "corruption", who: "hero", n: 15 }, { k: "flame" }] }, { embers: 1, win: [{ k: "corruption", who: "hero", n: 5 }, { k: "flame" }] }] },
+  carriedHome: { at: "story", icon: "heart", repeat: true, choices: [{ win: [{ k: "corruption", who: "hero", n: 15 }, { k: "flame" }] }, { embers: 1, win: [{ k: "corruption", who: "hero", n: 5 }, { k: "flame" }] }] },
 
   // ---- What comes to the door in daylight ----
   kirelsPeople: { at: "story", speaker: "kirel", opens: ["agents"], clues: ["fee"], choices: [{ win: [] }, { win: [] }] },
