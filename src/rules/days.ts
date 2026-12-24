@@ -11,7 +11,7 @@ import { anyKeeper, mayGo, others, setKeeper, sit, type KeeperChoice } from "./k
 import { ORIGIN } from "../content/keeper";
 import { FAVOR, newFavor, newRivals, POWER_IDS, POWERS } from "../content/powers";
 import { HEALER, SCOUT, TAPROOM, TEACHER } from "../content/staff";
-import { here, rankOf, seeking } from "./company";
+import { here, rankOf, seeking, sheIsOut } from "./company";
 import { isCold, please, powersCall, ringQuest, ringToday, rivalsWork, standsBy, takenByWolf } from "./outside";
 import { addBond, bondOf, BOND_FRIEND, cleanest, giveXp, isKeeper, KEEPER, levelOf, makeAdventurer, maxHp, newcomer, ownMods, partyMods, taint, wageOf, warm } from "./people";
 import { bossQuest, owedQuest, canSend, DIFFICULTY, HEAVY, makeItem, newBanner, openRegions, paidKey, partyLimit, reclaimQuest, refillBoard, setupFor, siegeQuest, titleKey } from "./quests";
@@ -141,6 +141,8 @@ export function endDay(g: Game): boolean {
   for (const id of Object.keys(BOSSES)) {
     if (BOSSES[id].day !== g.day) continue;
     g.board.unshift(bossQuest(g, id));
+    // Whatever he promised you at the ring, he is on the other side of it now.
+    if (id === "lucan") delete g.flags.wolfsWord;
     g.pending.push({ t: "omen", boss: id });
     log(g, "omen", { boss: id });
   }
@@ -609,7 +611,9 @@ function conclude(g: Game, q: Quest, r: Result) {
     // Unless the calendar has told it already, or she has not waited for you.
     if (!g.seen.includes(after) && !(q.boss === "her" && g.seen.includes("sheWalksHome"))) {
       g.seen.push(after);
-      g.pending.splice(1, 0, { t: "event", event: after });
+      // It is she who sings it. If she is in the wood, it waits until she is home.
+      if (after === "lastVerse" && sheIsOut(g)) g.flags["follow:lastVerse"] = LONG_NIGHT - 3;
+      else g.pending.splice(1, 0, { t: "event", event: after });
     }
   }
   // Before anything else that is waiting to be told: they have all just heard you.

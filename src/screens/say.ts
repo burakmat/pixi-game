@@ -1,5 +1,6 @@
 import { MOVES, type Effect } from "../content/moves";
 import { cap, low, raw, t } from "../locale";
+import { sheIsBack, sheIsOut } from "../rules/company";
 import { isRaised } from "../rules/story";
 import type { Game, Mods } from "../rules/types";
 
@@ -62,16 +63,22 @@ export function modLines(mods: Mods): string[] {
   });
 }
 
+/** Died in a fight, in the last three days. */
+export const mourned = (g: Game) => g.fallen.filter((f) => f.cause === "battle" && f.day > 0 && g.day - f.day < 3).at(-1)?.who;
+/** Whether something is so by now. More than one, with spaces between, and all of them have to be. */
+export const holds = (g: Game, when: string): boolean => when.split(" ").every((k) => {
+  if (k.startsWith("no:")) return !g.flags[k.slice(3)];
+  if (k.startsWith("seen:")) return g.seen.includes(k.slice(5));
+  if (k === "out") return sheIsOut(g);
+  if (k === "back") return sheIsBack(g);
+  if (k === "mourning") return !!mourned(g);
+  if (k === "raised") return g.roster.some((a) => isRaised(a) && !a.questId);
+  if (k === "dead") return g.fallen.some((f) => f.cause !== "left" && f.day > 0 && ![...g.roster, ...g.hollows].some((a) => a.id === f.who.id));
+  if (k === "orrin") return g.roster.some((a) => a.name === "Orrin" && !a.questId);
+  // Somebody who is in the house and still themselves, and, with a number, how their own story ended.
+  const [, who, end] = /^cast:(\w+)(?:\.(\d))?$/.exec(k) ?? [];
+  return who ? g.roster.some((a) => a.cast === who && !a.questId && a.corruption < 100 && !isRaised(a)) && (!end || g.flags[`end:${who}`] === +end) : !!g.flags[k];
+});
 /** What a scene adds for somebody who has done a certain thing before it. */
 export const echoes = (g: Game, id: string): string[] =>
-  Object.entries((raw(`story.echo.${id}`) as Record<string, string> | undefined) ?? {})
-    .filter(([k]) => {
-      if (k.startsWith("no:")) return !g.flags[k.slice(3)];
-      if (k.startsWith("seen:")) return g.seen.includes(k.slice(5));
-      if (k === "dead") return g.fallen.some((f) => f.cause !== "left" && f.day > 0 && ![...g.roster, ...g.hollows].some((a) => a.id === f.who.id));
-      if (k === "orrin") return g.roster.some((a) => a.name === "Orrin" && !a.questId);
-      // Somebody who is in the house and still themselves, and, with a number, how their own story ended.
-      const [, who, end] = /^cast:(\w+)(?:\.(\d))?$/.exec(k) ?? [];
-      return who ? g.roster.some((a) => a.cast === who && !a.questId && a.corruption < 100 && !isRaised(a)) && (!end || g.flags[`end:${who}`] === +end) : g.flags[k];
-    })
-    .map(([, line]) => line);
+  Object.entries((raw(`story.echo.${id}`) as Record<string, string> | undefined) ?? {}).filter(([k]) => holds(g, k)).map(([, line]) => line);

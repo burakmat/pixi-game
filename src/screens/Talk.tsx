@@ -3,7 +3,7 @@ import { play } from "../audio/audio";
 import { act, getState, set, useStore } from "../game/store";
 import { COMPANY } from "../content/company";
 import type { StaffId } from "../content/staff";
-import { list, raw, t } from "../locale";
+import { fill, list, raw, t } from "../locale";
 import { rankOf } from "../rules/company";
 import { sitWith } from "../rules/days";
 import { canSit, keeperOf, learnFrom, lessonOf, TEACH_AT } from "../rules/keeper";
@@ -11,7 +11,8 @@ import { derive, maxHp } from "../rules/people";
 import { hasClue, isOpen } from "../rules/story";
 import type { Adventurer, Game } from "../rules/types";
 import { goalText } from "./Hud";
-import { Bar, Button, face, Icon, MoveText, moveName, Portrait, Tip, useKeys, what } from "./ui";
+import { holds, mourned } from "./say";
+import { Bar, Button, face, first, Icon, MoveText, moveName, Portrait, Tip, useKeys, what } from "./ui";
 
 interface Ask {
   label: string;
@@ -76,17 +77,19 @@ function Person({ g, a }: { g: Game; a: Adventurer }) {
 
 /** Somebody you have known for a long time. They do not need to be won over, only asked. */
 function Friend({ g, id }: { g: Game; id: StaffId }) {
-  const words = raw(`companyTalk.${id}`) as { about: [string, string]; night: string; own: [string, string]; paid?: [string, string, string]; late?: string };
-  const [said, say] = useState(() => any(`companyTalk.${id}.greet`));
+  const words = raw(`companyTalk.${id}`) as { about: [string, string]; night: string; own: [string, string]; paid?: [string, string, string]; later: Record<string, Partial<Record<"greet" | "about" | "night" | "own", string>>> };
+  // The winter changes their answers. The last one that is true by now is the one they give.
+  const now = (k: "greet" | "about" | "night" | "own") => Object.entries(words.later).filter(([when, x]) => x[k] && holds(g, when)).at(-1)?.[1][k];
+  const [said, say] = useState(() => fill(now("greet") ?? any(`companyTalk.${id}.greet`), { dead: first(mourned(g)?.name ?? "") }));
   const n = rankOf(g, id);
   const asks: Ask[] = [
     // The guild was Kirel's idea, and so is most of what happens in it.
     ...(id === "kirel" ? [{ label: t("chat.friend.goal"), icon: "ember", go: () => goalText(g) }] : []),
     { label: t("chat.friend.work"), note: t(`staff.who.${id}`), go: () => t(`staff.does.${id}.${n}`) },
-    { label: words.own[0], go: () => words.own[1] },
+    { label: words.own[0], go: () => now("own") ?? words.own[1] },
     ...(words.paid && hasClue(g, "fee") ? [{ label: words.paid[0], go: () => words.paid![hasClue(g, "lamps") ? 2 : 1] }] : []),
-    { label: t("chat.friend.night"), go: () => (words.late && (id === "aeris" ? g.flags.told : hasClue(g, "name")) ? words.late : words.night) },
-    { label: t(id === "aeris" ? "chat.friend.kirel" : "chat.ask.aeris"), go: () => words.about[g.seen.includes("theGrave") ? 1 : 0] },
+    { label: t("chat.friend.night"), go: () => now("night") ?? words.night },
+    { label: t(id === "aeris" ? "chat.friend.kirel" : "chat.ask.aeris"), go: () => now("about") ?? words.about[g.seen.includes("theGrave") ? 1 : 0] },
     ...(id === "kirel" && g.candidates.length ? [{ label: t("ui.bar"), icon: "bar", go: () => { set({ panel: "bar", focus: undefined }); } }] : []),
     ...(isOpen(g, "company") ? [{ label: t("chat.friend.better"), icon: "gold", go: () => { set({ panel: "hall", focus: "company" }); } }] : []),
   ];

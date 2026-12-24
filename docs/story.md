@@ -148,7 +148,7 @@ the Crown's list: each has a piece, and in the ninth month they are on one table
 | 77 | The last evening. | |
 | 78 | The Long Night. | |
 
-A scene can end on one more line for somebody who has done a certain thing before it (`echo` in the locale): it is how having told her, or not, goes on being felt between 23 and 68. `cast:<id>` is somebody who is in the house, and `cast:<id>.1` or `.2` how their own story ended.
+A scene can end on one more line for somebody who has done a certain thing before it (`echo` in the locale): it is how having told her, or not, goes on being felt between 23 and 68. `cast:<id>` is somebody who is in the house, and `cast:<id>.1` or `.2` how their own story ended. The old friends answer by the same keys (`later` in `companyTalk`): the last one that is true is what they say, so nobody goes on making small talk after an enormous night. Kirel thinks that she ought to be told, Braneth does not, and that is never settled.
 
 A month's quest stays on the board until it is done. The story does not wait for it. What only a beaten boss could tell (the paper of the Candidate, the one word,
 the last verse, the count of the days, bringing her home) is told on the night that boss falls, and every other scene has to make sense if it never did.

@@ -7,7 +7,10 @@ import { CLASSES, type Adventurer, type ClassId, type Game } from "./types";
 /** 0 while they are somewhere else, then 1 to 5. */
 export const rankOf = (g: Pick<Game, "staff">, id: StaffId) => g.staff[id] ?? 0;
 export const staffCost = (g: Pick<Game, "staff">, id: StaffId): number | undefined => (rankOf(g, id) ? RANK_COSTS[rankOf(g, id) - 1] : undefined);
-export const here = (g: Pick<Game, "staff">) => STAFF_IDS.filter((id) => rankOf(g, id) > 0);
+/** From the night she goes to look at the stone until the morning she is back. Nobody is behind the bar. */
+export const sheIsOut = (g: Pick<Game, "seen">) => ["aerisAsks", "aerisFinds"].some((e) => g.seen.includes(e)) && !sheIsBack(g);
+export const sheIsBack = (g: Pick<Game, "seen">) => ["bringHerHome", "sheWalksHome"].some((e) => g.seen.includes(e));
+export const here = (g: Pick<Game, "staff" | "seen">) => STAFF_IDS.filter((id) => rankOf(g, id) > 0 && !(id === "aeris" && sheIsOut(g)));
 
 /** Gold buys them what they work with: better boots, a second still, a goat that is less ill. */
 export function promote(g: Game, id: StaffId): boolean {

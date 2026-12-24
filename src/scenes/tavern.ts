@@ -491,6 +491,8 @@ export class Tavern implements Scene {
   private youKey = "";
   /** The old friends, and what your bad leg leaves on the floor. */
   private house(g: Game) {
+    const home: string[] = inHouse(g);
+    for (const id of [...this.friends.keys()]) if (!home.includes(id)) this.drop(this.friends, id);
     for (const id of inHouse(g)) {
       // Nobody is standing about before there is a fire to stand by.
       if (!g.flags.lit || this.friends.has(id)) continue;

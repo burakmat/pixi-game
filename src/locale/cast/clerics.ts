@@ -102,7 +102,7 @@ export const clerics: Record<string, CastText> = {
         ["Tell her that she may leave them in", "\"Then you tie the little one,\" she says, and you do it, badly. Both knots stay on the string. Ever since, when somebody is bleeding, Kelda is beside them before they have called out."],
       ],
     },
-    barks: ["Sit. Boots off. When did you last eat?", "You came early, I would say. You have the look.", "Boil that cloth, child. Now boil it again.", "No letters before breakfast, thank you.", "Cold hands, your Aeris. I told her to eat something.", "Three hundred, and they all have your cough."],
+    barks: ["Sit. Boots off. When did you last eat?", "You came early, I would say. You have the look.", "Boil that cloth, child. Now boil it again.", "No letters before breakfast, thank you.", "Warm hands, your Aeris. She had just come in from the well.", "Three hundred, and they all have your cough."],
     late: ["Eat. Nobody holds a door on an empty stomach.", "I bring them in. I will not stand here and see you out."],
     battle: ["Get behind me, child.", "Breathe! Breathe, I said!", "None of that. Open your eyes."],
     fear: "Kelda is afraid that somebody is calling for her, a long way off, and that she has said, at first light.",

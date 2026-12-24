@@ -1,6 +1,6 @@
 import { COMPANY } from "../content/company";
 import { FAVOR, POWER_IDS, POWERS, PRIZES, RING, RIVALS, type RivalId } from "../content/powers";
-import { LONG_NIGHT } from "../content/world";
+import { BOSSES, LONG_NIGHT } from "../content/world";
 import { set, useStore } from "../game/store";
 import { raw, t } from "../locale";
 import { isCold, ladder, nextRing, prizeIn, yourPlace } from "../rules/outside";
@@ -41,7 +41,8 @@ function Hills({ g }: { g: Game }) {
 }
 
 function Powers({ g }: { g: Game }) {
-  const says = (raw("outside.oswald") as string[])[POWER_IDS.some((p) => isCold(g, p)) ? 2 : POWER_IDS.filter((p) => g.favor[p] >= FAVOR.sends).length > 1 ? 1 : 0];
+  const cold = POWER_IDS.findIndex((p) => isCold(g, p));
+  const says = (raw("outside.oswald") as string[])[g.seen.includes("greatTable") ? 5 : cold >= 0 ? 2 + cold : POWER_IDS.filter((p) => g.favor[p] >= FAVOR.sends).length > 1 ? 1 : 0];
   return (
     <section className="vellum">
       <h3>{t("outside.powers")}</h3>
@@ -79,7 +80,7 @@ function Ladder({ g }: { g: Game }) {
   return (
     <section className="vellum">
       <h3>{t("outside.ladder")}</h3>
-      {g.flags.lucan ? <div className="says"><Portrait a={COMPANY.lucan} size={3.9} /><p className="prose">{t(`outside.lucan.${place === 1 ? "first" : place < wolf ? "behind" : "ahead"}`)}</p></div> : <p className="meta">{t("outside.noLucan")}</p>}
+      {g.flags.lucan ? <div className="says"><Portrait a={COMPANY.lucan} size={3.9} /><p className="prose">{t(`outside.lucan.${g.seen.includes("lucanKneels") ? (g.flags.wolfsWord ? "stands" : "left") : g.day >= BOSSES.lucan.day ? "gone" : place === 1 ? "first" : place < wolf ? "behind" : "ahead"}`)}</p></div> : <p className="meta">{t("outside.noLucan")}</p>}
       <ol className="ladder">
         {ladder(g).map((r) => (
           <li key={r.id} className={r.id === "you" ? "you" : ""}>

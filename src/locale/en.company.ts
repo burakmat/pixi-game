@@ -19,10 +19,10 @@ export const companyEvents: Record<string, Scene> = {
   collegeSends: { title: "On the College's behalf", text: "The Winter College has sent you a student, a trunk, and a list of the things in the trunk that must not be put next to each other. \"They said that it would be good for me to see one,\" says the student, and then sees that the whole hall is listening. \"A fire,\" says the student. \"I meant to say a fire.\"", c: [
     ["Carry the trunk in, carefully", "It hums a little on the stairs. By evening the student has been told by four people which chair not to sit in, and has written it down."],
     ["Keep the trunk, and send the student home", "They are very relieved, and trying not to be. At the bottom of the trunk, under the list, is something worth a good deal more than the postage."]] },
-  lucanBeaten: { title: "The better part of a legend", text: "Lucan comes over with a handful of snow held to his jaw and sits down on your side of the ring. The crowd are still shouting. For once he does not turn round to them. \"Nobody has done that since my brother,\" he says. He takes the snow away and looks at it, and puts it back.\n\n\"I had offered for that job, you know,\" says Lucan. \"The one in the Vale. They could not pay me, so they sold a cow and got you. I have told people that it was not worth my while. I used to lie awake and think that it ought to have been me.\"", c: [
+  lucanBeaten: { title: "The better part of a legend", text: "Lucan comes over with a handful of snow held to his jaw and sits down on your side of the ring. The crowd are still shouting. For once he does not turn round to them. \"Nobody has done that since my brother,\" he says. He takes the snow away and looks at it, and puts it back.\n\n\"I had offered for that job, you know,\" says Lucan. \"The one in the Vale. I asked for fifty. They did not have fifty, so they sold a cow and got you. I have told people that it was not worth my while. I used to lie awake and think that it ought to have been me.\"", c: [
     ["\"Come and stand with us.\"", "He begins to laugh, and does not finish. \"Would there be a good view?\" says Lucan. Then he holds out his hand, the one without the snow in it. His grip is not at all steady. You do not mention it, and neither does he."],
     ["Take the prize, and buy him a drink", "He tells the story of the fight to the whole tent, twice, and comes out of it a good deal better the second time. He has paid what was owed on the wager, to the last coin. When you leave he is still looking at the road north."]] },
-  lucanWins: { title: "A gracious winner", text: "Lucan makes a short speech about you. It is generous, and it goes on for a quarter of an hour. Then he comes and sits down beside you with two cups, and gives you the full one. \"You let the left side drop when the leg goes,\" he says quietly. \"I did not do anything about it. I thought that you should know that I saw.\"\n\nHe turns his own cup round. \"I had offered for that job, you know,\" says Lucan. \"The one in the Vale. It ought to have been me.\"", c: [
+  lucanWins: { title: "A gracious winner", text: "Lucan makes a short speech about you. It is generous, and it goes on for a quarter of an hour. Then he comes and sits down beside you with two cups, and gives you the full one. \"You let the left side drop when the leg goes,\" he says quietly. \"I did not do anything about it. I thought that you should know that I saw.\"\n\nHe turns his own cup round. \"I had offered for that job, you know,\" says Lucan. \"The one in the Vale. I asked for fifty, and they could not find it. It ought to have been me.\"", c: [
     ["\"Be glad that it was not.\"", "He does not say anything for so long that the noise in the tent seems to go further off. \"You had better show me what to do about the left side,\" says Lucan, \"in case it is catching.\" He gives you his hand on it.", "\"One day,\" says Lucan warmly. He pats your shoulder, and goes back to where the light is, and you hear him begin the speech again."],
     ["Drink to him", "You find something true to say. It takes you a moment. Your own people bang on the table for it, harder than they need to, and they walk home as though it had gone the other way."]] },
   wolfsLetter: { title: "On good paper", text: "There is a letter for {hero}, sealed with a wolf. {hero} has left it open on the bar, where you could not help seeing it. The Red Wolf would pay twice the wage. There would be a bed by a window, and a cloak, with lining. There is a drawing of the cloak.\n\n\"I have not answered it,\" says {hero}.", c: [
@@ -75,29 +75,49 @@ export const staff = {
 };
 
 /** What they say when you go over to them. `own` is a question only for them. `about` is Aeris, before you have seen the stone and after. She is asked about Kirel. */
-export const companyTalk: Record<string, { greet: string[]; about: [string, string]; night: string; own: [string, string]; barks: string[]; /** Only Kirel: who paid for that night, before the one table and after. */ paid?: [string, string, string]; /** What Braneth says of that night once the boy from the farm has spoken, and Aeris once she has been told. */ late?: string }> = {
+export const companyTalk: Record<string, { greet: string[]; about: [string, string]; night: string; own: [string, string]; barks: string[]; /** Only Kirel: who paid for that night, before the one table and after. */ paid?: [string, string, string]; /** What the winter does to an answer, or to how they greet you: the last of these that is true (`holds` in screens/say.ts) is what they say. */ later: Record<string, Partial<Record<"greet" | "about" | "night" | "own", string>>> }> = {
   kirel: {
     greet: ["\"Sit where you can see the door,\" says Kirel. He has already left you that chair.", "\"Nobody new,\" says Kirel. \"I looked twice.\"", "He nods, and goes on watching the room in the back of a spoon."],
     about: ["\"She makes a good stew,\" says Kirel. He thinks. \"She has made it exactly the same for four years,\" he says. \"I could not do that. Could you do that?\"", "\"I still count the plates,\" says Kirel. \"And she still darns my socks. I have stopped trying to make it come out even.\""],
     night: "\"I would rather talk about my arm,\" says Kirel, \"and I would rather not talk about my arm.\"",
     paid: ["\"Has she found out who paid?\"", "\"No strongroom from here to Harl paid it out,\" says Kirel. \"She has seen one of the coins. There is no head on it. She did not like that, and she has seen a good deal of other people's money.\"", "\"I have crossed everybody off,\" says Kirel. \"I do not like a list with nobody left on it, when the thing has been done.\""],
     own: ["\"Whose idea was this, again?\"", "\"Mine,\" says Kirel. \"They go up that road every spring with a borrowed sword, and nobody has told them anything. I did not want to be the one who stood by. I have been that one.\""],
+    later: {
+      "seen:theGrave": { night: "\"I could not find anything to put under her head,\" says Kirel. \"So I used your scarf. You asked me for it all that winter.\"" },
+      "seen:oneTable": { about: "\"I still count the plates,\" says Kirel. \"Braneth says that it would be cruel to tell her. He held her hand, and said nothing. I held the spade, and said nothing. Four years. I do not know what he calls that.\"" },
+      "seen:oneTable told": { about: "\"She came to find me, after you had told her,\" says Kirel. \"She asked if the ground had been very hard. I said that it had. She said that she was sorry.\"" },
+      "out": { about: "\"I have counted the plates,\" says Kirel. \"It comes out even.\" He looks at the door. \"I do not like it.\"" },
+      "back": { about: "\"She says that I cut the A crooked,\" says Kirel. \"On the stone.\" He thinks about it. \"It is not crooked,\" he says." },
+      "mourning": { greet: "He has washed his hands, and he goes on looking at them. \"It is deep enough,\" says Kirel, before you have asked him anything." },
+    },
     barks: ["Two by the bar, one on the stairs.", "That one is left-handed. Good to know.", "I do not like how quiet that window is.", "It is only an arm. I have another."],
   },
   aeris: {
     greet: ["\"You are standing on it again,\" says Aeris, meaning the leg, and pushes a stool out with her foot.", "\"Taste that,\" says Aeris. It is better if you do not ask first.", "She is singing something under her breath. When she sees you she changes it for another one."],
     about: ["\"He never sits with his back to me,\" says Aeris. \"I thought at first that it was the arm. I asked him once if I had done something. He said no. He said it so quickly.\"", "\"He sat down next to me this morning,\" says Aeris. \"Next to me. He was shaking like a leaf, and he asked for the salt.\""],
     night: "\"I walked for two days, being furious with you,\" says Aeris. \"I remember that I was cold. I remember a sort of doorway, and you with your back to me. Then you said my name.\" She frowns. \"I do not remember walking home. I expect that I was tired.\"",
-    late: "\"I walked for two days, being furious with you,\" says Aeris. \"There was a sort of doorway, and you with your back to me.\" She stops there. \"I do not remember the rest. I used to say that I had been tired.\"",
     own: ["\"Do you miss the road?\"", "\"I miss the towns,\" says Aeris. \"I miss a room full of people who have paid to be quiet.\" She looks round at yours, who have not paid, and are not quiet. \"These will do.\""],
+    later: {
+      "told": { night: "\"I walked for two days, being furious with you,\" says Aeris. \"There was a sort of doorway, and you with your back to me.\" She stops there. \"I do not remember the rest. I used to say that I had been tired.\"" },
+      "back": { night: "\"All of it, now,\" says Aeris. \"I had two days of shouting ready. Then you turned round, and I saw your face, and I thought, no, that can wait.\"" },
+      "mourning": { greet: "\"I had poured {dead}'s before I thought,\" says Aeris. The cup is standing by itself at the end of the bar, and it is full." },
+    },
     barks: ["Whoever took the good ladle, I know.", "One more verse, and then bed. All of you.", "That is soup, not a discussion.", "Mind the leg. Not you. The table."],
   },
   braneth: {
-    greet: ["\"There you are! Show me the leg,\" says Braneth, so that the whole hall can hear it.", "\"Sit, sit. I have only one patient tonight, and she is a goat.\"", "He is combing his beard. It takes two combs. He finishes before he looks up, because one does."],
+    greet: ["\"There you are! Show me the leg,\" says Braneth, so that the whole hall can hear it.", "\"Sit, sit. My next patient is a goat. She can wait.\"", "He is combing his beard. It takes two combs. He finishes before he looks up, because one does."],
     about: ["\"Never a day ill!\" says Braneth. \"Not a cold! I tell her that she will put me out of business.\" He laughs, and rubs his thumb on his apron, as if there were something on it.", "\"I have prayed about it,\" says Braneth. \"I asked if it was a sin. There was a silence. Then your chair creaked upstairs.\""],
     night: "He puts his hand flat over his ribs, and then sees that he has done it. \"It is the cheese,\" says Braneth, much more quietly than he says anything else.",
-    late: "\"We stand up, to pray to him,\" says Braneth. \"It is only manners.\" He looks for some time at the stool that he is on.",
     own: ["\"Why the noon?\"", "\"Because it is the one hour when nothing can stand behind you,\" says Braneth. \"In the summer it lasts for ages. At this time of the year you have to be quick.\""],
+    later: {
+      "seen:oneTable": { about: "\"Kirel says that she ought to be told,\" says Braneth. \"I have sat with the dying for sixty years. You tell the ones who ask. She has not asked.\" He rubs his thumb on his apron.", night: "\"I have told you about her hand,\" says Braneth. He has his own flat on his ribs, and he leaves it there. \"And it is not the food,\" he says." },
+      "seen:oneTable told": { about: "\"I would not have told her,\" says Braneth. \"She came to me in the morning and held out her wrist. Well? she said.\" He looks at his thumb. \"I said that I had lost count.\"" },
+      "clue:name": { night: "\"We stand up, to pray to him,\" says Braneth. \"It is only manners.\" He looks for some time at the stool that he is on." },
+      "seen:greatTable": { own: "\"Ask me in the summer,\" says Braneth. He has gone out into the yard at noon every day this week, and stood there for a while, and come in." },
+      "out": { about: "\"She will catch her death out there,\" says Braneth, so that the whole hall can hear it. Then he hears it too." },
+      "back": { about: "\"I held her hand for an hour,\" says Braneth. \"I did not count anything.\"" },
+      "mourning": { greet: "\"If they had only got {dead} as far as this table,\" says Braneth. He has scrubbed it all the same." },
+    },
     barks: ["Who has fed the goat a candle?", "Breathe in. No. Properly.", "It is nearly noon somewhere.", "That is not a wound, that is an opinion."],
   },
   mavren: {
@@ -105,6 +125,12 @@ export const companyTalk: Record<string, { greet: string[]; about: [string, stri
     about: ["\"Honest,\" says Mavren. \"She pays what I ask. I have stopped asking for more than it cost, it is not sporting. Are there four of you or five? For the supper, I mean.\"", "\"I have written her into the book,\" says Mavren. \"I had left a line open. One does not like to leave a line open for four years.\""],
     night: "\"I was holding the horses,\" says Mavren. \"I have told that as a joke in a good many towns. I still had them at noon the next day. Nobody had thought to come and tell me that it was over.\"",
     own: ["\"What did you pay for that cart?\"", "\"Now you are being personal,\" says Mavren."],
+    later: {
+      "seen:oneTable": { night: "\"I tell people that nobody came to say it was over,\" says Mavren. \"It gets a laugh. You had all gone past me. But by my count there was one still in there. So I held the horses until noon, in case.\"" },
+      "out": { about: "\"I have not closed her line,\" says Mavren. \"People go out. One does not cross them off for that.\"" },
+      "back": { about: "\"Five,\" says Mavren, without looking up from the book. \"For the supper. I have stopped asking.\"" },
+      "mourning": { greet: "\"{dead} owed me for a pair of boots,\" says Mavren. He turns the book round, so that you can see it. He has written: paid." },
+    },
     barks: ["Two for the price of nearly two.", "Everything is for sale but the horse.", "I had a buyer for that. He went north.", "Count it again. I shall wait."],
   },
   solira: {
@@ -112,6 +138,12 @@ export const companyTalk: Record<string, { greet: string[]; about: [string, stri
     about: ["\"Of course I know her,\" says Solira. \"She is... it is on the tip of my tongue.\" She shuts her eyes. \"How odd. It is not a word for a person.\"", "\"I have remembered the word,\" says Solira. \"I think that I shall forget it again. She is singing. Listen.\""],
     night: "\"It is quite all right to be afraid of it,\" says Solira. \"I am, and I am a great deal older than it is.\" She stops. \"I think that I am.\"",
     own: ["\"What is the first thing you remember?\"", "\"A blue door,\" says Solira at once. \"My brother had painted it, and got it on the dog.\" It was seven hundred and forty-six years ago. She cannot tell you what there was for supper."],
+    later: {
+      "seen:whatYouKilled": { night: "\"It is quite all right to be afraid of it,\" says Solira. Then she looks up, and sees whom she has said it to. \"I beg your pardon,\" she says." },
+      "out": { about: "\"Who?\" says Solira. Then she puts the book down. \"No. I know who. I was only hoping that I did not.\"" },
+      "back": { about: "\"That is Aeris,\" says Solira at once. She has written it on the back of her hand, in ink. \"I have decided to keep that one.\"" },
+      "mourning": { greet: "\"Do not tell me the name,\" says Solira. \"I have it. I should like to see how long I can keep it.\"" },
+    },
     barks: ["No. The other left.", "I taught your grandmother. She was better.", "It is only fire. It wants what anybody wants.", "Have we had supper?"],
   },
 };
@@ -144,8 +176,8 @@ export const outside = {
   last: "Whoever stands behind you at 80 also sends what help they can on the Long Night.",
   rival: { wolf: ["The Red Wolf", "Lucan Verros, sixty swords, one mirror"], bell: ["The Ninth Bell", "Nobody knows what happened to the other eight"], salt: ["The Salt Road Company", "They charge by the mile, both ways"], widow: ["The Widow's Lantern", "Small, old, and never late"] } as Record<string, string[]>,
   prize: "The Crown pays by place in {n} {n|day|days}: {list}.", ring: "The ring at Harl in {n} {n|day|days}, against {rival}.", ringNow: "The ring at Harl is open. It is on the board.", ringDone: "There is no other ring at Harl before the Long Night.", noLucan: "Nobody from the other guilds has come to look at you yet.",
-  oswald: ["\"I have put you down as 'promising',\" says Oswald. \"There is only that and 'deceased'.\"", "\"All three of them have written to me about you,\" says Oswald. \"I keep the letters in separate pockets.\"", "\"Somebody has complained,\" says Oswald. \"I am not permitted to say who. It was the one with the bell.\""],
-  lucan: { ahead: "\"Do not take it to heart,\" says Lucan. \"Somebody has to be the one who tried.\"", behind: "\"I have asked them to count it again,\" says Lucan.", first: "\"First,\" says Lucan. \"I see. And how is the leg?\"" },
+  oswald: ["\"I have put you down as 'promising',\" says Oswald. \"There is only that and 'deceased'.\"", "\"All three of them have written to me about you,\" says Oswald. \"I keep the letters in separate pockets.\"", "\"The Crown has asked me how you spell your name,\" says Oswald. \"I have told them that I should have to look.\"", "\"Somebody has complained,\" says Oswald. \"I am not permitted to say who. It was the one with the bell.\"", "\"The College has sent back your last letter,\" says Oswald. \"It has corrected it.\"", "\"It is very nearly full,\" says Oswald. He means the list. \"There was one door over, on the Vale road. I have put myself down.\""],
+  lucan: { ahead: "\"Do not take it to heart,\" says Lucan. \"Somebody has to be the one who tried.\"", behind: "\"I have asked them to count it again,\" says Lucan.", first: "\"First,\" says Lucan. \"I see. And how is the leg?\"", gone: "There is a card with a wolf on it, stuck in the edge of the list. It says: whenever is convenient.", stands: "\"I do not look at it any more,\" says Lucan. He has looked at it.", left: "Somebody has found his shield beside the King's Road. The wolf has been rubbed out, down to the wood." },
   sponsor: "Asked for by {power}. It will be noticed either way.", sealed: "Sealed: {power}",
 };
 export const ring = { quest: ["The ring at Harl: the Salt Road Company", "The ring at Harl: the Ninth Bell", "The ring at Harl: the Red Wolf"], open: "A rope ring, trodden snow, a brazier at each end. Somebody has painted your names on a board, and got one of them right.", win: "They are carrying you out", loss: "The crowd was kind about it" };

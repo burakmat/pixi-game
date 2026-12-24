@@ -102,7 +102,7 @@ export const clerics: Record<string, CastText> = {
         ["İsterse çözmeyebileceğini söyle", "\"Küçüğünkini sen at o zaman,\" diyor. Atıyorsun, kötü oluyor. İki düğüm de ipte kalıyor. O gün bugün, birinin kanı aksa, daha seslenmeden Kelda yanında oluyor."],
       ],
     },
-    barks: ["Otur. Çizmeleri çıkar. En son ne zaman yedin?", "Sen erken doğmuşsun. Halinden belli.", "O bezi kaynat yavrum. Şimdi bir daha kaynat.", "Kahvaltıdan önce mektup istemem, sağ ol.", "Aeris'in elleri buz gibi. Bir şeyler ye, dedim.", "Üç yüz çocuk, hepsi de senin gibi öksürür."],
+    barks: ["Otur. Çizmeleri çıkar. En son ne zaman yedin?", "Sen erken doğmuşsun. Halinden belli.", "O bezi kaynat yavrum. Şimdi bir daha kaynat.", "Kahvaltıdan önce mektup istemem, sağ ol.", "Aeris'in elleri sıcacık. Oysa kuyudan yeni gelmişti.", "Üç yüz çocuk, hepsi de senin gibi öksürür."],
     late: ["Ye. Aç karnına kapı tutulmaz.", "Ben dünyaya getiririm. Gidişinizi seyretmem."],
     battle: ["Arkama geç yavrum.", "Nefes al! Nefes al dedim!", "Yok öyle şey. Aç gözünü."],
     fear: "Kelda, uzakta biri onu çağırıyor da o, gün ağarsın, demiş diye korkuyor.",

@@ -422,7 +422,7 @@ export const EVENTS: Record<string, EventDef> = {
     { check: { stat: "cha", dc: 12 }, win: [{ k: "flag", flag: "wolfsWord" }, { k: "word", name: "Lucan" }], lose: [{ k: "rep", n: -4 }] },
     { win: [{ k: "loyalty", who: "all", n: 8 }] },
   ] },
-  wolfsLetter: { at: "tavern", hero: "tempted", needs: "lucan", weight: 2, repeat: true, choices: [
+  wolfsLetter: { at: "tavern", to: 49, hero: "tempted", needs: "lucan", weight: 2, repeat: true, choices: [
     { gold: 60, win: [{ k: "loyalty", who: "hero", n: 26 }] },
     { check: { stat: "cha", dc: 9 }, win: [{ k: "loyalty", who: "hero", n: 20 }], lose: [{ k: "poach" }] },
     { win: [{ k: "poach" }, { k: "loan", n: 110 }] },
@@ -447,7 +447,7 @@ export const EVENTS: Record<string, EventDef> = {
     { gold: 20, win: [{ k: "favor", who: "crown", n: 7 }] },
   ] },
   // ---- From the board the four of them drew on, before there was a game ----
-  gourdHead: { at: "tavern", icon: "gourd", from: 5, weight: 2, choices: [
+  gourdHead: { at: "tavern", icon: "gourd", from: 5, to: 66, weight: 2, choices: [
     { win: [{ k: "gift", base: "gourdhead" }, { k: "follow", event: "gourdBandits", days: 2 }] },
     { win: [{ k: "loyalty", who: "all", n: -3 }, { k: "threat", n: -6, region: "road" }] },
   ] },
@@ -465,7 +465,7 @@ export const EVENTS: Record<string, EventDef> = {
     { win: [{ k: "rep", n: -6 }] },
     { gold: 60, win: [{ k: "loyalty", who: "hero", n: 6 }] },
   ] },
-  trainee: { at: "tavern", from: 6, to: 66, speaker: "aeris", weight: 1.5, choices: [
+  trainee: { at: "tavern", from: 6, to: 58, speaker: "aeris", weight: 1.5, choices: [
     { win: [{ k: "recruit" }] },
     { win: [{ k: "follow", event: "traineeDone", days: 9 }] },
   ] },
@@ -515,7 +515,7 @@ export const EVENTS: Record<string, EventDef> = {
     { win: [{ k: "mood", id: "quarrel" }] },
   ] },
   // Things you say you will do.
-  houseTalk: { at: "tavern", needs: "open:world", from: 7, to: 66, weight: 2, speaker: "aeris", when: (g) => room(g) >= 2, choices: [{ win: [{ k: "promise", id: "beds" }] }, { win: [{ k: "loyalty", who: "all", n: -4 }] }] },
+  houseTalk: { at: "tavern", needs: "open:world", from: 7, to: 59, weight: 2, speaker: "aeris", when: (g) => room(g) >= 2, choices: [{ win: [{ k: "promise", id: "beds" }] }, { win: [{ k: "loyalty", who: "all", n: -4 }] }] },
   crownEye: { at: "tavern", needs: "open:world", from: 8, to: 66, weight: 2, speaker: "oswald", choices: [{ win: [{ k: "promise", id: "crown" }] }, { win: [{ k: "favor", who: "crown", n: -3 }] }] },
   nightWatch: { at: "tavern", from: 9, to: 66, weight: 2, speaker: "kirel", when: (g) => g.roster.length >= 5 && g.gold >= 120, choices: [{ win: [{ k: "promise", id: "watch" }] }, { win: [{ k: "loan", n: -80 }, { k: "rep", n: -4 }] }] },
   quietClerk: { at: "tavern", icon: "bell", needs: "lucan", from: 12, to: 66, weight: 2, choices: [{ win: [{ k: "promise", id: "lose" }, { k: "loan", n: 40 }] }, { win: [{ k: "loyalty", who: "all", n: 5 }, { k: "rep", n: 4 }] }] },
