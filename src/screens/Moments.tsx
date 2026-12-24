@@ -8,6 +8,7 @@ import { act, set, useStore } from "../game/store";
 import { fill, low, raw, t } from "../locale";
 import { keeperOf, others } from "../rules/keeper";
 import { delveDeeper, delveLeave } from "../rules/days";
+import { isOpen } from "../rules/story";
 import { bonusFor, checkDc, checker, checkOdds, choiceOpen, resolveEvent, type Change, type EventResult } from "../rules/events";
 import type { Adventurer, Game, Outcome as OutcomeOf, Pending } from "../rules/types";
 import { COMPANY, type CompanyId } from "../content/company";
@@ -171,9 +172,11 @@ function Die({ g, r, done }: { g: Game; r: EventResult; done(): void }) {
 }
 
 export function Changes({ list }: { list: Change[] }) {
+  const { game } = useStore();
   if (!list.length) return null;
   const doors = list.filter((c) => c.k === "open");
-  const clues = list.filter((c) => c.k === "clue");
+  // There is nothing to write it in until Kirel has brought the book.
+  const clues = list.filter((c) => c.k === "clue" && game && isOpen(game, "question"));
   const bad = new Set(["corruption", "wound", "threat", "days"]);
   return (
     <>

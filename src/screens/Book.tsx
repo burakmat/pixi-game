@@ -222,7 +222,7 @@ function Question({ g }: { g: Game }) {
       <div className="page left-wide scroll">
         <h3>{t("story.question.title")}</h3>
         {!known.length && <p className="empty">{t("story.question.empty")}</p>}
-        <ul className="clues">{known.map((c) => <li key={c} className="prose">{t(`story.question.clue.${c}`)}</li>)}</ul>
+        <ul className="clues">{known.map((c) => <li key={c} className="prose">{t(`story.question.clue.${c}`)}{c === "flee" && g.seen.includes("shamanFire") && ` ${t("story.question.fled")}`}</li>)}</ul>
         {known.length > 0 && known.length < CLUES.length && <p className="meta">{t("story.question.left", { n: CLUES.length - known.length })}</p>}
       </div>
       <div className="page answers scroll">

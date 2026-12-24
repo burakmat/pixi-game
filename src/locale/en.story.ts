@@ -11,7 +11,7 @@ export const storyEvents: Record<string, Scene> = {
   branethComes: { title: "The shut rooms", text: "The inn has five rooms upstairs, and Aeris has found the keys. The beds are made. Nobody has slept in them for four years, since people stopped having a reason to go up to the Vale, and no longer had one to come down.\n\nAt noon there is a goat at the gate, and Braneth is behind it, shouting. \"Kirel wrote to me! He writes as if somebody were robbing him!\" He has got fat. He lifts you off the ground, leg and all, and puts you down again rather carefully. He takes both of Aeris's hands. He holds on to them a moment longer than a man does, with his thumb on her wrist, and lets them go. \"Now,\" he says. \"Who is bleeding? Somebody is always bleeding.\"", c: [
     ["\"You have got fat.\"", "\"I have got well,\" says Braneth. He is holding his ribs on the left side. \"It is the food,\" he says, when he sees you look."],
     ["Carry the mattresses down", "He sees to everybody, and sings while he does it. He does not look at your leg until he is asked. Then he looks at it for a good while, and rolls the cloth back down, and asks what is for supper."]] },
-  mavrenComes: { title: "A trade for a roof", text: "There is a cart in the yard, and Mavren is already asking what you paid for the house. He carried the packs for you once, for a wage, in advance. \"I heard that you were back in business,\" he says. \"I have brought stock. I have also brought him.\"\n\nBehind the cart is a man with an anvil on a sledge and no horse. He had a forge in the Vale. \"I am not asking for money,\" he says. \"I am asking for a wall with people on the other side of it.\" Aeris brings them something hot. Mavren takes the cup, thanks her, and counts the people in the yard under his breath, as he used to count the horses. He seems to get one more than he had expected.", c: [
+  mavrenComes: { title: "A trade for a roof", text: "There is a cart in the yard, and Mavren is already asking what you paid for the house. He carried the packs for you once, and that night he held the horses. He was paid in advance. \"I heard that you were back in business,\" he says. \"I have brought stock. I have also brought him.\"\n\nBehind the cart is a man with an anvil on a sledge and no horse. He had a forge in the Vale. \"I am not asking for money,\" he says. \"I am asking for a wall with people on the other side of it.\" Aeris brings them something hot. Mavren takes the cup, thanks her, and counts the people in the yard under his breath, as he used to count the horses. He seems to get one more than he had expected.", c: [
     ["Give the smith the cart shed", "By evening there is hammering. It is the first sound this house has made that can be heard from the road."],
     ["\"What are you counting?\"", "\"Stock,\" says Mavren. He pays you forty in advance for the use of the shed, and that is so unlike him that you check the coins."]] },
   darkHand: { title: "A hand in the fire", text: "You wake because there is more light than there was. {hero} is sitting by the hearth in the dark with one arm in it up to the elbow, looking at the hand. It is black to the wrist. It is not burned. \"It does not hurt,\" says {hero}. \"It is the only part of me that does not.\"\n\nBraneth says the word for it, in the doorway, in his nightshirt. The dark. It has been about since that winter, and nobody knows where it comes from. It makes you strong. Then it makes you tired. When it has all of you, you get up one morning with your own face, and there is nobody in.", c: [
@@ -230,7 +230,7 @@ export const story = {
   begin: "Light the fire", next: "Go on", enter: "Go inside", dark: "Dark, and not taken back: {names}.",
 
   goal: {
-    light: "The house took all the money there was. The ember from that morning is still alight in its tin. Put it in the hearth.",
+    light: "The house took all the money there was. The ember that was in your hand when they brought you down is still alight, in its tin. Put it in the hearth.",
     hire: "You cannot do this alone, and nor can Kirel. Speak to the strangers at the bar. The first one is on the house.",
     send: "There is work in the marsh. Read the board, and send everyone you have.",
     end: "They are on their way. End the day, and be here when the night comes.",
@@ -242,7 +242,7 @@ export const story = {
     },
     party: "A party of four comes home more often. There are still people at the bar.",
     boss: {
-      grukthak: "Gruk'thak has built himself a wall in the marsh. End him before the marsh falls.", redLedger: "The Red Ledger holds the King's Road, and is buying people.", barrowKing: "The bell is ringing under the hill. The Barrow King cannot sleep.",
+      grukthak: "Gruk'thak has walled himself in at the marsh, and watches the Vale. End him before the marsh falls, and find out why.", redLedger: "The Red Ledger holds the King's Road, and is buying people.", barrowKing: "The bell is ringing under the hill. The Barrow King cannot sleep.",
       digger: "Something with earth on its arms is digging in Thornwood. Kirel asks you to be quick.", lampwright: "The Lamplighter is under Saint Orrin's, feeding a lamp. Go down and stop him.", daykeeper: "The Day-Counter is cutting the days short, up in the pass.",
       chosen: "The Crown's Candidate is on the King's Road, asking for you by name.", oldBearer: "Somebody very old is sitting at the bottom of the Vale. He was there first.", lucan: "Lucan is waiting on the King's Road, with a sword and no gloves.",
       fourFaces: "Four of you are standing in Thornwood. You are all at home.", choir: "The Choir is in the Vale. It has the last verse.", her: "Bring her home.",
@@ -257,10 +257,11 @@ export const story = {
   },
   /** The page at the back of the book. */
   question: {
+    fled: "Gruk'thak ran from it too, with two hundred. He built his wall to face it.",
     title: "What did we kill?", empty: "Nothing written yet.", answer: "Write an answer", yours: "You wrote:", ask: "The song calls it a monster. A wrong answer costs you nothing but the night. The right one will be worth something, on the last of them.", wait: "The ink is still wet. Sleep on it.", paid: "Who paid for it?", left: "{n} more {n|thing|things} to find out.", early: "You do not know enough yet to write anything down. {n} more {n|thing|things} first.",
     options: { beast: "A beast", sorcerer: "A sorcerer", dead: "Something that had died", faces: "Our own fears", alive: "Nothing. It got away", god: "A god" },
     clue: {
-      flee: "The animals still run from it, out of the Vale. So did Gruk'thak, with two hundred. It has been dead for four years.",
+      flee: "The animals still run from it, out of the Vale. It has been dead for four years.",
       faces: "It had no shape. It took ours. Each of us saw what we were most afraid of.",
       fire: "The watchman saw a second light come down the road that night. Nobody was carrying a lamp. My fire has no wood in it.",
       home: "People who never leave this house have the dark in them too.",

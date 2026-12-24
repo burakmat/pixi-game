@@ -1,6 +1,6 @@
 /** You: the first night, who you were, and what you say to people in the evenings. */
 export const opening = {
-  night: "The last farm in the Vale, on the longest night of the year. They have sold a cow to pay for you. In the morning you are to go up and kill the thing in the dark. You are the Flamebearers. There is a song about you.\n\nSince dusk there have been wolves going past the window. They do not look at the house. They are running from something, and it is behind them on the road.",
+  night: "The last farm in the Vale, on the longest night of the year. They have sold a cow to pay for you. In the morning you are to go up and kill the thing in the dark. You are the Flamebearers. There is a song about you.\n\nYou told your wife that it was wolves. There have been wolves going past the window since dusk. They do not even look at the henhouse. They are running from something.",
   ask: "Tobias does the lamps. He is ten, and he knows the whole song. \"It does not say who you were,\" he says. \"Before there was a song.\" Kirel looks at the ceiling. He has heard you answer this in a good many houses.",
   mirror: "What does the boy see, across the fire?",
   held: "The last to fall is the one with your face. None of them bleeds. They fold up, like coats sliding off a hook. \"It uses us,\" says Solira. \"Whatever we would least like to see.\"\n\nKirel is looking at his left arm. It is black to the shoulder. You get up to go to him, and your leg does not come with you.",

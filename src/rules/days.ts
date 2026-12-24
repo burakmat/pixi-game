@@ -132,6 +132,8 @@ export function endDay(g: Game): boolean {
   }
   g.report = report;
 
+  // The first month is said on the first night. There is nothing else in that dark.
+  if (g.day === 2) report.month = 1;
   if (CHAPTER_DAYS.includes(g.day)) {
     report.month = monthOf(g.day);
     if (GRAND_MONTHS.includes(report.month)) g.pending.push({ t: "chapter", n: report.month });

@@ -11,7 +11,7 @@ export const storyEvents: Record<string, Scene> = {
   branethComes: { title: "Kapalı odalar", text: "Hanın üst katında beş oda var, Aeris anahtarları bulmuş. Yataklar yapılı. Dört yıldır kimse yatmamış. O zamandan beri Vadi'ye çıkmak için sebebi olan yok, oradan inecek kimse de kalmadı.\n\nÖğleyin bahçe kapısında bir keçi beliriyor, arkasında da bağıran Braneth. \"Kirel yazdı! Sanki soyuluyormuş gibi yazıyor!\" Şişmanlamış. Seni bacağınla birlikte yerden kaldırıyor, sonra epey dikkatle geri bırakıyor. Aeris'in iki elini tutuyor. Gerektiğinden biraz uzun tutuyor, başparmağı bileğinde, sonra bırakıyor. \"Söyleyin bakalım,\" diyor. \"Kim kanıyor? Her zaman kanayan biri vardır.\"", c: [
     ["\"Şişmanlamışsın.\"", "\"İyileştim,\" diyor Braneth. Sol kaburgalarını tutuyor. Baktığını görünce, \"Yemekten,\" diyor."],
     ["Şilteleri aşağı taşı", "Herkese bakıyor, bakarken de türkü söylüyor. Bacağına kendisi sormuyor, sen söyleyince bakıyor. Uzun uzun bakıyor. Sonra sargıyı geri sarıp akşama ne yemek olduğunu soruyor."]] },
-  mavrenComes: { title: "Bir çatıya karşılık", text: "Avluda bir araba var, Mavren çoktan eve kaç para verdiğini soruyor. Bir zamanlar yüklerinizi o taşırdı, ücretiyle, hem de peşin. \"İşe geri dönmüşsün diye duydum,\" diyor. \"Mal getirdim. Bir de onu getirdim.\"\n\nArabanın arkasında bir adam var. Kızağında örs, ama at yok. Vadi'de demirhanesi varmış. \"Para istemiyorum,\" diyor. \"Bir duvar istiyorum, öbür yanında insan olsun.\" Aeris onlara sıcak bir şey getiriyor. Mavren bardağı alıp teşekkür ediyor. Sonra, eskiden atları saydığı gibi, avludakileri içinden sayıyor. Beklediğinden bir fazla çıkmış gibi duruyor.", c: [
+  mavrenComes: { title: "Bir çatıya karşılık", text: "Avluda bir araba var, Mavren çoktan eve kaç para verdiğini soruyor. Bir zamanlar yüklerinizi o taşırdı, o gece de atları o tutmuştu. Parasını peşin almıştı. \"İşe geri dönmüşsün diye duydum,\" diyor. \"Mal getirdim. Bir de onu getirdim.\"\n\nArabanın arkasında bir adam var. Kızağında örs, ama at yok. Vadi'de demirhanesi varmış. \"Para istemiyorum,\" diyor. \"Bir duvar istiyorum, öbür yanında insan olsun.\" Aeris onlara sıcak bir şey getiriyor. Mavren bardağı alıp teşekkür ediyor. Sonra, eskiden atları saydığı gibi, avludakileri içinden sayıyor. Beklediğinden bir fazla çıkmış gibi duruyor.", c: [
     ["Arabalığı demirciye ver", "Akşama doğru çekiç sesi başlıyor. Bu evden yola kadar giden ilk ses."],
     ["\"Ne sayıyorsun?\"", "\"Mal,\" diyor Mavren. Arabalık için kırk altını peşin veriyor. Bu ona o kadar yakışmıyor ki paraları tek tek yokluyorsun."]] },
   darkHand: { title: "Ateşteki el", text: "İçerisi aydınlandığı için uyanıyorsun. {hero} karanlıkta ocağın başında oturuyor, bir kolunu dirseğine kadar ateşe sokmuş, eline bakıyor. El bileğe kadar kara. Yanmıyor. \"Acımıyor,\" diyor {hero}. \"Bir tek orası acımıyor zaten.\"\n\nBraneth geceliğiyle kapıda duruyor, adını o söylüyor. Karanlık. O kıştan beri ortalıkta, nereden geldiğini bilen yok. Önce güç veriyor. Sonra yoruyor. Bütününü aldığında bir sabah kendi yüzünle kalkıyorsun, ama içeride kimse olmuyor.", c: [
@@ -212,7 +212,7 @@ export const story = {
   chapter: [
     ["On Üçüncü Alev", ""],
     ["Eşik ayı", "Kapıların tanrısı. Bu gece herkes kapısını aralık bırakır, nedenini söylemez.", "Bir. Lonca"],
-    ["Don ayı", "Karın artık kesilmesi gerekirdi. Herkes öyle diyor."],
+    ["Don ayı", "Kar artık dinmeliydi. Herkes öyle diyor."],
     ["Tohum ayı", "Yine de ektiler. Toprağı kazmayla kırmak gerekti."],
     ["Su ayı", "Hâlâ kuyularda duruyor, üstü kabuk bağlamış."],
     ["Yol ayı", "Ormana giden izler var, yemek de sofrada.", "İki. Alev"],
@@ -228,7 +228,7 @@ export const story = {
   begin: "Ateşi yak", next: "Devam et", enter: "İçeri gir", dark: "Kara, geri de alınmadı: {names}.",
 
   goal: {
-    light: "Eldeki bütün para bu konağa gitti. O sabahki kor tenekesinde hâlâ yanıyor. Onu ocağa koy.",
+    light: "Eldeki bütün para bu konağa gitti. Seni indirdiklerinde avcunda bir kor vardı, tenekesinde hâlâ yanıyor. Onu ocağa koy.",
     hire: "Bunu tek başına yapamazsın, Kirel de yapamaz. Tezgâhtaki yabancılarla konuş. İlki müesseseden.",
     send: "Bataklıkta iş var. Tahtayı oku, kimin varsa yolla.",
     end: "Yola çıktılar. Günü bitir, gece geldiğinde burada ol.",
@@ -240,7 +240,7 @@ export const story = {
     },
     party: "Dört kişilik ekip eve daha sık döner. Tezgâhta hâlâ adam var.",
     boss: {
-      grukthak: "Gruk'thak bataklıkta kendine duvar örmüş. Bataklık düşmeden işini bitir.", redLedger: "Kral Yolu Kızıl Defter'in elinde, insan satın alıyor.", barrowKing: "Tepenin altında çan çalıyor. Höyük Kralı uyuyamıyor.",
+      grukthak: "Gruk'thak bataklıkta kendine duvar örmüş, gözü Vadi'de. Bataklık düşmeden işini bitir, nedenini de öğren.", redLedger: "Kral Yolu Kızıl Defter'in elinde, insan satın alıyor.", barrowKing: "Tepenin altında çan çalıyor. Höyük Kralı uyuyamıyor.",
       digger: "Diken Ormanı'nda kolları toprak içinde bir şey kazıyor. Kirel acele etmeni istiyor.", lampwright: "Fenerci, Aziz Orrin'in altında bir lambayı besliyor. İn, durdur onu.", daykeeper: "Gün Sayan geçitte günleri kısaltıyor.",
       chosen: "Taht'ın Adayı Kral Yolu'nda, seni adınla soruyor.", oldBearer: "Vadi'nin dibinde çok yaşlı biri oturuyor. Oraya ilk o gelmiş.", lucan: "Lucan Kral Yolu'nda bekliyor, elinde kılıç, eldiven yok.",
       fourFaces: "Dördünüz Diken Ormanı'nda duruyor. Oysa hepiniz evdesiniz.", choir: "Koro Vadi'de. Son kıta onda.", her: "Onu eve getir.",
@@ -255,10 +255,11 @@ export const story = {
   },
   /** The page at the back of the book. */
   question: {
+    fled: "Gruk'thak da iki yüz kişiyle kaçmış. Duvarını ona karşı örmüş.",
     title: "Neyi öldürdük?", empty: "Henüz bir şey yazılmadı.", answer: "Bir cevap yaz", yours: "Yazdığın:", ask: "Türkü ona canavar diyor. Yanlış cevap sana o geceden başka bir şeye mal olmaz. Doğrusu, son gece işine yarar.", wait: "Mürekkep hâlâ ıslak. Bir gece uyu üstüne.", paid: "Parayı kim verdi?", left: "Öğrenilecek {n} şey daha.", early: "Bir şey yazacak kadar bilmiyorsun. Önce {n} şey daha.",
     options: { beast: "Bir hayvan", sorcerer: "Bir büyücü", dead: "Ölmüş bir şey", faces: "Kendi korkularımız", alive: "Hiçbir şeyi. Kaçtı", god: "Bir tanrı" },
     clue: {
-      flee: "Hayvanlar hâlâ ondan kaçıyor, Vadi'den aşağı. Gruk'thak da iki yüz kişiyle kaçmış. Oysa öleli dört yıl oldu.",
+      flee: "Hayvanlar hâlâ ondan kaçıyor, Vadi'den aşağı. Oysa öleli dört yıl oldu.",
       faces: "Bir biçimi yoktu. Bizimkini aldı. Her birimiz en çok neden korkuyorsa onu gördü.",
       fire: "Gözcü o gece yoldan ikinci bir ışığın indiğini görmüş. Kimsenin elinde lamba yokmuş. Benim ateşimde odun yok.",
       home: "Bu evden hiç çıkmayanların içinde de karanlık var.",

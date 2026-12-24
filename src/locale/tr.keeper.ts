@@ -1,11 +1,11 @@
 /** You, in Turkish: the first night, who you were, and what you say to people in the evenings. */
 export const opening = {
-  night: "Vadi'deki son çiftlik, yılın en uzun gecesi. Sizin paranız için bir inek satmışlar. Sabah yukarı çıkıp karanlıktaki şeyi öldüreceksiniz. Siz Alev Taşıyanlar'sınız. Hakkınızda bir türkü var.\n\nHava karardığından beri pencerenin önünden kurtlar geçiyor. Eve bakmıyorlar. Bir şeyden kaçıyorlar, o da arkalarında, yolda.",
-  ask: "Lambalara Tobias bakıyor. On yaşında, türküyü baştan sona biliyor. \"Kim olduğunu söylemiyor,\" diyor. \"Türkü çıkmadan önce.\" Kirel tavana bakıyor. Bu soruya verdiğin cevabı epeyce evde dinledi.",
+  night: "Vadi'deki son çiftlik, yılın en uzun gecesi. Sizin paranız için bir inek satmışlar. Sabah yukarı çıkıp karanlıktaki şeyi öldüreceksiniz. Siz Alev Taşıyanlar'sınız. Hakkınızda bir türkü var.\n\nKarına kurt avına gidiyorum demiştin. Hava karardığından beri pencerenin önünden kurtlar geçiyor. Kümese bakmıyorlar bile. Bir şeyden kaçıyorlar.",
+  ask: "Lambalara Tobias bakıyor. On yaşında, türküyü baştan sona biliyor. \"Eskiden kimdin, onu söylemiyor,\" diyor. \"Türküden önce.\" Kirel tavana bakıyor. Bu soruya verdiğin cevabı epeyce evde dinledi.",
   mirror: "Çocuk, ateşin öbür yanından ne görüyor?",
-  held: "En son düşen, senin yüzünü taşıyan. Hiçbirinden kan akmıyor. Kancadan kayan paltolar gibi katlanıyorlar. \"Bizi kullanıyor,\" diyor Solira. \"En görmek istemediğimiz hâlimizi.\"\n\nKirel sol koluna bakıyor. Omzuna kadar kararmış. Yanına gitmek için kalkıyorsun, bacağın seninle gelmiyor.",
-  broke: "Sonuncusu düştüğünde dizlerinin üstündesin. Kan akmıyor. Kancadan kayan bir palto gibi katlanıyor. \"Bizi kullanıyor,\" diyor Solira. \"En görmek istemediğimiz hâlimizi.\"\n\nKirel sol koluna bakıyor. Omzuna kadar kararmış. Yanına gitmek için kalkıyorsun, bacağın seninle gelmiyor.",
-  follow: "Dışarıda uzaklaşan izler var. Onu yaşadığı yere kadar takip ediyorsunuz. İçeride hiçbir lamba yanık kalmıyor. Tek başına giriyorsun.\n\nTürküde anlatılacağından çok daha küçük. Öldürüyorsun. Zor bile olmuyor. Baştan sona sana, geç kalmışsın gibi bakıyor.",
+  held: "En son düşen, senin yüzünü taşıyan. Hiçbirinden kan akmıyor. Kancadan kayan paltolar gibi katlanıyorlar. \"Bizi kullanıyor,\" diyor Solira. \"En çok neyi görmek istemiyorsak onu.\"\n\nKirel sol koluna bakıyor. Omzuna kadar kararmış. Yanına gitmek için kalkıyorsun, bacağın seninle gelmiyor.",
+  broke: "Sonuncusu düştüğünde dizlerinin üstündesin. Kan akmıyor. Kancadan kayan bir palto gibi katlanıyor. \"Bizi kullanıyor,\" diyor Solira. \"En çok neyi görmek istemiyorsak onu.\"\n\nKirel sol koluna bakıyor. Omzuna kadar kararmış. Yanına gitmek için kalkıyorsun, bacağın seninle gelmiyor.",
+  follow: "Dışarıda uzaklaşan izler var. Onu yaşadığı yere kadar takip ediyorsunuz. İçeride hiçbir lamba yanık kalmıyor. Tek başına giriyorsun.\n\nTürküde anlatılacağından çok daha küçük. Öldürüyorsun. Zor bile olmuyor. Baştan sona, geç kalmışsın gibi bakıyor sana.",
   face: "Sonra bir tane daha geliyor. Arkandan, kardan giriyor, soluk soluğa, üstünde o mavi elbise. Karının yüzünü takmış. \"{you}?\" diyor.\n\nBu oyunu artık biliyorsun.",
   strike: "Vur",
   blank: "Ondan sonrasını pek hatırlamıyorsun.\n\nDiz çöktüğünü hatırlıyorsun. Bir de kendi sesini, ne kadar yüksek çıktığını.",
