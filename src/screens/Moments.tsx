@@ -277,6 +277,7 @@ function Outcome({ g }: { g: Game }) {
         {o.win && o.kind === "hill" && <p className="prose">{t(`hills.${o.region}.${o.title}.2`)}</p>}
         {o.led && <p className="prose">{ledText(o)}</p>}
         {o.grade && <p className="meta">{t(`outcome.${o.grade}Why`)}</p>}
+        {!!o.fee && <p className="warn">{t("outcome.fee", { n: o.fee })}</p>}
         {!!o.taken && <p className="warn">{t("outcome.taken", { n: o.taken })}</p>}
         <div className="spoils">
           {o.gold > 0 && <span><Icon kind="gold" size={2} /><b>+{o.gold}</b></span>}
@@ -287,10 +288,9 @@ function Outcome({ g }: { g: Game }) {
           {o.item && <Tip content={<ItemText i={o.item} />}><span tabIndex={0}><ItemIcon i={o.item} size={3} /><b className={`r-${o.item.rarity}`}>{itemName(o.item)}</b></span></Tip>}
           {o.banner && <span><BannerCloth k={o.banner} size={4} /><b>{t(`banner.${o.banner}`)}</b></span>}
         </div>
-        {o.mark && <p className="prose">{t(TRAITS[o.mark.trait].earned === "scar" ? "outcome.scar" : "outcome.deed", { name: first(o.mark.who), trait: t(`trait.${o.mark.trait}`) })}</p>}
-        {o.named && <p className="prose">{t("outcome.named", { name: first(o.named.who), thing: t(`named.${o.named.boss}`) })}</p>}
-        {o.offer && <div className="three"><p className="meta">{t("outcome.takeOne")}</p>{o.offer.map((i) => <Tip key={i.uid} content={<ItemText i={i} />}><button type="button" onClick={() => take(i)}><ItemIcon i={i} size={3.4} /><b className={`r-${i.rarity}`}>{itemName(i)}</b></button></Tip>)}</div>}
-        {!o.offer && <ul className="party-report">
+        {!o.offer && o.mark && <p className="prose">{t(TRAITS[o.mark.trait].earned === "scar" ? "outcome.scar" : "outcome.deed", { name: first(o.mark.who), trait: t(`trait.${o.mark.trait}`) })}</p>}
+        {!o.offer && o.named && <p className="prose">{t("outcome.named", { name: first(o.named.who), thing: t(`named.${o.named.boss}`) })}</p>}
+        <ul className="party-report">
           {o.people.map((x) => {
             const a = lookup(g, x.id);
             const state = x.died ? "died" : x.wounds >= 60 ? "down" : x.wounds > 0 ? "hurt" : "fine";
@@ -304,7 +304,8 @@ function Outcome({ g }: { g: Game }) {
               </li>
             );
           })}
-        </ul>}
+        </ul>
+        {o.offer && <div className="three"><p className="meta">{t("outcome.takeOne")}</p>{o.offer.map((i) => <Tip key={i.uid} content={<ItemText i={i} />}><button type="button" onClick={() => take(i)}><ItemIcon i={i} size={3.4} /><b className={`r-${i.rarity}`}>{itemName(i)}</b></button></Tip>)}</div>}
         {!o.offer && <Button look="ember" sound={null} onClick={go}>{t("ui.continueBtn")}</Button>}
       </section>
     </div>

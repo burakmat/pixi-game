@@ -133,7 +133,7 @@ export const en = {
   tree, trophy, agent, beacons, way, led,
   outcome: {
     deed: "{name} will be known for this: {trait}.", scar: "{name} came home with something that will stay: {trait}.",
-    named: "What {name} carries has a name now: {thing}.", takeOne: "Take one. The other two go to Mavren.", ...outcome,
+    named: "What {name} carries has a name now: {thing}.", fee: "It was paid for: {n} gold.", takeOne: "Take one. The other two go to Mavren.", ...outcome,
     win: "They did it", price: "At a price", taken: "They took {n} gold, and broke what they could", loss: "It went badly", recalled: "Called home", delveWin: "Out, and richer", delveLoss: "Carried out", died: "Dead", down: "Badly hurt", hurt: "{n}% hurt", fine: "Unhurt", stayed: "Held the road",
     level: "Level up!", dealt: "{n} damage", healed: "{n} healed", corrupt: "+{n} corruption",
   },

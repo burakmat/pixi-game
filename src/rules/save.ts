@@ -1,4 +1,5 @@
 import { BEACONS } from "../content/guild";
+import { ITEMS } from "../content/items";
 import { REGION_IDS } from "../content/world";
 import { keeperOf, others } from "./keeper";
 import type { Battle } from "./battle";
@@ -58,6 +59,8 @@ export function decode(text: string | null | undefined): Game | undefined {
     // They used to be lit from the house outwards, for money, and only counted.
     if (g.flags.lit12) REGION_IDS.forEach((r, i) => { g.flags[`hills:${r}`] = Math.max(0, Math.min(BEACONS.each, g.flags.lit12 - i * BEACONS.each)); });
     delete g.flags.lit12;
+    // Anything used to be able to make somebody quicker. Now it is their boots or nothing.
+    for (const i of [...g.stash, ...(g.shop ?? []), ...[...g.roster, ...(g.hollows ?? [])].flatMap((a) => Object.values(a.gear ?? {}))]) if (i?.affix === "swift" && ITEMS[i.base]?.slot !== "boots") i.affix = "keen";
     return g;
   } catch {
     return undefined;

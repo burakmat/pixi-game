@@ -577,7 +577,7 @@ function hurt(b: Battle, u: Unit | undefined, v: Unit, n: number, cause: Cause, 
     out.push({ k: "save", to: v.id, how: "laststand" });
     return shield(v, v.maxHp * 0.25, out);
   }
-  if (v.mods.paid && !v.used.includes("paid")) {
+  if (v.side === 0 && v.mods.paid && !v.used.includes("paid")) {
     v.used.push("paid");
     v.hp = 1;
     b.fee = (b.fee ?? 0) + FEE;
@@ -613,7 +613,7 @@ function hurt(b: Battle, u: Unit | undefined, v: Unit, n: number, cause: Cause, 
   v.intent = undefined;
   if (u && u !== v) {
     u.kills++;
-    if (v.boss) u.slew = true;
+    if (v.boss && v.enemy) u.slew = true;
     // It has a taste for it.
     const slow = u.mods.hungry ? u.kit.filter((k) => u.cds[k] > 0 && !MOVES[k].once).sort((x, y) => u.cds[y] - u.cds[x])[0] : undefined;
     if (slow) u.cds[slow] = 0;
@@ -1238,8 +1238,11 @@ export function endTurn(b: Battle): BattleEvent[] {
   if (changed.length) out.push({ k: "ground", tiles: changed });
   for (const u of b.units) {
     if (u.bones === undefined || u.hp > 0) continue;
-    // Somebody standing on them is enough.
-    if (unitAt(b, u.tile)) { u.bones = undefined; continue; }
+    // Somebody standing on them is enough. One of yours makes room.
+    if (unitAt(b, u.tile)) {
+      if (u.side === 1 || unitAt(b, u.tile)!.side === 1) { u.bones = undefined; continue; }
+      if (u.bones === 1) u.tile = standing(b, xOf(u.tile), yOf(u.tile));
+    }
     if (--u.bones > 0) continue;
     u.bones = undefined;
     u.used.push("rose");
@@ -1371,12 +1374,14 @@ export function forecast(b: Battle): Forecast {
   c.blind = true;
   // Some of those who are hit may only have come up in the middle of it. Nobody can be shown what happens to them.
   const here = new Set(b.units.map((u) => u.id));
-  const out = endTurn(c).filter((e) => e.k === "hit" && here.has(e.to));
+  const out = endTurn(c).filter((e) => (e.k === "hit" || e.k === "save") && here.has(e.to));
   const lost = new Map<number, number>();
   for (const e of out) if (e.k === "hit") lost.set(e.to, (lost.get(e.to) ?? 0) + e.n);
   const low = new Map(b.units.map((u) => [u.id, u.hp]));
   const by: Forecast["by"] = new Map();
   for (const e of out) {
+    // Whatever it was that kept them from falling, it is going to.
+    if (e.k === "save") low.set(e.to, Math.max(1, low.get(e.to) ?? 1));
     if (e.k !== "hit") continue;
     low.set(e.to, e.hp);
     if (e.from === undefined) continue;
@@ -1406,6 +1411,7 @@ export function preview(b: Battle, id: number, move: string, to: number): Map<nu
     if (e.k === "hit") { const s = on(e.to); s.n += e.n; s.hp = e.hp; s.flank ||= e.flank; }
     if (e.k === "heal" || e.k === "shield") on(e.to).heal += e.n;
     if (e.k === "broken") on(e.id).broken = true;
+    if (e.k === "save") on(e.to).hp = Math.max(1, on(e.to).hp);
     if (e.k === "down") on(e.id).hp = 0;
   }
   return seen;

@@ -68,7 +68,7 @@ export function dismiss(g: Game, id: string): boolean {
   if (!a || a.questId || isKeeper(a)) return false;
   for (const slot of Object.keys(a.gear) as Slot[]) unequip(g, id, slot);
   g.roster = g.roster.filter((x) => x !== a);
-  g.fallen.push({ who: a, day: g.day, cause: "left" });
+  g.fallen.push({ who: { ...a, gear: {} }, day: g.day, cause: "left" });
   log(g, "dismissed", { name: a.name });
   return true;
 }

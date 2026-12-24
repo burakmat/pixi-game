@@ -183,6 +183,7 @@ export interface Outcome {
   item?: Item;
   /** What there was. One of them can be carried home. */
   offer?: Item[];
+  fee?: number;
   /** What somebody will be known for from now on, or will not get rid of. */
   mark?: { who: string; trait: string };
   /** Whose weapon has a name now. */

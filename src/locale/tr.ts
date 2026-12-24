@@ -134,7 +134,7 @@ export const tr = {
   tree, trophy, agent, beacons, way, led,
   outcome: {
     deed: "{name'i} artık bununla anacaklar: {trait}.", scar: "{name'in} üstünde kalacak bir şey var: {trait}.",
-    named: "{name'in} silahının artık bir adı var: {thing}.", takeOne: "Birini al. Öteki ikisi Mavren'e gider.", ...outcome,
+    named: "{name'in} silahının artık bir adı var: {thing}.", fee: "Bedeli ödendi: {n} altın.", takeOne: "Birini al. Öteki ikisi Mavren'e gider.", ...outcome,
     win: "Başardılar", price: "Bedeli oldu", taken: "{n} altın aldılar, kırabildiklerini de kırdılar", loss: "Kötü gitti", recalled: "Eve çağrıldılar", delveWin: "Çıktılar, cepleri dolu", delveLoss: "Taşınarak çıktılar", died: "Öldü", down: "Ağır yaralı", hurt: "%{n} yaralı", fine: "Yarasız", stayed: "Yolu tuttu",
     level: "Seviye atladı!", dealt: "{n} hasar", healed: "{n} iyileştirme", corrupt: "+{n} karanlık",
   },

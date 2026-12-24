@@ -218,7 +218,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
           <span><Icon kind="rep" size={1.3} />{q.rep}</span>
           {q.owed?.item && <span className="keeps"><ItemIcon i={q.owed.item} size={1.7} />{itemName(q.owed.item)}</span>}
           {q.kind === "boss" && <span className="r-rare">{t("ui.oneOfThree")}</span>}
-          {q.loot && <span className={`r-${q.loot}`}>{t("ui.lootOf", { r: low(t(`rarity.${q.loot}`)) })}</span>}
+          {q.loot && q.kind !== "boss" && <span className={`r-${q.loot}`}>{t("ui.lootOf", { r: low(t(`rarity.${q.loot}`)) })}</span>}
           {people.length > 1 && people.some(isKeeper) && <Tip content={t("ui.mentor")}><span tabIndex={0}>{t("ui.mentorBy")}</span></Tip>}
         </div>
       )}

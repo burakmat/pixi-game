@@ -107,7 +107,7 @@ export const mod: Record<string, string> = {
   dive: "Düşmanların arasından geçer, hep yandan vurur", healShield: "İyileştirmesi, %{u} büyüklüğünde bir kalkan da bırakır", revive: "Dövüşte bir kez, birinin düşmesini önler", soloPct: "Tek başına gönderilirse %{n} hasar ve can",
   vsUndead: "Ölülere ve Kovuklara %{n} hasar", vsBeast: "Yabana ve ayazın yaratıklarına %{n} hasar", vsBoss: "Büyük düşmanlara %{n} hasar", still: "Yürümediyse %{n} hasar", jolt: "Bir şeye çarptırdığında %{n} acı",
   partyRegen: "Bütün ekip her tur %{u} iyileşir", partyDmg: "Bütün ekip %{u} daha çok hasar verir", partyDodge: "Bütün ekip ok ve büyüden %{u} az hasar alır", freeOrder: "Her dövüşte bir kor bedava", frenzy: "Yakında, yanındaki dostlara da değer",
-  pack: "Hedefin yanındaki her dost için %{n} hasar", guards: "Yanında duran %{u} az hasar alır", ghost: "Her şeyin içinden geçer", rises: "Biri kemiklerin üstünde durmazsa, yanmadıysa da, yeniden kalkar",
+  pack: "Hedefin yanındaki her dost için %{n} hasar", guards: "Yanında duran %{u} az hasar alır", ghost: "Her şeyin içinden geçer", rises: "Başında düşman durmuyorsa ve onu düşüren ateş değilse, yeniden kalkar",
   goldPct: "%{n} iş kazancı", xpPct: "%{n} tecrübe", wagePct: "%{n} yevmiye", check: "Zar atışlarına {n}", corruptPct: "%{n} alınan karanlık", loyaltyDay: "Günde {n} sadakat", luck: "{n} şans",
 };
 /** What a move of theirs has grown into: see content/deep.ts. */

@@ -348,7 +348,7 @@ function overnight(g: Game, a: Adventurer, report: DayReport) {
 
 function walkOut(g: Game, a: Adventurer) {
   g.roster = g.roster.filter((x) => x !== a);
-  g.fallen.push({ who: a, day: g.day, cause: "left" });
+  g.fallen.push({ who: { ...a, gear: {} }, day: g.day, cause: "left" });
   for (const i of Object.values(a.gear)) if (i) g.stash.push(i);
   log(g, "left", { name: a.name });
 }
@@ -445,6 +445,8 @@ interface Result {
   xp: number;
   items: Item[];
   offer?: Item[];
+  /** What it cost not to be killed. */
+  fee?: number;
   /** You gave yourself for it. */
   given?: boolean;
   /** And whom you told to get up. */
@@ -483,10 +485,10 @@ export function finishBattle(g: Game, questId: string, b: Battle): boolean {
     else if (chance(g, luck * 5)) items.push(makeItem(g, few));
   }
   conclude(g, q, {
-    win, given: !!b.given, called: b.called, stays: b.stays, rose: b.rose, recalled: b.over === "recalled", gold, xp: win ? q.xp : Math.round(q.xp * 0.3), items, offer,
+    win, fee: b.fee, given: !!b.given, called: b.called, stays: b.stays, rose: b.rose, recalled: b.over === "recalled", gold, xp: win ? q.xp : Math.round(q.xp * 0.3), items, offer,
     people: party.map((a) => {
       const u = b.units.find((x) => x.who === a.id && x.side === 0)!;
-      return { a, hp: Math.max(0, u.hp / u.maxHp), seen: seenOf(b, a.id), dealt: Math.round(u.dealt), healed: Math.round(u.healed), kills: u.kills, down: u.hp <= 0 && u.bones === undefined, by: u.by && b.units.some((x) => x.enemy === u.by && x.hp > 0 && !x.boss) ? u.by : undefined };
+      return { a, hp: Math.max(0, u.hp / u.maxHp), seen: seenOf(b, a.id), dealt: Math.round(u.dealt), healed: Math.round(u.healed), kills: u.kills, down: u.hp <= 0 && (b.over === "loss" || u.bones === undefined), by: u.by && b.units.some((x) => x.enemy === u.by && x.hp > 0 && !x.boss) ? u.by : undefined };
     }),
   });
   if (g.over && !win && b.units.some((u) => u.divine && u.hp > 0) && b.units.some((u) => u.door && u.hp <= 0)) g.over.door = true;
@@ -530,6 +532,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   const region = g.regions[q.region];
   const out: Outcome = { questId: q.id, kind: q.kind, region: q.region, title: q.title, boss: q.boss, hollowId: q.hollowId, tale: q.tale, owed: q.owed, sponsor: q.sponsor, rival: q.rival, win: r.win, grade, recalled: r.recalled, gold: r.gold, xp: r.xp, rep, item: r.items[0], people: [] };
   if (r.offer) out.offer = r.offer;
+  if (r.fee) out.fee = r.fee;
   // Whoever stayed to hold the road did not bring anybody home.
   if (lead && r.stays !== lead.id) out.led = { name: lead.name, way: way!, found: way === "alone" && !!r.items.length || undefined };
   g.gold += r.gold;
@@ -577,14 +580,15 @@ function conclude(g: Game, q: Quest, r: Result) {
     const who = r.people.map((p) => p.a).filter((a) => a.gear.weapon?.work !== undefined && !a.gear.weapon.named && at(a) >= WORK).sort((x, y) => at(y) - at(x))[0];
     if (who) {
       const w = who.gear.weapon!;
-      const affix = [NAMED[q.boss], "brutal", "keen"].find((k) => k !== w.affix)!;
+      // Fire does not stay on an edge.
+      const affix = [NAMED[q.boss], "brutal", "keen"].find((k) => k !== w.affix && !(k === "burning" && (who.cls === "warrior" || who.cls === "rogue")))!;
       w.named = { boss: q.boss, who: who.name, affix };
       delete w.work;
       out.named = { who: who.name, boss: q.boss };
       log(g, "named", { name: who.name, named: q.boss });
     }
   }
-  if (fought && !ring && !first) { const mark = known(g, r.people.filter((p) => !dead.includes(p.a)), r.win); if (mark) out.mark = mark; }
+  if (fought && !ring && !first) { const mark = known(g, r.people.filter((p) => !dead.includes(p.a)), r.win); if (mark) out.mark = mark; for (const { a } of r.people) a.wounds = Math.min(a.wounds, maxHp(a) - 1); }
   for (const a of dead) mourn(g, a, q, r.stays === a.id ? 99 : foul);
   // Whatever did it took what was in their hand. In a few nights somebody will have seen it.
   const by = r.win || ["raid", "siege", "tourney"].includes(q.kind) || g.debt || g.board.some((x) => x.owed) ? undefined : r.people.find((p) => p.by && p.by !== q.owed?.enemy && g.fallen.some((f) => f.who.id === p.a.id && f.cause === "battle"));
