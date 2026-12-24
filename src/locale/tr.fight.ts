@@ -99,7 +99,7 @@ export const coach: Record<string, string> = {
 export const mod: Record<string, string> = {
   str: "{n} Güç", dex: "{n} Çeviklik", con: "{n} Dayanıklılık", int: "{n} Akıl", fai: "{n} İnanç", cha: "{n} Karizma",
   hpPct: "%{n} can", dmgPct: "%{n} hasar", armor: "yakın darbelerden korunma %{n}", dodge: "ok ve büyüden korunma %{n}", crit: "%{n} yandan vuruş hasarı", critDmg: "%{n} yandan vuruş hasarı",
-  move: "Turda {n} adım", haste: "{n} tempo, her 12 tempo bir adım", lifesteal: "Verdiği hasarın %{u} kadarı can olur", regen: "Her tur canının %{u} kadarı iyileşir", thorns: "Yakın darbelerin %{u} kadarını geri verir",
+  warded: "Dövüşün ilk darbesi boşa gider", holds: "Kimse yanından geçemez", light: "Hamlesinden sonra yürüyebilir", move: "Turda {n} adım", haste: "{n} tempo, her 12 tempo bir adım", lifesteal: "Verdiği hasarın %{u} kadarı can olur", regen: "Her tur canının %{u} kadarı iyileşir", thorns: "Yakın darbelerin %{u} kadarını geri verir",
   healPct: "%{n} iyileştirme", startShield: "Dövüşe canının %{u} kadarı değerinde kalkanla başlar", mana: "Hamleler bir tur erken hazır olur", stunResist: "Sersemletilemez, itmesi daha zordur",
   shieldBreak: "Her vuruş zırh düşürür", rage: "Canı azaldıkça %{n} değerine kadar hasar", payback: "Yakından vurana karşılık verir", execute: "Canı %40'ın altındakine %{n} hasar", opening: "Hiç yara almamış olana %{n} hasar",
   burn: "Vuruşları tutuşturur", poison: "Vuruşları zehirler", slow: "Vuruşları ağırlaştırır", cleave: "Darbeler ikinci bir düşmanı da %{u} hasarla yakalar", taunt: "Üç adım içindeki düşmanlar önce ona gider", lastStand: "Her dövüşte öldürücü bir darbeden sağ çıkar",
@@ -129,7 +129,7 @@ export const turn: Record<string, [string, string]> = {
   hard: ["Daha sert", "Aynı şey. Bu sefer isteyerek."],
   set: ["Ayağını bas", "Sonra da yerinden oynamaz."],
   wide: ["Daha geniş", "Kimse yeterince uzakta durmuyor."],
-  weak: ["Kolundan al", "Gücünü de götürür."],
+  weak: ["Gücünü kes", "Kolunda derman kalmaz."],
   ward: ["Bir de muska", "Sıradaki darbe boşa gider."],
   them: ["Onlardan biri", "Kapı o taraftan da açılır."],
   row: ["Bütün sıra", "Sırada kim varsa."],

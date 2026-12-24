@@ -99,7 +99,7 @@ export const coach: Record<string, string> = {
 export const mod: Record<string, string> = {
   str: "{n} Strength", dex: "{n} Dexterity", con: "{n} Constitution", int: "{n} Intellect", fai: "{n} Faith", cha: "{n} Charisma",
   hpPct: "{n}% health", dmgPct: "{n}% damage", armor: "{n}% off blows up close", dodge: "{n}% off arrows and spells", crit: "{n}% from the flank", critDmg: "{n}% from the flank",
-  move: "{n} {n|step|steps} a round", haste: "{n} pace, and every 12 is a step", lifesteal: "Heals by {u}% of what they deal", regen: "Heals {u}% of their health every round", thorns: "Gives back {u}% of blows up close",
+  warded: "The first blow of a fight does not land", holds: "Nobody walks past them", light: "May walk after acting", move: "{n} {n|step|steps} a round", haste: "{n} pace, and every 12 is a step", lifesteal: "Heals by {u}% of what they deal", regen: "Heals {u}% of their health every round", thorns: "Gives back {u}% of blows up close",
   healPct: "{n}% healing", startShield: "Starts with a shield worth {u}% of their health", mana: "Moves come back a round sooner", stunResist: "Cannot be stunned, and is harder to shove",
   shieldBreak: "Every hit knocks off armour", rage: "Up to {n}% damage as their health falls", payback: "Strikes back at whoever hits them up close", execute: "{n}% damage to anyone below 40% health", opening: "{n}% damage to anyone still unhurt",
   burn: "Hits set enemies on fire", poison: "Hits poison", slow: "Hits slow", cleave: "Blows also catch a second enemy for {u}%", taunt: "Enemies within three steps go for them first", lastStand: "Survives one killing blow each fight",

@@ -1,12 +1,20 @@
 /** How the world is named and described, in Turkish. The buttons and labels are in tr.ts. */
 export const world = {
+  /** Kimsenin öğretmediği şey, 8'de ve 14'te: content/knacks.ts. */
+  knack: {
+    str: [["Ayağı yerde", "İzin vermedikçe yerinden oynamaz."], ["Kapı ağzında", "Tek bir geçit var, orada da o duruyor."]],
+    dex: [["Hafif ayak", "Az önceki yerinde değildir."], ["Vur, git", "Darbe iner, arkasında kimse yoktur."]],
+    int: [["İlk bakış", "Kimse kıpırdamadan önce tek bir bakış."], ["Aklı ilerisinde", "Bu inmeden sıradakini düşünmüştür."]],
+    fai: [["Tutunamıyor", "Karanlık tutunacak yer bulamaz."], ["Biri bakıyor", "Kim olduğunu sormaz."]],
+    cha: [["Sormayı bilir", "İnsanlar karar vermeden cevap verir."], ["Göz ucuyla", "Geri çekilen ilk kişi olmayı kimse istemez."]],
+  },
   statText: {
-    str: "Savaşçının hasarı ve sersemletmesi. Kapı zorlar.", dex: "Düzenbazın hasarı. Herkesin hızı, kaçınması, yandan vuruşu.", con: "Can.",
-    int: "Büyücünün hasarı. Okunmaması gerekeni okur.", fai: "Rahibin hasarı ve iyileştirmesi. Karanlığa direnir.", cha: "İnsanı lafla ikna eder.",
+    str: "Savaşçının hasarı. Kapı zorlar.", dex: "Düzenbazın hasarı. Herkeste: yandan vuruş, oktan ve büyüden kaçınma.", con: "Can.",
+    int: "Büyücünün hasarı. Okunmaması gerekeni okur.", fai: "Rahibin hasarı. Duyan varsa, dua.", cha: "Rahibin ve düzenbazın hasarına az da olsa katkı. İnsanı lafla ikna eder.",
   },
   clsText: {
-    warrior: "Önü tutar. Ezer, sersemletir.", mage: "Çelimsiz. Bütün düşmanları birden yakar.",
-    cleric: "Ötekileri ayakta tutar.", rogue: "Hızlı. Ön safı geçip zayıfın işini bitirir.",
+    warrior: "Önü tutar. Kimse yanından geçemez.", mage: "Çelimsiz. Uzaktan vurur, yerinden kımıldamazsa daha sert.",
+    cleric: "Ötekileri ayakta tutar.", rogue: "Hızlı. Yandan vurur, gider.",
   },
   trait: {
     brave: "Cesur", sturdy: "Sağlam", quick: "Çevik",

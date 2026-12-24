@@ -88,6 +88,7 @@ Taken from the first design file and its board, so that the house is a guild and
 - **How well it went.** Nobody down and hardly a scratch is worth more gold and renown. Everybody down costs renown.
 - **Kirel's people** look into another house, or do it harm, for gold and at a risk.
 - **Moves grow.** At level 5 the plain move turns into one of three things, and at level 9 the move that is theirs turns into one of two (`src/content/deep.ts`). It takes the place of the old one, so nobody ever has more buttons than before, and it stays that way.
+- **What nobody taught them.** A cleric with a strong back stands their ground, and a warrior with a quick eye sees it first. At 8 and at 14 of their own in something their calling does not live by, somebody can do a thing that has nothing to do with their calling (`src/content/knacks.ts`). Rings, the dark and "Let them see to it" never get anybody there: only the player does.
 - **Callings part in two at level 3**, promises have a day on them, and the house talks (`src/content/paths.ts`, `src/content/promises.ts`).
 
 ## A year

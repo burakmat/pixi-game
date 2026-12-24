@@ -1,12 +1,20 @@
 /** How the world is named and described. The buttons and labels are in en.ts. */
 export const world = {
+  /** What is in them that nobody taught them, at 8 and at 14: see content/knacks.ts. */
+  knack: {
+    str: [["Feet on the ground", "Nothing moves them unless they allow it."], ["In the doorway", "There is one way through, and they are in it."]],
+    dex: [["Light feet", "They are never quite where they were."], ["And gone", "The blow lands, and there is nobody behind it."]],
+    int: [["The first look", "One look, before anybody has moved."], ["Already thinking", "They were on the next one before this one landed."]],
+    fai: [["It slides off", "The dark finds less to hold on to."], ["Somebody is looking", "They do not ask who."]],
+    cha: [["They know how to ask", "People answer before they have decided to."], ["They look round for them", "Nobody wants to be the first to step back."]],
+  },
   statText: {
-    str: "A warrior's damage and stuns. Forces doors.", dex: "A rogue's damage. Everyone's speed, dodge and critical hits.", con: "Health.",
-    int: "A mage's damage. Reads what should not be read.", fai: "A cleric's damage and healing. Resists the dark.", cha: "Talks people round.",
+    str: "A warrior's damage. Forces doors.", dex: "A rogue's damage. For everybody: blows from the flank, and getting out of the way of arrows and spells.", con: "Health.",
+    int: "A mage's damage. Reads what should not be read.", fai: "A cleric's damage. Prayers, when there is somebody to hear them.", cha: "A little of a cleric's and a rogue's damage. Talks people round.",
   },
   clsText: {
-    warrior: "Holds the front. Slams and stuns.", mage: "Fragile. Burns every enemy at once.",
-    cleric: "Keeps the others standing.", rogue: "Fast. Slips past the front line to finish the weak.",
+    warrior: "Holds the front. Nobody walks past.", mage: "Fragile. Strikes from afar, and harder for standing still.",
+    cleric: "Keeps the others standing.", rogue: "Fast. Strikes from the flank and is gone.",
   },
   trait: {
     brave: "Brave", sturdy: "Sturdy", quick: "Quick",

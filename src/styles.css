@@ -387,6 +387,9 @@ em.hot { background: var(--ember); color: #35110a; }
 .stats.grow > .has-tip > div { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: .3rem; padding: .25rem .4rem; text-align: left; }
 .stats.grow button { width: 1.55rem; height: 1.55rem; line-height: 1.3rem; text-align: center; font-weight: 700; background: var(--ember); }
 .stats.grow button:hover { background: #ffb45c; }
+.stats.grow button { background: #c9a56a; } .stats.grow button.opens { background: var(--ember); box-shadow: 0 0 .5rem #ff9a3c; }
+.pips { display: inline-flex; gap: .15rem; margin-left: .3rem; vertical-align: middle; } .pips i { width: .42rem; height: .42rem; border: 1px solid #5a3a22; transform: rotate(45deg); } .pips i.on { background: var(--ember); }
+.knack { display: block; margin-top: .4rem; opacity: .62; } .knack.on { opacity: 1; } .knack em { display: block; }
 .gear { display: flex; gap: .5rem; }
 .gear-slot { position: relative; }
 .gear-slot.on .item { box-shadow: 0 0 0 .18rem var(--ember); }

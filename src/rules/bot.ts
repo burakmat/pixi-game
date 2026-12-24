@@ -1,4 +1,5 @@
 import { EVENTS } from "../content/events";
+import { KNACK_AT, knacksFor } from "../content/knacks";
 import { SKILL_TREE } from "../content/people";
 import { ANSWERS, RIGHT_ANSWER } from "../content/story";
 import { finish, odds, startBattle, startLate } from "./battle";
@@ -7,14 +8,14 @@ import { checkBonus, checkDc, checker, checkOdds, choiceOpen, partyOf, resolveEv
 import { askingPrice, bannerSlots, build, buy, cleanse, deepen, hang, hire, learn, roomCost, takePath, tidy, rosterCap, shopPrice } from "./guild";
 import { openDeep } from "./kit";
 import { mayGo, others } from "./keeper";
-import { isKeeper, levelOf, maxHp, openPath, openSkillTier } from "./people";
+import { isKeeper, levelOf, maxHp, openPath, openSkillTier, POINTS_PER_LEVEL, raise } from "./people";
 import { canSend, partyLimit, setupFor } from "./quests";
 import { agentCost, agentIn, grow, inYard, nextNodes, spy, train, treePoints } from "./lodge";
 import { CLASS } from "../content/people";
 import { here, promote, staffCost } from "./company";
 import { pick } from "./rng";
 import { answer, isOpen, light } from "./story";
-import type { Adventurer, Difficulty, Game, Quest, RoomId } from "./types";
+import { STATS, type Adventurer, type Difficulty, type Game, type Quest, type RoomId } from "./types";
 
 /** A sensible but unremarkable player, used to measure balance and to prove a run can be finished. At skill 0 it uses neither embers nor bottles nor the yard, does not look, one turn in three, at where the enemy has said that it will strike, never answers the question in the book, and sends people out on an even chance. Below that it says anything to anyone, to see what breaks. */
 export function playDay(g: Game, skill = 1) {
@@ -40,6 +41,16 @@ export function playDay(g: Game, skill = 1) {
   if (skill > 0 && g.gold > payroll(g) * 4 && !agentIn(g) && g.gold > agentCost(g)) spy(g, "wolf", g.day % 8 < 4 ? "spoil" : "look");
   if (skill < 0 && answer(g, pick(g, [...ANSWERS]))) return playDay(g, skill);
   if (skill > 0 && answer(g, RIGHT_ANSWER)) return playDay(g, skill);
+  // Three of five where their calling needs it, and the other two into one thing it never asked for.
+  if (skill > 0) for (const a of g.roster) {
+    const all = STATS.filter((s) => knacksFor(a.cls, s));
+    const other = all[(Math.abs(a.look) >> 5) % all.length];
+    while (a.points >= POINTS_PER_LEVEL && a.stats[other] < KNACK_AT[1]) {
+      const left = a.points;
+      for (const s of [CLASS[a.cls].main, CLASS[a.cls].main, CLASS[a.cls].main, other, other]) raise(a, s);
+      if (a.points === left) break;
+    }
+  }
   tidy(g);
   if (skill > 0) {
     const low = others(g).filter((a) => !a.questId).sort((x, y) => x.loyalty - y.loyalty)[0];

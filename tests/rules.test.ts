@@ -3,7 +3,7 @@ import { EVENTS, type EventDef } from "../src/content/events";
 import { CLUES, CLUES_NEEDED, DOORS, OLD_CAPTAIN_DAY } from "../src/content/story";
 import { KITS, MOVES, ORIGIN_KIT } from "../src/content/moves";
 import { at, dist, TILES } from "../src/rules/field";
-import { alive, autoTurn, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, preview, reach, recall, startBattle, stayers, targets, unit, unitAt, use, walk, type Battle } from "../src/rules/battle";
+import { alive, autoTurn, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, preview, reach, ready, recall, startBattle, stayers, targets, unit, unitAt, use, walk, type Battle } from "../src/rules/battle";
 import { ORIGINS, unpackFace } from "../src/pixel/face";
 import { anyKeeper, canSit, firstNight, keeperOf, learnFrom, lessonOf, makeKeeper, mayGo, originOf, others, setKeeper } from "../src/rules/keeper";
 import { KEEPER } from "../src/rules/people";
@@ -19,14 +19,15 @@ import { answer, isOpen, light } from "../src/rules/story";
 import { canEndDay, endDay, finishBattle, newGame, payroll, send, sitWith, threatPerDay } from "../src/rules/days";
 import { castEvent, partyOf, resolveEvent } from "../src/rules/events";
 import { askingPrice, cleanse, saleValue, shopPrice, dismiss, equip, hire, turnHollow } from "../src/rules/guild";
-import { makeAdventurer, BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
+import { makeAdventurer, BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, ownMods, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
 import { makeItem, makeQuest, partyLimit, raiseHills, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
 import { deepen } from "../src/rules/guild";
 import { growing, kitOf, openDeep, turnsOf } from "../src/rules/kit";
 import { DEEP_LEVELS, PLAIN } from "../src/content/deep";
+import { KNACK_AT, knacksFor, knacksIn } from "../src/content/knacks";
 import { ITEMS } from "../src/content/items";
-import type { Game, Item } from "../src/rules/types";
+import { STATS, type Game, type Item } from "../src/rules/types";
 import { CAST } from "../src/content/cast";
 import { LEADS } from "../src/content/lantern";
 import { HOLD } from "../src/content/goals";
@@ -128,6 +129,18 @@ describe("battle", () => {
       return;
     }
     throw new Error("nobody could reach anybody");
+  });
+  it("lets what takes no turn be done only once in one", () => {
+    for (const k of Object.keys(MOVES).filter((k) => MOVES[k].free && !MOVES[k].low)) {
+      const b = fight(fresh(), 3);
+      const u = heroes(b)[0];
+      u.kit = [k]; u.cds = {};
+      for (const v of heroes(b)) v.hp = Math.ceil(v.maxHp / 2);
+      const to = targets(b, u, k)[0];
+      if (to === undefined) continue;
+      use(b, u.id, k, to);
+      expect(ready(b, u, k), k).toBe(false);
+    }
   });
   it("lets everyone walk once and act once a round", () => {
     const b = fight(fresh());
@@ -497,6 +510,26 @@ describe("guild", () => {
     expect(deepen(g, a.id, own) || openDeep(a)).toBeFalsy();
     expect(kitOf(a).map((k) => k.split("~")[0])).toEqual(before);
     expect(kitOf(a)).toContain(plain);
+  });
+  it("finds something in them that their calling never asked for, if it is theirs", () => {
+    const g = fresh();
+    const a = { ...makeAdventurer(g, { cls: "cleric", race: "human" }), traits: [] };
+    for (const [n, is] of [[7, 0], [8, 1], [13, 1], [14, 2]]) { a.stats.dex = n; expect(knacksIn(a, "dex")).toBe(is); }
+    expect(derive(a, ownMods(a)).move).toBe(derive({ ...a, stats: { ...a.stats, dex: 7 } }).move + 1);
+    expect(ownMods(a).light).toBe(1);
+    // Not what they live by, and not what is on their finger.
+    a.stats.fai = 20;
+    expect(ownMods(a).warded).toBeUndefined();
+    a.stats.dex = 7;
+    a.gear.trinket = { uid: "x", base: "ring", rarity: "rare", tier: 4, affix: "swift" };
+    expect(knacksIn(a, "dex")).toBe(0);
+    // Left to themselves they learn what they were going to learn.
+    const left = makeAdventurer(g, { cls: "warrior", level: 15 });
+    expect(STATS.filter((s) => knacksFor("warrior", s) && left.stats[s] >= KNACK_AT[1])).toEqual([]);
+    const m = { ...makeAdventurer(g, { cls: "warrior" }) };
+    m.stats.fai = 14;
+    const b = startBattle({ ...setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1 }), [m]) });
+    expect(heroes(b)[0].ward).toBe(true);
   });
   it("levels bring points, health and a bigger wage", () => {
     const g = fresh();

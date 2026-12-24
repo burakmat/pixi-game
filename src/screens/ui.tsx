@@ -3,6 +3,7 @@ import { play, type Sound } from "../audio/audio";
 import { CAST } from "../content/cast";
 import { BANNERS, ITEMS, RARITY } from "../content/items";
 import { MOVES } from "../content/moves";
+import { KNACK_AT, knacksFor } from "../content/knacks";
 import { SKILLS, TRAITS } from "../content/people";
 import { ORIGIN } from "../content/keeper";
 import { LANGS, cap, language, setLanguage, type Lang, low, raw, t } from "../locale";
@@ -17,7 +18,7 @@ import { set } from "../game/store";
 import { MASTER_LEVEL, PATH, type PathId } from "../content/paths";
 import { kitOf } from "../rules/kit";
 import { derive, isKeeper, itemMods, levelOf, maxHp } from "../rules/people";
-import type { Adventurer, Item } from "../rules/types";
+import type { Adventurer, Item, StatKey } from "../rules/types";
 import { toCanvas } from "../scenes/pix";
 import { modLines, moveDoes, moveFacts, moveName, moveTurn } from "./say";
 export { modLines, moveName };
@@ -158,6 +159,11 @@ export const Trait = ({ k }: { k: string }) => (
   <Tip content={<><b>{t(`trait.${k}`)}</b><Lines of={modLines(TRAITS[k].mods)} /></>}><span className={`trait t-${k}`} tabIndex={0}>{t(`trait.${k}`)}</span></Tip>
 );
 export const SkillText = ({ k }: { k: string }) => <><b>{t(`skill.${k}`)}</b><Lines of={modLines(SKILLS[k])} /></>;
+/** What more of it would be good for, for somebody who does not live by it. */
+export const KnackText = ({ a, stat }: { a: Adventurer; stat: StatKey }) => {
+  const own = knacksFor(a.cls, stat);
+  return own ? <>{KNACK_AT.map((n, i) => <span key={n} className={`knack ${a.stats[stat] >= n ? "on" : ""}`}><b>{t(`knack.${stat}.${i}.0`)}</b><small>{t("ui.knackAt", { n })}</small><em>{t(`knack.${stat}.${i}.1`)}</em><Lines of={modLines(own[i])} /></span>)}<small>{t("ui.knackNow", { n: a.stats[stat] })}</small></> : null;
+};
 export const PathText = ({ k, atk }: { k: PathId; atk: number }) => <><b>{t(`path.${k}.0`)}</b><small>{t(`path.${k}.1`)}</small><MoveText k={PATH[k].move} atk={atk} /><Lines of={modLines(PATH[k].mods)} /><small>{t("ui.master", { n: MASTER_LEVEL, what: modLines(PATH[k].master).join(". ") })}</small></>;
 export const BannerText = ({ k }: { k: string }) => <><b>{t(`banner.${k}`)}</b><small>{t(`bannerWhen.${BANNERS[k].cond}`)}</small><Lines of={modLines(BANNERS[k].mods)} /></>;
 export const MoveText = ({ k, atk, extra }: { k: string; atk: number; extra?: string }) => <span className="move-text"><b>{moveName(k)}</b>{moveTurn(k) && <em>{moveTurn(k)![0]}. {moveTurn(k)![1]}</em>}<span className="line">{moveDoes(k, atk)}</span><small>{[...moveFacts(k), extra].filter(Boolean).join(". ")}</small></span>;

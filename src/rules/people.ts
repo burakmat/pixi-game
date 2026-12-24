@@ -1,5 +1,6 @@
 import { AFFIXES, BANNERS, ITEMS, RARITY, type BannerCond } from "../content/items";
 import { CAST } from "../content/cast";
+import { KNACKS, knacksIn } from "../content/knacks";
 import { MASTER_LEVEL, PATH, PATH_LEVEL, PATHS, type PathId } from "../content/paths";
 import { NODE, TROPHY } from "../content/guild";
 import { ORIGIN } from "../content/keeper";
@@ -82,6 +83,7 @@ export function ownMods(a: Adventurer): Mods {
     if (levelOf(a) >= MASTER_LEVEL) addMods(out, PATH[a.path].master);
   }
   for (const item of Object.values(a.gear)) if (item) addMods(out, itemMods(item));
+  for (const s of STATS) for (let i = knacksIn(a, s); i--;) addMods(out, KNACKS[s]![i]);
   if (a.rested) addMods(out, { startShield: a.rested });
   addMods(out, darkMods(a));
   return out;

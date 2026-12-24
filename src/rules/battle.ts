@@ -175,7 +175,7 @@ export function unitFromAdventurer(a: Adventurer, mods: Mods, id: number, side: 
   return {
     ...fresh(), id, side, who: a.id, cls: a.cls, cast: a.cast, name: a.name, level: levelOf(a), boss: false, tile: -1,
     hp: Math.max(1, d.hp - a.wounds), maxHp: d.hp, shield: Math.round((d.hp * (mods.startShield ?? 0)) / 100),
-    atk: d.atk, armor: d.armor, dodge: d.dodge, flank: d.flank, move: d.move, mods, kit: kitOf(a), ward: !!a.sat,
+    atk: d.atk, armor: d.armor, dodge: d.dodge, flank: d.flank, move: d.move, mods, kit: kitOf(a), ward: !!a.sat || !!mods.warded,
   };
 }
 /** What yours carry adds up faster than their levels do, so what comes against them has to as well. */
@@ -303,7 +303,7 @@ export function startBattle(s: BattleSetup): Battle {
   }
   b.waves = (s.later ?? []).map(wave);
   b.reserve = (s.reserve ?? []).map((a) => unitFromAdventurer(a, partyMods(a, s.party, s.guild, boss), b.nextId++, 0));
-  const isFront = (a: Adventurer, u: Unit) => isKeeperLook(a.look) ? !!ORIGIN_KIT[unpackFace(a.look).origin].row : a.cls === "warrior" || (a.cls === "rogue" && !u.kit.some((k) => k.startsWith("shot")));
+  const isFront = (a: Adventurer, u: Unit) => isKeeperLook(a.look) ? !!ORIGIN_KIT[unpackFace(a.look).origin].row : a.cls === "warrior" || (a.cls === "rogue" && !u.kit.some((k) => k.startsWith("shot"))) || (a.cls === "cleric" && !!u.mods.holds);
   const ours = b.units.filter((u) => !u.door).map((u, i) => [u, isFront(s.party[i], u)] as const);
   // A line with gaps in it: nobody hides anybody, and one blow does not reach two.
   const taken = new Set<number>();
@@ -431,7 +431,7 @@ export function targets(b: Battle, u: Unit, id: string, from = u.tile): number[]
     if (m.aim === "foe" && !(v && v.side !== u.side && !is(v, "hidden"))) continue;
     if (m.aim === "ally" && !(v && v.side === u.side && (!v.door || m.does.some((e) => e.e === "heal" || e.e === "ward")))) continue;
     if (m.aim === "other" && !(v && v !== u && v.side === u.side && !v.door)) continue;
-    if (m.aim === "any" && !v) continue;
+    if (m.aim === "any" && (!v || (v.door && m.does.some((e) => e.e === "swap")))) continue;
     if (m.aim === "spot" && solid(b.tiles[k])) continue;
     if (m.aim === "empty" && (v || solid(b.tiles[k]) || b.tiles[k].k === "pit")) continue;
     if (line && ray(b, from, k, d).length < d) continue;
@@ -867,6 +867,10 @@ function perform(b: Battle, u: Unit, id: string, to: number, tiles: number[], ou
         if (target && !target.door) {
           [u.tile, target.tile] = [target.tile, u.tile];
           out.push({ k: "swap", a: u.id, b: target.id });
+          if (target.side !== u.side) {
+            if (target.intent?.tiles && melee(target.intent.move)) interrupt(target, out);
+            land(b, target, out);
+          }
         }
         break;
       case "ember":
@@ -925,7 +929,8 @@ export function use(b: Battle, id: number, move: string, to: number): BattleEven
     u.steps = u.move;
   }
   // The round it is used in counts as one.
-  if (m.cd) u.cds[move] = Math.max(1, m.cd + 1 - ((u.mods.mana ?? 0) >= 30 ? 1 : 0));
+  // What takes no turn can still be done only once in one.
+  if (m.cd || m.free) u.cds[move] = Math.max(1, (m.cd ?? 0) + 1 - ((u.mods.mana ?? 0) >= 30 ? 1 : 0));
   perform(b, u, move, to, caught(b, u, move, to), out);
   settle(b, out);
   return out;
@@ -1422,6 +1427,7 @@ function value(b: Battle, u: Unit, id: string, to: number, from: number): number
     }
     if (e.e === "push" || e.e === "pull") for (const v of hit) s += (v.intent?.tiles && melee(v.intent.move) ? v.atk * 1.5 : 0.8);
     if (e.e === "set" && !e.on) for (const v of hit) s += v.atk * { stun: 1.5, root: 0.5, slow: 0.25, weak: 0.5, mark: 0.4, poison: 0.45 * e.n, burn: 0.4, hidden: 0, taunt: 0, brace: 0, roused: 0 }[e.s];
+    if (e.e === "set" && e.s === "roused") for (const v of on) if (v.hp > 0 && !v.acted) s += v.atk * 0.3;
     if (e.e === "set" && e.s === "taunt") s += alive(b, 1).filter((v) => dist(v.tile, from) <= 4).length * 1.2 * (u.hp / u.maxHp - 0.25);
     if (e.e === "heal") for (const v of on) if (v.hp > 0) s += Math.min(v.maxHp - v.hp, v.maxHp * e.pct) * (v.hp < v.maxHp * 0.45 ? 1.3 : 0.55);
     if (e.e === "shield") for (const v of on) if (v.hp > 0) s += v.maxHp * e.pct * (v.hp < v.maxHp * 0.5 ? 0.7 : 0.3);
@@ -1442,6 +1448,8 @@ const FIRST: ClassId[] = ["warrior", "mage", "rogue", "cleric"];
 /** One round of yours, played for you. `careful` spends embers on whoever is about to fall. */
 export function autoTurn(b: Battle, careful = false, keep = 0, heedless = false): BattleEvent[] {
   const out: Out = [];
+  const blind = (u: Unit) => heedless && (u.id + b.round) % 3 === 0;
+  const gone = new Set<number>();
   if (careful && bottlesLeft(b)) {
     const f = forecast(b);
     const going = heroes(b).filter((u) => u.hp > 0 && ((f.hp.get(u.id) ?? 1) <= 0 || u.hp < u.maxHp * 0.3) && u.hp < u.maxHp * 0.6)[0];
@@ -1452,9 +1460,12 @@ export function autoTurn(b: Battle, careful = false, keep = 0, heedless = false)
     const best = targets(b, u, id).map((k) => unitAt(b, k)!).filter((v) => !v.acted).sort((x, y) => y.atk - x.atk)[0];
     if (best) out.push(...use(b, u.id, id, best.tile));
   }
-  for (const u of [...heroes(b)].sort((x, y) => FIRST.indexOf(x.cls!) - FIRST.indexOf(y.cls!))) if (u.hp > 0 && !b.over) out.push(...autoHero(b, u, heedless && (u.id + b.round) % 3 === 0));
+  for (const u of [...heroes(b)].sort((x, y) => FIRST.indexOf(x.cls!) - FIRST.indexOf(y.cls!))) if (u.hp > 0 && !b.over) {
+    out.push(...autoHero(b, u, blind(u)));
+    if (u.acted) gone.add(u.id);
+  }
   // Somebody may have been given another turn after they had gone.
-  for (const u of heroes(b)) if (u.hp > 0 && !u.acted && !b.over) out.push(...autoHero(b, u));
+  for (const u of heroes(b)) if (gone.has(u.id) && u.hp > 0 && !u.acted && !b.over) out.push(...autoHero(b, u, blind(u)));
   if (careful && !b.over && ordersLeft(b) > keep) {
     const f = forecast(b);
     const going = heroes(b).filter((u) => u.hp > 0 && (f.hp.get(u.id) ?? 1) <= 0 && u.hp < u.maxHp * 0.7)[0];

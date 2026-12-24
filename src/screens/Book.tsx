@@ -2,6 +2,7 @@ import { Fragment, useEffect, useState } from "react";
 import { play } from "../audio/audio";
 import { ITEMS } from "../content/items";
 import { DEEP_LEVELS } from "../content/deep";
+import { KNACK_AT, knacksFor } from "../content/knacks";
 import { PATH_LEVEL, PATHS } from "../content/paths";
 import { SKILL_LEVELS, SKILL_TREE } from "../content/people";
 import { ANSWERS, CLUES, CLUES_NEEDED, RIGHT_ANSWER, TRAIL } from "../content/story";
@@ -17,7 +18,7 @@ import { inYard, train, mayTrain } from "../rules/lodge";
 import { rankOf } from "../rules/company";
 import { kindOf, SLOTS, STATS, type Adventurer, type Game, type Item } from "../rules/types";
 import { story } from "./Hire";
-import { Bar, Button, Doll, face, first, Gifts, hpLeft, Icon, ItemIcon, itemName, ItemText, MoveText, Panel, PathText, Portrait, SkillText, Tip, trade, Trait, useKeys, what } from "./ui";
+import { Bar, Button, Doll, face, first, Gifts, hpLeft, Icon, ItemIcon, itemName, ItemText, KnackText, MoveText, Panel, PathText, Portrait, SkillText, Tip, trade, Trait, useKeys, what } from "./ui";
 import { moveName, moveTurn } from "./say";
 
 type Side = "who" | "kit";
@@ -128,8 +129,8 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
           <h4>{t("ui.abilities")}{a.points > 0 && <em>{t("ui.points", { n: a.points })}</em>}</h4>
           <dl className="stats grow">
             {STATS.map((k) => (
-              <Tip key={k} content={<><b>{t(`stat.${k}`)}</b><br />{t(`statText.${k}`)}{a.points > 0 && !mayRaise(a, k) && <span className="line">{t("ui.enough")}</span>}</>}>
-                <div><dt>{t(`stat.${k}`)}</dt><dd>{stats[k]}</dd>{a.points > 0 && <button type="button" disabled={!mayRaise(a, k)} aria-label={t("ui.raise", { stat: t(`stat.${k}`) })} onClick={() => act((x) => spendPoint(x, a.id, k)) && play("click")}>+</button>}</div>
+              <Tip key={k} content={<><b>{t(`stat.${k}`)}</b><br />{t(`statText.${k}`)}{a.points > 0 && !mayRaise(a, k) && <span className="line">{t("ui.enough")}</span>}<KnackText a={a} stat={k} /></>}>
+                <div><dt>{t(`stat.${k}`)}{knacksFor(a.cls, k) && <span className="pips" aria-hidden="true">{KNACK_AT.map((n) => <i key={n} className={a.stats[k] >= n ? "on" : ""} />)}</span>}</dt><dd>{stats[k]}</dd>{a.points > 0 && <button type="button" className={knacksFor(a.cls, k) && KNACK_AT.includes(a.stats[k] + 1) ? "opens" : ""} disabled={!mayRaise(a, k)} aria-label={t("ui.raise", { stat: t(`stat.${k}`) })} onClick={() => act((x) => spendPoint(x, a.id, k)) && play("click")}>+</button>}</div>
               </Tip>
             ))}
           </dl>
@@ -137,7 +138,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
           {yard && <>
           <h4>{t("ui.yard")}<em className="calm">{t("ui.yardPlaces", { n: TRAINING.places - inYard(g).length })}</em></h4>
           <div className="drill">
-            {STATS.map((k) => <Tip key={k} content={<><b>{t(`stat.${k}`)}</b><span className="line">{t("ui.yardTip", { n: TRAINING.gain[rankOf(g, "solira")], nights: TRAINING.nights })}</span>{full && <span className="line warn">{t("ui.yardFull")}</span>}</>}><button type="button" className={a.train?.stat === k ? "on" : ""} aria-pressed={a.train?.stat === k} disabled={!room} onClick={() => act((x) => train(x, a.id, k)) && play("click")}>{t(`ui.short.${k}`)}{a.train?.stat === k && <i style={{ width: `${(a.train.nights / TRAINING.nights) * 100}%` }} />}</button></Tip>)}
+            {STATS.map((k) => <Tip key={k} content={<><b>{t(`stat.${k}`)}</b><span className="line">{t("ui.yardTip", { n: TRAINING.gain[rankOf(g, "solira")], nights: TRAINING.nights })}</span>{full && <span className="line warn">{t("ui.yardFull")}</span>}<KnackText a={a} stat={k} /></>}><button type="button" className={a.train?.stat === k ? "on" : ""} aria-pressed={a.train?.stat === k} disabled={!room} onClick={() => act((x) => train(x, a.id, k)) && play("click")}>{t(`ui.short.${k}`)}{a.train?.stat === k && <i style={{ width: `${(a.train.nights / TRAINING.nights) * 100}%` }} />}</button></Tip>)}
           </div></>}
           <h4>{t("ui.gear")}</h4>
           <div className="gear">
