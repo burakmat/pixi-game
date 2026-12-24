@@ -196,6 +196,8 @@ export const DIFFICULTY = {
   grim: { tougher: 1.17, death: 55, gold: 0.92 },
 } as const;
 
+/** How many of the dead there is room for along the fence. */
+const GHOSTS = 8;
 /** What the door can take. */
 const DOOR = { raid: 45, siege: 190 };
 
@@ -263,6 +265,8 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
     ];
     // And then there is you.
     base.flame = 1 + flame(g);
+    const about = [...g.roster, ...g.hollows, ...base.reserve].map((a) => a.id);
+    base.lost = g.fallen.filter((f) => f.cause !== "left" && f.day > 0 && !about.includes(f.who.id)).slice(-GHOSTS).map((f) => f.who);
   }
   return base;
 }

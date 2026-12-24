@@ -200,7 +200,7 @@ export class Tavern implements Scene {
   private seats = new Map<string, number>();
   private cups: Sprite[] = [];
   private banners = new Container();
-  private quiet = calm();
+  private get quiet() { return calm(); }
   private ended = false;
 
   constructor(private on: { light(): void; pick(id: string): void; stranger(id: string): void; bubble(b: Bubble | undefined): void; open(panel: string): void; name(n: Tag | undefined): void }) {

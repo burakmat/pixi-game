@@ -349,7 +349,10 @@ export const story = {
     "\"We cut its head off,\" says Kirel. \"I saw us do it.\" It gets up. \"How are we supposed to kill it?\"",
     "Braneth is praying. Then he stops, because there is nobody there. It gets up.",
   ],
-  awaken: ["\"Get up,\" you say.", "You say it in that voice, and you know now what it is. Every lamp in the house goes out, and nobody needs one. They get up: all of them, with the snow falling off them, looking at you. And across the yard, for the first time tonight, it takes a step back."],
+  /** Before it is said, and after. */
+  awaken: ["Nobody answers.\n\nThere are two words in your mouth. This time you know what they are.", "Every lamp in the house goes out, and nobody needs one. Across the yard, for the first time tonight, it takes a step back."],
+  /** Whoever you lost, or nobody. */
+  lost: ["They get up. All of them. You had only meant the ones in the yard.", "There is nobody by the fence. You kept them all."],
   /** The first time that one of yours goes down in front of you, once you have begun to know what you could say. */
   fallen: ["{hero} is down", "It has gone very quiet. {hero} is lying face down, and you know how people lie when they are going to get up. This is not it.\n\nThere is something in your mouth. It has been in there for four years. It is two words, and you have said them once before.", "Every fire on the field goes out. {hero} gets up."], getUp: "Get up", hush: "Say nothing",
   given: "You put down the sword. You will not need it. You walk up to it with your arms open, as you would to a child who has woken in the night, and it is so surprised that it lets you.",
@@ -362,6 +365,8 @@ export const story = {
     shared: ["The Watch", "The thirteenth flame is alight again, and there is no god in it. There is a chair, and a blanket, and a list of names in Kirel's writing. Every night somebody from the guild sits up there and holds what the world is afraid of, and in the morning somebody else comes up and says: go to bed, I have it. Nobody has gone mad of it. It has not walked.\n\nIn the spring an old man comes down out of the hills, with bare feet and a light in his hands. He has not sat down for six thousand years. \"I am Noon,\" he says at the gate. \"They tell me that in this house people are relieved.\" Aeris puts a plate in front of him. You look past him, up the road. There are eleven more, coming down in a line."],
     loosed: ["The Other Twelve", "The girl sits on the step with her feet in the snow and your coat round her. She was never too full, she says. People are not as frightened as all that. \"Where do you think that the other twelve put theirs?\" They had poured it into her for six thousand years, until it walked, and then they let some farmers hire you. \"What is a god afraid of?\" says Kirel. The girl looks at you. \"Somebody who knows that it can be done.\"\n\nShe goes up, and takes Aeris with her by the hand, to keep her until you come. You have a thin leg and an old sword. Over the hills twelve stars come on, one after another, and every one of them turns to look at you. \"How many is that?\" says Kirel. He is already lacing his boots."],
   },
+  /** One line for every morning that you have not seen. */
+  unseen: { given: "You could have put down the sword.", risen: "There was an empty place, exactly your size.", shared: "Somebody would have held out a hand.", loosed: "There was one more who had been told to lie down." },
   epilogue: "What became of them", again: "Fight the last night again",
   fate: {
     you: {

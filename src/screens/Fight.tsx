@@ -10,6 +10,7 @@ import type { CastText } from "../locale/cast/types";
 import { alive, autoTurn, callUp, canStand, caught, cooldown, bottlesLeft, drink, ember, endTurn, finish, forecast, heroes, hush, known, leave, lying, mayWalk, ordersLeft, preview, reach, ready, recall, spentMove, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Seen, type Unit } from "../rules/battle";
 import { partyOf } from "../rules/events";
 import { COLS, dist, TILES, xOf, yOf } from "../rules/field";
+import { beacons } from "../rules/lodge";
 import { setupFor } from "../rules/quests";
 import { isOpen } from "../rules/story";
 import type { Adventurer, Mods } from "../rules/types";
@@ -58,6 +59,8 @@ export interface Bout {
   whose?: string;
   /** The year gets darker as it goes. */
   day?: number;
+  /** On how many of the twelve hills somebody has lit something. */
+  fires?: number;
   done(b: Battle): void;
 }
 export function Fight({ questId }: { questId: string }) {
@@ -67,11 +70,11 @@ export function Fight({ questId }: { questId: string }) {
   const from = useMemo(() => (q.late ? startLate(setup) : undefined), []);
   // If the first round was already the wrong one, nothing had been going well.
   const late = !!from && from.round > 1;
-  return <Bout setup={setup} name={questName(g, q)} horn={q.kind === "hunt" || q.kind === "tale"} again={isOpen(g, "again")} about={goalKey(q)} day={g.day} whose={q.owed && first(q.owed.name)} done={(b) => concludeBattle(questId, b)} from={from} wait={late ? 1900 : undefined}
+  return <Bout setup={setup} name={questName(g, q)} horn={q.kind === "hunt" || q.kind === "tale"} again={isOpen(g, "again")} about={goalKey(q)} day={g.day} fires={q.kind === "siege" ? beacons(g) : 0} whose={q.owed && first(q.owed.name)} done={(b) => concludeBattle(questId, b)} from={from} wait={late ? 1900 : undefined}
     where={late ? t("ui.late") : q.kind === "siege" ? t("ui.siegeOpen") : q.kind === "raid" ? t("ui.raidOpen") : q.kind === "tourney" ? t("ring.open") : t("ui.arrived", { region: t(`region.${q.region}`) })} />;
 }
-export function Bout({ setup, name, where, horn, wait = 750, again = false, from, about, whose, day, done: tell }: Bout) {
-  const people = useRef([...setup.party, ...(setup.reserve ?? []), ...[setup, ...(setup.later ?? [])].flatMap((w) => w.hollows ?? [])]).current;
+export function Bout({ setup, name, where, horn, wait = 750, again = false, from, about, whose, day, fires, done: tell }: Bout) {
+  const people = useRef([...setup.party, ...(setup.reserve ?? []), ...(setup.lost ?? []), ...[setup, ...(setup.later ?? [])].flatMap((w) => w.hollows ?? [])]).current;
   const [version, redraw] = useReducer((n: number) => n + 1, 0);
   const [begun, setBegun] = useState(false);
   const [sel, setSel] = useState<number>();
@@ -154,13 +157,14 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
         setLine({ text: (raw("story.despair") as string[])[n], key: Math.random(), long: true });
       },
       awaken: () => { music(undefined); setLine(undefined); setCry(undefined); setBanner(undefined); setMoment("awaken"); },
-      given: () => { music(undefined); setMoment("given"); },
+      lost: (n) => { play("whisper"); setLine({ text: (raw("story.lost") as string[])[n ? 0 : 1], key: Math.random(), long: true, low: true }); },
+      given: () => { music(undefined); setMoment("given"); asked.current = performance.now(); },
       leaderless: () => { play("whisper"); setLine({ text: t("lead.fell"), key: Math.random(), low: true }); },
       faces: () => { music("dark"); setLine({ text: t("story.faces"), key: Math.random(), long: true }); },
       herself: () => { if (at.current!.rose === 1) { play("whisper"); setLine({ text: t("story.herself"), key: Math.random(), long: true, low: true }); } },
       round: () => undefined,
       over: conclude,
-    }, about, day);
+    }, about, day, fires);
     scene.current = s;
     stage.show(s);
     if (import.meta.env.DEV) Object.assign(window, { fight: { s, b: () => at.current } });
@@ -179,8 +183,11 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
     if (moment !== "awaken") return;
     music("flame");
     setMoment(undefined);
+    setLine({ text: (raw("story.awaken") as string[])[1], key: Math.random(), long: true });
     scene.current!.wake();
   };
+  /** It is over when you have walked all the way, and not before you say so. */
+  const lieDown = () => { if (moment === "given" && performance.now() - asked.current > 3600) conclude(); };
   const asked = useRef(0);
   /** What was playing when everything stopped. */
   const before = useRef<string>(undefined);
@@ -220,6 +227,8 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
     if (move) {
       if (spot === undefined || !aims.includes(spot)) return undefined;
       const x = ghost();
+      // What this one does cannot be put in numbers.
+      if (move === "giveYourself") return { after: b, area: [me.tile], seen: undefined, path: undefined, act: () => doUse(move, spot) };
       const seen = preview(b, me.id, move, spot);
       use(x, me.id, move, spot);
       return { after: x, area: caught(b, me, move, spot), seen, path: undefined, act: () => doUse(move, spot) };
@@ -388,7 +397,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
   const kit = me?.kit ?? [];
   useKeys({
     1: () => (moment ? press(true) : kit[0] && arm(kit[0])), 2: () => (moment ? press(false) : kit[1] && arm(kit[1])),
-    " ": () => (moment ? wake() : theirs || busy ? hasten() : begun ? finishRound() : go()), Enter: () => (moment ? wake() : begun ? undefined : go()),
+    " ": () => (moment ? (wake(), lieDown()) : theirs || busy ? hasten() : begun ? finishRound() : go()), Enter: () => (moment ? (wake(), lieDown()) : begun ? undefined : go()),
     ...Object.fromEntries([3, 4, 5, 6, 7].map((n) => [String(n), () => kit[n - 1] && arm(kit[n - 1])])),
     Tab: next, q: () => bid("mend"), w: () => bid("again"), e: () => b.potions > 0 && bid("drink"), z: undo, r: retreat, a: () => setAuto(!auto), f: swift,
     Escape: () => (moment === "toll" ? stay() : move || order ? (setMove(undefined), setOrder(undefined)) : setSel(undefined)),
@@ -494,7 +503,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
         <div className={`moment ${moment}`} role="dialog" aria-modal="true" aria-label={t(moment === "toll" ? "fightUi.tollTitle" : "move.getUp")}>
           {moment === "toll" ? <><h2>{t("fightUi.tollTitle")}</h2><p className="prose">{t("fightUi.tollText")}</p><div className="row">{stayers(b).map((u) => <button key={u.id} type="button" className="last" onClick={() => stay(u.id)}><Portrait a={{ ...people.find((x) => x.id === u.who)!, wounds: (1 - u.hp / u.maxHp) * 100 }} size={8} /><b>{first(u.name)}</b></button>)}</div><Button look="plain" onClick={() => stay()} autoFocus>{t("fightUi.tollNo")}</Button></>
           : moment === "fallen" ? <><h2>{fill((raw("story.fallen") as string[])[0], { hero: first(lying(b)?.name ?? "") })}</h2>{fill((raw("story.fallen") as string[])[1], { hero: first(lying(b)?.name ?? "") }).split("\n\n").map((x) => <p key={x} className="prose">{x}</p>)}<div className="row"><Button look="ember" sound={null} onClick={() => answer(true)}>{t("story.getUp")}</Button><Button look="plain" onClick={() => answer(false)}>{t("story.hush")}</Button></div></>
-          : moment === "awaken" ? <><h2>{(raw("story.awaken") as string[])[0]}</h2><p className="prose">{(raw("story.awaken") as string[])[1]}</p><Button look="ember" sound={null} onClick={wake} autoFocus>{t("move.getUp")}</Button></> : <p className="prose">{t("story.given")}</p>}
+          : moment === "awaken" ? <>{(raw("story.awaken") as string[])[0].split("\n\n").map((x) => <p key={x} className="prose">{x}</p>)}<Button look="ember" sound={null} onClick={wake} autoFocus>{t("move.getUp")}</Button></> : <><p className="prose">{t("story.given")}</p><Button look="plain" onClick={lieDown}>{t("ui.continueBtn")}</Button></>}
         </div>
       )}
 

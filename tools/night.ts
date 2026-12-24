@@ -2,7 +2,7 @@ import { CHAPTER_DAYS } from "../src/content/story";
 import type { Ending } from "../src/rules/types";
 import { playGame } from "../src/rules/bot";
 import { send } from "../src/rules/days";
-import { isKeeper, levelOf } from "../src/rules/people";
+import { isKeeper, levelOf, makeAdventurer } from "../src/rules/people";
 import { shoot } from "./shoot";
 /** The last night, by itself, and every way it can end. `npx vite-node tools/night.ts -- <dir> [WxH] [fight|give|ends|months]` */
 const ENDINGS: Ending[] = ["given", "risen", "shared", "loosed"];
@@ -25,10 +25,14 @@ await shoot(async (page, snap) => {
   if (!only || only === "ends") for (const ending of [...ENDINGS, undefined]) {
     await load({ ...g, pending: [], over: { win: !!ending, reason: "siege", day: 78, ending } });
     await page.waitForTimeout(8500); await snap(`end-${ending ?? "lost"}`);
+    if (ending === "given") { await page.click(".vigil-foot .btn"); await page.waitForTimeout(4000); await snap("end-stone"); }
     if (ending === "shared") { await page.click(".vigil-foot .btn"); await page.waitForTimeout(700); await snap("end-after"); }
   }
   if (only && only !== "fight" && only !== "give") return;
   const party = [...g.roster].sort((a, b) => Number(isKeeper(b)) - Number(isKeeper(a)) || levelOf(b) - levelOf(a)).slice(0, 6).map((a) => a.id);
+  // A year in which somebody lit the hills, and not everybody came home.
+  if (process.env.DEAD) g.fallen.push(...Array.from({ length: +process.env.DEAD }, (_, i) => ({ who: makeAdventurer(g), day: 9 + i, cause: "battle" as const })));
+  if (process.env.HILLS) g.flags.lit12 = +process.env.HILLS;
   const field = structuredClone(g);
   field.pending = [];
   if (!send(field, quest.id, party)) throw new Error("they would not go");
@@ -46,7 +50,7 @@ await shoot(async (page, snap) => {
     if (await page.locator(".boss-line.long").count()) await once(`despair${(await page.locator(".boss-line.long").innerText()).length}`, 500);
     if (await page.locator(".moment.awaken").count()) {
       await page.keyboard.press("a"); await once("awaken", 5200);
-      await page.click(".moment .btn"); await once("risen", 900); await once("risen2", 1800);
+      await page.click(".moment .btn"); await once("risen", 900); await once("risen2", 1800); await once("lost", 2600); await once("lost2", 1800);
       await page.waitForSelector(".end-round:not([disabled])", { timeout: 30000 }).catch(() => undefined);
       await once("god", 700);
       await page.locator(".move").last().hover(); await page.waitForTimeout(400); await snap("fight-godmove");
@@ -61,7 +65,7 @@ await shoot(async (page, snap) => {
       }
       await page.keyboard.press("a");
     }
-    if (await page.locator(".moment.given").count()) await once("given", 3200);
+    if (await page.locator(".moment.given").count()) { await once("given", 4800); await page.click(".moment .btn"); await page.waitForTimeout(2500); await snap("fight-morning"); await page.keyboard.press("Enter"); await page.waitForTimeout(4500); await snap("fight-stone"); break; }
     if (s.round % 4 === 0) await once(`round${s.round}`);
   }
   await page.waitForTimeout(2500); await snap("fight-over");

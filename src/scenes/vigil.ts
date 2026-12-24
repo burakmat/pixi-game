@@ -48,7 +48,7 @@ export class Vigil implements Scene {
   private dawn: Graphics;
   private specks: Sprite;
   private clock = 0;
-  private quiet = calm();
+  private get quiet() { return calm(); }
   private warm = 0;
   private snowing = 1;
   private grown = 0;

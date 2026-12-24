@@ -16,6 +16,8 @@ import { calm } from "../scenes/stage";
 import { questName } from "./Board";
 import { BannerCloth, Bar, Button, face, first, Foe, Icon, ItemIcon, itemName, ItemText, Portrait, Tip, useKeys } from "./ui";
 
+/** Whoever is always in the story, whatever it is about. The hand is held out by the one who would hold it out first. */
+export const told = (g: Game) => ({ you: first(keeperOf(g).name), first: first(others(g)[0]?.name ?? ""), second: first(others(g)[1]?.name ?? ""), hand: first([...others(g)].sort((a, b) => b.loyalty - a.loyalty)[0]?.name ?? ""), guild: g.legacy?.guild ?? "", before: g.legacy?.who.name ?? "" });
 type EventP = Extract<Pending, { t: "event" }>;
 type DelveP = Extract<Pending, { t: "delve" }>;
 export interface Words { title: string; text: string; c: [string, string, string?][] }
@@ -50,7 +52,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
   const who = pronouns(hero);
   // A scene that never names them is not about them, so it does not show their face. Their own stories say the name outright.
   const named = id === "emptyPlace" || /(Confide|Ask|End)$/.test(id) || /\{hero['}]/.test(JSON.stringify(words)) || !!r?.roll;
-  const say = (text: string) => fill(text, { ...names, you: first(keeperOf(g).name), their: who.their, them: who.them, first: first(others(g)[0]?.name ?? ""), second: first(others(g)[1]?.name ?? ""), guild: g.legacy?.guild ?? "", before: g.legacy?.who.name ?? "", rival: rival ? t(`outside.rival.${rival}.0`) : "" });
+  const say = (text: string) => fill(text, { ...told(g), ...names, their: who.their, them: who.them, rival: rival ? t(`outside.rival.${rival}.0`) : "" });
   const [rolled, setRolled] = useState(!r?.roll);
   const delve = p?.t === "delve" ? p : g.pending[0]?.t === "delve" ? (g.pending[0] as DelveP) : undefined;
   const defs = EVENTS[id].choices;
@@ -74,10 +76,18 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
   // One of the old party, or somebody from outside, by name. Those who arrive in a scene are in it too.
   const faces = [...new Set([...(speaker && speaker in COMPANY ? [speaker as CompanyId] : []), ...(EVENTS[id].brings ?? [])])];
   useEffect(() => { ref.current?.focus(); if (!r) play(id.startsWith("wish") ? "whisper" : "page"); }, [!!r]);
+  // The last evening remembers more than one thing.
+  const body = r ? "" : [
+    id === "emptyPlace" ? t(`cast.${hero?.cast}.lost`) : say(words.text),
+    id === "emptyPlace" && other && say(words.text),
+    id === "lastEvening" && g.flags.knewHer && t(`story.two.evening.${g.flags.knewHer > 0 ? "knew" : "wrong"}`),
+    id === "lastEvening" && (g.flags.ate || g.flags.leftIt) && t(`story.supper.${g.flags.ate ? "ate" : "leftIt"}`),
+    id === "greatTable" && g.flags.sentBack && t("story.newArmour"),
+  ].filter(Boolean).join("\n\n");
   return (
     <div className={`veil story ${id.startsWith("wish") ? "wish" : ""}`}>
       {delve && <Stairs p={delve} />}
-      <section className={`letter ${!r && words.text.length + words.c.length * 70 + words.text.split("\n\n").length * 40 > 940 ? "long" : ""}`} role="dialog" aria-modal="true" aria-label={words.title} ref={ref} tabIndex={-1}>
+      <section className={`letter ${body.length + words.c.length * 70 + body.split("\n\n").length * 40 > 980 ? "long" : ""}`} role="dialog" aria-modal="true" aria-label={words.title} ref={ref} tabIndex={-1}>
         <div className="cast">
           {faces.map((k) => <figure key={k}><Portrait a={COMPANY[k]} size={faces.length > 1 ? 6 : 8} /><figcaption>{COMPANY[k].name}</figcaption></figure>)}
           {id === "oneTable" && <div className="pair">{(["kirel", "braneth", "mavren"] as const).map((k) => <Portrait key={k} a={COMPANY[k]} size={2.65} />)}</div>}
@@ -87,7 +97,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
         </div>
         <div className="telling">
           <h2>{say(words.title)}</h2>
-          {!r && <Prose text={(id === "emptyPlace" ? `${t(`cast.${hero?.cast}.lost`)}${other ? `\n\n${say(words.text)}` : ""}` : say(words.text)) + (id === "lastEvening" && g.flags.knewHer ? `\n\n${t(`story.two.evening.${g.flags.knewHer > 0 ? "knew" : "wrong"}`)}` : "") + (id === "lastEvening" && (g.flags.ate || g.flags.leftIt) ? `\n\n${t(`story.supper.${g.flags.ate ? "ate" : "leftIt"}`)}` : "") + (id === "greatTable" && g.flags.sentBack ? `\n\n${t("story.newArmour")}` : "")} />}
+          {!r && <Prose text={body} />}
           {r?.roll && <Die g={g} r={r} done={() => setRolled(true)} />}
           {r && rolled && (
             <div className="result" aria-live="polite">

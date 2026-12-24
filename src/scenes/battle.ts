@@ -3,7 +3,7 @@ import { music, play } from "../audio/audio";
 import { MOVES, type Fx } from "../content/moves";
 import { ENEMIES } from "../content/world";
 import { t } from "../locale";
-import { adventurerFigure, enemyFigure, gilded, hollowed, shaded, type Figure } from "../pixel/doll";
+import { adventurerFigure, enemyFigure, gilded, hollowed, shaded, unarmed, type Figure } from "../pixel/doll";
 import { BURNS, burnt } from "../pixel/tints";
 import { keptFigure } from "../pixel/kept";
 import type { Px } from "../pixel/px";
@@ -29,6 +29,9 @@ const tileAt = ([x, y]: [number, number]) => Math.max(0, Math.min(ROWS - 1, Math
 /** A box around a tile, as shares of the picture. The menus lay their buttons over it. */
 export const tileBox = (tile: number) => ({ left: ((BOARD_X + xOf(tile) * TW) / ARENA_W) * 100, top: ((BOARD_Y + yOf(tile) * TH) / ARENA_H) * 100, width: (TW / ARENA_W) * 100, height: (TH / ARENA_H) * 100 });
 
+/** The hills behind the yard, on the last night. */
+const HILL = (i: number): [number, number] => [62 + i * 38, 53 - ((i * 7) % 5) * 2];
+const first = (name: string) => name.split(" ")[0];
 /** How long somebody is only a white shape, in milliseconds. */
 const FLASH = 45;
 /** People are drawn two tiles tall. On the board they are a little less, so whoever stands behind can be seen. */
@@ -45,7 +48,7 @@ const topOf = (p: Px) => {
 };
 
 /** One of yours going down, a boss turning, somebody's one great move: never hurried past. */
-const weighty = (e: BattleEvent, b: Battle) => ["phase", "despair", "awaken", "given", "save", "rise", "over", "leaderless"].includes(e.k) || (e.k === "spawn" && e.why === "faces") || (e.k === "down" && unit(b, e.id).side === 0) || (e.k === "use" && (!!MOVES[e.move].once || unit(b, e.id).boss));
+const weighty = (e: BattleEvent, b: Battle) => ["phase", "despair", "awaken", "lost", "given", "save", "rise", "over", "leaderless"].includes(e.k) || (e.k === "spawn" && e.why === "faces") || (e.k === "down" && unit(b, e.id).side === 0) || (e.k === "use" && (!!MOVES[e.move].once || unit(b, e.id).boss));
 /** Someone on the board. It shows what has been played so far, which may be a little behind the rules. */
 class Body {
   readonly root = new Container();
@@ -358,6 +361,8 @@ export interface SceneWatcher {
   /** It gets up again. Then you do, and everything waits for `wake`. Then, perhaps, you walk over to it. */
   despair(n: number): void;
   awaken(): void;
+  /** How many of the dead have come to the fence. */
+  lost(n: number): void;
   given(): void;
   /** She gets up, and nobody has said anything to her. */
   herself(): void;
@@ -404,10 +409,13 @@ export class BattleScene implements Scene {
   private freeze = 0;
   private dim = 0;
   private flourish = new Flourish();
+  /** Along the fence, at the very end. */
+  private ghosts: { id: string; root: Container; going: boolean }[] = [];
+  private fence = new Container();
   private cam = { x: ARENA_W / 2, y: ARENA_H / 2, z: 1 };
   private look2 = { x: ARENA_W / 2, y: ARENA_H / 2, z: 1, left: 0 };
   private beatIn = 0;
-  private quiet = calm();
+  private get quiet() { return calm(); }
   private lights: Lights = {};
   private lastUse = "";
   private lastFrom?: number;
@@ -422,7 +430,7 @@ export class BattleScene implements Scene {
   private grave = false;
   private region: Battle["region"];
 
-  constructor(public battle: Battle, private people: Adventurer[], private on: SceneWatcher, about?: string, private day = 1) {
+  constructor(public battle: Battle, private people: Adventurer[], private on: SceneWatcher, about?: string, private day = 1, fires = 0) {
     this.region = battle.region;
     this.root.scale.set(SCALE);
     const back = new Sprite(tex(`arena:${this.region}:${about ?? ""}`, () => arena(this.region, about)));
@@ -436,8 +444,19 @@ export class BattleScene implements Scene {
     for (let x = 0; x <= COLS; x++) plate.rect(BOARD_X + x * TW - 0.5, BOARD_Y, 1, 5 * TH).fill({ color: 0x080614, alpha: 0.28 });
     for (let y = 0; y <= 5; y++) plate.rect(BOARD_X, BOARD_Y + y * TH - 0.5, COLS * TW, 1).fill({ color: 0x080614, alpha: 0.28 });
     if (battle.dark) this.gloom = new Sprite();
-    this.world.addChild(back, plate, this.scorch, this.floor, ...(this.gloom ? [this.gloom] : []), this.grid, this.air.root, this.night, this.field, this.shine.root, this.lines, this.bars, this.flourish.root, this.motes.root, this.over);
+    // It has had to walk past every one of these.
+    const hills = new Container();
+    this.world.addChild(back, plate, this.scorch, this.floor, ...(this.gloom ? [this.gloom] : []), this.grid, this.air.root, this.night, this.fence, this.field, this.shine.root, hills, this.lines, this.bars, this.flourish.root, this.motes.root, this.over);
     this.root.addChild(this.world);
+    for (let i = 0; i < fires; i++) {
+      const [x, y] = HILL(i);
+      const s = new Sprite(glow());
+      s.anchor.set(0.5);
+      s.position.set(x, y);
+      s.scale.set(0.12);
+      Object.assign(s, { tint: 0xff8a34, blendMode: "add", alpha: 0.9 });
+      hills.addChild(s, new Graphics().rect(x - 1, y - 1, 2, 2).fill(0xffd890));
+    }
     this.laid(battle);
     for (const u of battle.units) if (u.hp > 0) this.enter(u, u.side === 0 ? -1 : 1);
     if (!this.quiet) for (let i = 0; i < battle.units.filter((u) => u.side === 0 && u.hp > 0).length; i++) this.wait(i * 90, () => play("lamp"));
@@ -801,7 +820,18 @@ export class BattleScene implements Scene {
         this.freeze = 160;
         this.dim = 0.7;
         const by = e.by === undefined ? undefined : this.bodies.get(e.by);
-        const name = b.units.find((u) => u.id === e.by)?.name.split(" ")[0] ?? "";
+        const ghost = this.ghosts.find((v) => v.id === e.ghost && !v.going);
+        const name = (this.people.find((p) => p.id === e.ghost)?.name ?? b.units.find((u) => u.id === e.by)?.name ?? "").split(" ")[0];
+        if (ghost) {
+          // They have come all the way from the fence for this, and it was all that they had.
+          ghost.going = true;
+          this.freeze = 320;
+          this.dim = 1.6;
+          const [x1, y1, x2, y2] = [ghost.root.x, ghost.root.y - 26, ...x.chest];
+          this.motes.burst(60, (i) => ({ x: x1 + ((x2 - x1) * i) / 60 + rand(-5, 5), y: y1 + ((y2 - y1) * i) / 60 + rand(-9, 9), vy: rand(-18, 4), life: 500 + i * 12, size: 2, color: 0xffe2a8, add: true }));
+          this.flourish.column(x.root.x, x.root.y, 0xffe2a8, 26, 1100);
+          this.shine.spark(x2, y2, 0xffe2a8, 2.4, 1100);
+        }
         this.say(t(`fight.${e.how}`, { name }), x.chest[0], x.chest[1] - 32, 0xffe6a0, 12, 1700);
         if (by) {
           const [[x1, y1], [x2, y2]] = [by.chest, x.chest];
@@ -942,7 +972,35 @@ export class BattleScene implements Scene {
           this.flourish.column(at[0], at[1], 0xffe6a0, 40, 1700);
           this.motes.burst(110, () => ({ x: at[0] + rand(-10, 10), y: at[1] - rand(0, 50), vx: rand(-190, 190), vy: rand(-190, 20), gravity: 60, life: rand(600, 1700), size: rand(1.5, 3.5), color: Math.random() > 0.4 ? 0xffc050 : 0xfff0c0, add: true }));
         });
-        return 1500;
+        return 3400;
+      }
+      case "lost": {
+        this.on.lost(e.ids.length);
+        e.ids.forEach((id, i) => this.wait(500 + i * 260, () => {
+          const a = this.people.find((p) => p.id === id);
+          if (!a) return;
+          const root = new Container();
+          const s = new Sprite(tex(`gone:${a.look}:${a.race}:${a.cls}`, () => unarmed(a).body));
+          s.anchor.set(0.5, 1);
+          s.scale.set(SIZE * (i % 2 ? 1 : -1), SIZE);
+          s.tint = 0xffe8bc;
+          // More light than person.
+          const pale = new Sprite(silhouette(`gone:${a.look}:${a.race}:${a.cls}`, () => unarmed(a).body));
+          pale.anchor.copyFrom(s.anchor);
+          pale.scale.copyFrom(s.scale);
+          Object.assign(pale, { tint: 0xffdc98, alpha: 0.42 });
+          const n = new BitmapText({ text: first(a.name), style: { fontFamily: "hit", fontSize: 9 }, anchor: 0.5 });
+          n.tint = 0xffe2a8;
+          n.position.set(0, 5);
+          root.addChild(s, pale, n);
+          root.alpha = 0;
+          const gap = Math.min(54, 400 / e.ids.length);
+          root.position.set(ARENA_W / 2 + 20 + (i - (e.ids.length - 1) / 2) * gap, 74);
+          this.fence.addChild(root);
+          this.ghosts.push({ id, root, going: false });
+          play("lamp");
+        }));
+        return e.ids.length ? 2600 + e.ids.length * 260 : 2400;
       }
       case "given": {
         const x = this.bodies.get(e.id);
@@ -954,7 +1012,8 @@ export class BattleScene implements Scene {
         }
         play("ember");
         this.on.given();
-        return 5600;
+        // Nothing comes after this until you say so, and then it is the morning.
+        return Infinity;
       }
       case "over":
         this.shine.leave();
@@ -1072,6 +1131,10 @@ export class BattleScene implements Scene {
     (this.burning ?? this.battle).tiles.forEach((tile, i) => { if (tile.fire) this.shine.lamp(`t${i}`, foot(i)[0], foot(i)[1] - 8, 0xff8030, 0.6, (0.5 + flick(i) * 3) * this.shine.left); });
     // The windows of the house, and the fires that are always kept in its yard.
     if (this.region === "siege") for (const y of [94, 206]) this.shine.lamp(`w${y}`, 26, y, 0xffb060, 0.8, 0.7 * this.shine.left);
+    this.ghosts.forEach((v, i) => {
+      v.root.alpha = clamp01(v.root.alpha + (v.going ? -real / 700 : v.root.alpha < 0.85 ? real / 1200 : 0));
+      if (v.root.alpha) this.shine.lamp(`g${i}`, v.root.x, v.root.y - 26, 0xffdca0, 0.75, 0.75 * v.root.alpha * this.shine.left);
+    });
     this.bars.alpha = Math.min(this.quiet ? 1 : clamp01((this.age - 450) / 300), this.shine.left);
     this.shine.update(real);
   }

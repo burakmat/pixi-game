@@ -3,21 +3,21 @@ import { play } from "../audio/audio";
 import { EVENTS } from "../content/events";
 import { ANSWERS, RIGHT_ANSWER, type Answer } from "../content/story";
 import { act, set, useStore } from "../game/store";
-import { raw, t } from "../locale";
+import { fill, raw, t } from "../locale";
 import type { Proof } from "../pixel/reveal";
 import { choiceOpen, resolveEvent, type EventResult } from "../rules/events";
-import { keeperOf } from "../rules/keeper";
+import { keeperOf, others } from "../rules/keeper";
 import { hasClue } from "../rules/story";
 import type { Game, Pending } from "../rules/types";
 import { beacons } from "../rules/lodge";
-import { Grave, LongTable, TwoAtTheGrave, TwoPlates } from "../scenes/reveal";
+import { Grave, LongTable, TwoAtTheGrave, TwoPlates, Yard } from "../scenes/reveal";
 import { stage } from "../scenes/stage";
-import { Changes, Prose, type Words } from "./Moments";
+import { Changes, Prose, told, type Words } from "./Moments";
 import { useVigil } from "./Tale";
 import { Button, useKeys } from "./ui";
 
 /** The nights that are not a letter over the hall, but a place of their own. */
-const PLACES = { theGrave: AtTheGrave, whatYouKilled: AtTheTable, bringHerHome: TwoOfHer, supperForTwo: AtSupper, starsOut: FirstStar, twelfth: LastStar };
+const PLACES = { theGrave: AtTheGrave, whatYouKilled: AtTheTable, bringHerHome: TwoOfHer, supperForTwo: AtSupper, reckoning: InTheYard, starsOut: FirstStar, twelfth: LastStar };
 type Place = keyof typeof PLACES;
 export const placeOf = (g: Game, r?: EventResult): Place | undefined => {
   const p = g.pending[0];
@@ -55,7 +55,7 @@ function Said({ g, r, id, text, sky }: Told & { id: Place; text: string; sky?: b
     act((x) => (out = resolveEvent(x, i)));
     if (out) set({ result: out });
   };
-  if (r) return <Line sky={sky} text={words.c[r.choice][1]} go={() => { play("click"); set({ result: undefined }); }} label="ui.continueBtn"><Changes list={r.changes} /></Line>;
+  if (r) return <Line sky={sky} text={fill(words.c[r.choice][1], told(g))} go={() => { play("click"); set({ result: undefined }); }} label="ui.continueBtn"><Changes list={r.changes} /></Line>;
   return <Line sky={sky} text={text}><Options list={open.map((i) => [words.c[i][0], () => choose(i)])} /></Line>;
 }
 
@@ -147,6 +147,23 @@ function AtSupper({ g, r }: Told) {
   }, []);
   useEffect(() => scene.current?.show(view), [view]);
   return <Said g={g} r={r} id="supperForTwo" text={(raw("events.supperForTwo") as Words).text} />;
+}
+
+/** The last thing that you decide, and everybody can see you do it. */
+function InTheYard({ g, r }: Told) {
+  const view = r ? (["risen", "shared", "loosed"] as const)[r.choice] : "asked";
+  const parts = fill((raw("events.reckoning") as Words).text, told(g)).split("\n\n");
+  const [at, setAt] = useState(0);
+  const scene = useRef<Yard>(undefined);
+  useEffect(() => {
+    const s = (scene.current = new Yard(keeperOf(g), [...others(g)].sort((a, b) => b.loyalty - a.loyalty).slice(0, 7), view));
+    stage.show(s);
+    play("wind");
+    return () => { if (stage.is(s)) stage.show(undefined); };
+  }, []);
+  useEffect(() => scene.current?.show(view), [view]);
+  if (!r && !at) return <Line key="knees" text={parts[0]} go={() => { play("page"); setAt(1); }} />;
+  return <Said g={g} r={r} id="reckoning" text={parts[1]} />;
 }
 
 /** One paragraph at a time, with everybody's head back. */

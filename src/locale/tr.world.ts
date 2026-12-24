@@ -103,7 +103,7 @@ export const world = {
     fourFaces: ["Seni görmüşler", "Bir oduncu bu sabah Diken Ormanı'nda sana şapkasını çıkarmış. Kirel, Solira ve Braneth de yanındaymış. Cevap vermemişsin. Seni iyi görmüş. Üç gündür evdesiniz, dördünüz de. Geyikler geceleri yine kapının önünden geçmeye başladı."],
     choir: ["Rüzgâr uygun esince", "Hava kararınca Vadi'den iniyor: bir sürü insan tek bir satırı söylüyor, tekrar tekrar, sonra duruyor. Köylerde o durunca herkes elindeki işi bırakır olmuş. Ashing'de bir çocuk akşam yemeğinde biraz daha söylemiş. Annesi, bildiğim bir ses değildi diyor."],
     her: ["Eve dönmedi", "İkiden beri karanlık. Diken Ormanı'nda tek bir lamba var, kıpırdamıyor. Ağaçların kıyısına kadar gidenler iki kadının konuştuğunu duymuş, ikisi de oymuş. Kirel paltosunu giymiş bile."],
-    fear: ["Uzun Gece", "Güneş doğmadı. Kapının üstünde yıldız yok. Öğleden beri yoldan geliyorlar: kurtlar, haydutlar, saçları toprak içinde krallar, gömlekle tanıdığın insanlar. Birbirleriyle dövüşmüyorlar. Arkalarında ağaç boyunda bir şey var, daha bir biçimi yok. Kendine biçim arıyor. En çok altı kişi seç. Bundan kimse geri çağrılamaz."],
+    fear: ["Uzun Gece", "Güneş doğmadı. Kapının üstünde yıldız yok. Öğleden beri yoldan geliyorlar: kurtlar, haydutlar, saçları toprak içinde krallar, gömlekle tanıdığın insanlar. Birbirleriyle dövüşmüyorlar. Arkalarında ağaç boyunda bir şey var, daha bir biçimi yok. Kendine biçim arıyor."],
   },
   end: {
     winTitle: "Sabah", winText: "En uzun gece bitti. Kepenklerin altından gri bir ışık giriyor.",

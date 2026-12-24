@@ -119,6 +119,8 @@ export interface Battle {
   /** The round it first got up again, and the round you did. */
   despair?: number;
   awake?: number;
+  /** Everybody you ever lost, once they have got up too: each of them will stand in front of one blow. */
+  lost?: { id: string; name: string }[];
   /** You gave yourself for it. */
   given?: true;
   /** You could say it here, and it has not been said yet. Then: to whom you did. */
@@ -150,7 +152,7 @@ export type BattleEvent =
   | { k: "again"; id: number }
   | { k: "ember"; order: "mend" | "again"; to: number }
   | { k: "drink"; to: number }
-  | { k: "save"; to: number; by?: number; how: "laststand" | "notyet" | "sworn" }
+  | { k: "save"; to: number; by?: number; how: "laststand" | "notyet" | "sworn" | "dead"; ghost?: string }
   | { k: "down"; id: number }
   /** Whoever told the others what to do has gone down. */
   | { k: "leaderless"; id: number }
@@ -160,6 +162,8 @@ export type BattleEvent =
   /** It is whole again. `n` counts the rounds of it. */
   | { k: "despair"; id: number; n: number }
   | { k: "awaken"; id: number; foe: number }
+  /** They get up. All of them. You had only meant the ones in the yard. */
+  | { k: "lost"; ids: string[] }
   | { k: "given"; id: number }
   | { k: "over"; result: NonNullable<Battle["over"]> };
 
@@ -238,6 +242,8 @@ export interface BattleSetup {
   watched?: boolean;
   /** See Battle. */
   flame?: number;
+  /** The dead, for the end of the last night. */
+  lost?: Adventurer[];
   voice?: true;
   guild: Pick<Game, "hung" | "bonds" | "embers" | "mood" | "trophies" | "tree" | "potions"> & { staff?: Game["staff"] };
 }
@@ -255,7 +261,7 @@ export function startBattle(s: BattleSetup): Battle {
     rng: s.seed, round: 1, region: s.region, tiles: [], units: [], nextId: 0, embers: s.guild.embers, freeOrders: 0, spent: 0,
     potions: s.guild.potions ?? 0, drunk: 0, brew: POTION.heals[s.guild.staff?.braneth ?? 0],
     sting: Math.round(4 + s.level * 0.9), hold: s.hold, waves: [], reserve: [], noRecall: s.noRecall, clock: 1, flame: s.flame, voice: s.voice,
-    due: s.due && [...s.due], dark: s.dark, toll: s.toll,
+    due: s.due && [...s.due], dark: s.dark, toll: s.toll, lost: s.lost?.map((a) => ({ id: a.id, name: a.name })),
   };
   b.tiles = makeField(b, s.region, s.dark);
   const all = s.party.map((a) => partyMods(a, s.party, s.guild, boss));
@@ -572,6 +578,13 @@ function hurt(b: Battle, u: Unit | undefined, v: Unit, n: number, cause: Cause, 
     saviour.used.push("notyet");
     v.hp = Math.round(v.maxHp * 0.35);
     out.push({ k: "save", to: v.id, by: saviour.id, how: "notyet" });
+    return;
+  }
+  // Somebody has already done this once, and does not mind.
+  if (b.awake && !b.blind && b.lost?.length && v.side === 0 && v.who && !v.divine && !v.guest) {
+    const ghost = b.lost.shift()!;
+    v.hp = Math.round(v.maxHp * 0.25);
+    out.push({ k: "save", to: v.id, how: "dead", ghost: ghost.id });
     return;
   }
   v.hp = 0;
@@ -1242,6 +1255,7 @@ function awaken(b: Battle, out: Out): boolean {
   b.awake = b.clock = b.round;
   b.leaving = false;
   out.push({ k: "awaken", id: you.id, foe: it.id });
+  out.push({ k: "lost", ids: (b.lost ?? []).map((x) => x.id) });
   const power = Math.min(6, b.flame);
   for (const u of heroes(b)) {
     if (u.hp <= 0) {

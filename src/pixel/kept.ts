@@ -14,7 +14,7 @@ export function keptFigure(k: Kept): Figure {
     case "door": return enemyFigure("door");
     // Old, in a shawl, and not indoors.
     case "widow": return still(widow().body);
-    case "girl": return still(girl());
+    case "girl": return still(girl(true));
     case "mules": return still(cart());
     case "plot": return still(boards());
     case "tunnel": return still(three());
@@ -33,10 +33,13 @@ const widow = () => {
   return someone("#c89a7c", "#b8b0a8", 1, () => ({ rig: { lean: 1.5, crouch: 3, hand: [5, -6], off: [4, -4] }, cloth: gown, sleeve: shawl,
     mid: (d) => { G.skirt(d, gown, { hem: 81, flare: 5, folds: 5 }); }, body: (d) => { d.poly(C.linen, [[d.r.cx - 1, d.r.waist], [d.r.cx + 6, d.r.waist], [d.r.cx + 8, 75], [d.r.cx, 76]], { round: 1, edge: true }); G.mantle(d, shawl, { low: 13, wide: 2, torn: 3 }); }, hat: (d) => H.wimple(d, shawl, undefined, 10), noHair: true, noEars: true }));
 };
-const girl = () => {
+/** The thirteenth, as she was before they poured anything into her. */
+export const barefoot = (): Figure => still(girl(false));
+const girl = (tied: boolean) => {
   const shift = ramp("#b4a890", 0.4);
   const f = someone("#d8b090", "#8c5c34", 3, () => ({ rig: { hand: [4, 2], off: [2, 3] }, cloth: shift, long: false, barefoot: true, legs: shift, sleeve: shift,
     mid: (d) => { G.skirt(d, shift, { hem: 72, flare: 4, folds: 3, torn: 3 }); } }));
+  if (!tied) return f.body.outline();
   const d = pen(f.body);
   d.line(C.rope, 32, 55, 44, 54, 3); d.line(C.rope, 32, 56, 23, 67, 2); d.line(C.rope, 23, 67, 10, 78, 2); d.line(C.rope, 10, 78, 2, 80, 2);
   return f.body.outline();

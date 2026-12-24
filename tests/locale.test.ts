@@ -38,7 +38,7 @@ describe("text", () => {
     Object.keys(BOSSES).forEach((k) => (has(`omen.${k}`), has(`quest.boss.${k}`), has(`story.boss.${k}`)));
     Object.keys(PHASES).forEach((k) => expect(list(`story.phase.${k}`).length, k).toBe(PHASES[k].length));
     expect([list("story.despair").length, list("story.awaken").length, list("story.chapter").length]).toEqual([3, 2, MONTHS + 1]);
-    for (const k of ["given", "risen", "shared", "loosed"]) (has(`story.end.${k}`), has(`story.fate.you.${k}`));
+    for (const k of ["given", "risen", "shared", "loosed"]) (has(`story.end.${k}`), has(`story.unseen.${k}`), has(`story.fate.you.${k}`));
     for (const r of Object.keys(REGIONS)) expect(list(`quest.${r}`).length).toBe(REGIONS[r as keyof typeof REGIONS].titles);
     DOORS.forEach((k) => has(`door.${k}`));
     CLUES.forEach((k) => has(`story.question.clue.${k}`));
@@ -83,6 +83,13 @@ describe("text", () => {
     MOOD_IDS.forEach((k) => has(`mood.${k}`));
     Object.keys(PATH).forEach((k) => has(`path.${k}`));
     Object.values(BANNERS).forEach((b) => has(`bannerWhen.${b.cond}`));
+  });
+  it("leaves nothing in a story that nobody would fill in", () => {
+    const known = ["hero", "other", "you", "their", "them", "first", "second", "hand", "guild", "before", "rival"];
+    for (const table of [en, tr]) {
+      const left = [...JSON.stringify(table.events).matchAll(/\{(\w+)/g)].map((m) => m[1].toLowerCase()).filter((k) => !known.includes(k));
+      expect([...new Set(left)]).toEqual([]);
+    }
   });
   it("covers every event choice, and every way it can go", () => {
     for (const [id, def] of Object.entries(EVENTS)) {

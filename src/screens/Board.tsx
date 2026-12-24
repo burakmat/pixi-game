@@ -12,7 +12,8 @@ import { checkBonus } from "../rules/events";
 import { carrier, seenLead, wayOf } from "../rules/lantern";
 import { mayGo, wontGo, WONT_GO } from "../rules/keeper";
 import { POWERS } from "../content/powers";
-import { ringTeam } from "../rules/outside";
+import { beacons } from "../rules/lodge";
+import { ringTeam, standsBy } from "../rules/outside";
 import { bannerActive, bondOf, BOND_FRIEND, isKeeper, levelOf, maxHp } from "../rules/people";
 import { canSend, leadOf, lostRegions, partyLimit, setupFor } from "../rules/quests";
 import { STATS, type Adventurer, type Debt, type Game, type Quest, type RegionId } from "../rules/types";
@@ -30,6 +31,14 @@ export const questName = (g: Game, q: Quest | { kind: Quest["kind"]; region: Reg
   return (raw(`quest.${q.kind === "delve" ? "delve" : q.region}`) as string[])[q.title];
 };
 const pinIcon = (q: Quest) => ({ hunt: "hunt", delve: "delve", boss: "skull", hollow: "lost", reclaim: "tower", siege: "moon", raid: "skull", tale: "book", tourney: "rope", owed: "sword" })[q.kind];
+/** What the year comes to, on the last night. Only what is so. */
+function muster(g: Game): string[] {
+  const [hills, dark, faces] = [beacons(g), lostRegions(g).length, Math.min(3, g.hollows.length)];
+  return [
+    hills && t("ui.muster.hills", { n: hills }), standsBy(g, "crown") && t("ui.muster.crown"), standsBy(g, "temple") && t("ui.muster.temple"), standsBy(g, "college") && t("ui.muster.college"),
+    g.flags.wolfsWord && t("ui.muster.wolf"), g.flags.answered && t("ui.muster.word"), dark && t("ui.muster.dark", { n: dark }), faces && t("ui.muster.faces", { n: faces }),
+  ].filter((x): x is string => !!x);
+}
 /** When they get there, how far it is, and how long it stays up. None of it in noughts. */
 const eta = (g: Game, x: Quest) => (x.arrives! > g.day ? t("ui.arrives", { n: x.arrives! - g.day }) : t("ui.arrivesNow"));
 const far = (x: Quest) => t(x.days > 0 ? "ui.questLine" : "ui.questNear", { level: x.level, days: x.days });
@@ -207,7 +216,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
       {goalOf(q) && <p className="goal">{t(`aim.${goalKey(q)}.0`, { name: first(q.owed?.name ?? "") })}</p>}
       {leadOf(g, q) && <p className="goal">{t(`lead.${leadOf(g, q)}.0`)}</p>}
       {q.kind === "siege" ? (
-        <div className="prose"><p>{t("ui.siegeText")}</p><p>{t("ui.siegeSum", { lost: lostRegions(g).length, won: g.bosses.length, hollow: Math.min(3, g.hollows.length) })}</p></div>
+        <div className="prose"><p>{t("ui.siegeText")}</p><ul className="muster">{muster(g).map((x) => <li key={x}>{x}</li>)}</ul></div>
       ) : q.kind !== "delve" && (
         <div className="foes">
           {hollow && <Tip content={hollow.name}><span className="face-foe"><Portrait a={hollow} turned size={3.6} /></span></Tip>}

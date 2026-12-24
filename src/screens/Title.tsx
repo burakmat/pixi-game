@@ -15,6 +15,8 @@ export function Title() {
   const [name, setName] = useState<string>();
   const [difficulty, setDifficulty] = useState<Difficulty>("true");
   const past = pastGuilds();
+  // The question on the door is not the same one for somebody who has answered it.
+  const last = past.find((p) => p.win)?.ending;
   useEffect(() => {
     const s = new Outside(game ? keeperOf(game) : makeKeeper(KAEL));
     stage.show(s);
@@ -31,7 +33,7 @@ export function Title() {
     <main className="title">
       <div className="title-words">
         <h1>{t("title")}</h1>
-        <p>{t("tagline")}</p>
+        <p>{t(last === "loosed" ? "ui.taglineLoosed" : last ? "ui.taglineKnown" : "tagline")}</p>
       </div>
       {founding ? (
         <form className="found" onSubmit={(e) => { e.preventDefault(); start(); }}>
@@ -61,7 +63,7 @@ export function Title() {
       {!founding && past.length > 0 && (
         <aside className="past">
           <h2>{t("ui.past")}</h2>
-          <ul>{past.slice(0, 5).map((p, i) => <li key={i}><Icon kind={p.win ? "ember" : "emberOut"} size={1.3} /><b>{p.guild}</b><span>{p.win ? t("ui.pastWin", { d: low(t(`difficulty.${p.difficulty}`)) }) : t("ui.pastLoss", { day: p.day })}</span></li>)}</ul>
+          <ul>{past.slice(0, 5).map((p, i) => <li key={i}><Icon kind={p.win ? "ember" : "emberOut"} size={1.3} /><b>{p.guild}</b><span>{p.ending ? `${t(`story.end.${p.ending}.0`)}, ${low(t(`difficulty.${p.difficulty}`))}` : p.win ? t("ui.pastWin", { d: low(t(`difficulty.${p.difficulty}`)) }) : t("ui.pastLoss", { day: p.day })}</span></li>)}</ul>
         </aside>
       )}
     </main>

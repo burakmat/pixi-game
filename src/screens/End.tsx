@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { play } from "../audio/audio";
 import { lastNightAgain, mayAgain, toTitle, useStore } from "../game/store";
 import { raw, t } from "../locale";
@@ -9,8 +9,12 @@ import { isKeeper } from "../rules/people";
 import type { Adventurer, Game } from "../rules/types";
 import { Chronicle } from "./Book";
 import { useVigil } from "./Tale";
+import { pastGuilds } from "../rules/save";
+import { Grave } from "../scenes/reveal";
+import { stage } from "../scenes/stage";
 import { Button, first, Portrait, useKeys } from "./ui";
 
+const ENDINGS = ["given", "risen", "shared", "loosed"] as const;
 /** What became of them, in a line or two each. */
 const fate = (g: Game, a: Adventurer, alive: boolean, i = 0) => {
   if (isKeeper(a)) return t(`story.fate.you.${g.over!.ending ?? (g.over!.reason === "ruin" ? "ruin" : "lost")}`);
@@ -31,7 +35,17 @@ export function End() {
   useEffect(() => play(ending ? "good" : "boom"), []);
   const title = ending ? t(`story.end.${ending}.0`) : t(`end.${over.reason}Title`);
   const text = ending ? t(`story.end.${ending}.1`, { you: first(keeperOf(g).name) }) : t(`end.${over.reason}Text`);
-  const after = () => { play("page"); setPage("after"); };
+  // The one who is not there for it is shown where they are.
+  const [stone, setStone] = useState(false);
+  useEffect(() => {
+    if (!stone) return;
+    const s = new Grave("morning", keeperOf(g), first(keeperOf(g).name));
+    stage.show(s);
+    return () => { if (stage.is(s)) stage.show(undefined); };
+  }, [stone]);
+  const parts = text.split("\n\n");
+  const after = () => { play("page"); if (ending === "given" && !stone) setStone(true); else setPage("after"); };
+  const unseen = useMemo(() => { const seen = pastGuilds().map((p) => p.ending); return over.win ? ENDINGS.filter((k) => k !== ending && !seen.includes(k)) : []; }, []);
   useKeys({ " ": () => page === "tell" && after(), Enter: () => page === "tell" && after() }, page === "tell");
   const gone = g.fallen.filter((f) => f.cause !== "left" && f.day > 0).map((f) => f.who);
   // A friend whose life did not turn on how it ended has one line for every morning.
@@ -40,8 +54,8 @@ export function End() {
     return over.reason === "ruin" ? of.ruin : !over.win ? of.lost : of[ending!] ?? of.lived;
   };
   if (page === "tell") return (
-    <div className={`vigil finale f-${ending ?? "lost"}`} role="dialog" aria-modal="true" aria-label={title} onClick={after}>
-      <div className="telling-line"><h2>{title}</h2>{text.split("\n\n").map((p) => <p key={p} className="prose">{p}</p>)}</div>
+    <div key={String(stone)} className={`vigil finale f-${ending ?? "lost"} ${stone ? "stone" : ""}`} role="dialog" aria-modal="true" aria-label={title} onClick={after}>
+      <div className="telling-line">{!stone && <h2>{title}</h2>}{(ending !== "given" ? parts : parts.slice(+stone, 1 + +stone)).map((p) => <p key={p} className="prose">{p}</p>)}</div>
       <div className="vigil-foot"><span /><Button sound={null} autoFocus onClick={(e) => { e.stopPropagation(); after(); }}>{t("ui.continueBtn")}</Button></div>
     </div>
   );
@@ -56,6 +70,7 @@ export function End() {
             {gone.map((a) => <li key={a.id} className="dead"><Portrait a={a} turned={g.hollows.some((h) => h.id === a.id)} size={5} /><div><b>{a.name}</b><p className="prose">{fate(g, a, false)}</p></div></li>)}
           </ul>
         )}
+        {page === "after" && unseen.length > 0 && <div className="unseen">{unseen.map((k) => <p key={k} className="prose">{t(`story.unseen.${k}`)}</p>)}</div>}
         <p className="meta">{t("ui.day", { day: over.day })}. {t("end.stats", { ...g.totals })}</p>
       </div>
       <div className="vigil-foot"><Button onClick={() => setPage(page === "after" ? "chronicle" : "after")}>{t(page === "after" ? "end.story" : "ui.back")}</Button>{mayAgain(g) && <Button look={over.win ? "timber" : "ember"} onClick={lastNightAgain}>{t("story.again")}</Button>}<Button look={over.win ? "ember" : "timber"} onClick={toTitle}>{t("end.again")}</Button></div>

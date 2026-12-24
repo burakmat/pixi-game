@@ -146,7 +146,7 @@ The sun does not come up on the last day. What comes to the door first is everyt
 you helped is out there on the road, holding some part of it. Then the thing behind them stands up: **the World's Fear**, all of it, with no one to hold it.
 It cannot be beaten. It gets up when it is cut down, whole, and everyone at the door sees that. Somebody asks how you kill it, and nobody answers.
 Its last shape is yours: Kael, as a god.
-Then you say "Get up", in that voice, and everybody does, and you walk out to it.
+Then you say "Get up", in that voice, and everybody does, and you walk out to it. You had meant the ones in the yard. The ones you buried get up too, and stand along the fence.
 
 **The endings**
 - **Given.** In the fight, once it is weak enough, you give yourself. The flame goes into it, and both are gone. No one holds the fears and nothing makes them walk; people

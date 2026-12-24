@@ -186,11 +186,15 @@ down, and the people at the door say so out loud. The forecast tells the truth a
 When two rounds of that have gone by, or when everybody is down, or the door is, the player says "Get up", once, with a button of its own
 (`awaken` in `src/rules/battle.ts`). Everybody gets up. The keeper is a god, with four moves nobody has seen before, and the thing takes the keeper's own shape and can bleed.
 From then on only the keeper matters: if the keeper falls, it is over, and this half can be lost.
+The dead get up as well. Everybody the house ever lost comes to the fence, by name (`b.lost`, eight at most), and each of them takes one killing blow for somebody and goes out.
+
+What was done in the year is on the sheet for that night as things that can be seen (`muster` in `src/screens/Board.tsx`): fires on the hills, pikes at the bridge, bells, Lucan at the gate.
 
 - Under half its health a fifth move opens, **Sacrifice**, which ends the fight and the keeper. That is the first ending, and it is a move, not a menu.
-- Whoever wins without it is asked what they are going to be: the thirteenth god; the one who gives the flame back to the god it was taken from;
+- Whoever wins without it is asked what they are going to be, in the yard, and it happens there in front of everybody (`Yard` in `src/scenes/reveal.ts`): the thirteenth god; the one who gives the flame back to the god it was taken from;
   or, if Aeris was told and six people love the house, the first name on a list of people who take it in turns.
 - Whoever loses may fight that one night again from the evening before (`keepDusk` in `src/rules/save.ts`). Seventy-eight nights are too many to pay for one mistake.
+- Under "What became of them" there is one line for every morning not seen yet, and the title remembers which ones were.
 
 ## Between runs
 

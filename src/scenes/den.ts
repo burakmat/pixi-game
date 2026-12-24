@@ -20,7 +20,7 @@ export class Den implements Scene {
   private dark = new Graphics().rect(0, 0, VIEW_W, VIEW_H).fill(0x04040a);
   private cam = { x: VIEW_W / 2, y: VIEW_H / 2, z: 1 };
   private clock = 0;
-  private quiet = calm();
+  private get quiet() { return calm(); }
   constructor(private view: DenView, you: Who) {
     this.root.scale.set(W / VIEW_W);
     this.world.addChild(new Sprite(tex("bg:den", den)));

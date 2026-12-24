@@ -59,6 +59,8 @@ export function still(on?: boolean): boolean {
   return root.contains("still");
 }
 try { if (localStorage.getItem(STILL)) still(true); } catch { /* The same. */ }
-export const calm = () => still() || matchMedia("(prefers-reduced-motion: reduce)").matches;
+const machine = typeof matchMedia === "undefined" ? undefined : matchMedia("(prefers-reduced-motion: reduce)");
+/** Asked every frame, so it can be changed in the middle of anything. */
+export const calm = () => still() || !!machine?.matches;
 export const rand = (a: number, b: number) => a + Math.random() * (b - a);
 export const clamp01 = (n: number) => Math.max(0, Math.min(1, n));

@@ -136,7 +136,7 @@ export function concludeBattle(questId: string, b: Battle) {
 const HUSHED = new Set(["towerLog", "aerisSong", "whoFollows", "supperForTwo", "twelfth", "oneTable", "wishQuiet", "wishRaise", "wishLighten", "whatYouKilled", "lastVerse", "aerisAsks", "aerisFinds", "bringHerHome", "sheWalksHome", "lastEvening"]);
 
 /** And in these not even that. The hearth burns by itself. */
-const SILENT = new Set(["theGrave", "atTheDoor", "starsOut", "emptyPlace"]);
+const SILENT = new Set(["theGrave", "atTheDoor", "starsOut", "emptyPlace", "reckoning"]);
 
 /** What should be playing follows from the state, so no screen has to remember to change it. */
 export function score(s: State) {

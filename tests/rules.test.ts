@@ -609,8 +609,9 @@ describe("the rules of the house", () => {
 
 describe("the last night", () => {
   /** The yard, with everything that came first already beaten, and only the thing itself left. */
-  const yard = () => {
+  const yard = (dead = 0) => {
     const g = fresh(9);
+    for (let i = 0; i < dead; i++) g.fallen.push({ who: makeAdventurer(g), day: 5 + i, cause: "battle" });
     g.day = 78;
     while (g.roster.length < 6 && g.candidates.length) g.roster.push(g.candidates.pop()!);
     for (const a of g.roster) giveXp(a, 6000);
@@ -689,6 +690,18 @@ describe("the last night", () => {
     for (const u of alive(b, 1)) if (u !== it) u.intent = { move: "slam", tiles: Array.from({ length: TILES }, (_, i) => i) };
     const told = forecast(b);
     expect([...told.by.values()].flat().filter((h) => !here.has(h.to))).toEqual([]);
+  });
+  it("lets everybody you lost take one blow for somebody", () => {
+    const { b } = yard(2);
+    for (const u of heroes(b)) u.hp = 0;
+    const out = endTurn(b);
+    expect(out.flatMap((e) => (e.k === "lost" ? e.ids : [])).length).toBe(2);
+    const saved: string[] = [];
+    for (let i = 0; i < 12 && !b.over; i++) {
+      for (const u of heroes(b)) Object.assign(u, { hp: u.divine || u.door ? 9999 : u.hp > 0 ? 1 : 0, ward: false, shield: 0, used: ["laststand", "sworn", "notyet"] });
+      saved.push(...endTurn(b).flatMap((e) => (e.k === "save" && e.how === "dead" ? [e.ghost!] : [])));
+    }
+    expect([new Set(saved).size, saved.length, b.lost]).toEqual([2, 2, []]);
   });
   it("takes you with it, if you let it", () => {
     const { g, q, b, it } = yard();

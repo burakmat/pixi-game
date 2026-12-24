@@ -1,9 +1,10 @@
-import { Container, Graphics, Sprite } from "pixi.js";
+import { Container, Graphics, Sprite, Text } from "pixi.js";
 import { play } from "../audio/audio";
 import { COMPANY } from "../content/company";
 import { unarmed } from "../pixel/doll";
+import { barefoot } from "../pixel/kept";
 import { bigTable, drift, grave, headstone, longRoom, plate, proof, STONE, type Proof } from "../pixel/reveal";
-import { VIEW_H, VIEW_W } from "../pixel/scenery";
+import { backdrop, VIEW_H, VIEW_W } from "../pixel/scenery";
 import { Someone, type Who } from "./kitchen";
 import { Motes } from "./motes";
 import { glow, tex } from "./pix";
@@ -19,27 +20,44 @@ const halo = (x: number, y: number, tint: number, scale: number) => {
 };
 const toward = (from: number, to: number, dt: number, ms: number) => from + (to - from) * Math.min(1, dt / ms);
 
-export type GraveView = "path" | "stone" | "words";
+export type GraveView = "path" | "stone" | "words" | "morning";
+/** Another name, on the clean side of it. */
+function engraved(name: string): Container {
+  const c = new Container();
+  for (const [dx, fill] of [[1, 0xa4acc0], [0, 0x171421]]) {
+    const s = new Text({ text: name.toLocaleUpperCase(), style: { fontFamily: "Jersey", fontSize: 15, fill }, resolution: 1, textureStyle: { scaleMode: "nearest" }, anchor: 0.5 });
+    s.scale.set(Math.min(1, 52 / s.width));
+    s.position.set(dx, dx - 30);
+    c.addChild(s);
+  }
+  return c;
+}
 /** The clearing under the big pine, the stone in it, and the snow coming down. */
 class Clearing implements Scene {
   readonly root = new Container();
   protected world = new Container();
-  protected name = new Sprite(tex("r:stone", () => headstone(true)));
+  protected name: Container;
   protected motes = new Motes(220);
   private dark = new Graphics().rect(0, 0, VIEW_W, VIEW_H).fill(0x04040a);
   protected cam = { x: 192, y: 108, z: 1 };
-  protected quiet = calm();
-  constructor(people: Container[]) {
+  protected get quiet() { return calm(); }
+  constructor(people: Container[], name?: string) {
     this.root.scale.set(W / VIEW_W);
+    const hers = new Sprite(tex("r:stone", () => headstone(true)));
+    this.name = name ? engraved(name) : hers;
     const stone = new Sprite(tex("r:blank", () => headstone(false)));
     const foot = new Sprite(tex("r:drift", drift));
-    for (const s of [stone, this.name]) { s.anchor.set(0.5, 1); s.position.set(STONE.x, STONE.y); }
+    for (const s of [stone, hers]) s.anchor.set(0.5, 1);
+    for (const s of [stone, this.name]) s.position.set(STONE.x, STONE.y);
     foot.anchor.set(0.5, 1);
     foot.position.set(STONE.x, STONE.y + 7);
     const moon = halo(STONE.x, 120, 0x88a8e0, 1.1);
     moon.alpha = 0.34;
     this.world.addChild(new Sprite(tex("r:grave", grave)), stone, this.name, foot, moon, ...people, this.motes.root);
-    this.root.addChild(this.world, this.dark);
+    // One morning the sun gets in here.
+    const day = new Graphics().rect(0, 0, VIEW_W, VIEW_H).fill({ color: 0xffb870, alpha: name ? 0.3 : 0 });
+    day.blendMode = "add";
+    this.root.addChild(this.world, day, this.dark);
   }
   protected goal = () => ({ x: 192, y: 108, z: 1 });
   update(dt: number) {
@@ -59,17 +77,18 @@ class Clearing implements Scene {
 export class Grave extends Clearing {
   private near = false;
   private people: Someone[];
-  constructor(private view: GraveView, you: Who) {
+  constructor(private view: GraveView, you: Who, name?: string) {
     const people = [new Someone(76, 182, 1), new Someone(118, 178, 1)];
-    super(people.map((s) => s.root));
+    super(people.map((s) => s.root), name);
     this.people = people;
     people[0].wear(`g:${you.look}:${you.race}`, unarmed(you));
     people[1].wear("g:kirel", unarmed(COMPANY.kirel));
     for (const s of people) { s.tint(0x7c88a8); s.root.alpha = 0; }
-    this.name.alpha = view === "path" ? 0 : 1;
-    if (view !== "path") Object.assign(this.cam, this.goal());
+    const far = view === "path" || view === "morning";
+    this.name.alpha = far ? 0 : 1;
+    if (!far) Object.assign(this.cam, this.goal());
   }
-  protected goal = () => (this.view === "stone" ? { x: 192, y: 138, z: 2.35 } : this.view === "words" ? { x: 168, y: 122, z: 1.15 } : { x: 192, y: 108, z: 1 });
+  protected goal = () => (this.view === "stone" ? { x: 192, y: 138, z: 2.35 } : this.view === "words" ? { x: 168, y: 122, z: 1.15 } : this.view === "morning" ? { x: 192, y: 158, z: 1.9 } : { x: 192, y: 108, z: 1 });
   show(v: GraveView) {
     this.view = v;
   }
@@ -147,7 +166,7 @@ export class LongTable implements Scene {
   private clock = 0;
   private outAt = Infinity;
   private lit = 0;
-  private quiet = calm();
+  private get quiet() { return calm(); }
   /** `known`: she is in the room, because she asked never to be left out of it. */
   constructor(you: Who, private known: boolean, found: Proof[], out: boolean) {
     this.root.scale.set(W / VIEW_W);
@@ -260,7 +279,7 @@ export class TwoPlates implements Scene {
   private cover = new Graphics().rect(0, 0, VIEW_W, VIEW_H).fill(0x04030a);
   private clock = 0;
   private dark = 0;
-  private quiet = calm();
+  private get quiet() { return calm(); }
   constructor(you: Who, private view: SupperView) {
     this.root.scale.set(W / VIEW_W);
     this.you = new Someone(146, 170, 1);
@@ -304,6 +323,100 @@ export class TwoPlates implements Scene {
     // Down to the well, and she is not back yet.
     this.her.root.alpha = 1 - Math.max(0, this.dark - 0.5) * 2;
     if (this.view === "leftIt") this.plates[1].x = toward(this.plates[1].x, 184, dt, this.quiet ? 1 : 320);
+    this.motes.update(dt);
+    this.cover.alpha = toward(this.cover.alpha, 0, dt, 900);
+  }
+  destroy() {
+    this.root.destroy({ children: true });
+  }
+}
+
+export type YardView = "asked" | "risen" | "shared" | "loosed";
+const KNEELS = { x: 236, y: 166 };
+/** What is left in the yard, the lamps out, and you the only light in it. Then what you did. */
+export class Yard implements Scene {
+  readonly root = new Container();
+  private world = new Container();
+  private you = new Someone(176, 168, 1);
+  private her = new Someone(158, 166, 1);
+  private it = new Someone(KNEELS.x, KNEELS.y + 27, -1);
+  private she = new Someone(0, 0, -1);
+  private girl = new Container();
+  private crowd: Someone[];
+  private own = halo(176, 130, 0xffc060, 0.9);
+  private small = halo(KNEELS.x, KNEELS.y - 26, 0xffa040, 0.3);
+  private motes = new Motes(320);
+  private cover = new Graphics().rect(0, 0, VIEW_W, VIEW_H).fill(0x04030a);
+  /** Since it was decided. */
+  private clock = 0;
+  private get quiet() { return calm(); }
+  /** `crowd`: the first of them is the one who would hold out a hand. */
+  constructor(you: Who, crowd: Who[], private view: YardView) {
+    this.root.scale.set(W / VIEW_W);
+    const yard = new Sprite(tex("r:yard", () => backdrop("siege")));
+    yard.tint = 0x7880a8;
+    // Every lamp in the house has gone out.
+    const panes = new Graphics().rect(16, 84, 18, 24).rect(46, 84, 18, 24).fill({ color: 0x12101e, alpha: 0.86 });
+    this.crowd = crowd.map((_, i) => new Someone(272 + i * 17 - (i % 2) * 5, 156 - (i % 2) * 8, -1));
+    this.crowd.forEach((s, i) => s.wear(`r:${crowd[i].look}:${crowd[i].race}`, unarmed(crowd[i])));
+    this.you.wear(`r:${you.look}:${you.race}`, unarmed(you));
+    this.it.wear(`r:${you.look}:${you.race}`, unarmed(you));
+    this.her.wear("r:her", unarmed(COMPANY.aeris));
+    this.she.wear("r:barefoot", barefoot());
+    const snow = new Graphics().rect(0, 0, VIEW_W, KNEELS.y).fill(0xffffff);
+    const knees = new Container();
+    knees.addChild(this.it.root);
+    knees.mask = snow;
+    this.world.addChild(yard, panes, ...this.crowd.filter((_, i) => i % 2).map((s) => s.root), ...this.crowd.filter((_, i) => !(i % 2)).map((s) => s.root), this.own, snow, knees, this.small, this.girl, this.her.root, this.you.root, this.motes.root);
+    this.root.addChild(this.world, this.cover);
+    this.girl.addChild(this.she.root);
+    this.girl.scale.set(0.76);
+    this.girl.position.set(KNEELS.x, KNEELS.y);
+    this.girl.alpha = this.small.alpha = 0;
+    if (view !== "asked") this.clock = 60_000;
+  }
+  show(v: YardView) {
+    if (v === this.view) return;
+    this.view = v;
+    this.clock = 0;
+    play(v === "loosed" ? "whisper" : "ignite");
+  }
+  update(dt: number) {
+    this.clock += dt;
+    const c = this.view === "asked" ? 0 : this.clock;
+    const part = (from: number, ms: number) => Math.max(0, Math.min(1, (c - from) / ms));
+    const mix = (a: number, b: number, k: number) => [16, 8, 0].reduce((n, s) => n | (Math.round(((a >> s) & 255) * (1 - k) + ((b >> s) & 255) * k) << s), 0);
+    const [risen, shared, loosed] = [this.view === "risen", this.view === "shared", this.view === "loosed"];
+    const beat = this.quiet ? 0 : Math.sin(performance.now() / 260) * 0.05;
+    const taken = part(risen ? 200 : 900, 1800);
+    this.it.root.alpha = 1 - taken;
+    this.it.tint(mix(0x54506c, loosed ? 0xffe6b0 : 0x100c18, taken));
+    // You do not stop standing up.
+    const up = risen ? part(2300, 5200) ** 2 : 0;
+    this.you.root.y = 168 - up * 260;
+    this.own.y = this.you.root.y - 38;
+    // The leg is pink, and hurts, and it is only a leg.
+    const plain = loosed ? part(2200, 1600) : shared ? part(1400, 1600) : 0;
+    this.you.tint(mix(0xffe2ac, 0xa8a4b8, plain));
+    this.own.alpha = (0.85 + beat) * (1 - plain * 0.75);
+    this.own.scale.set(0.9 + (risen ? taken * 0.7 : 0));
+    this.her.tint(mix(0xe8c89c, 0x6c7090, Math.max(up, plain * 0.6)));
+    this.her.root.alpha = loosed ? 1 - part(4600, 1800) : 1;
+    this.girl.alpha = loosed ? part(1500, 1500) : 0;
+    this.small.alpha = (loosed || shared ? part(1500, 1500) : 0) * (0.9 + beat * 2);
+    this.small.scale.set(loosed ? 0.8 : 0.45);
+    this.crowd.forEach((s, i) => {
+      // One of them walks across the yard. Behind that there is a line.
+      const k = shared ? part(i ? 2400 + i * 420 : 0, 1700) : 0;
+      const to = i ? KNEELS.x + 34 + i * 17 : KNEELS.x + 17;
+      s.root.x = Math.round(s.x + (to - s.x) * k);
+      s.root.y = Math.round(s.y + ((i ? 160 : 166) - s.y) * k - (k > 0 && k < 1 && !this.quiet ? Math.abs(Math.sin(this.clock / 90)) * 2 : 0));
+      s.tint(mix(mix(0x2c2c48, 0xffd8a0, k * (i ? 0.75 : 1)), 0x6c6480, loosed ? part(1500, 2000) * 0.5 : 0));
+    });
+    if (!this.quiet && risen && taken > 0 && taken < 1) for (let i = 0; i < 3; i++) { const l = rand(500, 900); this.motes.add({ x: KNEELS.x + rand(-10, 10), y: KNEELS.y - rand(0, 40), vx: (176 - KNEELS.x) / (l / 1000), vy: rand(-26, 6), life: l, size: 2, color: Math.random() > 0.5 ? 0x7fe0cc : 0xffc860, add: true }); }
+    if (!this.quiet && risen && up && Math.random() < dt / 24) this.motes.add({ x: 176 + rand(-9, 9), y: this.you.root.y + rand(-10, 10), vy: rand(10, 40), life: 1400, size: 2, color: 0xffd890, add: true });
+    if (!this.quiet && Math.random() < dt / 60) this.motes.add({ x: rand(0, VIEW_W + 30), y: -3, vx: rand(-14, -3), vy: rand(14, 30), wave: 8, life: 11000, size: 1, color: 0xc8d4e8, alpha: 0.7 });
+    for (const s of [this.you, this.her, this.it, this.she, ...this.crowd]) { const y = s.root.y; s.update(dt); s.root.y = y; }
     this.motes.update(dt);
     this.cover.alpha = toward(this.cover.alpha, 0, dt, 900);
   }

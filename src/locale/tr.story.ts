@@ -347,7 +347,10 @@ export const story = {
     "\"Başını kestik,\" diyor Kirel. \"Gözümle gördüm.\" Kalkıyor. \"Bunu nasıl öldüreceğiz?\"",
     "Braneth dua ediyor. Sonra duruyor, çünkü orada kimse yok. Kalkıyor.",
   ],
-  awaken: ["\"Kalkın,\" diyorsun.", "O sesle söylüyorsun, ne olduğunu artık biliyorsun. Evdeki bütün lambalar sönüyor, kimsenin de lambaya ihtiyacı kalmıyor. Kalkıyorlar: hepsi, üstlerinden kar dökülerek, sana bakarak. Avlunun öbür ucunda o, bu gece ilk defa bir adım geri atıyor."],
+  /** Before it is said, and after. */
+  awaken: ["Cevap veren olmuyor.\n\nAğzında tek bir kelime var. Bu sefer ne olduğunu biliyorsun.", "Evdeki bütün lambalar sönüyor, kimsenin lambaya ihtiyacı kalmıyor. Avlunun öbür ucunda o, bu gece ilk defa bir adım geri atıyor."],
+  /** Whoever you lost, or nobody. */
+  lost: ["Kalkıyorlar. Hepsi. Sen yalnız avludakilere söylemiştin.", "Çitin orada kimse yok. Hepsini hayatta tutmuşsun."],
   /** The first time that one of yours goes down in front of you, once you have begun to know what you could say. */
   fallen: ["{hero} yerde", "Ortalık sessizleşti. {hero} yüzükoyun yatıyor. Kalkacak olan nasıl yatar, bilirsin. Bu öyle değil.\n\nAğzında bir şey var. Dört yıldır orada. Tek kelime, daha önce bir kere söyledin.", "Meydandaki bütün ateşler sönüyor. {hero} kalkıyor."], getUp: "Kalk", hush: "Bir şey söyleme",
   given: "Kılıcı bırakıyorsun. İhtiyacın olmayacak. Gece uyanmış bir çocuğa gider gibi kollarını açıp yürüyorsun. O kadar şaşırıyor ki karşı koymuyor.",
@@ -360,6 +363,8 @@ export const story = {
     shared: ["Nöbet", "On üçüncü alev yine yanıyor, içinde tanrı yok. Bir sandalye var, bir battaniye, bir de Kirel'in yazısıyla bir ad listesi. Her gece loncadan biri orada oturup dünyanın korkusunu tutuyor. Sabah bir başkası geliyor. Sen git yat, diyor, bende. Bu yüzden deliren olmadı. Korku da bir daha yürümedi.\n\nBaharda tepelerden yalınayak yaşlı bir adam iniyor, ellerinde bir ışık. Altı bin yıldır oturmamış. \"Ben Öğle,\" diyor kapıda. \"Bu evde nöbet devralınıyormuş, öyle duydum.\" Aeris önüne bir tabak koyuyor. Sen adamın arkasına, yola bakıyorsun. On bir kişi daha var, sıra olmuş iniyorlar."],
     loosed: ["Öteki On İki", "Kız basamakta oturuyor, ayakları karda, üstünde senin palton. Hiç dolup taşmadım, diyor. İnsanlar o kadar da korkmaz. \"Öteki on ikisi kendi korkusunu nereye koydu sanıyorsun?\" Altı bin yıl ona doldurmuşlar, sonunda korku yürümüş. Köylüler seni tutarken de seslerini çıkarmamışlar. \"Bir tanrı neyden korkar?\" diyor Kirel. Kız sana bakıyor. \"Bunun yapılabildiğini bilen birinden.\"\n\nYukarı çıkıyor. Aeris'i de elinden tutup götürüyor, sen gelene kadar saklayacak. Sende incecik bir bacak kaldı, bir de eski kılıcın. Tepelerin üstünde on iki yıldız sırayla yanıyor, her biri dönüp sana bakıyor. \"Kaç ettiler?\" diyor Kirel. Çizmelerini bağlamaya başlamış bile."],
   },
+  /** One line for every morning that you have not seen. */
+  unseen: { given: "Kılıcı bırakabilirdin.", risen: "Gökte bir boşluk vardı, tam senin boyunda.", shared: "Biri elini uzatırdı.", loosed: "Yere yatırılan biri daha vardı." },
   epilogue: "Sonra ne oldu", again: "Son geceye yeniden gir",
   fate: {
     you: {

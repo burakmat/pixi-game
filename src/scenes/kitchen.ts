@@ -73,7 +73,7 @@ export class Kitchen implements Scene {
   private shade = 0;
   private low = 0;
   private near = 0;
-  private quiet = calm();
+  private get quiet() { return calm(); }
   private nextWolf = 1500;
 
   constructor(view: KitchenView, private home = false) {

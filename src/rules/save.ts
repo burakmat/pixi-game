@@ -1,6 +1,6 @@
 import { keeperOf, others } from "./keeper";
 import { levelOf } from "./people";
-import type { Game, Legacy } from "./types";
+import type { Ending, Game, Legacy } from "./types";
 
 const KEY = "thirteenth-flame.save";
 const PAST = "thirteenth-flame.past";
@@ -45,6 +45,7 @@ export interface PastGuild {
   win: boolean;
   difficulty: string;
   quests: number;
+  ending?: Ending;
 }
 export function pastGuilds(): PastGuild[] {
   try {
@@ -54,7 +55,7 @@ export function pastGuilds(): PastGuild[] {
   }
 }
 export function remember(g: Game) {
-  const entry: PastGuild = { guild: g.guild, day: g.day, win: !!g.over?.win, difficulty: g.difficulty, quests: g.totals.quests };
+  const entry: PastGuild = { guild: g.guild, day: g.day, win: !!g.over?.win, difficulty: g.difficulty, quests: g.totals.quests, ending: g.over?.ending };
   try {
     store()?.setItem(PAST, JSON.stringify([entry, ...pastGuilds()].slice(0, 12)));
     // Whoever lost the house is the one who walks. Otherwise it is the best of the people they had.

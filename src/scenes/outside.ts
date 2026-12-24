@@ -23,7 +23,7 @@ export class Outside implements Scene {
   private embers: Graphics[] = [];
   private gap: Sprite;
   private clock = 0;
-  private quiet = calm();
+  private get quiet() { return calm(); }
   constructor(you: Pick<Adventurer, "look" | "race" | "cls">) {
     this.root.scale.set(W / VIEW_W);
     this.root.addChild(new Sprite(tex("bg:siege", () => backdrop("siege"))));

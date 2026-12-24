@@ -25,7 +25,7 @@ export class Inn implements Scene {
   private cam = { x: VIEW_W / 2, y: VIEW_H / 2, z: 1 };
   private view: InnView;
   private clock = 0;
-  private quiet = calm();
+  private get quiet() { return calm(); }
   constructor(view: InnView, you: Who) {
     this.view = view;
     this.root.scale.set(W / VIEW_W);
