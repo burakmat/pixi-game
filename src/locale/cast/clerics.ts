@@ -35,7 +35,7 @@ export const clerics: Record<string, CastText> = {
     battle: ["On my stroke.", "Come in out of the fog!", "Up. I have not rung for you."],
     fear: "Maud is afraid of fog. She is afraid that they are all still walking, and that they are waiting for the next stroke.",
     epilogue: "Maud went back to Saint Orrin's and lives at the foot of the tower. On foggy days she stands at the gate and calls out across the moor herself. She asks each one for a name before she lets them by.",
-    lost: "It took two people to carry Maud's clapper home. It hangs over the bar. When a door slams it gives out a note, very low, and the whole room waits for it to finish.",
+    lost: "Somebody remembered that it is six strokes for a woman. There was no bell, so the smith used the anvil. Nobody moved until the last one had stopped.",
   },
   leof: {
     story: "\"Friend, that is a bad knee, and I can tell you so from here,\" calls the man at the end of the bar. Then he shuts his mouth as if it had burned him. His coat is sewn with rows of little pockets, and all but one are empty. He puts down a coin for his beer, considers it, and puts down a second. \"In case anybody is counting,\" he says, with a glance at the ceiling.",
@@ -105,7 +105,7 @@ export const clerics: Record<string, CastText> = {
     barks: ["Sit. Boots off. When did you last eat?", "You came early, I would say. You have the look.", "Boil that cloth, child. Now boil it again.", "No letters before breakfast, thank you.", "Cold hands, your Aeris. I told her to eat something.", "Three hundred, and they all have your cough."],
     late: ["Eat. Nobody holds a door on an empty stomach.", "I bring them in. I will not stand here and see you out."],
     battle: ["Get behind me, child.", "Breathe! Breathe, I said!", "None of that. Open your eyes."],
-    fear: "Kelda is afraid of a letter. She has not had it yet. She knows which knot it is.",
+    fear: "Kelda is afraid that somebody is calling for her, a long way off, and that she has said, at first light.",
     epilogue: "Kelda opened a house for mothers on the King's Road, with a red door and too many blankets. The string goes five times round her wrist now. When she is sent for, she puts down whatever is in her hands and goes.",
     lost: "The string was still on Kelda's wrist when she came home. Five grown people sat up all night over it with one candle, and added a knot at the end for her. It is a bad knot. It has held.",
   },

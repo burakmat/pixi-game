@@ -88,7 +88,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
   return (
     <div className={`veil story ${id.startsWith("wish") ? "wish" : ""}`}>
       {delve && <Stairs p={delve} />}
-      <section className={`letter ${body.length + words.c.length * 70 + body.split("\n\n").length * 40 > 980 ? "long" : ""}`} role="dialog" aria-modal="true" aria-label={words.title} ref={ref} tabIndex={-1}>
+      <section className={`letter ${body.length + words.c.length * 70 + body.split("\n\n").length * 40 > 900 ? "long" : ""}`} role="dialog" aria-modal="true" aria-label={words.title} ref={ref} tabIndex={-1}>
         <div className="cast">
           {faces.map((k) => <figure key={k}><Portrait a={COMPANY[k]} size={faces.length > 1 ? 6 : 8} /><figcaption>{COMPANY[k].name}</figcaption></figure>)}
           {id === "oneTable" && <div className="pair">{(["kirel", "braneth", "mavren"] as const).map((k) => <Portrait key={k} a={COMPANY[k]} size={2.65} />)}</div>}

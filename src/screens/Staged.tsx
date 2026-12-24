@@ -170,6 +170,7 @@ function InTheYard({ g, r }: Told) {
 /** One paragraph at a time, with everybody's head back. */
 function Star({ g, r, id, n }: Told & { id: "starsOut" | "twelfth"; n: 1 | 12 }) {
   const parts = (raw(`events.${id}`) as Words).text.split("\n\n");
+  parts.push([parts.pop()!, ...echoes(g, id)].join("\n\n"));
   const [at, setAt] = useState(r ? parts.length - 1 : 0);
   const scene = useVigil({ k: "star", n, hills: beacons(g) });
   useEffect(() => { scene.current?.fall(n); }, []);

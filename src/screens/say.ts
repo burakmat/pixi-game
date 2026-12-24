@@ -1,5 +1,6 @@
 import { MOVES, type Effect } from "../content/moves";
 import { cap, low, raw, t } from "../locale";
+import { isRaised } from "../rules/story";
 import type { Game, Mods } from "../rules/types";
 
 /** Words written from numbers, so that no text can promise what the rules do not keep. */
@@ -64,5 +65,11 @@ export function modLines(mods: Mods): string[] {
 /** What a scene adds for somebody who has done a certain thing before it. */
 export const echoes = (g: Game, id: string): string[] =>
   Object.entries((raw(`story.echo.${id}`) as Record<string, string> | undefined) ?? {})
-    .filter(([k]) => (k.startsWith("no:") ? !g.flags[k.slice(3)] : k === "orrin" ? g.roster.some((a) => a.name === "Orrin") : g.flags[k]))
+    .filter(([k]) => {
+      if (k.startsWith("no:")) return !g.flags[k.slice(3)];
+      if (k === "orrin") return g.roster.some((a) => a.name === "Orrin" && !a.questId);
+      // Somebody who is in the house and still themselves, and, with a number, how their own story ended.
+      const [, who, end] = /^cast:(\w+)(?:\.(\d))?$/.exec(k) ?? [];
+      return who ? g.roster.some((a) => a.cast === who && !a.questId && a.corruption < 100 && !isRaised(a)) && (!end || g.flags[`end:${who}`] === +end) : g.flags[k];
+    })
     .map(([, line]) => line);

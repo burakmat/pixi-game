@@ -23,10 +23,10 @@ export const mages: Record<string, CastText> = {
     quest: "Okulun iki kapısı",
     end: {
       title: "Kapıların öteki yüzü",
-      text: "Hırsızlar iki kapıyı da sehpalara yatırmış, parçalamaya hazırlanmış. Sabine ilkini tek başına çeviriyor. İç yüzü yanmış, dümdüz olmuş. Eldivenini çıkarıp parmaklarını üstünde gezdiriyor, aşağılarda, bir çocuğun yetişeceği yerde. \"Kimse tırmalamamış,\" diyor. \"Kolu deneyen bile olmamış.\" Arkasında, külün içinde, sıraların demir iskeletleri duruyor. Hepsi bu yana çevrilmiş.",
+      text: "Hırsızlar iki kapıyı da sehpalara yatırmış, parçalamaya hazırlanmış. Sabine ilkini tek başına çeviriyor. İç yüzü yanmış, dümdüz olmuş. Eldivenini çıkarıp parmaklarını üstünde gezdiriyor, aşağılarda, bir çocuğun yetişeceği yerde. \"Kimse tırmalamamış,\" diyor. \"Kolu deneyen bile olmamış.\" Arkasında, külün içinde, yatakların demir iskeletleri duruyor. Hepsi bu yana çevrilmiş.",
       c: [
         ["Yoklama bitene kadar yanında kal", "Adları ezbere biliyor, her birinden sonra biraz bekliyor. Sonra anahtarını kilide sokup orada bırakıyor. Yolda bir mil gitmeden paltosunun düğmelerini çözüyor."],
-        ["Artık bittiğini söyle", "\"Karşısına oturmuşlar,\" diyor Sabine. \"Her ne idiyse, karşısına geçip oturmuşlar.\" İki kapıyı da yattıkları yerde kilitliyor, anahtarı bırakmıyor. O günden sonra elleri hiç titremiyor. Isınmıyor da."],
+        ["İskeletleri say, ona söyle", "Yirmi dört tane. \"Ona yatak getirmişler,\" diyor Sabine. \"Sandık odasından. Altı çocuk anca taşır.\" İki kapıyı da yattıkları yerde kilitliyor, anahtarı bırakmıyor. O günden sonra elleri hiç titremiyor. Isınmıyor da."],
       ],
     },
     barks: ["Ateşe yaklaşın. Hepiniz.", "Herkes bu kadar mı? Adınızı söyleyin.", "Bir nefes fazla duyuyorum.", "Sonbahardan beri üçüncü çift eldivenim.", "Kapı dediğiniz dışarı açılmalı. Unutmayın.", "Soğuğu içeri kim aldı? Biri aldı."],
@@ -133,7 +133,7 @@ export const mages: Record<string, CastText> = {
       title: "Kapının yanında üç çivi",
       text: "Haydutlar sandalyeleri yakmış. Ulric yumruğunun yanıyla kapağa vuruyor, baca çekmeye başlıyor. Sonra kapının yanında kalıyor. Duvarda üç çivi var, üçü de boş, üçü de eski, kalın bir tozla kaplı. \"Paltom burada asılıydı. Demek almış,\" diyor. \"Feneri de.\" Üçüncü çivi alçakta, çocuk boyunda. \"Oğlanın eldivenleri. O kış, kaybolalı iki yıl olmuştu.\" Başparmağını çivinin üstüne koyuyor. \"Eldivenlerini ne yapacaktı ki?\"",
       c: [
-        ["Adlarını sor", "\"Anneth,\" diyor Ulric. \"Bir de Tobin.\" Bir daha söylüyor, daha yüksek, merdivenden yukarı. Çıkmadan, buraya ilk gelecek olan için ocağa odun diziyor, kendi paltosunu da birinci çiviye asıyor."],
+        ["Adlarını sor", "\"Anneth,\" diyor Ulric. \"Bir de Hob.\" Bir daha söylüyor, daha yüksek, merdivenden yukarı. Çıkmadan, buraya ilk gelecek olan için ocağa odun diziyor, kendi paltosunu da birinci çiviye asıyor."],
         ["Gel artık, de", "\"Uyanıktım hancı,\" diyor. \"Yazdır bunu bir yere.\" Künyeyi bütün yol avucunda sıkıyor. Artık hiçbir şeyi unutmuyor. Onu gafil avlamak zorlaştı, yanında oturmak da."],
       ],
     },

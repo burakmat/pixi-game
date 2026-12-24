@@ -9,7 +9,7 @@ export const warriors: Record<string, CastText> = {
       text: "\"Report, landlord,\" says Halla. It is past midnight, and she is at attention. \"Harrow Keep, longest night. Gate shut at dusk. Snow from the north. Gate opened at second bell, from the inside, by the captain.\" She waits, looking at the wall over your head. \"That is where people generally leave the room.\"",
       c: [
         ["Ask her to go on", "She had not prepared any more of it. \"It was snowing,\" she says. \"There were children outside. Seven. No hats.\" She stops there, and thanks you for your time."],
-        ["Ask how many were lost", "\"Sixty-two.\" She has them by barrack room, with their ages, and she gives you every one. The candle is a stub when she has finished. You had asked for a number."],
+        ["Ask how many were lost", "\"Eighty-four.\" She has them by barrack room, with their ages, and she gives you every one. The candle is a stub when she has finished. You had asked for a number."],
       ],
     },
     ask: {
@@ -34,7 +34,7 @@ export const warriors: Record<string, CastText> = {
     battle: ["Close up. Shields. Hold.", "This one stays shut.", "One down. Close the gap."],
     fear: "Halla Dorn is afraid that it will snow, and they will be at the gate, and she will go down. She is more afraid that she will not.",
     epilogue: "Halla Dorn keeps the night book at a hall with a stout door. Beside each date she puts the hour, the weather, and who was let in. The last column is the long one.",
-    lost: "The key to Harrow Keep came back without her. It hangs beside the door now. Whoever has the night watch carries it, though there is nothing left that it opens.",
+    lost: "The key to Harrow Keep hangs beside the door now. Whoever has the night watch carries it, though there is nothing left that it opens. It is signed for, with the hour.",
   },
   torga: {
     story: "The mud on her boots is three different colours. Where another guest would lean a sword she has leaned a spade, and she runs her eye over you once, from your crown to your heels. \"You would want a long one,\" says Torga. \"Do not mind me, my dear. Habit.\"",
@@ -68,7 +68,7 @@ export const warriors: Record<string, CastText> = {
     barks: ["Clay under this hall. It will hold.", "You sleep nice and straight, my dear. It helps.", "Frost is two feet down by now.", "Thirty-eight farms, and not one body to bury.", "I dug one this morning. Only a small one.", "Wipe that spade before you put it back."],
     late: ["The digging is done. I did enough for everyone.", "I have kept you the dry corner, my dear."],
     battle: ["Soft ground. Good.", "In you go.", "I will see to you after."],
-    fear: "There is a grave at Dunmere with nobody in it. Torga is afraid that somebody else will get there first.",
+    fear: "Torga is afraid that she will be the last again, and that nobody will be left who can dig.",
     epilogue: "Torga went back to Dunmere and mended the graveyard wall. There are nine houses there again, on the dry side, and smoke from most of them. She has shown them where not to put the well.",
     lost: "The earth was like iron, and nobody at the guild had ever dug in frost. It took them two days, with her spade. They made sure to get the corners square.",
   },
@@ -106,7 +106,7 @@ export const warriors: Record<string, CastText> = {
     battle: ["You know me. So run.", "Take it out of my skin.", "It should have been me."],
     fear: "Krusk is afraid of doors that open inward. He goes round the house in the night and pushes every one of them.",
     epilogue: "The mill at Sallow Ford has four doors, and Krusk hung every one of them. None has a lock. He used to eat outside with the carters. Somebody always came out to ask him in, and this year he went.",
-    lost: "There was an iron door pin in Krusk's fist, and they could not get it open to take it from him. Those who knew what it was did not say. They buried it with him.",
+    lost: "Krusk had never liked to be under a roof. They buried him in the open, with his face to the road. That night somebody went round the house and pushed every door, to see that it opened.",
   },
   edmund: {
     story: "\"Vane,\" he says, a moment late, like a man feeling for a step in the dark. \"Edmund Vane. How do you do.\" The armour is very fine, and it was made for somebody broader. He has packed the shoulders with a folded scarf, and he is hoping that you will be kind enough not to mention it.",
@@ -173,7 +173,7 @@ export const warriors: Record<string, CastText> = {
         ["Say that somebody must still guard the road", "\"Yes,\" says Vaelis. \"I had thought so.\" They cover the two with the clean cloaks and pin all three clasps to their own. They walk home faster than they came, having three beats to cover."],
       ],
     },
-    barks: ["There were more lights on this road in June.", "Has it come by? No. It is early yet.", "Good evening, Anselm. No. Forgive me.", "They have moved the river since I last looked.", "I swept the step. It will be tired.", "Which king is it at present?"],
+    barks: ["There were more lights on this road in June.", "Nobody has come by. I only like to look.", "Good evening, Anselm. No. Forgive me.", "They have moved the river since I last looked.", "I swept the step. Somebody is always tired.", "Which king is it at present?"],
     late: ["It is growing dark. It cannot be much longer.", "Someone is on the road. I ought to know that walk."],
     battle: ["Halt. Who walks here?", "You will turn back now.", "Their name. Quickly, tell me."],
     fear: "Vaelis is afraid that the one they are waiting for has come by already, and that they did not know the walk.",

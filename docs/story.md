@@ -148,7 +148,7 @@ the Crown's list: each has a piece, and in the ninth month they are on one table
 | 77 | The last evening. | |
 | 78 | The Long Night. | |
 
-A scene can end on one more line for somebody who has done a certain thing before it (`echo` in the locale): it is how having told her, or not, goes on being felt between 23 and 68.
+A scene can end on one more line for somebody who has done a certain thing before it (`echo` in the locale): it is how having told her, or not, goes on being felt between 23 and 68. `cast:<id>` is somebody who is in the house, and `cast:<id>.1` or `.2` how their own story ended.
 
 A month's quest stays on the board until it is done. The story does not wait for it. What only a beaten boss could tell (the paper of the Candidate, the one word,
 the last verse, the count of the days, bringing her home) is told on the night that boss falls, and every other scene has to make sense if it never did.
@@ -205,7 +205,7 @@ way of fighting. None of them knows the truth, but several hold a piece. At nigh
 - **Yorick**, human, he. A brother who left his order the night they drew lots over who would go outside. He had marked the straws.
 
 **Rogues**
-- **Corin Vale**, human, he. Trapper. The only one who lived through the last farm in the Vale. He knows what came to the door, and it was his father.
+- **Corin Vale**, human, he. Trapper. Believes that he is the only one who lived through the last farm in the Vale. The smallest of the eleven did too, and will not come out of the wood. He knows what came to the door, and it was his father.
 - **Joss**, human, they. Found a grave in Thornwood with their own name on it, freshly dug, and flowers. Has been running from the date.
 - **Sylvar**, elf, he. A killer with one contract left. The name on it is the keeper's: yours.
 - **Norri**, dwarf, she. Tunnel thief, nine days under a fallen roof with three friends. Came out alone and well fed.

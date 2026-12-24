@@ -841,7 +841,7 @@ input[type="range"]::-moz-range-thumb { width: 1rem; height: 1.6rem; border: 0; 
   .tells h3 { font-size: 2rem; }
   .tells .prose { font-size: 1.12rem; line-height: 1.25; }
   .tells .gifts, .who .gifts { font-size: .9rem; }
-  .vigil .telling-line { top: 52%; width: 48rem; margin-left: -24rem; } .inside .telling-line { top: 5%; width: 44rem; margin-left: -22rem; } .chapter .telling-line, .finale .telling-line { top: 46%; gap: .4rem; }
+  .vigil .telling-line { top: 52%; width: 45rem; margin-left: -22.5rem; } .inside .telling-line { top: 5%; width: 44rem; margin-left: -22rem; } .chapter .telling-line, .finale .telling-line { top: 46%; gap: .4rem; }
   .finale .telling-line, .f-shared .telling-line, .f-loosed .telling-line { top: 40%; width: 58rem; margin-left: -29rem; }
   .vigil p.telling-line, .chapter .prose { font-size: 1.4rem; } .finale .prose { font-size: 1.22rem; line-height: 1.32; }
   .vigil div.prose.telling-line { font-size: 1.35rem; }

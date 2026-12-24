@@ -35,7 +35,7 @@ export const clerics: Record<string, CastText> = {
     battle: ["Vuruşumla beraber.", "Sisten çıkın, içeri gelin!", "Kalk. Çanını çalmadım daha."],
     fear: "Maud sisten korkuyor. Hepsi hâlâ yürüyor, bir sonraki vuruşu bekliyor diye korkuyor.",
     epilogue: "Maud Aziz Orrin'e döndü, kulenin dibinde oturuyor. Sisli günlerde bahçe kapısında durup kıra doğru kendi sesiyle sesleniyor. Gelenin adını sormadan kimseyi geçirmiyor.",
-    lost: "Maud'un tokmağını eve iki kişi taşıdı. Tezgâhın üstünde asılı. Bir kapı çarpınca ses veriyor, çok pes. Bütün oda bitmesini bekliyor.",
+    lost: "Kadına altı vuruştur, biri hatırladı. Çan yoktu, demirci örse vurdu. Sonuncusunun sesi kesilene kadar kimse kımıldamadı.",
   },
   leof: {
     story: "\"Dostum, sizin o diz kötü, ta buradan belli,\" diye sesleniyor tezgâhın ucundaki adam. Sonra dili yanmış gibi ağzını kapatıyor. Paltosuna sıra sıra küçük cepler dikilmiş, biri hariç hepsi boş. Birasına bir metelik koyuyor, düşünüyor, bir tane daha koyuyor. \"Sayan vardır belki,\" diyor, gözü tavanda.",
@@ -105,7 +105,7 @@ export const clerics: Record<string, CastText> = {
     barks: ["Otur. Çizmeleri çıkar. En son ne zaman yedin?", "Sen erken doğmuşsun. Halinden belli.", "O bezi kaynat yavrum. Şimdi bir daha kaynat.", "Kahvaltıdan önce mektup istemem, sağ ol.", "Aeris'in elleri buz gibi. Bir şeyler ye, dedim.", "Üç yüz çocuk, hepsi de senin gibi öksürür."],
     late: ["Ye. Aç karnına kapı tutulmaz.", "Ben dünyaya getiririm. Gidişinizi seyretmem."],
     battle: ["Arkama geç yavrum.", "Nefes al! Nefes al dedim!", "Yok öyle şey. Aç gözünü."],
-    fear: "Kelda bir mektuptan korkuyor. Daha gelmedi. Hangi düğüm olduğunu biliyor.",
+    fear: "Kelda, uzakta biri onu çağırıyor da o, gün ağarsın, demiş diye korkuyor.",
     epilogue: "Kelda Kral Yolu'nda anneler için bir ev açtı, kapısı kırmızı, battaniyesi gereğinden çok. İp artık bileğini beş kez dolanıyor. Çağırdıklarında elinde ne varsa bırakıp gidiyor.",
     lost: "Kelda eve döndüğünde ip hâlâ bileğindeydi. Beş koca insan bir mumla sabaha kadar başında oturdu, ucuna onun için bir düğüm ekledi. Kötü bir düğüm. Çözülmedi.",
   },

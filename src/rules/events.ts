@@ -186,6 +186,8 @@ export function resolveEvent(g: Game, index: number): EventResult | undefined {
     g.flags[`clue:${id}`] = g.day;
     result.changes.push({ k: "clue", id });
   }
+  // How their own story ended is remembered, for one line on another night.
+  if (p.event.endsWith("End")) g.flags[`end:${p.event.slice(0, -3)}`] = index + 1;
   // "Not now" is not "no". They will find another evening.
   if (p.event.endsWith("Ask") && index === 1) {
     g.seen = g.seen.filter((x) => x !== p.event);

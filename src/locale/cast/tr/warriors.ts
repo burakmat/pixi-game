@@ -9,7 +9,7 @@ export const warriors: Record<string, CastText> = {
       text: "\"Rapor veriyorum, hancı,\" diyor Halla. Gece yarısı geçmiş, o hazır olda. \"Harrow Kalesi, en uzun gece. Kapı alacakaranlıkta kapatıldı. Kar kuzeyden. Kapı ikinci çanda açıldı, içeriden, kapı komutanı tarafından.\" Bekliyor, senin başının üstünden duvara bakıyor. \"Millet genelde burada kalkıp gider.\"",
       c: [
         ["Devam etmesini iste", "Gerisini hazırlamamış. \"Kar yağıyordu,\" diyor. \"Dışarıda çocuklar vardı. Yedi tane. Başları açıktı.\" Orada duruyor, vakit ayırdığın için teşekkür ediyor."],
-        ["Kaç kişinin öldüğünü sor", "\"Altmış iki.\" Koğuş koğuş biliyor, yaşlarıyla. Hepsini tek tek sayıyor. Bitirdiğinde mumdan bir parmak kalmış. Sen yalnızca bir sayı sormuştun."],
+        ["Kaç kişinin öldüğünü sor", "\"Seksen dört.\" Koğuş koğuş biliyor, yaşlarıyla. Hepsini tek tek sayıyor. Bitirdiğinde mumdan bir parmak kalmış. Sen yalnızca bir sayı sormuştun."],
       ],
     },
     ask: {
@@ -34,7 +34,7 @@ export const warriors: Record<string, CastText> = {
     battle: ["Sıklaş. Kalkanlar. Dayan.", "Bu kapı kapalı kalacak.", "Bir eksik. Boşluğu kapat."],
     fear: "Halla Dorn kar yağacak, kapıya gelecekler, ben de aşağı ineceğim diye korkuyor. İnmemekten daha çok korkuyor.",
     epilogue: "Halla Dorn, kapısı sağlam bir konakta gece defterini tutuyor. Her tarihin yanına saati, havayı ve içeri kimin alındığını yazıyor. En uzun sütun sonuncusu.",
-    lost: "Harrow Kalesi'nin anahtarı onsuz döndü. Şimdi kapının yanında asılı. Açtığı hiçbir şey kalmadı, yine de gece nöbeti kimdeyse anahtarı o taşıyor.",
+    lost: "Harrow Kalesi'nin anahtarı şimdi kapının yanında asılı. Açtığı hiçbir şey kalmadı, yine de gece nöbeti kimdeyse o taşıyor. Saatiyle, imza karşılığı.",
   },
   torga: {
     story: "Çizmelerinde üç ayrı renk çamur var. Başka bir misafirin kılıcını dayayacağı yere kürek dayamış. Seni bir kere, tepeden tırnağa süzüyor. \"Sana uzunundan lazım,\" diyor Torga. \"Sen bana bakma kuzum. Alışkanlık.\"",
@@ -68,7 +68,7 @@ export const warriors: Record<string, CastText> = {
     barks: ["Bu konağın altı kil. Çökmez.", "Ne güzel dümdüz uyuyorsun kuzum. İşi kolaylaştırır.", "Don üç karış inmiştir şimdiye.", "Otuz sekiz çiftlik, gömecek tek ceset yok.", "Bu sabah bir tane kazdım. Küçük bir şey.", "O küreği yerine koymadan sil."],
     late: ["Kazma işi bitti. Herkese yetecek kadar kazdım.", "Kuru köşeyi sana ayırdım kuzum."],
     battle: ["Toprak yumuşak. İyi.", "Hadi, içeri.", "Seninle sonra ilgilenirim."],
-    fear: "Dunmere'de içi boş bir mezar var. Torga oraya önce başkası girer diye korkuyor.",
+    fear: "Torga yine sona kalmaktan korkuyor. Kazmayı bilen kimse kalmaz diye korkuyor.",
     epilogue: "Torga Dunmere'e döndü, mezarlığın duvarını onardı. Orada yine dokuz ev var, kuru tarafta, çoğunun bacası tütüyor. Kuyunun nereye açılmayacağını onlara o gösterdi.",
     lost: "Toprak demir gibiydi, loncada don vurmuş toprağı kazmış kimse yoktu. Onun küreğiyle iki gün uğraştılar. Köşelerin düzgün olmasına dikkat ettiler.",
   },
@@ -106,7 +106,7 @@ export const warriors: Record<string, CastText> = {
     battle: ["Beni tanıyorsun. Kaç.", "Acısını benden çıkar.", "Ben olmalıydım."],
     fear: "Krusk içeri açılan kapılardan korkuyor. Gece evi dolaşıp her birini eliyle itiyor.",
     epilogue: "Sallow Ford'daki değirmenin dört kapısı var, dördünü de Krusk taktı. Hiçbirinde kilit yok. Eskiden yemeğini dışarıda, arabacılarla yerdi. Her seferinde biri çıkıp onu içeri çağırırdı. Bu yıl girdi.",
-    lost: "Krusk'un yumruğunda demir bir kapı kaması vardı, elini açıp alamadılar. Ne olduğunu bilenler söylemedi. Onunla birlikte gömdüler.",
+    lost: "Krusk çatı altını sevmezdi. Onu açıklığa gömdüler, yüzü yola dönük. O gece biri evi dolaştı, her kapıyı eliyle itti, açılıyor mu diye.",
   },
   edmund: {
     story: "\"Vane,\" diyor, bir an geç, karanlıkta basamak arayan biri gibi. \"Edmund Vane. Memnun oldum efendim.\" Zırhı pek güzel, ama daha geniş biri için yapılmış. Omuzlarına katlanmış bir atkı doldurmuş. Nezaket gösterip lafını etmeyeceğini umuyor.",
@@ -173,7 +173,7 @@ export const warriors: Record<string, CastText> = {
         ["Yolu yine birinin beklemesi gerek, de", "\"Evet,\" diyor Vaelis. \"Ben de öyle düşünmüştüm.\" İkisinin üstünü temiz pelerinlerle örtüyor, üç tokayı da kendi pelerinine takıyor. Dönüşte geldiğinden hızlı yürüyor. Artık üç kişilik yolu var."],
       ],
     },
-    barks: ["Haziranda bu yolda daha çok ışık vardı.", "Buradan geçti mi? Yok. Daha erken.", "İyi akşamlar, Anselm. Yok. Bağışla.", "Son baktığımdan beri nehrin yerini değiştirmişler.", "Eşiği süpürdüm. Yorgun gelir.", "Şimdi hangi kral var?"],
+    barks: ["Haziranda bu yolda daha çok ışık vardı.", "Geçen olmadı. Bakmak hoşuma gidiyor, o kadar.", "İyi akşamlar, Anselm. Yok. Bağışla.", "Son baktığımdan beri nehrin yerini değiştirmişler.", "Eşiği süpürdüm. Yorgun gelen hep olur.", "Şimdi hangi kral var?"],
     late: ["Hava kararıyor. Artık fazla gecikmez.", "Yolda biri var. Bu yürüyüşü tanımam gerekir."],
     battle: ["Dur. Kim var orada?", "Şimdi geri döneceksin.", "Adı neydi? Çabuk, söyle."],
     fear: "Vaelis, beklediğim çoktan geçti de yürüyüşünü tanıyamadım diye korkuyor.",

@@ -23,10 +23,10 @@ export const mages: Record<string, CastText> = {
     quest: "Both doors of the school",
     end: {
       title: "The other side of the doors",
-      text: "The thieves had laid both doors across trestles, ready to be broken up. Sabine turns the first one over by herself. The inside is burned smooth. She takes off a glove and goes over it with her fingers, low down, where a child would reach. \"Nobody scratched at it,\" she says. \"Nobody even tried the handle.\" Behind her, in the ash, are the iron frames of the benches. Every one has been turned to face this way.",
+      text: "The thieves had laid both doors across trestles, ready to be broken up. Sabine turns the first one over by herself. The inside is burned smooth. She takes off a glove and goes over it with her fingers, low down, where a child would reach. \"Nobody scratched at it,\" she says. \"Nobody even tried the handle.\" Behind her, in the ash, are the iron frames of the beds. Every one has been turned to face this way.",
       c: [
         ["Stay while she calls the register", "She has it by heart, and she waits a moment after each name. Then she puts her key into the lock and leaves it there. A mile down the road she unbuttons her coat."],
-        ["Tell her it is finished", "\"They sat down for it,\" says Sabine. \"Whatever it was, they sat down for it.\" She locks both doors where they lie, and keeps the key. Her hands are very steady after that, and no warmer."],
+        ["Count the frames, and tell her", "There are twenty-four. \"They fetched it a bed,\" says Sabine. \"From the box room. It must have taken six of them.\" She locks both doors where they lie, and keeps the key. Her hands are very steady after that, and no warmer."],
       ],
     },
     barks: ["Sit nearer the fire. All of you.", "Is that everybody? Say your names.", "I can hear one too many breathing.", "My third pair of gloves since autumn.", "A door should open outward. Remember that.", "Who let the cold in? Somebody did."],
@@ -133,7 +133,7 @@ export const mages: Record<string, CastText> = {
       title: "Three nails by the door",
       text: "The bandits have burned the chairs. Ulric hits the damper with the side of his fist, and the chimney draws. Then he stops by the door, where there are three nails in the wall, all bare, all thick with old dust. \"My coat hung there. She took it, then,\" he says. \"And the lantern.\" The third nail is set low, for a child. \"The boy's mittens. He had been lost two winters by that time.\" He puts his thumb on it. \"What would she want with his mittens?\"",
       c: [
-        ["Ask him what they were called", "\"Anneth,\" says Ulric. \"And Tobin.\" He says it again, louder, up the stairs. Before you go he lays a fire for whoever comes next, and hangs his own coat on the first nail."],
+        ["Ask him what they were called", "\"Anneth,\" says Ulric. \"And Hob.\" He says it again, louder, up the stairs. Before you go he lays a fire for whoever comes next, and hangs his own coat on the first nail."],
         ["Tell him to come away", "\"I was awake, landlord,\" he says. \"Have that written down somewhere.\" He holds the tag in his fist the whole way back. He has stopped forgetting things. It makes him hard to surprise, and hard to sit with."],
       ],
     },

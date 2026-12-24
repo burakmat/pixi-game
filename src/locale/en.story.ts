@@ -308,9 +308,20 @@ export const story = {
   /** What a scene says at the end of itself, to somebody who has done a certain thing (or, with no:, has not). Read by `echoes` in screens/say.ts. */
   echo: {
     oneTable: { "told": "You are not to know it without me, she had said. You can hear the bucket going down. You stay where you are." },
-    aerisWindow: { "told": "\"I told you that you had said my name, that night,\" says Aeris. \"I do not think that it was my name.\"" },
-    supperForTwo: { "told": "\"Do the others eat?\" says Aeris. \"You have met more of them than I have.\"", "no:told": "This would be the place to say it. You have had it in your mouth since Thornwood. \"It has gone cold,\" you say." },
+    aerisWindow: { "told": "\"I told you that you had said my name, up there,\" says Aeris. \"I do not think that it was my name.\"" },
+    supperForTwo: { "told": "\"I keep waiting to be hungry,\" says Aeris. \"I thought that it would come back.\"", "no:told": "This would be the place to say it. You have had it in your mouth since Thornwood. \"It has gone cold,\" you say." },
     greatTable: { "lampTold": "The abbot has come in by the kitchen. Nobody has got up for him.", "lampKept": "The abbot has your ember with him, in a jar, under his coat. He has not shown it to anybody.", "sentBack": "Behind the marshal's chair stands a new suit of white armour, with the visor shut. Its hands are very small.", "orrin": "Orrin is carrying the soup round. The marshal thanks him, and does not know which one he is." },
+    household: { "cast:corin": "Corin has come to the door without his coat. \"That is the next farm down,\" he says. \"They thought that they were the last one. So did we.\"", "cast:elowen.2": "Behind them on the road a nail clicks on a stone. \"Not that one,\" says Elowen. \"He is with me.\"" },
+    twelfth: { "cast:vaelis.1": "Vaelis has taken the lantern down to the gate again. You had told them that it was over. They look at you, and at the light on the snow, and they put the lantern out.", "cast:vaelis.2": "At the gate Vaelis has turned round. They look at you for a long time, and then they put the lantern out." },
+    starsOut: { "cast:yorick.1": "\"We could draw for who goes first,\" says somebody. \"No,\" says Yorick, and he tells them why. It takes him two sentences now.", "cast:yorick.2": "\"We could draw for who goes first,\" says somebody. Yorick already has his boots on." },
+    lastEvening: { "cast:holga": "Holga dries her hand on her apron, and holds it out to Aeris. It is the first time. Aeris takes it. Neither of them lets go at once.", "cast:sylvar.1": "Sylvar has put an apple by you, peeled in one long piece. There is no paper with it.", "cast:sylvar.2": "Sylvar lays a folded paper by you, and his knife on top of it. \"It falls due tomorrow, landlord,\" he says. \"I shall be late.\"" },
+    candidate: { "cast:vola": "\"Thirteen years,\" says Vola, on her fingers. \"I drove a closed coach that spring. I asked what was in it. The Ledger said, the balance.\"" },
+    lastVerse: { "cast:ithil": "\"She has it now,\" says the voice that is not Ithil's. \"I need not keep it.\" That night Ithil does not tie the scarf." },
+    thirteenthLamp: { "cast:maud": "\"You have our ringer,\" says the old brother. \"Tell her that we have never hung another bell.\"" },
+    shauthaAsk: { "cast:krusk": "\"He threw them for the mill,\" says Krusk, from the far end of the room. \"They said yes.\"" },
+    tamsinConfide: { "cast:hodur": "Downstairs, at the north door, Hodur is talking. \"No, ma'am,\" he says. \"Not his sister.\"" },
+    yorickConfide: { "cast:vaelis": "By the door Vaelis has lifted their head. \"He asked me if it was far,\" they say." },
+    ulricAsk: { "cast:corin": "\"She kept the pie crusts for us,\" says Corin, who never speaks first. \"At the kitchen door.\" Ulric asks him what she looked like, as if it were only politeness." },
   } as Record<string, Record<string, string>>,
   /** What the house is afraid of, said into the dark while the day turns. You can hear it. You have never told anybody. */
   murmur: {
