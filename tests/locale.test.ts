@@ -10,7 +10,7 @@ import { moveDoes } from "../src/screens/say";
 import { EVENTS } from "../src/content/events";
 import { AFFIXES, BANNERS, ITEMS } from "../src/content/items";
 import { CAST } from "../src/content/cast";
-import { ANSWERS, CLUES, DOORS } from "../src/content/story";
+import { ANSWERS, CLUES, DOORS, TRAIL } from "../src/content/story";
 import { SKILLS, TRAITS } from "../src/content/people";
 import { GOAL_KEYS, goalOf } from "../src/content/goals";
 import { MONTHS } from "../src/content/guild";
@@ -41,7 +41,7 @@ describe("text", () => {
     for (const k of ["given", "risen", "shared", "loosed"]) (has(`story.end.${k}`), has(`story.unseen.${k}`), has(`story.fate.you.${k}`));
     for (const r of Object.keys(REGIONS)) expect(list(`quest.${r}`).length).toBe(REGIONS[r as keyof typeof REGIONS].titles);
     DOORS.forEach((k) => has(`door.${k}`));
-    CLUES.forEach((k) => has(`story.question.clue.${k}`));
+    [...CLUES, ...TRAIL].forEach((k) => has(`story.question.clue.${k}`));
     ANSWERS.forEach((k) => has(`story.question.options.${k}`));
   });
   it("says what a fight is about, and what the thing in the middle of it is called", () => {

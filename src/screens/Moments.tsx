@@ -82,7 +82,10 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
     id === "emptyPlace" && other && say(words.text),
     id === "lastEvening" && g.flags.knewHer && t(`story.two.evening.${g.flags.knewHer > 0 ? "knew" : "wrong"}`),
     id === "lastEvening" && (g.flags.ate || g.flags.leftIt) && t(`story.supper.${g.flags.ate ? "ate" : "leftIt"}`),
+    id === "greatTable" && g.flags.lampTold && t("story.lampTold"),
+    id === "greatTable" && g.flags.lampKept && t("story.lampKept"),
     id === "greatTable" && g.flags.sentBack && t("story.newArmour"),
+    id === "greatTable" && g.roster.some((a) => a.name === "Orrin") && t("story.soup"),
   ].filter(Boolean).join("\n\n");
   return (
     <div className={`veil story ${id.startsWith("wish") ? "wish" : ""}`}>

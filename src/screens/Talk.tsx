@@ -8,7 +8,7 @@ import { rankOf } from "../rules/company";
 import { sitWith } from "../rules/days";
 import { canSit, keeperOf, learnFrom, lessonOf, TEACH_AT } from "../rules/keeper";
 import { derive, maxHp } from "../rules/people";
-import { isOpen } from "../rules/story";
+import { hasClue, isOpen } from "../rules/story";
 import type { Adventurer, Game } from "../rules/types";
 import { goalText } from "./Hud";
 import { Bar, Button, face, Icon, MoveText, moveName, Portrait, Tip, useKeys, what } from "./ui";
@@ -76,7 +76,7 @@ function Person({ g, a }: { g: Game; a: Adventurer }) {
 
 /** Somebody you have known for a long time. They do not need to be won over, only asked. */
 function Friend({ g, id }: { g: Game; id: StaffId }) {
-  const words = raw(`companyTalk.${id}`) as { about: [string, string]; night: string; own: [string, string] };
+  const words = raw(`companyTalk.${id}`) as { about: [string, string]; night: string; own: [string, string]; paid?: [string, string, string]; late?: string };
   const [said, say] = useState(() => any(`companyTalk.${id}.greet`));
   const n = rankOf(g, id);
   const asks: Ask[] = [
@@ -84,7 +84,8 @@ function Friend({ g, id }: { g: Game; id: StaffId }) {
     ...(id === "kirel" ? [{ label: t("chat.friend.goal"), icon: "ember", go: () => goalText(g) }] : []),
     { label: t("chat.friend.work"), note: t(`staff.who.${id}`), go: () => t(`staff.does.${id}.${n}`) },
     { label: words.own[0], go: () => words.own[1] },
-    { label: t("chat.friend.night"), go: () => words.night },
+    ...(words.paid && hasClue(g, "fee") ? [{ label: words.paid[0], go: () => words.paid![hasClue(g, "lamps") ? 2 : 1] }] : []),
+    { label: t("chat.friend.night"), go: () => (words.late && hasClue(g, "name") ? words.late : words.night) },
     { label: t(id === "aeris" ? "chat.friend.kirel" : "chat.ask.aeris"), go: () => words.about[g.seen.includes("theGrave") ? 1 : 0] },
     ...(id === "kirel" && g.candidates.length ? [{ label: t("ui.bar"), icon: "bar", go: () => { set({ panel: "bar", focus: undefined }); } }] : []),
     ...(isOpen(g, "company") ? [{ label: t("chat.friend.better"), icon: "gold", go: () => { set({ panel: "hall", focus: "company" }); } }] : []),

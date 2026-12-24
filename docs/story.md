@@ -14,13 +14,23 @@ em dashes. Never explain early: a scene may show, but only the scenes marked **t
 
 **What did the Flamebearers kill?** The guild book has a page for it, and clues are written there. The answer is: a god.
 
+**The second question: who sent them?** It opens on night 30, when Kirel does a sum (a cow is eleven, they were paid ninety), and it has a list of its own under the first
+(`TRAIL` in `src/content/story.ts`). Nobody is ever asked to answer it.
+
+- *The truth.* It was Noon, who is Braneth's god. He could not look any longer, and he went down to a farm, and said their names, and would not sit down. That day there was no noon.
+- *Why the stars go out.* Nobody is dying up there. They are shutting their doors, the god of doors first, four nights after it was said aloud at the table what had been killed. They are hiding from **you**.
+- *What the player is meant to think instead.* First the Crown did it (the list, the forty boys, nine years too early). There is a sad and innocent answer to that: there have always been forty boys, and nobody remembers why.
+  After the one table: that the gods are alive, and are hiding from what is on the road.
+- *What is never said before the endings:* the name of Noon, that it is you they are afraid of, that the others had filled her, and that she was a girl. Only Shared and Loosed say any of it.
+- *Who may give a piece:* a child, a sum, a watchman's log, a frightened abbot. Never Solira. And nothing about it on 17 to 23, on 36, 43 and 44, or after 62. If somebody is still wondering on the last night, it has worked.
+
 ## The world
 
 - The year has thirteen months. Each is a god's, and each god is a flame. People leave a lamp out for the month they are in.
   Month names: Threshold, Frost, Seed, Water, Road, Grain, Noon, Scales, Song, Smoke, Blade, Grave, and the thirteenth, which has none.
   In this house a month is six nights. The last night of the thirteenth month is the longest, the **Long Night**.
 - The thirteenth held people's fears. That was its work. A child's nightmare, a soldier's last morning: it took them in and kept them.
-- **The secret of the temple:** gods were people once. Whoever kills the holder of a flame holds it next. In the old tongue
+- **The secret of the temple:** gods were people once. Whoever kills the holder of a flame holds it next, or whoever picks it up, if it has been put down. In the old tongue
   the word for a god and the word for *flamebearer* are one word. The party took their name from a tavern song.
 - In its last winters the thirteenth was too full to hold what it had. It walked out of the **Vale**, and at every door it came to, whoever
   opened saw what they feared most. Whole farms emptied overnight, with the table laid. The Vale paid the Flamebearers to kill it.
@@ -102,7 +112,7 @@ the Crown's list: each has a piece, and in the ninth month they are on one table
 | 10 | **The Red Ledger** (month 2): she sells the names of the tainted. To whom? | |
 | 11 | Solira, and the stair behind the cellar shelves. | delves |
 | 13 | The landlord before you is seen walking, and he hums. | laying to rest |
-| 14 | The old watch book in the tower. | tower |
+| 14 | The old watch book in the tower. Nine days before the end he has written: no noon today. | tower |
 | 15 | Someone who has not left the house in a month has black under the nails. | |
 | 16 | **The Barrow King** (month 3): the dead cannot sleep. "There was one who kept it for us." | |
 | 17 | Aeris sings. She cannot find the last verse. | |
@@ -112,11 +122,11 @@ the Crown's list: each has a piece, and in the ninth month they are on one table
 | 22 | **The Digger** (month 4): Kirel's fear, with earth to the elbows. Then the stone, in a place of its own: at first there is only the name. **Tells:** she is buried here. | |
 | 23 | At your own door, the night after. Tell her, or do not. | |
 | 27 | Four at one table, and each says what they kept. | their banner |
-| 28 | **The Lamplighter** (month 5), in the crypt of Saint Orrin's. He was feeding people to the thirteenth lamp, to make it burn. | |
-| 30 | A woman with a basket of eggs, whom nobody saw come in. "I still know some people," says Kirel. | looking into other guilds |
+| 28 | **The Lamplighter** (month 5), in the crypt of Saint Orrin's. He was feeding people to the thirteenth lamp, to make it burn. The other twelve flames lean away from you, whichever side you stand on. | |
+| 30 | A woman with a basket of eggs, whom nobody saw come in. "I still know some people," says Kirel. And then the sum: ninety, and a cow is eleven. | looking into other guilds, the second question |
 | 32 | Solira and a stick in the yard. Noon is short. | |
 | 33 | **Third wish.** You take the dark out of everyone, and into the leg. | |
-| 34 | **The Day-Counter** (month 6), in the College's tower in the pass. | |
+| 34 | **The Day-Counter** (month 6), in the College's tower in the pass. One stroke is missing from his wall. | |
 | 36 | Aeris at the window. "You talk in your sleep." What you say is "Get up", and she does. | |
 | 38 | Oswald, sober, with an old paper. | |
 | 40 | **The Candidate** (month 7), whom the Crown raised to be next. He is called Orrin, as all forty of them were. Take him home, or send him back, and see what stands behind the marshal's chair on 62. | a man of yours |
@@ -127,9 +137,9 @@ the Crown's list: each has a piece, and in the ninth month they are on one table
 | 52 | They ask you what you killed, and you say it. If you are wrong, somebody pushes a thing you found across the table. **Tells:** what you are. If Aeris was told, she is in the room. | |
 | 53 | **Lucan** (month 9). Give him your hand, or leave him in the snow. | |
 | 56 | The first star goes out, and you watch it go. It is the one over everybody's door. | beacons on the hills |
-| 57 | The household from the Vale is at the door. | |
+| 57 | The household from the Vale is at the door. "The other one never came back either," says Tobias. | |
 | 58 | **Four faces** (month 10): yours, again. | |
-| 62 | One table for all of them. Who comes depends on how you have treated them. | |
+| 62 | One table for all of them. None of them had sent for you. The stars are out, and the twelve lamps are all still burning. | |
 | 64 | **The Choir** (month 11). It has the last verse. | |
 | 68 | She asks, because you told her. Or she finds out, because you did not. She goes to see the stone. | |
 | 70 | **Her** (month 12): your fear, wearing her face, on the grave. Then there are two of her beside the stone, and you have to take one by the hand. The false one breathes in the cold. She does not. (She is the real one.) If you never went, she walks home by herself on 73. | |
@@ -155,9 +165,9 @@ Then you say "Get up", in that voice, and everybody does, and you walk out to it
 - **Risen.** You take the empty place. The thirteenth month has a name again. Nobody remembers that you were ever a man, except her. There is a lamp out for you, in one window.
 - **Shared: the Watch.** It was never too heavy for one god. It was too long, and nobody ever came to relieve them. The guild takes the thirteenth flame in turns, a night each,
   from a list in Kirel's writing. Needs a house that loves you, and that you told her; Aeris lives for as long as somebody is on watch. In spring the god of Noon comes down the road
-  on foot and asks to be relieved, and there are eleven more behind him.
-- **Loosed: the Other Twelve.** You say your last "Get up" to the god you killed, and give her back what is hers. She is a girl of nine. **The last secret:** she was never too full of people's
-  fears. The other twelve gods had poured theirs into her, and let the farmers hire you. What a god fears is somebody who knows that gods can be killed. You are mortal again, she keeps
+  on foot, says that he sent for you once, and asks to be relieved, and there are eleven more behind him.
+- **Loosed: the Other Twelve.** You say your last "Get up" to the god you killed, and give her back what is hers. She is a girl of nine, who found it in the snow, where somebody had put it down. **The last secret:** she was never too full of people's
+  fears. The other twelve gods had poured theirs into her, and one of them went down to a farm and said your name. What a god fears is somebody who knows that gods can be killed. You are mortal again, she keeps
   Aeris safe up there, the twelve light up and look at you, and Kirel laces his boots. This is the door to a second game.
 - **Lost.** The fire goes out.
 

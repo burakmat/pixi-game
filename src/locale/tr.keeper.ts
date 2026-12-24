@@ -9,7 +9,7 @@ export const opening = {
   face: "Sonra bir tane daha geliyor. Arkandan, kardan giriyor, soluk soluğa, üstünde o mavi elbise. Karının yüzünü takmış. \"{you}?\" diyor.\n\nBu oyunu artık biliyorsun.",
   strike: "Vur",
   blank: "Ondan sonrasını pek hatırlamıyorsun.\n\nDiz çöktüğünü hatırlıyorsun. Bir de kendi sesini, ne kadar yüksek çıktığını.",
-  road: "Seni odun kızağıyla indiriyorlar. Aeris seni bulmak için karda iki gün yürümüş, kolunu bırakmıyor. Eli sıcak. Kirel en arkadan geliyor. Dirseklerine kadar toprak içinde. Aeris'e bakıyor, bir şey söylemiyor.\n\nGökte on üç ışık var, yılın her ayı için bir tane. Sabaha on iki tane kalıyor.",
+  road: "Seni odun kızağıyla indiriyorlar. Aeris seni bulmak için karda iki gün yürümüş, kolunu bırakmıyor. Eli sıcak. Kirel en arkadan geliyor. Dirseklerine kadar toprak içinde.\n\nGökte on üç ışık var, yılın her ayı için bir tane. Ortalık ağarmadan biri onları saymış, şimdi baştan sayıyor.",
   aeris: "Dört kış sonra, Harl'da bir meyhane. Sakat bacağın öbür taburenin üstünde. \"Türküdeki bu işte,\" diyor biri. \"Değil,\" diyor bir başkası. \"Türküdekinin iki bacağı da sağlamdı.\"\n\nOmzunda bir el, mavi bir elbise kolu. \"{you},\" diyor Aeris. \"Hadi eve. Akşama Kirel geliyor.\"",
   dinner: "Kirel zayıflamış, sol elini masanın altında tutuyor. Sandalyesini çekmiş, bütün odayı görüyor, Aeris'i de. \"Hâlâ o yola çıkıyorlar,\" diyor. \"Çocuklar, dillerinde bizim türkü. Bir lonca açıp onlara öğretmek istiyorum. Bunu sensiz yapamam.\"\n\nAeris elini tutup çeviriyor, avcundaki yanığa bakıyor. Hiç kapanmadı. \"Dört yıldır uyumadın,\" diyor. \"Madem uyanıksın, bari bir işe yarasın.\"",
   title: "Vadi'deki çiftlik", fight: "\"Bu, türküde yok,\" diyor Tobias. Sonra kepenkler içeri göçüyor.",

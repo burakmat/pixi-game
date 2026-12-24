@@ -75,11 +75,12 @@ export const staff = {
 };
 
 /** What they say when you go over to them. `own` is a question only for them. `about` is Aeris, before you have seen the stone and after. She is asked about Kirel. */
-export const companyTalk: Record<string, { greet: string[]; about: [string, string]; night: string; own: [string, string]; barks: string[] }> = {
+export const companyTalk: Record<string, { greet: string[]; about: [string, string]; night: string; own: [string, string]; barks: string[]; /** Only Kirel: who paid for that night, before the one table and after. */ paid?: [string, string, string]; /** Only Braneth: what he says of that night, once the boy from the farm has spoken. */ late?: string }> = {
   kirel: {
     greet: ["\"Sit where you can see the door,\" says Kirel. He has already left you that chair.", "\"Nobody new,\" says Kirel. \"I looked twice.\"", "He nods, and goes on watching the room in the back of a spoon."],
     about: ["\"She makes a good stew,\" says Kirel. He thinks. \"She has made it exactly the same for four years,\" he says. \"I could not do that. Could you do that?\"", "\"I still count the plates,\" says Kirel. \"And she still darns my socks. I have stopped trying to make it come out even.\""],
     night: "\"I would rather talk about my arm,\" says Kirel, \"and I would rather not talk about my arm.\"",
+    paid: ["\"Has she found out who paid?\"", "\"No strongroom from here to Harl paid it out,\" says Kirel. \"She has seen one of the coins. There is no head on it. She did not like that, and she has seen a good deal of other people's money.\"", "\"I have crossed everybody off,\" says Kirel. \"I do not like a list with nobody left on it, when the thing has been done.\""],
     own: ["\"Whose idea was this, again?\"", "\"Mine,\" says Kirel. \"They go up that road every spring with a borrowed sword, and nobody has told them anything. I did not want to be the one who stood by. I have been that one.\""],
     barks: ["Two by the bar, one on the stairs.", "That one is left-handed. Good to know.", "I do not like how quiet that window is.", "It is only an arm. I have another."],
   },
@@ -94,6 +95,7 @@ export const companyTalk: Record<string, { greet: string[]; about: [string, stri
     greet: ["\"There you are! Show me the leg,\" says Braneth, so that the whole hall can hear it.", "\"Sit, sit. I have only one patient tonight, and she is a goat.\"", "He is combing his beard. It takes two combs. He finishes before he looks up, because one does."],
     about: ["\"Never a day ill!\" says Braneth. \"Not a cold! I tell her that she will put me out of business.\" He laughs, and rubs his thumb on his apron, as if there were something on it.", "\"I have prayed about it,\" says Braneth. \"I asked if it was a sin. There was a silence. Then your chair creaked upstairs.\""],
     night: "He puts his hand flat over his ribs, and then sees that he has done it. \"It is the cheese,\" says Braneth, much more quietly than he says anything else.",
+    late: "\"We stand up, to pray to him,\" says Braneth. \"It is only manners. He never sits.\" He looks at the stool that he is on. He gets off it.",
     own: ["\"Why the noon?\"", "\"Because it is the one hour when nothing can stand behind you,\" says Braneth. \"In the summer it lasts for ages. At this time of the year you have to be quick.\""],
     barks: ["Who has fed the goat a candle?", "Breathe in. No. Properly.", "It is nearly noon somewhere.", "That is not a wound, that is an opinion."],
   },

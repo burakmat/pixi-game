@@ -72,11 +72,12 @@ export const staff = {
   seek: "Kimi arasın?", seekOn: "Bir {cls} arıyor. {n} güne yeni yüzler gelir.", hidden: "Kirel diyor ki: \"Bunda bir şey var. Daha dibine inemedim.\"", guess: "Kirel'in tahmini",
 };
 
-export const companyTalk: Record<string, { greet: string[]; about: [string, string]; night: string; own: [string, string]; barks: string[] }> = {
+export const companyTalk: Record<string, { greet: string[]; about: [string, string]; night: string; own: [string, string]; barks: string[]; paid?: [string, string, string]; late?: string }> = {
   kirel: {
     greet: ["\"Kapıyı göreceğin yere otur,\" diyor Kirel. O sandalyeyi sana çoktan ayırmış.", "\"Yeni kimse yok,\" diyor Kirel. \"İki kere baktım.\"", "Başıyla selam veriyor, odayı kaşığın sırtından gözlemeye devam ediyor."],
     about: ["\"Yahnisi güzel,\" diyor Kirel. Düşünüyor. \"Dört yıldır tıpatıp aynı yapıyor,\" diyor. \"Ben yapamazdım bunu. Sen yapabilir misin?\"", "\"Tabakları hâlâ sayıyorum,\" diyor Kirel. \"O da hâlâ çoraplarımı yamıyor. Hesap tutsun diye uğraşmayı bıraktım.\""],
     night: "\"Kolumu konuşalım daha iyi,\" diyor Kirel. \"Kolumu da konuşmayalım.\"",
+    paid: ["\"Parayı kim vermiş, öğrenmiş mi?\"", "\"Buradan Harl'a kadar hiçbir kasadan çıkmamış,\" diyor Kirel. \"Paralardan birini görmüş. Üstünde baş yokmuş. Hoşuna gitmedi. Oysa başkasının parasını çok görmüştür.\"", "\"Listede kim varsa çizdim,\" diyor Kirel. \"Kimse kalmadı, ama iş yapılmış. Böyle listeyi sevmem.\""],
     own: ["\"Bu kimin fikriydi?\"", "\"Benim,\" diyor Kirel. \"Her bahar ellerinde ödünç kılıç, o yola çıkıyorlar. Onlara bir şey anlatan yok. Kenarda durup bakan olmak istemedim. Bir kere oldum.\""],
     barks: ["İkisi tezgâhta, biri merdivende.", "Şu solak. Aklımda dursun.", "O pencere fazla sessiz.", "Alt tarafı bir kol. Bende bir tane daha var."],
   },
@@ -91,6 +92,7 @@ export const companyTalk: Record<string, { greet: string[]; about: [string, stri
     greet: ["\"Geldin mi! Göster bakayım bacağı,\" diyor Braneth, bütün konak duyuyor.", "\"Otur, otur. Bu gece tek hastam var, o da keçi.\"", "Sakalını tarıyor. İki tarakla. Bitirmeden başını kaldırmıyor, öyle yapılır."],
     about: ["\"Bir gün hasta olmadı!\" diyor Braneth. \"Nezle bile! Beni işimden edeceksin diyorum.\" Gülüyor, başparmağını önlüğüne siliyor, üstünde bir şey varmış gibi.", "\"Dua ettim bunun için,\" diyor Braneth. \"Günah mı, diye sordum. Ses çıkmadı. Sonra yukarıda senin sandalyen gıcırdadı.\""],
     night: "Elini kaburgalarının üstüne koyuyor, sonra koyduğunu fark ediyor. \"Peynirdendir,\" diyor Braneth, başka hiçbir şeyi böyle alçak sesle söylemez.",
+    late: "\"Biz ona ayakta dua ederiz,\" diyor Braneth. \"Ayıp olmasın diye. O hiç oturmaz.\" Altındaki tabureye bakıyor. Kalkıyor.",
     own: ["\"Neden öğle güneşi?\"", "\"Çünkü arkanda hiçbir şeyin duramadığı tek saat odur,\" diyor Braneth. \"Yazın uzun sürer. Bu mevsimde elini çabuk tutacaksın.\""],
     barks: ["Keçiye kim mum yedirdi?", "Nefes al. Hayır. Doğru düzgün.", "Bir yerlerde öğle olmak üzere.", "O yara değil, o bir görüş."],
   },

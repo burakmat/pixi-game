@@ -753,6 +753,8 @@ kbd { font: 700 .92rem/1.5rem var(--ui); min-width: 1.5rem; padding: 0 .35rem; t
 .question h3 { font: 400 2.3rem/1.05 var(--display); margin-bottom: .8rem; }
 .clues { display: grid; gap: .6rem; }
 .clues li { padding: .1rem 0 .1rem 1rem; box-shadow: inset .2rem 0 var(--oxblood); font-size: 1.15rem; }
+.answers .clues { margin-top: .3rem; }
+.answers * + h3 { margin-top: 1.4rem; }
 .answers ul { margin-top: 1rem; display: grid; gap: .3rem; }
 .answers button { width: 100%; text-align: left; padding: .5rem .8rem; font: italic 400 1.35rem/1.2 var(--prose); background: #c8a86c55; }
 .answers button:not(:disabled):hover { background: #b8935488; box-shadow: inset .3rem 0 var(--oxblood); }
@@ -865,6 +867,7 @@ input[type="range"]::-moz-range-thumb { width: 1rem; height: 1.6rem; border: 0; 
   .cut-in { height: 9rem; padding-left: 3rem; } .moment { gap: .8rem; } .moment h2 { font-size: 3.4rem; } .moment .prose { width: 44rem; font-size: 1.3rem; } .moment .btn { min-height: 2.8rem; font-size: 1.2rem; }
   .cut-in b { font-size: 3rem; }
   .spread { grid-template-columns: 12.5rem 1fr; }
+  .spread.question { grid-template-columns: 1fr 1fr; }
   .rooms, .smith { overflow-y: auto; }
   .panel .over { font-size: .85rem; line-height: 1.15; } .friends { min-height: 0; grid-auto-rows: max-content; } .friends li { padding: .1rem .3rem; min-height: 6.6rem; gap: .6rem; font-size: .95rem; line-height: 1.2; } .friends .next { font-size: .85rem; } .friends .portrait { width: 4rem !important; height: 4rem !important; }
   .two-sides { gap: .5rem; } .two-sides > section { padding: .2rem .4rem; gap: .4rem; }

@@ -38,7 +38,7 @@ function muster(g: Game): string[] {
   const [hills, dark, faces] = [beacons(g), lostRegions(g).length, Math.min(3, g.hollows.length)];
   return [
     hills && t("ui.muster.hills", { n: hills }), standsBy(g, "crown") && t("ui.muster.crown"), standsBy(g, "temple") && t("ui.muster.temple"), standsBy(g, "college") && t("ui.muster.college"),
-    g.flags.wolfsWord && t("ui.muster.wolf"), g.flags.answered && t("ui.muster.word"), dark && t("ui.muster.dark", { n: dark }), faces && t("ui.muster.faces", { n: faces }),
+    g.flags.wolfsWord && t("ui.muster.wolf"), g.flags.answered && t("ui.muster.word"), g.flags.wall && t("ui.muster.wall"), dark && t("ui.muster.dark", { n: dark }), faces && t("ui.muster.faces", { n: faces }),
   ].filter((x): x is string => !!x);
 }
 /** When they get there, how far it is, and how long it stays up. None of it in noughts. */

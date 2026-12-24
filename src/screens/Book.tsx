@@ -3,7 +3,7 @@ import { play } from "../audio/audio";
 import { ITEMS } from "../content/items";
 import { PATH_LEVEL, PATHS } from "../content/paths";
 import { SKILL_LEVELS, SKILL_TREE } from "../content/people";
-import { ANSWERS, CLUES, CLUES_NEEDED, RIGHT_ANSWER } from "../content/story";
+import { ANSWERS, CLUES, CLUES_NEEDED, RIGHT_ANSWER, TRAIL } from "../content/story";
 import { act, getState, set, useStore } from "../game/store";
 import { list, low, raw, t } from "../locale";
 import { canWear, cleanse, cleanseBy, dismiss, equip, learn, rosterCap, saleValue, sell, sellSpare, spare, spendPoint, takePath, tidy, unequip, untidy } from "../rules/guild";
@@ -210,6 +210,7 @@ function Stash({ g }: { g: Game }) {
 /** The back of the book: what the road has given away so far, and the line she reads at night. */
 function Question({ g }: { g: Game }) {
   const known = CLUES.filter((c) => hasClue(g, c));
+  const trail = hasClue(g, "fee") ? TRAIL.filter((c) => hasClue(g, c)) : [];
   const asked = g.flags.asked === g.day;
   const write = (a: (typeof ANSWERS)[number]) => {
     if (!act((y) => answer(y, a))) return play("no");
@@ -224,7 +225,7 @@ function Question({ g }: { g: Game }) {
         <ul className="clues">{known.map((c) => <li key={c} className="prose">{t(`story.question.clue.${c}`)}</li>)}</ul>
         {known.length > 0 && known.length < CLUES.length && <p className="meta">{t("story.question.left", { n: CLUES.length - known.length })}</p>}
       </div>
-      <div className="page answers">
+      <div className="page answers scroll">
         <h3>{t("story.question.answer")}</h3>
         {g.flags.answered ? <p className="prose">{t("story.question.yours")} <b>{t(`story.question.options.${RIGHT_ANSWER}`)}</b></p> : known.length < CLUES_NEEDED ? <p className="prose">{t("story.question.early", { n: CLUES_NEEDED - known.length })}</p> : (
           <>
@@ -232,6 +233,7 @@ function Question({ g }: { g: Game }) {
             <ul>{ANSWERS.map((a) => <li key={a}><button type="button" disabled={asked} onClick={() => write(a)}>{t(`story.question.options.${a}`)}</button></li>)}</ul>
           </>
         )}
+        {trail.length > 0 && <><h3>{t("story.question.paid")}</h3><ul className="clues">{trail.map((c) => <li key={c} className="prose">{t(`story.question.clue.${c}`)}</li>)}</ul></>}
       </div>
     </div>
   );
