@@ -978,7 +978,7 @@ h4 em.calm { background: none; color: inherit; opacity: .75; }
 /* What there is to look at is overhead. */
 .staged.sky { background: linear-gradient(#08060f00 52%, #08060fa8 68%); }
 .staged.sky .telling-line { top: 59%; }
-.staged.sky .telling-line > .prose { width: 70rem; }
+.staged.sky .telling-line > .prose { width: min(70rem, 94vw); }
 .staged.sky .choices { gap: .3rem; }
 .staged .choices { margin-top: auto; width: 54rem; animation: fade .7s .9s backwards; }
 .staged .choices.answers { width: 66rem; grid-template-columns: repeat(3, 1fr); }
