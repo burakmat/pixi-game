@@ -1,0 +1,12 @@
+import { BANNERS } from "../src/content/items";
+import { bannerPx, icon } from "../src/pixel/icons";
+import { Px } from "../src/pixel/px";
+import { savePng } from "./png";
+const p = new Px(9 * 60, 4 * 28 + 52);
+for (let i = 0; i < p.data.length; i += 4) p.data.set([92, 84, 100, 255], i);
+const k = ["sword","axe","hammer","dagger","staff","tome","censer","plate","mail","leather","robe","cloak","ring","amulet","charm","boots"];
+const ui = ["ember","emberOut","gold","rep","moon","mend","smite","ward","recall","skull","hunt","delve","beds","yard","bar","forge","shrine","tower","book","board","hall","heart","eye","die","point","lost"];
+k.forEach((x, i) => { p.draw(icon(x, 1 + (i % 4)), i * 28 + 2, 2); p.draw(icon(x, 4, i % 3 === 0), i * 28 + 2, 30); });
+ui.forEach((x, i) => p.draw(icon(x), (i % 19) * 28 + 2, 58 + Math.floor(i / 19) * 28));
+Object.keys(BANNERS).forEach((b, i) => p.draw(bannerPx(b), 220 + i * 38, 88));
+savePng(p, process.argv[2], 3);

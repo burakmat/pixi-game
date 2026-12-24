@@ -1,0 +1,35 @@
+{
+  "name": "the-thirteenth-flame",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run --testTimeout=120000",
+    "typecheck": "tsc --noEmit",
+    "balance": "vite-node tools/balance.ts",
+    "play": "vite-node tools/play.ts"
+  },
+  "dependencies": {
+    "@fontsource/alegreya": "^5.3.1",
+    "@fontsource/jacquard-24": "^5.3.1",
+    "@fontsource/jersey-15": "^5.3.1",
+    "@fontsource/pirata-one": "^5.3.1",
+    "pixi.js": "^8.24.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vite-node": "^6.0.0",
+    "vitest": "^5.1.2"
+  }
+}

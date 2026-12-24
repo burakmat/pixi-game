@@ -1,0 +1,225 @@
+# The Thirteenth Flame: design
+
+A tactical role-playing game with a deadline. You are an old adventurer with a bad leg and a song about you, and you now
+run the guild for the new ones: that was the first dream of this game, and everything else serves it. Four winters ago you and
+your friends killed something in the Vale, and nobody has asked what it was. The year has thirteen months of six nights, and on the last
+of them the Long Night comes to your door. Take in strangers, sit up with them, make them into people worth losing, and fight beside them.
+
+## Pillars
+
+1. **People, not units.** Everyone has a drawn face, a past, quirks, and friends. They sit in your
+   tavern and talk about what happened to them.
+2. **Losses come back.** Whoever the dark takes returns as an enemy, with their own face, skills and gear.
+3. **Every fight is a board you can read.** Turns, on nine by five tiles. Enemies say what they mean to do before
+   they do it, and the numbers shown are the numbers dealt. So a round is a question: who moves out of the way, who
+   gets shoved into whose blow, and what is worth an ember. Nothing happens because a bar filled up.
+4. **Always a visible clock.** The night counter, regional threat and payroll are never hidden.
+
+5. **The story opens the game.** Nothing is on screen before somebody has given you a reason to use it.
+   The plot, the people and the ending are in `docs/story.md`; when that and a feature disagree, the story wins.
+
+6. **You are in it.** You choose who you were and what you look like, and both are remembered. You
+   walk about your own hall, speak to people, learn one thing from somebody who trusts you, and go out with a party
+   when it is not more than a night away.
+
+## The first night
+
+The game opens four winters ago, in a farm kitchen in the Vale, with you and your old party at full strength on the night before the job. A boy asks who
+you are, and one answer is enough: how you look can be changed there too, and nobody has to. What comes in at the shutters is the first fight, two pages into
+the game. Then the player strikes the last blow in the dark, with one button that no key presses for them, and is not told what it hit. The people of that farm come to the door on night 57.
+
+The last of the first fight is four people who come up the road one at a time, and you know how each of them walks. They stop opposite whoever they are.
+
+## Seven pasts
+
+| Past | Fights by | Brings to the house |
+|---|---|---|
+| Sellsword (the default) | a swing wide enough for three, from the front | hard to put down, and knows what to say about pay |
+| Deserter | reach: strikes at two tiles, hooks in, throws out | whoever goes with them hits harder |
+| Sexton | ground: pits, stones, and shoving people into both | nobody who dies beside them turns |
+| Poacher | distance: pins, snares, slips away | more gold, and beasts fear them |
+| Hedge witch | fire and thorns: nobody walks where they want to | embers burn out more corruption |
+| Lamplighter | mending, and lamps that go on mending | the hearth holds one more ember |
+| Fiddler | giving turns away | loyalty rises by itself |
+
+Each of the twenty-four has a kit of their own as well (`src/content/moves.ts`), and the last move of a kit is only theirs.
+Places fight differently too: bog, ice, pits, thorns and braziers (`src/rules/field.ts`).
+
+## The old party
+
+Five friends run the house with you, and each of them is a system (`src/content/staff.ts`, `src/rules/company.ts`):
+
+| Friend | Looks after | What the ranks buy |
+|---|---|---|
+| Kirel | the bar | closer guesses at strangers, hidden faults, a calling to look for, more people, a lower price |
+| Aeris | the taproom | gold every night, and loyalty |
+| Braneth | the wounded | quicker healing, a shield for the rested, fewer dead |
+| Mavren | the shop | more and rarer goods, lower prices, better ones for yours |
+| Solira | teaching | experience for whoever is at home, and more corruption out of each ember |
+
+Ranks go bronze, silver, gold, diamond, platinum. Until Kirel is good at it, a stranger's numbers are a range with his name on it,
+and a fault shows as a question mark: hiring is judging people, which is what an old adventurer is for. On the Long Night
+the three who can still fight come out before anybody else. Aeris is the one friend with a cost that is not written on the card: the better she is
+at it, the more the house darkens, and the reason is the story.
+
+Whoever goes out with the keeper learns a quarter more. The black in the keeper's leg never goes below twelve.
+
+## The guild
+
+Taken from the first design file and its board, so that the house is a guild and not only a roof (`src/content/guild.ts`, `src/rules/lodge.ts`):
+
+- **Levels and a tree.** Renown makes the guild level up, nine levels in all. From the second one on (day 7) each gives one choice out of
+  three branches: the house, the road, the name. Nobody can have all of it before the Long Night.
+- **Over the fire.** Bosses and rings leave something to hang up, and it helps whoever walks past it on the way out.
+- **Five points a level, three at most into one thing.** The player shapes a person, and cannot make a one-number one.
+- **The yard.** Three can train at a time, one thing each, four nights for a point or more. It teaches only so much per level.
+- **Six places for gear**: weapon, helm, armour, boots, two trinkets.
+- **Bottles.** Braneth makes one every fourth day, three at most. In a fight, one a round, for no turn and no ember.
+- **How they stand with you.** Four steps of loyalty. Over 75 they ask for a tenth less, under 50 for more, under 26 they stay in, at 0 they leave.
+  It is easy to win over and hard to keep (`warm` in `src/rules/people.ts`): the higher it is, the less a good night adds, and a tenth of what is over fifty goes again
+  every night. After three nights at home with nothing to do it wears away faster. Mending and the yard are something to do. There is no pay to set: whom you take, and whom you sit up with, is the pay.
+- **Who carries the lantern** (`src/content/lantern.ts`). When you are not with them somebody else leads, and everybody has one of three ways of doing it: they bring them home (nobody dies, a quarter less gold),
+  they do not stop (a third more gold, and everybody hurt), or they walk ahead (sometimes a find, and no friendships). You see which after they have led once, or after they have told you who they are.
+- **An evening with one of them**: once a night. The first is about Aeris, the second about what they are afraid of, and after that they may tell you the rest. The first blow of their next fight does not land.
+- **The empty place.** The morning after one of the twenty-four dies, their last lines are read out, and you say what happens to the weapon and the bed. Their cup stands upside down on the table for six nights.
+- **Let them see to it**: one button puts every point and the best of the chest where it belongs. Skills and paths are never chosen for you.
+- **Corruption is a trade.** Every ten of it is +2 to their best and -1 Constitution. It grows by itself, clouds the aim from 40, and costs
+  you with Saint Orrin's from 50. At 100 they walk out.
+- **How well it went.** Nobody down and hardly a scratch is worth more gold and renown. Everybody down costs renown.
+- **Kirel's people** look into another house, or do it harm, for gold and at a risk.
+- **Moves grow.** At level 5 the plain move turns into one of three things, and at level 9 the move that is theirs turns into one of two (`src/content/deep.ts`). It takes the place of the old one, so nobody ever has more buttons than before, and it stays that way.
+- **What nobody taught them.** A cleric with a strong back stands their ground, and a warrior with a quick eye sees it first. At 8 and at 14 of their own in something their calling does not live by, somebody can do a thing that has nothing to do with their calling (`src/content/knacks.ts`). Rings, the dark and "Let them see to it" never get anybody there: only the player does.
+- **The way in.** Before the fights that are somebody's story, a boss, a debt or a lost country, there are up to two other ways than walking in, and the country says which (`src/content/entries.ts`, `src/rules/entry.ts`). One of yours has to have 8 of their own in it, and more of it the worse the place is. There are no dice: the button says what it does and what it costs, and walking in has to stay the right answer often enough.
+- **Fewer things, each with a story.** After day 12 nobody picks up what is only better than nothing: half as many things, no common ones, the difference in the purse. Something great leaves three things behind, and one of them can be carried home (`threeThings` in `src/rules/days.ts`). Every legendary does something that nothing else does. A weapon that has been through twelve of them and then through a great one gets a name (`NAMED` in `src/content/items.ts`), learns something from it, and keeps both when its bearer is dead.
+- **Deeds and scars.** Nobody chooses these. The last one standing, whoever brought down a great one, whoever took somebody else's blow: it is remembered and it changes them a little, at most two for anybody and not every night. Now and then somebody who went down comes home with something that stays (`src/rules/deeds.ts`). Each of the twenty-four has one of their own from the end of their own story.
+- **The one beside them.** Two who have been through enough together begin, one morning, to walk beside each other (`bind` in `src/rules/days.ts`). It is only ever the one, and nobody chooses it for them: the player chooses who is sent out with whom. Being friends is worth nothing in a fight by itself: it is worth something when one of them is killed. Together they hit harder, one takes a killing blow for the other, and once a fight they end something between them. The one who is left does not take another.
+- **What the keeper still has.** At 4, 8 and 12, one of two (`src/content/keeper.ts`): something for the board, or something for whoever goes without them. The last of it can be given to somebody, once.
+- **Events know who is there.** In fourteen of them, on the road and underground, there is one more thing to do if the right person is standing there: a dwarf at a broken bridge, somebody with a scar beside a deserter (`race`, `trait`, `stat` and `deed` on a `Choice`). There is no roll, the button says who, why and what it costs, and it is never for nothing. Nobody is told that it would have been there.
+- **Who knows this kind of thing.** The board says what is already true: who hits harder at what is there, who has been waiting for this one, and who could go in first (`src/rules/suits.ts`). It changes nothing.
+- **How their own story ended** is how the last thing they can do goes from then on (`ENDED` in `src/content/moves.ts`): something of it for everybody, or a fifth more of it, and it costs them. It is said on the two answers before either is given.
+- **They have heard of them.** From the fifth month the one in charge over there knows the best known of whoever comes, and goes for them first, or leaves them for last if they are known for not falling over (`src/rules/heard.ts`). Whoever is known starts Roused. A name is made of a named weapon, a finished story, deeds and scars. The board says it before anybody is sent.
+- **The ones you did not take.** One of those left at the bar is remembered, at most four of them, and turns up in the ring of the second or the third guild, or beside Lucan (`src/rules/passed.ts`). If you win, they ask again.
+- **What they ask of you.** Ten things that somebody who has earned it may ask, each once a game and one to a person (`src/content/pleas.ts`, `src/rules/pleas.ts`): to be let go, to be buried with what they carry, not to be burned clean, to have a song stopped. They come in place of something that happens to the house, so there are no more scenes in a morning than there were. Both answers cost something, both are on them for good, and what they say about it stays on their page.
+- **What they became.** After the last night everybody has their own ending, and under it what of it was your doing: a word given or not given, the one beside them, a weapon with a name, what they were known for (`src/rules/became.ts`, two lines at most). Over a grave it is one line, and it is read out the morning after. Living people never speak of "you" there, because in some endings nobody remembers that there was one.
+- **Callings part in two at level 3**, promises have a day on them, and the house talks (`src/content/paths.ts`, `src/content/promises.ts`).
+
+## A year
+
+Thirteen months of six nights: 78, and three to four hours. Every month has a name that passes over the night, a named enemy on its fourth night, and a count
+of the ladder at its end; the three that turn the year (5, 10, 13) have a page of their own. Bosses stay on the board until they are beaten and the story does not
+wait for them, but what only a dead boss could have told you is told when it is dead.
+
+- **Three things a morning, at most** (`endDay` in `src/rules/days.ts`). Fights, the story, and one person who wants to talk. Everything else gives way, waits a
+  night, or is a line in the morning's news. After any change to the days, count how many screens a morning has.
+- **A plain hunt comes home as news.** Once the player has seen four jobs through and been in a country before, a hunt that the party would win every time without
+  them is a line at breakfast. If somebody would not have come home from it, it is not news: the player comes in at the last moment before that (`startLate`), so those fights are
+  short and already bad. The quest sheet says which it will be (they will manage; they would win, but not all of them might walk home; or the odds), and "Go and see" keeps it. So a fight on the screen is always a new place, somebody with a name, or a close thing.
+
+- **Not every fight is about killing everybody** (`src/content/goals.ts`). Some notices are about one of them, who hangs back, and the rest run when it falls. Some are about standing
+  somewhere for five rounds while more keep coming. Some are about a widow, a door or a cart that cannot fight and must not fall. The notice says so, the board shows it, and most
+  people's own quests have one. The place the notice named stands on the skyline (`src/pixel/landmarks.ts`): a mill is a mill.
+- **One of them leads.** From the fourth month a plain hunt is a smaller crowd with somebody in front of it, and one order stands for as long as they do: all of them on one,
+  shoulder to shoulder, or harder for every one that falls. It is written under the name of the fight. When whoever gave it goes down, the rest lose that round. So "who first?" has a different
+  answer every time (`LEADS` in `src/content/goals.ts`).
+- **They can be made to hit each other.** A heavy blow lands where it was aimed. If one of theirs is standing there by then, a gold number says so, and rock, fire and thorns keep up with how strong
+  they have become (`bruise` in `src/rules/battle.ts`).
+- **What killed somebody comes back.** If a fight is lost and one of yours is buried from it, what did it has taken their weapon. A few nights later a farmer has seen it, and there is a notice (`owedQuest`).
+  Their friends come to that fight ready for it, and the weapon comes home.
+- **Somebody has to be the last one on the road.** From the third month, on a quest, everyone can still get away at once, except one, and the player says who. That
+  person is dead, or worse, and it is never the keeper. In the first two months falling back costs a round and nothing else.
+- **The dark is a place.** Once the stars go out, a country without its two fires on the hills is fought over by the light of three braziers, and whoever ends a round
+  outside it loses a twentieth. It never kills by itself. So the hills are worth lighting before the last night.
+- **The question at the back of the book.** Twelve clues can be found: in quests, at the fire, in people's own stories. With nine of them (about night 30, after the temple's lamp) the player may write
+  an answer down, one a day. The right one makes the last night a little weaker and opens choices.
+- **Three wishes.** On some nights the player may say a thing in that voice, and it happens: a quiet road, somebody back from the dead, the dark out of
+  everybody at once. All three really work, and are worth having. Each makes the flame stronger, which is counted (`flame` in `src/rules/story.ts`): it
+  feeds what is coming, and it is also exactly as strong as you will be when it is your turn.
+- **Once, on the board.** From day 15, the first time somebody goes down in front of you, the fight stops and you know what to say. "Get up", or say nothing: it is
+  asked once in a game. They do get up, with everything that comes with it, and it takes the place of the second wish. Whoever you called outlives one killing blow in every fight after it. The odds never count on any of this (`callUp` in `src/rules/battle.ts`).
+- **The answer is said out loud.** On the night the friends tell what they kept, the player says what they killed, and wrong answers push something across the
+  table instead of failing. That night, the grave and the end of month twelve have places of their own
+  (`src/screens/Staged.tsx`, `src/scenes/reveal.ts`) and not a letter over the hall.
+- **Two of her.** After the fight on the grave there are two, and the player takes one of them by the hand. Nothing says how to tell them apart: one of them breathes, and Aeris
+  has never been cold. Both ways she comes home. If you took the wrong hand she saw it, and says so on the last evening.
+- **The board is as bright as whoever is standing on it** (`src/scenes/shine.ts`). One layer is multiplied over the ground and the
+  people: a dim colour for the country, darker every month, and a pool of light for each of yours, each brazier and each fire. Theirs is
+  smaller and cold. A fight opens in the dark with yours lit one by one, and closes with only what your people are carrying. There is more light
+  round you than round anybody else, and more of it every month. Nobody in the game says so.
+- **The music looks at the board.** A fight begins on its drums. The low strings come in with the first blood, the horns when somebody is
+  about to die or a boss is on its last strength, and when one of yours is left there is only the drum and a heart (`heat` in
+  `src/audio/audio.ts`). Some rooms get no music at all (`SILENT` in the store).
+- **Lights on the hills are the work of the last act.** From the tenth month the stars go out, plain hunts stop, and for every star that goes there is a hill where they would like to have a fire (`raiseHills` in `src/rules/quests.ts`): two on the
+  first night, the twelfth by night 74, the worst country first. Lighting one is a fight in the dark: stand by it for five rounds, and when it catches the whole field can be seen. Two of them, and the country has its light back and nothing more creeps into it.
+  Nothing else holds the countries down any more, so one that is left waiting may fall. Each fire weakens the last night. The map goes dark as the country does. A hill that they would manage alone comes home as news.
+- **Nothing is added to a great fight.** On the night a party reaches the one the month was about, nobody else drops in, and Kirel's people wait until tomorrow (`big` in `endDay`). The sheet of a great fight never says that it will go well: nobody
+  has come back to say. It can only be skipped once you have seen it change.
+- **Fewer notices, and each worth more, from the fourth month** (`HEAVY`). One that comes round again says so.
+- **What a stranger does to it.** Every change is saved, and a fight is saved at the start of each round, so closing the page is neither a loss nor a second try. The guild can be taken along as a file and opened elsewhere (Settings). A second window
+  covers the first. If the browser keeps nothing, the hall says so. Space, Enter and the digits do nothing on a screen that has only just come up (`UNREAD` in `ui.tsx`), so nobody ends a day they have not seen.
+
+## Beyond the door
+
+- **Three powers** (Crown, temple, college) seal some of the quests. Each has a favour from 0 to 100: at 60 it sends somebody, at
+  80 it stands behind you, under 20 it is cold. A wish pleases the college and costs you the temple.
+- **Four rival guilds** are counted against yours, and the Crown pays by place on the last night of each month. A notice left too long is
+  taken by the Red Wolf, and so are people who are not happy with you: you meet them again in the ring.
+- **The ring at Harl** (nights 12, 25, 39) is a fight against people with your own kinds of moves. Nobody dies, and some renown changes hands.
+
+## Kept from the old projects
+
+From the first design file: the old party and their jobs, ranks, the scout's guess, the bard at the bar, the round man
+from the Crown, Lucan, the tournament, the powers. From the code: four classes and six stats, wages against loyalty, corruption, banners with conditions, the quest
+board, the map, travel by days, Grubfang and its shaman, warrior skills (Shield Break, Rage, Waiting).
+
+## Changed, and why
+
+| Old | Now | Why |
+|---|---|---|
+| Fight is only watched | Turns on a board, with every enemy blow announced | Watching gets dull by the third fight, and pressing a button when a bar fills up is still watching |
+| Everything open at once | One new thing every day or two, each opened by a scene | A new player had no idea what to do, or why |
+| Random names and faces | 24 written people, each with a quirk, a move, a secret and an ending | A person you cannot tell from the next is not worth losing |
+| Eight units taking turns, one by one | Your whole side, in any order, then theirs all at once, overlapping, and faster still if you press anything | Turns are only slow when they are waited for |
+| You are a cursor | You are the keeper, with a face, a past and a place in the party | A manager watches a story. A person is in it |
+| Every quest is a fight | Hunts, and delves that push your luck | Gives Dexterity, Faith, Charisma and the rest a use |
+| Open-ended, by months and years | The one year of thirteen months that the first file has, and a last night | An ending gives every day weight |
+| Health, damage and hit formulas from the file | Its ideas (steps, places, points), with numbers of our own | Theirs were written for lines that hit each other by turns, and these fights are on a board |
+| The guild is run by one helper | Kirel explains, and has a secret; Aeris is one | The first file's guide is a friend, and the bard at the bar was already there |
+| 9 gear slots | Six: weapon, helm, armour, boots, two trinkets | Nine was busywork, three was nothing to look for |
+| Broke = nothing happens | Three unpaid days in a row ends the guild. Once, Mavren pays the third himself | Clear stakes, with room to recover |
+| Corruption 100 = TODO | They walk out at night and become the Hollow | See pillar 2 |
+
+## Shape of a run
+
+The night-by-night table is in `docs/story.md`. In short: one ember and three strangers on day 1, a new tool every
+day or two until day 14, a boss a month, three raids if the roads are bad enough (13, 37, 57), at most one delve a month and no room in it twice until all have been seen, and the Long Night on day 78. Each boss beaten, the right answer in the book,
+each power that stands by you and each fire on the hills weakens the last night; each region lost and each wish strengthens it.
+
+People tell their own stories on the night they come home from a quest, not only when they are idle, because good
+players never leave their best people idle. A run should hear about six confessions and finish about four personal quests;
+a test guards this.
+
+## The last night
+
+Up to six fight. Every two who stay inside give one more ember, so a big guild matters without a crowd on screen.
+
+It is meant to feel lost. Two waves come first, and then the World's Fear, which cannot be killed: it gets up whole every round it is cut
+down, and the people at the door say so out loud. The forecast tells the truth as far as anybody there knows it, so the numbers say that you are going to lose.
+When two rounds of that have gone by, or when everybody is down, or the door is, the player says "Get up", once, with a button of its own
+(`awaken` in `src/rules/battle.ts`). Everybody gets up. The keeper is a god, with four moves nobody has seen before, and the thing takes the keeper's own shape and can bleed.
+From then on the others can fall and be got up, but if the keeper falls, or the door, it is over, and this half can be lost. The screen says so about the door.
+The dead get up as well. Everybody the house ever lost comes to the fence, by name (`b.lost`, eight at most), and each of them takes one killing blow for somebody and goes out.
+
+What was done in the year is on the sheet for that night as things that can be seen (`muster` in `src/screens/Board.tsx`): fires on the hills, pikes at the bridge, bells, Lucan at the gate.
+
+- Under half its health a fifth move opens, **Sacrifice**, which ends the fight and the keeper. That is the first ending, and it is a move, not a menu.
+- Whoever wins without it is asked what they are going to be, in the yard, and it happens there in front of everybody (`Yard` in `src/scenes/reveal.ts`): the thirteenth god; the one who gives the flame back to the god it was taken from;
+  or, if Aeris was told and six people love the house, the first name on a list of people who take it in turns.
+- Whoever loses may fight that one night again from the evening before (`keepDusk` in `src/rules/save.ts`). Seventy-eight nights are too many to pay for one mistake.
+- Under "What became of them" there is one line for every morning not seen yet, and the title remembers which ones were.
+
+## Between runs
+
+The keeper of a house that was lost, or the best adventurer of one that was not, if it got past day 10,
+comes back in the next run as "the landlord before you", the Hollow of day 13, with the same name, face
+and weapon. Nothing else carries over: a new run
+should be won by playing better, not by having played longer.

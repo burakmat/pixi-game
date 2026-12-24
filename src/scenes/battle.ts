@@ -1,0 +1,1383 @@
+import { BitmapText, Container, Graphics, Sprite, Texture } from "pixi.js";
+import { music, play } from "../audio/audio";
+import { MOVES, type Fx } from "../content/moves";
+import { ENEMIES } from "../content/world";
+import { t } from "../locale";
+import { adventurerFigure, enemyFigure, gilded, hollowed, shaded, unarmed, type Figure } from "../pixel/doll";
+import { BURNS, burnt } from "../pixel/tints";
+import { keptFigure } from "../pixel/kept";
+import type { Px } from "../pixel/px";
+import { pyreAt } from "../pixel/landmarks";
+import { arena, ARENA_H, ARENA_W, groundPiece, SLIP_H } from "../pixel/scenery";
+import { litAt, unit, type Battle, type BattleEvent, type Unit } from "../rules/battle";
+import { COLS, ROWS, TILES, xOf, yOf } from "../rules/field";
+import { isKeeper } from "../rules/people";
+import type { Adventurer, RegionId } from "../rules/types";
+import { Flourish } from "./flourish";
+import { Motes } from "./motes";
+import { glow, shades, silhouette, tex } from "./pix";
+import { Shine } from "./shine";
+import { calm, clamp01, rand, W, type Scene } from "./stage";
+
+export const TW = 48;
+export const TH = 28;
+export const BOARD_X = 40;
+export const BOARD_Y = 78;
+const SCALE = W / ARENA_W;
+/** Where feet go on a tile. */
+const foot = (tile: number): [number, number] => [BOARD_X + xOf(tile) * TW + TW / 2, BOARD_Y + yOf(tile) * TH + 21];
+const tileAt = ([x, y]: [number, number]) => Math.max(0, Math.min(ROWS - 1, Math.floor((y - BOARD_Y) / TH))) * COLS + Math.max(0, Math.min(COLS - 1, Math.floor((x - BOARD_X) / TW)));
+/** A box around a tile, as shares of the picture. The menus lay their buttons over it. */
+export const tileBox = (tile: number) => ({ left: ((BOARD_X + xOf(tile) * TW) / ARENA_W) * 100, top: ((BOARD_Y + yOf(tile) * TH) / ARENA_H) * 100, width: (TW / ARENA_W) * 100, height: (TH / ARENA_H) * 100 });
+
+/** The hills behind the yard, on the last night. */
+const HILL = (i: number): [number, number] => [62 + i * 38, 53 - ((i * 7) % 5) * 2];
+const first = (name: string) => name.split(" ")[0];
+/** How long somebody is only a white shape, in milliseconds. */
+const FLASH = 45;
+/** People are drawn two tiles tall. On the board they are a little less, so whoever stands behind can be seen. */
+const SIZE = 0.8;
+
+interface Look {
+  key: string;
+  make: () => Figure;
+  size: number;
+}
+const topOf = (p: Px) => {
+  for (let i = 3; i < p.data.length; i += 4) if (p.data[i]) return Math.floor(i / 4 / p.w);
+  return 0;
+};
+
+/** One of yours going down, a boss turning, somebody's one great move: never hurried past. */
+const weighty = (e: BattleEvent, b: Battle) => ["phase", "despair", "awaken", "lost", "given", "save", "rise", "over", "leaderless"].includes(e.k) || (e.k === "spawn" && e.why === "faces") || (e.k === "down" && unit(b, e.id).side === 0) || (e.k === "use" && (!!MOVES[e.move].once || unit(b, e.id).boss));
+/** Someone on the board. It shows what has been played so far, which may be a little behind the rules. */
+class Body {
+  readonly root = new Container();
+  readonly lean = new Container();
+  private body: Sprite;
+  private flash: Sprite;
+  private arm?: Sprite;
+  private armFlash?: Sprite;
+  /** Drawn on top of everything, so a rock in front of someone does not hide how they are. */
+  readonly bar = new Graphics();
+  private shadow: Graphics;
+  private marks = new Container();
+  private stars: Sprite[] = [];
+  private bubble: Graphics;
+  private still: Texture;
+  private stepping: Texture;
+  dir: 1 | -1;
+  readonly height: number;
+  readonly top: number;
+  pos: [number, number];
+  private way: { pts: [number, number][]; t: number; ms: number; hop: number; slide: boolean }[] = [];
+  hp: number;
+  maxHp: number;
+  shield: number;
+  ward: boolean;
+  /** Health the end of this round will leave, when that is worth showing. */
+  soon?: number;
+  st: Unit["st"];
+  private shown = 1;
+  private hurtAt = 1;
+  private act = 0;
+  private actLen = 1;
+  private reach: [number, number] = [0, 0];
+  private flashFor = 0;
+  /** How far a blow has pushed them, and which way. */
+  private knock = 0;
+  private away: [number, number] = [0, 0];
+  private breath = Math.random() * 7;
+  private stride = 0;
+  private fall = 0;
+  hop = 0;
+  /** How much more light there is round this one than there should be. */
+  flame = 0;
+  dead = false;
+  fade = false;
+  faded = false;
+  /** Burning up: for how long, and how many of the five pictures have gone by. */
+  private ash = 0;
+  burnt = 0;
+  /** What it looks like when a flame has somebody in it. */
+  halo?: Sprite;
+  divine = false;
+  /** Has nothing left to do this round. */
+  spent = false;
+  chosen = false;
+  /** Stands where nothing shines. */
+  unseen = false;
+  /** Stands in front of somebody who is being looked at. */
+  veiled = false;
+  private veil = 1;
+  private figure: Figure;
+  get cold() {
+    return this.faction === "dark" || this.faction === "undead";
+  }
+
+  constructor(readonly id: number, readonly side: 0 | 1, readonly faction: string | undefined, readonly boss: boolean, u: Unit, private look: Look) {
+    const f = (this.figure = look.make());
+    this.dir = side === 0 ? 1 : -1;
+    this.pos = foot(u.tile);
+    [this.hp, this.maxHp, this.shield, this.ward, this.st] = [u.hp, u.maxHp, u.shield, u.ward, { ...u.st }];
+    this.still = tex(`f:${look.key}`, () => f.body);
+    this.stepping = tex(`fs:${look.key}`, () => f.step);
+    this.shadow = new Graphics().ellipse(0, 0, 19 * look.size, 6 * look.size).fill({ color: 0x05030a, alpha: 0.42 });
+    const h = f.body.h;
+    this.height = h * look.size;
+    this.top = (h - topOf(f.body)) * look.size;
+    this.body = new Sprite(this.still);
+    this.body.anchor.set(0.5, 1);
+    this.flash = new Sprite(silhouette(`f:${look.key}`, () => f.body));
+    this.flash.anchor.set(0.5, 1);
+    this.flash.alpha = 0;
+    this.lean.scale.set(this.dir * look.size, look.size);
+    this.lean.addChild(this.body);
+    if (f.weapon) {
+      const place = (s: Sprite) => {
+        s.anchor.set(f.grip[0] / f.weapon!.w, f.grip[1] / f.weapon!.h);
+        s.position.set(f.hand[0] - f.body.w / 2, f.hand[1] - h);
+        return s;
+      };
+      this.arm = place(new Sprite(tex(`w:${look.key}`, () => f.weapon!)));
+      this.armFlash = place(new Sprite(silhouette(`w:${look.key}`, () => f.weapon!)));
+      this.armFlash.alpha = 0;
+      this.lean.addChild(this.arm, this.flash, this.armFlash);
+    } else this.lean.addChild(this.flash);
+    this.bubble = new Graphics().ellipse(0, -this.top * 0.48, 19 * look.size, this.top * 0.6).fill({ color: 0xffe6a0, alpha: 0.12 }).ellipse(0, -this.top * 0.48, 19 * look.size, this.top * 0.6).stroke({ color: 0xffe6a0, width: 1.5, alpha: 0.7 });
+    this.bubble.visible = false;
+    // The one that all of this is about.
+    if (u.mark || u.kept || u.lead) this.shadow.ellipse(0, 0, 23 * look.size, 8.5 * look.size).stroke({ color: u.kept ? 0xffd070 : 0xff5a3c, width: 2, alpha: 0.9 });
+    this.root.addChild(this.shadow, this.lean, this.bubble, this.marks);
+    this.shown = this.hurtAt = this.hp / this.maxHp;
+    for (let i = 0; i < 3; i++) {
+      const s = new Sprite(Texture.WHITE);
+      s.width = s.height = 2;
+      s.tint = 0xffe27a;
+      s.visible = false;
+      this.stars.push(s);
+      this.marks.addChild(s);
+    }
+  }
+  get chest(): [number, number] {
+    return [this.root.x + this.lean.x, this.root.y - this.top * 0.5];
+  }
+  get moving() {
+    return this.way.length > 0;
+  }
+  go(tiles: number[], ms: number, hop = 0, slide = false) {
+    this.way.push({ pts: tiles.map(foot), t: 0, ms: Math.max(1, ms), hop, slide });
+  }
+  /** Straight there, for taking a step back. */
+  put(tile: number) {
+    this.way = [];
+    this.pos = foot(tile);
+  }
+  attack(dx: number, dy: number, ms: number) {
+    this.act = this.actLen = ms;
+    this.reach = [dx, dy];
+    if (Math.abs(dx) > 1) this.dir = dx > 0 ? 1 : -1;
+  }
+  face(x: number) {
+    if (Math.abs(x - this.pos[0]) > 4) this.dir = x > this.pos[0] ? 1 : -1;
+  }
+  /** White for an instant, and then warm. They go the way the blow was going. */
+  struck(heavy: boolean, from?: [number, number]) {
+    this.flashFor = FLASH + 90;
+    this.knock = Math.max(this.knock, heavy ? 9 : 3);
+    const [dx, dy] = from ? [this.pos[0] - from[0], this.pos[1] - from[1]] : [-this.dir, 0];
+    const far = Math.hypot(dx, dy) || 1;
+    this.away = [dx / far, dy / far];
+  }
+  lit() {
+    this.flashFor = 200;
+  }
+  get aglow() {
+    return this.flashFor > 0;
+  }
+  die() {
+    this.dead = true;
+    this.fall = 0.001;
+  }
+  rise() {
+    this.dead = this.fade = this.faded = false;
+    this.fall = this.ash = this.burnt = 0;
+    this.lean.rotation = 0;
+    this.root.alpha = this.shadow.alpha = 1;
+    this.lit();
+  }
+  update(dt: number, clock: number, real: number) {
+    let hop = 0;
+    let sliding = false;
+    const w = this.way[0];
+    if (w) {
+      w.t = Math.min(1, w.t + dt / w.ms);
+      const n = w.pts.length - 1;
+      const k = Math.min(n - 1e-4, (w.slide ? 1 - (1 - w.t) ** 2 : w.t) * n);
+      const i = Math.max(0, Math.floor(k));
+      const [a, b] = [w.pts[i], w.pts[Math.min(n, i + 1)]];
+      const f = k - i;
+      if (!w.slide && b[0] !== a[0]) this.dir = b[0] > a[0] ? 1 : -1;
+      this.pos = [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+      hop = Math.sin(w.t * Math.PI) * w.hop;
+      sliding = w.slide;
+      if (w.t >= 1) {
+        this.pos = w.pts[n];
+        this.way.shift();
+      }
+    }
+    this.root.position.set(Math.round(this.pos[0]), Math.round(this.pos[1]));
+    this.root.zIndex = this.pos[1] * 10 + (this.dead ? -9 : 0);
+    this.bar.position.set(this.root.x, this.root.y);
+    this.breath += dt / 1000;
+    this.act = Math.max(0, this.act - dt);
+    const p = this.act ? 1 - this.act / this.actLen : 0;
+    // Wind up, snap forward, drift back.
+    const push = !this.act ? 0 : p < 0.28 ? -0.14 * (p / 0.28) : p < 0.45 ? -0.14 + 1.14 * ((p - 0.28) / 0.17) : 1 - (p - 0.45) / 0.55;
+    this.knock *= Math.exp(-dt / 70);
+    this.lean.x = Math.round(push * this.reach[0] + this.knock * this.away[0]);
+    const frozen = (this.st.stun ?? 0) > 0 || this.dead;
+    const walking = !!w && !w.hop && !sliding;
+    let y = push * this.reach[1] + this.knock * this.away[1] - hop;
+    if (walking) {
+      this.stride += dt;
+      const up = Math.floor(this.stride / 90) % 2;
+      this.body.texture = up ? this.stepping : this.still;
+      y -= up ? 2 : 0;
+    } else {
+      this.body.texture = (push > 0.2 && (this.reach[0] || this.reach[1])) || sliding ? this.stepping : this.still;
+      y -= this.hop ? Math.abs(Math.sin(clock / 130 + this.breath)) * 6 : frozen || w ? 0 : Math.round(Math.sin(this.breath * 2.4) * 0.7);
+    }
+    this.lean.y = Math.round(y);
+    this.lean.scale.x = Math.abs(this.lean.scale.x) * this.dir;
+    if (this.arm) {
+      const swing = !this.act ? Math.sin(this.breath * 2.4) * 0.05 : p < 0.28 ? -1.1 * (p / 0.28) : p < 0.45 ? -1.1 + 2.5 * ((p - 0.28) / 0.17) : 1.4 * (1 - (p - 0.45) / 0.55);
+      this.arm.rotation = this.armFlash!.rotation = this.hop ? -0.9 : swing;
+    }
+    // By the clock on the wall, so it still ends while everything is held.
+    this.flashFor = Math.max(0, this.flashFor - real);
+    this.flash.alpha = this.flashFor > 90 ? 0.95 : 0;
+    if (this.armFlash) this.armFlash.alpha = this.flash.alpha;
+    const s = this.st;
+    this.body.tint = s.slow || s.root ? 0x9cc4f0 : s.poison ? 0xb4e08c : s.weak ? 0xc0a4e0 : this.unseen ? 0x7c80a4 : this.spent ? 0xa49cb0 : 0xffffff;
+    if (this.flashFor > 0) this.body.tint = 0xffb090;
+    if (this.arm) this.arm.tint = this.unseen ? 0x7c80a4 : this.spent ? 0xa49cb0 : 0xffffff;
+    this.veil += ((this.veiled && !this.dead ? 0.32 : 1) - this.veil) * Math.min(1, dt / 70);
+    this.lean.alpha = (s.hidden ? 0.45 : 1) * this.veil;
+    this.bubble.visible = this.ward && !this.dead;
+    if (this.ward) this.bubble.alpha = 0.75 + Math.sin(clock / 260) * 0.25;
+    if (this.dead && this.fade) this.burn(dt, real);
+    else if (this.fall) {
+      this.fall = Math.min(1, this.fall + dt / 380);
+      const f = this.fall ** 2;
+      this.lean.rotation = -this.dir * f * (Math.PI / 2) * 0.96;
+      this.lean.y = -f * 5;
+      this.shadow.alpha = 1 - f * 0.5;
+      if (this.side === 0) this.body.tint = 0x9c8ca0;
+    }
+    this.stars.forEach((x, i) => {
+      x.visible = (s.stun ?? 0) > 0 && !this.dead;
+      const a = clock / 160 + (i * Math.PI * 2) / 3;
+      x.position.set(Math.cos(a) * 9 - 1, -this.top + 1 + Math.sin(a) * 3);
+    });
+    this.drawBar(dt, clock);
+  }
+  /** What the dark sends does not lie down. It goes, from the head to the feet, with its edges alight. */
+  private burn(dt: number, real: number) {
+    // The white of it is by the clock on the wall, however long everything else is held.
+    this.ash += this.ash < 60 ? real : dt;
+    const step = Math.floor((this.ash - 60) / (this.boss ? 150 : 70));
+    this.lean.rotation = 0;
+    this.shadow.alpha = 1 - clamp01(this.ash / 420);
+    this.flash.alpha = step < 0 ? 1 : 0;
+    if (this.armFlash) this.armFlash.alpha = this.flash.alpha;
+    if (step < 0) return;
+    this.burnt = step + 1;
+    this.faded = step >= BURNS;
+    if (this.faded) return;
+    const edge = this.cold ? ([127, 224, 204] as const) : ([255, 138, 52] as const);
+    const gone = (k: string, p: Px) => tex(`burn:${this.cold}:${step}:${k}`, () => burnt(p, step, [...edge]));
+    this.body.texture = gone(`f:${this.look.key}`, this.figure.body);
+    this.body.tint = 0xffffff;
+    if (this.arm) this.arm.texture = gone(`w:${this.look.key}`, this.figure.weapon!);
+  }
+  /** At their feet, so nobody's face is behind somebody else's health. */
+  private drawBar(dt: number, clock: number) {
+    const g = this.bar.clear();
+    if (this.dead) return;
+    const now = clamp01(this.hp / this.maxHp);
+    this.shown += (now - this.shown) * Math.min(1, dt / 60);
+    this.hurtAt = this.hurtAt > this.shown ? Math.max(this.shown, this.hurtAt - dt / 1500) : this.shown;
+    const w = this.boss ? 44 : 34;
+    const x = -w / 2;
+    const y = 2;
+    g.rect(x - 1, y - 1, w + 2, 6).fill(0x140a18).rect(x, y, w, 4).fill(0x3a2630);
+    if (this.hurtAt > this.shown) g.rect(x, y, w * this.hurtAt, 4).fill(0xf0e0c0);
+    const ink = this.side === 0 ? (now < 0.3 ? 0xe0a03c : 0x7cbc5c) : 0xc8443c;
+    g.rect(x, y, w * this.shown, 4).fill(ink);
+    if (this.soon !== undefined && this.soon < this.hp) {
+      const left = clamp01(this.soon / this.maxHp);
+      g.rect(x + w * left, y, w * (this.shown - left), 4).fill({ color: this.side === 0 ? 0xff5a3c : 0xfff0d0, alpha: 0.55 + Math.sin(clock / 140) * 0.4 });
+    }
+    // A notch every ten points, or fifty, so a bar can be read and not only seen.
+    const notch = this.maxHp > 120 ? 50 : 10;
+    for (let n = notch; n < this.maxHp; n += notch) g.rect(x + (w * n) / this.maxHp, y, 0.5, n % (notch * 5) ? 2 : 4).fill({ color: 0x140a18, alpha: 0.7 });
+    if (this.shield > 0) g.rect(x, y - 2, w * clamp01(this.shield / this.maxHp), 2).fill(0x8cc4f0);
+  }
+}
+
+interface Shot {
+  s: Sprite;
+  from: [number, number];
+  to: [number, number];
+  t: number;
+  ms: number;
+  arc: number;
+  trail: number;
+}
+const TINT: Record<Fx, number> = { quake: 0xffc890, fire: 0xff8a34, ice: 0x9cdcff, light: 0xffe6a0, shadow: 0xb48cf0, blood: 0xff5a4c, blades: 0xf4f0ff, bell: 0xffe6a0, roots: 0x9cd45c, storm: 0x9cb4ff };
+
+/** What the menus want lit up on the board. */
+export interface Lights {
+  chosen?: number;
+  walk?: Iterable<number>;
+  aim?: Iterable<number>;
+  /** What the thing being pointed at would touch. */
+  area?: Iterable<number>;
+  kind?: "harm" | "help";
+  path?: number[];
+  /** Ground they have marked. */
+  marked?: Iterable<number>;
+  /** From whom, to whom. */
+  lines?: { from: number; to: number; loud: boolean }[];
+  soon?: Map<number, number>;
+  spent?: Set<number>;
+  hover?: number;
+}
+export interface SceneWatcher {
+  /** Everything that was asked for has been seen. */
+  still(): void;
+  signature(id: number, move: string): void;
+  phase(id: number, left: number, as?: string): void;
+  /** It gets up again. Then you do, and everything waits for `wake`. Then, perhaps, you walk over to it. */
+  despair(n: number): void;
+  awaken(): void;
+  /** How many of the dead have come to the fence. */
+  lost(n: number): void;
+  given(): void;
+  /** She gets up, and nobody has said anything to her. */
+  herself(): void;
+  /** Nobody is telling them what to do. */
+  leaderless(): void;
+  /** Four of them, and you know the way they walk. */
+  faces(): void;
+  round(n: number): void;
+  over(): void;
+}
+
+/** Plays back what the rules have decided, one thing after another, and makes it look like it hurts. */
+export class BattleScene implements Scene {
+  readonly root = new Container();
+  private world = new Container();
+  private floor = new Container();
+  private grid = new Graphics();
+  private lines = new Graphics();
+  /** Where something has burned, for as long as the round lasts. */
+  private scorch = new Graphics();
+  private field = new Container();
+  private bars = new Container();
+  private over = new Container();
+  private motes = new Motes(420);
+  private air = new Motes(90);
+  private pieces = new Map<number, { k: string; s: Sprite; light?: Sprite }>();
+  private bodies = new Map<number, Body>();
+  private shots: Shot[] = [];
+  private texts: { t: BitmapText; life: number; vy: number; of?: number }[] = [];
+  private later: { at: number; f: () => void }[] = [];
+  private queue: { e: BattleEvent; b: Battle }[] = [];
+  private busyFor = 0;
+  private night: Graphics;
+  /** Where no light falls, if there is any such place. */
+  private gloom?: Sprite;
+  private lamps = "";
+  private clock = 0;
+  private shake = 0;
+  /** Which way the last heavy blow was going. */
+  private kick?: [number, number];
+  private shine: Shine;
+  /** In real time, since the board was first seen. */
+  private age = 0;
+  private freeze = 0;
+  private dim = 0;
+  private flourish = new Flourish();
+  /** Along the fence, at the very end. */
+  private ghosts: { id: string; root: Container; going: boolean }[] = [];
+  private fence = new Container();
+  private cam = { x: ARENA_W / 2, y: ARENA_H / 2, z: 1 };
+  private look2 = { x: ARENA_W / 2, y: ARENA_H / 2, z: 1, left: 0 };
+  private beatIn = 0;
+  private get quiet() { return calm(); }
+  private lights: Lights = {};
+  private lastUse = "";
+  private lastFrom?: number;
+  private using = 0;
+  private stack = 0;
+  private stackAt = -999;
+  private playing = false;
+  speed = 1;
+  /** Asked to get on with it, until it is your turn again. */
+  hurried = false;
+  /** What is on now is worth watching at its own pace. */
+  private grave = false;
+  private region: Battle["region"];
+
+  constructor(public battle: Battle, private people: Adventurer[], private on: SceneWatcher, private about?: string, private day = 1, fires = 0) {
+    this.region = battle.region;
+    this.root.scale.set(SCALE);
+    const back = new Sprite(tex(`arena:${this.region}:${about ?? ""}`, () => arena(this.region, about)));
+    this.night = new Graphics().rect(-20, -20, ARENA_W + 40, ARENA_H + 40).fill(0x0a0616);
+    this.night.alpha = 0;
+    this.shine = new Shine(this.region, day, !!battle.dark);
+    this.field.sortableChildren = true;
+    // The board is a little darker than the country round it, and every other tile a little darker again.
+    const plate = new Graphics();
+    for (let i = 0; i < TILES; i++) plate.rect(BOARD_X + xOf(i) * TW, BOARD_Y + yOf(i) * TH, TW, TH).fill({ color: 0x0c0a1c, alpha: (xOf(i) + yOf(i)) % 2 ? 0.34 : 0.24 });
+    for (let x = 0; x <= COLS; x++) plate.rect(BOARD_X + x * TW - 0.5, BOARD_Y, 1, 5 * TH).fill({ color: 0x080614, alpha: 0.28 });
+    for (let y = 0; y <= 5; y++) plate.rect(BOARD_X, BOARD_Y + y * TH - 0.5, COLS * TW, 1).fill({ color: 0x080614, alpha: 0.28 });
+    if (battle.dark) this.gloom = new Sprite();
+    // It has had to walk past every one of these.
+    const hills = new Container();
+    this.world.addChild(back, plate, this.scorch, this.floor, ...(this.gloom ? [this.gloom] : []), this.grid, this.air.root, this.night, this.fence, this.field, this.shine.root, hills, this.lines, this.bars, this.flourish.root, this.motes.root, this.over);
+    this.root.addChild(this.world);
+    for (let i = 0; i < fires; i++) {
+      const [x, y] = HILL(i);
+      const s = new Sprite(glow());
+      s.anchor.set(0.5);
+      s.position.set(x, y);
+      s.scale.set(0.12);
+      Object.assign(s, { tint: 0xff8a34, blendMode: "add", alpha: 0.9 });
+      hills.addChild(s, new Graphics().rect(x - 1, y - 1, 2, 2).fill(0xffd890));
+    }
+    this.laid(battle);
+    for (const u of battle.units) if (u.hp > 0) this.enter(u, u.side === 0 ? -1 : 1);
+    if (!this.quiet) for (let i = 0; i < battle.units.filter((u) => u.side === 0 && u.hp > 0).length; i++) this.wait(i * 90, () => play("lamp"));
+  }
+
+  // ---- the ground ----
+  private laid(b: Battle) {
+    b.tiles.forEach((tile, i) => {
+      const k = tile.trap ? "trap" : tile.k;
+      const now = this.pieces.get(i);
+      if (now?.k === k) return;
+      now?.s.destroy();
+      now?.light?.destroy();
+      this.pieces.delete(i);
+      if (k === "open") return;
+      const stands = ["rock", "wall", "stone", "lamp", "brazier"].includes(k);
+      const s = new Sprite(tex(`g:${this.region}:${k}:${tile.v}`, () => groundPiece(k, this.region, tile.v)));
+      s.position.set(BOARD_X + xOf(i) * TW, BOARD_Y + yOf(i) * TH + TH - SLIP_H);
+      s.zIndex = foot(i)[1] * 10 - 5;
+      (stands ? this.field : this.floor).addChild(s);
+      let light: Sprite | undefined;
+      if (k === "lamp" || k === "brazier") {
+        light = new Sprite(glow());
+        light.anchor.set(0.5);
+        light.position.set(foot(i)[0], foot(i)[1] - 24);
+        light.tint = 0xff9a44;
+        light.scale.set(0.62);
+        light.blendMode = "add";
+        light.alpha = 0.5;
+        this.floor.addChild(light);
+      }
+      this.pieces.set(i, { k, s, light });
+    });
+    this.darken(b);
+  }
+  private darken(b: Battle) {
+    if (!this.gloom) return;
+    const seen = b.tiles.map((_, i) => litAt(b, i));
+    const now = seen.map(Number).join("");
+    if (now === this.lamps) return;
+    this.lamps = now;
+    const old = this.gloom.texture;
+    this.gloom.texture = shades(ARENA_W, ARENA_H, seen.flatMap((x, i) => (x ? [[BOARD_X + xOf(i) * TW, BOARD_Y + yOf(i) * TH, TW, TH] as const] : [])));
+    if (old !== Texture.EMPTY) old.destroy(true);
+  }
+
+  // ---- people ----
+  private look(u: Unit): Look {
+    if (u.kept) { const k = u.kept; return { key: `kept:${k}`, size: k === "girl" ? 0.66 : k === "widow" ? 0.78 : 0.7, make: () => keptFigure(k) }; }
+    if (u.door) return { key: "door", size: 0.7, make: () => enemyFigure("door") };
+    if (u.who) {
+      const a = this.people.find((p) => p.id === u.who)!;
+      const w = a.gear.weapon;
+      const key = `${a.look}:${a.race}:${a.cls}:${w?.base ?? ""}:${w?.tier ?? 0}:${w?.rarity ?? ""}`;
+      if (u.side === 0 || /^(rival|sworn):/.test(a.id)) return { key, size: SIZE, make: () => adventurerFigure(a) };
+      const worn = a.id.startsWith("shade:") || a.id.startsWith("face:") ? shaded : hollowed;
+      return { key: `${worn.name}:${key}`, size: SIZE * 1.15, make: () => {
+        const f = adventurerFigure(a);
+        return { ...f, body: worn(f.body), step: worn(f.step), weapon: f.weapon && worn(f.weapon) };
+      } };
+    }
+    if (u.enemy === "you") {
+      const a = this.people.find(isKeeper);
+      if (a) return { key: `gilded:${a.look}:${a.race}`, size: 1.2, make: () => {
+        const f = adventurerFigure(a);
+        return { ...f, body: gilded(f.body), step: gilded(f.step), weapon: f.weapon && gilded(f.weapon) };
+      } };
+    }
+    return { key: `e:${u.enemy}`, size: u.enemy === "fear" ? 1.35 : ENEMIES[u.enemy!].boss ? 1 : u.lead ? SIZE * 1.16 : SIZE, make: () => enemyFigure(u.enemy!) };
+  }
+  private enter(u: Unit, from: -1 | 0 | 1) {
+    const old = this.bodies.get(u.id);
+    old?.root.destroy({ children: true });
+    old?.bar.destroy();
+    const b = new Body(u.id, u.side, u.faction, u.boss, u, this.look(u));
+    // Nobody has remarked on it. It is there from the first night, and there is a little more of it every month.
+    if (u.side === 0 && u.who && this.people.some((p) => p.id === u.who && isKeeper(p))) b.flame = 0.1 + 0.5 * clamp01(this.day / 90);
+    if (from && !u.door) {
+      const [x, y] = b.pos;
+      b.pos = [x + from * 120, y];
+      b.go([u.tile], 1);
+      b["way"][0] = { pts: [[x + from * 120, y], [x, y]], t: 0, ms: 620, hop: 0, slide: false };
+    }
+    this.bodies.set(u.id, b);
+    this.field.addChild(b.root);
+    this.bars.addChild(b.bar);
+  }
+  /** The same one, in another shape. */
+  private become(u: Unit, look = this.look(u)) {
+    const old = this.bodies.get(u.id);
+    const [pos, dir] = [old?.pos, old?.dir];
+    old?.root.destroy({ children: true });
+    old?.bar.destroy();
+    const b = new Body(u.id, u.side, u.faction, u.boss, u, look);
+    if (pos) [b.pos, b.dir] = [pos, dir!];
+    b.hp = b.maxHp = u.maxHp;
+    this.bodies.set(u.id, b);
+    this.field.addChild(b.root);
+    this.bars.addChild(b.bar);
+    return b;
+  }
+  private crown(b: Body, color: number) {
+    const s = (b.halo = new Sprite(glow()));
+    s.anchor.set(0.5);
+    s.tint = color;
+    s.blendMode = "add";
+    s.scale.set(0.95);
+    s.position.set(0, -b.top * 0.5);
+    b.root.addChildAt(s, 0);
+    b.divine = true;
+  }
+  private asleep = false;
+  /** Whatever it was that everything stopped for, it has been read. */
+  wake() {
+    this.asleep = false;
+  }
+  headOf(id: number) {
+    const b = this.bodies.get(id);
+    return b && { x: (b.pos[0] / ARENA_W) * 100, y: ((b.pos[1] - b.top) / ARENA_H) * 100 };
+  }
+  private wait(ms: number, f: () => void) {
+    this.later.push({ at: this.clock + ms, f });
+  }
+  private say(text: string, x: number, y: number, color: number, size = 10, life = 750, of?: number) {
+    const s = new BitmapText({ text, style: { fontFamily: "hit", fontSize: size }, anchor: 0.5 });
+    s.tint = color;
+    s.position.set(Math.max(24, Math.min(ARENA_W - 24, x)), Math.max(26, y));
+    this.over.addChild(s);
+    this.texts.push({ t: s, life, vy: -34, of });
+  }
+  announce(text: string, color: number, size: number, life: number) {
+    const s = new BitmapText({ text, style: { fontFamily: "hit", fontSize: size }, anchor: 0.5 });
+    s.tint = color;
+    s.position.set(ARENA_W / 2, 56);
+    this.root.addChild(s);
+    this.texts.push({ t: s, life, vy: -3 });
+  }
+  /** Lean in on someone for a while. */
+  watch(id: number, z: number, ms: number) {
+    const b = this.bodies.get(id);
+    if (b && !this.quiet) this.look2 = { x: b.pos[0], y: b.pos[1] - b.top * 0.5, z, left: ms };
+  }
+
+  /** Back to the whole board, where the buttons are. */
+  home() {
+    this.look2.left = 0;
+    this.cam = { x: ARENA_W / 2, y: ARENA_H / 2, z: 1 };
+  }
+
+  // ---- what the menus ask for ----
+  private get under() {
+    const h = this.lights.hover;
+    return h === undefined ? undefined : this.battle.units.find((u) => u.hp > 0 && u.tile === h)?.id;
+  }
+  light(l: Lights) {
+    this.lights = l;
+    for (const b of this.bodies.values()) {
+      b.soon = l.soon?.get(b.id);
+      b.spent = !!l.spent?.has(b.id);
+      b.chosen = l.chosen === b.id;
+    }
+  }
+  play(events: BattleEvent[], after: Battle) {
+    const b = structuredClone(after);
+    this.queue.push(...events.map((e) => ({ e, b })));
+    this.playing = true;
+  }
+  get busy() {
+    return this.playing;
+  }
+  /** Somebody has got up because they were told to. */
+  answer(id: number) {
+    const x = this.bodies.get(id);
+    if (!x) return;
+    play("ignite");
+    this.dim = 2.2;
+    this.shake = 12;
+    this.watch(id, 1.5, 1500);
+    for (const [i, r] of [60, 140].entries()) this.wait(i * 170, () => this.flourish.ring(x.root.x, x.root.y, 0xffd890, r, 1000));
+    this.motes.burst(70, () => ({ x: x.pos[0] + rand(-10, 10), y: x.pos[1] - rand(0, 40), vx: rand(-150, 150), vy: rand(-150, 10), gravity: 60, life: rand(500, 1500), size: rand(1.5, 3), color: Math.random() > 0.4 ? 0xffc050 : 0xfff0c0, add: true }));
+  }
+  /** Taking back a step: no show, just as it was. */
+  reset(b: Battle) {
+    this.battle = b;
+    this.queue = [];
+    for (const u of b.units) {
+      const body = this.bodies.get(u.id);
+      if (!body) continue;
+      body.put(u.tile);
+      [body.hp, body.shield, body.ward, body.st] = [u.hp, u.shield, u.ward, { ...u.st }];
+      if (u.side === 0) body.dir = 1;
+    }
+    this.laid(b);
+  }
+
+  /** Starts one event and says how long before the next. */
+  private show(e: BattleEvent, b: Battle): number {
+    switch (e.k) {
+      case "round":
+        this.on.round(e.n);
+        return 0;
+      case "turn":
+        for (const x of this.bodies.values()) { const u = b.units.find((v) => v.id === x.id); if (u) x.st = { ...u.st }; }
+        if (e.side === 1) { this.scorch.clear(); play("windup"); }
+        return e.side === 1 ? 260 : 80;
+      case "walk": {
+        const x = this.bodies.get(e.id);
+        if (!x || e.path.length < 2) return 0;
+        const ms = 125 * (e.path.length - 1);
+        x.go(e.path, ms);
+        for (let i = 0; i < e.path.length - 1; i++) this.wait(i * 125, () => play("step"));
+        return ms + 30;
+      }
+      case "use": return this.used(e);
+      case "hit": {
+        const x = this.bodies.get(e.to);
+        if (!x) return 0;
+        [x.hp, x.shield] = [e.hp, e.shield];
+        this.lastFrom = e.from;
+        const [cx, cy] = x.chest;
+        const ours = x.side === 0;
+        const slow = { poison: 0x9cd45c, fire: 0xff9a3c, dark: 0xb4b8f0 }[e.cause as string];
+        if (slow && (e.cause !== "fire" || e.n < x.maxHp * 0.2)) {
+          this.say(String(e.n), cx + rand(-4, 4), cy - 14, slow, 11, 800);
+          x.struck(false);
+          this.shine.spark(cx, cy, slow, 0.7);
+          this.motes.burst(5, () => ({ x: cx + rand(-9, 9), y: cy + rand(0, 16), vy: rand(-50, -20), life: 480, size: 2, color: slow, add: true }));
+          return e.cause === "dark" ? 60 : 130;
+        }
+        const by = e.from === undefined ? undefined : this.bodies.get(e.from);
+        x.struck(!!e.big, by?.pos);
+        if (by && e.cause === "blow" && MOVES[this.lastUse]?.melee) this.flourish.slash(cx - by.dir * 5, cy, by.dir, e.flank ? 0xffe0a0 : by.side === 0 ? 0xf4ecdc : 0xffb4a0, e.big ? 1.45 : 1, rand(-0.5, 0.5));
+        play(e.cause === "crash" || e.cause === "fall" ? "interrupt" : e.big ? "crit" : "hit");
+        if (e.cause === "crash") this.say(t("fight.crash"), cx, cy - 32, 0xffe0b0, 10, 700);
+        if (e.cause === "fall") this.say(t("fight.fall"), cx, cy - 32, 0xffe0b0, 10, 900);
+        // Gold is for what settles something.
+        const dire = e.hp <= 0 || e.n >= x.maxHp * 0.45;
+        this.say(String(e.n), cx + rand(-5, 5), cy - 16, ours ? 0xff7a64 : dire ? 0xffd050 : 0xffffff, dire ? 20 : 15, dire ? 1050 : 850, e.to);
+        this.motes.burst(e.big ? 14 : 7, () => ({ x: cx, y: cy, vx: rand(-80, 80), vy: rand(-90, 10), gravity: 260, life: rand(200, 480), size: rand(1, 2.6), color: e.big ? 0xffd888 : 0xf0c8a0 }));
+        if (e.big) {
+          this.shake = Math.max(this.shake, 4);
+          const [dx, dy] = by ? [cx - by.pos[0], x.pos[1] - by.pos[1]] : [0, 1];
+          this.kick = [dx / (Math.hypot(dx, dy) || 1), dy / (Math.hypot(dx, dy) || 1)];
+          this.freeze = 55;
+        }
+        return this.using > 0 ? 55 : 130;
+      }
+      case "ward": {
+        const x = this.bodies.get(e.to);
+        if (!x) return 0;
+        x.ward = e.on;
+        if (e.on) { play("shield"); this.ringAt(x, 0xffe6a0); return 150; }
+        play("perfect");
+        this.freeze = 110;
+        this.say(t("fight.warded"), x.chest[0], x.chest[1] - 24, 0xffe6a0, 12, 1100);
+        this.ringAt(x, 0xffe6a0);
+        return 220;
+      }
+      case "heal": {
+        const x = this.bodies.get(e.to);
+        if (!x) return 0;
+        x.hp = e.hp;
+        const [cx, cy] = x.chest;
+        // The door goes back on its hinges, too.
+        if (x.dead && e.hp > 0) x.rise();
+        if (!e.n) return 0;
+        play("heal");
+        this.say(`+${e.n}`, cx, cy - 18, 0x9cf08c, 14, 850);
+        this.motes.burst(7, () => ({ x: cx + rand(-10, 10), y: cy + rand(-4, 18), vy: rand(-46, -18), life: rand(400, 800), size: 2, color: 0x9cf08c, add: true }));
+        return 110;
+      }
+      case "shield": {
+        const x = this.bodies.get(e.to);
+        if (!x) return 0;
+        x.shield = e.shield;
+        play("shield");
+        this.ringAt(x, 0x8cc8ff);
+        return 90;
+      }
+      case "status": {
+        const x = this.bodies.get(e.to);
+        if (!x) return 0;
+        x.st[e.s] = 1;
+        if (e.s === "burn" || e.s === "poison") return 0;
+        if (e.s === "stun") play("stun");
+        // Two at once go one above the other.
+        this.stack = this.clock - this.stackAt < 420 ? this.stack + 12 : 0;
+        this.stackAt = this.clock;
+        this.say(t(`status.${e.s}.0`), x.chest[0], x.chest[1] - 30 - this.stack, ["hidden", "taunt", "brace", "roused"].includes(e.s) ? 0xffe6a0 : 0xd8b8f8, 10, 950);
+        return 70;
+      }
+      case "shoved": {
+        const x = this.bodies.get(e.id);
+        if (!x) return 0;
+        const ms = 70 * (e.path.length - 1) + 40;
+        if (e.path.length > 1) x.go(e.path, ms, 0, true);
+        const [x0, y0] = foot(e.path[0]);
+        this.motes.burst(8, () => ({ x: x0, y: y0, vx: rand(-30, 30), vy: rand(-24, -4), life: 420, size: 2, color: 0xd8ccb8, alpha: 0.7 }));
+        return ms;
+      }
+      case "leap": {
+        const x = this.bodies.get(e.id);
+        if (!x) return 0;
+        const d = foot(e.tile);
+        x["way"].push({ pts: [[...x.pos], d], t: 0, ms: 230, hop: 26, slide: false });
+        play("swing");
+        this.wait(220, () => { this.flourish.ring(d[0], d[1], 0xf0e0c8, 26, 320); play("step"); });
+        return 240;
+      }
+      case "swap": {
+        const [p, q] = [this.bodies.get(e.a), this.bodies.get(e.b)];
+        if (!p || !q) return 0;
+        const [pp, qp] = [[...p.pos], [...q.pos]] as [number, number][];
+        p["way"].push({ pts: [pp, qp], t: 0, ms: 260, hop: 18, slide: false });
+        q["way"].push({ pts: [qp, pp], t: 0, ms: 260, hop: 6, slide: false });
+        return 270;
+      }
+      case "ground":
+        this.laid(b);
+        this.burning = b;
+        return 60;
+      case "broken": {
+        const x = this.bodies.get(e.id);
+        if (!x) return 0;
+        play("interrupt");
+        this.shake = Math.max(this.shake, 5);
+        this.freeze = Math.max(this.freeze, 90);
+        this.say(t("fight.broken"), x.chest[0], x.chest[1] - 34, 0xfff0b0, 14, 1300);
+        this.motes.burst(22, () => ({ x: x.chest[0], y: x.chest[1] - 16, vx: rand(-110, 110), vy: rand(-110, 40), gravity: 260, life: rand(300, 700), size: rand(1.5, 3), color: 0xffd860, add: true }));
+        return 200;
+      }
+      case "again": {
+        const x = this.bodies.get(e.id);
+        if (!x) return 0;
+        this.flourish.ring(x.root.x, x.root.y, 0xffd890, 30, 420);
+        return 40;
+      }
+      case "drink": {
+        const x = this.bodies.get(e.to);
+        play("pour");
+        if (x) this.flourish.column(x.root.x, x.root.y, 0x9cf08c, 14, 520);
+        return 180;
+      }
+      case "ember": {
+        const x = this.bodies.get(e.to);
+        play("ember");
+        this.dim = 1;
+        if (x) {
+          this.flourish.column(x.root.x, x.root.y, e.order === "mend" ? 0xffc070 : 0xff6a28, 22, 700);
+          x.lit();
+          this.shine.spark(...x.chest, e.order === "mend" ? 0xffc070 : 0xff6a28, 2.2, 700);
+        }
+        return 260;
+      }
+      case "save": {
+        const x = this.bodies.get(e.to);
+        if (!x) return 0;
+        play("save");
+        x.lit();
+        x.hp = Math.max(1, b.units.find((u) => u.id === e.to)?.hp ?? 1);
+        this.freeze = 160;
+        this.dim = 0.7;
+        const by = e.by === undefined ? undefined : this.bodies.get(e.by);
+        const ghost = this.ghosts.find((v) => v.id === e.ghost && !v.going);
+        const name = (this.people.find((p) => p.id === e.ghost)?.name ?? b.units.find((u) => u.id === e.by)?.name ?? "").split(" ")[0];
+        if (ghost) {
+          // They have come all the way from the fence for this, and it was all that they had.
+          ghost.going = true;
+          this.freeze = 320;
+          this.dim = 1.6;
+          const [x1, y1, x2, y2] = [ghost.root.x, ghost.root.y - 26, ...x.chest];
+          this.motes.burst(60, (i) => ({ x: x1 + ((x2 - x1) * i) / 60 + rand(-5, 5), y: y1 + ((y2 - y1) * i) / 60 + rand(-9, 9), vy: rand(-18, 4), life: 500 + i * 12, size: 2, color: 0xffe2a8, add: true }));
+          this.flourish.column(x.root.x, x.root.y, 0xffe2a8, 26, 1100);
+          this.shine.spark(x2, y2, 0xffe2a8, 2.4, 1100);
+        }
+        this.say(t(`fight.${e.how}`, { name }), x.chest[0], x.chest[1] - 32, 0xffe6a0, 12, 1700);
+        if (by) {
+          const [[x1, y1], [x2, y2]] = [by.chest, x.chest];
+          this.motes.burst(24, (i) => ({ x: x1 + ((x2 - x1) * i) / 24, y: y1 + ((y2 - y1) * i) / 24, vy: rand(-14, 4), life: 500 + i * 16, size: 2, color: 0xffd890, add: true }));
+        }
+        return 520;
+      }
+      case "together": {
+        const [x, v] = [this.bodies.get(e.id), this.bodies.get(e.to)];
+        if (!x || !v) return 0;
+        play("save");
+        x.lit();
+        this.dim = 0.7;
+        this.freeze = 90;
+        const [[x1, y1], [x2, y2]] = [x.chest, v.chest];
+        this.motes.burst(24, (i) => ({ x: x1 + ((x2 - x1) * i) / 24, y: y1 + ((y2 - y1) * i) / 24, vy: rand(-14, 4), life: 300 + i * 12, size: 2, color: 0xffd890, add: true }));
+        this.say(t("fight.together"), x1, y1 - 32, 0xffe6a0, 12, 1300);
+        return 300;
+      }
+      case "down": {
+        const x = this.bodies.get(e.id);
+        if (!x || x.dead) return 0;
+        x.hp = 0;
+        x.die();
+        const u = b.units.find((v) => v.id === e.id);
+        // In the ring nobody dies of it.
+        x.fade = x.side === 1 && u?.bones === undefined && !u?.who?.startsWith("rival:");
+        play(x.side === 0 ? "fell" : x.fade ? "gone" : "down");
+        // It ends in the silence, and the horns have to wait for it.
+        if (x.boss && b.over === "win") music(undefined);
+        const [cx, cy] = x.chest;
+        const cold = x.cold;
+        if (x.fade) this.shine.spark(cx, cy, cold ? 0x7fe0cc : 0xff8a34, x.boss ? 3 : 1.1, x.boss ? 1100 : 480);
+        this.motes.burst(x.boss ? 60 : 16, () => ({ x: cx + rand(-8, 8), y: cy + rand(-10, 16), vx: rand(-50, 50), vy: rand(-70, -6), gravity: cold ? -30 : 160, life: rand(400, 1100), size: rand(1.5, 3), color: cold ? 0x7fe0cc : 0xc8a888, add: cold }));
+        this.shake = Math.max(this.shake, x.boss ? 12 : x.side === 0 ? 6 : 3);
+        this.freeze = x.boss ? 380 : x.side === 0 ? 170 : 45;
+        if (x.side === 1 && this.lastFrom !== undefined && this.lastFrom !== e.id && this.bodies.get(this.lastFrom)?.side === 1) {
+          // Your doing, though you never touched them.
+          this.freeze = 260;
+          this.watch(e.id, 1.22, 620);
+          this.say(t("fight.own"), cx, cy - 34, 0xffe6a0, 13, 1300);
+          return 420;
+        }
+        if (x.side === 0) this.dim = 0.8;
+        else if (x.boss) { this.freeze = 520; this.watch(e.id, 1.35, 1100); if (!this.quiet) this.shine.flare(80); }
+        else if (b.over === "win") { this.freeze = 520; this.watch(e.id, 1.2, 1100); }
+        return x.side === 0 ? 420 : 150;
+      }
+      case "goes": {
+        const x = this.bodies.get(e.id);
+        if (!x) return 0;
+        this.bodies.delete(e.id);
+        x.dir = 1;
+        const from = x.root.x;
+        const ms = 1100;
+        for (let i = 1; i <= 30; i++) this.wait((ms / 30) * i, () => { x.root.x = from + i * 7; x.root.alpha = x.bar.alpha = 1 - i / 30; });
+        for (let i = 0; i < 6; i++) this.wait(i * 170, () => play("step"));
+        this.wait(ms + 60, () => { x.root.destroy({ children: true }); x.bar.destroy(); });
+        return 500;
+      }
+      case "leaderless": {
+        const x = this.bodies.get(e.id);
+        this.freeze = 420;
+        this.dim = Math.max(this.dim, 1.2);
+        if (x) this.watch(e.id, 1.25, 1000);
+        play("interrupt");
+        for (const v of this.bodies.values()) if (v.side === 1 && !v.dead) v.st = { ...v.st, stun: 1 };
+        this.on.leaderless();
+        return 900;
+      }
+      case "rise": {
+        const x = this.bodies.get(e.id);
+        const u = b.units.find((v) => v.id === e.id)!;
+        if (!x) { this.enter(u, 0); return 200; }
+        play(x.side === 0 ? "rise" : x.faction === "undead" ? "bones" : "whisper");
+        x.hp = e.hp;
+        x.st = { ...u.st };
+        x.put(u.tile);
+        x.rise();
+        this.flourish.column(x.root.x, x.root.y, x.side === 0 ? 0xffe6a0 : 0x7fe0cc, 22, 900);
+        if (u.guest) this.on.herself();
+        else if (b.called !== u.who || !u.who) this.say(t(x.side === 0 ? "fight.rise" : "fight.bones"), x.chest[0], x.chest[1] - 30, x.side === 0 ? 0xffe6a0 : 0x9cffe8, 12, 1300);
+        return 320;
+      }
+      case "spawn": {
+        if (e.why === "faces") {
+          // No horn. One after another, out of the dark, and yours is the last.
+          play("whisper");
+          this.dim = 3;
+          this.on.faces();
+          const ids = [...e.ids].reverse();
+          ids.forEach((id, i) => this.wait(500 + i * 650, () => {
+            const u = b.units.find((x) => x.id === id)!;
+            this.enter(u, 1);
+            play("step");
+            this.dim = Math.max(this.dim, 2);
+            if (i === ids.length - 1) { play("whisper"); this.watch(id, 1.5, 1700); }
+          }));
+          return 500 + ids.length * 650 + 2200;
+        }
+        for (const id of e.ids) { const u = b.units.find((x) => x.id === id); if (u) this.enter(u, u.side === 0 ? -1 : 1); }
+        play("horn");
+        this.shake = 6;
+        if (e.why === "wave") this.announce(t("fight.wave"), 0x9cffe8, 22, 2200);
+        if (e.why === "rally") this.announce(t(e.old ? "story.rallyOld" : "story.rally"), 0xffd890, 16, 2800);
+        return 640;
+      }
+      case "phase": {
+        const x = this.bodies.get(e.id);
+        if (!x) return 0;
+        play("phase");
+        for (const n of this.texts) if (n.of === e.id) n.life = 0;
+        this.shine.spark(...x.chest, x.cold ? 0x7fe0cc : 0xff6a48, 3, 900);
+        this.shake = 11;
+        this.dim = 1.8;
+        this.watch(e.id, 1.25, 1200);
+        this.flourish.ring(x.root.x, x.root.y, x.faction === "dark" ? 0x7fe0cc : 0xff6a48, 150, 900);
+        const [cx, cy] = x.chest;
+        this.motes.burst(50, () => ({ x: cx, y: cy, vx: rand(-160, 160), vy: rand(-130, 40), life: rand(400, 1200), size: rand(1.5, 3.5), color: x.faction === "dark" ? 0x7fe0cc : 0xff7a4c, add: true }));
+        this.on.phase(e.id, e.left, e.as);
+        return 1250;
+      }
+      case "despair": {
+        const u = b.units.find((v) => v.id === e.id)!;
+        let x = this.bodies.get(e.id);
+        if (!e.n) {
+          this.crown((x = this.become(u)), 0xc8782c);
+          this.watch(e.id, 1.4, 2400);
+        }
+        if (!x) return 0;
+        play(e.n ? "whisper" : "boom");
+        x.hp = x.maxHp;
+        x.lit();
+        this.dim = 2.6;
+        this.shake = e.n ? 5 : 13;
+        this.flourish.ring(x.root.x, x.root.y, 0x7fe0cc, 170, 1300);
+        this.flourish.column(x.root.x, x.root.y, 0x2c6464, 34, 1500);
+        const [cx, cy] = [x.pos[0], x.pos[1]];
+        // It comes in from everybody, and goes up into it.
+        this.motes.burst(70, () => { const a = rand(0, Math.PI * 2); const r = rand(60, 190); return { x: cx + Math.cos(a) * r, y: cy + Math.sin(a) * r * 0.6, vx: -Math.cos(a) * r * 0.9, vy: -Math.sin(a) * r * 0.6 - 26, life: rand(700, 1100), size: rand(1.5, 3), color: 0x7fe0cc, add: true }; });
+        this.on.despair(e.n);
+        return 2500;
+      }
+      case "awaken": {
+        this.asleep = true;
+        this.dim = 3;
+        this.on.awaken();
+        // Every lamp in the house has gone out, and that is the last anybody sees of its windows.
+        this.windows = new Graphics();
+        for (const y of [84, 196]) this.windows.rect(10, y, 7, 9).rect(19, y, 7, 9).rect(10, y + 11, 7, 9).rect(19, y + 11, 7, 9);
+        this.world.addChildAt(this.windows.fill(0x16141f), this.world.getChildIndex(this.scorch));
+        this.wait(40, () => {
+          const [you, it] = [b.units.find((v) => v.id === e.id)!, b.units.find((v) => v.id === e.foe)!];
+          play("ignite");
+          this.crown(this.become(it), 0x7a4a2c);
+          const old = this.bodies.get(e.id)!;
+          const at = [...old.pos] as [number, number];
+          const x = this.become(you, { ...this.look(you), size: 1 });
+          x.pos = at;
+          this.crown(x, 0xffc060);
+          x.lit();
+          this.dim = 1.2;
+          this.shake = 15;
+          this.watch(e.id, 1.5, 1500);
+          for (const [i, r] of [70, 150, 260].entries()) this.wait(i * 170, () => this.flourish.ring(x.root.x, x.root.y, 0xffd890, r, 1000));
+          this.flourish.column(at[0], at[1], 0xffe6a0, 40, 1700);
+          this.motes.burst(110, () => ({ x: at[0] + rand(-10, 10), y: at[1] - rand(0, 50), vx: rand(-190, 190), vy: rand(-190, 20), gravity: 60, life: rand(600, 1700), size: rand(1.5, 3.5), color: Math.random() > 0.4 ? 0xffc050 : 0xfff0c0, add: true }));
+        });
+        // Long enough to be read, however fast everything else is going.
+        return 5200 * this.speed;
+      }
+      case "lost": {
+        this.on.lost(e.ids.length);
+        e.ids.forEach((id, i) => this.wait(500 + i * 260, () => {
+          const a = this.people.find((p) => p.id === id);
+          if (!a) return;
+          const root = new Container();
+          const s = new Sprite(tex(`gone:${a.look}:${a.race}:${a.cls}`, () => unarmed(a).body));
+          s.anchor.set(0.5, 1);
+          s.scale.set(SIZE * (i % 2 ? 1 : -1), SIZE);
+          s.tint = 0xffe8bc;
+          // More light than person.
+          const pale = new Sprite(silhouette(`gone:${a.look}:${a.race}:${a.cls}`, () => unarmed(a).body));
+          pale.anchor.copyFrom(s.anchor);
+          pale.scale.copyFrom(s.scale);
+          Object.assign(pale, { tint: 0xffdc98, alpha: 0.42 });
+          const n = new BitmapText({ text: first(a.name), style: { fontFamily: "hit", fontSize: 9 }, anchor: 0.5 });
+          n.tint = 0xffe2a8;
+          n.position.set(0, 5);
+          root.addChild(s, pale, n);
+          root.alpha = 0;
+          const gap = Math.min(54, 400 / e.ids.length);
+          root.position.set(ARENA_W / 2 + 20 + (i - (e.ids.length - 1) / 2) * gap, 74);
+          this.fence.addChild(root);
+          this.ghosts.push({ id, root, going: false });
+          play("lamp");
+        }));
+        return e.ids.length ? 2600 + e.ids.length * 260 : 2400;
+      }
+      case "given": {
+        const x = this.bodies.get(e.id);
+        const it = [...this.bodies.values()].find((v) => v.side === 1 && v.boss && !v.dead);
+        if (x && it) {
+          const [to, gap] = [it.pos, x.pos[0] < it.pos[0] ? -20 : 20];
+          x["way"].push({ pts: [[...x.pos], [to[0] + gap, to[1]]], t: 0, ms: 2600, hop: 0, slide: false });
+          this.watch(it.id, 1.6, 5200);
+        }
+        play("ember");
+        this.on.given();
+        // Nothing comes after this until you say so, and then it is the morning.
+        return Infinity;
+      }
+      case "over":
+        if (e.result === "win") for (const x of this.bodies.values()) if (x.side === 0 && !x.dead && x.faction !== "human") x.hop = 1;
+        this.pyre = e.result === "win" ? pyreAt(this.about, this.region as RegionId) : undefined;
+        this.shine.leave(this.pyre && 0xa8765c);
+        if (this.pyre) {
+          play("ignite");
+          this.shake = 5;
+          const s = (this.blaze = new Sprite(glow()));
+          s.anchor.set(0.5, 0.62);
+          s.position.set(this.pyre[0], this.pyre[1] - 16);
+          Object.assign(s, { tint: 0xff7a28, blendMode: "add", alpha: 0 });
+          this.world.addChildAt(s, this.world.getChildIndex(this.air.root));
+        }
+        play(e.result === "win" ? "good" : e.result === "loss" ? "bad" : "horn");
+        if (e.result === "recalled") {
+          this.announce(t("fight.recall"), 0xffe6a0, 18, 1500);
+          // Whoever stays does not look round.
+          const last = b.stays && b.units.find((u) => u.who === b.stays)?.id;
+          for (const x of this.bodies.values()) if (x.side === 0 && !x.dead && x.id !== last && !b.units.find((u) => u.id === x.id)?.door) x["way"].push({ pts: [[...x.pos], [x.pos[0] - 260, x.pos[1]]], t: 0, ms: 1500, hop: 0, slide: false });
+        }
+        this.wait(this.pyre ? 2700 * this.speed : e.result === "win" ? 1500 : 1300, () => this.on.over());
+        return this.pyre ? 2600 * this.speed : 1400;
+    }
+  }
+  /** The motion of doing something, up to the moment it lands. */
+  private used(e: Extract<BattleEvent, { k: "use" }>): number {
+    const x = this.bodies.get(e.id);
+    const m = MOVES[e.move];
+    this.lastUse = e.move;
+    this.using = 500;
+    if (!x) return 0;
+    const [ax, ay] = foot(e.at);
+    const color = TINT[m.fx];
+    const big = !!m.once || x.boss;
+    let gap = 90;
+    if (m.once && x.side === 0) {
+      this.on.signature(e.id, e.move);
+      play("heroic");
+      this.dim = 1.6;
+      x.lit();
+      this.watch(e.id, 1.2, 640);
+      gap += 620;
+    } else if (x.side === 1 && e.move !== "bite") this.say(t(`move.${e.move}`), x.chest[0], x.pos[1] - x.top - 8, 0xffb8a0, 11, 1000);
+    const go = () => {
+      x.face(ax);
+      if (m.melee && e.tiles.length) {
+        const [dx, dy] = [ax - x.pos[0], ay - x.pos[1]];
+        const far = Math.hypot(dx, dy) || 1;
+        x.attack((dx / far) * Math.min(26, far), (dy / far) * Math.min(14, far), 340);
+        this.wait(60, () => play("swing"));
+      } else x.attack(5 * x.dir, 0, 320);
+      const spots = e.tiles.map(foot);
+      if (["foe", "ally", "other"].includes(m.aim) && !m.melee && (m.area ?? "one") === "one") this.shoot(x, [ax, ay - 24], color, m.fx === "blades");
+      else if (!m.melee || big) this.unleash(m.fx, x, spots, color, big);
+      if (["quake"].includes(m.fx) && (m.area || big)) { this.flourish.ring(ax, ay, color, big ? 110 : 54); this.shake = Math.max(this.shake, big ? 8 : 4); }
+    };
+    if (gap > 90) this.wait(gap - 90, go);
+    else go();
+    return gap + (m.melee ? 70 : 170);
+  }
+  private shoot(x: Body, to: [number, number], color: number, arrow: boolean) {
+    this.wait(60, () => {
+      play(arrow ? "arrow" : "magic");
+      const s = new Sprite(Texture.WHITE);
+      s.anchor.set(0.5);
+      s.tint = color;
+      s.width = arrow ? 10 : 6;
+      s.height = arrow ? 2 : 6;
+      this.over.addChild(s);
+      const [cx, cy] = x.chest;
+      if (!arrow) this.shine.spark(cx, cy, color, 0.9, 200);
+      this.shots.push({ s, from: [cx + x.dir * 14, cy - 4], to, t: 0, ms: 160, arc: arrow ? 12 : 5, trail: arrow ? 0 : color });
+    });
+  }
+  private unleash(fx: Fx, by: Body, spots: [number, number][], color: number, big: boolean) {
+    const f = this.flourish;
+    const spray = ([x, y]: [number, number], up: number, n = 10) => this.motes.burst(n, () => ({ x: x + rand(-18, 18), y: y + rand(-16, 4), vx: rand(-40, 40), vy: rand(-up, -10), life: rand(350, 900), size: rand(1.5, 3.5), color, add: true }));
+    const each = (ms: number, g: (s: [number, number]) => void) => spots.slice(0, 24).forEach((s, i) => this.wait(i * ms, () => g(s)));
+    if (big) this.shake = Math.max(this.shake, 8);
+    play("cast");
+    for (const s of spots.slice(0, 5)) this.shine.spark(s[0], s[1] - 12, color, big ? 2 : 1.6, big ? 480 : 240);
+    switch (fx) {
+      case "fire": {
+        // It starts where it was thrown and runs outwards.
+        const far = spots.map((s) => Math.hypot((s[0] - spots[0][0]) / TW, (s[1] - spots[0][1]) / TH));
+        spots.slice(0, 24).forEach((s, i) => this.wait(far[i] * 45, () => {
+          f.blaze(s[0], s[1], big ? 1.4 : 1);
+          this.scorch.rect(s[0] - TW / 2 + 1, s[1] - 20, TW - 2, TH - 2).fill({ color: 0x0c0810, alpha: 0.35 });
+          spray(s, 110, 5);
+        }));
+        break;
+      }
+      case "ice": each(26, (s) => { f.spikes(s[0], s[1], 0x9cdcff, 5); spray(s, 50, 6); }); break;
+      case "roots": each(26, (s) => { f.spikes(s[0], s[1], 0x54743c, 5); spray(s, 50, 5); }); break;
+      case "quake": each(20, (s) => f.spikes(s[0], s[1], 0x8c7058, 3)); break;
+      case "storm": each(40, (s) => f.bolt(s[0], s[1], color)); break;
+      case "bell": [50, 100, 150].forEach((r, i) => this.wait(i * 130, () => f.ring(by.root.x, by.root.y - 14, color, r, 800))); break;
+      case "light": each(40, (s) => { f.column(s[0], s[1], color, 20, 800); spray(s, 80, 8); }); break;
+      case "shadow": this.dim = Math.max(this.dim, big ? 1.4 : 0.6); each(20, (s) => { spray(s, 70, 8); f.ring(s[0], s[1], color, 24, 420); }); break;
+      default: each(45, (s) => f.slash(s[0], s[1] - 24, Math.random() > 0.5 ? 1 : -1, color, big ? 1.7 : 1.1, rand(-1.2, 1.2)));
+    }
+  }
+  private ringAt(b: Body, color: number) {
+    const [x, y] = b.chest;
+    this.motes.burst(12, (i) => {
+      const a = (i / 12) * Math.PI * 2;
+      return { x: x + Math.cos(a) * 15, y: y + Math.sin(a) * 22, vx: Math.cos(a) * 7, vy: Math.sin(a) * 7, life: 420, size: 2, color, add: true };
+    });
+  }
+  /** Who is carrying a light, and what else is burning. */
+  private glows(real: number) {
+    this.age += real;
+    const flick = (i: number) => (this.quiet ? 0 : Math.sin(this.clock / 130 + i * 2) * 0.02);
+    const first = this.age < 900 && !this.quiet;
+    let n = 0;
+    for (const b of this.bodies.values()) {
+      if (b.faded) continue;
+      const mine = b.side === 0;
+      const base = (mine ? 0.62 : 0.55) * (b.dead ? 0.25 : b.unseen ? 0.5 : 1);
+      const color = b.st.burn && !b.dead ? 0xff9040 : mine ? 0xffcf90 : 0x8498c8;
+      this.shine.lamp(`b${b.id}`, b.root.x, b.root.y - b.top * 0.45, color, b.divine ? 2 : mine ? 0.95 + b.flame : b.boss ? 0.95 : 0.62, base + (b.aglow ? 0.35 : 0) + flick(b.id), !first ? 0 : mine ? n++ * 90 : 450);
+    }
+    for (const [i, p] of this.pieces) if (p.light) this.shine.lamp(`p${i}`, p.light.x, p.light.y, 0xffa450, 1.25, (0.92 + flick(i) * 3) * this.shine.left);
+    (this.burning ?? this.battle).tiles.forEach((tile, i) => { if (tile.fire) this.shine.lamp(`t${i}`, foot(i)[0], foot(i)[1] - 8, 0xff8030, 0.6, (0.5 + flick(i) * 3) * this.shine.left); });
+    // The windows of the house, and the fires that are always kept in its yard.
+    if (this.region === "siege" && !this.windows) for (const y of [94, 206]) this.shine.lamp(`w${y}`, 26, y, 0xffb060, 0.8, 0.7 * this.shine.left);
+    if (this.pyre) {
+      this.caught += real;
+      const [x, y] = this.pyre;
+      const up = clamp01(this.caught / 1300);
+      // It goes up from the bottom, and then everybody can see everybody.
+      if (this.gloom) this.gloom.alpha = 1 - up;
+      this.shine.lamp("pyre", x, y - 14 - up * 12, 0xffa04a, 0.8 + up * 4.4, 0.95 * up + flick(3) * 3);
+      this.blaze!.alpha = 0.75 * up + flick(5) * 4;
+      this.blaze!.scale.set(0.25 + up * 0.75, 0.3 + up * 1.1);
+      const high = Math.random();
+      for (let k = 0; k < Math.min(8, real / 5); k++) this.air.add({ x: x + rand(-21, 21) * (1.05 - high * 0.8), y: y - high * (10 + up * 38), vx: rand(-4, 4), vy: rand(-64, -24), wave: 5, life: rand(260, 720), size: rand(3, 6.5) * (1.15 - high * 0.6), color: high > 0.5 ? 0xff6a20 : Math.random() > 0.5 ? 0xffb040 : 0xffe49a, add: true });
+      if (Math.random() < real / 40) this.motes.add({ x: x + rand(-14, 14), y: y - 44, vx: rand(-22, 22), vy: rand(-80, -40), wave: 12, life: rand(900, 1900), size: 1.6, color: 0xffb050, add: true });
+    }
+    this.ghosts.forEach((v, i) => {
+      v.root.alpha = clamp01(v.root.alpha + (v.going ? -real / 700 : v.root.alpha < 0.85 ? real / 1200 : 0));
+      if (v.root.alpha) this.shine.lamp(`g${i}`, v.root.x, v.root.y - 26, 0xffdca0, 0.75, 0.75 * v.root.alpha * this.shine.left);
+    });
+    this.bars.alpha = Math.min(this.quiet ? 1 : clamp01((this.age - 450) / 300), this.shine.left);
+    this.shine.update(real);
+  }
+  private burning?: Battle;
+  private windows?: Graphics;
+  /** The wood on the hill, once it has caught, and how long ago that was. */
+  private pyre?: [number, number];
+  private blaze?: Sprite;
+  private caught = 0;
+  private weather(dt: number) {
+    const often = (ms: number) => Math.random() < dt / ms;
+    const ground = (this.burning ??= this.battle);
+    ground.tiles.forEach((tile, i) => {
+      if (!tile.fire && tile.k !== "brazier") return;
+      const [x, y] = foot(i);
+      if (often(tile.fire ? 34 : 70)) this.motes.add({ x: x + rand(-17, 17) * (tile.fire ? 1 : 0.6), y: y + (tile.fire ? rand(-10, 5) : -22), vy: rand(-46, -18), wave: 9, life: rand(350, 850), size: rand(2, 3.4), color: Math.random() > 0.45 ? 0xff7a28 : 0xffc050, add: true });
+    });
+    if (this.quiet) return;
+    const x = rand(0, ARENA_W);
+    const snow = (ms: number) => { if (often(ms)) this.air.add({ x: x + 30, y: -3, vy: rand(16, 34), vx: rand(-16, -4), wave: 9, life: 14000, size: Math.random() > 0.75 ? 2 : 1, color: 0xe4ecf4, alpha: 0.85 }); };
+    switch (this.region) {
+      case "wood": snow(80); break;
+      case "pass": if (often(30)) this.air.add({ x: x + 50, y: -3, vy: rand(34, 62), vx: rand(-34, -14), wave: 8, life: 7000, size: Math.random() > 0.7 ? 2 : 1, color: 0xffffff }); break;
+      case "deep": if (often(140)) this.air.add({ x, y: ARENA_H, vy: rand(-22, -8), wave: 9, life: 9000, size: 2, color: 0x7fe0cc, add: true, alpha: 0.6 }); break;
+      default: snow(this.region === "siege" ? 60 : 130);
+    }
+  }
+
+  update(raw: number) {
+    // What the eye does goes on while everything on the board is held.
+    const real = raw;
+    if (this.freeze > 0) {
+      this.freeze -= raw;
+      raw *= 0.12;
+    }
+    // Everything holds its breath, except the snow.
+    if (this.asleep) {
+      this.dim = 3;
+      this.weather(raw);
+      this.air.update(raw);
+      this.night.alpha = Math.min(0.86, this.night.alpha + raw / 900);
+      return;
+    }
+    const dt = raw * this.speed * (this.hurried && !this.grave ? 5 : 1);
+    this.clock += dt;
+    this.using -= dt;
+    this.busyFor -= dt;
+    let guard = 0;
+    while (this.queue.length && this.busyFor <= 0 && guard++ < 40) {
+      const { e, b } = this.queue.shift()!;
+      this.grave = weighty(e, b);
+      this.busyFor = this.show(e, b);
+      // They do not wait for each other to arrive.
+      const next = this.queue[0]?.e;
+      if (e.k === "walk" && next?.k === "walk" && next.id !== e.id) this.busyFor = Math.min(this.busyFor, 90);
+    }
+    if (this.playing && !this.queue.length && this.busyFor <= 0) {
+      this.playing = this.hurried = this.grave = false;
+      // Whatever wore off without a sound.
+      for (const x of this.bodies.values()) { const u = this.battle.units.find((v) => v.id === x.id); if (u) { x.st = { ...u.st }; x.shield = u.shield; x.ward = u.ward; if (!x.dead) x.hp = u.hp; } }
+      this.laid(this.battle);
+      this.burning = this.battle;
+      this.on.still();
+    }
+    const due = this.later.filter((l) => l.at <= this.clock);
+    if (due.length) {
+      this.later = this.later.filter((l) => l.at > this.clock);
+      due.forEach((l) => l.f());
+    }
+    this.weather(raw);
+    // The last one standing hears it too.
+    const standing = this.playing || this.battle.over ? [] : [...this.bodies.values()].filter((b) => b.side === 0 && !b.dead);
+    let low = standing.length === 1 && this.battle.units.filter((u) => u.side === 0 && u.who).length > 1;
+    const watched = [this.lights.chosen, this.under].map((id) => (id === undefined ? undefined : this.bodies.get(id))).filter((b) => b && !b.dead);
+    for (const b of this.bodies.values()) {
+      b.veiled = !watched.includes(b) && watched.some((w) => Math.abs(w!.pos[0] - b.pos[0]) < 26 && b.pos[1] - w!.pos[1] > 4 && b.pos[1] - w!.pos[1] < 40);
+      if (this.gloom) b.unseen = this.lamps[tileAt(b.pos)] !== "1";
+      const was = b.burnt;
+      b.update(dt, this.clock, real);
+      if (b.burnt !== was) this.motes.burst(b.boss ? 9 : 3, () => ({ x: b.pos[0] + rand(-10, 10), y: b.pos[1] - b.top * (1 - b.burnt / (BURNS + 1)) + rand(-4, 4), vx: rand(-10, 10), vy: rand(-52, -20), wave: 8, life: rand(400, 900), size: 2, color: b.cold ? 0x7fe0cc : 0xff8a34, add: true }));
+      if (b.st.burn && !b.dead && Math.random() < dt / 60) this.motes.add({ x: b.chest[0] + rand(-9, 9), y: b.chest[1] + rand(0, 20), vy: rand(-50, -22), life: 480, size: 2, color: 0xff9a3c, add: true });
+      if (b.st.poison && !b.dead && Math.random() < dt / 130) this.motes.add({ x: b.chest[0] + rand(-9, 9), y: b.chest[1] + rand(-6, 14), vy: rand(-24, -8), life: 620, size: 2, color: 0x9cd45c });
+      if (b.halo) {
+        b.halo.alpha = b.dead ? 0 : 0.6 + Math.sin(this.clock / 240) * 0.14;
+        if (!b.dead && Math.random() < dt / 70) this.motes.add({ x: b.pos[0] + rand(-15, 15), y: b.pos[1] - rand(0, b.top), vy: rand(-56, -20), wave: 7, life: rand(400, 1000), size: rand(1.5, 2.6), color: b.side ? 0xb8682c : 0xffd070, add: true });
+      }
+      if (b.faded) b.root.visible = false;
+      else b.root.visible = true;
+      low ||= b.side === 0 && !b.dead && b.hp < b.maxHp * 0.25;
+    }
+    if (low && performance.now() > this.beatIn) {
+      this.beatIn = performance.now() + 1050;
+      play("heartbeat");
+    }
+    for (const p of this.pieces.values()) if (p.light) p.light.alpha = 0.42 + Math.sin(this.clock / 130 + p.s.x) * 0.05 + Math.sin(this.clock / 47) * 0.03;
+    this.drawLights();
+    this.glows(real);
+    this.flourish.update(dt);
+    this.shots = this.shots.filter((s) => {
+      s.t += dt / s.ms;
+      const p = clamp01(s.t);
+      const x = s.from[0] + (s.to[0] - s.from[0]) * p;
+      const y = s.from[1] + (s.to[1] - s.from[1]) * p - Math.sin(p * Math.PI) * s.arc;
+      s.s.rotation = Math.atan2(y - s.s.y, x - s.s.x);
+      s.s.position.set(x, y);
+      if (s.trail) this.motes.add({ x, y, vx: rand(-8, 8), vy: rand(-8, 8), life: 240, size: 2, color: s.trail, add: true });
+      if (p < 1) return true;
+      s.s.destroy();
+      return false;
+    });
+    this.texts = this.texts.filter((x) => {
+      x.life -= dt;
+      x.t.y += (x.vy * dt) / 1000;
+      x.vy *= Math.exp(-dt / 260);
+      x.t.alpha = clamp01(x.life / 220);
+      if (x.life > 0) return true;
+      x.t.destroy();
+      return false;
+    });
+    this.motes.update(dt);
+    this.air.update(raw);
+    this.dim = Math.max(0, this.dim - raw / 700);
+    this.night.alpha = Math.min(0.6, this.dim * 0.55);
+    this.shake *= Math.exp(-real / 90);
+    this.look2.left -= real;
+    const goal = this.look2.left > 0 ? this.look2 : { x: ARENA_W / 2, y: ARENA_H / 2, z: 1 };
+    const ease = Math.min(1, real / (this.look2.left > 0 ? 110 : 200));
+    for (const k of ["x", "y", "z"] as const) this.cam[k] += (goal[k] - this.cam[k]) * ease;
+    const z = this.cam.z < 1.004 ? 1 : this.cam.z;
+    const pan = (c: number, size: number) => Math.min(0, Math.max(size * (1 - z), size / 2 - c * z));
+    const jolt = this.shake < 0.3 || this.quiet ? 0 : this.shake;
+    this.world.scale.set(z);
+    if (!jolt) this.kick = undefined;
+    const [jx, jy] = this.kick ? this.kick.map((k) => k * Math.cos(this.age / 14)) : [rand(-1, 1), rand(-1, 1) * 0.6];
+    this.world.position.set(pan(this.cam.x, ARENA_W) + jx * jolt, pan(this.cam.y, ARENA_H) + jy * jolt);
+  }
+  /** Everything on the ground that tells you something. */
+  private drawLights() {
+    const l = this.lights;
+    const g = this.grid.clear();
+    const beat = 0.5 + Math.sin(performance.now() / 260) * 0.5;
+    const box = (i: number, color: number, fill: number, edge: number) => {
+      const [x, y] = [BOARD_X + xOf(i) * TW, BOARD_Y + yOf(i) * TH];
+      g.rect(x + 1, y + 1, TW - 2, TH - 2).fill({ color, alpha: fill });
+      if (edge) g.rect(x + 1.5, y + 1.5, TW - 3, TH - 3).stroke({ color, width: 1, alpha: edge });
+    };
+    for (const i of l.marked ?? []) {
+      box(i, 0xff4c34, 0.3 + beat * 0.18, 1);
+      const [x, y] = [BOARD_X + xOf(i) * TW, BOARD_Y + yOf(i) * TH];
+      for (let k = 0; k < 4; k++) g.moveTo(x + 4 + k * 12, y + TH - 4).lineTo(x + 4 + k * 12 + 8, y + 4);
+      g.stroke({ color: 0xff6a48, width: 1, alpha: 0.35 });
+    }
+    for (const i of l.walk ?? []) box(i, 0x8cc4ff, 0.3, 0.75);
+    for (const i of l.aim ?? []) box(i, l.kind === "help" ? 0x9ce08c : 0xffb040, 0.16 + beat * 0.1, 0.85);
+    for (const i of l.area ?? []) box(i, l.kind === "help" ? 0x9ce08c : 0xffc860, 0.42, 1);
+    if (l.path?.length) {
+      const pts = l.path.map(foot);
+      g.moveTo(...pts[0]);
+      for (const p of pts.slice(1)) g.lineTo(...p);
+      g.stroke({ color: 0xd8ecff, width: 2.5, alpha: 0.85 });
+      g.circle(...pts.at(-1)!, 3).fill(0xd8ecff);
+    }
+    if (l.hover !== undefined) box(l.hover, 0xffffff, 0.08, 0.7);
+    const me = l.chosen === undefined ? undefined : this.bodies.get(l.chosen);
+    if (me && !me.dead) g.ellipse(me.pos[0], me.pos[1], 18, 7).stroke({ color: 0xffe6a0, width: 2, alpha: 0.7 + beat * 0.3 });
+    const s = this.lines.clear();
+    if (this.playing) return;
+    for (const { from, to, loud } of l.lines ?? []) {
+      const [a, b] = [this.bodies.get(from), this.bodies.get(to)];
+      if (!a || !b || a.dead || b.dead) continue;
+      const [x0, y0, x1, y1] = [a.pos[0], a.pos[1] - 4, b.pos[0], b.pos[1] - 4];
+      const lift = 12 + Math.hypot(x1 - x0, y1 - y0) * 0.12;
+      const at = (p: number): [number, number] => [x0 + (x1 - x0) * p, y0 + (y1 - y0) * p - Math.sin(p * Math.PI) * lift];
+      const n = Math.max(6, Math.round(Math.hypot(x1 - x0, y1 - y0) / 7));
+      const run = (performance.now() / 900) % 1;
+      for (let i = 0; i < n; i++) {
+        const [x, y] = at(clamp01((i + run) / n));
+        s.rect(Math.round(x) - 1, Math.round(y) - 1, 2, 2);
+      }
+      s.fill({ color: 0xff5a3c, alpha: loud ? 0.95 : 0.4 });
+      if (loud) {
+        const [hx, hy] = at(0.93);
+        s.poly([hx - 3, hy - 4, hx + 3, hy - 4, hx, hy + 2]).fill(0xff5a3c);
+      }
+    }
+  }
+  unitName = (id: number) => unit(this.battle, id)?.name;
+  destroy() {
+    this.later = [];
+    this.gloom?.texture.destroy(true);
+    this.root.destroy({ children: true });
+  }
+}

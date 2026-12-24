@@ -1,0 +1,318 @@
+import { AFFIXES, BANNERS, ITEMS, RARITY } from "../content/items";
+import { CAST } from "../content/cast";
+import { BOSSES, ENEMIES, LAST, LONG_NIGHT, REGIONS, REGION_IDS } from "../content/world";
+import type { BattleSetup } from "./battle";
+import { goalOf, HOLD, LEADS, type Lead } from "../content/goals";
+import { BEACONS, monthOf, night, NODE } from "../content/guild";
+import { companion, household, keeperOf, seasoned } from "./keeper";
+import { beacons, bright, has, hillsLit, known } from "./lodge";
+import { bondOf, BOND_FRIEND, isKeeper, KEEPER, levelOf } from "./people";
+import { heardOf } from "./heard";
+import { grown, takeIn, withThem } from "./passed";
+import { chance, int, next, pick, weighted } from "./rng";
+import { flame, isOpen, mayCall } from "./story";
+import { veterans } from "./company";
+import { cameBack } from "./pleas";
+import { ringTeam, sponsorFor, standsBy } from "./outside";
+import { POWER_IDS } from "../content/powers";
+import type { Adventurer, Debt, Game, Item, Quest, QuestKind, Rarity, RegionId } from "./types";
+
+export const MAX_PARTY = 4;
+export const SIEGE_PARTY = 6;
+export const partyLimit = (g: Pick<Game, "tree">, q: Quest) => (q.kind === "siege" ? SIEGE_PARTY : has(g, "five") ? NODE.five : MAX_PARTY);
+
+/** From here on nobody picks up what is only better than nothing. There are fewer things, and each is worth a look. */
+export const SCARCE = 12;
+export function makeItem(g: Game, rarity: Rarity, opts: { base?: string; tier?: number } = {}): Item {
+  const pool = Object.keys(ITEMS).filter((k) => !!ITEMS[k].legendary === (rarity === "legendary"));
+  const base = opts.base ?? pick(g, pool);
+  const tier = opts.tier ?? Math.min(4, 1 + Math.floor((g.day + int(g, -4, 7)) / 15));
+  const item: Item = { uid: `i${g.nextId++}`, base, rarity, tier: opts.tier ? tier : Math.max(1 + Math.floor(g.day / 20), tier) };
+  if (RARITY[rarity].affix) {
+    const slot = ITEMS[base].slot;
+    item.affix = pick(g, Object.keys(AFFIXES).filter((a) => !AFFIXES[a].slots || AFFIXES[a].slots!.includes(slot)));
+  }
+  return item;
+}
+export const priceOf = (i: Item) => Math.round(RARITY[i.rarity].price * (0.7 + i.tier * 0.4) * (i.named ? 1.6 : 1));
+export const sellPrice = (i: Item) => Math.round(priceOf(i) * 0.4);
+
+export function newBanner(g: Game): string | undefined {
+  const left = Object.keys(BANNERS).filter((b) => b !== "flame" && !g.banners.includes(b));
+  if (!left.length) return undefined;
+  const b = pick(g, left);
+  g.banners.push(b);
+  return b;
+}
+
+/** Quests are about this hard on a given day. The climb is steepest while there is most to learn. */
+export const dayLevel = (day: number) => 1 + (Math.min(day, STEEP) - 1) * 0.285 + Math.max(0, day - STEEP) * 0.3;
+const STEEP = 34;
+
+function enemiesFor(g: Game, region: RegionId, level: number): string[] {
+  const pool = REGIONS[region].pool;
+  // The first levels are kind: a new house has two or three people and no gear.
+  let budget = 8.4 + level * 0.55 - (level === 1 ? 2.4 : level === 2 ? 1.2 : 0) + next(g) * 2.4;
+  const out: string[] = [];
+  while (out.length < 7) {
+    const can = pool.filter((e) => ENEMIES[e].cost <= budget && (level > 1 || ENEMIES[e].cost < 4));
+    if (!can.length) break;
+    const e = pick(g, can);
+    out.push(e);
+    budget -= ENEMIES[e].cost;
+  }
+  if (!out.some((e) => ENEMIES[e].row === "front")) out[0] = pool.find((e) => ENEMIES[e].row === "front") ?? out[0];
+  return out;
+}
+
+/** Paid for once already. */
+export const paidKey = (q: Pick<Quest, "kind" | "region" | "title">) => `paid:${titleKey(q.kind, q.region, q.title)}`;
+export const titleKey = (kind: string, region: string, title: number) => `done:${kind === "delve" ? kind : region}:${title}`;
+export function makeQuest(g: Game, region: RegionId, kind: QuestKind = "hunt", over: Partial<Quest> = {}): Quest {
+  const r = REGIONS[region];
+  const level = over.level ?? Math.max(1, Math.round(dayLevel(g.day) + pick(g, [-1, -0.5, 0, 0, 0.6, 1.2])));
+  const far = int(g, r.days[0], r.days[1]);
+  const days = far > 1 && has(g, "horses") ? far - NODE.horses : far;
+  // Two notices with the same headline look like a mistake.
+  const used = [...g.board, ...g.active].filter((x) => (kind === "delve" ? x.kind === kind : x.region === region && x.kind === kind)).map((x) => x.title);
+  const titles = Array.from({ length: kind === "delve" ? 6 : r.titles }, (_, i) => i);
+  const fresh = titles.filter((i) => !used.includes(i));
+  // One they have not done yet, or else the one longest ago.
+  const last = (i: number) => g.flags[titleKey(kind, region, i)] ?? 0;
+  const pool = fresh.length ? fresh : titles;
+  const old = Math.min(...pool.map(last));
+  const title = pick(g, pool.filter((i) => last(i) === old));
+  const hard = 1 + g.regions[region].threat / 250;
+  const q: Quest = {
+    id: `q${g.nextId++}`,
+    kind,
+    region,
+    title,
+    level,
+    days,
+    enemies: kind === "delve" ? [] : enemiesFor(g, region, level),
+    gold: Math.round(((84 + Math.min(level, 10) * 17 + Math.max(0, level - 10) * 7) * (0.75 + far * 0.3) * hard * (has(g, "maps") ? 1 + NODE.maps.gold / 100 : 1) * (0.9 + next(g) * 0.25)) / 5) * 5,
+    xp: Math.round(40 + level * 17),
+    rep: 5 + Math.round(level * 1.6),
+    expires: g.day + int(g, 3, 6),
+    seed: int(g, 1, 2 ** 30),
+    party: [],
+    ...over,
+  };
+  if (kind === "hunt" && monthOf(g.day) >= HEAVY) for (const k of ["gold", "xp", "rep"] as const) q[k] = Math.round(q[k] * WEIGHT);
+  // Whoever the notice is about is there.
+  const goal = goalOf(q);
+  if (goal?.k === "mark" && !q.enemies.includes(goal.enemy)) q.enemies = [goal.enemy, ...without(q.enemies, goal.enemy)];
+  // A crowd that takes its orders from one of them does not have to be a crowd.
+  if (kind === "hunt" && !goal && monthOf(g.day) >= FEWER) q.enemies.splice(5);
+  if (kind === "delve") {
+    g.flags.delved = monthOf(g.day);
+    q.gold = 0;
+    q.xp = Math.round(q.xp * 0.6);
+    q.rep = Math.round(q.rep / 2);
+  } else if (g.day > SCARCE) {
+    // What is not lying about is in the purse.
+    if (!q.loot && chance(g, 20 + level)) q.loot = chance(g, 60) ? "rare" : "uncommon";
+    if (kind === "hunt") q.gold += 12 + level;
+  } else if (!q.loot && chance(g, 28 + level * 3)) q.loot = chance(g, 18 + level * 2) ? "rare" : chance(g, 60) ? "uncommon" : "common";
+  return q;
+}
+
+export const openRegions = (g: Game) => REGION_IDS.filter((r) => g.day >= REGIONS[r].from && !g.regions[r].lost);
+
+export function boardSize(g: Game) {
+  return 3 + Math.min(2, Math.floor(g.day / 20)) + (g.rooms.tower >= 2 ? 1 : 0) + (has(g, "maps") ? NODE.maps.notices : 0);
+}
+
+/** From this month on there are fewer notices, and each is worth more. */
+export const HEAVY = 4;
+const WEIGHT = 1.35;
+/** The nearest are the easiest, and the Vale is the Vale. By the second they know what you are doing. */
+const STEEPER = [-1, -0.5, 0, 0.5, 1, 2];
+const SECOND = 1.5;
+/** The nights on which the first star goes and the last, and with how many hills it begins. */
+const STARS = { from: night(10, 2), to: night(13, 2), first: 2 };
+/** For every star that goes there is a hill where they would like to have something instead. The worst country asks first, and one hill at a time. */
+export function raiseHills(g: Game): RegionId[] {
+  const due = Math.min(BEACONS.all, STARS.first + Math.floor(((g.day - STARS.from) * (BEACONS.all - STARS.first)) / (STARS.to - STARS.from)));
+  const up = () => [...g.board, ...g.active].filter((q) => q.kind === "hill");
+  const asks = REGION_IDS.filter((r) => !bright(g, r) && !up().some((q) => q.region === r)).sort((a, b) => g.regions[b].threat - g.regions[a].threat).slice(0, Math.max(0, due - beacons(g) - up().length));
+  for (const r of asks) {
+    const i = REGION_IDS.indexOf(r);
+    const q = makeQuest(g, r, "hill", { title: hillsLit(g, r), level: Math.round(dayLevel(g.day) + STEEPER[i] + hillsLit(g, r) * SECOND), days: 1, expires: 999 });
+    // They give what they have. It is not much.
+    q.gold = Math.round(q.gold / 10) * 5;
+    q.xp *= 2;
+    g.board.push(q);
+  }
+  return asks;
+}
+
+export function refillBoard(g: Game) {
+  // The first notice is always the same one: near, and small.
+  if (g.day === 1) return void (g.board = [makeQuest(g, "marsh", "hunt", { level: 1, days: 1, title: 0, expires: 9, enemies: ["goblin", "goblin", "slinger"], gold: 110 })]);
+  // Nobody asks about wolves any more.
+  if (g.flags.beacons) {
+    const asks = raiseHills(g);
+    if (asks.length && g.report) g.report.asks = asks;
+    return;
+  }
+  const calm = (r: RegionId) => (g.flags[`quiet:${r}`] ?? 0) > g.day;
+  const open = openRegions(g).filter((r) => !calm(r));
+  const plain = () => g.board.filter((q) => q.kind === "hunt" || q.kind === "delve");
+  // After the first week a notice comes in most nights, and not a wall of them: there is always one you are glad of and one you have to let go.
+  let come = g.day <= 7 ? 9 : (chance(g, monthOf(g.day) >= HEAVY ? 60 : 80) ? 1 : 0) + (chance(g, 10 + (has(g, "maps") ? 12 : 0) + (g.rooms.tower >= 2 ? 12 : 0)) ? 1 : 0);
+  while (open.length && plain().length < boardSize(g) && come-- > 0) {
+    const region = weighted(g, open, (r) => (15 + g.regions[r].threat) / (1 + g.board.filter((q) => q.region === r).length * 1.5));
+    // Once a month at the most: there are only so many cellars.
+    const delve = isOpen(g, "delve") && g.flags.delved !== monthOf(g.day) && !g.board.some((q) => q.kind === "delve") && chance(g, 30);
+    const q = makeQuest(g, region, delve ? "delve" : "hunt");
+    q.sponsor = sponsorFor(g, q);
+    g.board.push(q);
+  }
+  // There is always something a fresh or battered party could try.
+  if ((g.day <= 7 || !plain().length) && !plain().some((q) => q.level <= dayLevel(g.day)) && open.length)
+    g.board.push(makeQuest(g, open[0], "hunt", { level: Math.max(1, Math.floor(dayLevel(g.day)) - 1) }));
+}
+
+export function bossQuest(g: Game, boss: string): Quest {
+  const b = BOSSES[boss];
+  return takeIn(g, makeQuest(g, b.region, "boss", { boss, level: b.level, enemies: ENEMIES[boss] ? [boss, ...b.guard] : b.guard, gold: b.gold, xp: 120 + b.level * 38, rep: 30 + b.level * 2, loot: BOSSES[boss].legendary ? "legendary" : "rare", days: 1, expires: 999 }));
+}
+/** Yours again, and the three who were with you, a good deal stronger than they were that night. */
+export const fourFaces = (g: Game, level: number): Adventurer[] => {
+  const k = keeperOf(g);
+  const you = seasoned({ ...structuredClone(k), stats: { ...k.stats }, skills: [], gear: {}, wounds: 0, corruption: 0 }, level);
+  return [you, ...(["braneth", "kirel", "solira"] as const).map((c) => companion(c, level))].map((a) => ({ ...a, id: `face:${a.id}` }));
+};
+
+export function hollowQuest(g: Game, who: Adventurer, region: RegionId): Quest {
+  const level = Math.max(2, Math.min(levelOf(who) + 1, Math.round(dayLevel(g.day) + 0.5)));
+  return makeQuest(g, region, "hollow", { hollowId: who.id, level, enemies: ["cultist", "hollow"], gold: 60, xp: 90 + level * 26, rep: 15, days: 1, expires: 999 });
+}
+
+export function reclaimQuest(g: Game, region: RegionId): Quest {
+  const level = Math.round(dayLevel(g.day)) + 2;
+  return makeQuest(g, region, "reclaim", { level, gold: 180 + level * 30, rep: 30, loot: "rare", expires: 999 });
+}
+
+export function taleQuest(g: Game, tale: string, hero: string): Quest {
+  const t = CAST[tale].tale;
+  const level = Math.max(2, Math.round(dayLevel(g.day) + 1.4));
+  return makeQuest(g, t.region, "tale", { tale, hero, level, enemies: t.enemies, gold: 70 + level * 12, xp: 90 + level * 24, rep: 18, days: 1, expires: g.day + 9 });
+}
+/** It is still out there, it still has it, and it has not gone far. */
+export function owedQuest(g: Game, owed: Debt): Quest {
+  const level = Math.max(1, Math.round(dayLevel(g.day)));
+  return { ...makeQuest(g, owed.region, "owed", { owed, level, gold: 40 + level * 10, xp: 60 + level * 20, rep: 12 + level, days: 1, expires: 999 }), loot: undefined };
+}
+/** Whatever got through comes for the hall itself, and whoever is home answers the door. */
+export function raidQuest(g: Game, region: RegionId, party: string[]): Quest {
+  const level = Math.max(2, Math.round(dayLevel(g.day)));
+  const q = makeQuest(g, region, "raid", { level, days: 0, gold: 60 + level * 16, xp: 60 + level * 18, rep: 14, loot: "uncommon", expires: g.day });
+  return { ...q, party, started: g.day, arrives: g.day, enemies: q.enemies.slice(0, Math.max(2, Math.min(5, party.length + 1))) };
+}
+/** Men with a grievance: whoever has come for the head. */
+export function bandQuest(g: Game, party: string[]): Quest {
+  const q = raidQuest(g, "road", party);
+  return { ...q, enemies: ["bandit", "crossbow", "brute", "bandit"].slice(0, Math.max(2, Math.min(4, party.length))) };
+}
+/** The farm where you slept the night before. They would like you to stay again. */
+export function houseQuest(g: Game, party: string[]): Quest {
+  const q = raidQuest(g, "deep", party);
+  return { ...q, title: 1, gold: 0, enemies: ["cultist", "hollow", "hollow"].slice(0, Math.max(1, party.length - 2)) };
+}
+
+export const LAST_LEVEL = 23;
+export function siegeQuest(g: Game): Quest {
+  return makeQuest(g, "deep", "siege", { hero: KEEPER, level: LAST_LEVEL, enemies: ["hollow", "cultist", "hollow", "ghoul", "cultist"], days: 0, gold: 0, xp: 0, rep: 0, expires: 999 });
+}
+
+export const lostRegions = (g: Game) => REGION_IDS.filter((r) => g.regions[r].lost);
+/** How strong the Long Night is, 1 being neither helped nor hurt by what you did. */
+export const siegeStrength = (g: Game) => 1.5 + lostRegions(g).length * 0.05 - g.bosses.length * 0.03 + flame(g) * 0.02 - (g.flags.answered ? 0.08 : 0) - POWER_IDS.filter((p) => standsBy(g, p)).length * 0.04 - beacons(g) * BEACONS.weakens;
+
+export const DIFFICULTY = {
+  gentle: { tougher: 0.93, death: 18, gold: 1.15 },
+  true: { tougher: 1.1, death: 35, gold: 1.08 },
+  grim: { tougher: 1.28, death: 55, gold: 0.92 },
+} as const;
+
+/** How many of the dead there is room for along the fence. */
+const GHOSTS = 8;
+/** What the door can take. */
+const DOOR = { raid: 45, siege: 190 };
+
+/** Whoever stays inside on the last night keeps the fire up: one more ember for every two of them. */
+export const insideEmbers = (g: Game, out: number) => Math.floor(Math.max(0, g.roster.length - out) / 2);
+
+/** From this month on, whoever runs leaves somebody behind to hold the road. */
+const TOLL = 3;
+/** The night the first star went. */
+const STARLESS = STARS.from;
+/** All of them but one of these. If there was none, whoever was last stays at home. */
+export const without = (list: string[], e: string) => { const i = list.indexOf(e); return list.filter((_, k) => k !== (i < 0 ? list.length - 1 : i)); };
+
+/** From these months on: one of them leads, and there are fewer of them. */
+const LED = 4;
+const FEWER = 7;
+/** What the one in front has told the others. One thing at a time: not where the fight is about something else already. */
+export const leadOf = (g: Game, q: Quest): Lead | undefined => (["hunt", "tale"].includes(q.kind) && !goalOf(q) && !q.guest && monthOf(g.day) >= LED ? LEADS[q.seed % LEADS.length] : undefined);
+/** The same setup feeds the real fight and the odds shown before you commit. */
+export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
+  const base: BattleSetup = {
+    seed: q.seed, level: q.level, region: q.kind === "siege" || q.kind === "raid" ? "siege" : q.region, enemies: q.enemies, party, guild: g,
+    tougher: DIFFICULTY[g.difficulty].tougher * (q.boss ? 0.92 : g.totals.quests + g.totals.lost === 0 ? 0.8 : 1),
+  };
+  if (q.hollowId) {
+    const h = g.hollows.find((a) => a.id === q.hollowId);
+    if (h) base.hollows = [h];
+  }
+  if (q.boss === "fourFaces") base.hollows = fourFaces(g, q.level);
+  const sworn = q.boss === "lucan" ? withThem(g, q) : undefined;
+  if (sworn) Object.assign(base, { enemies: without(q.enemies, "crossbow"), hollows: [grown(sworn, q.level, "sworn")] });
+  const heard = heardOf(g, q, party);
+  if (heard) base.heard = { who: heard.who, how: heard.how, boss: q.boss };
+  if (q.kind === "tourney") Object.assign(base, { hollows: ringTeam(g, q), watched: known(g, q.rival!) });
+  if (q.kind === "raid" && q.region === "deep") base.hollows = household(q.level);
+  if (q.kind === "raid") Object.assign(base, { noRecall: true, door: DOOR.raid + q.level * 5 });
+  const field = !["siege", "raid", "tourney", "delve"].includes(q.kind);
+  const goal = goalOf(q);
+  if (goal?.k === "hold") {
+    const now = Math.ceil(q.enemies.length * 0.6);
+    Object.assign(base, { enemies: q.enemies.slice(0, now), hold: HOLD.rounds, due: HOLD.due, later: [{ enemies: q.enemies.slice(now) }, { enemies: q.enemies.slice(0, 2) }].filter((w) => w.enemies.length) });
+  }
+  if (goal?.k === "mark") Object.assign(base, { enemies: [goal.enemy, ...without(q.enemies, goal.enemy)], mark: 0 });
+  if (goal?.k === "keep") base.keep = goal.what;
+  base.lead = leadOf(g, q);
+  if (q.owed) base.roused = party.filter((a) => bondOf(g, a.id, q.owed!.who) >= BOND_FRIEND).map((a) => a.id);
+  if (field && monthOf(g.day) >= TOLL) base.toll = true;
+  if (field && g.day >= STARLESS && !bright(g, q.region)) base.dark = true;
+  if (q.guest) {
+    base.guest = "aeris";
+    base.party = [...party, { ...companion("aeris", q.level), id: "aeris" }];
+  }
+  if (mayCall(g) && field && party.some(isKeeper)) base.voice = true;
+  if (q.kind === "siege") {
+    base.tougher = DIFFICULTY[g.difficulty].tougher * siegeStrength(g);
+    base.noRecall = true;
+    base.door = Math.round(DOOR.siege + g.rooms.tower * 20);
+    base.guild = { ...g, embers: g.embers + insideEmbers(g, party.length) };
+    // The old party comes out first. It is what they are for. And then whoever saw it from where they went.
+    const best = Math.max(1, ...g.roster.map(levelOf));
+    base.reserve = [...veterans(g), ...cameBack(g).map((a) => grown(a, best, "home")), ...g.roster.filter((a) => !party.includes(a))];
+    // Whoever you lost and never laid to rest comes with it.
+    base.hollows = g.hollows.slice(0, 1);
+    base.later = [
+      { enemies: ["raider", "yeti", "frostWitch", "boneArcher"], hollows: g.hollows.slice(1, 2) },
+      { enemies: [LAST, "gazer", "hollow"], hollows: g.hollows.slice(2, 3) },
+    ];
+    // And then there is you.
+    base.flame = 1 + flame(g);
+    const about = [...g.roster, ...g.hollows, ...base.reserve].map((a) => a.id);
+    base.lost = g.fallen.filter((f) => f.cause !== "left" && f.day > 0 && !about.includes(f.who.id)).slice(-GHOSTS).map((f) => f.who);
+  }
+  return base;
+}
+
+export const canSend = (g: Game, q: Quest) => q.kind === "siege" || g.day + q.days < LONG_NIGHT;

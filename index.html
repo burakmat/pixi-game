@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#120d16" />
+    <meta name="description" content="Lead an old house of adventurers and keep one fire lit for seventy-eight nights." />
+    <title>The Thirteenth Flame</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Cpath fill='%23c8501e' d='M7 1h2v2h1v2h1v2h1v5h-1v2h-2v1H7v-1H5v-2H4V8h1V6h1V4h1z'/%3E%3Cpath fill='%23ffc850' d='M7 7h2v2h1v4H9v1H7v-1H6V9h1z'/%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="app">
+      <style>
+        #first { position: fixed; inset: 0; display: grid; place-content: center; justify-items: center; gap: 1.2rem; background: #120d16; }
+        #first i { width: 12px; height: 26px; border-radius: 50% 50% 46% 46% / 66% 66% 34% 34%; background: radial-gradient(circle at 50% 78%, #fff0c0, #ffb040 45%, #c8501e); box-shadow: 0 0 60px 26px #ff8a3455; animation: first 1.7s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+        #first b { width: 12px; height: 34px; margin-top: -1.05rem; background: #cbb88c; }
+        @keyframes first { 40% { transform: scaleY(.9) skewX(3deg); } to { transform: scaleY(1.08) skewX(-3deg); } }
+        @media (prefers-reduced-motion: reduce) { #first i { animation: none; } }
+      </style>
+      <div id="first"><i></i><b></b></div>
+    </div>
+    <noscript>This game needs JavaScript.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
