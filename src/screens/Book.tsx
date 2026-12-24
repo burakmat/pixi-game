@@ -9,7 +9,7 @@ import { ANSWERS, CLUES, CLUES_NEEDED, RIGHT_ANSWER, TRAIL } from "../content/st
 import { act, getState, set, useStore } from "../game/store";
 import { list, low, raw, t } from "../locale";
 import { canWear, cleanse, cleanseBy, deepen, dismiss, equip, learn, rosterCap, saleValue, sell, sellSpare, spare, spendPoint, takePath, tidy, unequip, untidy } from "../rules/guild";
-import { BLACK_LEG, cleanest, bondOf, BOND_FRIEND, BOND_SWORN, derive, isKeeper, LEVEL_XP, levelOf, maxHp, mayRaise, openPath, openSkillTier, standing, totalStats, wageOf } from "../rules/people";
+import { BLACK_LEG, cleanest, bondOf, BOND_FRIEND, derive, isKeeper, LEVEL_XP, levelOf, maxHp, mayRaise, paired, openPath, openSkillTier, standing, totalStats, wageOf } from "../rules/people";
 import { openDeep, turnsOf, undecided } from "../rules/kit";
 import { others } from "../rules/keeper";
 import { answer, hasClue, isOpen } from "../rules/story";
@@ -77,7 +77,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
   const away = !!a.questId;
   const you = isKeeper(a);
   const tier = openSkillTier(a);
-  const bonds = g.roster.filter((b) => b.id !== a.id).map((b) => ({ b, n: bondOf(g, a.id, b.id) })).filter((x) => x.n >= 10).sort((x, y) => y.n - x.n).slice(0, 4);
+  const bonds = g.roster.filter((b) => b.id !== a.id).map((b) => ({ b, n: bondOf(g, a.id, b.id) })).filter((x) => x.n >= 10 || paired(a, x.b)).sort((x, y) => +paired(a, y.b) - +paired(a, x.b) || y.n - x.n).slice(0, 4);
   const fits = (i: Item) => !!slot && ITEMS[i.base].slot === kindOf(slot) && canWear(a, i);
   const yard = g.rooms.yard > 0;
   const full = !mayTrain(a);
@@ -106,7 +106,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
           <div className="cols">
             <section>
           <h4>{t("ui.friends")}</h4>
-          {bonds.length ? <ul className="bonds">{bonds.map(({ b, n }) => <li key={b.id}><Tip content={n >= BOND_SWORN ? t("ui.swornTip", { name: first(b.name) }) : n >= BOND_FRIEND ? t("ui.friendTip") : t("ui.knowTip")}><span tabIndex={0}><Portrait a={face(b)} size={2.4} /><b>{first(b.name)}</b><small>{n >= BOND_SWORN ? t("ui.sworn") : n >= BOND_FRIEND ? t("ui.friend") : t("ui.know")}</small></span></Tip></li>)}</ul> : <p className="meta">{t("ui.noFriends")}</p>}
+          {bonds.length ? <ul className="bonds">{bonds.map(({ b, n }) => <li key={b.id}><Tip content={paired(a, b) ? t("ui.swornTip") : n >= BOND_FRIEND ? t("ui.friendTip") : t("ui.knowTip")}><span tabIndex={0}><Portrait a={face(b)} size={2.4} /><b>{first(b.name)}</b><small>{paired(a, b) ? t("ui.sworn") : n >= BOND_FRIEND ? t("ui.friend") : t("ui.know")}</small></span></Tip></li>)}</ul> : <p className="meta">{t("ui.noFriends")}</p>}
             </section>
             <section>
           {!you && <h4>{t("ui.pay")}</h4>}

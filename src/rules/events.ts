@@ -2,7 +2,7 @@ import { REGIONS } from "../content/world";
 import { EVENTS, type Choice, type Effect, type EventDef, type Who } from "../content/events";
 import { ORRIN } from "../content/cast";
 import { others } from "./keeper";
-import { addBond, bondOf, BOND_FRIEND, giveXp, isKeeper, KEEPER, LEVEL_XP, levelOf, POINTS_PER_LEVEL, newcomer, makeAdventurer, maxHp, ownMods, partyMods, taint, totalStats, warm } from "./people";
+import { addBond, bondOf, BOND_FRIEND, giveXp, isKeeper, KEEPER, LEVEL_XP, levelOf, POINTS_PER_LEVEL, newcomer, makeAdventurer, maxHp, ownMods, paired, partyMods, taint, totalStats, warm } from "./people";
 import { bandQuest, houseQuest, makeItem, makeQuest, newBanner, raidQuest, raiseHills, taleQuest } from "./quests";
 import { int, pick, shuffle, weighted } from "./rng";
 import { SLOTS, type Adventurer, type Game, type Item, type Pending, type Quest, type RegionId, type StatKey } from "./types";
@@ -52,7 +52,7 @@ function heroFor(g: Game, def: EventDef, from: Adventurer[]): Adventurer | undef
       case "tempted": return a.loyalty < 58 && a.quests > 1;
       case "touched": return a.corruption >= 30;
       case "drunk": return a.traits.includes("drunk");
-      case "bonded": return from.some((b) => b !== a && bondOf(g, a.id, b.id) >= BOND_FRIEND + 15);
+      case "bonded": return from.some((b) => paired(a, b));
       default: return a.cls === want;
     }
   });
@@ -67,7 +67,7 @@ export function castEvent(g: Game, id: string, from: Adventurer[], questId?: str
   let other: Adventurer | undefined;
   if (def.two || def.hero === "bonded" || def.choices.some((c) => c.cls)) {
     const rest = shuffle(g, from.filter((a) => a !== hero));
-    other = def.hero === "bonded" ? rest.sort((x, y) => bondOf(g, hero!.id, y.id) - bondOf(g, hero!.id, x.id))[0] : rest[0];
+    other = def.hero === "bonded" ? rest.find((x) => paired(hero!, x)) : rest[0];
     if (def.two && !other) return undefined;
   }
   return { t: "event", event: id, hero: hero?.id, other: other?.id, questId };

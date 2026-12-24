@@ -14,7 +14,7 @@ import { FAVOR, newFavor, newRivals, POWER_IDS, POWERS } from "../content/powers
 import { HEALER, SCOUT, TAPROOM, TEACHER } from "../content/staff";
 import { here, rankOf, seeking, sheIsOut } from "./company";
 import { isCold, please, powersCall, ringQuest, ringToday, rivalsWork, standsBy, takenByWolf } from "./outside";
-import { addBond, bondOf, BOND_FRIEND, cleanest, giveXp, isKeeper, KEEPER, levelOf, makeAdventurer, maxHp, newcomer, ownMods, partyMods, taint, wageOf, warm } from "./people";
+import { addBond, bondOf, BOND_FRIEND, BOND_SWORN, cleanest, giveXp, isKeeper, KEEPER, levelOf, makeAdventurer, maxHp, newcomer, ownMods, paired, partyMods, taint, wageOf, warm } from "./people";
 import { bossQuest, owedQuest, canSend, DIFFICULTY, HEAVY, makeItem, newBanner, openRegions, paidKey, partyLimit, reclaimQuest, refillBoard, SCARCE, setupFor, siegeQuest, titleKey } from "./quests";
 import { FAME_PAY, monthOf, NODE, POTION, TROPHY, type TrophyId } from "../content/guild";
 import { agentBack, bright, drill, has, kindle, mount, trophies } from "./lodge";
@@ -82,6 +82,25 @@ export function send(g: Game, questId: string, party: string[], own = false, lea
 
 export const canEndDay = (g: Game) => !g.over && isOpen(g, "board") && !g.pending.length && !g.board.some((q) => q.kind === "siege");
 
+/** So many nights between one pair and the next. */
+const BESIDE = 6;
+/** Nobody is asked, and nobody chooses it: two of them who have been through enough begin to walk beside each other. */
+function bind(g: Game): DayReport["beside"] {
+  for (const a of g.roster) {
+    const b = g.roster.find((x) => x.id === a.beside);
+    // They wait for the dead. Whoever went out by the gate is not waited for.
+    if (a.beside && (b ? b.beside !== a.id : g.fallen.some((f) => f.who.id === a.beside && f.cause === "left"))) delete a.beside;
+  }
+  if (g.day - (g.flags.bound ?? -99) < BESIDE) return undefined;
+  const free = others(g).filter((a) => !a.beside && !a.questId);
+  const [two] = free.flatMap((a) => free.filter((b) => a.id < b.id && bondOf(g, a.id, b.id) >= BOND_SWORN).map((b) => [a, b])).sort((x, y) => bondOf(g, y[0].id, y[1].id) - bondOf(g, x[0].id, x[1].id));
+  if (!two) return undefined;
+  const [a, b] = two;
+  [a.beside, b.beside] = [b.id, a.id];
+  g.flags.bound = g.day;
+  log(g, "beside", { name: a.name, friend: b.name });
+  return [a.name, b.name];
+}
 export function endDay(g: Game): boolean {
   if (!canEndDay(g)) return false;
   const guarded = watched(g);
@@ -123,6 +142,7 @@ export function endDay(g: Game): boolean {
     g.potions = (g.potions ?? 0) + 1;
     report.brewed = true;
   }
+  report.beside = bind(g);
   rivalsWork(g, report);
   g.embers = Math.min(emberMax(g), g.embers + (g.day % 2 === 0 || g.rooms.hearth >= 2 ? 1 : 0));
 
@@ -572,7 +592,7 @@ function conclude(g: Game, q: Quest, r: Result) {
     if (died) dead.push(a);
     out.people.push({ id: a.id, name: a.name, dealt: p.dealt, healed: p.healed, wounds: Math.round((a.wounds / max) * 100), died, down: p.down, levels, corruption, ...(stayed && { stayed }) });
   }
-  if (way !== "alone") for (const x of r.people) for (const y of r.people) if (x.a.id < y.a.id) addBond(g, x.a.id, y.a.id, r.win ? 8 : 11);
+  if (way !== "alone") for (const x of r.people) for (const y of r.people) if (x.a.id < y.a.id) addBond(g, x.a.id, y.a.id, r.win ? 5 : 7);
   // What somebody has carried through enough of it, and then through this, is not a sword any more.
   if (!ring && q.kind !== "delve") for (const p of r.people) { const w = p.a.gear.weapon; if (w && !w.named && w.rarity !== "legendary") w.work = (w.work ?? 0) + p.kills + (p.healed > 0 ? 1 : 0); }
   if (r.win && q.boss && NAMED[q.boss]) {
@@ -717,6 +737,7 @@ function mourn(g: Game, a: Adventurer, q: Quest, foul: number) {
   }
   for (const b of g.roster) {
     const bond = bondOf(g, a.id, b.id);
+    if (paired(a, b)) log(g, "unbeside", { name: b.name });
     if (bond < BOND_FRIEND) continue;
     b.loyalty = clamp(b.loyalty - Math.round(bond / 6));
     if (bond >= 60 && !b.traits.includes("vengeful")) {

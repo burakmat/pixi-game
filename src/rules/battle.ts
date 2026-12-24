@@ -6,7 +6,7 @@ import { ENEMIES, HOLLOW_PHASES, LAST, PHASES, type Faction, type Phase } from "
 import { isKeeperLook, unpackFace } from "../pixel/face";
 import { around, at, beside, COLS, dist, inside, lit, makeField, ROWS, solid, TILES, xOf, yOf, type Tile } from "./field";
 import { kitOf } from "./kit";
-import { addMods, bondOf, BOND_SWORN, derive, KEEPER, levelOf, partyMods } from "./people";
+import { addMods, derive, KEEPER, levelOf, paired, partyMods } from "./people";
 import { int } from "./rng";
 import type { Adventurer, ClassId, Game, Mods, RegionId } from "./types";
 
@@ -159,6 +159,7 @@ export type BattleEvent =
   | { k: "ember"; order: "mend" | "again"; to: number }
   | { k: "drink"; to: number }
   | { k: "save"; to: number; by?: number; how: "laststand" | "notyet" | "sworn" | "dead" | "paid"; ghost?: string }
+  | { k: "together"; id: number; to: number }
   | { k: "down"; id: number }
   /** They were talked to, and they have gone home. */
   | { k: "goes"; id: number }
@@ -283,7 +284,7 @@ export function startBattle(s: BattleSetup): Battle {
     }
     b.freeOrders += mods.freeOrder ?? 0;
   });
-  for (const u of b.units) for (const v of b.units) if (u !== v && bondOf(s.guild, u.who!, v.who!) >= BOND_SWORN) u.sworn.push(v.id);
+  for (const x of s.party) for (const y of s.party) if (x !== y && paired(x, y)) b.units.find((u) => u.who === x.id)!.sworn.push(b.units.find((u) => u.who === y.id)!.id);
   if (s.door) {
     const d = { ...unitFromEnemy("door", 1, b.nextId++), side: 0 as const, door: true as const, hp: s.door, maxHp: s.door, tile: at(0, 2) };
     b.tiles[d.tile].k = "open";
@@ -627,6 +628,7 @@ function hurt(b: Battle, u: Unit | undefined, v: Unit, n: number, cause: Cause, 
   if (v.mods.rises && !v.used.includes("rose") && cause !== "fire") v.bones = 2;
   if (v.side === 0) v.by = u?.enemy;
   out.push({ k: "down", id: v.id });
+  for (const f of v.sworn.map((id) => unit(b, id))) if (f.hp > 0) afflict(b, f, "roused", 3, out);
   if (v.side === 1 && b.order) {
     const rest = alive(b, 1);
     if (v.lead) {
@@ -966,9 +968,26 @@ export function use(b: Battle, id: number, move: string, to: number): BattleEven
   // What takes no turn can still be done only once in one.
   if (m.cd || m.free) u.cds[move] = Math.max(1, (m.cd ?? 0) + 1 - ((u.mods.mana ?? 0) >= 30 ? 1 : 0));
   perform(b, u, move, to, caught(b, u, move, to), out);
+  together(b, u, out);
   settle(b, out);
   return out;
 }
+/** Once a fight, whoever walks beside them ends what they began. */
+function together(b: Battle, u: Unit, out: Out) {
+  const p = u.sworn.map((x) => unit(b, x)).find((x) => x.hp > 0 && !is(x, "stun"));
+  if (!p || u.hp <= 0 || u.used.includes("together") || p.used.includes("together")) return;
+  const plain = p.kit[0];
+  for (const v of new Set(out.flatMap((e) => (e.k === "hit" && e.from === u.id ? [unit(b, e.to)] : [])))) {
+    if (v.side === u.side || v.hp <= 0 || v.ward || v.deathless || v.phases.length || dist(p.tile, v.tile) > 2) continue;
+    const { n, flank } = worth(b, p, v, plain, TOGETHER);
+    if (n < v.hp + v.shield) continue;
+    u.used.push("together");
+    p.used.push("together");
+    out.push({ k: "together", id: p.id, to: v.id });
+    return hurt(b, p, v, n, "blow", out, flank);
+  }
+}
+const TOGETHER = 0.5;
 export const ordersLeft = (b: Battle) => b.embers - b.spent + b.freeOrders;
 /** Embers bend the one rule nobody else can: another turn for somebody who has had theirs, or a wound closed for nothing. */
 export function ember(b: Battle, order: "mend" | "again", id: number): BattleEvent[] {
@@ -1398,7 +1417,7 @@ export function known(after: Battle, now: Battle): Battle {
   const here = new Set(now.units.map((u) => u.id));
   return after.units.every((u) => here.has(u.id)) ? after : { ...after, units: after.units.filter((u) => here.has(u.id)) };
 }
-export interface Seen { n: number; hp: number; heal: number; broken?: boolean; flank?: boolean }
+export interface Seen { n: number; hp: number; heal: number; broken?: boolean; flank?: boolean; with?: string }
 /** The same for one move, before it is made. */
 export function preview(b: Battle, id: number, move: string, to: number): Map<number, Seen> {
   const c = structuredClone(b);
@@ -1411,6 +1430,7 @@ export function preview(b: Battle, id: number, move: string, to: number): Map<nu
     if (e.k === "hit") { const s = on(e.to); s.n += e.n; s.hp = e.hp; s.flank ||= e.flank; }
     if (e.k === "heal" || e.k === "shield") on(e.to).heal += e.n;
     if (e.k === "broken") on(e.id).broken = true;
+    if (e.k === "together") on(e.to).with = unit(b, e.id).name;
     if (e.k === "save") on(e.to).hp = Math.max(1, on(e.to).hp);
     if (e.k === "down") on(e.id).hp = 0;
   }

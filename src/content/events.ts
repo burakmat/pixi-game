@@ -169,8 +169,8 @@ export const EVENTS: Record<string, EventDef> = {
     { check: { stat: "con", dc: 11 }, win: [{ k: "trait", who: "hero", trait: "scarred" }], lose: [{ k: "wound", who: "hero", n: 30 }] },
   ] },
   wedding: { at: "tavern", hero: "bonded", from: 10, choices: [
-    { gold: 80, win: [{ k: "bond", who: "other", n: 50 }, { k: "loyalty", who: "all", n: 12 }] },
-    { win: [{ k: "bond", who: "other", n: 25 }] },
+    { gold: 80, win: [{ k: "loyalty", who: "hero", n: 25 }, { k: "loyalty", who: "other", n: 25 }, { k: "loyalty", who: "all", n: 12 }] },
+    { win: [{ k: "loyalty", who: "hero", n: 12 }, { k: "loyalty", who: "other", n: 12 }] },
   ] },
   training: { at: "tavern", hero: "any", two: true, repeat: true, choices: [
     { win: [{ k: "xp", who: "hero", n: 25 }, { k: "xp", who: "other", n: 25 }, { k: "wound", who: "hero", n: 8 }] },

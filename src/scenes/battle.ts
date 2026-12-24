@@ -840,6 +840,18 @@ export class BattleScene implements Scene {
         }
         return 520;
       }
+      case "together": {
+        const [x, v] = [this.bodies.get(e.id), this.bodies.get(e.to)];
+        if (!x || !v) return 0;
+        play("save");
+        x.lit();
+        this.dim = 0.7;
+        this.freeze = 90;
+        const [[x1, y1], [x2, y2]] = [x.chest, v.chest];
+        this.motes.burst(24, (i) => ({ x: x1 + ((x2 - x1) * i) / 24, y: y1 + ((y2 - y1) * i) / 24, vy: rand(-14, 4), life: 300 + i * 12, size: 2, color: 0xffd890, add: true }));
+        this.say(t("fight.together"), x1, y1 - 32, 0xffe6a0, 12, 1300);
+        return 300;
+      }
       case "down": {
         const x = this.bodies.get(e.id);
         if (!x || x.dead) return 0;

@@ -185,6 +185,7 @@ function Dawn() {
       {!!d.taken && <span className="bad">{t("ui.wolfTook", { n: d.taken })}</span>}
       {d.spied && <span className="good">{t(`ui.${d.spied.event}`, { rival: t(`outside.rival.${d.spied.rival}.0`) })}</span>}
       {d.drilled?.map((x) => <span key={x.name} className="good">{t("ui.drilled", { who: first(x.name), stat: low(t(`stat.${x.stat}`)), n: x.n })}</span>)}
+      {d.beside && <span className="good">{t("ui.beside", { a: first(d.beside[0]), b: first(d.beside[1]) })}</span>}
       {d.brewed && <span className="good">{t("ui.brewed")}</span>}
       {d.healed.length > 0 && <span className="good">{t("ui.healed", { names: d.healed.map(first).join(", ") })}</span>}
       {d.owed && <span className="bad">{t("ui.owed", { name: first(d.owed) })}</span>}

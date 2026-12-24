@@ -617,7 +617,7 @@ function merge(seen: ReturnType<typeof preview> | undefined, end: Map<number, nu
 function Chip({ b, u, soon, head, seen, moved }: { b: Battle; u: Unit; soon?: ReturnType<typeof forecast>; head?: { x: number; y: number }; seen?: Seen; moved: boolean }) {
   if (!head) return null;
   const at = { left: `${head.x}%`, top: `${head.y}%` };
-  if (seen && (seen.n || seen.heal)) return <span className={`chip dealt ${seen.hp <= 0 ? "kills" : ""}`} style={at}>{seen.n ? `−${seen.n}` : `+${seen.heal}`}{seen.flank && <small>{t("fightUi.flanked")}</small>}{seen.hp <= 0 && <Icon kind="skull" size={1.3} />}</span>;
+  if (seen && (seen.n || seen.heal)) return <span className={`chip dealt ${seen.hp <= 0 ? "kills" : ""}`} style={at}>{seen.n ? `−${seen.n}` : `+${seen.heal}`}{seen.with ? <small>{t("fightUi.with", { name: seen.with.split(" ")[0] })}</small> : seen.flank && <small>{t("fightUi.flanked")}</small>}{seen.hp <= 0 && <Icon kind="skull" size={1.3} />}</span>;
   if (u.side === 0) {
     const lost = soon?.lost.get(u.id) ?? 0;
     if (!lost || moved) return moved && lost ? <span className="chip hurt" style={at}>−{lost}</span> : null;

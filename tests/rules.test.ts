@@ -1084,6 +1084,50 @@ describe("outside the door", () => {
   });
 });
 
+describe("whoever they walk beside", () => {
+  const two = () => {
+    const g = fresh(4);
+    const [a, b] = others(g);
+    g.bonds = { [[a.id, b.id].sort().join("|")]: 90 };
+    g.pending = [];
+    endDay(g);
+    return { g, a: g.roster.find((x) => x.id === a.id)!, b: g.roster.find((x) => x.id === b.id)! };
+  };
+  it("is one person, said once, and waited for when they are dead and not when they have left", () => {
+    const { g, a, b } = two();
+    expect([a.beside, b.beside, g.report!.beside!.length]).toEqual([b.id, a.id, 2]);
+    g.roster = g.roster.filter((x) => x !== b);
+    g.fallen.push({ who: b, day: g.day, cause: "battle" });
+    g.pending = [];
+    endDay(g);
+    expect(g.roster.find((x) => x.id === a.id)!.beside).toBe(b.id);
+    g.fallen.at(-1)!.cause = "left";
+    g.pending = [];
+    endDay(g);
+    expect(g.roster.find((x) => x.id === a.id)!.beside).toBeUndefined();
+  });
+  it("ends what the other began, once, and the number on the board says so", () => {
+    const { g, a, b } = two();
+    const fight = startBattle({ party: [a, b], enemies: ["wolf", "wolf"], level: 1, region: "barrows", seed: 4, guild: g } as never);
+    const [u, p] = [a, b].map((x) => fight.units.find((v) => v.who === x.id)!);
+    const [v, w] = alive(fight, 1);
+    fight.tiles = fight.tiles.map(() => ({ k: "open", v: 0 }));
+    u.tile = at(3, 2); p.tile = at(3, 1); v.tile = at(4, 2); w.tile = at(8, 0);
+    Object.assign(v, { ward: false, shield: 0, armor: 0, dodge: 0, maxHp: 400, mods: {} });
+    const move = u.kit[0];
+    const n = worth(fight, u, v, move, 1).n;
+    v.hp = 400;
+    const alone = preview(fight, u.id, move, v.tile).get(v.id)!;
+    expect(alone.with).toBeUndefined();
+    v.hp = alone.n + 1;
+    const seen = preview(fight, u.id, move, v.tile).get(v.id)!;
+    expect([seen.hp, seen.with, n > 0]).toEqual([0, p.name, true]);
+    use(fight, u.id, move, v.tile);
+    expect(v.hp).toBe(0);
+    expect([u, p].every((x) => x.used.includes("together"))).toBe(true);
+  });
+});
+
 describe("across guilds", () => {
   it("sends the last guild's best back as the fallen keeper", () => {
     const old = { ...others(fresh(3))[0], name: "Hild" };

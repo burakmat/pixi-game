@@ -15,7 +15,7 @@ import { mayGo, wontGo, WONT_GO } from "../rules/keeper";
 import { POWERS } from "../content/powers";
 import { beacons, hillsLit } from "../rules/lodge";
 import { ringTeam, standsBy } from "../rules/outside";
-import { bannerActive, bondOf, BOND_FRIEND, isKeeper, levelOf, maxHp } from "../rules/people";
+import { bannerActive, bondOf, BOND_FRIEND, isKeeper, levelOf, maxHp, paired } from "../rules/people";
 import { canSend, leadOf, lostRegions, paidKey, partyLimit, setupFor } from "../rules/quests";
 import { STATS, type Adventurer, type Debt, type Game, type Quest, type RegionId } from "../rules/types";
 import { Bar, Button, face, first, Foe, hpLeft, Icon, ItemIcon, itemName, Panel, Pix, Portrait, Tip, useKeys, what } from "./ui";
@@ -219,6 +219,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
           {q.owed?.item && <span className="keeps"><ItemIcon i={q.owed.item} size={1.7} />{itemName(q.owed.item)}</span>}
           {q.kind === "boss" && <span className="r-rare">{t("ui.oneOfThree")}</span>}
           {q.loot && q.kind !== "boss" && <span className={`r-${q.loot}`}>{t("ui.lootOf", { r: low(t(`rarity.${q.loot}`)) })}</span>}
+          {people.flatMap((a) => people.filter((b) => a.id < b.id && paired(a, b)).map((b) => <Tip key={a.id} content={t("ui.swornTip")}><span tabIndex={0}>{t("ui.sideBySide", { a: first(a.name), b: first(b.name) })}</span></Tip>))}
           {people.length > 1 && people.some(isKeeper) && <Tip content={t("ui.mentor")}><span tabIndex={0}>{t("ui.mentorBy")}</span></Tip>}
         </div>
       )}

@@ -94,7 +94,10 @@ export function ownMods(a: Adventurer): Mods {
 export const bondKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 export const bondOf = (g: Pick<Game, "bonds">, a: string, b: string) => g.bonds[bondKey(a, b)] ?? 0;
 export const BOND_FRIEND = 30;
+/** From here on somebody may start to walk beside somebody. */
 export const BOND_SWORN = 70;
+/** These two walk beside each other, and each of them knows it. */
+export const paired = (a: Adventurer, b: Adventurer) => a.beside === b.id && b.beside === a.id;
 
 export function addBond(g: Game, a: string, b: string, n: number) {
   if (a === b) return;
@@ -134,9 +137,8 @@ export function partyMods(a: Adventurer, party: Adventurer[], g: Pick<Game, "hun
   for (const b of g.hung) if (bannerActive(BANNERS[b].cond, party, g.bonds, boss)) addMods(out, BANNERS[b].mods);
   for (const other of party) {
     if (other.id === a.id) continue;
-    const bond = bondOf(g, a.id, other.id);
-    if (bond >= BOND_SWORN) addMods(out, { dmgPct: 8, armor: 4 });
-    else if (bond >= BOND_FRIEND) addMods(out, { dmgPct: 4 });
+    if (paired(a, other)) addMods(out, { dmgPct: 8, armor: 4 });
+    else if (bondOf(g, a.id, other.id) >= BOND_FRIEND) addMods(out, { dmgPct: 4 });
   }
   if (party.length === 1) addMods(out, { dmgPct: out.soloPct ?? 0, hpPct: out.soloPct ?? 0 });
   return out;

@@ -91,6 +91,8 @@ export interface Adventurer {
   joined: number;
   quests: number;
   kills: number;
+  /** Whoever they walk beside, and it is only ever the one. */
+  beside?: string;
 }
 
 export interface Fallen {
@@ -240,6 +242,8 @@ export interface DayReport {
   month?: number;
   /** Kirel's person is back, and it went as it did the last time. */
   spied?: { event: string; rival: RivalId };
+  /** Two who came in together last night. */
+  beside?: [string, string];
   /** What killed this one has been seen. */
   owed?: string;
   /** Where they would like a fire on the hill tonight, because another star has gone. */
