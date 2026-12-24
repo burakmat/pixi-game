@@ -99,7 +99,8 @@ export const coach: Record<string, string> = {
 export const mod: Record<string, string> = {
   str: "{n} Güç", dex: "{n} Çeviklik", con: "{n} Dayanıklılık", int: "{n} Akıl", fai: "{n} İnanç", cha: "{n} Karizma",
   hpPct: "%{n} can", dmgPct: "%{n} hasar", armor: "yakın darbelerden korunma %{n}", dodge: "ok ve büyüden korunma %{n}", crit: "%{n} yandan vuruş hasarı", critDmg: "%{n} yandan vuruş hasarı",
-  warded: "Dövüşün ilk darbesi boşa gider", holds: "Kimse yanından geçemez", light: "Hamlesinden sonra yürüyebilir", move: "Turda {n} adım", haste: "{n} tempo, her 12 tempo bir adım", lifesteal: "Verdiği hasarın %{u} kadarı can olur", regen: "Her tur canının %{u} kadarı iyileşir", thorns: "Yakın darbelerin %{u} kadarını geri verir",
+  hungry: "Birini öldürünce, en çok bekleyen hamlesi hazır olur", oath: "Siperdeyken, yanında duran da siperde sayılır", candle: "Yanında durana karanlık yaklaşamaz", deadkin: "Ölüler ve Kovuklar, başkası varken ona gitmez", alone: "İki adım içinde dostu yoksa %{u} fazla hasar verir, %{u} az hasar alır", paid: "Dövüşte bir kez, öldürücü darbenin bedeli ödenir: 60 altın",
+  warded: "Dövüşün ilk darbesi boşa gider", holds: "Kimse yanından geçemez", light: "Hamlesinden sonra yürüyebilir", move: "Turda {n} adım", lifesteal: "Verdiği hasarın %{u} kadarı can olur", regen: "Her tur canının %{u} kadarı iyileşir", thorns: "Yakın darbelerin %{u} kadarını geri verir",
   healPct: "%{n} iyileştirme", startShield: "Dövüşe canının %{u} kadarı değerinde kalkanla başlar", mana: "Hamleler bir tur erken hazır olur", stunResist: "Sersemletilemez, itmesi daha zordur",
   shieldBreak: "Her vuruş zırh düşürür", rage: "Canı azaldıkça %{n} değerine kadar hasar", payback: "Yakından vurana karşılık verir", execute: "Canı %40'ın altındakine %{n} hasar", opening: "Hiç yara almamış olana %{n} hasar",
   burn: "Vuruşları tutuşturur", poison: "Vuruşları zehirler", slow: "Vuruşları ağırlaştırır", cleave: "Darbeler ikinci bir düşmanı da %{u} hasarla yakalar", taunt: "Üç adım içindeki düşmanlar önce ona gider", lastStand: "Her dövüşte öldürücü bir darbeden sağ çıkar",
@@ -144,11 +145,11 @@ export const turn: Record<string, [string, string]> = {
 };
 /** İçeri nasıl girilir: adı, ne yaptığı ve bedeli. */
 export const entry = {
-  ask: "Nasıl gireceksin?", shut: "Burada kendi puanı {n} olan yok: {stat}.",
+  ask: "Nasıl gireceksin?", shut: "Burada kendi {stat} puanı {n'i} bulan yok.",
   walk: ["Yürü, gir", "Olduğunuz gibi. Bedeli yok."],
   quiet: ["{hero} arkadan dolanır", "Arkadaki ikisi ilk turunu kaçırır. {hero} arkalarında başlar, tek başına."],
   break: ["{hero} üstlerine yürür", "Öndekiler bir adım geri gider, seninkiler bir tur Bilenmiş. {hero} Göz önünde ve İşaretli."],
   read: ["{hero} yeri okur", "Basacakları yere iki tuzak. İlk tur seninkilerden kimse yürüyemez."],
-  pray: ["{hero} önce dua eder", "En zayıf iki kişine birer muska. {hero} ilk turunu kaçırır."],
+  pray: ["{hero} önce dua eder", "En zayıf iki kişine birer muska. {hero} ilk tur vuramaz."],
   talk: ["{hero} içlerinden biriyle konuşur", "Biri evine döner: {foe}. Kalanlar iki tur Bilenmiş."],
 };

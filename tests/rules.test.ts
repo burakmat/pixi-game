@@ -3,7 +3,7 @@ import { EVENTS, type EventDef } from "../src/content/events";
 import { CLUES, CLUES_NEEDED, DOORS, OLD_CAPTAIN_DAY } from "../src/content/story";
 import { KITS, MOVES, ORIGIN_KIT } from "../src/content/moves";
 import { at, dist, TILES } from "../src/rules/field";
-import { alive, autoTurn, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, preview, reach, ready, recall, startBattle, stayers, targets, unit, unitAt, use, walk, type Battle } from "../src/rules/battle";
+import { alive, autoTurn, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, preview, reach, ready, recall, startBattle, stayers, targets, unit, unitAt, use, walk, worth, type Battle } from "../src/rules/battle";
 import { ORIGINS, unpackFace } from "../src/pixel/face";
 import { anyKeeper, canSit, firstNight, keeperOf, learnFrom, lessonOf, makeKeeper, mayGo, originOf, others, setKeeper } from "../src/rules/keeper";
 import { KEEPER } from "../src/rules/people";
@@ -20,16 +20,18 @@ import { canEndDay, endDay, finishBattle, newGame, payroll, send, sitWith, threa
 import { castEvent, partyOf, resolveEvent } from "../src/rules/events";
 import { askingPrice, cleanse, saleValue, shopPrice, dismiss, equip, hire, turnHollow } from "../src/rules/guild";
 import { makeAdventurer, BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, ownMods, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
-import { makeItem, makeQuest, partyLimit, raiseHills, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
+import { bossQuest, makeItem, makeQuest, partyLimit, raiseHills, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
 import { deepen } from "../src/rules/guild";
 import { growing, kitOf, openDeep, turnsOf } from "../src/rules/kit";
 import { DEEP_LEVELS, PLAIN } from "../src/content/deep";
 import { KNACK_AT, knacksFor, knacksIn } from "../src/content/knacks";
+import { WORK } from "../src/content/items";
+import { takeSpoil } from "../src/rules/guild";
 import type { EntryId } from "../src/content/entries";
 import { enterBy, waysIn } from "../src/rules/entry";
 import { ITEMS } from "../src/content/items";
-import { STATS, type Game, type Item } from "../src/rules/types";
+import { STATS, type Game, type Item, type Outcome } from "../src/rules/types";
 import { CAST } from "../src/content/cast";
 import { LEADS } from "../src/content/lantern";
 import { HOLD } from "../src/content/goals";
@@ -235,10 +237,59 @@ describe("battle", () => {
   });
 });
 
+describe("what they carry", () => {
+  const won = (kills = 0) => {
+    const g = fresh();
+    const q = bossQuest(g, "grukthak");
+    g.active.push(q); q.party = g.roster.map((a) => a.id);
+    for (const a of g.roster) { a.questId = q.id; a.gear.weapon = makeItem(g, "common", { base: "sword", tier: 1 }); }
+    g.pending = [{ t: "battle", questId: q.id }];
+    const b = startBattle(setupFor(g, q, g.roster));
+    heroes(b)[0].kills = kills;
+    b.over = "win";
+    finishBattle(g, q.id, b);
+    return { g, a: g.roster[0], o: (g.pending.find((p) => p.t === "outcome") as { outcome: Outcome }).outcome };
+  };
+  it("is one of three, and the other two are sold", () => {
+    const { g, o } = won();
+    expect(o.offer!.map((i) => i.rarity)).toEqual(["legendary", "rare", "rare"]);
+    expect(new Set(o.offer!.map((i) => ITEMS[i.base].slot)).size).toBe(3);
+    const [gold, take, had] = [g.gold, o.offer![1], g.stash.length];
+    expect(takeSpoil(g, "nothing")).toBe(false);
+    expect(takeSpoil(g, take.uid)).toBe(true);
+    expect([o.item, o.offer, g.stash.length]).toEqual([take, undefined, had + 1]);
+    expect(g.gold).toBeGreaterThan(gold);
+    expect(takeSpoil(g, take.uid)).toBe(false);
+  });
+  it("gets a name when it has been through enough, and then through a great one", () => {
+    expect(won(WORK - 1).a.gear.weapon!.named).toBeUndefined();
+    const { a, o } = won(WORK);
+    expect(a.gear.weapon!.named).toEqual({ boss: "grukthak", who: a.name, affix: "thirsty" });
+    expect(o.named!.who).toBe(a.name);
+    expect(ownMods(a).lifesteal).toBeGreaterThan(0);
+  });
+  it("does what only it does", () => {
+    const g = fresh();
+    const b = fight(g, 3);
+    const [u, v] = heroes(b);
+    const foe = alive(b, 1)[0];
+    foe.atk = 100;
+    u.tile = at(2, 2); foe.tile = at(3, 2); v.tile = at(0, 0);
+    const n = worth(b, foe, u, "bite", 1).n;
+    v.tile = at(2, 1); v.mods = { oath: 1 }; v.st.brace = 1;
+    expect(worth(b, foe, u, "bite", 1).n).toBeLessThan(n * 0.6);
+    u.mods = { paid: 1 }; u.hp = 1; u.ward = false; u.shield = 0; u.sworn = []; v.tile = u.tile - 1; v.mods = {};
+    b.fee = undefined;
+    foe.atk = 500; foe.kit = ["bite"]; foe.intent = { move: "bite", to: u.id };
+    for (const x of alive(b, 1)) if (x !== foe) x.hp = 0;
+    endTurn(b);
+    expect([b.fee, u.used.includes("paid")]).toEqual([60, true]);
+  });
+});
 describe("the way in", () => {
   const at8 = (region: "marsh" | "wood" | "pass" | "barrows", kind: "tale" | "hill" | "hollow" = "tale") => {
     const g = fresh();
-    for (const a of g.roster) for (const s of STATS) a.stats[s] = Math.max(a.stats[s], 9);
+    for (const a of g.roster) for (const s of STATS) a.stats[s] = Math.max(a.stats[s], 10);
     const q = makeQuest(g, region, kind, { level: 4, title: 0, enemies: ["goblin", "goblinShield", "slinger", "goblin"] });
     return { g, q, b: startBattle(setupFor(g, q, g.roster)) };
   };

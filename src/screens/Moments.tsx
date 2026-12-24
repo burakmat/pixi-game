@@ -8,9 +8,10 @@ import { act, set, useStore } from "../game/store";
 import { fill, low, raw, t } from "../locale";
 import { keeperOf, others } from "../rules/keeper";
 import { delveDeeper, delveLeave } from "../rules/days";
+import { takeSpoil } from "../rules/guild";
 import { isOpen } from "../rules/story";
 import { bonusFor, checkDc, checker, checkOdds, choiceOpen, resolveEvent, type Change, type EventResult } from "../rules/events";
-import type { Adventurer, Game, Outcome as OutcomeOf, Pending } from "../rules/types";
+import type { Adventurer, Game, Item, Outcome as OutcomeOf, Pending } from "../rules/types";
 import { COMPANY, type CompanyId } from "../content/company";
 import { pronouns } from "../pixel/doll";
 import { calm } from "../scenes/stage";
@@ -258,8 +259,9 @@ function Outcome({ g }: { g: Game }) {
   if (p?.t !== "outcome") return null;
   const o = p.outcome;
   const title = o.grade && o.kind !== "tourney" && !o.people.some((x) => x.died) ? t(`outcome.${o.grade}`) : o.kind === "tourney" ? t(o.win ? "ring.win" : "ring.loss") : o.kind === "delve" ? t(o.win ? "outcome.delveWin" : "outcome.delveLoss") : t(o.win ? (o.people.some((x) => x.died) ? "outcome.price" : "outcome.win") : o.recalled ? "outcome.recalled" : "outcome.loss");
-  const go = () => { play("click"); act((x) => x.pending.shift()); };
-  useKeys({ " ": go, Enter: go, Escape: go });
+  const go = () => { if (o.offer) return play("no"); play("click"); act((x) => x.pending.shift()); };
+  const take = (i?: Item) => { if (i && act((x) => takeSpoil(x, i.uid))) play("equip"); };
+  useKeys({ " ": go, Enter: go, Escape: go, 1: () => take(o.offer?.[0]), 2: () => take(o.offer?.[1]), 3: () => take(o.offer?.[2]) });
   useEffect(() => {
     if (o.gold > 0) play("coin");
     if (o.people.some((x) => x.levels)) setTimeout(() => play("level"), 450);
@@ -284,7 +286,9 @@ function Outcome({ g }: { g: Game }) {
           {o.item && <Tip content={<ItemText i={o.item} />}><span tabIndex={0}><ItemIcon i={o.item} size={3} /><b className={`r-${o.item.rarity}`}>{itemName(o.item)}</b></span></Tip>}
           {o.banner && <span><BannerCloth k={o.banner} size={4} /><b>{t(`banner.${o.banner}`)}</b></span>}
         </div>
-        <ul className="party-report">
+        {o.named && <p className="prose">{t("outcome.named", { name: first(o.named.who), thing: t(`named.${o.named.boss}`) })}</p>}
+        {o.offer && <div className="three"><p className="meta">{t("outcome.takeOne")}</p>{o.offer.map((i) => <Tip key={i.uid} content={<ItemText i={i} />}><button type="button" onClick={() => take(i)}><ItemIcon i={i} size={3.4} /><b className={`r-${i.rarity}`}>{itemName(i)}</b></button></Tip>)}</div>}
+        {!o.offer && <ul className="party-report">
           {o.people.map((x) => {
             const a = lookup(g, x.id);
             const state = x.died ? "died" : x.wounds >= 60 ? "down" : x.wounds > 0 ? "hurt" : "fine";
@@ -298,8 +302,8 @@ function Outcome({ g }: { g: Game }) {
               </li>
             );
           })}
-        </ul>
-        <Button look="ember" sound={null} onClick={go}>{t("ui.continueBtn")}</Button>
+        </ul>}
+        {!o.offer && <Button look="ember" sound={null} onClick={go}>{t("ui.continueBtn")}</Button>}
       </section>
     </div>
   );

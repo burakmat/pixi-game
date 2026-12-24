@@ -9,12 +9,13 @@ import { LANTERN } from "../content/lantern";
 import { carrier, wayOf } from "./lantern";
 import { anyKeeper, mayGo, others, setKeeper, sit, type KeeperChoice } from "./keeper";
 import { ORIGIN } from "../content/keeper";
+import { ITEMS, NAMED, WORK } from "../content/items";
 import { FAVOR, newFavor, newRivals, POWER_IDS, POWERS } from "../content/powers";
 import { HEALER, SCOUT, TAPROOM, TEACHER } from "../content/staff";
 import { here, rankOf, seeking, sheIsOut } from "./company";
 import { isCold, please, powersCall, ringQuest, ringToday, rivalsWork, standsBy, takenByWolf } from "./outside";
 import { addBond, bondOf, BOND_FRIEND, cleanest, giveXp, isKeeper, KEEPER, levelOf, makeAdventurer, maxHp, newcomer, ownMods, partyMods, taint, wageOf, warm } from "./people";
-import { bossQuest, owedQuest, canSend, DIFFICULTY, HEAVY, makeItem, newBanner, openRegions, paidKey, partyLimit, reclaimQuest, refillBoard, setupFor, siegeQuest, titleKey } from "./quests";
+import { bossQuest, owedQuest, canSend, DIFFICULTY, HEAVY, makeItem, newBanner, openRegions, paidKey, partyLimit, reclaimQuest, refillBoard, SCARCE, setupFor, siegeQuest, titleKey } from "./quests";
 import { FAME_PAY, monthOf, NODE, POTION, TROPHY, type TrophyId } from "../content/guild";
 import { agentBack, bright, drill, has, kindle, mount, trophies } from "./lodge";
 import { settle, watched } from "./promises";
@@ -308,7 +309,7 @@ function oldCaptain(g: Game) {
   who.corruption = 100;
   who.joined = 0;
   g.hollows.push(who);
-  g.fallen.push({ who, day: 0, cause: "hollow", region: "wood" });
+  g.fallen.push({ who: { ...who, gear: {} }, day: 0, cause: "hollow", region: "wood" });
   g.flags.captain = 1;
   g.pending.push({ t: "event", event: old ? "captainYours" : "oldCaptain", hero: who.id });
 }
@@ -442,6 +443,7 @@ interface Result {
   gold: number;
   xp: number;
   items: Item[];
+  offer?: Item[];
   /** You gave yourself for it. */
   given?: boolean;
   /** And whom you told to get up. */
@@ -466,25 +468,43 @@ export function finishBattle(g: Game, questId: string, b: Battle): boolean {
   const luck = party.reduce((sum, a) => sum + (ownMods(a).luck ?? 0), 0);
   g.embers = Math.max(0, g.embers - b.spent);
   g.potions = Math.max(0, (g.potions ?? 0) - b.drunk);
+  g.gold -= Math.min(g.gold, b.fee ?? 0);
   let gold = 0;
   const items: Item[] = [];
+  let offer: Item[] | undefined;
+  const few = g.day > SCARCE ? "uncommon" : "common";
   if (win) {
     const bonus = party.reduce((sum, a) => sum + (ownMods(a).goldPct ?? 0), 0) + (g.hung.includes("coin") ? 15 : 0) + trophies(g).reduce((n, t) => n + ((TROPHY[t].mods as { goldPct?: number }).goldPct ?? 0), 0) * (has(g, "glory") ? NODE.glory : 1);
     gold = Math.round(q.gold * DIFFICULTY[g.difficulty].gold * (1 + bonus / 100));
-    if (q.boss) items.push(BOSSES[q.boss].legendary ? makeItem(g, "legendary", { base: BOSSES[q.boss].legendary }) : makeItem(g, "rare", { tier: Math.min(4, 2 + Math.floor(g.day / 24)) }));
+    if (q.boss) offer = threeThings(g, q.boss);
     else if (q.owed?.item) items.push(q.owed.item);
     else if (q.loot) items.push(makeItem(g, q.loot));
-    else if (chance(g, luck * 7)) items.push(makeItem(g, "common"));
+    else if (chance(g, luck * 5)) items.push(makeItem(g, few));
   }
   conclude(g, q, {
-    win, given: !!b.given, called: b.called, stays: b.stays, rose: b.rose, recalled: b.over === "recalled", gold, xp: win ? q.xp : Math.round(q.xp * 0.3), items,
+    win, given: !!b.given, called: b.called, stays: b.stays, rose: b.rose, recalled: b.over === "recalled", gold, xp: win ? q.xp : Math.round(q.xp * 0.3), items, offer,
     people: party.map((a) => {
       const u = b.units.find((x) => x.who === a.id && x.side === 0)!;
-      return { a, hp: Math.max(0, u.hp / u.maxHp), dealt: Math.round(u.dealt), healed: Math.round(u.healed), kills: u.kills, down: u.hp <= 0, by: u.by && b.units.some((x) => x.enemy === u.by && x.hp > 0 && !x.boss) ? u.by : undefined };
+      return { a, hp: Math.max(0, u.hp / u.maxHp), dealt: Math.round(u.dealt), healed: Math.round(u.healed), kills: u.kills, down: u.hp <= 0 && u.bones === undefined, by: u.by && b.units.some((x) => x.enemy === u.by && x.hp > 0 && !x.boss) ? u.by : undefined };
     }),
   });
   if (g.over && !win && b.units.some((u) => u.divine && u.hp > 0) && b.units.some((u) => u.door && u.hp <= 0)) g.over.door = true;
   return true;
+}
+
+/** What was lying about when it was over. Three things for three different people, and at least one for somebody you have. */
+function threeThings(g: Game, boss: string): Item[] {
+  const own = BOSSES[boss].legendary;
+  const out = own ? [makeItem(g, "legendary", { base: own })] : [];
+  const tier = Math.min(4, 2 + Math.floor(g.day / 24));
+  const worn = (k: string) => g.roster.some((a) => !ITEMS[k].classes || ITEMS[k].classes!.includes(a.cls));
+  const pool = Object.keys(ITEMS).filter((k) => !ITEMS[k].legendary);
+  while (out.length < 3) {
+    const left = pool.filter((k) => !out.some((i) => ITEMS[i.base].slot === ITEMS[k].slot));
+    const fit = left.filter(worn);
+    out.push(makeItem(g, "rare", { base: pick(g, fit.length && !out.some((i) => i.rarity === "rare") ? fit : left), tier }));
+  }
+  return out;
 }
 
 function conclude(g: Game, q: Quest, r: Result) {
@@ -494,7 +514,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   const way = lead && wayOf(lead);
   if (way) {
     r.gold = Math.round(r.gold * LANTERN[way].gold);
-    if (r.win && !r.items.length && chance(g, LANTERN[way].find)) r.items.push(makeItem(g, chance(g, 40) ? "uncommon" : "common"));
+    if (r.win && !r.offer && !r.items.length && chance(g, LANTERN[way].find)) r.items.push(makeItem(g, g.day > SCARCE || chance(g, 40) ? "uncommon" : "common"));
     g.flags[`led:${lead.id}`] = 1;
   }
   // Nobody down and hardly a scratch is worth a good deal. Everybody down is talked about for as long.
@@ -503,11 +523,12 @@ function conclude(g: Game, q: Quest, r: Result) {
   const rep = Math.round((r.win ? q.rep * (grade === "great" ? 1.4 : 1) : grade === "ruin" ? -q.rep / 2 : 0) * (r.win && has(g, "crest") ? 1 + NODE.crest / 100 : 1));
   if (grade === "great") {
     r.gold = Math.round(r.gold * 1.15);
-    if (!r.items.length && chance(g, 30)) r.items.push(makeItem(g, "common"));
+    if (!r.offer && !r.items.length && chance(g, g.day > SCARCE ? 15 : 30)) r.items.push(makeItem(g, g.day > SCARCE ? "uncommon" : "common"));
   }
   if (grade === "ruin") g.rep = Math.max(0, g.rep + rep);
   const region = g.regions[q.region];
   const out: Outcome = { questId: q.id, kind: q.kind, region: q.region, title: q.title, boss: q.boss, hollowId: q.hollowId, tale: q.tale, owed: q.owed, sponsor: q.sponsor, rival: q.rival, win: r.win, grade, recalled: r.recalled, gold: r.gold, xp: r.xp, rep, item: r.items[0], people: [] };
+  if (r.offer) out.offer = r.offer;
   // Whoever stayed to hold the road did not bring anybody home.
   if (lead && r.stays !== lead.id) out.led = { name: lead.name, way: way!, found: way === "alone" && !!r.items.length || undefined };
   g.gold += r.gold;
@@ -548,6 +569,20 @@ function conclude(g: Game, q: Quest, r: Result) {
     out.people.push({ id: a.id, name: a.name, dealt: p.dealt, healed: p.healed, wounds: Math.round((a.wounds / max) * 100), died, down: p.down, levels, corruption, ...(stayed && { stayed }) });
   }
   if (way !== "alone") for (const x of r.people) for (const y of r.people) if (x.a.id < y.a.id) addBond(g, x.a.id, y.a.id, r.win ? 8 : 11);
+  // What somebody has carried through enough of it, and then through this, is not a sword any more.
+  if (!ring && q.kind !== "delve") for (const p of r.people) { const w = p.a.gear.weapon; if (w && !w.named && w.rarity !== "legendary") w.work = (w.work ?? 0) + p.kills + (p.healed > 0 ? 1 : 0); }
+  if (r.win && q.boss && NAMED[q.boss]) {
+    const at = (a: Adventurer) => a.gear.weapon!.work!;
+    const who = r.people.map((p) => p.a).filter((a) => a.gear.weapon?.work !== undefined && !a.gear.weapon.named && at(a) >= WORK).sort((x, y) => at(y) - at(x))[0];
+    if (who) {
+      const w = who.gear.weapon!;
+      const affix = [NAMED[q.boss], "brutal", "keen"].find((k) => k !== w.affix)!;
+      w.named = { boss: q.boss, who: who.name, affix };
+      delete w.work;
+      out.named = { who: who.name, boss: q.boss };
+      log(g, "named", { name: who.name, named: q.boss });
+    }
+  }
   for (const a of dead) mourn(g, a, q, r.stays === a.id ? 99 : foul);
   // Whatever did it took what was in their hand. In a few nights somebody will have seen it.
   const by = r.win || ["raid", "siege", "tourney"].includes(q.kind) || g.debt || g.board.some((x) => x.owed) ? undefined : r.people.find((p) => p.by && p.by !== q.owed?.enemy && g.fallen.some((f) => f.who.id === p.a.id && f.cause === "battle"));

@@ -56,6 +56,8 @@ export function itemMods(item: Item): Mods {
   const scale = item.tier * RARITY[item.rarity].scale;
   const out: Mods = {};
   for (const key in def.mods) out[key as ModKey] = Math.round(def.mods[key as ModKey]! * scale);
+  addMods(out, def.flat);
+  if (item.named) addMods(out, AFFIXES[item.named.affix].mods);
   // Affixes grow more slowly than the base, so an old one is not dead weight.
   if (item.affix) addMods(out, AFFIXES[item.affix].mods, 1);
   return out;
@@ -165,7 +167,7 @@ export function derive(a: Adventurer, mods: Mods = ownMods(a)): Derived {
   return {
     hp: Math.max(8, Math.round((13 + c.hp + s.con * 1.9 + level * 1.4) * (1 + (mods.hpPct ?? 0) / 100))),
     atk: Math.max(1, Math.round((3 + s[c.main] * 0.62 + s[c.second] * 0.15) * (1 + (mods.dmgPct ?? 0) / 100))),
-    move: Math.max(1, c.move + (mods.move ?? 0) + Math.floor((mods.haste ?? 0) / 12)),
+    move: Math.max(1, c.move + (mods.move ?? 0)),
     flank: Math.round(c.flank + s.dex * 0.8 + (mods.crit ?? 0) * 1.5 + (mods.critDmg ?? 0)),
     armor: Math.min(60, Math.round(c.armor + (mods.armor ?? 0))),
     dodge: Math.min(60, Math.round(c.dodge + s.dex * 0.6 + (mods.dodge ?? 0))),

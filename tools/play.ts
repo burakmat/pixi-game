@@ -105,6 +105,7 @@ await shoot(async (page, snap) => {
       if (await has(".vigil:not(.finale):not(.aftermath)")) { await once(`vigil-${(await page.locator(".telling-line").innerText()).slice(0, 14).replace(/\W+/g, "")}`); return page.locator(".vigil-foot .btn").last().click(); }
       if (await has(".unlit")) return page.keyboard.press(" ");
       if (await has(".omen")) { await once(`omen${seen.size}`); return page.click(".omen .btn"); }
+      if (await has(".outcome .three")) { await once("three"); await page.locator(".outcome .three button").first().click(); await page.waitForTimeout(300); }
       if (await has(".outcome")) return page.click(".outcome .btn");
       if (await has(".result .btn")) return page.click(".result .btn");
       if (await has(".die")) return page.waitForTimeout(300);

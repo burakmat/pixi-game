@@ -137,6 +137,9 @@ export function TipLayer() {
 // ---- words for things ----
 export function itemName(i: Item): string {
   if (i.rarity === "legendary") return t(`item.${i.base}`);
+  return i.named ? t(`named.${i.named.boss}`) : plainName(i);
+}
+function plainName(i: Item): string {
   const words = { tier: low((raw("tier") as string[])[i.tier]), item: low(t(`item.${i.base}`)), affix: i.affix ? t(`affix.${i.affix}`) : "" };
   return cap(t("ui.itemName", words).trim());
 }
@@ -145,7 +148,9 @@ export function ItemText({ i, vs }: { i: Item; vs?: Item }) {
     <div className="item-text">
       <b className={`r-${i.rarity}`}>{itemName(i)}</b>
       <small>{t(ITEMS[i.base].classes ? "ui.itemFor" : "ui.itemKind", { rarity: t(`rarity.${i.rarity}`), slot: low(t(`slot.${ITEMS[i.base].slot}`)), cls: (ITEMS[i.base].classes ?? []).map((c) => low(t(`cls.${c}`))).join(` ${t("ui.or")} `) })}</small>
+      {i.named && <small>{plainName(i)}</small>}
       {modLines(itemMods(i)).map((l) => <span key={l}>{l}</span>)}
+      {i.named && <em>{t("ui.namedBy", { boss: t(`enemy.${i.named.boss}`), who: first(i.named.who) })}</em>}
       {RARITY[i.rarity] && i.rarity === "legendary" && <em>{t(`itemText.${i.base}`)}</em>}
       {vs && <div className="versus"><small>{t("ui.wearing")}</small><b className={`r-${vs.rarity}`}>{itemName(vs)}</b>{modLines(itemMods(vs)).map((l) => <span key={l}>{l}</span>)}</div>}
     </div>

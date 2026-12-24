@@ -29,6 +29,8 @@ export const world = {
     raised: "Got up",
     legend: "Legend",
   },
+  /** What a weapon is called after somebody has carried it through enough, and then through this. */
+  named: { grukthak: "The Last Mouthful", redLedger: "Paid in Full", barrowKing: "Go Back to Sleep", digger: "The Filled Hole", lampwright: "Cold Wick", daykeeper: "The Missing Stroke", chosen: "The Forty-First", oldBearer: "One Word", lucan: "Second Best", fourFaces: "The Mirror", choir: "Between Verses", her: "Not Her" },
   itemText: {
     gourdhead: "It likes to face the door.", gourdplate: "There is still some moss in the joints.", lonesoul: "It is only warm when its bearer is alone.", gravetooth: "It was buried for a reason.", lastcandle: "It has burned for years and is no shorter.", oathplate: "Every dent has a name scratched beside it.",
     wolfmantle: "The wolf lay down and let the knife come.", paidcoin: "Whoever carries it never asks for wages again.", goblincrown: "Too small for any head that ever wore it.",
@@ -95,7 +97,7 @@ export const world = {
     won_shared: "The watch was shared out. {guild} saw the morning.", won_loosed: "It was given back to its owner. {guild} saw the morning.",
     quest: "{title}: done. {name} led.", failed: "{title}: it went badly for {name}'s party.",
     founded: "{guild} lit a fire on the road out of Harl.", joined: "{name} joined the guild.", left: "{name} left for good.", came: "{name} came to stay.", poached: "{name} went over to the Red Wolf.", promoted: "{who} was given better things to work with: {rank}.", prize: "The Crown counted the guilds. Place {place}.", ringWon: "Won in the ring at Harl, against {rival}.", ringLost: "Lost in the ring at Harl, to {rival}.", dismissed: "{name} was let go.", fell: "{name} fell in {region}.", turned: "{name} walked into the dark and did not come back.",
-    held: "{name} was held to the fire until morning, and stayed.", returned: "{name} came home.", freed: "{name} was laid to rest.", avenged: "What killed {name} has been found, and ended.", vengeful: "{name} swore to avenge {friend}.", unpaid: "Nobody was paid.", omen: "{boss} was sighted.",
+    held: "{name} was held to the fire until morning, and stayed.", returned: "{name} came home.", freed: "{name} was laid to rest.", named: "What {name} carries has a name now: {named}.", avenged: "What killed {name} has been found, and ended.", vengeful: "{name} swore to avenge {friend}.", unpaid: "Nobody was paid.", omen: "{boss} was sighted.",
     boss: "{boss} was defeated.", lost: "{region} went dark.", reclaimed: "{region} was taken back.", built: "Work on the hall: {room}.", won: "Morning came. {guild} had kept the fire.", siege: "The hearth went out.", ruin: "The guild broke up. There was no money left to keep the fire.",
   },
   omen: {

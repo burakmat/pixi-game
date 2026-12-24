@@ -28,11 +28,11 @@ export type Rarity = "common" | "uncommon" | "rare" | "legendary";
  */
 export type ModKey =
   | StatKey
-  | "hpPct" | "dmgPct" | "armor" | "crit" | "critDmg" | "dodge" | "haste" | "lifesteal" | "regen"
+  | "hpPct" | "dmgPct" | "armor" | "crit" | "critDmg" | "dodge" | "lifesteal" | "regen"
   | "stun" | "thorns" | "healPct" | "startShield" | "mana" | "stunResist"
   | "shieldBreak" | "rage" | "payback" | "execute" | "opening" | "burn" | "poison" | "slow" | "cleave"
   | "taunt" | "lastStand" | "dive" | "healShield" | "revive" | "soloPct" | "vsUndead" | "vsBeast" | "vsBoss"
-  | "legend" | "move" | "holds" | "still" | "light" | "pack" | "guards" | "ghost" | "rises" | "jolt" | "warded"
+  | "legend" | "move" | "holds" | "still" | "light" | "pack" | "guards" | "ghost" | "rises" | "jolt" | "warded" | "hungry" | "oath" | "candle" | "deadkin" | "alone" | "paid"
   | "partyRegen" | "partyDodge" | "partyDmg" | "freeOrder" | "frenzy"
   | "goldPct" | "xpPct" | "wagePct" | "healDay" | "check" | "corruptPct" | "loyaltyDay" | "luck";
 export type Mods = Partial<Record<ModKey, number>>;
@@ -43,6 +43,10 @@ export interface Item {
   rarity: Rarity;
   tier: number;
   affix?: string;
+  /** How many it has put down, for as long as it has no name. */
+  work?: number;
+  /** What gave it one, who had it in their hand, and what it learned. */
+  named?: { boss: string; who: string; affix: string };
 }
 
 export interface Adventurer {
@@ -177,6 +181,10 @@ export interface Outcome {
   xp: number;
   rep: number;
   item?: Item;
+  /** What there was. One of them can be carried home. */
+  offer?: Item[];
+  /** Whose weapon has a name now. */
+  named?: { who: string; boss: string };
   banner?: string;
   trophy?: TrophyId;
   /** Who went in front, and whether they came back with something. */

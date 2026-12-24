@@ -268,6 +268,7 @@ export function Chronicle({ g }: { g: Game }) {
     const p = { ...e.p } as Record<string, string | number>;
     if (e.k === "quest" || e.k === "failed") p.title = list(`quest.${p.kind === "delve" ? "delve" : p.region}`)[Number(p.title)];
     if (p.region) p.region = t(`region.${p.region}`);
+    if (p.named) p.named = t(`named.${p.named}`);
     if (p.boss) p.boss = t(`enemy.${p.boss}`);
     if (p.room) p.room = low((raw(`room.${p.room}`) as [string, string[]])[0]);
     if (e.k === "promoted") Object.assign(p, { who: t(`staff.job.${p.who}`), rank: t(`staff.rank.${p.rank}`) });

@@ -9,8 +9,8 @@ import { keptFigure } from "../pixel/kept";
 import type { Px } from "../pixel/px";
 import { pyreAt } from "../pixel/landmarks";
 import { arena, ARENA_H, ARENA_W, groundPiece, SLIP_H } from "../pixel/scenery";
-import { unit, type Battle, type BattleEvent, type Unit } from "../rules/battle";
-import { COLS, lit, ROWS, TILES, xOf, yOf } from "../rules/field";
+import { litAt, unit, type Battle, type BattleEvent, type Unit } from "../rules/battle";
+import { COLS, ROWS, TILES, xOf, yOf } from "../rules/field";
 import { isKeeper } from "../rules/people";
 import type { Adventurer, RegionId } from "../rules/types";
 import { Flourish } from "./flourish";
@@ -495,7 +495,7 @@ export class BattleScene implements Scene {
   }
   private darken(b: Battle) {
     if (!this.gloom) return;
-    const seen = b.tiles.map((_, i) => lit(b.tiles, i));
+    const seen = b.tiles.map((_, i) => litAt(b, i));
     const now = seen.map(Number).join("");
     if (now === this.lamps) return;
     this.lamps = now;

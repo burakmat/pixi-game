@@ -2,11 +2,12 @@ import { EVENTS } from "../content/events";
 import { KNACK_AT, knacksFor } from "../content/knacks";
 import { SKILL_TREE } from "../content/people";
 import { ANSWERS, RIGHT_ANSWER } from "../content/story";
-import { finish, odds, startBattle, startLate } from "./battle";
+import { finish, heroes, odds, startBattle, startLate } from "./battle";
 import { enterBy, waysIn } from "./entry";
+import type { EntryId } from "../content/entries";
 import { canEndDay, delveDeeper, delveLeave, endDay, finishBattle, newGame, payroll, send, sitWith } from "./days";
 import { checkBonus, checkDc, checker, checkOdds, choiceOpen, partyOf, resolveEvent } from "./events";
-import { askingPrice, bannerSlots, build, buy, cleanse, deepen, hang, hire, learn, roomCost, takePath, tidy, rosterCap, shopPrice } from "./guild";
+import { askingPrice, bannerSlots, build, buy, canTemper, cleanse, deepen, hang, hire, learn, roomCost, sellSpare, takePath, takeSpoil, temper, temperCost, tidy, rosterCap, shopPrice } from "./guild";
 import { openDeep } from "./kit";
 import { mayGo, others } from "./keeper";
 import { isKeeper, levelOf, maxHp, openPath, openSkillTier, POINTS_PER_LEVEL, raise } from "./people";
@@ -18,7 +19,7 @@ import { pick } from "./rng";
 import { answer, isOpen, light } from "./story";
 import { STATS, type Adventurer, type Difficulty, type Game, type Quest, type RoomId } from "./types";
 
-/** A sensible but unremarkable player, used to measure balance and to prove a run can be finished. At skill 0 it uses neither embers nor bottles nor the yard, does not look, one turn in three, at where the enemy has said that it will strike, never answers the question in the book, and sends people out on an even chance. Below that it says anything to anyone, to see what breaks. */
+/** A sensible but unremarkable player, used to measure balance and to prove a run can be finished. At skill 0 it uses neither embers nor bottles nor the yard nor the smith, leaves what nobody wants in the chest, does not look, one turn in three, at where the enemy has said that it will strike, never answers the question in the book, and sends people out on an even chance. Below that it says anything to anyone, to see what breaks. */
 export function playDay(g: Game, skill = 1) {
   let guard = 0;
   while (g.pending.length && !g.over && guard++ < 60) resolve(g, skill);
@@ -79,6 +80,13 @@ export function playDay(g: Game, skill = 1) {
   if (cost !== undefined && g.gold - cost > reserve * 1.2) promote(g, friend);
   for (const i of g.shop) if (i.rarity !== "common" && g.gold - shopPrice(g, i) > reserve * 1.5) buy(g, i.uid);
 
+  // What nobody wants goes, and what the best of them carry goes to the smith.
+  if (skill > 0) sellSpare(g);
+  if (skill > 0) for (const slot of ["weapon", "armor"] as const) for (const a of [...g.roster].sort((x, y) => levelOf(y) - levelOf(x))) {
+    const i = a.gear[slot];
+    if (i && canTemper(g, i) && g.gold - temperCost(i) > reserve * 1.2) temper(g, i.uid);
+  }
+
   const siege = g.board.find((q) => q.kind === "siege");
   if (siege) {
     send(g, siege.id, [...g.roster].sort((a, b) => Number(isKeeper(b)) - Number(isKeeper(a)) || levelOf(b) - levelOf(a)).slice(0, 6).map((a) => a.id));
@@ -109,14 +117,23 @@ function pickParty(g: Game, q: Quest): Adventurer[] {
 
 function resolve(g: Game, skill: number) {
   const p = g.pending[0];
+  if (p.t === "outcome" && p.outcome.offer) takeSpoil(g, p.outcome.offer[0].uid);
   if (p.t === "outcome" || p.t === "omen" || p.t === "chapter" || p.t === "opening") return void g.pending.shift();
   if (p.t === "battle") {
     const q = g.active.find((x) => x.id === p.questId)!;
     const last = q.kind === "boss" || q.kind === "siege";
     const first = (q.late ? startLate : startBattle)(setupFor(g, q, partyOf(g, q)));
-    // The first way that is open, unless it would put somebody in a robe behind them all.
-    const way = skill > 0 && waysIn(first, q, partyOf(g, q)).find((w) => w.open && !(w.k === "quiet" && ["mage", "cleric"].includes(w.who.cls)));
-    if (way) enterBy(first, way.k, way.who.id);
+    // Somebody who looks at the ground first. Not at this fight as it will go, but at three like it.
+    const like = (k?: EntryId, who = "") => [1, 2, 3].reduce((n, i) => {
+      const b = structuredClone(first);
+      if (k) enterBy(b, k, who);
+      b.rng += i * 7919;
+      finish(b);
+      return n + (b.over === "win" ? 1 : 0) + heroes(b).reduce((m, u) => m + Math.max(0, u.hp) / u.maxHp, 0) / heroes(b).length;
+    }, 0);
+    const ways = skill > 0 ? waysIn(first, q, partyOf(g, q)).filter((w) => w.open) : [];
+    const way = ways.length ? ways.map((w) => ({ w, n: like(w.k, w.who.id) })).sort((x, y) => y.n - x.n)[0] : undefined;
+    if (way && way.n > like()) enterBy(first, way.w.k, way.w.who.id);
     const b = finish(first, skill > 0, last ? 0 : 1, skill === 0);
     return void finishBattle(g, q.id, b);
   }

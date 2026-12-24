@@ -372,7 +372,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
     }
     case "forge": {
       // The three you would miss least, and something better than the best of them.
-      const three = g.stash.filter((i) => i.rarity !== "legendary").sort((a, b) => RARITY[a.rarity].price * a.tier - RARITY[b.rarity].price * b.tier).slice(0, 3);
+      const three = g.stash.filter((i) => i.rarity !== "legendary" && !i.named).sort((a, b) => RARITY[a.rarity].price * a.tier - RARITY[b.rarity].price * b.tier).slice(0, 3);
       g.stash = g.stash.filter((i) => !three.includes(i));
       const item = makeItem(g, three.some((i) => i.rarity !== "common") ? "rare" : "uncommon", { tier: Math.min(4, Math.max(1, ...three.map((i) => i.tier)) + 1) });
       g.stash.push(item);
@@ -389,7 +389,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
     case "leave":
       for (const a of people(g, p, "hero")) {
         g.roster = g.roster.filter((x) => x !== a);
-        g.fallen.push({ who: a, day: g.day, cause: "left" });
+        g.fallen.push({ who: { ...a, gear: {} }, day: g.day, cause: "left" });
         g.stash.push(...Object.values(a.gear).filter((i): i is Item => !!i));
         r.changes.push({ k: "left", who: a.name });
         log(g, "left", { name: a.name });

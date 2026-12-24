@@ -10,7 +10,7 @@ import { ENTRY } from "../src/content/entries";
 import { KNACKS } from "../src/content/knacks";
 import { modLines, moveDoes } from "../src/screens/say";
 import { EVENTS } from "../src/content/events";
-import { AFFIXES, BANNERS, ITEMS } from "../src/content/items";
+import { AFFIXES, BANNERS, ITEMS, NAMED } from "../src/content/items";
 import { CAST } from "../src/content/cast";
 import { ANSWERS, CLUES, DOORS, TRAIL } from "../src/content/story";
 import { SKILLS, TRAITS } from "../src/content/people";
@@ -54,6 +54,10 @@ describe("text", () => {
       if (goal.k !== "hold") has(`aim.${k}.1`);
       if (goal.k === "keep") has(`aim.${k}.2`);
     }
+  });
+  it("says what every thing does, and what it is called when it has a name", () => {
+    for (const k in ITEMS) expect(modLines({ ...ITEMS[k].mods, ...ITEMS[k].flat }).length, k).toBe(new Set(Object.keys({ ...ITEMS[k].mods, ...ITEMS[k].flat })).size);
+    for (const k in BOSSES) { has(`named.${k}`); expect(AFFIXES[NAMED[k]], k).toBeDefined(); }
   });
   it("says how they can go in", () => {
     for (const k of ["walk", ...Object.keys(ENTRY)]) [0, 1].forEach((i) => has(`entry.${k}.${i}`));

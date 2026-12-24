@@ -10,7 +10,7 @@ import { openDeep } from "./kit";
 import { log } from "./log";
 import { standsBy } from "./outside";
 import { autoSpend, cleanest, hireCost, isKeeper, openPath, openSkillTier, raise } from "./people";
-import { hollowQuest, makeItem, priceOf, sellPrice } from "./quests";
+import { hollowQuest, makeItem, priceOf, SCARCE, sellPrice } from "./quests";
 import { chance } from "./rng";
 import { isOpen } from "./story";
 import { kindOf, type Adventurer, type Game, type Item, type RegionId, type RoomId, type Slot, type StatKey } from "./types";
@@ -26,7 +26,7 @@ export function turnHollow(g: Game, a: Adventurer, region: RegionId = "deep") {
   g.roster = g.roster.filter((x) => x !== a);
   const who = { ...a, questId: undefined, wounds: 0, corruption: 100 };
   g.hollows.push(who);
-  g.fallen.push({ who, day: g.day, cause: "hollow", region });
+  g.fallen.push({ who: { ...who, gear: {} }, day: g.day, cause: "hollow", region });
   g.flags[`hollow:${a.id}`] = g.day + 3;
   log(g, "turned", { name: a.name });
 }
@@ -167,8 +167,20 @@ export function tidy(g: Game): boolean {
   }
   return true;
 }
+/** One of the three goes home with you. The others go to Mavren, who had been hoping you would say so. */
+export function takeSpoil(g: Game, uid: string): boolean {
+  const p = g.pending[0];
+  const o = p?.t === "outcome" ? p.outcome : undefined;
+  const item = o?.offer?.find((i) => i.uid === uid);
+  if (!o || !item) return false;
+  for (const i of o.offer!) if (i !== item) g.gold += saleValue(g, i);
+  g.stash.push(item);
+  o.item = item;
+  delete o.offer;
+  return true;
+}
 /** What nobody in the house would put on. */
-export const spare = (g: Game) => g.stash.filter((i) => i.rarity !== "legendary" && !ITEMS[i.base].keep && !g.roster.some((a) => better({ ...a, questId: undefined }, i)));
+export const spare = (g: Game) => g.stash.filter((i) => i.rarity !== "legendary" && !i.named && !ITEMS[i.base].keep && !g.roster.some((a) => better({ ...a, questId: undefined }, i)));
 export function sellSpare(g: Game): boolean {
   const all = spare(g);
   for (const i of all) sell(g, i.uid);
@@ -186,7 +198,7 @@ export function cleanse(g: Game, id: string): boolean {
 
 export const roomCost = (g: Game, room: RoomId): number | undefined => ROOMS[room].costs[g.rooms[room]];
 export function refreshShop(g: Game) {
-  g.shop = Array.from({ length: 3 + g.rooms.forge + TRADER.goods[rankOf(g, "mavren")] }, () => makeItem(g, chance(g, 6 + g.rooms.forge * 7 + TRADER.rare[rankOf(g, "mavren")]) ? "rare" : chance(g, 45) ? "uncommon" : "common"));
+  g.shop = Array.from({ length: (g.day > SCARCE ? 2 : 3) + TRADER.goods[rankOf(g, "mavren")] }, () => makeItem(g, chance(g, (6 + g.rooms.forge * 7 + TRADER.rare[rankOf(g, "mavren")]) * (g.day > SCARCE ? 1.7 : 1)) ? "rare" : g.day > SCARCE || chance(g, 45) ? "uncommon" : "common"));
 }
 export function build(g: Game, room: RoomId): boolean {
   const cost = roomCost(g, room);

@@ -99,7 +99,8 @@ export const coach: Record<string, string> = {
 export const mod: Record<string, string> = {
   str: "{n} Strength", dex: "{n} Dexterity", con: "{n} Constitution", int: "{n} Intellect", fai: "{n} Faith", cha: "{n} Charisma",
   hpPct: "{n}% health", dmgPct: "{n}% damage", armor: "{n}% off blows up close", dodge: "{n}% off arrows and spells", crit: "{n}% from the flank", critDmg: "{n}% from the flank",
-  warded: "The first blow of a fight does not land", holds: "Nobody walks past them", light: "May walk after acting", move: "{n} {n|step|steps} a round", haste: "{n} pace, and every 12 is a step", lifesteal: "Heals by {u}% of what they deal", regen: "Heals {u}% of their health every round", thorns: "Gives back {u}% of blows up close",
+  hungry: "A kill makes ready whichever move has longest to wait", oath: "While they are Braced, whoever stands beside them is too", candle: "The dark keeps off whoever stands beside them", deadkin: "The dead and the Hollow go for somebody else if they can", alone: "{u}% more damage, and {u}% less taken, with none of yours within two steps", paid: "Once a fight, a killing blow is paid for instead: 60 gold",
+  warded: "The first blow of a fight does not land", holds: "Nobody walks past them", light: "May walk after acting", move: "{n} {n|step|steps} a round", lifesteal: "Heals by {u}% of what they deal", regen: "Heals {u}% of their health every round", thorns: "Gives back {u}% of blows up close",
   healPct: "{n}% healing", startShield: "Starts with a shield worth {u}% of their health", mana: "Moves come back a round sooner", stunResist: "Cannot be stunned, and is harder to shove",
   shieldBreak: "Every hit knocks off armour", rage: "Up to {n}% damage as their health falls", payback: "Strikes back at whoever hits them up close", execute: "{n}% damage to anyone below 40% health", opening: "{n}% damage to anyone still unhurt",
   burn: "Hits set enemies on fire", poison: "Hits poison", slow: "Hits slow", cleave: "Blows also catch a second enemy for {u}%", taunt: "Enemies within three steps go for them first", lastStand: "Survives one killing blow each fight",
@@ -149,6 +150,6 @@ export const entry = {
   quiet: ["{hero} goes round first", "The two at the back lose their first turn. {hero} starts behind them, alone."],
   break: ["{hero} goes straight at them", "Their front goes back a step, and yours are Roused for a round. {hero} is Loud and Marked."],
   read: ["{hero} reads the ground", "Two snares where they mean to step. Nobody of yours walks in the first round."],
-  pray: ["{hero} prays first", "A ward on your two weakest. {hero} loses the first turn."],
+  pray: ["{hero} prays first", "A ward on your two weakest. {hero} cannot strike in the first round."],
   talk: ["{hero} talks to one of them", "One goes home: {foe}. The rest are Roused for two rounds."],
 };

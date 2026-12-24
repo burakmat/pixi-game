@@ -4,9 +4,9 @@ export const world = {
   knack: {
     str: [["Ayağı yerde", "İzin vermedikçe yerinden oynamaz."], ["Kapı ağzında", "Tek bir geçit var, orada da o duruyor."]],
     dex: [["Hafif ayak", "Az önceki yerinde değildir."], ["Vur, git", "Darbe iner, arkasında kimse yoktur."]],
-    int: [["İlk bakış", "Kimse kıpırdamadan önce tek bir bakış."], ["Aklı ilerisinde", "Bu inmeden sıradakini düşünmüştür."]],
+    int: [["İlk bakış", "Kimse kıpırdamadan önce tek bir bakış."], ["Aklı bir adım önde", "Bu inmeden sıradakini düşünmüştür."]],
     fai: [["Tutunamıyor", "Karanlık tutunacak yer bulamaz."], ["Biri bakıyor", "Kim olduğunu sormaz."]],
-    cha: [["Sormayı bilir", "İnsanlar karar vermeden cevap verir."], ["Göz ucuyla", "Geri çekilen ilk kişi olmayı kimse istemez."]],
+    cha: [["Sormayı bilir", "İnsanlar karar vermeden cevap verir."], ["Gözler onu arar", "Geri çekilen ilk kişi olmayı kimse istemez."]],
   },
   statText: {
     str: "Savaşçının hasarı. Kapı zorlar.", dex: "Düzenbazın hasarı. Herkeste: yandan vuruş, oktan ve büyüden kaçınma.", con: "Can.",
@@ -29,6 +29,8 @@ export const world = {
     raised: "Kalkmış",
     legend: "Efsane",
   },
+  /** What a weapon is called after somebody has carried it through enough, and then through this. */
+  named: { grukthak: "Son Lokma", redLedger: "Hesap Kapandı", barrowKing: "Uyu Artık", digger: "Kapanan Çukur", lampwright: "Soğuk Fitil", daykeeper: "Eksik Çizgi", chosen: "Kırk Birinci", oldBearer: "Tek Kelime", lucan: "En İyi İkinci", fourFaces: "Ayna", choir: "İki Kıta Arası", her: "O Değildi" },
   itemText: {
     gourdhead: "Yüzü kapıya dönük dursun ister.", gourdplate: "Eklemlerinde hâlâ biraz yosun var.", lonesoul: "Taşıyanı yalnız kaldığında ısıtır.", gravetooth: "Gömülmesinin bir sebebi vardı.", lastcandle: "Yıllardır yanıyor, hiç kısalmadı.", oathplate: "Her ezik yerin yanına bir ad kazınmış.",
     wolfmantle: "Kurt yere yattı ve bıçağı bekledi.", paidcoin: "Onu taşıyan bir daha yevmiye istemez.", goblincrown: "Onu takan hiçbir başa olmamış, hepsine küçük gelmiş.",
@@ -95,7 +97,7 @@ export const world = {
     won_shared: "Nöbet paylaşıldı. {guild} sabahı gördü.", won_loosed: "Alev sahibine geri verildi. {guild} sabahı gördü.",
     quest: "{title}: tamam. Başlarında {name} vardı.", failed: "{title}: {name'in} ekibi için kötü gitti.",
     founded: "{guild}, Harl'dan çıkan yolda bir ateş yaktı.", joined: "{name} loncaya katıldı.", left: "{name} temelli gitti.", came: "{name} kalmaya geldi.", poached: "{name} Kızılkurt'a geçti.", promoted: "{who} artık daha iyi malzemeyle çalışıyor: {rank}.", prize: "Taht loncaları saydı. Sıra: {place}.", ringWon: "Harl meydanında kazanıldı. Karşıda {rival} vardı.", ringLost: "Harl meydanında kaybedildi. Karşıda {rival} vardı.", dismissed: "{name'e} yol verildi.", fell: "{name} öldü. Yer: {region}.", turned: "{name} karanlığa yürüdü, dönmedi.",
-    held: "{name'i} sabaha dek ateşin başında tuttular. Kaldı.", returned: "{name} eve döndü.", freed: "{name} huzura kavuşturuldu.", avenged: "{name'in} kanı yerde kalmadı.", vengeful: "{name}, {friend'in} öcünü almaya yemin etti.", unpaid: "Kimseye yevmiye verilmedi.", omen: "{boss} görüldü.",
+    held: "{name'i} sabaha dek ateşin başında tuttular. Kaldı.", returned: "{name} eve döndü.", freed: "{name} huzura kavuşturuldu.", named: "{name'in} silahının artık bir adı var: {named}.", avenged: "{name'in} kanı yerde kalmadı.", vengeful: "{name}, {friend'in} öcünü almaya yemin etti.", unpaid: "Kimseye yevmiye verilmedi.", omen: "{boss} görüldü.",
     boss: "{boss} yenildi.", lost: "{region} karardı.", reclaimed: "{region} geri alındı.", built: "Konakta iş yapıldı: {room}.", won: "Sabah oldu. {guild} ateşi korumuştu.", siege: "Ocak söndü.", ruin: "Lonca dağıldı. Ateşi yanık tutacak para kalmamıştı.",
   },
   omen: {

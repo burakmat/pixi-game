@@ -18,18 +18,20 @@ export const MAX_PARTY = 4;
 export const SIEGE_PARTY = 6;
 export const partyLimit = (g: Pick<Game, "tree">, q: Quest) => (q.kind === "siege" ? SIEGE_PARTY : has(g, "five") ? NODE.five : MAX_PARTY);
 
+/** From here on nobody picks up what is only better than nothing. There are fewer things, and each is worth a look. */
+export const SCARCE = 12;
 export function makeItem(g: Game, rarity: Rarity, opts: { base?: string; tier?: number } = {}): Item {
   const pool = Object.keys(ITEMS).filter((k) => !!ITEMS[k].legendary === (rarity === "legendary"));
   const base = opts.base ?? pick(g, pool);
   const tier = opts.tier ?? Math.min(4, 1 + Math.floor((g.day + int(g, -4, 7)) / 15));
-  const item: Item = { uid: `i${g.nextId++}`, base, rarity, tier: Math.max(1, tier) };
+  const item: Item = { uid: `i${g.nextId++}`, base, rarity, tier: opts.tier ? tier : Math.max(1 + Math.floor(g.day / 20), tier) };
   if (RARITY[rarity].affix) {
     const slot = ITEMS[base].slot;
     item.affix = pick(g, Object.keys(AFFIXES).filter((a) => !AFFIXES[a].slots || AFFIXES[a].slots!.includes(slot)));
   }
   return item;
 }
-export const priceOf = (i: Item) => Math.round(RARITY[i.rarity].price * (0.7 + i.tier * 0.4));
+export const priceOf = (i: Item) => Math.round(RARITY[i.rarity].price * (0.7 + i.tier * 0.4) * (i.named ? 1.6 : 1));
 export const sellPrice = (i: Item) => Math.round(priceOf(i) * 0.4);
 
 export function newBanner(g: Game): string | undefined {
@@ -105,6 +107,10 @@ export function makeQuest(g: Game, region: RegionId, kind: QuestKind = "hunt", o
     q.gold = 0;
     q.xp = Math.round(q.xp * 0.6);
     q.rep = Math.round(q.rep / 2);
+  } else if (g.day > SCARCE) {
+    // What is not lying about is in the purse.
+    if (!q.loot && chance(g, 20 + level)) q.loot = chance(g, 60) ? "rare" : "uncommon";
+    if (kind === "hunt") q.gold += 12 + level;
   } else if (!q.loot && chance(g, 28 + level * 3)) q.loot = chance(g, 18 + level * 2) ? "rare" : chance(g, 60) ? "uncommon" : "common";
   return q;
 }

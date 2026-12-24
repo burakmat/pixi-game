@@ -496,7 +496,7 @@ export const EVENTS: Record<string, EventDef> = {
     { check: { stat: "cha", dc: 11 }, win: [{ k: "embers", n: 1 }, { k: "loyalty", who: "all", n: 4 }], lose: [{ k: "mood", id: "curse" }] },
     { win: [{ k: "mood", id: "curse" }] },
   ] },
-  greatSmith: { at: "tavern", from: 10, needs: "here:mavren", speaker: "mavren", weight: 2, when: (g) => g.stash.filter((i) => i.rarity !== "legendary").length >= 3, choices: [
+  greatSmith: { at: "tavern", from: 10, needs: "here:mavren", speaker: "mavren", weight: 2, when: (g) => g.stash.filter((i) => i.rarity !== "legendary" && !i.named).length >= 3, choices: [
     { win: [{ k: "forge" }] },
     { win: [{ k: "loan", n: 25 }] },
   ] },

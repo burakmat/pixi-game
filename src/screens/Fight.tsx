@@ -12,7 +12,7 @@ import { partyOf } from "../rules/events";
 import { COLS, dist, TILES, xOf, yOf } from "../rules/field";
 import { beacons } from "../rules/lodge";
 import { keepFight, keptFight } from "../rules/save";
-import { ENTRY, ENTRY_AT, type EntryId } from "../content/entries";
+import { ENTRY, type EntryId } from "../content/entries";
 import { enterBy, talkedTo, waysIn } from "../rules/entry";
 import { setupFor } from "../rules/quests";
 import { isOpen } from "../rules/story";
@@ -84,12 +84,15 @@ export function Fight({ questId }: { questId: string }) {
 /** How to go in. What it does and what it costs are both on the button. */
 function Doors({ b, of, walk, by }: { b: Battle; of: ReturnType<typeof waysIn>; walk(): void; by(k: EntryId, who: string): void }) {
   const foe = talkedTo(b);
+  // Not one of the buttons: a key that was meant for the page before must not choose.
+  const list = useRef<HTMLOListElement>(null);
+  useEffect(() => list.current?.focus(), []);
   return (
-    <ol className="ways-in" aria-label={t("entry.ask")}>
-      <li><button type="button" autoFocus onClick={walk}><b>{t("entry.walk.0")}</b><small>{t("entry.walk.1")}</small></button></li>
-      {of.map(({ k, who, open }) => {
+    <ol className="ways-in" ref={list} tabIndex={-1} aria-label={t("entry.ask")}>
+      <li><button type="button" onClick={walk}><b>{t("entry.walk.0")}</b><small>{t("entry.walk.1")}</small></button></li>
+      {of.map(({ k, who, at, open }) => {
         const words = { hero: first(who.name), foe: foe ? t(`enemy.${foe.enemy}`) : "" };
-        return <li key={k}><button type="button" disabled={!open} onClick={() => by(k, who.id)}><Portrait a={who} size={3.2} /><b>{t(`entry.${k}.0`, words)}</b><small>{open ? t(`entry.${k}.1`, words) : t("entry.shut", { n: ENTRY_AT, stat: t(`stat.${ENTRY[k].stat}`) })}</small></button></li>;
+        return <li key={k}><button type="button" disabled={!open} onClick={() => by(k, who.id)}><Portrait a={who} size={3.2} /><b>{t(`entry.${k}.0`, words)}</b><small>{open ? t(`entry.${k}.1`, words) : t("entry.shut", { n: at, stat: t(`stat.${ENTRY[k].stat}`) })}</small></button></li>;
       })}
     </ol>
   );
@@ -425,10 +428,13 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
     show(leave(b, id));
   };
   const kit = me?.kit ?? [];
-  const doorway = (i: number) => { const d = doors[i]; if (d?.open) goBy(d.k, d.who.id); };
+  const shown = useRef(performance.now());
+  /** With a key, only once there has been time to see what is being asked. */
+  const read = () => !doors.length || performance.now() - shown.current > 700;
+  const doorway = (i: number) => { const d = read() ? doors[i] : undefined; if (d?.open) goBy(d.k, d.who.id); };
   useKeys({
-    1: () => (moment ? press(true) : !begun ? go() : kit[0] && arm(kit[0])), 2: () => (moment ? press(false) : !begun ? doorway(0) : kit[1] && arm(kit[1])),
-    " ": () => (moment ? (wake(), lieDown()) : theirs || busy ? hasten() : begun ? finishRound() : go()), Enter: () => (moment ? (wake(), lieDown()) : begun ? undefined : go()),
+    1: () => (moment ? press(true) : !begun ? read() && go() : kit[0] && arm(kit[0])), 2: () => (moment ? press(false) : !begun ? doorway(0) : kit[1] && arm(kit[1])),
+    " ": () => (moment ? (wake(), lieDown()) : theirs || busy ? hasten() : begun ? finishRound() : read() && go()), Enter: () => (moment ? (wake(), lieDown()) : begun ? undefined : read() && go()),
     ...Object.fromEntries([3, 4, 5, 6, 7].map((n) => [String(n), () => !begun ? n === 3 && doorway(1) : kit[n - 1] && arm(kit[n - 1])])),
     Tab: next, q: () => bid("mend"), w: () => bid("again"), e: () => b.potions > 0 && bid("drink"), z: undo, r: retreat, a: () => setAuto(!auto), f: swift,
     Escape: () => (moment === "toll" ? stay() : move || order ? (setMove(undefined), setOrder(undefined)) : setSel(undefined)),

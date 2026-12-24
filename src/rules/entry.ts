@@ -1,4 +1,4 @@
-import { ENTRIES, ENTRY, ENTRY_AT, ENTRY_KINDS, type EntryId } from "../content/entries";
+import { ENTRIES, ENTRY, entryAt, ENTRY_KINDS, type EntryId } from "../content/entries";
 import { ENEMIES } from "../content/world";
 import { afflict, alive, endTurn, heroes, plan, shove, standing, unitAt, type Battle, type BattleEvent, type Unit } from "./battle";
 import { at, COLS, dist, TILES, xOf, yOf } from "./field";
@@ -6,7 +6,7 @@ import type { Adventurer, Quest } from "./types";
 
 /** One of them, and nobody in particular. */
 const foes = (b: Battle) => alive(b, 1).filter((u) => u.enemy && !u.boss && !u.who);
-const front = (b: Battle) => foes(b).filter((u) => ENEMIES[u.enemy!].row === "front").sort((x, y) => xOf(y.tile) - xOf(x.tile));
+const front = (b: Battle) => foes(b).filter((u) => ENEMIES[u.enemy!].row === "front" && xOf(u.tile) < COLS - 1 && !unitAt(b, u.tile + 1)).sort((x, y) => xOf(y.tile) - xOf(x.tile));
 const back = (b: Battle) => foes(b).filter((u) => (u.mods.stunResist ?? 0) < 60).sort((x, y) => xOf(y.tile) - xOf(x.tile) || x.id - y.id).slice(0, 2);
 const bare = (b: Battle) => heroes(b).filter((u) => u.hp > 0 && !u.ward && !u.guest).sort((x, y) => x.hp - y.hp).slice(0, 2);
 /** Whoever has least to do here, and can be spoken to. */
@@ -15,12 +15,13 @@ export const talkedTo = (b: Battle): Unit | undefined =>
 const worthIt = (b: Battle, k: EntryId) => (k === "quiet" ? back(b).length > 1 : k === "break" ? front(b).length > 0 : k === "talk" ? !!talkedTo(b) : k === "pray" ? bare(b).length > 1 : true);
 
 /** The ways in that this place has, and who would go first. It is shut if nobody has enough of it. */
-export function waysIn(b: Battle, q: Quest, party: Adventurer[]): { k: EntryId; who: Adventurer; open: boolean }[] {
+export function waysIn(b: Battle, q: Quest, party: Adventurer[]): { k: EntryId; who: Adventurer; at: number; open: boolean }[] {
   if (!ENTRY_KINDS.includes(q.kind) || q.late || b.round > 1) return [];
   return ENTRIES[q.kind === "hollow" ? "hollow" : q.region].filter((k) => worthIt(b, k)).map((k) => {
     const s = ENTRY[k].stat;
     const who = party.reduce((x, y) => (y.stats[s] > x.stats[s] ? y : x));
-    return { k, who, open: who.stats[s] >= ENTRY_AT };
+    const at = entryAt(q.level);
+    return { k, who, at, open: who.stats[s] >= at };
   });
 }
 
@@ -47,7 +48,7 @@ export function enterBy(b: Battle, k: EntryId, leader: string): BattleEvent[] {
     const c = structuredClone(b);
     c.blind = true;
     const good = (t: number) => b.tiles[t].k === "open" && !b.tiles[t].trap && !b.tiles[t].fire && !unitAt(b, t);
-    const steps = endTurn(c).flatMap((e) => (e.k === "walk" && b.units.some((u) => u.id === e.id && u.side === 1) ? [e.path[Math.max(1, e.path.length - 2)]] : []));
+    const steps = endTurn(c).flatMap((e) => (e.k === "walk" && b.units.some((u) => u.id === e.id && u.side === 1) ? [e.path[1]] : []));
     const near = Array.from({ length: TILES }, (_, i) => i).sort((x, y) => dist(x, at(4, 2)) - dist(y, at(4, 2)) || x - y);
     const tiles = [...new Set([...steps, ...near])].filter((t) => t !== undefined && good(t)).slice(0, 2);
     for (const t of tiles) b.tiles[t].trap = true;
@@ -55,7 +56,7 @@ export function enterBy(b: Battle, k: EntryId, leader: string): BattleEvent[] {
   }
   if (k === "pray") {
     for (const u of bare(b)) { u.ward = true; out.push({ k: "ward", to: u.id, on: true }); }
-    you.acted = true;
+    Object.assign(you, { acted: true, steps: 0 });
   }
   if (k === "talk") {
     const gone = talkedTo(b)!;
