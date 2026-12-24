@@ -11,8 +11,10 @@ import { playDay, playGame } from "../src/rules/bot";
 import { guess, promote, seek, staffCost } from "../src/rules/company";
 import { please, powersCall, ringQuest, ringTeam, yourPlace } from "../src/rules/outside";
 import { PRIZES } from "../src/content/powers";
-import { heardOf } from "../src/rules/heard";
-import { withThem } from "../src/rules/passed";
+import { fame, heardOf } from "../src/rules/heard";
+import { PLEA_IDS, PLEA, pleaEvent, type PleaId } from "../src/content/pleas";
+import { petition } from "../src/rules/pleas";
+import { grown, withThem } from "../src/rules/passed";
 import { STAFF_IDS, TAPROOM } from "../src/content/staff";
 import { BEACONS, night, REP_LEVELS, TRAINING, TROPHY } from "../src/content/guild";
 import { agentBack, beacons, bright, drill, grow, hillsCall, kindle, mount, spy, train, treePoints } from "../src/rules/lodge";
@@ -1294,6 +1296,81 @@ describe("whoever they walk beside", () => {
     use(fight, u.id, move, v.tile);
     expect(v.hp).toBe(0);
     expect([u, p].every((x) => x.used.includes("together"))).toBe(true);
+  });
+});
+
+describe("what your people ask of you", () => {
+  /** Somebody who could ask for anything at all, on a night when it may be asked. */
+  const asking = (k: PleaId) => {
+    const g = fresh(4);
+    Object.assign(g, { day: 50, gold: 999, embers: 3 });
+    g.flags["open:cleanse"] = 1;
+    while (others(g).length < 7) g.roster.push(makeAdventurer(g, { level: 4 }));
+    for (const x of g.roster) Object.assign(x, { quests: 1, race: "human", cls: x.cls === "cleric" || x.cls === "rogue" || x.cls === "warrior" ? "mage" : x.cls });
+    const [a, b] = others(g);
+    Object.assign(a, { quests: 5, loyalty: 70, cast: undefined });
+    ({
+      scar: () => a.traits.push(Object.keys(TRAITS).find((t) => TRAITS[t].earned === "scar")!), song: () => a.traits.push("giantFeller"),
+      cold: () => (a.corruption = 60), beside: () => Object.assign((a.beside = b.id) && b, { beside: a.id }), stone: () => (a.race = "dwarf"),
+      hearth: () => (a.cls = "cleric"), dead: () => (a.cls = "rogue"), road: () => (a.cls = "warrior"),
+      blade: () => (a.gear.weapon = { ...makeItem(g, "rare", { base: "sword" }), named: { boss: "grukthak", who: a.name, affix: "keen" } }),
+      home: () => (a.ended = 1),
+    })[k]();
+    const p = petition(g);
+    expect([k, p?.event, p?.hero]).toEqual([k, pleaEvent(k), a.id]);
+    g.pending = [p!];
+    return { g, a };
+  };
+  it("is asked once, by one of them, and not again for some nights", () => {
+    for (const k of PLEA_IDS) {
+      const { g, a } = asking(k);
+      expect(petition(g)).toBeUndefined();
+      expect(resolveEvent(g, 1)!.changes.some((c) => c.k === "heed")).toBe(true);
+      expect(a.word).toEqual({ k, yes: false, day: 50 });
+      expect(a.wounds).toBeLessThan(maxHp(a));
+      g.day += PLEA.every;
+      g.seen = [];
+      expect(petition(g)?.hero).not.toBe(a.id);
+    }
+  });
+  it("and what you gave your word on is so", () => {
+    const yes = (k: PleaId) => { const x = asking(k); expect(resolveEvent(x.g, 0)!.win).toBe(true); return x; };
+    const cold = yes("cold");
+    expect([cleanse(cold.g, cold.a.id), cold.g.embers]).toEqual([false, 3]);
+    const song = yes("song");
+    expect(fame(song.a)).toBe(0);
+    song.a.word!.yes = false;
+    expect(fame(song.a)).toBeGreaterThan(3);
+    const home = yes("home");
+    expect(home.g.roster.includes(home.a)).toBe(false);
+    const later = setupFor(home.g, siegeQuest(home.g), home.g.roster.slice(0, 3)).reserve!;
+    expect(later.map((x) => x.id)).toContain(`home:${home.a.id}`);
+    for (const [k, seed] of [["road", 1], ["blade", 2]] as const) {
+      const { g, a } = yes(k);
+      const q = makeQuest(g, "deep", "hunt");
+      Object.assign(q, { party: [a.id], arrives: g.day });
+      a.corruption = 99;
+      const named = a.gear.weapon?.uid;
+      g.active = [q];
+      g.pending = [{ t: "battle", questId: q.id }];
+      const b = startBattle(setupFor(g, q, [a]));
+      Object.assign(b, { over: "loss", stays: k === "road" ? a.id : undefined });
+      g.rng = seed;
+      for (const u of b.units) if (u.side === 0) u.hp = 0;
+      g.totals.quests = 9;
+      if (k === "blade") { b.stays = a.id; g.flags["origin:sexton"] = 1; }
+      finishBattle(g, q.id, b);
+      expect(g.hollows.some((h) => h.id === a.id), k).toBe(false);
+      expect(g.fallen.some((f) => f.who.id === a.id && f.cause === "battle"), k).toBe(true);
+      if (named) expect(g.stash.some((i) => i.uid === named)).toBe(false);
+    }
+  });
+  it("and nobody who was sent on has learned everything twice", () => {
+    const g = fresh();
+    const sum = (a: { stats: object }) => Object.values(a.stats).reduce((x: number, y) => x + (y as number), 0);
+    const a = makeAdventurer(g, { cls: "mage", level: 5 });
+    const b = grown(a, 12, "x");
+    expect([levelOf(b), b.skills.length >= a.skills.length, sum(b) - sum(a)]).toEqual([12, true, 7 * POINTS_PER_LEVEL]);
   });
 });
 

@@ -2,7 +2,7 @@ import { MOVES, type Effect } from "../content/moves";
 import { cap, low, raw, t } from "../locale";
 import { sheIsBack, sheIsOut } from "../rules/company";
 import { isRaised } from "../rules/story";
-import type { Game, Mods } from "../rules/types";
+import type { Adventurer, Game, Mods } from "../rules/types";
 
 /** Words written from numbers, so that no text can promise what the rules do not keep. */
 export const moveName = (id: string) => t(`move.${id.split("~")[0]}`);
@@ -85,3 +85,5 @@ export const holds = (g: Game, when: string): boolean => when.split(" ").every((
 /** What a scene adds for somebody who has done a certain thing before it. */
 export const echoes = (g: Game, id: string): string[] =>
   Object.entries((raw(`story.echo.${id}`) as Record<string, string> | undefined) ?? {}).filter(([k]) => holds(g, k)).map(([, line]) => line);
+/** What they still have to say about what you answered them. */
+export const wordOf = (a: Adventurer): string => (a.word ? t(`plea.mark.${a.word.k}.${a.word.yes ? 0 : 1}`, { name: a.name.split(" ")[0] }) : "");

@@ -8,6 +8,7 @@ import { REP_LEVELS } from "./guild";
 import type { PowerId } from "./powers";
 import type { StaffId } from "./staff";
 import type { MoodId, PromiseId } from "./promises";
+import { PLEA_EVENTS } from "./pleas";
 import type { Game } from "../rules/types";
 
 /** `who`: hero is the one the event is about; party is everyone on the quest; all is the roster. */
@@ -120,6 +121,7 @@ function personal(id: string): Record<string, EventDef> {
 }
 
 export const EVENTS: Record<string, EventDef> = {
+  ...PLEA_EVENTS,
   // ---- In the tavern ----
   dice: { at: "tavern", hero: "any", two: true, choices: [
     { check: { stat: "dex", dc: 11 }, win: [{ k: "gold", n: 45 }, { k: "bond", who: "other", n: 10 }], lose: [{ k: "gold", n: -25 }, { k: "bond", who: "other", n: 14 }] },

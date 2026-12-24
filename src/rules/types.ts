@@ -1,4 +1,5 @@
 import type { KeepId } from "../content/keeper";
+import type { PleaId } from "../content/pleas";
 import type { Way } from "../content/lantern";
 import type { PowerId, RivalId } from "../content/powers";
 import type { StaffId } from "../content/staff";
@@ -30,12 +31,12 @@ export type Rarity = "common" | "uncommon" | "rare" | "legendary";
 export type ModKey =
   | StatKey
   | "hpPct" | "dmgPct" | "armor" | "crit" | "critDmg" | "dodge" | "lifesteal" | "regen"
-  | "stun" | "thorns" | "healPct" | "startShield" | "mana" | "stunResist"
+  | "thorns" | "healPct" | "startShield" | "mana" | "stunResist"
   | "shieldBreak" | "rage" | "payback" | "execute" | "opening" | "burn" | "poison" | "slow" | "cleave"
   | "taunt" | "lastStand" | "dive" | "healShield" | "revive" | "soloPct" | "vsUndead" | "vsBeast" | "vsBoss"
   | "move" | "holds" | "still" | "light" | "pack" | "guards" | "ghost" | "rises" | "jolt" | "warded" | "hungry" | "oath" | "candle" | "deadkin" | "alone" | "paid"
   | "partyRegen" | "partyDodge" | "partyDmg" | "freeOrder" | "frenzy"
-  | "goldPct" | "xpPct" | "wagePct" | "healDay" | "check" | "corruptPct" | "loyaltyDay" | "luck";
+  | "goldPct" | "xpPct" | "wagePct" | "check" | "corruptPct" | "loyaltyDay";
 export type Mods = Partial<Record<ModKey, number>>;
 
 export interface Item {
@@ -83,6 +84,8 @@ export interface Adventurer {
   drilled?: number;
   /** Whose people they were until last week. */
   from?: RivalId;
+  /** You had them at the bar once, and said no. */
+  back?: true;
   /** How their own story ended: the first way, or the second. */
   ended?: 1 | 2;
   /** A move somebody showed them. */
@@ -98,6 +101,8 @@ export interface Adventurer {
   still?: KeepId[];
   /** Whoever they walk beside, and it is only ever the one. */
   beside?: string;
+  /** What they asked of you, and whether you gave it. */
+  word?: { k: PleaId; yes: boolean; day: number };
 }
 
 export interface Fallen {
@@ -240,7 +245,6 @@ export interface DayReport {
   prize?: { place: number; n: number };
   /** Whose work in the yard has come to something. */
   drilled?: { name: string; stat: StatKey; n: number }[];
-  brewed?: boolean;
   /** Notices the Red Wolf got to first. */
   taken?: number;
   /** Somebody who has never been out, and has black under the nails. */

@@ -10,6 +10,8 @@ import { wish } from "./story";
 import { COMPANY } from "../content/company";
 import { please } from "./outside";
 import { promise } from "./promises";
+import { pleaOf } from "../content/pleas";
+import { buryWith } from "./pleas";
 import { MOODS } from "../content/promises";
 import { CLASS, TRAITS } from "../content/people";
 import { RARITY } from "../content/items";
@@ -201,7 +203,15 @@ export function resolveEvent(g: Game, index: number): EventResult | undefined {
   }
   const effects = result.win ? c.win : (c.lose ?? []);
   if (p.t === "event") g.pending.shift();
+  // Whatever they asked of you, it is on them from now on, wherever they go with it.
+  const plea = pleaOf(p.event);
+  const asked = plea && g.roster.find((a) => a.id === p.hero);
+  if (asked) asked.word = { k: plea, yes: index === 0, day: g.day };
   for (const e of effects) apply(g, p, e, result);
+  if (asked && g.roster.includes(asked)) {
+    asked.wounds = Math.min(asked.wounds, maxHp(asked) - 1);
+    result.changes.push({ k: "heed", who: asked.name });
+  }
   for (const id of EVENTS[p.event].opens ?? []) if (!g.flags[`open:${id}`]) {
     g.flags[`open:${id}`] = 1;
     result.changes.push({ k: "open", id });
@@ -377,6 +387,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
     case "die":
       for (const a of people(g, p, "hero")) {
         g.roster = g.roster.filter((x) => x !== a);
+        buryWith(a);
         g.stash.push(...Object.values(a.gear).filter((i): i is Item => !!i));
         g.fallen.push({ who: { ...a, gear: {} }, day: g.day, cause: "battle", region: "road" });
         for (const b of others(g)) if (bondOf(g, a.id, b.id) >= BOND_FRIEND) b.loyalty = clamp(b.loyalty - 8);

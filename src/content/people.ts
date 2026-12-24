@@ -23,7 +23,7 @@ export const TRAITS: Record<string, { mods: Mods; good: boolean; /** By what the
   brave: { mods: { opening: 30, dmgPct: 5 }, good: true, clash: "craven" },
   sturdy: { mods: { hpPct: 14 }, good: true, clash: "frail" },
   quick: { mods: { move: 1 }, good: true, clash: "slow" },
-  lucky: { mods: { crit: 6, check: 2, luck: 1 }, good: true, clash: "cursed" },
+  lucky: { mods: { crit: 6, check: 2 }, good: true, clash: "cursed" },
   devout: { mods: { corruptPct: -35, fai: 1 }, good: true, clash: "heretic" },
   frugal: { mods: { wagePct: -20 }, good: true, clash: "greedy" },
   loyal: { mods: { loyaltyDay: 1 }, good: true, clash: "restless" },
@@ -119,7 +119,7 @@ export const SKILLS: Record<string, Mods> = {
   backstab: { dive: 1, crit: 8 },
   venom: { poison: 55, dmgPct: 6 },
   evasion: { dodge: 16 },
-  sticky: { goldPct: 20, luck: 2 },
+  sticky: { goldPct: 25 },
   executioner: { execute: 70 },
   smoke: { partyDodge: 8 },
 };

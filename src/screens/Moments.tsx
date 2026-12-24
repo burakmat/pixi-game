@@ -18,7 +18,8 @@ import { pronouns } from "../pixel/doll";
 import { calm } from "../scenes/stage";
 import { questName } from "./Board";
 import { BannerCloth, Bar, Button, face, first, Foe, Icon, ItemIcon, itemName, ItemText, Portrait, Tip, useKeys } from "./ui";
-import { echoes, moveName } from "./say";
+import { PLEAS, pleaOf, type PleaId } from "../content/pleas";
+import { echoes, modLines, moveName } from "./say";
 import { KITS, moreOf } from "../content/moves";
 
 /** Whoever is always in the story, whatever it is about. The hand is held out by the one who would hold it out first. */
@@ -61,6 +62,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
   const [rolled, setRolled] = useState(!r?.roll);
   const delve = p?.t === "delve" ? p : g.pending[0]?.t === "delve" ? (g.pending[0] as DelveP) : undefined;
   const defs = EVENTS[id].choices;
+  const plea = pleaOf(id);
   // What you have not earned is not shown to you, not even greyed out.
   const shown = defs.map((_, i) => i).filter((i) => !p || !(defs[i].needs || defs[i].unless || asks(defs[i])) || choiceOpen(g, p, defs[i]));
   const choose = (i: number) => {
@@ -126,6 +128,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
                     <span>{say(words.c[i][0])}
                       {who && <small>{t("ui.checkLine", { who: first(who.name), stat: low(t(`stat.${c.check!.stat}`)), bonus, dc })}</small>}
                       {one && <small className="mine">{t("ui.canDo", { who: first(one.who.name), why: c.stat ? `${low(t(`stat.${one.why}`))} ${one.who.stats[c.stat[0]]}` : low(t(`${c.race ? "race" : "trait"}.${one.why}`)), cost: askCost(g, p, c, one.who).map((x) => t(`ui.cost.${x.k}`, { n: x.n })).join(" ") })}</small>}
+                      {plea && hero && <Terms g={g} p={p} i={i} k={plea} hero={hero} />}
                       {i < 2 && id.endsWith("End") && hero?.cast && <small className="mine">{t(`ui.lastForm.${i && !moreOf(KITS[hero.cast].at(-1)!) ? 2 : i}`, { move: moveName(KITS[hero.cast].at(-1)!), who: first(hero.name), n: moreOf(KITS[hero.cast].at(-1)!) ?? 0 })}</small>}
                       {c.origin && <small className="mine">{t(`origin.${c.origin}.name`)}</small>}
                       {c.cls && <small>{t("ui.needsCls", { cls: low(t(`cls.${c.cls}`)) })}</small>}
@@ -144,6 +147,13 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
   );
 }
 
+/** What an answer costs on the night, and what it makes of them for good. */
+function Terms({ g, p, i, k, hero }: { g: Game; p: EventP | DelveP; i: number; k: PleaId; hero: Adventurer }) {
+  const cost = askCost(g, p, EVENTS[p.event].choices[i], hero).map((x) => t(`ui.cost.${x.k}`, { n: x.n }));
+  const then = modLines(PLEAS[k][i]);
+  const rule = raw(`plea.rule.${k}`) as string[];
+  return <small className="mine">{[...cost, then.length && t("plea.then", { what: then.map((x) => low(x[0]) + x.slice(1)).join(", ") }), rule?.[i]].filter(Boolean).join(" ")}</small>;
+}
 function Die({ g, r, done }: { g: Game; r: EventResult; done(): void }) {
   const roll = r.roll!;
   const [n, setN] = useState(() => (calm() ? roll.die : 1 + Math.floor(Math.random() * 20)));
@@ -275,12 +285,11 @@ function Outcome({ g }: { g: Game }) {
   return (
     <div className="veil">
       <section className={`letter outcome ${o.win ? "won" : "lost"} ${o.grade ?? ""}`} role="dialog" aria-modal="true" aria-label={title}>
-        <h2>{title}</h2>
+        <h2>{o.grade ? <Tip content={t(`outcome.${o.grade}Why`)}><span tabIndex={0}>{title}</span></Tip> : title}</h2>
         <p className="meta">{questName(g, o)}</p>
         {o.win && (o.kind === "hunt" || o.kind === "delve") && <p className="prose">{t(`jobs.${o.kind === "delve" ? "delve" : o.region}.${o.title}.1`)}</p>}
         {o.win && o.kind === "hill" && <p className="prose">{t(`hills.${o.region}.${o.title}.2`)}</p>}
         {o.led && <p className="prose">{ledText(o)}</p>}
-        {o.grade && <p className="meta">{t(`outcome.${o.grade}Why`)}</p>}
         {o.asks && <p className="prose">{t("passed.asks", { who: first(o.asks) })}</p>}
         {!!o.fee && <p className="warn">{t("outcome.fee", { n: o.fee })}</p>}
         {!!o.taken && <p className="warn">{t("outcome.taken", { n: o.taken })}</p>}

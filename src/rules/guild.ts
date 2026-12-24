@@ -4,6 +4,7 @@ import { ROOMS } from "../content/world";
 import { AGENT, NODE, REP_LEVELS } from "../content/guild";
 import type { KeepId } from "../content/keeper";
 import { keeperOf, originOf, others } from "./keeper";
+import { gave } from "./pleas";
 import { guildLevel, has } from "./lodge";
 import { SCOUT, TEACHER, TRADER } from "../content/staff";
 import { rankOf } from "./company";
@@ -58,6 +59,7 @@ export function hire(g: Game, id: string): boolean {
     g.flags[`took:${a.name}`] = 1;
     g.rivals[a.from] = Math.max(0, g.rivals[a.from] - 10);
     delete a.from;
+    delete a.back;
   }
   g.roster.push(a);
   log(g, "joined", { name: a.name });
@@ -197,7 +199,7 @@ export const cleanseBy = (g: Game) => (originOf(g) === "witch" ? 34 : 22) + TEAC
 /** An ember burned over someone eats into what the dark has of them. */
 export function cleanse(g: Game, id: string): boolean {
   const a = find(g, id);
-  if (!a || !isOpen(g, "cleanse") || a.questId || g.embers < 1 || a.corruption <= cleanest(a)) return false;
+  if (!a || gave(a, "cold") || !isOpen(g, "cleanse") || a.questId || g.embers < 1 || a.corruption <= cleanest(a)) return false;
   g.embers--;
   a.corruption = Math.max(cleanest(a), a.corruption - cleanseBy(g));
   return true;

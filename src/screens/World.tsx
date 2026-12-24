@@ -86,7 +86,7 @@ function Ladder({ g }: { g: Game }) {
           <li key={r.id} className={r.id === "you" ? "you" : ""}>
             <b>{r.place}</b>
             <span><strong>{r.id === "you" ? g.guild : t(`outside.rival.${r.id}.0`)}</strong><small>{r.id === "you" ? t("outside.you") : t(`outside.rival.${r.id}.1`)}</small></span>
-            <span className="agent">{r.id !== "you" && isOpen(g, "agents") && (["look", "spoil"] as const).filter((how) => how === "spoil" || RIVALS[r.id as RivalId].team.length > 0).map((how) => (
+            <span className="agent">{r.id !== "you" && isOpen(g, "agents") && (["look", "spoil"] as const).filter((how) => how === "spoil" || (nextRing(g)?.rival === r.id && RIVALS[r.id as RivalId].team.length > 0)).map((how) => (
               <Tip key={how} content={<><b>{t(`agent.${how}.0`)}</b><span className="line">{t(`agent.${how}.1`)}</span><small>{busy ? t("agent.wait", { n: busy }) : t("agent.odds", { n: AGENT.chance(rankOf(g, "kirel")), cost })}</small></>}>
                 <button type="button" aria-label={t(`agent.${how}.0`)} disabled={busy > 0 || g.gold < cost || (how === "look" && known(g, r.id as RivalId))} onClick={() => act((x) => spy(x, r.id as RivalId, how)) && play("send")}><Icon kind={how === "look" ? "eye" : "m:dagger"} size={1.7} /></button>
               </Tip>))}</span>

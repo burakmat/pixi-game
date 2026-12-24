@@ -12,6 +12,7 @@ import { grown, takeIn, withThem } from "./passed";
 import { chance, int, next, pick, weighted } from "./rng";
 import { flame, isOpen, mayCall } from "./story";
 import { veterans } from "./company";
+import { cameBack } from "./pleas";
 import { ringTeam, sponsorFor, standsBy } from "./outside";
 import { POWER_IDS } from "../content/powers";
 import type { Adventurer, Debt, Game, Item, Quest, QuestKind, Rarity, RegionId } from "./types";
@@ -297,8 +298,9 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
     base.noRecall = true;
     base.door = Math.round(DOOR.siege + g.rooms.tower * 20);
     base.guild = { ...g, embers: g.embers + insideEmbers(g, party.length) };
-    // The old party comes out first. It is what they are for.
-    base.reserve = [...veterans(g), ...g.roster.filter((a) => !party.includes(a))];
+    // The old party comes out first. It is what they are for. And then whoever saw it from where they went.
+    const best = Math.max(1, ...g.roster.map(levelOf));
+    base.reserve = [...veterans(g), ...cameBack(g).map((a) => grown(a, best, "home")), ...g.roster.filter((a) => !party.includes(a))];
     // Whoever you lost and never laid to rest comes with it.
     base.hollows = g.hollows.slice(0, 1);
     base.later = [

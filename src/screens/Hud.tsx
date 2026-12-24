@@ -175,18 +175,17 @@ function Dawn() {
   const { game, dawn } = useStore();
   const g = game!;
   const d = dawn!;
-  const away = g.active.length;
   return (
     <aside className={`dawn ${d.back ? "news" : ""}`} key={d.day} onAnimationEnd={(e) => e.animationName === "dawn-out" && set({ dawn: undefined })}>
       <b>{t("ui.day", { day: g.day })}</b>
-      <span className={d.unpaid ? "bad" : ""}>{d.lent ? t("ui.lent") : d.unpaid ? t("ui.unpaid", { left: UNPAID_LIMIT - g.unpaid }) : t("ui.paid", { n: d.wages })}</span>
+      {/* The purse says what an ordinary night has cost, once you know to look at it. */}
+      {(d.lent || d.unpaid || g.day <= 6) && <span className={d.unpaid ? "bad" : ""}>{d.lent ? t("ui.lent") : d.unpaid ? t("ui.unpaid", { left: UNPAID_LIMIT - g.unpaid }) : t("ui.paid", { n: d.wages })}</span>}
       {d.tithe > 0 && <span className="good">{t("ui.tithed", { n: d.tithe })}</span>}
       {d.prize && <span className="good">{t("ui.prize", d.prize)}</span>}
       {!!d.taken && <span className="bad">{t("ui.wolfTook", { n: d.taken })}</span>}
       {d.spied && <span className="good">{t(`ui.${d.spied.event}`, { rival: t(`outside.rival.${d.spied.rival}.0`) })}</span>}
       {d.drilled?.map((x) => <span key={x.name} className="good">{t("ui.drilled", { who: first(x.name), stat: low(t(`stat.${x.stat}`)), n: x.n })}</span>)}
       {d.beside && <span className="good">{t("ui.beside", { a: first(d.beside[0]), b: first(d.beside[1]) })}</span>}
-      {d.brewed && <span className="good">{t("ui.brewed")}</span>}
       {d.healed.length > 0 && <span className="good">{t("ui.healed", { names: d.healed.map(first).join(", ") })}</span>}
       {d.owed && <span className="bad">{t("ui.owed", { name: first(d.owed) })}</span>}
       {d.stained && <span className="bad">{t("ui.stained", { who: first(d.stained) })}</span>}
@@ -199,7 +198,6 @@ function Dawn() {
           <i>+{o.gold}<Icon kind="gold" size={1.1} />{o.item && <ItemIcon i={o.item} size={1.6} />}</i>
         </div>
       ))}
-      {away > 0 && <span>{t("ui.away", { n: away })}</span>}
     </aside>
   );
 }

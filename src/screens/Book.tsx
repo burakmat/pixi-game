@@ -20,7 +20,9 @@ import { rankOf } from "../rules/company";
 import { kindOf, SLOTS, STATS, type Adventurer, type Game, type Item } from "../rules/types";
 import { story } from "./Hire";
 import { Bar, Button, Doll, face, first, Gifts, hpLeft, Icon, ItemIcon, itemName, ItemText, KnackText, MoveText, Panel, PathText, Portrait, SkillText, Tip, trade, Trait, useKeys, what } from "./ui";
-import { moveName, moveTurn } from "./say";
+import { PLEAS } from "../content/pleas";
+import { gave } from "../rules/pleas";
+import { modLines, moveName, moveTurn, wordOf } from "./say";
 
 type Side = "who" | "kit";
 type Tab = "people" | "stash" | "fallen" | "chronicle" | "question";
@@ -99,9 +101,10 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
       {side === "who" ? (
         <>
           <p className="prose">{story(a)}</p>
+          {a.word && <Tip content={modLines(PLEAS[a.word.k][a.word.yes ? 0 : 1]).join(", ")}><p className="prose asked" tabIndex={0}>{wordOf(a)}</p></Tip>}
           <Gifts a={a} />
           <div className="gauges two">
-            {!you && <Tip content={<>{t(`ui.standingTip.${standing(a)}`)}<br />{t("ui.loyalTip")}</>}><span tabIndex={0}><b>{t("ui.loyalty")}</b><Bar kind="loyal" n={a.loyalty} /><i>{Math.round(a.loyalty)}</i><em>{t(`ui.standing.${standing(a)}`)}</em></span></Tip>}
+            {!you && <Tip content={<>{t("ui.aNight", { n: wageOf(a) })}. {t(`ui.standingTip.${standing(a)}`)}<br />{t("ui.loyalTip")}</>}><span tabIndex={0}><b>{t("ui.loyalty")}</b><Bar kind="loyal" n={a.loyalty} /><i>{Math.round(a.loyalty)}</i><em>{t(`ui.standing.${standing(a)}`)}</em></span></Tip>}
             <Tip content={<>{t("ui.taintTip")}{isKeeper(a) && <><br />{t("ui.blackLeg", { n: BLACK_LEG })}</>}</>}><span tabIndex={0}><b>{t("ui.corruption")}</b><Bar kind="taint" n={a.corruption} /><i>{Math.round(a.corruption)}</i></span></Tip>
           </div>
           <div className="cols">
@@ -110,10 +113,8 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
           {bonds.length ? <ul className="bonds">{bonds.map(({ b, n }) => <li key={b.id}><Tip content={paired(a, b) ? t("ui.swornTip") : n >= BOND_FRIEND ? t("ui.friendTip") : t("ui.knowTip")}><span tabIndex={0}><Portrait a={face(b)} size={2.4} /><b>{first(b.name)}</b><small>{paired(a, b) ? t("ui.sworn") : n >= BOND_FRIEND ? t("ui.friend") : t("ui.know")}</small></span></Tip></li>)}</ul> : <p className="meta">{t("ui.noFriends")}</p>}
             </section>
             <section>
-          {!you && <h4>{t("ui.pay")}</h4>}
-          {!you && <p className="meta">{t("ui.aNight", { n: wageOf(a) })}</p>}
           <div className="row">
-            {a.corruption > cleanest(a) && isOpen(g, "cleanse") && <Tip content={t("ui.cleanseTip", { n: cleanseBy(g) })}><Button sound={null} disabled={away || g.embers < 1} onClick={() => act((x) => cleanse(x, a.id)) && play("ember")}><Icon kind="ember" size={1.2} />{t("ui.cleanse")}</Button></Tip>}
+            {a.corruption > cleanest(a) && !gave(a, "cold") && isOpen(g, "cleanse") && <Tip content={t("ui.cleanseTip", { n: cleanseBy(g) })}><Button sound={null} disabled={away || g.embers < 1} onClick={() => act((x) => cleanse(x, a.id)) && play("ember")}><Icon kind="ember" size={1.2} />{t("ui.cleanse")}</Button></Tip>}
             {!you && <Button look="plain" disabled={away} onClick={() => (sure ? act((x) => dismiss(x, a.id)) : setSure(true))}>{sure ? t("ui.dismissSure") : t("ui.dismiss")}</Button>}
           </div>
             </section>

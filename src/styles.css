@@ -336,9 +336,9 @@ em.hot { background: var(--ember); color: #35110a; }
 .lantern button > :last-child { position: absolute; right: -.25rem; bottom: -.35rem; min-width: 1.2rem; padding: 0 .1rem; background: var(--ink); color: var(--vellum); font-size: .9rem; text-align: center; }
 .danger { display: flex; justify-content: space-between; align-items: baseline; padding: .35rem .6rem; background: #5c7a3c; color: #fff8e4; }
 .danger b { font-size: 1.15rem; }
-.own { gap: .8rem; align-items: center; width: 100%; text-align: left; }
+.danger.own { gap: .8rem; align-items: center; width: 100%; text-align: left; }
 .danger.own b { flex: none; order: 2; padding: .3rem .6rem .4rem; font-size: 1rem; color: #35110a; background: #e8dcb0; box-shadow: inset 0 -.15rem #a88758; }
-.own:hover b { background: #fff0c0; } .danger.own.on b { background: var(--ember); }
+.danger.own:hover b { background: #fff0c0; } .danger.own.on b { background: var(--ember); }
 .danger span { font-size: .85rem; opacity: .9; } .danger.own span { font-size: .95rem; line-height: 1.25; opacity: 1; }
 .d-even { background: #a87420; } .d-bad { background: #a8482c; } .d-doom { background: #6c1c28; } .d-unknown { background: #2c2a44; }
 
@@ -778,6 +778,7 @@ kbd { font: 700 .92rem/1.5rem var(--ui); min-width: 1.5rem; padding: 0 .35rem; t
 .sides .hot { margin-left: .4rem; }
 .gauges.two { grid-template-columns: 1fr 1fr; }
 .page.right > .prose { font-size: 1.28rem; line-height: 1.34; }
+.page.right .asked { font-style: italic; color: var(--oxblood); }
 .page.right > .gifts { grid-template-columns: 1fr 1fr; font-size: 1.05rem; }
 .stranger { flex: 1; min-height: 0; display: grid; grid-template-columns: 17rem 1fr; gap: 1rem; }
 .stools { display: grid; gap: .5rem; align-content: start; min-height: 0; overflow-y: auto; scrollbar-width: thin; }

@@ -108,7 +108,7 @@ export const mod: Record<string, string> = {
   vsUndead: "Ölülere ve Kovuklara %{n} hasar", vsBeast: "Yabana ve ayazın yaratıklarına %{n} hasar", vsBoss: "Büyük düşmanlara %{n} hasar", still: "Yürümediyse %{n} hasar", jolt: "Bir şeye çarptırdığında %{n} acı",
   partyRegen: "Bütün ekip her tur %{u} iyileşir", partyDmg: "Bütün ekip %{u} daha çok hasar verir", partyDodge: "Bütün ekip ok ve büyüden %{u} az hasar alır", freeOrder: "Her dövüşte bir kor bedava", frenzy: "Yakında, yanındaki dostlara da değer",
   pack: "Hedefin yanındaki her dost için %{n} hasar", guards: "Yanında duran %{u} az hasar alır", ghost: "Her şeyin içinden geçer", rises: "Başında düşman durmuyorsa ve onu düşüren ateş değilse, yeniden kalkar",
-  goldPct: "%{n} iş kazancı", xpPct: "%{n} tecrübe", wagePct: "%{n} yevmiye", check: "Zar atışlarına {n}", corruptPct: "%{n} alınan karanlık", loyaltyDay: "Günde {n} sadakat", luck: "{n} şans",
+  goldPct: "%{n} iş kazancı", xpPct: "%{n} tecrübe", wagePct: "%{n} yevmiye", check: "Zar atışlarına {n}", corruptPct: "%{n} alınan karanlık", loyaltyDay: "Günde {n} sadakat",
 };
 /** What a move of theirs has grown into: see content/deep.ts. */
 export const turn: Record<string, [string, string]> = {

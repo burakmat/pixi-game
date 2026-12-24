@@ -1,5 +1,6 @@
-import { levelOf } from "./people";
-import { seasoned } from "./keeper";
+import { SKILL_TREE } from "../content/people";
+import { others } from "./keeper";
+import { autoSpend, LEVEL_XP, levelOf, openSkillTier, POINTS_PER_LEVEL } from "./people";
 import { log } from "./log";
 import type { RivalId } from "../content/powers";
 import type { Adventurer, Game, Quest } from "./types";
@@ -29,15 +30,26 @@ export function takeIn(g: Game, q: Quest): Quest {
   return q;
 }
 export const withThem = (g: Pick<Game, "passed">, q: Quest): Adventurer | undefined => { const n = where(q); return n === undefined ? undefined : g.passed?.find((p) => p.ring === n)?.who; };
-/** As they are by now, over there. */
-export const grown = (a: Adventurer, level: number, as: string): Adventurer => ({ ...(levelOf(a) < level ? seasoned({ ...structuredClone(a), points: 0 }, level) : a), id: `${as}:${a.id}`, wounds: 0, corruption: 0 });
+/** As they are by now, over there. What they had already learned is not learned twice. */
+export function grown(a: Adventurer, level: number, as: string): Adventurer {
+  const b: Adventurer = { ...structuredClone(a), id: `${as}:${a.id}`, wounds: 0, corruption: 0 };
+  const [was, to] = [levelOf(b), Math.min(level, LEVEL_XP.length)];
+  if (to <= was) return b;
+  delete b.put;
+  b.xp = LEVEL_XP[to - 1];
+  b.points += (to - was) * POINTS_PER_LEVEL;
+  autoSpend(b);
+  for (let t = openSkillTier(b); t !== undefined; t = openSkillTier(b)) b.skills.push(SKILL_TREE[b.cls][t][0]);
+  return b;
+}
 /** They lost, and they have been thinking. */
 export function askAgain(g: Game, q: Quest): string | undefined {
   const who = withThem(g, q);
   if (!who) return undefined;
   g.passed = g.passed!.filter((p) => p.who !== who);
-  const { id, ...rest } = grown(who, q.level - 2, "x");
-  g.candidates.unshift({ ...rest, id: id.slice(2), loyalty: 45, joined: g.day, from: (q.rival ?? "wolf") as RivalId });
+  // Never further on than the best of those who stayed.
+  const { id, ...rest } = grown(who, Math.min(q.level - 2, Math.max(1, ...others(g).map(levelOf))), "x");
+  g.candidates.unshift({ ...rest, id: id.slice(2), loyalty: 45, joined: g.day, from: (q.rival ?? "wolf") as RivalId, back: true });
   log(g, "asks", { name: who.name });
   return who.name;
 }

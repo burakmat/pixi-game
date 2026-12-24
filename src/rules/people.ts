@@ -7,6 +7,7 @@ import { ORIGIN } from "../content/keeper";
 import { CLASS, NAMES, RACE, ROLLED_BAD, ROLLED_GOOD, SKILLS, SKILL_LEVELS, SKILL_TREE, TRAITS } from "../content/people";
 import { isKeeperLook, unpackFace } from "../pixel/face";
 import type { MoodId } from "../content/promises";
+import { PLEAS } from "../content/pleas";
 import { chance, int, pick, weighted } from "./rng";
 import { CLASSES, RACES, STATS, type Adventurer, type ClassId, type Game, type Item, type ModKey, type Mods, type RaceId, type StatKey, type Stats } from "./types";
 
@@ -80,6 +81,7 @@ export function ownMods(a: Adventurer): Mods {
   if (isKeeperLook(a.look)) addMods(out, ORIGIN[unpackFace(a.look).origin].mods);
   for (const t of a.traits) addMods(out, TRAITS[t].mods);
   for (const s of a.skills) addMods(out, SKILLS[s]);
+  if (a.word) addMods(out, PLEAS[a.word.k][a.word.yes ? 0 : 1]);
   if (a.path) {
     addMods(out, PATH[a.path].mods);
     if (levelOf(a) >= MASTER_LEVEL) addMods(out, PATH[a.path].master);

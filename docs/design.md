@@ -99,6 +99,7 @@ Taken from the first design file and its board, so that the house is a guild and
 - **How their own story ended** is how the last thing they can do goes from then on (`ENDED` in `src/content/moves.ts`): something of it for everybody, or a fifth more of it, and it costs them. It is said on the two answers before either is given.
 - **They have heard of them.** From the fifth month the one in charge over there knows the best known of whoever comes, and goes for them first, or leaves them for last if they are known for not falling over (`src/rules/heard.ts`). Whoever is known starts Roused. A name is made of a named weapon, a finished story, deeds and scars. The board says it before anybody is sent.
 - **The ones you did not take.** One of those left at the bar is remembered, at most four of them, and turns up in the ring of the second or the third guild, or beside Lucan (`src/rules/passed.ts`). If you win, they ask again.
+- **What they ask of you.** Ten things that somebody who has earned it may ask, each once a game and one to a person (`src/content/pleas.ts`, `src/rules/pleas.ts`): to be let go, to be buried with what they carry, not to be burned clean, to have a song stopped. They come in place of something that happens to the house, so there are no more scenes in a morning than there were. Both answers cost something, both are on them for good, and what they say about it stays on their page.
 - **Callings part in two at level 3**, promises have a day on them, and the house talks (`src/content/paths.ts`, `src/content/promises.ts`).
 
 ## A year

@@ -1,5 +1,6 @@
 import { heardOf } from "./heard";
 import { askAgain, passOver } from "./passed";
+import { buryWith, gave, petition } from "./pleas";
 import { CAST, FIRST_CLERIC, FIRST_WARRIOR } from "../content/cast";
 import { EVENTS } from "../content/events";
 import { CHAPTER_DAYS, GRAND_MONTHS, OLD_CAPTAIN_DAY, RAID_DAYS } from "../content/story";
@@ -54,7 +55,8 @@ export function newGame(seed: number, guild: string, difficulty: Difficulty = "t
 
 function refreshCandidates(g: Game) {
   passOver(g);
-  g.candidates = [];
+  // Whoever has asked for a bed waits a few nights for the answer.
+  g.candidates = g.candidates.filter((a) => a.from && g.day - a.joined < 4);
   const better = SCOUT.quality[rankOf(g, "kirel")] + (has(g, "word") ? NODE.word.quality : 0);
   const level = Math.max(1, Math.round(g.day / 8.5 + (g.rooms.bar + better) * 0.5));
   // One of each calling before any calling twice, so there is always a choice worth making.
@@ -149,7 +151,6 @@ export function endDay(g: Game): boolean {
   report.drilled = drill(g);
   if (rankOf(g, "braneth") && g.day % POTION.every === 0 && (g.potions ?? 0) < POTION.most) {
     g.potions = (g.potions ?? 0) + 1;
-    report.brewed = true;
   }
   report.beside = bind(g);
   rivalsWork(g, report);
@@ -272,7 +273,7 @@ function emptyPlace(g: Game) {
 }
 /** Something that happens to the house, and to nobody in particular. */
 function house(g: Game): boolean {
-  const e = g.day > 2 ? rollEvent(g, "tavern") : undefined;
+  const e = g.day > 2 ? petition(g) ?? rollEvent(g, "tavern") : undefined;
   if (!e) return false;
   g.pending.push(e);
   g.flags.house = g.day;
@@ -367,7 +368,7 @@ function overnight(g: Game, a: Adventurer, report: DayReport) {
   }
   a.rested = !a.wounds && a.questId === undefined ? HEALER.rested[rankOf(g, "braneth")] || undefined : undefined;
   if (a.wounds > 0) {
-    a.wounds = Math.max(0, a.wounds - Math.ceil(maxHp(a) * (0.15 + g.rooms.beds * 0.09 + HEALER.heal[rankOf(g, "braneth")] + (has(g, "rest") ? NODE.rest.heal : 0) + (mods.healDay ?? 0) / 100)));
+    a.wounds = Math.max(0, a.wounds - Math.ceil(maxHp(a) * (0.15 + g.rooms.beds * 0.09 + HEALER.heal[rankOf(g, "braneth")] + (has(g, "rest") ? NODE.rest.heal : 0))));
     if (!a.wounds) report.healed.push(a.name);
   }
   // The three in the yard get most of it. The rest watch.
@@ -497,21 +498,18 @@ export function finishBattle(g: Game, questId: string, b: Battle): boolean {
   // You are only asked once whether you will say it.
   else if (b.hushed) g.flags.calledUp = -1;
   const party = partyOf(g, q);
-  const luck = party.reduce((sum, a) => sum + (ownMods(a).luck ?? 0), 0);
   g.embers = Math.max(0, g.embers - b.spent);
   g.potions = Math.max(0, (g.potions ?? 0) - b.drunk);
   g.gold -= Math.min(g.gold, b.fee ?? 0);
   let gold = 0;
   const items: Item[] = [];
   let offer: Item[] | undefined;
-  const few = g.day > SCARCE ? "uncommon" : "common";
   if (win) {
     const bonus = party.reduce((sum, a) => sum + (ownMods(a).goldPct ?? 0), 0) + (g.hung.includes("coin") ? 15 : 0) + trophies(g).reduce((n, t) => n + ((TROPHY[t].mods as { goldPct?: number }).goldPct ?? 0), 0) * (has(g, "glory") ? NODE.glory : 1);
     gold = Math.round(q.gold * DIFFICULTY[g.difficulty].gold * (1 + bonus / 100));
     if (q.boss) offer = threeThings(g, q.boss);
     else if (q.owed?.item) items.push(q.owed.item);
     else if (q.loot) items.push(makeItem(g, q.loot));
-    else if (chance(g, luck * 5)) items.push(makeItem(g, few));
   }
   conclude(g, q, {
     win, fee: b.fee, given: !!b.given, called: b.called, stays: b.stays, rose: b.rose, recalled: b.over === "recalled", gold, xp: win ? q.xp : Math.round(q.xp * 0.3), items, offer,
@@ -564,7 +562,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   if (r.win) {
     const heard = heardOf(g, q, r.people.map((p) => p.a));
     const them = heard && r.people.find((p) => p.a.id === heard.who && !p.down);
-    if (them) log(g, "heard", { name: them.a.name });
+    if (them && heard.line !== "hollow") log(g, "heard", { name: them.a.name });
     out.asks = askAgain(g, q);
   }
   if (r.fee) out.fee = r.fee;
@@ -739,8 +737,9 @@ const SEEN_HER = 4;
 function mourn(g: Game, a: Adventurer, q: Quest, foul: number) {
   g.roster = g.roster.filter((x) => x !== a);
   // Where the dark is thick, the dead do not always stay down.
-  if (foul >= 9 && !g.flags["origin:sexton"] && (foul === 99 || chance(g, 45 + a.corruption / 2))) turnHollow(g, a, q.region);
+  if (foul >= 9 && !g.flags["origin:sexton"] && !gave(a, "road") && (foul === 99 || chance(g, 45 + a.corruption / 2))) turnHollow(g, a, q.region);
   else {
+    buryWith(a);
     for (const i of Object.values(a.gear)) if (i) g.stash.push(i);
     g.fallen.push({ who: { ...a, gear: {} }, day: g.day, cause: "battle", region: q.region, weapon: a.gear.weapon?.uid });
     log(g, "fell", { name: a.name, region: q.region });

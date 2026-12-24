@@ -11,7 +11,7 @@ import { derive, maxHp } from "../rules/people";
 import { hasClue, isOpen } from "../rules/story";
 import type { Adventurer, Game } from "../rules/types";
 import { goalText } from "./Hud";
-import { holds, mourned } from "./say";
+import { holds, mourned, wordOf } from "./say";
 import { Bar, Button, face, first, Icon, MoveText, moveName, Portrait, Tip, useKeys, what } from "./ui";
 
 interface Ask {
@@ -42,7 +42,7 @@ const mood = (g: Game, a: Adventurer) => {
   return a.loyalty > 78 ? "happy" : "fine";
 };
 function Person({ g, a }: { g: Game; a: Adventurer }) {
-  const [said, say] = useState(() => (a.cast ? `"${any(`cast.${a.cast}.barks`)}"` : t(`ui.stranger.${Math.abs(a.look) % 4}`)));
+  const [said, say] = useState(() => (a.word && (g.day + a.quests) % 2 ? wordOf(a) : a.cast ? `"${any(`cast.${a.cast}.barks`)}"` : t(`ui.stranger.${Math.abs(a.look) % 4}`)));
   const [asked, setAsked] = useState<string[]>([]);
   const own = a.cast ? (raw(`talk.${a.cast}`) as { aeris: string; fear: string; teach: string }) : undefined;
   const move = lessonOf(g, a);

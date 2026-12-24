@@ -45,7 +45,7 @@ export const CAST: Record<string, CastDef> = {
   // ---- clerics ----
   maud: { name: "Maud", race: "human", cls: "cleric", look: [1, 2, 0, 0, 2, 0, 2, 2, 4], traits: ["devout"], quirk: { healPct: 18, vsUndead: 20 }, from: 1,
     tale: { region: "barrows", enemies: ["ghoul", "wraith", "skeleton"] } },
-  leof: { name: "Leof", race: "human", cls: "cleric", look: [0, 0, 2, 1, 0, 2, 0, 1, 1], traits: ["lucky"], quirk: { check: 1, luck: 1, healPct: 8 }, from: 1,
+  leof: { name: "Leof", race: "human", cls: "cleric", look: [0, 0, 2, 1, 0, 2, 0, 1, 1], traits: ["lucky"], quirk: { check: 1, healPct: 8 }, from: 1,
     tale: { region: "road", enemies: ["brute", "crossbow", "bandit", "bandit"] } },
   kelda: { name: "Kelda", race: "dwarf", cls: "cleric", look: [1, 0, 2, 2, 2, 0, 0, 2, 0], traits: ["loyal"], quirk: { healShield: 35 }, from: 1,
     tale: { region: "wood", enemies: ["wolf", "wolf", "boar"] } },

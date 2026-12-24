@@ -685,7 +685,7 @@ function turnPhase(b: Battle, u: Unit, out: Out) {
   if (p.rally) {
     // The old party, if they are in the house, and then room for one more.
     const old = b.reserve.some((v) => v.who! in COMPANY);
-    const come = b.reserve.splice(0, old ? 4 : 3);
+    const come = b.reserve.splice(0, (old ? 4 : 3) + b.reserve.filter((v) => v.who!.startsWith("home:")).length);
     for (const v of come) {
       v.tile = standing(b, 1, 2);
       v.steps = v.move;
@@ -1113,7 +1113,7 @@ function wear(b: Battle, side: 0 | 1, out: Out) {
 function quarry(b: Battle, e: Unit): Unit | undefined {
   let all = alive(b, 0).filter((u) => !is(u, "hidden") && (!u.door || b.units.some((x) => x.door)));
   // They take one of yours for one of theirs.
-  if ((e.faction === "undead" || e.faction === "dark") && all.some((u) => !u.door && !u.mods.deadkin)) all = all.filter((u) => !u.mods.deadkin);
+  if ((e.faction === "undead" || e.faction === "dark") && all.some((u) => !u.door && !u.mods.deadkin)) all = all.filter((u) => !u.mods.deadkin || (b.heard?.by === e.id && b.heard.to === u.id));
   let people = all.filter((u) => !u.door || u.kept);
   const loud = people.filter((u) => is(u, "taunt") && dist(u.tile, e.tile) <= 4);
   if (loud.length) return near(loud, e);
@@ -1164,7 +1164,7 @@ export function plan(b: Battle) {
         const best = targets(b, e, id).map((to) => {
           const tiles = caught(b, e, id, to);
           const on = tiles.map((k) => unitAt(b, k)).filter((v): v is Unit => !!v && v !== e);
-          return { to, tiles, score: (m.area === "bolt" ? on.slice(0, 1) : on).reduce((s, v) => s + (v.side === 0 ? (v === prey ? 1.5 : 1) : -1.5), 0) };
+          return { to, tiles, score: (m.area === "bolt" ? on.slice(0, 1) : on).reduce((s, v) => s + (v.side === 0 ? (b.heard?.by === e.id && b.heard.to === v.id ? (b.heard.how === "after" ? 4 : 0.4) : v === prey ? 1.5 : 1) : -1.5), 0) };
         }).sort((x, y) => y.score - x.score)[0];
         if (best && best.score > 0) { e.intent = { move: id, tiles: best.tiles, to: unitAt(b, best.to)?.id }; break; }
         continue;

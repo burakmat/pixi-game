@@ -9,7 +9,7 @@ export const KNACKS: Partial<Record<StatKey, [Mods, Mods]>> = {
   dex: [{ move: 1 }, { light: 1 }],
   int: [{ opening: 40 }, { mana: 30 }],
   fai: [{ corruptPct: -35, startShield: 8 }, { warded: 1 }],
-  cha: [{ check: 3, luck: 1 }, { partyDmg: 5 }],
+  cha: [{ check: 3 }, { partyDmg: 5 }],
 };
 /** Not what they live by: that pays for itself. */
 export const knacksFor = (cls: ClassId, stat: StatKey) => (stat === CLASS[cls].main || stat === CLASS[cls].second ? undefined : KNACKS[stat]);

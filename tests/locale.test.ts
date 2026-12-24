@@ -7,6 +7,7 @@ import { BRANCH_IDS, TREE, TROPHY } from "../src/content/guild";
 import { MOVES } from "../src/content/moves";
 import { ORIGINS } from "../src/pixel/face";
 import { HEARD_BY } from "../src/content/heard";
+import { PLEA_IDS, PLEAS } from "../src/content/pleas";
 import { ENTRY } from "../src/content/entries";
 import { KNACKS } from "../src/content/knacks";
 import { KEEPS } from "../src/content/keeper";
@@ -97,7 +98,8 @@ describe("text", () => {
     ["str", "dex", "con", "int", "fai", "cha"].forEach((k) => has(`ui.short.${k}`));
     ["standing", "standingTip"].forEach((k) => expect(list(`ui.${k}`).length).toBe(4));
     [...HEARD_BY, "hollow", "ring"].forEach((k) => has(`heard.line.${k}`));
-    ["heard.board.after", "heard.board.round", "heard.board.hollow", "heard.smart.after", "heard.smart.round", "passed.board", "passed.line", "passed.asks"].forEach(has);
+    ["heard.board.after", "heard.board.round", "heard.board.hollow", "heard.smart.after", "heard.smart.round", "passed.board", "passed.line", "passed.asks", "passed.back"].forEach(has);
+    PLEA_IDS.forEach((k) => PLEAS[k].forEach((m, i) => { has(`plea.mark.${k}.${i}`); expect(modLines(m).length, k).toBe(Object.keys(m).length); }));
     PROMISE_IDS.forEach((k) => has(`vow.${k}`));
     ["more", "owed", "way"].forEach((k) => has(`ui.suits.${k}`));
     ["wound", "corruption", "loyalty", "days", "rep"].forEach((k) => has(`ui.cost.${k}`));

@@ -2,7 +2,6 @@ import { useMemo, useState } from "react";
 import { play } from "../audio/audio";
 import { goalKey, goalOf } from "../content/goals";
 import { BEACONS, monthOf } from "../content/guild";
-import { BANNERS } from "../content/items";
 import { ENEMIES, LONG_NIGHT, REGIONS, REGION_IDS } from "../content/world";
 import { act, getState, set, useStore } from "../game/store";
 import { low, raw, t } from "../locale";
@@ -15,9 +14,10 @@ import { daysWith, mayGo, still, wontGo, WONT_GO } from "../rules/keeper";
 import { POWERS } from "../content/powers";
 import { beacons, hillsLit } from "../rules/lodge";
 import { ringTeam, standsBy } from "../rules/outside";
-import { bannerActive, bondOf, BOND_FRIEND, isKeeper, levelOf, maxHp, paired } from "../rules/people";
+import { bondOf, BOND_FRIEND, isKeeper, levelOf, maxHp, paired } from "../rules/people";
 import { heardOf } from "../rules/heard";
-import { withThem } from "../rules/passed";
+import { grown, withThem } from "../rules/passed";
+import { cameBack } from "../rules/pleas";
 import { suits } from "../rules/suits";
 import { waysIn } from "../rules/entry";
 import { ENTRY, ENTRY_KINDS } from "../content/entries";
@@ -47,6 +47,7 @@ function muster(g: Game): string[] {
   return [
     hills && t("ui.muster.hills", { n: hills }), standsBy(g, "crown") && t("ui.muster.crown"), standsBy(g, "temple") && t("ui.muster.temple"), standsBy(g, "college") && t("ui.muster.college"),
     g.flags.wolfsWord && t("ui.muster.wolf"), g.flags.answered && t("ui.muster.word"), g.flags.wall && t("ui.muster.wall"), dark && t("ui.muster.dark", { n: dark }), faces && t("ui.muster.faces", { n: faces }),
+    ...cameBack(g).map((a) => t("plea.mark.home.0", { name: first(a.name) })),
   ].filter((x): x is string => !!x);
 }
 /** When they get there, how far it is, and how long it stays up. None of it in noughts. */
@@ -210,14 +211,13 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
   }, [g, q, party.join()]);
   // Nobody has met the great ones before. Only when it looks bad is there anything to say about it.
   const danger = chance === undefined ? undefined : q.boss && chance >= 0.72 ? "unknown" : chance >= 0.93 ? "sure" : chance >= 0.72 ? "good" : chance >= 0.42 ? "even" : chance >= 0.15 ? "bad" : "doom";
-  const active = g.hung.filter((b) => people.length && bannerActive(BANNERS[b].cond, people, g.bonds, !!q.boss || !!q.hollowId || q.kind === "siege"));
   const late = !canSend(g, q);
   const front = carrier({ kind: q.kind, lead }, people);
   const hero = q.hero ? g.roster.find((a) => a.id === q.hero) : undefined;
   // They would win it every time, and this one is not news until you say so.
   const news = useMemo(() => plain(g, q, people), [g, q, party.join()]);
   const dark = useMemo(() => !!setupFor(g, q, people).dark, [g, q]);
-  const team = useMemo(() => (q.kind === "tourney" ? ringTeam(g, q) : q.kind === "boss" && withThem(g, q) ? [withThem(g, q)!] : []), [q]);
+  const team = useMemo(() => (q.kind === "tourney" ? ringTeam(g, q) : q.kind === "boss" && withThem(g, q) ? [grown(withThem(g, q)!, q.level, "sworn")] : []), [q]);
   const theirs = withThem(g, q);
   const heard = heardOf(g, q, people);
   const hollow = q.hollowId ? g.hollows.find((h) => h.id === q.hollowId) : undefined;
@@ -266,7 +266,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
       {people.filter(hurt).map((a) => <p key={a.id} className="warn">{t("ui.spent", { name: first(a.name) })}</p>)}
       {!people.length && <p className="hint">{t("ui.pickParty", { n: partyLimit(g, q) })} <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></p>}
       {ways.map((w) => <p key={w.k} className="hint"><Icon kind={ENTRY[w.k].icon} size={1.2} />{" "}{t("ui.suits.way", { way: t(`entry.${w.k}.0`, { hero: first(w.who.name), foe: "" }) })}</p>)}
-      {danger && !news && <p className={`danger d-${danger}`}><b>{t(`danger.${danger}`)}</b>{danger !== "unknown" && <span>{t("ui.beforeEmbers")}</span>}</p>}
+      {danger && !news && <p className={`danger d-${danger}`}><b>{t(`danger.${danger}`)}</b></p>}
       {news && <button type="button" className={`danger own ${own ? "on" : ""} ${news === "won" ? "d-even" : ""}`} aria-pressed={own} onClick={() => { play("click"); setOwn(!own); }}><b>{t(own ? "ui.own.1" : "ui.own.0")}</b><span>{t(own ? "ui.owned.1" : news === "won" ? "ui.risky" : "ui.owned.0")}</span></button>}
       {q.kind === "delve" && people.length > 0 && <p className="hint">{t("ui.delveBest")} {STATS.map((s) => [s, Math.max(...people.map((a) => checkBonus(a, s)))] as const).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s, n]) => `${t(`stat.${s}`)} +${n}`).join(", ")}</p>}
       {front && <div className="lantern" role="radiogroup" aria-label={t("ui.lantern")}>
@@ -277,7 +277,6 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
         })}
         <small>{seenLead(g, front) ? t(`way.${wayOf(front)}.1`) : t("way.unknown", { name: first(front.name) })}</small>
       </div>}
-      {!front && active.length > 0 && <p className="hint">{active.map((b) => t(`banner.${b}`)).join(", ")}</p>}
       {hero && <p className={party.includes(hero.id) ? "hint" : "warn"}>{isKeeper(hero) ? t("ui.siegeYou") : t(party.includes(hero.id) ? "ui.taleTheirs" : "ui.taleNeeds", { name: first(hero.name) })}{people.length === 1 && party.includes(hero.id) && <> <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></>}</p>}
       {late && <p className="warn">{t("ui.tooLate", { day: LONG_NIGHT })}</p>}
       <Button look="ember" sound={null} disabled={!people.length || late || (!!hero && !party.includes(hero.id))} onClick={onGo}>{q.kind === "siege" ? t("ui.stand") : <>{t("ui.sendThem")}{people.length > 0 && <small>{people.length}/{partyLimit(g, q)}</small>}</>}</Button>
