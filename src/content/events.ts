@@ -129,7 +129,7 @@ export const EVENTS: Record<string, EventDef> = {
     { gold: 40, win: [{ k: "loyalty", who: "hero", n: 22 }] },
     { win: [{ k: "loyalty", who: "hero", n: -5 }] },
   ] },
-  minstrel: { at: "tavern", choices: [
+  minstrel: { at: "tavern", to: 63, choices: [
     { gold: 25, win: [{ k: "loyalty", who: "all", n: 7 }] },
     { gold: 50, win: [{ k: "rep", n: 14 }, { k: "loyalty", who: "all", n: 3 }] },
     { win: [] },
@@ -139,8 +139,8 @@ export const EVENTS: Record<string, EventDef> = {
     { gold: 160, win: [{ k: "item", rarity: "rare" }] },
     { win: [] },
   ] },
-  orphan: { at: "tavern", from: 4, choices: [
-    { win: [{ k: "loyalty", who: "all", n: 5 }, { k: "gold", n: -15 }, { k: "follow", event: "orphanGrown", days: 9 }] },
+  orphan: { at: "tavern", from: 4, to: 66, choices: [
+    { win: [{ k: "loyalty", who: "all", n: 5 }, { k: "gold", n: -15 }, { k: "follow", event: "orphanGrown", days: 9 }, { k: "flag", flag: "child" }] },
     { gold: 30, win: [{ k: "rep", n: 6 }] },
     { win: [{ k: "loyalty", who: "all", n: -4 }] },
   ] },
@@ -176,7 +176,7 @@ export const EVENTS: Record<string, EventDef> = {
     { win: [{ k: "xp", who: "hero", n: 25 }, { k: "xp", who: "other", n: 25 }, { k: "wound", who: "hero", n: 8 }] },
     { win: [{ k: "bond", who: "other", n: 12 }] },
   ] },
-  prophet: { at: "tavern", from: 9, choices: [
+  prophet: { at: "tavern", from: 9, to: 73, choices: [
     { win: [{ k: "embers", n: 2 }, { k: "corruption", who: "all", n: 4 }] },
     { gold: 30, win: [{ k: "threat", n: -20, region: "barrows" }] },
     { win: [{ k: "rep", n: -4 }] },
@@ -434,10 +434,10 @@ export const EVENTS: Record<string, EventDef> = {
   ] },
   elevenNames: { at: "tavern", needs: "open:world", from: 8, weight: 2, speaker: "oswald", choices: [
     { win: [{ k: "favor", who: "crown", n: 12 }, { k: "favor", who: "temple", n: -10 }, { k: "loan", n: 50 }, { k: "loyalty", who: "all", n: -4 }] },
-    { win: [{ k: "favor", who: "temple", n: 12 }, { k: "favor", who: "crown", n: -7 }] },
-    { check: { stat: "int", dc: 12 }, win: [{ k: "favor", who: "temple", n: 8 }, { k: "favor", who: "crown", n: 4 }], lose: [{ k: "favor", who: "crown", n: -10 }] },
+    { win: [{ k: "favor", who: "temple", n: 12 }, { k: "favor", who: "crown", n: -7 }, { k: "flag", flag: "spared" }] },
+    { check: { stat: "int", dc: 12 }, win: [{ k: "favor", who: "temple", n: 8 }, { k: "favor", who: "crown", n: 4 }, { k: "flag", flag: "spared" }], lose: [{ k: "favor", who: "crown", n: -10 }] },
   ] },
-  twoStudents: { at: "tavern", needs: "open:world", from: 9, weight: 2, choices: [
+  twoStudents: { at: "tavern", needs: "open:world", from: 9, to: 51, weight: 2, choices: [
     { win: [{ k: "favor", who: "college", n: 14 }, { k: "favor", who: "temple", n: -9 }, { k: "corruption", who: "all", n: 3 }] },
     { win: [{ k: "favor", who: "temple", n: 7 }, { k: "favor", who: "college", n: -6 }] },
     { needs: "clue:fire", win: [{ k: "favor", who: "college", n: 8 }, { k: "loan", n: 40 }] },
@@ -465,7 +465,7 @@ export const EVENTS: Record<string, EventDef> = {
     { win: [{ k: "rep", n: -6 }] },
     { gold: 60, win: [{ k: "loyalty", who: "hero", n: 6 }] },
   ] },
-  trainee: { at: "tavern", from: 6, speaker: "aeris", weight: 1.5, choices: [
+  trainee: { at: "tavern", from: 6, to: 66, speaker: "aeris", weight: 1.5, choices: [
     { win: [{ k: "recruit" }] },
     { win: [{ k: "follow", event: "traineeDone", days: 9 }] },
   ] },
@@ -538,7 +538,7 @@ const ORIGIN_CHOICES: Record<string, [OriginId, Effect[]][]> = {
   brawl: [["fiddler", [{ k: "bond", who: "other", n: 20 }, { k: "loyalty", who: "all", n: 5 }]]],
   minstrel: [["fiddler", [{ k: "rep", n: 14 }, { k: "loyalty", who: "all", n: 8 }]]],
   peddler: [["poacher", [{ k: "gold", n: 45 }]]],
-  orphan: [["poacher", [{ k: "loyalty", who: "all", n: 6 }, { k: "follow", event: "orphanGrown", days: 6 }]]],
+  orphan: [["poacher", [{ k: "loyalty", who: "all", n: 6 }, { k: "follow", event: "orphanGrown", days: 6 }, { k: "flag", flag: "child" }]]],
   fever: [["witch", [{ k: "wound", who: "hero", n: -60 }, { k: "loyalty", who: "hero", n: 8 }]]],
   nightmare: [["witch", [{ k: "corruption", who: "hero", n: -28 }]], ["lamplighter", [{ k: "corruption", who: "hero", n: -22 }, { k: "loyalty", who: "hero", n: 5 }]]],
   taxman: [["deserter", [{ k: "rep", n: 8 }]]],

@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { play } from "../audio/audio";
 import { goalKey, goalOf } from "../content/goals";
-import { BEACONS } from "../content/guild";
+import { BEACONS, monthOf } from "../content/guild";
 import { BANNERS } from "../content/items";
 import { ENEMIES, LONG_NIGHT, REGIONS, REGION_IDS } from "../content/world";
 import { act, getState, set, useStore } from "../game/store";
@@ -166,6 +166,7 @@ export function Board() {
         {q ? <Detail g={g} q={q} party={party} own={own} setOwn={setOwn} lead={lead} setLead={setLead} onBack={q.kind === "siege" ? undefined : back} onBest={best} onGo={go} /> : (
           <>
             <h3>{t("ui.posted")}</h3>
+            {g.day > 4 && <p className="hint">{t(`ui.asking.${monthOf(g.day) - 1}`)}</p>}
             {!g.board.length && <p>{t("ui.boardEmpty")}</p>}
             <ul className="quest-list">
               {g.board.map((x) => (

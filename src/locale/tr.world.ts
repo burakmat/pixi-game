@@ -77,8 +77,8 @@ export const world = {
     corrupt: ["Artık adımı biliyor.", "Kim o şarkı söyleyen?", "Ateş fazla parlak.", "Sonraki satırı biliyorum. Nereden, bilmiyorum.", "Artık üşümüyorum."],
     friend: ["{other} bana yer tutmuş.", "Nöbet {other'de} olunca iyi uyuyorum.", "{other} giderse ben de giderim.", "{other} yorgun görünüyor. Biri söylese."],
     grief: ["O sandalye {dead'in}.", "Hâlâ {dead'e} de bardak koyuyorum.", "Bunu eskiden {dead} söylerdi.", "Sence {dead} dışarıda mı?"],
-    late: ["Geceler uzuyor.", "Kaç gün kaldı?", "Geldiğinde kapıya kim bakacak?", "Ne gelirse gelsin, bir ateş vardı ya.", "Eşik yıldızını bulabilirdim. Artık bulamıyorum."],
-    cat: ["Şu gri kedi geldi, üstünde hiç kar yoktu.", "Kedi gözünü kuzey duvarından ayırmadı.", "Kedi uyumuyor. Kuzey duvarına bakıyor."],
+    late: ["Geceler uzuyor.", "Kaç gün kaldı?", "Geldiğinde kapıya kim bakacak?", "Ne gelirse gelsin, bir ateş vardı ya.", "Ekmeğimi bitirmeden karardı."],
+    cat: ["Şu boz kedi içeri girdiğinde üstünde hiç kar yoktu.", "Kedi gözünü kuzey duvarından ayırmadı.", "Kedi uyumuyor. Kuzey duvarına bakıyor."],
   },
   news: {
     beacons: "Tepelerde {n} ateş yanıyor.", grew: "Loncanın seçtiği: {node}.",

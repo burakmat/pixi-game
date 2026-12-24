@@ -7,7 +7,7 @@ type Job = [string, string];
 export const jobs: Record<string, Job[]> = {
   marsh: [
     ["The goblins have stopped eating what they steal. They carry it to a pit behind the camp every evening, and come back without it.", "The pit was full of bread, and nothing had touched it. The goblins had been told to leave a place laid."],
-    ["The barley is still standing at Low Sallow, black, under the snow. There are goblins in the barn. There is nobody in the house.", "The goblins are out of the barn. In the farmhouse the supper was on the table, and quite cold."],
+    ["The barley is still standing at Low Sallow, black, under the snow. There are goblins in the barn. There is nobody in the house.", "The goblins are out of the barn. On the farmhouse door there was a note for the carter, about the milk. None after Monday, it said."],
     ["People have seen lights moving under the ice, in a line, going north. The goblins have begun to follow them.", "It was marsh gas, they tell you. All of them say so, one after another, without being asked."],
     ["The ferry has been tied up since the ferryman walked out last winter. Ring the bell on this side, and something on the other side still rings back.", "Goblins had the rope. That explains the bell on most of the nights."],
     ["The miller left, and the wheel has been frozen for a month. After dark you can hear the stones going round.", "Goblins, grinding bones. They had not mended the wheel. They swore that nobody had."],
@@ -18,13 +18,13 @@ export const jobs: Record<string, Job[]> = {
     ["The widow at Ashing has not gone out for wood in a week. She says that it stops when she stops.", "Something had made a nest in there to keep warm. The widow has asked for a little of the wood to be left standing."],
     ["Five pairs, side by side at the edge of the clearing, toes to the trees. The fires were still in. Since then the beasts have come up close.", "They drove off the beasts, and followed the bare footprints as far as the stream. On the other side there were none."],
     ["It is at the height of a hand, on every tree along the path, as though somebody had been feeling their way home.", "What had done the biting is dead. Whoever was feeling their way had got as far as the last tree."],
-    ["A cow went into the trees at Harl. They found it hanging, wrapped, as high as a roof. Now the path to the well is white from side to side.", "They burned it back as far as the well. It took a long time to catch, and it smelled of hair."],
-    ["The huntsman set forty traps, and has come back from thirty-nine. He will pay somebody else to look in the last one.", "It had closed on a boot. The beasts had seen to the rest. The huntsman counted out the money without looking at the boot."],
+    ["A cow went into the trees at Harl. They found it hanging, wrapped, as high as a roof. Now the path to the well is white from side to side.", "They burned it back as far as the well. It was thickest on the north side, where there was nothing to catch."],
+    ["The huntsman set thirty traps, and has come back from all but one. He will pay somebody else to look in the last one.", "It had closed on a boot. The beasts had seen to the rest. The huntsman counted out the money without looking at the boot."],
   ],
   road: [
     ["The tollhouse has been empty for two winters. There is a light in the upper window, and somebody is taking the toll.", "Bandits. They swore that the lamp was burning when they came, and that they had never once filled it."],
     ["Six wagons, burned down to the iron. The doors were tied shut, and the knots were on the inside. Men have been seen picking over what is left.", "The scavengers are off it. Nobody can say what the drivers had been trying to keep out."],
-    ["Forty guests went into the chapel at Marrow Cross, and their coats are still there. There are men in the yard, selling the horses.", "The horses are home. In the chapel somebody had cut the cake, and there was a slice on every plate, and nobody had touched theirs."],
+    ["Sixty guests went into the chapel at Marrow Cross, and their coats are still there. There are men in the yard, selling the horses.", "The horses are home. In the chapel somebody had cut the cake, and there was a slice on every plate, and nobody had touched theirs."],
     ["He takes their money, lays them straight and closes their eyes. He told one who lived that it was so that they would not have to see what they were afraid of.", "He talked the whole way down. He had only robbed people that he found lying there already, he said. There had been a great many."],
     ["Eleven carts of salt came down the pass road by themselves, in good order, and stopped where the drivers always stop. Others have noticed that nobody is guarding them.", "The salt is safe. The mules will not be turned to face north, by anyone, for anything."],
     ["The sheriff hanged nine at the crossroads, and put up nine ropes. There is a gang under the tree now, and they will not let anybody near enough to count.", "They had been paid to keep people away, and not told who was paying. The tenth rope was new, and there was a name on it. They burned it before you could ask."],
@@ -40,7 +40,7 @@ export const jobs: Record<string, Job[]> = {
   pass: [
     ["The dogs brought the sled home by themselves. The furs were still warm, and the reins had been let go of, not cut.", "They killed what had been following the sled. It had not been chasing the man. It had been keeping its distance from him."],
     ["There is smoke from the high shelter, and nobody up there to make it. Something is sitting round it, in a ring.", "The ring is broken up. There had been no wood in the fire. They looked at each other, and then agreed to tell you."],
-    ["The snow came down off the shoulder of the pass and took the trees with it. Under it there is a road, and a row of doors.", "There was nothing behind the doors but more snow. The things that had been sleeping against them are dead."],
+    ["The snow came down off the shoulder of the pass and took the trees with it. Under it there is a road, and a row of doors.", "What had been sleeping against the doors is dead. Behind them there was only snow. Each had two nail holes on the inside, at the height of a hand."],
     ["They sit on the ridge all day in plain sight, and at dusk there are fewer of them. The village has four nights of lamp oil left.", "The ridge is empty. The village put the lamps out, and then lit them again, and nobody wants to say why."],
     ["Eleven people are snowed in at the top, with a good stove and a bad door. Something up there has found out about the door.", "All eleven came down. One of them keeps turning round to see who is last."],
     ["At the inn under the glacier the windows mist over every night, as high as a mouth. It is on the outside.", "They waited up for it, and it came. In the morning there was one more window to wipe, on the second floor."],
@@ -100,12 +100,12 @@ export const aim: Record<string, string[]> = {
 /** Two hills to a country. What they are called, who is asking, and what came of it. */
 export const hills: Record<string, [name: string, ask: string, lit: string][]> = {
   marsh: [
-    ["The hill above the ferry", "It is the only dry ground for miles. The people from the ferry have carried up nine doors and a cradle, and they cannot get them to light.", "From the water it looks like a window. Somebody has hung the ferry bell back up."],
+    ["The hill above the ferry", "It is the only dry ground for miles. The people from the ferry have carried up five doors and a cradle, and they cannot get them to light.", "From the water it looks like a window. Somebody has hung the ferry bell back up."],
     ["The hill by the black barley", "They have cut what was left of the barley and stacked it. The goblins will not go near it. They stand round the foot of the hill and wait for it to be dark.", "It gave a great deal of smoke, and smelled of bread. People came to their doors for that."],
   ],
   wood: [
     ["The charcoal burners' hill", "They have come back for their boots, and they know how to build a fire that lasts a week. They ask for somebody to stand between them and the trees.", "It has a roof of turf on it, and would burn for a week if nobody touched it. They have stayed with it anyway."],
-    ["The hill behind the stone", "There is a grave in Thornwood that people have begun to walk to. They want a fire on the hill behind it, to find the way back by. Nobody has told them whose it is.", "There were nine people up there by the end. Not one of them asked whose stone it was."],
+    ["The hill behind the stone", "There is a grave in Thornwood that people have begun to walk to. They want a fire on the hill behind it, to find the way back by. Nobody has told them whose it is.", "There were fourteen people up there by the end. Not one of them asked whose stone it was."],
   ],
   road: [
     ["The hill by the quarry", "The quarrymen have stacked their own carts. Somebody comes by night, and offers them money to leave it dark.", "The carts burned until morning. Those who had taken the money gave it to the next hill."],

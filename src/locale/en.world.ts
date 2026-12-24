@@ -77,7 +77,7 @@ export const world = {
     corrupt: ["It knows my name now.", "Who is that singing?", "The fire is too bright.", "I know the next line. I do not know how.", "I am not cold any more."],
     friend: ["{other} saved me a seat.", "I sleep better when {other} has the watch.", "If {other} goes, I go.", "{other} looks tired. Somebody should say so."],
     grief: ["That was {dead}'s chair.", "I keep setting out a cup for {dead}.", "{dead} used to sing this one.", "Do you think {dead} is out there?"],
-    late: ["The nights are getting longer.", "How many days left?", "When it comes, who goes to the door?", "Whatever comes, I am glad there was a fire.", "I could find the Threshold star. I cannot now."],
+    late: ["The nights are getting longer.", "How many days left?", "When it comes, who goes to the door?", "Whatever comes, I am glad there was a fire.", "It was dark before I had finished my bread."],
     cat: ["That grey cat came in with no snow on it.", "The cat has not looked away from the north wall.", "The cat will not sleep. It watches the north wall."],
   },
   news: {

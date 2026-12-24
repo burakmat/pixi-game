@@ -3,7 +3,7 @@ type Job = [string, string];
 export const jobs: Record<string, Job[]> = {
   marsh: [
     ["Goblinler çaldıklarını yemeyi bırakmış. Her akşam kampın arkasındaki çukura taşıyor, elleri boş dönüyorlar.", "Çukur ekmek doluydu, hiçbir şey dokunmamıştı. Goblinlere sofrada bir yer boş bırakmaları söylenmiş."],
-    ["Low Sallow'da arpa hâlâ tarlada, karın altında, kapkara. Ambarda goblinler var. Evde kimse yok.", "Goblinler ambardan çıktı. Çiftlik evinde akşam yemeği sofradaydı, buz gibi."],
+    ["Low Sallow'da arpa hâlâ tarlada, karın altında, kapkara. Ambarda goblinler var. Evde kimse yok.", "Goblinler ambardan çıktı. Evin kapısında arabacıya bir not vardı, süt için. Pazartesiden sonra yok, yazıyordu."],
     ["Buzun altında ışıklar görmüşler, sıra sıra, kuzeye gidiyormuş. Goblinler peşlerine takılmaya başlamış.", "Bataklık gazıydı, diyorlar. Hepsi söylüyor, birbiri ardına, sen sormadan."],
     ["Salcı geçen kış çıkıp gittiğinden beri sal bağlı duruyor. Bu kıyıdaki çanı çal, karşıdan hâlâ biri cevap verir.", "İp goblinlerin elindeymiş. Çanı bu açıklıyor. Çoğu geceninkini."],
     ["Değirmenci gitti, çark bir aydır donuk. Karanlık çökünce taşların döndüğü duyuluyor.", "Goblinlermiş, kemik öğütüyorlarmış. Çarkı onlar onarmamış. Kimsenin onarmadığına yemin ettiler."],
@@ -14,13 +14,13 @@ export const jobs: Record<string, Job[]> = {
     ["Ashing'deki dul kadın bir haftadır oduna çıkmıyor. Kendisi durunca onun da durduğunu söylüyor.", "Bir şey ısınmak için oraya yuva yapmış. Kadın odunun birazı olduğu gibi kalsın istedi."],
     ["Açıklığın kenarında beş çift, yan yana, burunları ağaçlara dönük. Ocaklar hâlâ yanıyordu. O günden beri hayvanlar iyice sokuldu.", "Hayvanları kovaladılar, çıplak ayak izlerini dereye kadar sürdüler. Karşı kıyıda iz yoktu."],
     ["Patika boyunca her ağaçta, el hizasında. Biri eve yolunu yoklaya yoklaya bulmaya çalışmış gibi.", "Isıran şey öldü. Yolunu yoklayan da son ağaca kadar gelebilmiş."],
-    ["Harl'da bir inek ağaçların arasına girdi. Dam yüksekliğinde, sarılmış, asılı buldular. Şimdi kuyuya giden yol bir uçtan bir uca beyaz.", "Kuyuya kadar yaktılar. Tutuşması uzun sürdü, saç gibi koktu."],
-    ["Avcı kırk tuzak kurmuş, otuz dokuzundan dönmüş. Sonuncusuna başkası baksın diye para veriyor.", "Bir çizmenin üstüne kapanmıştı. Gerisini hayvanlar halletmiş. Avcı parayı çizmeye bakmadan saydı."],
+    ["Harl'da bir inek ağaçların arasına girdi. Dam yüksekliğinde, sarılmış, asılı buldular. Şimdi kuyuya giden yol bir uçtan bir uca beyaz.", "Kuyuya kadar yaktılar. En kalın yeri kuzey yanıydı. O yanda yakalanacak bir şey yoktu."],
+    ["Avcı otuz tuzak kurmuş, biri dışında hepsinden dönmüş. Sonuncusuna başkası baksın diye para veriyor.", "Bir çizmenin üstüne kapanmıştı. Gerisini hayvanlar halletmiş. Avcı parayı çizmeye bakmadan saydı."],
   ],
   road: [
-    ["Geçiş kulübesi iki kıştır boş. Üst pencerede ışık var, birileri de geçiş parası topluyor.", "Haydutlarmış. Lambayı geldiklerinde yanar bulduklarına, bir kez olsun gaz koymadıklarına yemin ettiler."],
+    ["Geçiş kulübesi iki kıştır boş. Üst pencerede ışık var, birileri de geçiş parası topluyor.", "Haydutlarmış. Lambayı geldiklerinde yanar bulduklarına, bir kez olsun yağ koymadıklarına yemin ettiler."],
     ["Altı araba, demirine kadar yanmış. Kapılar iple bağlanmış, düğümler iç taraftaymış. Kalanı eşeleyen adamlar görülmüş.", "Leşçiler gitti. Arabacıların neyi dışarıda tutmaya çalıştığını kimse bilmiyor."],
-    ["Marrow Cross'taki şapele kırk davetli girdi, paltoları hâlâ orada. Avluda atları satan adamlar var.", "Atlar yuvasına döndü. Şapelde biri pastayı kesmişti, her tabakta bir dilim vardı, kimse kendininkine dokunmamıştı."],
+    ["Marrow Cross'taki şapele altmış davetli girdi, paltoları hâlâ orada. Avluda atları satan adamlar var.", "Atlar yuvasına döndü. Şapelde biri pastayı kesmişti, her tabakta bir dilim vardı, kimse kendininkine dokunmamıştı."],
     ["Paralarını alıyor, düzgünce yatırıyor, gözlerini kapatıyor. Sağ kalan birine, korktukları şeyi görmesinler diye yaptığını söylemiş.", "Yol boyu konuştu. Yalnız orada yatar bulduklarını soymuş, öyle dedi. Çok kişiymiş."],
     ["Geçit yolundan on bir araba tuz kendi başına indi, sırasını bozmadan, arabacıların hep durduğu yerde durdu. Başında kimse olmadığını başkaları da fark etti.", "Tuz sağlam. Katırları kuzeye döndürmek mümkün değil. Kim denerse denesin, ne verirse versin."],
     ["Muhtar dört yol ağzında dokuz kişi astırdı, dokuz ip bağlattı. Şimdi ağacın altında bir çete var, kimseyi sayacak kadar yaklaştırmıyorlar.", "İnsanları uzak tutsunlar diye para almışlar, parayı kimin verdiği söylenmemiş. Onuncu ip yeniydi, üstünde bir ad vardı. Sen sormadan yaktılar."],
@@ -36,7 +36,7 @@ export const jobs: Record<string, Job[]> = {
   pass: [
     ["Köpekler kızağı kendi başlarına eve getirdi. Kürkler hâlâ sıcaktı. Dizginler kesilmemiş, bırakılmıştı.", "Kızağın peşindeki şeyi öldürdüler. Adamı kovalamıyormuş. Adamla arasını açık tutuyormuş."],
     ["Yüksek barınaktan duman tütüyor, orada onu yakacak kimse yok. Çevresinde bir şeyler oturuyor, halka olmuş.", "Halka dağıldı. Ateşte hiç odun yokmuş. Birbirlerine baktılar, sonra sana söylemeye karar verdiler."],
-    ["Geçidin omzundan kar koptu, ağaçları da götürdü. Altından bir yol çıktı, bir de sıra sıra kapılar.", "Kapıların ardında yine kar vardı. Kapılara yaslanıp uyuyan şeyler öldü."],
+    ["Geçidin omzundan kar koptu, ağaçları da götürdü. Altından bir yol çıktı, bir de sıra sıra kapılar.", "Kapılara yaslanıp uyuyan şeyler öldü. Arkalarında yalnız kar vardı. Her birinin iç yanında, el hizasında, iki çivi deliği."],
     ["Bütün gün sırtta, göz önünde oturuyorlar. Alacakaranlıkta sayıları azalıyor. Köyün dört gecelik lamba yağı kaldı.", "Sırt boş. Köy lambaları söndürdü, sonra yine yaktı. Nedenini kimse söylemek istemiyor."],
     ["Yukarıda on bir kişi kara gömüldü. Sobaları iyi, kapıları kötü. Orada bir şey kapıyı öğrenmiş.", "On biri de indi. İçlerinden biri dönüp dönüp en arkada kim var diye bakıyor."],
     ["Buzulun altındaki handa camlar her gece buğulanıyor, bir ağız yüksekliğinde. Dıştan.", "Uyumayıp beklediler, geldi. Sabah silinecek bir cam daha vardı. İkinci katta."],
@@ -93,12 +93,12 @@ export const aim: Record<string, string[]> = {
 /** Two hills to a country. What they are called, who is asking, and what came of it. */
 export const hills: Record<string, [name: string, ask: string, lit: string][]> = {
   marsh: [
-    ["Salın yukarısındaki tepe", "Çevredeki tek kuru yer orası. Salın oradakiler yukarı dokuz kapı, bir de beşik çıkarmış. Bir türlü tutuşturamıyorlar.", "Sudan bakınca bir pencereye benziyor. Biri salın çanını yerine asmış."],
+    ["Salın yukarısındaki tepe", "Çevredeki tek kuru yer orası. Salın oradakiler yukarı beş kapı, bir de beşik çıkarmış. Bir türlü tutuşturamıyorlar.", "Sudan bakınca bir pencereye benziyor. Biri salın çanını yerine asmış."],
     ["Kara arpanın oradaki tepe", "Arpadan ne kaldıysa biçip yığmışlar. Goblinler yanına yaklaşmıyor. Tepenin eteğinde durmuş, karanlığı bekliyorlar.", "Çok duman çıkardı, ekmek gibi koktu. İnsanlar bunun için kapıya çıktı."],
   ],
   wood: [
     ["Kömürcülerin tepesi", "Çizmelerini almaya dönmüşler. Bir hafta yanan ateş nasıl kurulur, bilirler. Ağaçlarla aralarında duracak birilerini istiyorlar.", "Üstü çimle örtülü, kimse dokunmasa bir hafta yanar. Yine de başından ayrılmadılar."],
-    ["Taşın arkasındaki tepe", "Diken Ormanı'nda bir mezar var, insanlar oraya yürümeye başladı. Arkasındaki tepede ateş istiyorlar, dönüş yolunu bulmak için. Kimin mezarı olduğunu onlara söyleyen yok.", "Sonunda dokuz kişi olmuşlardı. Taşın kimin olduğunu biri bile sormadı."],
+    ["Taşın arkasındaki tepe", "Diken Ormanı'nda bir mezar var, insanlar oraya yürümeye başladı. Arkasındaki tepede ateş istiyorlar, dönüş yolunu bulmak için. Kimin mezarı olduğunu onlara söyleyen yok.", "Sonunda on dört kişi olmuşlardı. Taşın kimin olduğunu biri bile sormadı."],
   ],
   road: [
     ["Taş ocağının yanındaki tepe", "Ocakçılar kendi arabalarını yığmış. Geceleri biri geliyor, karanlık kalsın diye para teklif ediyor.", "Arabalar sabaha kadar yandı. Parayı alanlar, aldıklarını sıradaki tepeye verdi."],
@@ -109,7 +109,7 @@ export const hills: Record<string, [name: string, ask: string, lit: string][]> =
     ["İçinde kapı olan tepe", "Bir kralın tepesi, kral da evde. Ateşi damına kuracaklar. Önce kapıdan izin istemişler.", "Kapıya vuran olmadı. Ateş tutuşunca, içeride biri sandalyesini yaklaştırdı."],
   ],
   pass: [
-    ["Yüksek sığınağın üstündeki tepe", "Bir zamanlar on bir kişi oradan iple inmişti. Dördü ipi alıp geri çıktı, yakmak için.", "Geçidin iki yanından da görünüyor. Gün ışımadan, öte yanda biri karşılık olarak bir tane yaktı."],
+    ["Yüksek barınağın üstündeki tepe", "Bir zamanlar on bir kişi oradan iple inmişti. Dördü ipi alıp geri çıktı, yakmak için.", "Geçidin iki yanından da görünüyor. Gün ışımadan, öte yanda biri karşılık olarak bir tane yaktı."],
     ["Kurtların oturduğu tepe", "Her gece tepede halka olup oturuyor, yıldızların olduğu yere bakıyorlar. Orayı vermek istemeyecekler.", "Kurtlar biraz öteye gidip yine oturdu. Şimdi ona bakıyorlar."],
   ],
   deep: [
