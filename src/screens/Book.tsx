@@ -1,13 +1,15 @@
 import { Fragment, useEffect, useState } from "react";
 import { play } from "../audio/audio";
 import { ITEMS } from "../content/items";
+import { DEEP_LEVELS } from "../content/deep";
 import { PATH_LEVEL, PATHS } from "../content/paths";
 import { SKILL_LEVELS, SKILL_TREE } from "../content/people";
 import { ANSWERS, CLUES, CLUES_NEEDED, RIGHT_ANSWER, TRAIL } from "../content/story";
 import { act, getState, set, useStore } from "../game/store";
 import { list, low, raw, t } from "../locale";
-import { canWear, cleanse, cleanseBy, dismiss, equip, learn, rosterCap, saleValue, sell, sellSpare, spare, spendPoint, takePath, tidy, unequip, untidy } from "../rules/guild";
-import { BLACK_LEG, cleanest, bondOf, BOND_FRIEND, BOND_SWORN, derive, isKeeper, LEVEL_XP, levelOf, maxHp, mayRaise, openPath, openSkillTier, standing, totalStats, undecided, wageOf } from "../rules/people";
+import { canWear, cleanse, cleanseBy, deepen, dismiss, equip, learn, rosterCap, saleValue, sell, sellSpare, spare, spendPoint, takePath, tidy, unequip, untidy } from "../rules/guild";
+import { BLACK_LEG, cleanest, bondOf, BOND_FRIEND, BOND_SWORN, derive, isKeeper, LEVEL_XP, levelOf, maxHp, mayRaise, openPath, openSkillTier, standing, totalStats, wageOf } from "../rules/people";
+import { openDeep, turnsOf, undecided } from "../rules/kit";
 import { others } from "../rules/keeper";
 import { answer, hasClue, isOpen } from "../rules/story";
 import { TRAINING } from "../content/guild";
@@ -15,7 +17,8 @@ import { inYard, train, mayTrain } from "../rules/lodge";
 import { rankOf } from "../rules/company";
 import { kindOf, SLOTS, STATS, type Adventurer, type Game, type Item } from "../rules/types";
 import { story } from "./Hire";
-import { Bar, Button, Doll, face, first, Gifts, hpLeft, Icon, ItemIcon, itemName, ItemText, Panel, PathText, Portrait, SkillText, Tip, trade, Trait, useKeys, what } from "./ui";
+import { Bar, Button, Doll, face, first, Gifts, hpLeft, Icon, ItemIcon, itemName, ItemText, MoveText, Panel, PathText, Portrait, SkillText, Tip, trade, Trait, useKeys, what } from "./ui";
+import { moveName, moveTurn } from "./say";
 
 type Side = "who" | "kit";
 type Tab = "people" | "stash" | "fallen" | "chronicle" | "question";
@@ -173,9 +176,13 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
                   return <Tip key={k} content={<SkillText k={k} />}><button type="button" className={has ? "has" : a.skills[i] ? "passed" : ""} aria-disabled={i !== tier} onClick={() => { if (i === tier && act((x) => learn(x, a.id, k))) play("learn"); }}>{t(`skill.${k}`)}</button></Tip>;
                 })}
               </li>
+              {i > 0 && <li className={`turns ${openDeep(a) && (a.deep?.length ?? 0) === i - 1 ? "open" : a.deep?.[i - 1] ? "" : "shut"}`}>
+                <small>{t("ui.lv", { n: DEEP_LEVELS[i - 1] })}</small>
+                {turnsOf(a, i - 1).map((k) => <Tip key={k} content={<MoveText k={k} atk={d.atk} />}><button type="button" className={a.deep?.[i - 1] === k ? "has" : a.deep?.[i - 1] ? "passed" : ""} aria-disabled={!openDeep(a)?.includes(k)} onClick={() => { if (act((x) => deepen(x, a.id, k))) play("learn"); }}><small>{moveName(k)}</small>{moveTurn(k)![0]}</button></Tip>)}
+              </li>}
             </Fragment>)}
           </ol>
-          {(tier !== undefined || openPath(a)) && <p className="hint">{t(openPath(a) ? "ui.pickPath" : "ui.pickSkill")}</p>}
+          {undecided(a) && <p className="hint">{t(openPath(a) ? "ui.pickPath" : tier !== undefined ? "ui.pickSkill" : "ui.pickDeep")}</p>}
             </section>
           </div>
         </>

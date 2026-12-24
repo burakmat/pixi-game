@@ -5,7 +5,9 @@ import { isRaised } from "../rules/story";
 import type { Game, Mods } from "../rules/types";
 
 /** Words written from numbers, so that no text can promise what the rules do not keep. */
-export const moveName = (id: string) => t(`move.${id}`);
+export const moveName = (id: string) => t(`move.${id.split("~")[0]}`);
+/** What it has grown into, in their hands: a name and a line. */
+export const moveTurn = (id: string): [string, string] | undefined => (id.includes("~") ? (raw(`turn.${id.split("~")[1]}`) as [string, string]) : undefined);
 
 export function moveFacts(id: string): string[] {
   const m = MOVES[id];

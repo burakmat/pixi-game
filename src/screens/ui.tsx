@@ -15,11 +15,11 @@ import { portrait } from "../pixel/portrait";
 import type { Px } from "../pixel/px";
 import { set } from "../game/store";
 import { MASTER_LEVEL, PATH, type PathId } from "../content/paths";
-import { kitOf } from "../rules/battle";
+import { kitOf } from "../rules/kit";
 import { derive, isKeeper, itemMods, levelOf, maxHp } from "../rules/people";
 import type { Adventurer, Item } from "../rules/types";
 import { toCanvas } from "../scenes/pix";
-import { modLines, moveDoes, moveFacts, moveName } from "./say";
+import { modLines, moveDoes, moveFacts, moveName, moveTurn } from "./say";
 export { modLines, moveName };
 
 const urls = new Map<string, string>();
@@ -160,11 +160,11 @@ export const Trait = ({ k }: { k: string }) => (
 export const SkillText = ({ k }: { k: string }) => <><b>{t(`skill.${k}`)}</b><Lines of={modLines(SKILLS[k])} /></>;
 export const PathText = ({ k, atk }: { k: PathId; atk: number }) => <><b>{t(`path.${k}.0`)}</b><small>{t(`path.${k}.1`)}</small><MoveText k={PATH[k].move} atk={atk} /><Lines of={modLines(PATH[k].mods)} /><small>{t("ui.master", { n: MASTER_LEVEL, what: modLines(PATH[k].master).join(". ") })}</small></>;
 export const BannerText = ({ k }: { k: string }) => <><b>{t(`banner.${k}`)}</b><small>{t(`bannerWhen.${BANNERS[k].cond}`)}</small><Lines of={modLines(BANNERS[k].mods)} /></>;
-export const MoveText = ({ k, atk, extra }: { k: string; atk: number; extra?: string }) => <span className="move-text"><b>{moveName(k)}</b><span className="line">{moveDoes(k, atk)}</span><small>{[...moveFacts(k), extra].filter(Boolean).join(". ")}</small></span>;
+export const MoveText = ({ k, atk, extra }: { k: string; atk: number; extra?: string }) => <span className="move-text"><b>{moveName(k)}</b>{moveTurn(k) && <em>{moveTurn(k)![0]}. {moveTurn(k)![1]}</em>}<span className="line">{moveDoes(k, atk)}</span><small>{[...moveFacts(k), extra].filter(Boolean).join(". ")}</small></span>;
 /** How somebody fights, move by move. */
 export function Kit({ a, size = 2.2 }: { a: Adventurer; size?: number }) {
   const { atk } = derive(a);
-  return <ul className="kit">{kitOf(a).map((k, i, all) => <li key={k} className={i === all.length - 1 ? "sig" : ""}><Tip content={<MoveText k={k} atk={atk} />}><span tabIndex={0}><Icon kind={`m:${MOVES[k].icon}`} size={size} /><span>{moveName(k)}</span></span></Tip></li>)}</ul>;
+  return <ul className="kit">{kitOf(a).map((k, i, all) => <li key={k} className={i === all.length - 1 ? "sig" : ""}><Tip content={<MoveText k={k} atk={atk} />}><span tabIndex={0}><Icon kind={`m:${MOVES[k].icon}`} size={size} /><span>{moveName(k)}{moveTurn(k) && <small>{moveTurn(k)![0]}</small>}</span></span></Tip></li>)}</ul>;
 }
 /** What only they have. */
 export function Gifts({ a }: { a: Adventurer }) {

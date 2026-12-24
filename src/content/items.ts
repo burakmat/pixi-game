@@ -1,7 +1,7 @@
 import type { ClassId, Kind, Mods, Rarity } from "../rules/types";
 
 /** `mods` are per tier (1 to 4) and scale with rarity. */
-export const ITEMS: Record<string, { slot: Kind; classes?: ClassId[]; mods: Mods; icon: string; legendary?: true; /** Not yours to sell. */ keep?: true }> = {
+export const ITEMS: Record<string, { slot: Kind; classes?: ClassId[]; mods: Mods; icon: string; legendary?: true; /** Not yours to sell. */ keep?: true; /** Good for one kind of person: it waits until you put it in a hand. */ hand?: true }> = {
   sword: { slot: "weapon", classes: ["warrior", "rogue"], mods: { dmgPct: 7, crit: 2 }, icon: "sword" },
   axe: { slot: "weapon", classes: ["warrior"], mods: { dmgPct: 9 }, icon: "axe" },
   hammer: { slot: "weapon", classes: ["warrior", "cleric"], mods: { dmgPct: 6, jolt: 14 }, icon: "hammer" },
@@ -24,12 +24,12 @@ export const ITEMS: Record<string, { slot: Kind; classes?: ClassId[]; mods: Mods
   boots: { slot: "boots", mods: { haste: 4, dodge: 1 }, icon: "boots" },
   greaves: { slot: "boots", classes: ["warrior", "cleric"], mods: { armor: 2, hpPct: 2 }, icon: "greaves" },
   // One of each exists. `tier` does not scale these.
-  lonesoul: { slot: "trinket", mods: { soloPct: 60 }, icon: "amulet", legendary: true },
+  lonesoul: { slot: "trinket", mods: { soloPct: 60 }, icon: "amulet", legendary: true, hand: true },
   gravetooth: { slot: "weapon", classes: ["warrior", "rogue"], mods: { dmgPct: 30, lifesteal: 14, corruptPct: 25 }, icon: "sword", legendary: true },
   lastcandle: { slot: "weapon", classes: ["mage", "cleric"], mods: { dmgPct: 22, freeOrder: 1, burn: 25 }, icon: "staff", legendary: true },
   oathplate: { slot: "armor", classes: ["warrior", "cleric"], mods: { armor: 20, thorns: 25, lastStand: 1 }, icon: "plate", legendary: true },
   wolfmantle: { slot: "armor", mods: { move: 2, hpPct: 14, lifesteal: 6 }, icon: "cloak", legendary: true },
-  paidcoin: { slot: "trinket", mods: { goldPct: 25, luck: 3, wagePct: -100 }, icon: "ring", legendary: true },
+  paidcoin: { slot: "trinket", mods: { goldPct: 25, luck: 3, wagePct: -100 }, icon: "ring", legendary: true, hand: true },
   /** It is looking for the rest of itself. */
   gourdhead: { slot: "helm", mods: { stunResist: 60, vsUndead: 15, hpPct: 6, cha: -2 }, icon: "gourd", legendary: true, keep: true },
   gourdplate: { slot: "armor", classes: ["warrior", "cleric"], mods: { armor: 12, hpPct: 14, thorns: 15 }, icon: "plate", legendary: true },

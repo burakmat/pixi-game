@@ -55,7 +55,9 @@ describe("text", () => {
   });
   it("exists for every move, and everything a move can do", () => {
     Object.keys(MOVES).forEach((k) => {
-      has(`move.${k}`);
+      const [base, turn] = k.split("~");
+      has(`move.${base}`);
+      if (turn) [0, 1].forEach((i) => has(`turn.${turn}.${i}`));
       expect(moveDoes(k, 10), k).not.toMatch(/undefined|does\.|area\./);
     });
     ORIGINS.forEach((k) => has(`origin.${k}`));

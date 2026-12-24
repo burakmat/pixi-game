@@ -459,7 +459,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
     : beside && !learned.includes("flank") ? "flank"
     : dying?.length && left > 0 && !learned.includes("ember") ? "ember"
     : !idle.length && !learned.includes("end") ? "end"
-    : me?.kit.includes("shove") && !me.acted && b.round > 1 && !learned.includes("shove") ? "shove" : undefined;
+    : me?.kit.some((k) => k.startsWith("shove")) && !me.acted && b.round > 1 && !learned.includes("shove") ? "shove" : undefined;
   const hint = !mine || busy ? undefined : more ? t("fightUi.lastOfThese") : order ? t(`fightUi.${{ mend: "whoMend", again: "whoAgain", drink: "whoDrink" }[order]}`) : move && me ? (aims.length ? <>{t(MOVES[move].aim === "self" ? "fightUi.onSelf" : "fightUi.where", { move: moveName(move) })}<small>{moveDoes(move, me.atk)}</small></> : t("fightUi.noTarget")) : undefined;
   const until = b.hold ? b.hold - b.round + 1 : 0;
   const pct = (n: number) => `${n}%`;
@@ -544,7 +544,7 @@ export function Bout({ setup, name, where, horn, wait = 750, again = false, from
                   const gone = spentMove(me, id);
                   return (
                     <Tip key={id} content={<MoveText k={id} atk={me.atk} extra={t("fightUi.key", { key: i + 1 })} />}>
-                      <button type="button" className={`move ${move === id ? "on" : ""} ${MOVES[id].once ? "sig" : ""} ${MOVES[id].free ? "free" : ""}`} disabled={!ready(b, me, id)} onClick={() => arm(id)}>
+                      <button type="button" className={`move ${move === id ? "on" : ""} ${MOVES[id].once ? "sig" : ""} ${MOVES[id].free ? "free" : ""} ${id.includes("~") ? "grown" : ""}`} disabled={!ready(b, me, id)} onClick={() => arm(id)}>
                         <kbd>{i + 1}</kbd><Icon kind={`m:${MOVES[id].icon}`} size={2.7} /><span>{moveName(id)}</span>{(wait > 0 || gone) && <em>{gone ? t("fightUi.used") : wait}</em>}
                       </button>
                     </Tip>

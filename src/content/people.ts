@@ -46,7 +46,7 @@ export const TRAITS: Record<string, { mods: Mods; good: boolean; clash?: string 
   hearthsworn: { mods: { corruptPct: -50, loyaltyDay: 1 }, good: true },
   legend: { mods: { legend: 1, dmgPct: 10, hpPct: 10 }, good: true },
   /** You told them to get up. */
-  raised: { mods: { lastStand: 1, dmgPct: 14, hpPct: 10, corruptPct: -100, wagePct: -100, stunResist: 40 }, good: false },
+  raised: { mods: { lastStand: 1, dmgPct: 14, hpPct: 10, corruptPct: -100, wagePct: -100, stunResist: 60 }, good: false },
   touched: { mods: { dmgPct: 18, frenzy: 6 }, good: false },
 };
 export const ROLLED_GOOD = Object.keys(TRAITS).filter((t) => TRAITS[t].good && !["vengeful", "scarred", "hearthsworn", "legend"].includes(t));
@@ -66,7 +66,7 @@ export const SKILLS: Record<string, Mods> = {
   rage: { rage: 60 },
   waiting: { payback: 80, stunResist: 60 },
   laststand: { lastStand: 1, hpPct: 10 },
-  cleave: { cleave: 40 },
+  cleave: { cleave: 60 },
   kindle: { burn: 40 },
   frost: { slow: 45 },
   focus: { mana: 35 },
@@ -78,9 +78,9 @@ export const SKILLS: Record<string, Mods> = {
   aegis: { healShield: 40 },
   hymn: { partyRegen: 1 },
   notyet: { revive: 1 },
-  purity: { corruptPct: -60, startShield: 10, healPct: 15 },
+  purity: { corruptPct: -60, startShield: 18, healPct: 25 },
   backstab: { dive: 1, crit: 8 },
-  venom: { poison: 55 },
+  venom: { poison: 55, dmgPct: 6 },
   evasion: { dodge: 16 },
   sticky: { goldPct: 20, luck: 2 },
   executioner: { execute: 70 },

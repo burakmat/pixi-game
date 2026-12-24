@@ -5,7 +5,7 @@ import { talk } from "./cast/tr/talk";
 import { warriors } from "./cast/tr/warriors";
 import type { CastText } from "./cast/types";
 import { events } from "./tr.events";
-import { area, coach, does, fightUi, ground, mod, move, status } from "./tr.fight";
+import { area, coach, does, fightUi, ground, mod, move, status, turn } from "./tr.fight";
 import { chat, face, opening, origin, originLines } from "./tr.keeper";
 import { aim, hills, jobs } from "./tr.quests";
 import { story, storyEvents } from "./tr.story";
@@ -68,7 +68,7 @@ export const tr = {
     ...guildUi,
     hpTip: "Evde günde yaklaşık %{n} iyileşir.", xpTip: "Sonraki seviyeye {n} kaldı.", xpTop: "Öğrenecek bir şeyi kalmadı.",
     health: "Can", experience: "Tecrübe", loyalty: "Sadakat", corruption: "Karanlık", lv: "Seviye {n}", abilities: "Yetenekler", points: "{n} puan", raise: "Artır: {stat}", gear: "Donanım", emptySlot: "Boş: {slot}", takeOff: "Çıkar", nothingFits: "Sandıkta uyan bir şey yok.",
-    skills: "Beceriler", pickPath: "Mesleği burada ikiye ayrılıyor. Hangi yola girerse orada kalır.", master: "{n}. seviyede: {what}", daysLeft: "{n} gün", pickSkill: "Birini seç. Öteki temelli gider.", friends: "Dostlar", noFriends: "Henüz yakını yok. Birlikte işe gönder.", sworn: "Can dostu", friend: "Dost", know: "Isınıyorlar", swornTip: "Birlikte daha sert dövüşürler. Dövüşte bir kez, biri öldürücü darbeyi ötekinin yerine alır.", friendTip: "Birlikte dövüşünce %4 fazla hasar verirler.", knowTip: "Henüz dost değiller.",
+    skills: "Beceriler", pickPath: "Mesleği burada ikiye ayrılıyor. Hangi yola girerse orada kalır.", master: "{n}. seviyede: {what}", daysLeft: "{n} gün", pickDeep: "Bunu bin kere yaptı. Neye dönüşeceğini sen söyle. Öyle kalır.", pickSkill: "Birini seç. Öteki temelli gider.", friends: "Dostlar", noFriends: "Henüz yakını yok. Birlikte işe gönder.", sworn: "Can dostu", friend: "Dost", know: "Isınıyorlar", swornTip: "Birlikte daha sert dövüşürler. Dövüşte bir kez, biri öldürücü darbeyi ötekinin yerine alır.", friendTip: "Birlikte dövüşünce %4 fazla hasar verirler.", knowTip: "Henüz dost değiller.",
     pay: "Yevmiye",
     cleanse: "Yakıp çıkar", cleanseTip: "Bir kor harca, karanlığı {n} azalt.", dismiss: "Yol ver", dismissSure: "Vedalaşılsın mı?",
     stashText: "Donanımı herkese kendi sayfasında verirsin.", stashEmpty: "Boş. İşler, inişler ve demirci doldurur.", sellFor: "Sat, {n}", noFallen: "Henüz kimse. Böyle kalsın.", isHollow: "Dışarıda, kendi yüzüyle geziyor", didLeave: "{day}. gün gitti", atRest: "Huzura kavuştu", didFall: "{region}, {day}. gün",
@@ -88,7 +88,7 @@ export const tr = {
     fell: "Artık onlara ne yapacaklarını söyleyen yok.",
   },
   fight: { own: "Kendilerinden biri", laststand: "Son direniş", notyet: "Daha değil", sworn: "Darbeyi {name} aldı", dead: "{name}: bunu alamazsın", wave: "Daha geliyorlar", recall: "Geri çekilin", broken: "Kırıldı!", rise: "Bu gece değil", bones: "Yine kalktı", crash: "Çarptı", fall: "Düştü", warded: "Savuşturdu", up: "Kalkıyor", stand: "Kalk" },
-  move, status, ground, does, area, fightUi: { ...fightUi, drink }, coach, mod,
+  move, turn, status, ground, does, area, fightUi: { ...fightUi, drink }, coach, mod,
   difficulty: { gentle: "Yumuşak", true: "Gerçek", grim: "Amansız" },
   difficultyText: { gentle: "Düşman zayıf, kazanç bol. Düşen çoğu zaman yine kalkar.", true: "Hikâye nasıl anlatılmalıysa öyle.", grim: "Düşman güçlü, düşenlerin yarısı kalkmaz." },
   stat: { str: "Güç", dex: "Çeviklik", con: "Dayanıklılık", int: "Akıl", fai: "İnanç", cha: "Karizma" },

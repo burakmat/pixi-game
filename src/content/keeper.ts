@@ -15,7 +15,7 @@ export const ORIGIN: Record<OriginId, { mods: Mods; gear: string }> = {
   // People stay for the music (see overnight).
   fiddler: { mods: { partyDodge: 5 }, gear: "dagger" },
   // Big, and still hard to move.
-  sellsword: { mods: { hpPct: 12, stunResist: 40 }, gear: "sword" },
+  sellsword: { mods: { hpPct: 12, stunResist: 60 }, gear: "sword" },
 };
 
 /** The farm in the Vale where the Flamebearers slept the night before. You see them then, and once more. */

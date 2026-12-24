@@ -9,7 +9,7 @@ import { companyEvents, companyFate, companyTalk, outside, ring, staff } from ".
 import { agent, beacons, door, drink, guildEvents, led, outcome, tree, trophy, ui as guildUi, way } from "./en.guild";
 import { houseEvents, mood, path, vow } from "./en.house";
 import { events } from "./en.events";
-import { area, coach, does, fightUi, ground, mod, move, status } from "./en.fight";
+import { area, coach, does, fightUi, ground, mod, move, status, turn } from "./en.fight";
 import { chat, face, opening, origin, originLines } from "./en.keeper";
 import { aim, hills, jobs } from "./en.quests";
 import { story, storyEvents } from "./en.story";
@@ -67,7 +67,7 @@ export const en = {
     ...guildUi,
     hpTip: "Heals about {n}% a day at home.", xpTip: "{n} more to the next level.", xpTop: "Nothing left to teach them.",
     health: "Health", experience: "Experience", loyalty: "Loyalty", corruption: "Corruption", lv: "Level {n}", abilities: "Abilities", points: "{n} to spend", raise: "Raise {stat}", gear: "Gear", emptySlot: "No {slot}", takeOff: "Take off", nothingFits: "Nothing in the stash fits.",
-    skills: "Skills", pickPath: "Their calling parts here. Whichever way they go, they stay on it.", master: "At level {n}: {what}", daysLeft: "{n} {n|day|days}", pickSkill: "Pick one. The other is gone for good.", friends: "Friends", noFriends: "Nobody close yet. Send them out together.", sworn: "Sworn", friend: "Friends", know: "Getting on", swornTip: "Fight harder together. Once a fight, one takes a killing blow for the other.", friendTip: "4% more damage when they fight together.", knowTip: "Not friends yet.",
+    skills: "Skills", pickPath: "Their calling parts here. Whichever way they go, they stay on it.", master: "At level {n}: {what}", daysLeft: "{n} {n|day|days}", pickDeep: "They have done this a thousand times. Say what it turns into. It stays that way.", pickSkill: "Pick one. The other is gone for good.", friends: "Friends", noFriends: "Nobody close yet. Send them out together.", sworn: "Sworn", friend: "Friends", know: "Getting on", swornTip: "Fight harder together. Once a fight, one takes a killing blow for the other.", friendTip: "4% more damage when they fight together.", knowTip: "Not friends yet.",
     pay: "Pay",
     cleanse: "Burn it out", cleanseTip: "Spend one ember to take away {n} corruption.", dismiss: "Let go", dismissSure: "Say goodbye?",
     stashText: "Give gear to people on their own page.", stashEmpty: "Empty. Quests, delves and the smith fill it.", sellFor: "Sell for {n}", noFallen: "Nobody yet. Keep it that way.", isHollow: "Out there, wearing their own face", didLeave: "Left on day {day}", atRest: "Laid to rest", didFall: "{region}, day {day}",
@@ -87,7 +87,7 @@ export const en = {
     fell: "Nobody is telling them what to do.",
   },
   fight: { own: "Their own", laststand: "Last stand", notyet: "Not yet", sworn: "{name} takes the blow", dead: "{name}: not this one", wave: "More of them", recall: "Fall back", broken: "Broken!", rise: "Not tonight", bones: "Up again", crash: "Crash", fall: "Down", warded: "Turned aside", up: "It gets up", stand: "Get up" },
-  move, status, ground, does, area, fightUi: { ...fightUi, drink }, coach, mod,
+  move, turn, status, ground, does, area, fightUi: { ...fightUi, drink }, coach, mod,
   difficulty: { gentle: "Gentle", true: "True", grim: "Grim" },
   difficultyText: { gentle: "Weaker foes, better pay. The fallen usually get back up.", true: "The way it was meant to be told.", grim: "Stronger foes, and half your fallen stay down." },
   stat: { str: "Strength", dex: "Dexterity", con: "Constitution", int: "Intellect", fai: "Faith", cha: "Charisma" },

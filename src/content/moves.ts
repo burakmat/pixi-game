@@ -1,6 +1,7 @@
 import type { OriginId } from "../pixel/face";
 import type { ClassId } from "../rules/types";
 import type { CompanyId } from "./company";
+import { DEEP } from "./deep";
 
 export type Fx = "quake" | "fire" | "ice" | "light" | "shadow" | "blood" | "blades" | "bell" | "roots" | "storm";
 export type Status = "stun" | "root" | "slow" | "weak" | "mark" | "poison" | "burn" | "hidden" | "taunt" | "brace" | "roused";
@@ -207,6 +208,8 @@ export const MOVES: Record<string, Move> = {
   hisWord: { aim: "foe", range: [1, 9], area: "square", ground: true, does: [{ e: "hit", pow: 1.6 }, { e: "fire", n: 1 }], cd: 1, fx: "shadow", icon: "flame" },
   byTheHand: { aim: "foe", range: [2, 9], does: [{ e: "hit", pow: 0.6 }, { e: "pull", n: 4 }, { e: "set", s: "root", n: 1 }], cd: 1, fx: "shadow", icon: "pull" },
 };
+/** A move somebody has made their own is a move like any other, called `base~turn`. */
+for (const base in DEEP) for (const turn in DEEP[base]) MOVES[`${base}~${turn}`] = { ...MOVES[base], ...DEEP[base][turn] };
 /** What you can do on the last night, once there is nothing else to do. */
 export const GOD_KIT = ["flameStrike", "letThereBe", "getUp", "giveMeYourFear", "giveYourself"];
 

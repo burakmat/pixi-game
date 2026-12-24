@@ -22,6 +22,9 @@ import { askingPrice, cleanse, saleValue, shopPrice, dismiss, equip, hire, turnH
 import { makeAdventurer, BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
 import { makeItem, makeQuest, partyLimit, raiseHills, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
+import { deepen } from "../src/rules/guild";
+import { growing, kitOf, openDeep, turnsOf } from "../src/rules/kit";
+import { DEEP_LEVELS, PLAIN } from "../src/content/deep";
 import { ITEMS } from "../src/content/items";
 import type { Game, Item } from "../src/rules/types";
 import { CAST } from "../src/content/cast";
@@ -472,6 +475,28 @@ describe("guild", () => {
     g.roster[0].corruption = 50;
     expect(cleanse(g, g.roster[0].id)).toBe(true);
     expect([g.embers, g.roster[0].corruption]).toEqual([2, 28]);
+  });
+  it("lets two of their moves grow into something, once each, and in the same place", () => {
+    const g = fresh();
+    const looks = [...Object.keys(CAST).map((k) => ({ ...makeAdventurer(g), cast: k, cls: CAST[k].cls, look: 0 })), ...Array.from({ length: 60 }, (_, i) => makeAdventurer(newGame(i + 1, "T")))];
+    for (const a of [...looks, ...ORIGINS.map((_, i) => makeKeeper(anyKeeper(i)))]) {
+      expect(turnsOf(a, 0).length, a.name).toBe(3);
+      expect(turnsOf(a, 1).length, a.name).toBe(2);
+      expect(growing(a, 0)).not.toBe(growing(a, 1));
+      for (const k of [...turnsOf(a, 0), ...turnsOf(a, 1)]) expect(MOVES[k], k).toBeDefined();
+    }
+    // The plain one is there when nothing else is: it never has to be waited for.
+    for (const k in PLAIN) for (const turn in PLAIN[k]) expect([MOVES[`${k}~${turn}`].cd, MOVES[`${k}~${turn}`].once, MOVES[`${k}~${turn}`].aim], `${k}~${turn}`).toEqual([undefined, undefined, "foe"]);
+    const a = g.roster[1];
+    const before = kitOf(a);
+    expect(openDeep(a)).toBeUndefined();
+    while (levelOf(a) < DEEP_LEVELS[1]) giveXp(a, 50);
+    const [plain, own] = [turnsOf(a, 0)[1], turnsOf(a, 1)[0]];
+    expect(deepen(g, a.id, own)).toBe(false);
+    expect(deepen(g, a.id, plain) && deepen(g, a.id, own)).toBe(true);
+    expect(deepen(g, a.id, own) || openDeep(a)).toBeFalsy();
+    expect(kitOf(a).map((k) => k.split("~")[0])).toEqual(before);
+    expect(kitOf(a)).toContain(plain);
   });
   it("levels bring points, health and a bigger wage", () => {
     const g = fresh();

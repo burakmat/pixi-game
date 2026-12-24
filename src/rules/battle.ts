@@ -1,11 +1,11 @@
-import { COMPANY, companyOf } from "../content/company";
-import { CLASS_KIT, COMPANY_KIT, GOD_KIT, KITS, MOVES, ORIGIN_KIT, type Effect, type Status } from "../content/moves";
+import { COMPANY } from "../content/company";
+import { GOD_KIT, MOVES, ORIGIN_KIT, type Effect, type Status } from "../content/moves";
 import type { Kept, Lead } from "../content/goals";
 import { POTION } from "../content/guild";
-import { PATH } from "../content/paths";
 import { ENEMIES, HOLLOW_PHASES, LAST, PHASES, type Faction, type Phase } from "../content/world";
 import { isKeeperLook, unpackFace } from "../pixel/face";
 import { around, at, beside, COLS, dist, inside, lit, makeField, ROWS, solid, TILES, xOf, yOf, type Tile } from "./field";
+import { kitOf } from "./kit";
 import { addMods, bondOf, BOND_SWORN, derive, KEEPER, levelOf, partyMods } from "./people";
 import { int } from "./rng";
 import type { Adventurer, ClassId, Game, Mods, RegionId } from "./types";
@@ -170,13 +170,6 @@ export type BattleEvent =
 const BLANK = { shield: 0, ward: false, cds: {}, used: [], st: {}, steps: 0, walked: false, acted: false, sworn: [], phases: [], dealt: 0, healed: 0, kills: 0 };
 const fresh = () => structuredClone(BLANK) as typeof BLANK;
 
-/** What somebody can do, before anything they carry. The last one is theirs alone. */
-export const kitOf = (a: Pick<Adventurer, "cast" | "cls" | "look" | "learned" | "path">): string[] => {
-  const kit = isKeeperLook(a.look) ? ORIGIN_KIT[unpackFace(a.look).origin].kit : (a.cast && KITS[a.cast]) || COMPANY_KIT[companyOf(a.look)!] || CLASS_KIT[a.cls];
-  const more = [a.learned, a.path && PATH[a.path].move].filter((m): m is string => !!m);
-  return more.length ? [...kit.slice(0, -1), ...more, kit.at(-1)!] : kit;
-};
-
 export function unitFromAdventurer(a: Adventurer, mods: Mods, id: number, side: 0 | 1): Unit {
   const d = derive(a, mods);
   return {
@@ -310,7 +303,7 @@ export function startBattle(s: BattleSetup): Battle {
   }
   b.waves = (s.later ?? []).map(wave);
   b.reserve = (s.reserve ?? []).map((a) => unitFromAdventurer(a, partyMods(a, s.party, s.guild, boss), b.nextId++, 0));
-  const isFront = (a: Adventurer, u: Unit) => isKeeperLook(a.look) ? !!ORIGIN_KIT[unpackFace(a.look).origin].row : a.cls === "warrior" || (a.cls === "rogue" && !u.kit.includes("shot"));
+  const isFront = (a: Adventurer, u: Unit) => isKeeperLook(a.look) ? !!ORIGIN_KIT[unpackFace(a.look).origin].row : a.cls === "warrior" || (a.cls === "rogue" && !u.kit.some((k) => k.startsWith("shot")));
   const ours = b.units.filter((u) => !u.door).map((u, i) => [u, isFront(s.party[i], u)] as const);
   // A line with gaps in it: nobody hides anybody, and one blow does not reach two.
   const taken = new Set<number>();
@@ -530,6 +523,7 @@ function afflict(_b: Battle, v: Unit, s: Status, n: number, out: Out) {
     if (s === "stun") interrupt(v, out);
   }
   if (s === "root" && v.boss) s = "slow";
+  if (s === "roused" && !v.st.roused && v.side === 0 && !v.walked) v.steps++;
   v.st[s] = Math.max(v.st[s] ?? 0, n);
   out.push({ k: "status", to: v.id, s });
 }
@@ -1014,7 +1008,7 @@ function begin(b: Battle, out: Out = []) {
     if (u.side !== 0 || u.door) continue;
     for (const s of BUFFS) if (u.st[s]) u.st[s]!--;
     if (u.hp <= 0) continue;
-    u.steps = lame(u);
+    u.steps = lame(u) + (is(u, "roused") ? 1 : 0);
     u.walked = false;
     u.acted = is(u, "stun");
     if (u.acted) u.steps = 0;
@@ -1453,7 +1447,14 @@ export function autoTurn(b: Battle, careful = false, keep = 0, heedless = false)
     const going = heroes(b).filter((u) => u.hp > 0 && ((f.hp.get(u.id) ?? 1) <= 0 || u.hp < u.maxHp * 0.3) && u.hp < u.maxHp * 0.6)[0];
     if (going) out.push(...drink(b, going.id));
   }
+  // Whoever can put heart into somebody does it before that somebody goes.
+  for (const u of heroes(b)) for (const id of u.kit) if (id === "onYourFeet" && ready(b, u, id)) {
+    const best = targets(b, u, id).map((k) => unitAt(b, k)!).filter((v) => !v.acted).sort((x, y) => y.atk - x.atk)[0];
+    if (best) out.push(...use(b, u.id, id, best.tile));
+  }
   for (const u of [...heroes(b)].sort((x, y) => FIRST.indexOf(x.cls!) - FIRST.indexOf(y.cls!))) if (u.hp > 0 && !b.over) out.push(...autoHero(b, u, heedless && (u.id + b.round) % 3 === 0));
+  // Somebody may have been given another turn after they had gone.
+  for (const u of heroes(b)) if (u.hp > 0 && !u.acted && !b.over) out.push(...autoHero(b, u));
   if (careful && !b.over && ordersLeft(b) > keep) {
     const f = forecast(b);
     const going = heroes(b).filter((u) => u.hp > 0 && (f.hp.get(u.id) ?? 1) <= 0 && u.hp < u.maxHp * 0.7)[0];

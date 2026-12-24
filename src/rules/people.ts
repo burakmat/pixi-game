@@ -209,8 +209,6 @@ export const openSkillTier = (a: Adventurer): number | undefined => {
 
 /** The two ways open to them, from the level where they part until one is taken. */
 export const openPath = (a: Adventurer): readonly PathId[] | undefined => (!a.path && levelOf(a) >= PATH_LEVEL ? PATHS[a.cls] : undefined);
-/** Something to be decided in the book. */
-export const undecided = (a: Adventurer) => openSkillTier(a) !== undefined || !!openPath(a);
 
 export function giveXp(a: Adventurer, amount: number): number {
   const before = levelOf(a);

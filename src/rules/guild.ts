@@ -6,6 +6,7 @@ import { originOf, others } from "./keeper";
 import { guildLevel, has } from "./lodge";
 import { SCOUT, TEACHER, TRADER } from "../content/staff";
 import { rankOf } from "./company";
+import { openDeep } from "./kit";
 import { log } from "./log";
 import { standsBy } from "./outside";
 import { autoSpend, cleanest, hireCost, isKeeper, openPath, openSkillTier, raise } from "./people";
@@ -137,10 +138,17 @@ export function takePath(g: Game, id: string, path: string): boolean {
   a.path = way;
   return true;
 }
+/** They have done it a thousand times, and now it is theirs. */
+export function deepen(g: Game, id: string, move: string): boolean {
+  const a = find(g, id);
+  if (!a || !openDeep(a)?.includes(move)) return false;
+  (a.deep ??= []).push(move);
+  return true;
+}
 /** Worth more than what they have on. That is all anybody asks who has to choose for ten others. */
 const better = (a: Adventurer, i: Item): Slot | undefined => {
   const kind = ITEMS[i.base].slot;
-  if (a.questId || !canWear(a, i)) return undefined;
+  if (a.questId || ITEMS[i.base].hand || !canWear(a, i)) return undefined;
   const slots: Slot[] = kind === "trinket" ? ["trinket", "trinket2"] : [kind as Slot];
   const slot = slots.find((k) => !a.gear[k]) ?? slots.reduce((x, y) => (priceOf(a.gear[y]!) < priceOf(a.gear[x]!) ? y : x));
   return !a.gear[slot] || priceOf(i) > priceOf(a.gear[slot]!) ? slot : undefined;

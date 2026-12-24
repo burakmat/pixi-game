@@ -16,8 +16,8 @@ export type PathId = (typeof PATHS)[ClassId][number];
 export const PATH: Record<PathId, { move: string; mods: Mods; master: Mods }> = {
   warden: { move: "getBehind", mods: { armor: 8 }, master: { hpPct: 10, thorns: 20 } },
   berserker: { move: "redHour", mods: { dmgPct: 8, armor: -6 }, master: { lifesteal: 12, rage: 30 } },
-  firebrand: { move: "whiteHeat", mods: { vsBoss: 8 }, master: { dmgPct: 14 } },
-  stormcaller: { move: "forked", mods: { dodge: 6 }, master: { dmgPct: 6, jolt: 40 } },
+  firebrand: { move: "whiteHeat", mods: { vsBoss: 15 }, master: { dmgPct: 14 } },
+  stormcaller: { move: "forked", mods: { dodge: 6 }, master: { dmgPct: 8 } },
   shieldpriest: { move: "overThem", mods: { armor: 6 }, master: { healShield: 30, startShield: 10 } },
   preacher: { move: "onYourFeet", mods: { partyDmg: 3 }, master: { partyDmg: 5 } },
   assassin: { move: "oneBreath", mods: { execute: 20 }, master: { dmgPct: 10, crit: 8 } },

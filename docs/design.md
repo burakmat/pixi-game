@@ -87,6 +87,7 @@ Taken from the first design file and its board, so that the house is a guild and
   you with Saint Orrin's from 50. At 100 they walk out.
 - **How well it went.** Nobody down and hardly a scratch is worth more gold and renown. Everybody down costs renown.
 - **Kirel's people** look into another house, or do it harm, for gold and at a risk.
+- **Moves grow.** At level 5 the plain move turns into one of three things, and at level 9 the move that is theirs turns into one of two (`src/content/deep.ts`). It takes the place of the old one, so nobody ever has more buttons than before, and it stays that way.
 - **Callings part in two at level 3**, promises have a day on them, and the house talks (`src/content/paths.ts`, `src/content/promises.ts`).
 
 ## A year

@@ -61,6 +61,8 @@ export interface Adventurer {
   /** Where the points of this level went so far. No more than three may go to one thing. */
   put?: Partial<Stats>;
   skills: string[];
+  /** What two of their moves have grown into, as `base~turn`. */
+  deep?: string[];
   /** Which of the two ways their calling went. */
   path?: PathId;
   gear: Partial<Record<Slot, Item>>;

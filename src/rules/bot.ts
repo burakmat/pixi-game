@@ -4,7 +4,8 @@ import { ANSWERS, RIGHT_ANSWER } from "../content/story";
 import { finish, odds, startBattle, startLate } from "./battle";
 import { canEndDay, delveDeeper, delveLeave, endDay, finishBattle, newGame, payroll, send, sitWith } from "./days";
 import { checkBonus, checkDc, checker, checkOdds, choiceOpen, partyOf, resolveEvent } from "./events";
-import { askingPrice, bannerSlots, build, buy, cleanse, hang, hire, learn, roomCost, takePath, tidy, rosterCap, shopPrice } from "./guild";
+import { askingPrice, bannerSlots, build, buy, cleanse, deepen, hang, hire, learn, roomCost, takePath, tidy, rosterCap, shopPrice } from "./guild";
+import { openDeep } from "./kit";
 import { mayGo, others } from "./keeper";
 import { isKeeper, levelOf, maxHp, openPath, openSkillTier } from "./people";
 import { canSend, partyLimit, setupFor } from "./quests";
@@ -30,6 +31,8 @@ export function playDay(g: Game, skill = 1) {
     if (tier !== undefined) learn(g, a.id, SKILL_TREE[a.cls][tier][Math.abs(a.look + tier) % 2]);
     const ways = openPath(a);
     if (ways) takePath(g, a.id, ways[Math.abs(a.look) % 2]);
+    const more = openDeep(a);
+    if (more) deepen(g, a.id, more[(Math.abs(a.look) >> 3) % more.length]);
     if (a.corruption > 55 && g.embers > 1) cleanse(g, a.id);
   }
   if (treePoints(g) > 0) for (const n of nextNodes(g)) grow(g, n);

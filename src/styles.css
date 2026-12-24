@@ -952,6 +952,11 @@ input[type="range"]::-moz-range-thumb { width: 1rem; height: 1.6rem; border: 0; 
 .agent button:disabled { opacity: .35; }
 @media (hover: hover) { .agent button:hover:not(:disabled), .drill button:hover:not(:disabled) { filter: brightness(1.25); } }
 .skills .way { padding: .3rem 0; }
+.skills .turns { grid-template-columns: 4.2rem repeat(auto-fit, minmax(0, 1fr)); padding-bottom: .3rem; }
+.skills .turns button { display: grid; line-height: 1.1; font-size: .95rem; } .skills .turns button small { opacity: .75; font-size: .78rem; }
+.move-text em { display: block; font-style: italic; opacity: .85; }
+.kit li small { display: block; opacity: .7; font-size: .8em; }
+.move.grown::after { content: ""; position: absolute; left: .25rem; bottom: .25rem; width: .5rem; height: .5rem; background: var(--ember); clip-path: polygon(0 0, 100% 100%, 0 100%); }
 .outcome.great h2 { color: #a5630e; }
 .outcome.ruin h2 { color: var(--bad); }
 @media (max-height: 520px) and (orientation: landscape) {
