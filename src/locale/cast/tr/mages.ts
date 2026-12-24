@@ -66,7 +66,7 @@ export const mages: Record<string, CastText> = {
       ],
     },
     barks: ["Annene mektup yaz. Bir sebebi yok.", "Şu pencereyi örter misin, lütfen?", "Son lokmayı sen al. Hadi. Al.", "Seninkine baktım hancı. Sonu yok.", "Hoşça kal demem ben. Basamağa dikkat et, derim.", "Sorarlar. Bilmek istediklerini sanırlar."],
-    late: ["Kapıyı çalanın bir gecesi kalmış. Hep aynı gece.", "Sabah sor bana. Lütfen, sabah mutlaka sor."],
+    late: ["Kapıyı çalanın bir gecesi kalmış. Bizimkiyle aynı gece.", "Sabah sor bana. Lütfen, sabah mutlaka sor."],
     battle: ["Bugün yanımdan ayrılma.", "Şimdiymiş. Üzgünüm.", "Biliyordum. Biliyordum ben."],
     fear: "Nimue bir sorudan korkuyor. Soru seninle ilgili. Cevabı hazır, ama cevap bir gün değil.",
     epilogue: "Nimue üç köyde ölüm döşeğindekilerin yanında oturuyor. Hep vaktinde geliyor, nereden bildiğini hiç söylemiyor. Kendi evinde, kapının yanında bir ayna var. Üstüne bir şey asmamış.",
@@ -122,7 +122,7 @@ export const mages: Record<string, CastText> = {
     },
     ask: {
       title: "Yanlış bacadan çıkan duman",
-      text: "Ulric tezgâha pirinç bir künye koymuş, hancıların anahtar halkasına takılanlardan. Üstünde MARL yazıyor. \"Arabacının biri o bacada duman görmüş,\" diyor. \"Yol kesen oğlanlar yerleşmiş. Şimdi dumanı içeri veriyordur. Bacanın kapağı takılır, vuracaksın.\" Bayağı ayık. \"Benim evimdi hancı. Arkadan çıktım gittim, karım ne halde bırakmış, hiç görmedim. Benimle gelir misin?\"",
+      text: "Ulric tezgâha pirinç bir künye koymuş, hancıların anahtar halkasına takılanlardan. Üstünde MARL yazıyor. \"Arabacının biri o bacada duman görmüş,\" diyor. \"Yol kesen oğlanlar yerleşmiş. Şimdi dumanı içeri veriyordur. Bacanın kapağı takılır, vuracaksın.\" Bayağı ayık. \"Benim evimdi hancı. Arkadan çıktım gittim, karım ne hâlde bırakmış, hiç görmedim. Benimle gelir misin?\"",
       c: [
         ["Onunla Marl'a git", "\"Peki,\" diyor. \"Peki madem.\" Tıraş oluyor, bugüne kadar gören olmamış. Çenesini kesiyor, kanı silmiyor."],
         ["Şimdi olmaz", "\"Unuttum bile,\" diyor Ulric. Künyeyi kalay bardağına atıyor. Her içişinde içeride kaydığını duyuyorsun."],
@@ -131,7 +131,7 @@ export const mages: Record<string, CastText> = {
     quest: "Marl'daki handa duman",
     end: {
       title: "Kapının yanında üç çivi",
-      text: "Haydutlar sandalyeleri yakmış. Ulric yumruğunun yanıyla kapağa vuruyor, baca çekmeye başlıyor. Sonra kapının yanında kalıyor. Duvarda üç çivi var, üçü de boş, üçü de eski, kalın bir tozla kaplı. \"Paltom burada asılıydı. Demek almış,\" diyor. \"Feneri de.\" Üçüncü çivi alçakta, çocuk boyunda. \"Oğlanın eldivenleri. O kış, kaybolalı iki yıl olmuştu.\" Başparmağını çivinin üstüne koyuyor. \"Eldivenlerini ne yapacaktı ki?\"",
+      text: "Haydutlar sandalyeleri yakmış. Ulric yumruğunun yanıyla kapağa vuruyor, baca çekmeye başlıyor. Sonra kapının yanında duruyor. Duvarda üç çivi var, üçü de boş, üçü de eski, kalın bir tozla kaplı. \"Paltom burada asılıydı. Demek almış,\" diyor. \"Feneri de.\" Üçüncü çivi alçakta, çocuk boyunda. \"Oğlanın eldivenleri. O kış, kaybolalı iki yıl olmuştu.\" Başparmağını çivinin üstüne koyuyor. \"Eldivenlerini ne yapacaktı ki?\"",
       c: [
         ["Adlarını sor", "\"Anneth,\" diyor Ulric. \"Bir de Hob.\" Bir daha söylüyor, daha yüksek, merdivenden yukarı. Çıkmadan, buraya ilk gelecek olan için ocağa odun diziyor, kendi paltosunu da birinci çiviye asıyor."],
         ["Gel artık, de", "\"Uyanıktım hancı,\" diyor. \"Yazdır bunu bir yere.\" Künyeyi bütün yol avucunda sıkıyor. Artık hiçbir şeyi unutmuyor. Onu gafil avlamak zorlaştı, yanında oturmak da."],
@@ -194,7 +194,7 @@ export const mages: Record<string, CastText> = {
     },
     ask: {
       title: "Diken Ormanı'nda seslenen çocuk",
-      text: "\"Bu konunun açılmamasını tercih eder,\" diyor ses. Ithil taş tahtanın iki yüzünü çoktan doldurmuş. Kömürcüler her akşam Diken Ormanı'nda annesine seslenen bir çocuk duyuyormuş. Dokuz gece aramışlar, çocuk yokmuş. Tahtanın arkasını çeviriyorsun. \"O ormanda kaybolduğumda altı yaşındaydım. Üç gün bağırdım, bağıracak bir şeyim kalmayana kadar. Kimseyi bulamazlar. O benim sesim.\"",
+      text: "\"Bu konunun açılmamasını tercih eder,\" diyor ses. Ithil taş tahtanın iki yüzünü çoktan doldurmuş. Kömürcüler her akşam Diken Ormanı'nda annesine seslenen bir çocuk duyuyormuş. Dokuz gece aramışlar, çocuk yokmuş. Tahtanın arkasını çeviriyorsun. \"O ormanda kaybolduğumda altı yaşındaydım. Üç gün bağırdım, bağıracak bir şeyim kalmayana kadar. Kimseyi bulamazlar. Beni de bulamamışlardı.\"",
       c: [
         ["Akşam olunca onunla git", "Ithil soluğunu bırakıyor, içinde hiç ses yok. Taş tahtayı atkıya sarıp çizmelerini aramaya gidiyor."],
         ["Şimdi olmaz", "Tahtayı siliyor. Işık çekilirken onu avluda görüyorsun, yüzü ağaçlara dönük, iki eliyle kulaklarını bastırıyor."],

@@ -22,7 +22,7 @@ export const trophy = {
 };
 export const way = {
   home: ["Eve getirir", "Düşen orada bırakılmaz. Dörtte bir az altın: ağır ne varsa atarlar."],
-  on: ["Durmaz", "Üçte bir fazla altın. Herkes daha kötü halde döner."],
+  on: ["Durmaz", "Üçte bir fazla altın. Herkes daha kötü hâlde döner."],
   alone: ["Önden yürür", "Arada bir fazladan bir şey çıkar. Kimse kimseye ısınmaz."],
   unknown: "{name'in} başa geçtiğini daha görmedin.",
 };

@@ -29,7 +29,7 @@ export const rogues: Record<string, CastText> = {
         ["Onu rahat bırakın", "\"Ben de çıkmazdım,\" diyor Corin. Ceplerini yatağın üstüne boşaltıyor: tuz, tel, iyi eldivenler. Bir kuş alıyor, tuzakların hiçbirine dokunmuyor. O günden sonra ormanda başka türlü yürüyor, dinleyen varmış gibi."],
       ],
     },
-    barks: ["En son kim oturduysa sandalyeyi oynatmış.", "Akşama kar var. Kokusunu alıyorum.", "O sürgüyü biri yağlasın.", "Bir ara on bir kişiydik. Saymıştım.", "Pencerede ışık bırakıyorsun. Niye?", "Karın gece dışarı çıkıyor. Kar öyle demiyor."],
+    barks: ["En son kim oturduysa sandalyeyi oynatmış.", "Akşama kar var. Kokusunu alıyorum.", "O sürgüyü biri yağlasın.", "Bir zamanlar on bir kişiydik. Saymıştım.", "Pencerede ışık bırakıyorsun. Niye?", "Karın gece dışarı çıkıyor. Karda izi yok."],
     late: ["Çalınırsa bana bak. Kapıya değil.", "Odunluk tarafı bende."],
     battle: ["Ağaçlara dikkat.", "Çaldığını duydum.", "Yok. Bir daha olmaz."],
     fear: "Corin Vale gelen gerçekten babamdı diye korkuyor. Onu dışarıda bıraktılar diye korkuyor.",
@@ -95,7 +95,7 @@ export const rogues: Record<string, CastText> = {
     quest: "Kaporanın iadesi",
     end: {
       title: "Müşteri",
-      text: "Kiralık bir arabada oturan yaşlı bir kadın, dizlerinde battaniye. Oğlu siz gelmeden bir kış önce Vadi'deki bir çiftlikten çıkıp gitmiş. \"Onun arkasından yürüyorlardı,\" diyor sana. \"Hepsi. O yürüdükçe yürüyorlardı. Gidip baktım. Onu öldürdüğünüz yere kadar iz var, ondan sonra yok.\" Sylvar kadının kesesini oturduğu yere, yanına bırakıyor. \"Bende ona verecek tek bir ad vardı,\" diyor kadın. \"Bu iş oldu mu, olmadı mı?\"",
+      text: "Kiralık bir arabada oturan yaşlı bir kadın, dizlerinde battaniye. Oğlu siz gelmeden bir kış önce Vadi'deki bir çiftlikten çıkıp gitmiş. \"O şeyin arkasından yürüyorlardı,\" diyor sana. \"Hepsi. O yürüdükçe yürüyorlardı. Gidip baktım. Onu öldürdüğünüz yere kadar iz var, ondan sonra yok.\" Sylvar kadının kesesini oturduğu yere, yanına bırakıyor. \"Bende ona verecek tek bir ad vardı,\" diyor kadın. \"Bu iş oldu mu, olmadı mı?\"",
       c: [
         ["Orada ne duyduğunu söyle", "O karanlıkta biri şarkı söylüyordu, sesi biraz kayıyordu, kim diye durup bakmadın. Kadın hangi şarkı olduğunu söyletiyor sana. Sylvar kâğıdı onun lambasına tutuyor, alev eldivenine varana kadar da bırakmıyor."],
         ["Cevabı Sylvar versin", "\"Ertelendi, efendim,\" diyor Sylvar, eğiliyor. Kâğıt onda kalıyor. Bazı akşamlar bileği taşının yanında açıp sonuna kadar okuyor, sonra bilemeye devam ediyor."],
@@ -167,10 +167,10 @@ export const rogues: Record<string, CastText> = {
     quest: "Fıçıcının borcuna rehin",
     end: {
       title: "Kaç para eder",
-      text: "Makbuzları imzalayan, yolun ortasında oturuyor, yanında boş bir arbalet. \"Bir ay, demiştin,\" diyor Vola'ya. \"Bir değneğim vardı, günleri ona çentiyordum. Saymayı bildiğimi görünce defteri bana verdiler.\" Vola kesesini uzatıyor, olduğu gibi. Perrin almıyor. \"Sence kaç para eder?\" diye soruyor. Sahiden öğrenmek ister gibi.",
+      text: "Makbuzları imzalayan, yolun ortasında oturuyor, yanında boş bir arbalet. \"Babam öderse bir ay, demiştin,\" diyor Vola'ya. \"Demek ödemedi.\" Defterini uzatıyor. En başta fıçıcının borcu var, çocuk yazısıyla. Borç makbuz makbuz iniyor, sonlara doğru yazı bir adamın yazısı. \"İki kış daha,\" diyor Perrin. \"Sonra eve dönerim, babam da yüzüme bakmaya utanmaz.\" Vola son satıra kadar okudu. Gözünü son satırdan kaldırmıyor.",
       c: [
-        ["Onu fıçıcının kapısına götür", "\"Rehinin,\" diyor Vola. \"İade.\" Yaşlı adam oğlunun yenine yapışıyor, bırakmıyor. Vola eşikte durup borcunu söylemelerini bekliyor. Bir süre sonra biri, soğukta durma, gel, diyor. Giriyor."],
-        ["Şartı Perrin koysun", "\"Borçlu kal,\" diyor Perrin. Ona tutarı boş bir makbuz yazıyor, yoldan yukarı yürüyüp gidiyor. Vola makbuzu boş kayışta taşıyor, silahına davranmadan önce ona dokunuyor."],
+        ["O söylerken yanında dur", "\"Gününde ödedi,\" diyor Vola. \"Son kuruşuna kadar. Geri verecek sen yoktun.\" Perrin defteri özenle kapatıyor. Fıçıcının kapısında yaşlı adam oğlunun yenine yapışıyor, bırakmıyor. Vola eşikte durup borcunu söylemelerini bekliyor. Bir süre sonra biri, soğukta durma, gel, diyor. Giriyor."],
+        ["Kalanını Vola ödesin", "Yolun ortasında sayıyor, son kuruşuna kadar. Perrin makbuzu yazıp evin yolunu tutuyor, okuldan salınmış çocuk gibi hızlı. \"Babası daha çizmelerini çıkarmadan söyler,\" diyor Vola. \"Ben söyleyebilirdim.\" Makbuzu boş kayışta taşıyor, silahına davranmadan önce ona dokunuyor."],
       ],
     },
     barks: ["Büyük çanağı bana verdin. Ne karşılığında?", "Kasada iki kuruş fark var. Bulurum.", "Vadi'deki çiftliklerin defteri düzgün. Hepsi ödenmiş.", "İçinde çocuk olan işe el sıkışılmaz.", "Senin yerinde bir saat oturdum. Bir kuruş bıraktım.", "Herkes öder. Eskiden bunu tehdit diye söylerdim."],
@@ -186,7 +186,7 @@ export const rogues: Record<string, CastText> = {
     quirk: "Hep Yarışırlardı",
     confide: {
       title: "Beş nota",
-      text: "Tamsin karanlığa sarkıyor, ıslıkla beş nota çalıyor, bekliyor. \"Sonunu Wil çalar,\" diyor. \"Dört kış önce bir gece kalktı. Dışarıda birini kaybetmiş biri var, dedi, hemen dönerim. Bizim evde de bir kural vardır. Karanlık basınca açılmaz, ne derse desin.\" Beş notayı bir daha deniyor. \"Bir saat yoktu,\" diyor Tamsin. \"Sonra biri vurdu.\"",
+      text: "Tamsin karanlığa sarkıyor, ıslıkla beş nota çalıyor, bekliyor. \"Sonunu Wil çalar,\" diyor. \"Dört kış önce bir gece kalktı. Dışarıda birini kaybetmiş biri var, dedi, hemen dönerim. Bizim evde de bir kural vardır. Karanlık basınca açılmaz, ne derse desin.\" Beş notayı bir daha deniyor. \"Bir saat yoktu,\" diyor Tamsin. \"Sonra biri kepenge vurdu.\"",
       c: [
         ["Onunla birlikte dinle", "Olukta rüzgârdan başka ses yok. Omzunda uyuyakalıyor, kar ikinizin de üstünde birikiyor. Pencereyi olduğu gibi bırakıyorsun."],
         ["Pencereyi kapat", "\"Peki,\" diyor Tamsin. Seni yattı sanana kadar bekliyor. Sonra mandalın sesini duyuyorsun."],

@@ -7,7 +7,7 @@ export const move: Record<string, string> = {
   barway: "Yolu kes", dig: "Kaz", millburner: "Üstüne in", inHisPlace: "Yerine geç", longBlade: "Uzun kılıç", noMaam: "\"Hayır hanımefendi\"",
   gateShut: "Kapanan Kapı", belowFrost: "Donun Altı", allOfThem: "Değirmen Kapısı", whereHeStood: "Onun Durduğu Yer", theOath: "Yol Kapalı", answerHer: "Cevap Vermiyor",
   // Mages
-  shutDoors: "Ateşten çizgi", seenTheDay: "Gününü görmek", footnote: "Dipnot", otherDoor: "Öteki kapı", oneBean: "Tek fasulye", otherVoice: "Öteki ses",
+  shutDoors: "Ateşten çizgi", seenTheDay: "Günü belli", footnote: "Dipnot", otherDoor: "Öteki kapı", oneBean: "Tek fasulye", otherVoice: "Öteki ses",
   schoolFire: "Kapalı Kapılar", threeNames: "Günü ve Saati", lastPage: "Yedi Dipnot", twentieth: "Saklanan Köz", aYear: "Sondan Bir Yıl", lullaby: "İkinci Kıta",
   // Clerics
   toll: "Çan", patentCure: "Şişelik derman", untie: "Çöz", wash: "Yıka", lampLit: "Elde fener", shortStraw: "Hadi bakalım",

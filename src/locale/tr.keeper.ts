@@ -31,7 +31,7 @@ export const chat = {
   you: "Sen", ask: { mood: "Nasılsın, idare ediyor musun?", aeris: "Aeris hakkında ne düşünüyorsun?", teach: "Şunu nasıl yaptığını göster", sit: "Yanında biraz otur", book: "Deftere bak" },
   sitTip: "Gecede bir kez. Sana daha çok güvenirler, bir sonraki dövüşte yiyecekleri ilk darbe de boşa gider.",
   sitDone: "Bu gece zaten biriyle oturdun.", teachTip: "{move}. Bunlardan yalnız birini aklında tutabilirsin.", teachHave: "Bunu artık yapabiliyorsun: {move}.", teachWait: "Sana daha çok güvenmesi gerek. Sadakat {n}, gereken {of}.",
-  bye: "Kendi haline bırak",
+  bye: "Kendi hâline bırak",
   friend: { goal: "Yapılacak ne var?", work: "İşler nasıl?", night: "O geceden ne hatırlıyorsun?", kirel: "Kirel hakkında ne düşünüyorsun?", better: "Daha iyisi için neye ihtiyacın var?" },
   stranger: { aeris: "\"Bardağımı ben istemeden getirdi,\" diyor. \"Kendisinin içtiğini görmedim. Sen gördün mü?\"", fear: "Gülüyor, sonra pencereye bakıyor. \"Herkes neyden korkarsa,\" diyor. \"Yalnız, sesi biraz yükseldi.\"" },
   sat: [
@@ -73,7 +73,7 @@ export const originLines: Record<string, C[]> = {
   bridge: [["Sen bundan kötüsünü arabayla geçtin. Öne geç", "Çizmelerini çıkarıp boynuna asıyorsun, kılıcı enine alıyorsun, düşersen kirişlere takılsın diye. Ne yaparsan aynısını yapıyorlar. Karşıya geçince hepsi birden konuşmaya başlıyor. Biri arabaya ne olduğunu soruyor."]],
   toll: [["Onlara bir emir ver", "\"Burada zabit kim?\" diyorsun. Önce birbirlerine, sonra birer birer çizmelerine bakıyorlar. Bir zamanlar nöbetçiymişler. Yerlerine geleceklerin sabaha varması gerekiyormuş, on bir haftadır. Zinciri topluyor, keseleri geri veriyorlar. En yaşlıları nöbeti bırakabilir miyim diye soruyor."], ["Kılıcı masaya koy", "Masanın çoğunu kaplıyor. Kimse bir şey çekmiyor. Kaça çalıştıklarını soruyorsun, sen olsan ne isterdin, onu söylüyorsun. Sonunda epey öfkeleniyorlar, sana değil ama. Keselerini alıp çıkıyorsun. Bu akla o paranın az bile olduğunu düşünüyor gibiler."]],
   campfire: [["Onlara sessiz bir şey çal", "Uzağa gitmesin diye alçaktan çalıyorsun. {other} ateşi beslemeyi bırakıyor, yalnız dinliyor. Sonra kimse güzeldi demiyor. Hepsi birbirine biraz sokulmuş, o kadar."]],
-  shrine: [["Fitili kes, lambayı doldur", "Yağın yanında. Yağın hep yanındadır. Alev dimdik duruyor. Arkanızda göründüğü sürece yolda kimse omzunun üstünden bakmıyor."]],
+  shrine: [["Fitili kes, kandili doldur", "Yağın yanında. Yağın hep yanındadır. Alev dimdik duruyor. Arkanızda göründüğü sürece yolda kimse omzunun üstünden bakmıyor."]],
   mushrooms: [["Bunların ne olduğunu biliyorsun", "Birini kırıp kenarından tadıyorsun. Sonra şapkanı dolduruyorsun. Kuşlar dokunmaz, insanlar da ondan korkar olmuş. Akşama ekipteki her kesik kapanmış. Kimse sana ne biçimde bittiklerini sormuyor."]],
   dTrap: [["Sen bundan kötülerini kurdun", "İyi bir tuzak, acele etmiyorsun. İpi masa ayağının arkasında buluyorsun, sen olsan nereye koyarsan orada. Gümüşler torbaya giriyor. Ekmeğe dokunmuyorsun."]],
   dRunes: [["Lambayı alçakta tut, yandan", "Duvara yandan vuran ışık, önden vuranın göstermediğini gösterir. Cevapların altında daha eski cevaplar var. Hepsi hayır diyor. Soru her seferinde silinip yeniden yazılmış, hep aynı elle."]],

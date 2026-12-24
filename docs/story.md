@@ -197,11 +197,11 @@ way of fighting. None of them knows the truth, but several hold a piece. At nigh
 - **Ithil**, elf, they. Lost their voice as a child and got another one from the dark. It sings in its sleep, in words Ithil does not know. It is the last verse.
 
 **Clerics**
-- **Maud**, human, she. Bell-ringer of Saint Orrin's. She rang the bell for fog, and it called them in. Has not touched a rope since.
+- **Maud**, human, she. Bell-ringer of Saint Orrin's. She rang the bell for fog, and it called them in. Has not touched a rope since. The one stroke a minute from the Barrows is for her: she is the only one of the parish still out in the fog.
 - **Leof**, human, he. Sold false cures from a cart. One of them worked, and he has been frightened of God ever since.
-- **Kelda**, dwarf, she. Midwife. Has brought three hundred people into the world, keeps a string with a knot for each, and unties one when she hears.
+- **Kelda**, dwarf, she. Midwife. Has brought three hundred people into the world, keeps a string with a knot for each, and unties one when she hears. Her daughter's note was not a call for a midwife: the child was born already.
 - **Holga**, half-orc, she. Washed the dead for a living. They talk while she works. She thinks that this is normal. She will not shake hands with Aeris.
-- **Elowen**, elf, she. Blind. Keeps a lamp lit for whoever is behind her on the road. Somebody has been behind her for years.
+- **Elowen**, elf, she. Blind. Keeps a lamp lit for whoever is behind her on the road. Somebody has been behind her for years. He was not hiding from her. He kept his back to her, and watched the road.
 - **Yorick**, human, he. A brother who left his order the night they drew lots over who would go outside. He had marked the straws.
 
 **Rogues**
@@ -209,5 +209,5 @@ way of fighting. None of them knows the truth, but several hold a piece. At nigh
 - **Joss**, human, they. Found a grave in Thornwood with their own name on it, freshly dug, and flowers. Has been running from the date.
 - **Sylvar**, elf, he. A killer with one contract left. The name on it is the keeper's: yours.
 - **Norri**, dwarf, she. Tunnel thief, nine days under a fallen roof with three friends. Came out alone and well fed.
-- **Vola**, half-orc, she. Collected debts for the Red Ledger. Her own is unpaid, and it is not money.
+- **Vola**, half-orc, she. Collected debts for the Red Ledger. Her own is unpaid, and it is not money. The cooper paid on the day. The boy was told nothing, and has been paying it off ever since.
 - **Tamsin**, human, she. Nineteen. Her twin brother walked out into the dark last winter. She leaves a window open for him.

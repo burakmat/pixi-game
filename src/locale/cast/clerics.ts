@@ -23,11 +23,11 @@ export const clerics: Record<string, CastText> = {
     },
     quest: "The bell from Saint Orrin's",
     end: {
-      title: "What was owed to sixty-one",
-      text: "They had slung her from a beam across the passage, and the floor is littered with the finger bones they struck her with. Maud lays her palm against the bronze. \"When somebody dies, you ring,\" she says. \"Nine strokes for a man, six for a woman, three for a child. That lets them go. I came down from the tower and I ran, and nobody was ever rung for.\" There is a rope on the bell already. Maud has stopped in front of it.",
+      title: "One stroke a minute",
+      text: "They had slung her from a beam across the passage, and the floor is littered with the finger bones they struck her with. \"Nine strokes for a man, six for a woman, three for a child,\" says Maud. \"That lets the dead go.\" She has been counting since the foot of the hill. \"That was one a minute. One a minute is for fog.\" There is a thimble on one of the bones, and she knows the thimble. \"I came down from the tower and I ran,\" she says. \"I was the only one still out there. They were ringing for me.\" There is a rope on the bell already.",
       c: [
-        ["Hang the clapper, and stand by her", "She takes hold of the rope. It lasts until evening, and she never loses her place. After the last stroke she puts both arms round the bell to still it, and on the hill there is only wind."],
-        ["Help her bury the bell", "You dig where she points. The clapper she keeps. Twice on the way home she stops to listen, and from that day nothing dead comes near her without her head turning first."],
+        ["Hang the clapper, and stand by her", "She rings for every one of them, by name. That leaves nobody to ring for her. It lasts until evening, and she never loses her place. After the last stroke she puts both arms round the bell to still it, and on the hill there is only wind."],
+        ["Help her bury the bell", "You dig where she points. \"When it stops, they will think that I came in,\" says Maud. The clapper she keeps. Twice on the way home she stops to listen, and from that day nothing dead comes near her without her head turning first."],
       ],
     },
     barks: ["Say that again. This side.", "That was ten o'clock. I do not need to look.", "Who left a rope lying there?", "Fog coming. Keep your voices down.", "Somebody is humming. Stop it, please.", "You can feel a bell through a floor, you know."],
@@ -96,17 +96,17 @@ export const clerics: Record<string, CastText> = {
     quest: "Come when you can, Mother",
     end: {
       title: "The burner's hut",
-      text: "The wolves had the yard, but the door had held, and the shutters are still pegged. Brenna is in the bed with her hair combed and the child in the crook of her arm. Kelda turns back the blanket. For a long time she looks at the cord, which is tied off in two places and cut clean between. \"There was nobody to help her,\" she says. \"And look at that. That is my knot. She did every bit of it right. It was only the cold.\"",
+      text: "The wolves had the yard, but the door had held. The woodbox is empty. Brenna is in the bed with her hair combed and the child in the crook of her arm. Kelda turns back the blanket to see how the cord was tied. There is no cord. It has dried and come away, and it is on the sill in a twist of red wool, put by for somebody to see. \"That takes eight days,\" says Kelda. She has the note out again. \"She had done it all by herself, and done it right. She was not asking for a midwife.\"",
       c: [
-        ["Hold the string for her", "She ties a new knot first, because the child was born and ought to be counted. Then she unties two. It takes until the light goes, and in all that time she does not give you a single order."],
-        ["Tell her that she may leave them in", "\"Then you tie the little one,\" she says, and you do it, badly. Both knots stay on the string. Ever since, when somebody is bleeding, Kelda is beside them before they have called out."],
+        ["Hold the string for her", "\"She caught this one herself,\" says Kelda. She ties a knot all the same, because the child was born and ought to be counted. Then she unties two. It takes until the light goes, and in all that time she does not give you a single order."],
+        ["Tell her that she may leave them in", "\"Then you tie the little one,\" she says. \"I was not here.\" You do it, badly, and both knots stay on the string. Ever since, Kelda is beside people before they have finished calling, and has to be told what for."],
       ],
     },
     barks: ["Sit. Boots off. When did you last eat?", "You came early, I would say. You have the look.", "Boil that cloth, child. Now boil it again.", "No letters before breakfast, thank you.", "Warm hands, your Aeris. She had just come in from the well.", "Three hundred, and they all have your cough."],
     late: ["Eat. Nobody holds a door on an empty stomach.", "I bring them in. I will not stand here and see you out."],
     battle: ["Get behind me, child.", "Breathe! Breathe, I said!", "None of that. Open your eyes."],
     fear: "Kelda is afraid that somebody is calling for her, a long way off, and that she has said, at first light.",
-    epilogue: "Kelda opened a house for mothers on the King's Road, with a red door and too many blankets. The string goes five times round her wrist now. When she is sent for, she puts down whatever is in her hands and goes.",
+    epilogue: "Kelda opened a house for mothers on the King's Road, with a red door and too many blankets. The string goes five times round her wrist now. When she is sent for, she puts down whatever is in her hands and goes. She does not ask what for.",
     lost: "The string was still on Kelda's wrist when she came home. Five grown people sat up all night over it with one candle, and added a knot at the end for her. It is a bad knot. It has held.",
   },
   holga: {
@@ -168,9 +168,9 @@ export const clerics: Record<string, CastText> = {
     quest: "The steps have stopped",
     end: {
       title: "A nail loose in the right heel",
-      text: "He is standing on the stream path with his back against a tree, and there are more dead wolves round him than you fought. There is frost on his shoulders, and it does not melt. He turns his face to the lamp like a man coming in from a field. Elowen walks the forty paces. She puts her hand to his cheek, and then she finds his collar and sets it straight. \"You have got thin,\" she tells him. \"You might have said.\"",
+      text: "He is standing on the stream path with his back to you, and in front of him there are more dead wolves than you fought. The frost on his shoulders does not melt. You hold the lamp low. The old prints are still in the mud, hers and then his, and wherever hers stop, his have turned round. \"He was not hiding his face,\" you tell her. \"He was watching the road.\" Elowen walks the forty paces. She finds his collar, and sets it straight. \"You have got thin,\" she tells him. \"You might have said.\"",
       c: [
-        ["Tell her that he can stop now", "She puts out the lamp with two wet fingers. In the dark there is the click of a nail, and then the sound of someone sitting down. When you strike a light his eyes are shut, and she has his coat round her."],
+        ["Tell her that he can stop now", "She puts out the lamp with two wet fingers. In the dark there is the click of a nail, and then the sound of someone sitting down. When you strike a light his eyes are shut, and she has his coat round her. All the way home she walks last."],
         ["Fill the lamp, and start for home", "She goes in front. After a mile there is a step behind you, and a nail clicks on a stone. Elowen lifts her head. From that night on there is nothing in the dark that she does not hear before you do."],
       ],
     },

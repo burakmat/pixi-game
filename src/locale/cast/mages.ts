@@ -194,7 +194,7 @@ export const mages: Record<string, CastText> = {
     },
     ask: {
       title: "A child calling in Thornwood",
-      text: "\"It would prefer not to discuss this,\" says the voice. Ithil has already filled both sides of the slate. Every dusk, the charcoal burners hear a child in Thornwood, calling for its mother. They have searched for nine nights and there is no child. You turn the slate over. \"I was lost in that wood when I was six. I called for three days, until there was nothing left to call with. They will not find anybody. That is my voice.\"",
+      text: "\"It would prefer not to discuss this,\" says the voice. Ithil has already filled both sides of the slate. Every dusk, the charcoal burners hear a child in Thornwood, calling for its mother. They have searched for nine nights and there is no child. You turn the slate over. \"I was lost in that wood when I was six. I called for three days, until there was nothing left to call with. They will not find anybody. They did not find me.\"",
       c: [
         ["Go with them at dusk", "Ithil breathes out, and there is no sound in it at all. They wrap the slate in the scarf and go to look for their boots."],
         ["Not now", "They wipe the slate clean. When the light goes, you see them out in the yard, facing the trees, with both hands pressed over their ears."],

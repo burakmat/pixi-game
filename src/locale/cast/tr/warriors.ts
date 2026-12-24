@@ -97,7 +97,7 @@ export const warriors: Record<string, CastText> = {
       title: "Çarkın oradan çıkan",
       text: "Krusk vardığında kapıya kama çakılmıştı bile. Kapıyı menteşesinden söktü. On dokuz kişi onun yanından geçip çamura iniyor. En sonda boynu yanık, yaşlı bir kadın var, duruyor. \"Ben ötekindeydim,\" diyor. \"Çarkın oradan çıktım. Tahtaların arasından gördüm seni. Ağlıyordun. Sırtını da kapıya dayamıştın.\"",
       c: [
-        ["O cevap verirken yanında dur", "\"Evet,\" diyor Krusk. \"Ben yaktım. Bendim.\" Kamayı uzatıyor, kadın alıp değirmenin arkına atıyor. Sonra, ıslaktan çıkarılacak kırk çuval var, diyor. Krusk hava kararıp kadının eli görünmez olana kadar taşıyor."],
+        ["O cevap verirken yanında dur", "\"Evet,\" diyor Krusk. \"Ben yaktım. Bendim.\" Kamayı uzatıyor, kadın alıp değirmenin arkına atıyor. Sonra, kırk çuval suda kaldı, çıkarılacak, diyor. Krusk hava kararıp kadının eli görünmez olana kadar taşıyor."],
         ["Onu oradan uzaklaştır", "Nereye götürsen geliyor. Yola varınca duruyor, kamayı kemerinin önüne geçiriyor. İsteyen görsün, sorsun diye."],
       ],
     },
@@ -109,9 +109,9 @@ export const warriors: Record<string, CastText> = {
     lost: "Krusk çatı altını sevmezdi. Onu açıklığa gömdüler, yüzü yola dönük. O gece biri evi dolaştı, her kapıyı eliyle itti, açılıyor mu diye.",
   },
   edmund: {
-    story: "\"Vane,\" diyor, bir an geç, karanlıkta basamak arayan biri gibi. \"Edmund Vane. Memnun oldum efendim.\" Zırhı pek güzel, ama daha geniş biri için yapılmış. Omuzlarına katlanmış bir atkı doldurmuş. Nezaket gösterip lafını etmeyeceğini umuyor.",
+    story: "\"Vane,\" diyor, bir an geç, karanlıkta basamak arayan biri gibi. \"Edmund Vane. Memnun oldum efendim.\" Zırhı pek güzel, ama daha iri biri için yapılmış. Omuzlarına katlanmış bir atkı doldurmuş. Nezaket gösterip lafını etmeyeceğini umuyor.",
     arrive: "\"Çok naziksiniz. Layık olmaya çalışacağım, gerçekten.\"",
-    quirk: "Daha Geniş Birinin Zırhı",
+    quirk: "Daha İri Birinin Zırhı",
     confide: {
       title: "Farz edin ki",
       text: "Edmund bir armayı parlatıyor, arma bir saat önce de tertemizdi. \"Size bir şey sorabilir miyim?\" diyor. \"Farz edin ki iki kardeş, bir yol ağzında birtakım adamlara rastlıyor. Biri kılıcını çekiyor. Öteki bir bakıyor, epey uzakta bir hendekte yatıyor, ortalık da sessizleşmiş. Böyle birine ne denir sizce? İkinci kardeşe yani.\"",
@@ -122,10 +122,10 @@ export const warriors: Record<string, CastText> = {
     },
     ask: {
       title: "Mavi taşlı bir kılıç",
-      text: "Bir süredir yanı başında dikiliyor, işinin hafiflemesini bekliyor. \"Başınıza dert olmayı hiç istemem,\" diyor Edmund. \"Vane Konağı'nın altındaki yol ağzını tutan adamlar bir kılıç satıyormuş. Kabzasının ucunda mavi bir taş var. Edmund Vane'in kılıcı.\" Susuyor. \"Benim yani. İnsanın dönüp alması gerekirdi. İki kere yola çıktım, mil taşına kadar varabildim.\"",
+      text: "Bir süredir yanı başında dikiliyor, işinin hafiflemesini bekliyor. \"Başınıza dert olmayı hiç istemem,\" diyor Edmund. \"Vane Konağı'nın altındaki yol ağzını tutan adamlar bir kılıç satıyormuş. Kabzasının ucunda mavi bir taş var. Edmund Vane'in kılıcı.\" Susuyor. \"Benim yani. İnsanın dönüp alması gerekirdi. İki kere yola çıktım, ancak mil taşına kadar varabildim.\"",
       c: [
         ["Onunla mil taşının ötesine git", "\"Ötesine. Evet. Elbette,\" diyor Edmund. O gece zırhıyla yatıyor, sabaha caymış olmasın diye."],
-        ["Şimdi olmaz", "\"Yok, tabii. Ne düşüncesizim.\" Öyle rahatlıyor ki iki gün gözlerine bakamıyor."],
+        ["Şimdi olmaz", "\"Yok, tabii. Düşüncesizlik ettim.\" Öyle rahatlıyor ki iki gün gözlerine bakamıyor."],
       ],
     },
     quest: "Vane Konağı'nın altındaki yol ağzı",
@@ -188,7 +188,7 @@ export const warriors: Record<string, CastText> = {
       title: "Konuşmanın yarısı",
       text: "Hodur taburesini kuzey kapısının dibine çekmiş, alnını tahtaya dayamış. \"Evet,\" diyor. \"Ayaz. Hayır hanımefendi. Üzgünüm.\" Bir cevap sığacak kadar susuyor. \"Yok, ne zahmeti.\" Sonra seni orada geceliğinle görüyor, kalkıyor, tabureyi sana veriyor.",
       c: [
-        ["Otur, dinle", "Rüzgârı duyuyorsun, bir de Hodur'un ona sabrını. \"Aynı soru,\" diyor, pencere ağarınca. \"Her gece.\" Geldiğinden beri sana ettiği en uzun laf bu."],
+        ["Otur, dinle", "Rüzgârı duyuyorsun, bir de Hodur'un sabrını. \"Aynı soru,\" diyor, pencere ağarınca. \"Her gece.\" Geldiğinden beri sana ettiği en uzun laf bu."],
         ["Sussa ne olur, sor", "Hodur biraz düşünüyor. Gözleri tavana çıkıyor, orada ağır ağır ilerliyor, yatak yatak. \"Yukarı, onlara çıkar,\" diyor."],
       ],
     },

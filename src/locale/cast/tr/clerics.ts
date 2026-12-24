@@ -2,7 +2,7 @@ import type { CastText } from "../types";
 
 export const clerics: Record<string, CastText> = {
   maud: {
-    story: "Sana yan dönmüş oturuyor, ellerini yenlerinin içine sokmuş. \"Bu kulağıma söyle,\" diyor, biraz fazla yüksek sesle. \"Öbürü bitti. Aziz Orrin'de çanı ben çalardım.\" Avluda rüzgâr kuyunun ipini oynatıyor. Kadın kalkıp ipi görmeyeceği bir sandalyeye geçiyor.",
+    story: "Sana yan dönmüş oturuyor, ellerini yenlerinin içine sokmuş. \"Bu kulağıma söyle,\" diyor, biraz fazla yüksek sesle. \"Öbüründe iş yok. Aziz Orrin'de çanı ben çalardım.\" Avluda rüzgâr kuyunun ipini oynatıyor. Kadın kalkıp ipi görmeyeceği bir sandalyeye geçiyor.",
     arrive: "\"Bu evde çan var mı? Yok mu? İyi. Alma da.\"",
     quirk: "Aziz Orrin'in Çancısı",
     confide: {
@@ -23,11 +23,11 @@ export const clerics: Record<string, CastText> = {
     },
     quest: "Aziz Orrin'in çanı",
     end: {
-      title: "Altmış bir kişiye borç",
-      text: "Çanı geçidin üstündeki bir kirişe asmışlar. Vurmak için kullandıkları parmak kemikleri yerlere saçılmış. Maud avucunu tunca dayıyor. \"Biri ölünce çan çalarsın,\" diyor. \"Erkeğe dokuz vuruş, kadına altı, çocuğa üç. Ancak öyle gidebilirler. Ben kuleden indim, kaçtım. Hiçbirine çan çalınmadı.\" Çana ip bağlanmış bile. Maud ipin önünde durmuş.",
+      title: "Dakikada bir",
+      text: "Çanı geçidin üstündeki bir kirişe asmışlar. Vurmak için kullandıkları parmak kemikleri yerlere saçılmış. \"Erkeğe dokuz vuruş, kadına altı, çocuğa üç,\" diyor Maud. \"Ölü ancak öyle gider.\" Tepenin eteğinden beri sayıyormuş. \"Bu dakikada birdi. Dakikada bir, sis içindir.\" Kemiklerden birinde yüksük var, yüksüğü tanıyor. \"Ben kuleden inip kaçtım,\" diyor. \"Dışarıda kalan bir bendim. Bana çalıyorlarmış.\" Çana ip bağlanmış bile.",
       c: [
-        ["Tokmağı as, yanında dur", "İpi tutuyor. Akşama kadar sürüyor, sayıyı bir kez şaşırmıyor. Son vuruştan sonra çana iki koluyla sarılıp susturuyor. Tepede rüzgârdan başka ses kalmıyor."],
-        ["Çanı gömmesine yardım et", "Gösterdiği yeri kazıyorsun. Tokmak onda kalıyor. Dönüşte iki kez durup dinliyor. O günden sonra ona hangi ölü yaklaşsa, Maud'un başı önceden o yana dönüyor."],
+        ["Tokmağı as, yanında dur", "Hepsi için çalıyor, ad ad. Onun için çalacak kimse kalmıyor. Akşama kadar sürüyor, sayıyı bir kez şaşırmıyor. Son vuruştan sonra çana iki koluyla sarılıp susturuyor. Tepede rüzgârdan başka ses yok."],
+        ["Çanı gömmesine yardım et", "Gösterdiği yeri kazıyorsun. \"Ses kesilince içeri girdim sanırlar,\" diyor Maud. Tokmak onda kalıyor. Dönüşte iki kez durup dinliyor. O günden sonra ona hangi ölü yaklaşsa, Maud'un başı önceden o yana dönüyor."],
       ],
     },
     barks: ["Bir daha söyle. Bu tarafa.", "Saat ondu o. Bakmama gerek yok.", "Bu ipi buraya kim bıraktı?", "Sis geliyor. Alçak sesle konuşun.", "Biri mırıldanıyor. Kessin, lütfen.", "Çan sesi döşemeden de gelir, bilesin."],
@@ -45,7 +45,7 @@ export const clerics: Record<string, CastText> = {
       title: "İçinde ne vardı",
       text: "Leof küçük mavi bir şişeyi parlatıyor, dibinde bir parmak kara bir şey kalmış. \"Hendek suyu,\" diyor. \"Bal, tadı pahalı gelsin diye. Lamba isi, o da görünüşü için. Yirmi yıl sattım bunu dostum, bu yolun bir ucundan öbürüne. Bir hıçkırık bile kesmedi. İçim rahattı. Sonra bir tane de bir kadına sattım, kızının nefesi öğleyin durmuştu.\" Şişeyi mumun ışığına tutuyor. \"Saat dörtte kız benden ekmek istedi.\"",
       c: [
-        ["Neden korktuğunu sor", "\"Hesaptan,\" diyor Leof. \"Ömrümde kimseye, dönüp parasını istemeyi düşünmeden bir şey vermedim. O niye versin?\" Taburesini seninkine biraz daha yaklaştırıyor."],
+        ["Neyden korktuğunu sor", "\"Hesaptan,\" diyor Leof. \"Ömrümde kimseye, dönüp parasını istemeyi düşünmeden bir şey vermedim. O niye versin?\" Taburesini seninkine biraz daha yaklaştırıyor."],
         ["Kızın yalnızca uyuduğunu söyle", "\"Buna iyi para verirdim,\" diyor. \"Bir daha söyle, daha ağır. Yok. Yok dostum, ben bu işi fazla iyi bilirim.\""],
       ],
     },
@@ -70,7 +70,7 @@ export const clerics: Record<string, CastText> = {
     late: ["Duaya başladım. Kısa tutuyorum, ayıp olmasın.", "Dostum, ölür de kalkarsam, sakın satma bunu."],
     battle: ["Buyurun dostlar, buyurun.", "Ne olur, bu da tutsun.", "Yok! Ben bunu düzeltirim."],
     fear: "Leof konuşurken onu biri dinliyor diye korkuyor. Onca yıl dinleyen yokmuş diye de korkuyor.",
-    epilogue: "Leof'un bir dört yol ağzında dükkânı var, bal ve temiz sargı bezi satıyor. Kapının üstündeki tabelada, içeridekilerin hiçbiri mucize yaratmaz, yazıyor. Her bahar yeniden boyuyor, bitirince de göğe bakıyor.",
+    epilogue: "Leof'un dört yol ağzında bir dükkânı var, bal ve temiz sargı bezi satıyor. Kapının üstündeki tabelada, içeridekilerin hiçbiri mucize yaratmaz, yazıyor. Her bahar yeniden boyuyor, bitirince de göğe bakıyor.",
     lost: "Leof'un mezarı başında kuyruk oldu, kimse kimseye haber vermemişti. İçlerinde vaktiyle ondan hendek suyu alanlar vardı. Onca yolu, biz zaten biliyorduk, demek için yürümüşlerdi.",
   },
   kelda: {
@@ -87,7 +87,7 @@ export const clerics: Record<string, CastText> = {
     },
     ask: {
       title: "Dört parça kâğıt",
-      text: "Not katlana katlana dağılmış. Kelda dört parçayı masada yan yana getiriyor, başparmaklarıyla bastırıyor. Gelebildiğinde gel, anne, erken başladı. \"Brenna'nın kocası Diken Ormanı'nda kömür yakardı,\" diyor. \"Bu geldiğinde elimde ters gelen bir çocuk vardı, bir de avaz avaz bir yabancı. Gün ağarsın giderim, dedim. Gün ağardı, kar yolu kapatmıştı. Yol açılınca da bir baktım, uğranacak ne çok evim varmış.\"",
+      text: "Not katlana katlana dağılmış. Kelda dört parçayı masada yan yana getiriyor, başparmaklarıyla bastırıyor. Gelebildiğinde gel, anne, erken oldu. \"Brenna'nın kocası Diken Ormanı'nda kömür yakardı,\" diyor. \"Bu geldiğinde elimde ters gelen bir çocuk vardı, bir de avaz avaz bir yabancı. Gün ağarsın giderim, dedim. Gün ağardı, kar yolu kapatmıştı. Yol açılınca da bir baktım, uğranacak ne çok evim varmış.\"",
       c: [
         ["Onunla git", "\"Yünlüyü içine giy,\" diye buyuruyor. \"Önce de ye.\" Ebe çantasını hazırlıyor, eksiksiz, küçük battaniyeye kadar. Kimse bunun lafını etmiyor."],
         ["Şimdi olmaz", "\"Olmaz. Hiç olmadı zaten,\" diyor Kelda, birinin çürük dişine bakmaya gidiyor. Dört parça akşama kadar masada kalıyor, yemeği etrafından yiyorlar."],
@@ -96,17 +96,17 @@ export const clerics: Record<string, CastText> = {
     quest: "Gelebildiğinde gel, anne",
     end: {
       title: "Kömürcünün kulübesi",
-      text: "Avluya kurtlar girmiş, ama kapı dayanmış, kepenkler hâlâ kapalı. Brenna yatakta, saçı taranmış, çocuk kolunun kıvrımında. Kelda battaniyeyi açıyor. Uzun uzun göbek bağına bakıyor. İki yerinden bağlanmış, arası temiz kesilmiş. \"Yardım edeni olmamış,\" diyor. \"Ama şuna bak. Benim düğümüm bu. Hepsini doğru yapmış, bir bir. Soğuktanmış, başka şeyden değil.\"",
+      text: "Avluya kurtlar girmiş, ama kapı dayanmış. Odun sandığı boş. Brenna yatakta, saçı taranmış, çocuk kolunun kıvrımında. Kelda, göbeği nasıl bağlamış diye battaniyeyi açıyor. Göbek düşmüş. Pencerenin önünde, kırmızı yüne sarılmış, birine gösterilsin diye saklanmış. \"Sekiz günde düşer,\" diyor Kelda. Notu yine çıkarmış. \"Tek başına doğurmuş, hepsini de doğru yapmış. Ebe çağırmıyormuş ki.\"",
       c: [
-        ["İpi onun için tut", "Önce yeni bir düğüm atıyor, çünkü çocuk doğdu, sayılması lazım. Sonra iki düğüm çözüyor. Işık gidene kadar sürüyor, bu arada sana tek bir emir vermiyor."],
-        ["İsterse çözmeyebileceğini söyle", "\"Küçüğünkini sen at o zaman,\" diyor. Atıyorsun, kötü oluyor. İki düğüm de ipte kalıyor. O gün bugün, birinin kanı aksa, daha seslenmeden Kelda yanında oluyor."],
+        ["İpi onun için tut", "\"Bu, anasının kendi eline doğdu,\" diyor Kelda. Yine de bir düğüm atıyor, çünkü çocuk doğdu, sayılması lazım. Sonra iki düğüm çözüyor. Işık gidene kadar sürüyor, bu arada sana tek bir emir vermiyor."],
+        ["İsterse çözmeyebileceğini söyle", "\"Küçüğünkini sen at o zaman,\" diyor. \"Ben burada yoktum.\" Atıyorsun, kötü oluyor. İki düğüm de ipte kalıyor. O gün bugün, seslenenin sözü bitmeden Kelda yanında. Ne için çağrıldığını sonra soruyor."],
       ],
     },
-    barks: ["Otur. Çizmeleri çıkar. En son ne zaman yedin?", "Sen erken doğmuşsun. Halinden belli.", "O bezi kaynat yavrum. Şimdi bir daha kaynat.", "Kahvaltıdan önce mektup istemem, sağ ol.", "Aeris'in elleri sıcacık. Oysa kuyudan yeni gelmişti.", "Üç yüz çocuk, hepsi de senin gibi öksürür."],
+    barks: ["Otur. Çizmeleri çıkar. En son ne zaman yedin?", "Sen erken doğmuşsun. Hâlinden belli.", "O bezi kaynat yavrum. Şimdi bir daha kaynat.", "Kahvaltıdan önce mektup istemem, sağ ol.", "Aeris'in elleri sıcacık. Oysa kuyudan yeni gelmişti.", "Üç yüz çocuk, hepsi de senin gibi öksürür."],
     late: ["Ye. Aç karnına kapı tutulmaz.", "Ben dünyaya getiririm. Gidişinizi seyretmem."],
     battle: ["Arkama geç yavrum.", "Nefes al! Nefes al dedim!", "Yok öyle şey. Aç gözünü."],
     fear: "Kelda, uzakta biri onu çağırıyor da o, gün ağarsın, demiş diye korkuyor.",
-    epilogue: "Kelda Kral Yolu'nda anneler için bir ev açtı, kapısı kırmızı, battaniyesi gereğinden çok. İp artık bileğini beş kez dolanıyor. Çağırdıklarında elinde ne varsa bırakıp gidiyor.",
+    epilogue: "Kelda Kral Yolu'nda anneler için bir ev açtı, kapısı kırmızı, battaniyesi gereğinden çok. İp artık bileğini beş kez dolanıyor. Çağırdıklarında elinde ne varsa bırakıp gidiyor. Ne için, diye sormuyor.",
     lost: "Kelda eve döndüğünde ip hâlâ bileğindeydi. Beş koca insan bir mumla sabaha kadar başında oturdu, ucuna onun için bir düğüm ekledi. Kötü bir düğüm. Çözülmedi.",
   },
   holga: {
@@ -151,10 +151,10 @@ export const clerics: Record<string, CastText> = {
     quirk: "Geleni Duyar",
     confide: {
       title: "Basamaktan kırk adım ötede",
-      text: "Gece yarısı, Elowen dışarıda, basamakta lambayı dolduruyor, yağın yükseldiğini anlamak için bir parmağını kenarından içeri sarkıtmış. \"Ben durunca duruyor,\" diyor. \"İşte. Duydun mu? Sağ topuğunda bir çivi gevşek. Baktırsa iyi olur.\" Işığın vardığı yere kadar avlu boş. \"Altı yıldır kırk adımdan fazla yaklaşmadı. Galiba şimdiki halini görmemi istemiyor. Ona bunu nasıl söylesem, bir türlü bulamadım.\"",
+      text: "Gece yarısı, Elowen dışarıda, basamakta lambayı dolduruyor, yağın yükseldiğini anlamak için bir parmağını kenarından içeri sarkıtmış. \"Ben durunca duruyor,\" diyor. \"İşte. Duydun mu? Sağ topuğunda bir çivi gevşek. Baktırsa iyi olur.\" Işığın vardığı yere kadar avlu boş. \"Altı yıldır kırk adımdan fazla yaklaşmadı. Galiba şimdiki hâlini görmemi istemiyor. Ona bunu nasıl söylesem, bir türlü bulamadım.\"",
       c: [
         ["Otur, onunla dinle", "Uzun sürüyor. Sonra avlu kapısının ötesinde deri gıcırdıyor, yorgun bir adam ağırlığını öbür ayağına verince nasıl gıcırdarsa. Elowen basamakta kayıp yer açıyor."],
-        ["Avlu kapısını sürgüleyeyim mi, de", "\"Rahat uyuyacaksan sürgüle,\" diyor. \"Bugüne kadar hiçbir kapıyı yoklamadı.\" Önünü göresin diye lambayı kaldırıyor."],
+        ["Avlu kapısını sürgüleyeyim mi, diye sor", "\"Rahat uyuyacaksan sürgüle,\" diyor. \"Bugüne kadar hiçbir kapıyı yoklamadı.\" Önünü göresin diye lambayı kaldırıyor."],
       ],
     },
     ask: {
@@ -168,9 +168,9 @@ export const clerics: Record<string, CastText> = {
     quest: "Adımlar kesildi",
     end: {
       title: "Sağ topukta gevşek bir çivi",
-      text: "Adam dere yolunda, sırtını bir ağaca vermiş, ayakta duruyor. Etrafındaki ölü kurtlar sizin dövüştüklerinizden fazla. Omuzlarında kırağı var, erimiyor. Tarladan dönen biri gibi yüzünü lambaya çeviriyor. Elowen o kırk adımı yürüyor. Elini adamın yanağına koyuyor, sonra yakasını bulup düzeltiyor. \"Zayıflamışsın,\" diyor. \"Söyleseydin ya.\"",
+      text: "Adam dere yolunda, sırtı size dönük, ayakta duruyor. Önündeki ölü kurtlar sizin dövüştüklerinizden fazla. Omuzlarındaki kırağı erimiyor. Lambayı yere tutuyorsun. Donmuş çamurda ikisinin eski izleri duruyor. Elowen nerede durmuşsa, adam orada geriye dönmüş. \"Yüzünü saklamıyormuş,\" diyorsun. \"Arkanı kolluyormuş.\" Elowen o kırk adımı yürüyor. Yakasını bulup düzeltiyor. \"Zayıflamışsın,\" diyor. \"Söyleseydin ya.\"",
       c: [
-        ["Taren artık durabilir, de", "Lambayı iki ıslak parmağıyla söndürüyor. Karanlıkta bir çivi tıkırdıyor, sonra birinin oturduğu duyuluyor. Işığı yaktığında adamın gözleri kapalı, paltosu Elowen'in omuzlarında."],
+        ["Taren artık durabilir, de", "Lambayı iki ıslak parmağıyla söndürüyor. Karanlıkta bir çivi tıkırdıyor, sonra birinin oturduğu duyuluyor. Işığı yaktığında adamın gözleri kapalı, paltosu Elowen'in omuzlarında. Dönüşte en arkadan Elowen yürüyor."],
         ["Lambayı doldur, eve dön", "Elowen önden gidiyor. Bir mil sonra arkanızda bir adım, taşa değen bir çivi. Elowen başını kaldırıyor. O geceden sonra karanlıkta ne varsa senden önce o duyuyor."],
       ],
     },

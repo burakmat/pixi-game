@@ -167,10 +167,10 @@ export const rogues: Record<string, CastText> = {
     quest: "Surety for a cooper's debt",
     end: {
       title: "What it comes to",
-      text: "The one who signs the receipts is sitting in the road beside an empty crossbow. \"You said a month,\" he tells Vola. \"I had a stick, and I cut the days in it. They saw I could count, so they gave me the book.\" Vola holds out her purse, the whole of it. Perrin does not take it. \"What do you think it comes to?\" he asks her. He sounds as though he would like to know.",
+      text: "The one who signs the receipts is sitting in the road beside an empty crossbow. \"You said a month, if he paid,\" he tells Vola. \"So he had not paid.\" He holds his book up to her. It begins with the cooper's debt, in a child's figures, and the debt goes down, toll by toll, until the hand is a man's. \"Two more winters,\" says Perrin. \"Then I can go home, and he need not be ashamed to see me.\" Vola has read it to the last line. She goes on looking at the last line.",
       c: [
-        ["Take him to the cooper's door", "\"Your surety,\" says Vola. \"Returned.\" The old man gets hold of his son's sleeve and does not let go of it. She waits on the step to hear the charge. After a time somebody asks her in out of the cold, and she goes."],
-        ["Let Perrin name his terms", "\"Owe it,\" says Perrin. He writes her a receipt with the sum left blank, and walks away up the road. She carries it in the empty strap, and touches it before she draws."],
+        ["Stand by her while she tells him", "\"He paid on the day,\" says Vola. \"Every copper. You were not there to give back.\" Perrin shuts the book, very carefully. At the cooper's door the old man gets hold of his son's sleeve and does not let go of it. Vola waits on the step to hear the charge. After a time somebody asks her in out of the cold, and she goes."],
+        ["Let her pay what is left", "She counts it out on the road, to the last copper, and Perrin writes her a receipt and makes for home, quickly, like a boy let out of school. \"His father will tell him before he has his boots off,\" says Vola. \"I could have.\" She carries the receipt in the empty strap, and touches it before she draws."],
       ],
     },
     barks: ["You gave me the bigger bowl. What is it for?", "The till is two coppers out. I will find them.", "The farms in the Vale left tidy books. All paid up.", "Never shake on a thing with a child in it.", "I sat in your chair an hour. I left a copper.", "Everybody pays. I used to say that as a threat."],

@@ -2,7 +2,7 @@
 type Job = [string, string];
 export const jobs: Record<string, Job[]> = {
   marsh: [
-    ["Goblinler çaldıklarını yemeyi bırakmış. Her akşam kampın arkasındaki çukura taşıyor, elleri boş dönüyorlar.", "Çukur ekmek doluydu, hiçbir şey dokunmamıştı. Goblinlere sofrada bir yer boş bırakmaları söylenmiş."],
+    ["Goblinler çaldıklarını yemeyi bırakmış. Her akşam kampın arkasındaki çukura taşıyor, elleri boş dönüyorlar.", "Çukur ekmek doluydu, hiçbir şey dokunmamıştı. Goblinlere sofrada birine yer ayırmaları söylenmiş."],
     ["Low Sallow'da arpa hâlâ tarlada, karın altında, kapkara. Ambarda goblinler var. Evde kimse yok.", "Goblinler ambardan çıktı. Evin kapısında arabacıya bir not vardı, süt için. Pazartesiden sonra yok, yazıyordu."],
     ["Buzun altında ışıklar görmüşler, sıra sıra, kuzeye gidiyormuş. Goblinler peşlerine takılmaya başlamış.", "Bataklık gazıydı, diyorlar. Hepsi söylüyor, birbiri ardına, sen sormadan."],
     ["Salcı geçen kış çıkıp gittiğinden beri sal bağlı duruyor. Bu kıyıdaki çanı çal, karşıdan hâlâ biri cevap verir.", "İp goblinlerin elindeymiş. Çanı bu açıklıyor. Çoğu geceninkini."],
@@ -82,9 +82,9 @@ export const aim: Record<string, string[]> = {
   "tale:sylvar": ["Parayı biri almış, ötekilere o ödüyor.", "Parayı alan"],
   "tale:vola": ["Defteri tutan Perrin. Ötekiler yalnız parayı taşıyor.", "Perrin"],
   "tale:edmund": ["Bir zamanlar durmadığı yerde duracak. Yanında durun."],
-  "tale:vaelis": ["Geçit kapanacak, menteşeler eski. Kapanana kadar tutun."],
-  "tale:elowen": ["Adımlar az ileride kesilmiş. O oraya varana kadar kurtları uzak tutun."],
-  "tale:krusk": ["Tavan arasında on dokuz kişi uyuyor. Kapı yanmamalı.", "Değirmenin kapısı", "Değirmenin kapısı dayanmalı"],
+  "tale:vaelis": ["Kapı kapanacak, menteşeler eski. Kapanana kadar tutun."],
+  "tale:elowen": ["Adımlar az ileride kesilmiş. Elowen oraya varana kadar kurtları uzak tutun."],
+  "tale:krusk": ["Çatı arasında on dokuz kişi uyuyor. Kapı yanmamalı.", "Değirmenin kapısı", "Değirmenin kapısı dayanmalı"],
   "tale:torga": ["Bir mezarın üstünde yalnız tahta var. Ona yaklaşmasınlar.", "Duvar dibindeki mezar", "Tahtalar dayanmalı"],
   "tale:leof": ["Kızı ipiyle birlikte getirmişler. Yaşaması lazım.", "Kız", "Kız yaşamalı"],
   "tale:norri": ["Osk, Dree ve Bettan kenara çekilemez.", "Osk, Dree ve Bettan", "Üçüne hiçbir şey değmemeli"],
