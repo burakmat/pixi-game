@@ -4,7 +4,7 @@ import { originOf, others } from "./keeper";
 import { paired } from "./people";
 import { pick } from "./rng";
 import { isRaised } from "./story";
-import type { Adventurer, Game, Pending } from "./types";
+import type { Adventurer, Game, Pending, Slot } from "./types";
 
 const marked = (a: Adventurer, how: "scar" | "deed") => a.traits.some((t) => TRAITS[t]?.earned === how);
 const partner = (g: Game, a: Adventurer) => others(g).find((b) => paired(a, b) && !b.questId);
@@ -24,7 +24,8 @@ const FITS: Record<PleaId, (g: Game, a: Adventurer) => boolean> = {
 /** Now and then somebody who has earned it asks for something that only you can give them. Once each, and nobody asks twice. */
 export function petition(g: Game): Extract<Pending, { t: "event" }> | undefined {
   if (g.day < PLEA.from || g.day > PLEA.to || g.day < (g.flags.plea ?? -99) + PLEA.every) return undefined;
-  const may = others(g).filter((a) => !a.questId && !a.word && a.quests >= PLEA.quests && a.loyalty >= PLEA.loyalty && a.corruption < 100 && !isRaised(a));
+  // Hodur does not make speeches.
+  const may = others(g).filter((a) => !a.questId && !a.word && a.quests >= PLEA.quests && a.loyalty >= PLEA.loyalty && a.corruption < 100 && !isRaised(a) && a.cast !== "hodur");
   const open = PLEA_IDS.filter((k) => !g.seen.includes(pleaEvent(k)) && may.some((a) => FITS[k](g, a)));
   const own = open.filter((k) => PLEA_IDS.indexOf(k) < OWN_FIRST);
   if (!open.length) return undefined;
@@ -35,6 +36,8 @@ export function petition(g: Game): Extract<Pending, { t: "event" }> | undefined 
   return { t: "event", event: pleaEvent(k), hero: hero.id, other: k === "beside" ? partner(g, hero)!.id : undefined };
 }
 export const gave = (a: Adventurer, k: PleaId) => a.word?.k === k && a.word.yes;
+/** Nor does anybody else carry it before then. */
+export const keptBy = (a: Adventurer, slot: Slot) => slot === "weapon" && gave(a, "blade") && !!a.gear.weapon?.named;
 /** What you said would go into the ground with them does. */
 export function buryWith(a: Adventurer) {
   if (gave(a, "blade") && a.gear.weapon?.named) delete a.gear.weapon;

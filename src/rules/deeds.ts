@@ -27,7 +27,7 @@ const REST = 3;
 export function known(g: Game, all: { a: Adventurer; down: boolean; seen?: Seen }[], win: boolean): { who: string; trait: string } | undefined {
   for (const { a, down } of all) {
     if (!down || isKeeper(a) || have(a, "scar") || !chance(g, SCAR)) continue;
-    const trait = pick(g, ["oneEye", "badHand", "cough", ...(a.race === "dwarf" || a.traits.includes("slow") ? [] : ["limp"])]);
+    const trait = pick(g, ["badHand", "cough", ...(a.cast === "elowen" ? [] : ["oneEye"]), ...(a.race === "dwarf" || a.traits.includes("slow") ? [] : ["limp"])]);
     a.traits.push(trait);
     return { who: a.name, trait };
   }

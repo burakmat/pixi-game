@@ -12,7 +12,7 @@ import { story, storyEvents } from "./tr.story";
 import { world } from "./tr.world";
 import { weave } from "./weave";
 import { companyEvents, companyFate, companyTalk, outside, ring, staff } from "./tr.company";
-import { agent, beacons, door, drink, guildEvents, led, outcome, tree, trophy, ui as guildUi, way, heard, passed, plea } from "./tr.guild";
+import { agent, beacons, door, drink, guildEvents, led, outcome, tree, trophy, ui as guildUi, way, heard, passed, plea, became } from "./tr.guild";
 import { houseEvents, mood, path, vow } from "./tr.house";
 
 const cast: Record<string, CastText> = { ...warriors, ...mages, ...clerics, ...rogues };
@@ -68,7 +68,7 @@ export const tr = {
     ...guildUi,
     hpTip: "Evde günde yaklaşık %{n} iyileşir.", xpTip: "Sonraki seviyeye {n} kaldı.", xpTop: "Öğrenecek bir şeyi kalmadı.",
     health: "Can", experience: "Tecrübe", loyalty: "Sadakat", corruption: "Karanlık", lv: "Seviye {n}", abilities: "Yetenekler", points: "{n} puan", raise: "Artır: {stat}", gear: "Donanım", emptySlot: "Boş: {slot}", takeOff: "Çıkar", nothingFits: "Sandıkta uyan bir şey yok.",
-    skills: "Beceriler", pickPath: "Mesleği burada ikiye ayrılıyor. Hangi yola girerse orada kalır.", master: "{n}. seviyede: {what}", daysLeft: "{n} gün", knackAt: "Kendi puanı {n} olunca", knackNow: "Kendi puanı: {n}", suits: { more: "Oradakilere %{n} fazla hasar", owed: "Bunu bekliyordu", way: "Başka bir giriş: {way}" }, lastForm: ["{move} artık seninkilerin hepsine, canlarının %10'u kadar kalkan da verir.", "{move} %{n} güçlenir, üstüne {who'in} canının %10'u gider.", "{move} {who'i} bir de Bilenmiş yapar, karşılığında canının %10'u gider."], canDo: "{who}, {why}. {cost}", cost: { wound: "Canının %{n} kadarına mal olur.", corruption: "Karanlığı {n} artar.", loyalty: "Sadakati {n} azalır.", days: "Bir gün sürer.", rep: "{n} nam kaybettirir." }, pickStill: "Bu, türkün yakılmadan önce de sende vardı. Hangisiydi, sen söyle.", pickDeep: "Bunu bin kere yaptı. Neye dönüşeceğini sen söyle. Öyle kalır.", pickSkill: "Birini seç. Öteki temelli gider.", friends: "Dostlar", noFriends: "Henüz yakını yok. Birlikte işe gönder.", sworn: "Yanındaki", friend: "Dost", know: "Isınıyorlar", sideBySide: "{a} ile {b} yan yana", beside: "{a} ile {b} dün gece ateşin aynı yanına oturdu. Kimse yer göstermemişti.", swornTip: "İkisi de oradaysa %8 fazla hasar verir, yedikleri darbe %4 hafifler. Dövüşte bir kez, biri öldürücü darbeyi ötekinin yerine alır. Bir kez de, ötekinden en çok iki adım uzaktaki birini bitirecekse, birlikte vururlar. Biri düşerse öteki iki tur %30 daha çok hasar verir.", friendTip: "Birini bir şey öldürürse, öteki onun peşine Bilenmiş gider.", knowTip: "Henüz dost değiller.",
+    skills: "Beceriler", pickPath: "Mesleği burada ikiye ayrılıyor. Hangi yola girerse orada kalır.", master: "{n}. seviyede: {what}", daysLeft: "{n} gün", knackAt: "Kendi puanı {n} olunca", knackNow: "Kendi puanı: {n}", suits: { more: "Oradakilere %{n} fazla hasar", owed: "Bunu bekliyordu", way: "Başka bir giriş: {way}" }, lastForm: ["{move} artık seninkilerin hepsine, canlarının %10'u kadar kalkan da verir.", "{move} %{n} güçlenir, üstüne {who'in} canının %10'u gider.", "{move} {who'i} bir de Bilenmiş yapar, karşılığında canının %10'u gider."], canDo: "{who}, {why}. {cost}", cost: { wound: "Canının %{n} kadarına mal olur.", corruption: "Karanlığı {n} artar.", loyalty: "Sadakati {n} azalır.", days: "Bir gün sürer.", rep: "{n} nam kaybettirir." }, pickStill: "Bu, türkün yakılmadan önce de sende vardı. Hangisiydi, sen söyle.", pickDeep: "Bunu bin kere yaptı. Neye dönüşeceğini sen söyle. Öyle kalır.", pickSkill: "Birini seç. Öteki temelli gider.", friends: "Dostlar", noFriends: "Henüz yakını yok. Birlikte işe gönder.", sworn: "Yanındaki", friend: "Dost", sideBySide: "{a} ile {b} yan yana", beside: "{a} ile {b} dün gece ateşin aynı yanına oturdu. Kimse yer göstermemişti.", swornTip: "İkisi de oradaysa %8 fazla hasar verir, yedikleri darbe %4 hafifler. Dövüşte bir kez, biri öldürücü darbeyi ötekinin yerine alır. Bir kez de, ötekinden en çok iki adım uzaktaki birini bitirecekse, birlikte vururlar. Biri düşerse öteki iki tur %30 daha çok hasar verir.", friendTip: "Birini bir şey öldürürse, öteki onun peşine Bilenmiş gider.",
     
     cleanse: "Yakıp çıkar", cleanseTip: "Bir kor harca, karanlığı {n} azalt.", dismiss: "Yol ver", dismissSure: "Vedalaşılsın mı?",
     stashText: "Donanımı herkese kendi sayfasında verirsin.", stashEmpty: "Boş. İşler, inişler ve demirci doldurur.", sellFor: "Sat, {n}", noFallen: "Henüz kimse. Böyle kalsın.", isHollow: "Dışarıda, kendi yüzüyle geziyor", didLeave: "{day}. gün gitti", atRest: "Huzura kavuştu", didFall: "{region}, {day}. gün",
@@ -132,7 +132,7 @@ export const tr = {
   },
   path, vow, mood,
   aim, hills, jobs, staff, companyTalk, companyFate, outside, ring,
-  tree, trophy, agent, beacons, way, led, plea,
+  tree, trophy, agent, beacons, way, led, plea, became,
   outcome: {
     deed: "{name'i} artık bununla anacaklar: {trait}.", scar: "{name'in} üstünde kalacak bir şey var: {trait}.",
     named: "{name'in} silahının artık bir adı var: {thing}.", fee: "Bedeli ödendi: {n} altın.", takeOne: "Birini al. Öteki ikisi Mavren'e gider.", ...outcome,

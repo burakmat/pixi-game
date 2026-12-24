@@ -21,7 +21,7 @@ import { kindOf, SLOTS, STATS, type Adventurer, type Game, type Item } from "../
 import { story } from "./Hire";
 import { Bar, Button, Doll, face, first, Gifts, hpLeft, Icon, ItemIcon, itemName, ItemText, KnackText, MoveText, Panel, PathText, Portrait, SkillText, Tip, trade, Trait, useKeys, what } from "./ui";
 import { PLEAS } from "../content/pleas";
-import { gave } from "../rules/pleas";
+import { gave, keptBy } from "../rules/pleas";
 import { modLines, moveName, moveTurn, wordOf } from "./say";
 
 type Side = "who" | "kit";
@@ -80,8 +80,8 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
   const away = !!a.questId;
   const you = isKeeper(a);
   const tier = openSkillTier(a);
-  const bonds = g.roster.filter((b) => b.id !== a.id).map((b) => ({ b, n: bondOf(g, a.id, b.id) })).filter((x) => x.n >= 10 || paired(a, x.b)).sort((x, y) => +paired(a, y.b) - +paired(a, x.b) || y.n - x.n).slice(0, 4);
-  const fits = (i: Item) => !!slot && ITEMS[i.base].slot === kindOf(slot) && canWear(a, i);
+  const bonds = g.roster.filter((b) => b.id !== a.id).map((b) => ({ b, n: bondOf(g, a.id, b.id) })).filter((x) => x.n >= BOND_FRIEND || paired(a, x.b)).sort((x, y) => +paired(a, y.b) - +paired(a, x.b) || y.n - x.n).slice(0, 4);
+  const fits = (i: Item) => !!slot && !keptBy(a, slot) && ITEMS[i.base].slot === kindOf(slot) && canWear(a, i);
   const yard = g.rooms.yard > 0;
   const full = !mayTrain(a);
   const room = !full && (!!a.train || inYard(g).length < TRAINING.places);
@@ -110,7 +110,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
           <div className="cols">
             <section>
           <h4>{t("ui.friends")}</h4>
-          {bonds.length ? <ul className="bonds">{bonds.map(({ b, n }) => <li key={b.id}><Tip content={paired(a, b) ? t("ui.swornTip") : n >= BOND_FRIEND ? t("ui.friendTip") : t("ui.knowTip")}><span tabIndex={0}><Portrait a={face(b)} size={2.4} /><b>{first(b.name)}</b><small>{paired(a, b) ? t("ui.sworn") : n >= BOND_FRIEND ? t("ui.friend") : t("ui.know")}</small></span></Tip></li>)}</ul> : <p className="meta">{t("ui.noFriends")}</p>}
+          {bonds.length ? <ul className="bonds">{bonds.map(({ b }) => <li key={b.id}><Tip content={t(paired(a, b) ? "ui.swornTip" : "ui.friendTip")}><span tabIndex={0}><Portrait a={face(b)} size={2.4} /><b>{first(b.name)}</b><small>{t(paired(a, b) ? "ui.sworn" : "ui.friend")}</small></span></Tip></li>)}</ul> : <p className="meta">{t("ui.noFriends")}</p>}
             </section>
             <section>
           <div className="row">
@@ -158,7 +158,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
           </div>
           {slot && (
             <div className="picker">
-              {a.gear[slot] && <button type="button" className="link" onClick={() => act((x) => unequip(x, a.id, slot)) && play("equip")}>{t("ui.takeOff")}</button>}
+              {a.gear[slot] && !keptBy(a, slot) && <button type="button" className="link" onClick={() => act((x) => unequip(x, a.id, slot)) && play("equip")}>{t("ui.takeOff")}</button>}
               {g.stash.filter(fits).map((i) => <Tip key={i.uid} content={<ItemText i={i} vs={a.gear[slot]} />}><button type="button" aria-label={itemName(i)} onClick={() => { if (act((x) => equip(x, a.id, i.uid, slot))) play("equip"); setSlot(undefined); }}><ItemIcon i={i} size={3} /></button></Tip>)}
               {!g.stash.some(fits) && <small>{t("ui.nothingFits")}</small>}
             </div>

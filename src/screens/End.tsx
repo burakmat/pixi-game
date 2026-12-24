@@ -5,7 +5,7 @@ import { raw, t } from "../locale";
 import { COMPANY } from "../content/company";
 import { STAFF_IDS } from "../content/staff";
 import { rankOf } from "../rules/company";
-import { keeperOf } from "../rules/keeper";
+import { keeperOf, originOf } from "../rules/keeper";
 import { isKeeper } from "../rules/people";
 import type { Adventurer, Game } from "../rules/types";
 import { Chronicle } from "./Book";
@@ -13,7 +13,9 @@ import { useVigil } from "./Tale";
 import { pastGuilds } from "../rules/save";
 import { Grave } from "../scenes/reveal";
 import { stage } from "../scenes/stage";
-import { echoes } from "./say";
+import { askedOf } from "../rules/became";
+import { cameBack } from "../rules/pleas";
+import { becameOf, echoes } from "./say";
 import { Button, first, Portrait, useKeys } from "./ui";
 
 const ENDINGS = ["given", "risen", "shared", "loosed"] as const;
@@ -26,6 +28,19 @@ const fate = (g: Game, a: Adventurer, alive: boolean, i = 0) => {
   if (a.cast) return t(`cast.${a.cast}.${alive ? "epilogue" : "lost"}`);
   return t(alive ? "story.fate.lived" : "story.fate.died");
 };
+
+/** And what of it was your doing. Of a night that was lost there is nobody left to tell that about the living. */
+function Fate({ g, a, alive, dead, i }: { g: Game; a: Adventurer; alive: boolean; dead?: boolean; i?: number }) {
+  const { n, yes } = askedOf(g);
+  const made = isKeeper(a) ? (g.over!.win ? [t(`became.house.${originOf(g)}`), n > 0 && t(yes ? "became.asked" : "became.refused", { n, yes })].filter(Boolean).join(" ") : "") : dead || g.over!.win ? becameOf(g, a, !dead) : "";
+  const own = !!a.cast || isKeeper(a) || g.over!.reason === "ruin" || g.hollows.some((h) => h.id === a.id);
+  return (
+    <li className={dead ? "dead" : undefined}>
+      <Portrait a={a} turned={!!dead && g.hollows.some((h) => h.id === a.id)} size={5} />
+      <div><b>{a.name}</b>{(own || !made) && <p className="prose">{fate(g, a, alive, i)}</p>}{made && <p className={`prose ${own ? "made" : ""}`}>{made}</p>}</div>
+    </li>
+  );
+}
 
 /** The Vale again, as the last night left it. Then the people, one by one. */
 export function End() {
@@ -69,10 +84,11 @@ export function End() {
         {page === "chronicle" ? <Chronicle g={g} /> : (
           <ul className="fates">
             {STAFF_IDS.filter((id) => rankOf(g, id)).map((id) => <li key={id}><Portrait a={COMPANY[id]} size={5} /><div><b>{COMPANY[id].name}</b><p className="prose">{friend(id)}</p></div></li>)}
-            {g.roster.filter((a) => !isKeeper(a)).map((a, i) => <li key={a.id}><Portrait a={a} size={5} /><div><b>{a.name}</b><p className="prose">{fate(g, a, over.win, i)}</p></div></li>)}
-            {gone.map((a) => <li key={a.id} className="dead"><Portrait a={a} turned={g.hollows.some((h) => h.id === a.id)} size={5} /><div><b>{a.name}</b><p className="prose">{fate(g, a, false)}</p></div></li>)}
+            {g.roster.filter((a) => !isKeeper(a)).map((a, i) => <Fate key={a.id} g={g} a={a} alive={over.win} i={i} />)}
+            {over.reason !== "ruin" && cameBack(g).map((a) => <Fate key={a.id} g={g} a={a} alive={over.win} />)}
+            {gone.map((a) => <Fate key={a.id} g={g} a={a} alive={false} dead />)}
             {/* You come last, whatever became of you. */}
-            {[keeperOf(g)].map((a) => <li key={a.id}><Portrait a={a} size={5} /><div><b>{a.name}</b><p className="prose">{fate(g, a, over.win)}</p></div></li>)}
+            <Fate g={g} a={keeperOf(g)} alive={over.win} />
           </ul>
         )}
         {page === "after" && unseen.length > 0 && <div className="unseen">{unseen.map((k) => <p key={k} className="prose">{t(`story.unseen.${k}`)}</p>)}</div>}

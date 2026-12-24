@@ -8,6 +8,7 @@ import { MOVES } from "../src/content/moves";
 import { ORIGINS } from "../src/pixel/face";
 import { HEARD_BY } from "../src/content/heard";
 import { PLEA_IDS, PLEAS } from "../src/content/pleas";
+import { GRAVE, WALKS } from "../src/rules/became";
 import { ENTRY } from "../src/content/entries";
 import { KNACKS } from "../src/content/knacks";
 import { KEEPS } from "../src/content/keeper";
@@ -99,6 +100,9 @@ describe("text", () => {
     ["standing", "standingTip"].forEach((k) => expect(list(`ui.${k}`).length).toBe(4));
     [...HEARD_BY, "hollow", "ring"].forEach((k) => has(`heard.line.${k}`));
     ["heard.board.after", "heard.board.round", "heard.board.hollow", "heard.smart.after", "heard.smart.round", "passed.board", "passed.line", "passed.asks", "passed.back"].forEach(has);
+    PLEA_IDS.forEach((k) => [0, 1].forEach((i) => has(`became.word.${k}.${i}`)));
+    Object.keys(TRAITS).filter((k) => ["deed", "scar"].includes(TRAITS[k].earned ?? "")).forEach((k) => has(`became.mark.${k}`));
+    [...GRAVE.map((k) => `grave.${k}`), ...WALKS.map((k) => `walks.${k}`), ...ORIGINS.map((k) => `house.${k}`), "alone.0", "alone.1", "both.0", "both.1", "both.2", "left", "raised", "unsettled", "handed", "blade.0", "blade.1", "asked", "refused"].forEach((k) => has(`became.${k}`));
     PLEA_IDS.forEach((k) => PLEAS[k].forEach((m, i) => { has(`plea.mark.${k}.${i}`); expect(modLines(m).length, k).toBe(Object.keys(m).length); }));
     PROMISE_IDS.forEach((k) => has(`vow.${k}`));
     ["more", "owed", "way"].forEach((k) => has(`ui.suits.${k}`));

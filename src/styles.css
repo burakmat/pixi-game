@@ -762,6 +762,7 @@ kbd { font: 700 .92rem/1.5rem var(--ui); min-width: 1.5rem; padding: 0 .35rem; t
 .fates .portrait { background: #3a2c34; }
 .fates b { font: 400 1.6rem/1 var(--display); }
 .fates .prose { font-size: 1.2rem; }
+.fates .made { font-style: italic; opacity: .85; margin-top: .2rem; }
 .fates .dead .portrait { filter: grayscale(.8); }
 .question { grid-template-columns: 1.5fr 1fr; }
 .question h3 { font: 400 2.3rem/1.05 var(--display); margin-bottom: .8rem; }

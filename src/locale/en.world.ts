@@ -87,7 +87,7 @@ export const world = {
     yard: ["Training yard", ["No training yet.", "Anyone at home gains a little experience. Three can train one thing each.", "Anyone at home gains experience. Three can train one thing each.", "Anyone at home gains a lot of experience. Three can train one thing each."]],
     bar: ["The bar", ["Three strangers looking for work.", "Four strangers, better ones. People like it here more.", "Seasoned strangers. People like it here a lot.", "The best in the land come here for work."]],
     forge: ["Forge", ["No smith yet.", "Buy gear. Temper it to Honest.", "Better stock. Temper to Fine.", "The best stock. Temper to Masterwork."]],
-    shrine: ["Shrine", ["Corruption fades by 1 a day at home.", "Corruption fades by 3 a day at home.", "Corruption fades by 5 a day at home.", "Corruption fades by 7 a day at home."]],
+    shrine: ["Shrine", ["Corruption grows by 1 a day.", "Corruption fades by 2 a day at home.", "Corruption fades by 5 a day at home.", "Corruption fades by 8 a day at home."]],
     tower: ["Watchtower", ["Threat spreads at its own pace.", "Threat spreads 14% slower.", "Threat spreads 28% slower. One more quest on the board.", "Threat spreads 42% slower. One more quest on the board."]],
   },
   bark: {

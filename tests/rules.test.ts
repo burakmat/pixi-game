@@ -14,6 +14,7 @@ import { PRIZES } from "../src/content/powers";
 import { fame, heardOf } from "../src/rules/heard";
 import { PLEA_IDS, PLEA, pleaEvent, type PleaId } from "../src/content/pleas";
 import { petition } from "../src/rules/pleas";
+import { became } from "../src/rules/became";
 import { grown, withThem } from "../src/rules/passed";
 import { STAFF_IDS, TAPROOM } from "../src/content/staff";
 import { BEACONS, night, REP_LEVELS, TRAINING, TROPHY } from "../src/content/guild";
@@ -22,7 +23,7 @@ import { promise, settle } from "../src/rules/promises";
 import { answer, isOpen, light } from "../src/rules/story";
 import { canEndDay, endDay, finishBattle, newGame, payroll, send, sitWith, threatPerDay } from "../src/rules/days";
 import { askCost, asks, castEvent, choiceOpen, opener, partyOf, resolveEvent } from "../src/rules/events";
-import { askingPrice, cleanse, saleValue, shopPrice, dismiss, equip, hire, turnHollow } from "../src/rules/guild";
+import { askingPrice, cleanse, saleValue, shopPrice, dismiss, equip, hire, turnHollow, unequip } from "../src/rules/guild";
 import { makeAdventurer, BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, ownMods, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
 import { bossQuest, makeItem, makeQuest, partyLimit, raiseHills, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
@@ -471,9 +472,9 @@ describe("story", () => {
 
 describe("days", () => {
   it("tells you who died, and what is done with what they carried", () => {
-    const g = playGame(5000, "true", 1, 24);
+    const g = playGame(5000, "true", 1, 21);
     const others = g.roster.filter((a) => a.id !== KEEPER);
-    const [dead, friend] = [others.find((a) => a.cast)!, others.find((a) => !a.questId && a.id !== others.find((x) => x.cast)!.id)!];
+    const [dead, friend] = [others.find((a) => a.cast)!, others.find((a) => a.id !== others.find((x) => x.cast)!.id)!];
     dead.cls = friend.cls;
     g.pending = [];
     g.active = [];
@@ -1364,6 +1365,39 @@ describe("what your people ask of you", () => {
       expect(g.fallen.some((f) => f.who.id === a.id && f.cause === "battle"), k).toBe(true);
       if (named) expect(g.stash.some((i) => i.uid === named)).toBe(false);
     }
+  });
+  it("and is not theirs to be parted from, whatever becomes of them", () => {
+    const { g, a } = asking("blade");
+    resolveEvent(g, 0);
+    const uid = a.gear.weapon!.uid;
+    expect([unequip(g, a.id, "weapon"), a.gear.weapon!.uid]).toEqual([false, uid]);
+    turnHollow(g, a);
+    const q = makeQuest(g, "wood", "hollow", { hollowId: a.id });
+    q.party = [others(g)[0].id];
+    g.active = [q];
+    g.pending = [{ t: "battle", questId: q.id }];
+    const b = startBattle(setupFor(g, q, partyOf(g, q)));
+    b.over = "win";
+    expect(became(g, a, false)).toEqual([]);
+    finishBattle(g, q.id, b);
+    expect([g.hollows.length, g.stash.some((i) => i.uid === uid)]).toEqual([0, false]);
+    expect(became(g, a, false).map((x) => x.k)).toEqual(["grave.blade0"]);
+  });
+  it("is what is said of them afterwards, and never more than two things", () => {
+    const g = fresh(4);
+    const [a, b] = others(g);
+    [a.beside, b.beside] = [b.id, a.id];
+    a.word = { k: "beside", yes: true, day: 20 };
+    a.traits.push("limp", "held");
+    a.learned = "strike";
+    expect(became(g, a, true).map((x) => x.k)).toEqual(["word.beside.0", "handed"]);
+    expect(became(g, b, true).map((x) => x.k)).toEqual([]);
+    g.roster = g.roster.filter((x) => x !== a);
+    g.fallen.push({ who: a, day: 30, cause: "battle" });
+    expect(became(g, a, false)).toEqual([{ k: "grave.beside0", other: b.name }]);
+    expect(became(g, b, true)[0].k).toBe("left");
+    g.over = { win: false, reason: "siege", day: 78 };
+    expect(became(g, a, false)).toEqual([]);
   });
   it("and nobody who was sent on has learned everything twice", () => {
     const g = fresh();

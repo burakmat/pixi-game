@@ -4,7 +4,7 @@ import { ROOMS } from "../content/world";
 import { AGENT, NODE, REP_LEVELS } from "../content/guild";
 import type { KeepId } from "../content/keeper";
 import { keeperOf, originOf, others } from "./keeper";
-import { gave } from "./pleas";
+import { gave, keptBy } from "./pleas";
 import { guildLevel, has } from "./lodge";
 import { SCOUT, TEACHER, TRADER } from "../content/staff";
 import { rankOf } from "./company";
@@ -69,7 +69,8 @@ export function hire(g: Game, id: string): boolean {
 export function dismiss(g: Game, id: string): boolean {
   const a = find(g, id);
   if (!a || a.questId || isKeeper(a)) return false;
-  for (const slot of Object.keys(a.gear) as Slot[]) unequip(g, id, slot);
+  // Whatever was agreed on, it was agreed on with one of yours.
+  for (const i of Object.values(a.gear)) if (i) g.stash.push(i);
   g.roster = g.roster.filter((x) => x !== a);
   g.fallen.push({ who: { ...a, gear: {} }, day: g.day, cause: "left" });
   log(g, "dismissed", { name: a.name });
@@ -85,6 +86,7 @@ export function equip(g: Game, id: string, uid: string, into?: Slot): boolean {
   const kind = ITEMS[item.base].slot;
   if (into && kindOf(into) !== kind) return false;
   const slot: Slot = into ?? (kind === "trinket" && a.gear.trinket && !a.gear.trinket2 ? "trinket2" : kind);
+  if (keptBy(a, slot)) return false;
   unequip(g, id, slot);
   g.stash = g.stash.filter((i) => i !== item);
   a.gear[slot] = item;
@@ -93,7 +95,7 @@ export function equip(g: Game, id: string, uid: string, into?: Slot): boolean {
 export function unequip(g: Game, id: string, slot: Slot): boolean {
   const a = find(g, id);
   const item = a?.gear[slot];
-  if (!a || !item || a.questId) return false;
+  if (!a || !item || a.questId || keptBy(a, slot)) return false;
   delete a.gear[slot];
   g.stash.push(item);
   return true;
@@ -160,6 +162,7 @@ const better = (a: Adventurer, i: Item): Slot | undefined => {
   if (a.questId || ITEMS[i.base].hand || !canWear(a, i)) return undefined;
   const slots: Slot[] = kind === "trinket" ? ["trinket", "trinket2"] : [kind as Slot];
   const slot = slots.find((k) => !a.gear[k]) ?? slots.reduce((x, y) => (priceOf(a.gear[y]!) < priceOf(a.gear[x]!) ? y : x));
+  if (keptBy(a, slot)) return undefined;
   return !a.gear[slot] || priceOf(i) > priceOf(a.gear[slot]!) ? slot : undefined;
 };
 /** Whether there is anything lying about that somebody could be using. */

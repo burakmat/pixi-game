@@ -233,9 +233,9 @@ export const lostRegions = (g: Game) => REGION_IDS.filter((r) => g.regions[r].lo
 export const siegeStrength = (g: Game) => 1.5 + lostRegions(g).length * 0.05 - g.bosses.length * 0.03 + flame(g) * 0.02 - (g.flags.answered ? 0.08 : 0) - POWER_IDS.filter((p) => standsBy(g, p)).length * 0.04 - beacons(g) * BEACONS.weakens;
 
 export const DIFFICULTY = {
-  gentle: { tougher: 0.85, death: 18, gold: 1.15 },
-  true: { tougher: 1, death: 35, gold: 1.08 },
-  grim: { tougher: 1.17, death: 55, gold: 0.92 },
+  gentle: { tougher: 0.93, death: 18, gold: 1.15 },
+  true: { tougher: 1.1, death: 35, gold: 1.08 },
+  grim: { tougher: 1.28, death: 55, gold: 0.92 },
 } as const;
 
 /** How many of the dead there is room for along the fence. */

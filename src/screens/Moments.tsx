@@ -19,7 +19,7 @@ import { calm } from "../scenes/stage";
 import { questName } from "./Board";
 import { BannerCloth, Bar, Button, face, first, Foe, Icon, ItemIcon, itemName, ItemText, Portrait, Tip, useKeys } from "./ui";
 import { PLEAS, pleaOf, type PleaId } from "../content/pleas";
-import { echoes, modLines, moveName } from "./say";
+import { becameOf, echoes, modLines, moveName } from "./say";
 import { KITS, moreOf } from "../content/moves";
 
 /** Whoever is always in the story, whatever it is about. The hand is held out by the one who would hold it out first. */
@@ -86,6 +86,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
   // The last evening remembers more than one thing.
   const body = r ? "" : [
     id === "emptyPlace" ? t(`cast.${hero?.cast}.lost`) : say(words.text),
+    (id === "emptyPlace" || id === "firstGrave") && hero && becameOf(g, hero, false),
     id === "emptyPlace" && other && say(words.text),
     id === "lastEvening" && g.flags.knewHer && t(`story.two.evening.${g.flags.knewHer > 0 ? "knew" : "wrong"}`),
     id === "lastEvening" && (g.flags.ate || g.flags.leftIt) && t(`story.supper.${g.flags.ate ? "ate" : "leftIt"}`),

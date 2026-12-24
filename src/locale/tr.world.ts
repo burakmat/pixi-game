@@ -87,7 +87,7 @@ export const world = {
     yard: ["Talim avlusu", ["Henüz talim yok.", "Evde kalan biraz tecrübe kazanır. Üç kişi birer şeye çalışabilir.", "Evde kalan tecrübe kazanır. Üç kişi birer şeye çalışabilir.", "Evde kalan çok tecrübe kazanır. Üç kişi birer şeye çalışabilir."]],
     bar: ["Tezgâh", ["İş arayan üç yabancı.", "Dört yabancı, hem daha iyileri. Burası daha çok seviliyor.", "Görmüş geçirmiş yabancılar. Burası çok seviliyor.", "Ülkenin en iyileri iş için buraya gelir."]],
     forge: ["Demirhane", ["Henüz demirci yok.", "Donanım satın al. Eli yüzü düzgün olana dek döv.", "Daha iyi mal. İyi işçiliğe dek döv.", "En iyi mal. Usta işi olana dek döv."]],
-    shrine: ["Sunak", ["Evde karanlık günde 1 azalır.", "Evde karanlık günde 3 azalır.", "Evde karanlık günde 5 azalır.", "Evde karanlık günde 7 azalır."]],
+    shrine: ["Sunak", ["Karanlık günde 1 artar.", "Evde karanlık günde 2 azalır.", "Evde karanlık günde 5 azalır.", "Evde karanlık günde 8 azalır."]],
     tower: ["Gözcü kulesi", ["Tehdit bildiği gibi yayılır.", "Tehdit %14 yavaş yayılır.", "Tehdit %28 yavaş yayılır. Tahtada bir iş fazla.", "Tehdit %42 yavaş yayılır. Tahtada bir iş fazla."]],
   },
   bark: {

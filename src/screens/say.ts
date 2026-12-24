@@ -1,4 +1,5 @@
 import { MOVES, type Effect } from "../content/moves";
+import { became } from "../rules/became";
 import { cap, low, raw, t } from "../locale";
 import { sheIsBack, sheIsOut } from "../rules/company";
 import { isRaised } from "../rules/story";
@@ -87,3 +88,7 @@ export const echoes = (g: Game, id: string): string[] =>
   Object.entries((raw(`story.echo.${id}`) as Record<string, string> | undefined) ?? {}).filter(([k]) => holds(g, k)).map(([, line]) => line);
 /** What they still have to say about what you answered them. */
 export const wordOf = (a: Adventurer): string => (a.word ? t(`plea.mark.${a.word.k}.${a.word.yes ? 0 : 1}`, { name: a.name.split(" ")[0] }) : "");
+/** What became of them, as far as it was your doing. */
+export const becameOf = (g: Game, a: Adventurer, alive: boolean): string =>
+  became(g, a, alive).map((x) => t(`became.${x.k}`, { name: short(a.name), other: short(x.other ?? ""), who: short(x.who ?? ""), thing: x.boss ? t(`named.${x.boss}`) : "" })).join(" ");
+const short = (name: string) => name.split(" ")[0];

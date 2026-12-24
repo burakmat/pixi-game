@@ -442,7 +442,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
         g.fallen.push({ who: { ...a, gear: {} }, day: g.day, cause: "left" });
         g.stash.push(...Object.values(a.gear).filter((i): i is Item => !!i));
         r.changes.push({ k: "left", who: a.name });
-        log(g, "left", { name: a.name });
+        log(g, pleaOf(p.event) ? "dismissed" : "left", { name: a.name });
       }
       break;
     case "poach":

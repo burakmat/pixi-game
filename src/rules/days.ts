@@ -1,6 +1,7 @@
 import { heardOf } from "./heard";
 import { askAgain, passOver } from "./passed";
 import { buryWith, gave, petition } from "./pleas";
+import { pleaOf } from "../content/pleas";
 import { CAST, FIRST_CLERIC, FIRST_WARRIOR } from "../content/cast";
 import { EVENTS } from "../content/events";
 import { CHAPTER_DAYS, GRAND_MONTHS, OLD_CAPTAIN_DAY, RAID_DAYS } from "../content/story";
@@ -359,7 +360,7 @@ function overnight(g: Game, a: Adventurer, report: DayReport) {
     a.loyalty = clamp(a.loyalty - Math.max(0, a.loyalty - 50) * COOLS - Math.min(RESTLESS.most, Math.max(0, a.idle - RESTLESS.after)));
   }
   // Once it is in, it grows by one a day. Somewhere to kneel is what turns it round.
-  if (a.corruption > cleanest(a) && a.corruption < 100) taint(a, a.corruption + 1 - (away ? 0 : g.rooms.shrine * 3));
+  if (a.corruption > cleanest(a) && a.corruption < 100) taint(a, a.corruption + 1 - (away ? 0 : gave(a, "cold") ? Math.min(1, g.rooms.shrine) : g.rooms.shrine * 3));
   if (away) return;
   // It gets into people who never leave the house. The nearer they live to her, and the better she looks after them, the sooner.
   if (!isKeeper(a) && a.corruption < 100 && chance(g, TAPROOM.dark[rankOf(g, "aeris")] * 100)) {
@@ -697,6 +698,7 @@ function conclude(g: Game, q: Quest, r: Result) {
     const h = g.hollows.find((a) => a.id === q.hollowId);
     g.hollows = g.hollows.filter((a) => a.id !== q.hollowId);
     if (h) {
+      buryWith(h);
       g.stash.push(...Object.values(h.gear).filter((i): i is Item => !!i));
       log(g, "freed", { name: h.name });
       g.pending.splice(1, 0, { t: "event", event: "laidToRest", hero: h.id });
@@ -735,6 +737,8 @@ function conclude(g: Game, q: Quest, r: Result) {
 /** What it does to people, to see her get up. */
 const SEEN_HER = 4;
 function mourn(g: Game, a: Adventurer, q: Quest, foul: number) {
+  // Whatever they were going to ask of you, it is not asked now.
+  g.pending = g.pending.filter((p) => !(p.t === "event" && pleaOf(p.event) && [p.hero, p.other].includes(a.id)));
   g.roster = g.roster.filter((x) => x !== a);
   // Where the dark is thick, the dead do not always stay down.
   if (foul >= 9 && !g.flags["origin:sexton"] && !gave(a, "road") && (foul === 99 || chance(g, 45 + a.corruption / 2))) turnHollow(g, a, q.region);
