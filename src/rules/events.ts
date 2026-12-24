@@ -144,6 +144,8 @@ export function opener(g: Game, p: EventPending | DelvePending, c: Choice): { wh
     const who = from.filter((a) => a.stats[k] >= n).sort((x, y) => y.stats[k] - x.stats[k])[0];
     return who && { who, why: k };
   }
+  // Whoever has most to pay it with.
+  from.sort((x, y) => maxHp(y) - y.wounds - (maxHp(x) - x.wounds));
   for (const who of from) {
     const why = c.race ? (who.race === c.race ? c.race : undefined) : who.traits.find((x) => (c.trait ? c.trait.includes(x) : TRAITS[x]?.earned === c.deed));
     if (why) return { who, why };
@@ -152,7 +154,7 @@ export function opener(g: Game, p: EventPending | DelvePending, c: Choice): { wh
 }
 /** Deeper rooms pay more and hurt more. */
 const depthOf = (g: Game, p: EventPending | DelvePending) => (p.t === "delve" ? 1 + (p.depth - 1) * 0.3 + (g.active.find((x) => x.id === p.questId)?.level ?? 1) * 0.12 : 1);
-const soak = (a: Adventurer, n: number) => (n > 0 ? n * (1 + (ownMods(a).corruptPct ?? 0) / 100) : n);
+const soak = (a: Adventurer, n: number) => (n > 0 ? n * Math.max(0.1, 1 + (ownMods(a).corruptPct ?? 0) / 100) : n);
 /** What it takes, before it is taken. */
 export function askCost(g: Game, p: EventPending | DelvePending, c: Choice, who: Adventurer): { k: string; n: number }[] {
   return c.win.flatMap((e): { k: string; n: number }[] =>

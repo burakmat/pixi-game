@@ -1,3 +1,5 @@
+import { heardOf } from "./heard";
+import { askAgain, passOver } from "./passed";
 import { CAST, FIRST_CLERIC, FIRST_WARRIOR } from "../content/cast";
 import { EVENTS } from "../content/events";
 import { CHAPTER_DAYS, GRAND_MONTHS, OLD_CAPTAIN_DAY, RAID_DAYS } from "../content/story";
@@ -51,6 +53,7 @@ export function newGame(seed: number, guild: string, difficulty: Difficulty = "t
 }
 
 function refreshCandidates(g: Game) {
+  passOver(g);
   g.candidates = [];
   const better = SCOUT.quality[rankOf(g, "kirel")] + (has(g, "word") ? NODE.word.quality : 0);
   const level = Math.max(1, Math.round(g.day / 8.5 + (g.rooms.bar + better) * 0.5));
@@ -558,6 +561,12 @@ function conclude(g: Game, q: Quest, r: Result) {
   const region = g.regions[q.region];
   const out: Outcome = { questId: q.id, kind: q.kind, region: q.region, title: q.title, boss: q.boss, hollowId: q.hollowId, tale: q.tale, owed: q.owed, sponsor: q.sponsor, rival: q.rival, win: r.win, grade, recalled: r.recalled, gold: r.gold, xp: r.xp, rep, item: r.items[0], people: [] };
   if (r.offer) out.offer = r.offer;
+  if (r.win) {
+    const heard = heardOf(g, q, r.people.map((p) => p.a));
+    const them = heard && r.people.find((p) => p.a.id === heard.who && !p.down);
+    if (them) log(g, "heard", { name: them.a.name });
+    out.asks = askAgain(g, q);
+  }
   if (r.fee) out.fee = r.fee;
   // Whoever stayed to hold the road did not bring anybody home.
   if (lead && r.stays !== lead.id) out.led = { name: lead.name, way: way!, found: way === "alone" && !!r.items.length || undefined };

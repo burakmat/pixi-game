@@ -233,7 +233,7 @@ interface Wanted {
 }
 /** Everyone in the cast who has not been part of this guild's story yet. */
 export function unmet(g: Game, among = Object.keys(CAST)): string[] {
-  const known = new Set([...g.roster, ...g.candidates, ...g.hollows, ...g.fallen.map((f) => f.who), ...(g.legacy ? [g.legacy.who] : [])].map((a) => a.cast));
+  const known = new Set([...g.roster, ...g.candidates, ...g.hollows, ...g.fallen.map((f) => f.who), ...(g.passed ?? []).map((p) => p.who), ...(g.legacy ? [g.legacy.who] : [])].map((a) => a.cast));
   return among.filter((id) => !known.has(id) && CAST[id].from <= Math.max(g.day, 1));
 }
 /** Someone with a name and a past if there is anyone left, and a stranger if not. */
@@ -249,7 +249,7 @@ export function newcomer(g: Game, opts: Wanted = {}): Adventurer {
 export function makeAdventurer(g: Game, opts: Wanted = {}): Adventurer {
   const cls = opts.cls ?? pick(g, CLASSES);
   const race = opts.race ?? weighted(g, RACES, (r) => (r === "human" ? 5 : 2));
-  const taken = new Set([...g.roster, ...g.candidates, ...g.hollows, ...g.fallen.map((f) => f.who), ...(g.legacy ? [g.legacy.who] : [])].map((a) => a.name.split(" ")[0]));
+  const taken = new Set([...g.roster, ...g.candidates, ...g.hollows, ...g.fallen.map((f) => f.who), ...(g.passed ?? []).map((p) => p.who), ...(g.legacy ? [g.legacy.who] : [])].map((a) => a.name.split(" ")[0]));
   const free = NAMES[race].filter((n) => !taken.has(n));
   const first = pick(g, free.length ? free : NAMES[race]);
   const a: Adventurer = {

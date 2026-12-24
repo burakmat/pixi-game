@@ -21,7 +21,9 @@ import { isOpen } from "../rules/story";
 import type { Adventurer, Mods, Quest } from "../rules/types";
 import { BattleScene, tileBox } from "../scenes/battle";
 import { stage } from "../scenes/stage";
-import { questName } from "./Board";
+import { heardOf } from "../rules/heard";
+import { withThem } from "../rules/passed";
+import { heardFrom, questName } from "./Board";
 import { moveDoes } from "./say";
 import { Button, first, Foe, Icon, modLines, moveName, MoveText, Portrait, Tip, useKeys } from "./ui";
 
@@ -56,6 +58,8 @@ export interface Bout {
   wait?: number;
   /** A fight that is already under way. */
   from?: Battle;
+  /** Said by somebody over there, before the first round. */
+  opens?: string;
   /** Can an ember give someone a second turn yet? */
   again?: boolean;
   /** What the notice was about: a key of content/goals.ts. */
@@ -80,7 +84,11 @@ export function Fight({ questId }: { questId: string }) {
   const from = useMemo(() => kept ?? (q.late ? startLate(setup) : undefined), []);
   // If the first round was already the wrong one, nothing had been going well.
   const late = !kept && !!from && from.round > 1;
-  return <Bout setup={setup} quest={q} name={questName(g, q)} horn={["hunt", "tale", "hill"].includes(q.kind)} again={isOpen(g, "again")} about={goalKey(q)} day={g.day} fires={q.kind === "siege" ? beacons(g) : 0} whose={q.owed && first(q.owed.name)} keep={(b) => keepFight(q, b)} done={(b) => concludeBattle(questId, b)} from={from} wait={late ? 1900 : undefined}
+  // What they say to somebody you turned away is not for anybody else.
+  const no = kept ? undefined : withThem(g, q);
+  const knows = kept ? undefined : heardOf(g, q, partyOf(g, q));
+  const opens = no ? t("passed.line", { who: first(no.name) }) : knows && t(`heard.line.${knows.line}`, { who: first(g.roster.find((a) => a.id === knows.who)!.name), foe: heardFrom(g, q) });
+  return <Bout setup={setup} quest={q} opens={opens} name={questName(g, q)} horn={["hunt", "tale", "hill"].includes(q.kind)} again={isOpen(g, "again")} about={goalKey(q)} day={g.day} fires={q.kind === "siege" ? beacons(g) : 0} whose={q.owed && first(q.owed.name)} keep={(b) => keepFight(q, b)} done={(b) => concludeBattle(questId, b)} from={from} wait={late ? 1900 : undefined}
     where={kept ? t("fightUi.round", { n: kept.round }) : late ? t("ui.late") : q.kind === "siege" ? t("ui.siegeOpen") : q.kind === "raid" ? t("ui.raidOpen") : q.kind === "tourney" ? t("ring.open") : t("ui.arrived", { region: t(`region.${q.region}`) })} />;
 }
 /** How to go in. What it does and what it costs are both on the button. */
@@ -99,7 +107,7 @@ function Doors({ b, of, walk, by }: { b: Battle; of: ReturnType<typeof waysIn>; 
     </ol>
   );
 }
-export function Bout({ setup, name, where, horn, quest, wait = 750, again = false, from, about, whose, day, fires, keep: note, done: tell }: Bout) {
+export function Bout({ setup, name, where, horn, quest, wait = 750, again = false, from, about, whose, opens, day, fires, keep: note, done: tell }: Bout) {
   const people = useRef([...setup.party, ...(setup.reserve ?? []), ...(setup.lost ?? []), ...[setup, ...(setup.later ?? [])].flatMap((w) => w.hollows ?? [])]).current;
   const [version, redraw] = useReducer((n: number) => n + 1, 0);
   const [begun, setBegun] = useState(false);
@@ -386,7 +394,9 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
     setSel(pickNext());
     // Whoever stands in the back row would say it over the name of the fight.
     const ours = heroes(b).filter((u) => u.cast && u.tile >= COLS);
-    if (ours.length) shout(ours[Math.floor(Math.random() * ours.length)].id, 0);
+    // One voice at a time.
+    if (ours.length && !opens) shout(ours[Math.floor(Math.random() * ours.length)].id, 0);
+    if (opens) setLine({ text: opens, key: Math.random(), long: true, low: true });
   };
   // They fight on their own for as long as nobody takes over.
   useEffect(() => {
@@ -657,7 +667,7 @@ function Plate({ b, tile, name, soon, falls }: { b: Battle; tile?: number; name(
       {at && <p className="intent"><Icon kind={`m:${MOVES[at.move].icon}`} size={1.3} />{at.tiles ? t("fightUi.onGround", { move: moveName(at.move) }) : at.to === undefined || at.to === u.id ? moveName(at.move) : t("fightUi.onWhom", { move: moveName(at.move), who: name(unit(b, hits[0]?.to ?? at.to)) })}</p>}
       {at && !falls && !hits.length && MOVES[at.move].aim === "foe" && <p>{t("fightUi.tooFar")}</p>}
       {u.side === 1 && !at && <p className="intent">{t("fightUi.nothing")}</p>}
-      {u.enemy && !u.door && !u.boss && <p>{t(`fightUi.smart.${ENEMIES[u.enemy].smart}`)}</p>}
+      {b.heard?.by === u.id && unit(b, b.heard.to).hp > 0 ? <p>{t(`heard.smart.${b.heard.how}`, { who: name(unit(b, b.heard.to)) })}</p> : u.enemy && !u.door && !u.boss && <p>{t(`fightUi.smart.${ENEMIES[u.enemy].smart}`)}</p>}
       {u.side === 0 && u.cls && <p>{t(`fightUi.class.${u.cls}`)}</p>}
       {(u.armor > 0 || u.dodge > 0) && <p>{[u.armor > 0 && t("fightUi.armor", { n: u.armor }), u.dodge > 0 && t("fightUi.dodge", { n: u.dodge })].filter(Boolean).join(", ")}</p>}
       {u.side === 1 && modLines({ ...quirks, dodge: 0 }).map((l) => <p key={l}>{l}</p>)}

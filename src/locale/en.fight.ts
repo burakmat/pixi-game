@@ -59,7 +59,7 @@ export const does = {
   hit: "{n} damage", pierce: "ignores armour", drain: "heals them by {n}% of it", execute: "{n}% more to anyone below 40% health",
   push: "shoves {n} {n|tile|tiles}", pull: "drags {n} {n|tile|tiles} closer",
   set: "{what} for {n} {n|round|rounds}", setSelf: "they are {what} for {n} {n|round|rounds}",
-  heal: "heals {n}% of health", healSelf: "they heal {n}% of their own health", shield: "a shield worth {n}% of health", shieldAll: "a shield for everyone of yours, {n}% of their health", shieldSelf: "a shield for themselves, {n}% of their health", raise: "brings the fallen back at {n}% health",
+  heal: "heals {n}% of health", healSelf: "they heal {n}% of their own health", shield: "a shield worth {n}% of health", shieldAll: "a shield for every one of yours, {n}% of their health", shieldSelf: "a shield for themselves, {n}% of their health", raise: "brings the fallen back at {n}% health",
   ward: "a ward that turns the next blow aside", wardSelf: "a ward on themselves", again: "they may act again", againOther: "lets them act again", clear: "takes off everything that ails them", fleet: "may walk again", fleetSelf: "they may walk again",
   fire: "leaves fire for {n} {n|round|rounds}", lay: { pit: "opens a pit", wall: "puts up a barricade for {n} rounds", stone: "puts up a headstone for {n} rounds", trap: "leaves a snare", thorn: "leaves thorns for {n} rounds", lamp: "leaves a lamp for {n} rounds" },
   leap: "jumps there", swap: "changes places with them", ember: "gives one ember back", pay: "costs them {n}% of their health", cool: "makes their other moves ready {n} rounds sooner", call: "calls up {n} more", given: "you give your life, and it goes out with you. The night is over",

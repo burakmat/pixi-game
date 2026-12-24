@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { EVENTS, type EventDef } from "../src/content/events";
 import { CLUES, CLUES_NEEDED, DOORS, OLD_CAPTAIN_DAY } from "../src/content/story";
-import { KITS, MOVES, ORIGIN_KIT } from "../src/content/moves";
+import { KITS, moreOf, MOVES, ORIGIN_KIT } from "../src/content/moves";
 import { at, dist, TILES } from "../src/rules/field";
-import { alive, autoTurn, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, preview, reach, ready, recall, startBattle, stayers, targets, unit, unitAt, use, walk, worth, type Battle } from "../src/rules/battle";
+import { alive, autoTurn, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, plan, preview, reach, ready, recall, startBattle, stayers, targets, unit, unitAt, use, walk, worth, type Battle } from "../src/rules/battle";
 import { ORIGINS, unpackFace } from "../src/pixel/face";
 import { anyKeeper, canSit, handOn, heirloom, firstNight, keeperOf, learnFrom, lessonOf, makeKeeper, mayGo, originOf, others, setKeeper } from "../src/rules/keeper";
 import { KEEPER } from "../src/rules/people";
@@ -11,6 +11,8 @@ import { playDay, playGame } from "../src/rules/bot";
 import { guess, promote, seek, staffCost } from "../src/rules/company";
 import { please, powersCall, ringQuest, ringTeam, yourPlace } from "../src/rules/outside";
 import { PRIZES } from "../src/content/powers";
+import { heardOf } from "../src/rules/heard";
+import { withThem } from "../src/rules/passed";
 import { STAFF_IDS, TAPROOM } from "../src/content/staff";
 import { BEACONS, night, REP_LEVELS, TRAINING, TROPHY } from "../src/content/guild";
 import { agentBack, beacons, bright, drill, grow, hillsCall, kindle, mount, spy, train, treePoints } from "../src/rules/lodge";
@@ -1034,7 +1036,7 @@ describe("events", () => {
       delete h.roster.find((x) => x.id === a.id)!.ended;
       expect(decode(encode(h))!.roster.find((x) => x.id === a.id)!.ended).toBe(i + 1);
     }
-    for (const id in KITS) { const k = KITS[id].at(-1)!; expect(pow(`${k}~theirs`), k).toBeCloseTo(pow(k) + 0.1); expect(pow(`${k}~alone`), k).toBeCloseTo(pow(k) * 1.2); }
+    for (const id in KITS) { const k = KITS[id].at(-1)!; expect(pow(`${k}~theirs`), k).toBeCloseTo(pow(k) + 0.1); expect(pow(`${k}~alone`), k).toBeCloseTo(pow(k) * (1 + (moreOf(k) ?? 0) / 100)); }
   });
   it("finds nobody to be about when nobody fits", () => {
     expect(castEvent(fresh(), "wedding", fresh().roster)).toBeUndefined();
@@ -1135,6 +1137,79 @@ describe("outside the door", () => {
     expect(powersCall(g)).toBe(true);
     expect(g.pending.at(-1)).toMatchObject({ event: "templeSends" });
     expect(powersCall(g)).toBe(false);
+  });
+});
+
+describe("who has heard of them, and who was turned away", () => {
+  const known = (how: "after" | "round") => {
+    const g = fresh(8);
+    g.day = 28;
+    const [a, b] = others(g);
+    a.ended = 1;
+    if (how === "round") a.traits.push("held");
+    for (const x of g.roster) giveXp(x, 1200);
+    const q = bossQuest(g, "lampwright");
+    return { g, q, a, b, party: [keeperOf(g), a, b] };
+  };
+  it("is nobody until there is something to have heard", () => {
+    const { g, q, a, party } = known("after");
+    expect(heardOf(g, q, party)).toMatchObject({ who: a.id, how: "after", line: "lampwright" });
+    delete a.ended;
+    a.traits = a.traits.filter((t) => !TRAITS[t].earned);
+    expect(heardOf(g, q, party)).toBeUndefined();
+    expect(heardOf(g, bossQuest(g, "digger"), party)).toBeUndefined();
+  });
+  it("changes whom the one in charge goes for, and nobody else, and Loud still wins", () => {
+    for (const how of ["after", "round"] as const) {
+      const { g, q, party } = known(how);
+      const b = startBattle(setupFor(g, q, party));
+      const { by, to } = b.heard!;
+      expect([unit(b, by).enemy, unit(b, to).st.roused]).toEqual(["lampwright", 1]);
+      const kit = MOVES.bite;
+      expect(kit.aim).toBe("foe");
+      const aims = () => { const c = structuredClone(b); for (const u of alive(c, 1)) if (u.id !== by) u.hp = 0; const e = unit(c, by); e.kit = ["bite"]; e.move = 20; return { c, to: () => { plan(c); return e.intent?.to; } }; };
+      const one = aims();
+      expect(one.to() === to).toBe(how === "after");
+      const loud = heroes(one.c).find((u) => u.id !== to)!;
+      const other = how === "after" ? loud : unit(one.c, to);
+      other.st.taunt = 2;
+      const e = unit(one.c, by);
+      other.tile = [e.tile - 1, e.tile + 1].find((t) => !unitAt(one.c, t))!;
+      expect(one.to()).toBe(other.id);
+      delete b.heard;
+      expect(() => endTurn(structuredClone(b))).not.toThrow();
+    }
+  });
+  it("keeps a few of those who were left at the bar, and one of them turns up in the ring and asks again", () => {
+    const g = fresh(9);
+    for (const d of DOORS) g.flags[`open:${d}`] = 1;
+    while (g.day < 25 && !g.over) { g.gold = 9999; g.pending = []; g.board = g.board.filter((x) => x.kind !== "siege"); endDay(g); }
+    expect(g.passed!.length).toBeGreaterThan(0);
+    expect(g.passed!.length).toBeLessThanOrEqual(4);
+    const here = new Set([...g.candidates, ...g.roster].map((a) => a.id));
+    expect(g.passed!.filter((p) => here.has(p.who.id))).toEqual([]);
+    g.passed = g.passed!.filter((p) => p.ring === undefined);
+    const q = ringQuest(g, 1);
+    const them = withThem(g, q)!;
+    const team = ringTeam(g, q).map((a) => a.name);
+    expect(team).toContain(them.name);
+    expect(team.length).toBe(4);
+    g.pending = [];
+    endDay(g);
+    expect(ringTeam(g, q).map((a) => a.name)).toEqual(team);
+    g.board.unshift(q);
+    g.pending = [];
+    for (const a of g.roster) Object.assign(a, { questId: undefined, loyalty: 90 });
+    expect(send(g, q.id, g.roster.slice(0, 3).map((a) => a.id))).toBe(true);
+    const b = startBattle(setupFor(g, q, partyOf(g, q)));
+    b.over = "win";
+    g.pending = [{ t: "battle", questId: q.id }];
+    finishBattle(g, q.id, b);
+    expect(g.pending[0]).toMatchObject({ outcome: { asks: them.name } });
+    expect(g.candidates[0]).toMatchObject({ id: them.id, from: "bell" });
+    expect(g.passed!.some((p) => p.who.id === them.id)).toBe(false);
+    delete g.passed;
+    expect(decode(encode(g))).toBeDefined();
   });
 });
 

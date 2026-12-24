@@ -89,3 +89,26 @@ export const guildEvents: Record<string, Scene> = {
     ["Learn it by heart", "By evening you could walk through their hall in the dark. When you next meet them you will know which foot they start on."],
     ["Lay it out in the yard with chalk", "Yours take turns at being the others. They are rather good at it. Somebody has to be the dog."]] },
 };
+/** What the great ones have heard, from the fifth month on, and who they have heard it about. */
+export const heard = {
+  board: { after: "{foe} has heard of {who}: goes for {who} first, and {who} starts Roused.", round: "{foe} has heard of {who}: leaves {who} for last, and {who} starts Roused.", hollow: "{foe} remembers {who}: goes for {who} first, and {who} starts Roused." },
+  smart: { after: "Goes for {who}", round: "Leaves {who} for last" },
+  line: {
+    lampwright: "\"{who}. I have kept a place for you, beside the lamp.\"",
+    daykeeper: "One of the strokes on the wall has {who}'s name beside it. It is today's.",
+    chosen: "\"Which of you is {who}? They had me learn the name.\"",
+    oldBearer: "He calls {who} by name, in the voice of somebody who has just been woken.",
+    lucan: "\"{who},\" says Lucan. \"I told them all about you at Harl. I said, leave that one to me.\"",
+    fourFaces: "The one with your face looks along the line, and stops at {who}.",
+    choir: "They are humming. Then one of them puts {who}'s name to the tune.",
+    her: "She smiles at {who}, as you would at somebody you had set a place for.",
+    hollow: "{foe} looks at each of them in turn, and knows {who}.",
+    ring: "\"That is {who},\" says somebody at the rope, and all of them look round.",
+  },
+};
+/** Somebody you left at the bar. */
+export const passed = {
+  board: "{who} is with them. There was no bed for {who} here.",
+  line: "\"You said no,\" says {who}. \"It is all right. They said yes.\"",
+  asks: "{who} has asked Kirel whether the bed is still free.",
+};

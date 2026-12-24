@@ -89,3 +89,26 @@ export const guildEvents: Record<string, Scene> = {
     ["Ezberle", "Akşama kadar salonlarında karanlıkta yürüyecek hâle geliyorsun. Bir dahaki sefere hangi ayakla başlayacaklarını bileceksin."],
     ["Avluya tebeşirle çiz", "Seninkiler sırayla öteki takım oluyor. Fena da değiller. Birinin köpek olması gerekiyor."]] },
 };
+/** Büyüklerin beşinci aydan sonra duydukları, bir de kimin hakkında duydukları. */
+export const heard = {
+  board: { after: "{foe}, {who'in} adını duymuş: önce onun üstüne gider, {who} de ilk tur Bilenmiş olur.", round: "{foe}, {who'in} adını duymuş: onu sona bırakır, {who} de ilk tur Bilenmiş olur.", hollow: "{foe}, {who'i} unutmamış: önce onun üstüne gider, {who} de ilk tur Bilenmiş olur." },
+  smart: { after: "{who'in} üstüne gider", round: "{who'i} sona bırakır" },
+  line: {
+    lampwright: "\"{who}. Sana lambanın yanında bir yer ayırdım.\"",
+    daykeeper: "Duvardaki çizgilerden birinin yanında {who'in} adı yazıyor. Bugünün çizgisi.",
+    chosen: "\"Hanginiz {who}? Bana bu adı ezberlettiler.\"",
+    oldBearer: "{who'e} adıyla sesleniyor. Uykudan yeni uyanmış birinin sesi bu.",
+    lucan: "\"{who},\" diyor Lucan. \"Harl'da herkese seni anlattım. Onu bana bırakın, dedim.\"",
+    fourFaces: "Senin yüzünü takan, sırayı tek tek süzüyor, {who'de} duruyor.",
+    choir: "Mırıldanıyorlar. Sonra içlerinden biri ezgiye {who'in} adını koyuyor.",
+    her: "{who'e} gülümsüyor, sofrada yerini ayırdığı birine gülümser gibi.",
+    hollow: "{foe} hepsine tek tek bakıyor, {who'i} tanıyor.",
+    ring: "\"{who} bu,\" diyor ip başındaki biri. Hepsi dönüp bakıyor.",
+  },
+};
+/** Barda bıraktığın biri. */
+export const passed = {
+  board: "{who} onların yanında. Burada ona yatak çıkmamıştı.",
+  line: "\"Sen hayır demiştin,\" diyor {who}. \"Olsun. Onlar evet dedi.\"",
+  asks: "{who}, Kirel'e yatağın hâlâ boş olup olmadığını sormuş.",
+};

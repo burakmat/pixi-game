@@ -197,6 +197,8 @@ export interface Outcome {
   mark?: { who: string; trait: string };
   /** Whose weapon has a name now. */
   named?: { who: string; boss: string };
+  /** Somebody you had said no to, who would like to know whether it still is. */
+  asks?: string;
   banner?: string;
   trophy?: TrophyId;
   /** Who went in front, and whether they came back with something. */
@@ -284,6 +286,8 @@ export interface Game {
   embers: number;
   unpaid: number;
   roster: Adventurer[];
+  /** People you left at the bar, and where they turned up since. */
+  passed?: { who: Adventurer; ring?: number }[];
   fallen: Fallen[];
   hollows: Adventurer[];
   candidates: Adventurer[];

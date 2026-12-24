@@ -6,6 +6,7 @@ import { ENEMIES, HOLLOW_PHASES, LAST, PHASES, type Faction, type Phase } from "
 import { isKeeperLook, unpackFace } from "../pixel/face";
 import { around, at, beside, COLS, dist, inside, lit, makeField, ROWS, solid, TILES, xOf, yOf, type Tile } from "./field";
 import { kitOf } from "./kit";
+import { HEARD } from "../content/heard";
 import { addMods, derive, KEEPER, levelOf, paired, partyMods } from "./people";
 import { int } from "./rng";
 import type { Adventurer, ClassId, Game, Mods, RegionId } from "./types";
@@ -136,6 +137,7 @@ export interface Battle {
   hushed?: true;
   /** Looking ahead: a forecast does not promise miracles. */
   blind?: true;
+  heard?: { by: number; to: number; how: "after" | "round" };
   noRecall?: boolean;
   over?: "win" | "loss" | "recalled";
 }
@@ -210,7 +212,7 @@ function unitFromHollow(h: Adventurer, level: number, id: number, watched = fals
   // They have one action a turn where yours have two, so each has to count for more.
   if (as === "rival" || as === "face") u.atk = Math.round(u.atk * (watched ? 1.9 : 2.2));
   u.boss = !kin;
-  u.faction = as === "rival" ? "human" : "dark";
+  u.faction = as === "rival" || as === "sworn" ? "human" : "dark";
   u.phases = kin ? [] : HOLLOW_PHASES;
   return u;
 }
@@ -247,6 +249,8 @@ export interface BattleSetup {
   /** The dead, for the end of the last night. */
   lost?: Adventurer[];
   voice?: true;
+  /** One of yours whose name has got there first, and which of them it matters to. */
+  heard?: { who: string; how: "after" | "round"; boss?: string };
   guild: Pick<Game, "hung" | "bonds" | "embers" | "mood" | "trophies" | "tree" | "potions"> & { staff?: Game["staff"] };
 }
 
@@ -332,6 +336,15 @@ export function startBattle(s: BattleSetup): Battle {
   for (const u of heroes(b)) if (s.roused?.includes(u.who!)) u.st.roused = 3;
   // What somebody is known for takes a moment to come to.
   for (const u of b.units) if (u.kit.length && MOVES[u.kit.at(-1)!].once) u.cds[u.kit.at(-1)!] = 3;
+  if (s.heard) {
+    const to = heroes(b).find((u) => u.who === s.heard!.who);
+    const by = first.find((u) => u.enemy && u.enemy === s.heard!.boss) ?? first.find((u) => u.who);
+    if (to && by) {
+      b.heard = { by: by.id, to: to.id, how: s.heard.how };
+      // Hearing your own name over there does something to anybody.
+      to.st.roused = Math.max(to.st.roused ?? 0, HEARD.roused);
+    }
+  }
   if (s.party.some((a) => a.still?.includes("now"))) { const u = b.units.find((x) => x.who === KEEPER)!; u.cds[u.kit.at(-1)!] = 1; }
   begin(b);
   if (s.party.some((a) => a.still?.includes("seen"))) {
@@ -1101,9 +1114,12 @@ function quarry(b: Battle, e: Unit): Unit | undefined {
   let all = alive(b, 0).filter((u) => !is(u, "hidden") && (!u.door || b.units.some((x) => x.door)));
   // They take one of yours for one of theirs.
   if ((e.faction === "undead" || e.faction === "dark") && all.some((u) => !u.door && !u.mods.deadkin)) all = all.filter((u) => !u.mods.deadkin);
-  const people = all.filter((u) => !u.door || u.kept);
+  let people = all.filter((u) => !u.door || u.kept);
   const loud = people.filter((u) => is(u, "taunt") && dist(u.tile, e.tile) <= 4);
   if (loud.length) return near(loud, e);
+  const known = b.heard?.by === e.id ? people.find((u) => u.id === b.heard!.to) : undefined;
+  if (known && b.heard!.how === "after") return known;
+  if (known && people.length > 1) people = people.filter((u) => u !== known);
   const door = all.find((u) => u.door && !u.kept);
   if (b.order === "hunt" && !e.lead) {
     const first = alive(b, 1).find((x) => x.lead);

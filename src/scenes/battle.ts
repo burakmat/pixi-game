@@ -512,7 +512,7 @@ export class BattleScene implements Scene {
       const a = this.people.find((p) => p.id === u.who)!;
       const w = a.gear.weapon;
       const key = `${a.look}:${a.race}:${a.cls}:${w?.base ?? ""}:${w?.tier ?? 0}:${w?.rarity ?? ""}`;
-      if (u.side === 0 || a.id.startsWith("rival:")) return { key, size: SIZE, make: () => adventurerFigure(a) };
+      if (u.side === 0 || /^(rival|sworn):/.test(a.id)) return { key, size: SIZE, make: () => adventurerFigure(a) };
       const worn = a.id.startsWith("shade:") || a.id.startsWith("face:") ? shaded : hollowed;
       return { key: `${worn.name}:${key}`, size: SIZE * 1.15, make: () => {
         const f = adventurerFigure(a);

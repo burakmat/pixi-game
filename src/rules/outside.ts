@@ -1,9 +1,9 @@
 import { FAVOR, POWER_IDS, POWERS, PRIZE_EVERY, PRIZES, RING, RIVAL_IDS, RIVALS, type PowerId, type RivalId, gainOn } from "../content/powers";
 import { LONG_NIGHT } from "../content/world";
+import { grown, takeIn, withThem } from "./passed";
 import { companyOf } from "../content/company";
 import { log } from "./log";
 import { blank, companion, seasoned } from "./keeper";
-import { levelOf } from "./people";
 import { dayLevel, makeQuest } from "./quests";
 import { chance, next, pick } from "./rng";
 import { isOpen } from "./story";
@@ -64,7 +64,7 @@ export function ringQuest(g: Game, n: number): Quest {
   const r = RING[n];
   // They send their best, and the Red Wolf has better.
   const level = Math.max(2, Math.round(dayLevel(g.day))) + (n > 1 ? 2 : 1);
-  return makeQuest(g, "road", "tourney", { rival: r.rival, title: n, level, enemies: [], gold: r.gold, xp: 70 + level * 20, rep: 24 + n * 8, loot: n === 2 ? "rare" : "uncommon", days: 1, expires: g.day + 4 });
+  return takeIn(g, makeQuest(g, "road", "tourney", { rival: r.rival, title: n, level, enemies: [], gold: r.gold, xp: 70 + level * 20, rep: 24 + n * 8, loot: n === 2 ? "rare" : "uncommon", days: 1, expires: g.day + 4 }));
 }
 /** Theirs, and then anybody of yours that they have bought. */
 export function ringTeam(g: Game, q: Quest): Adventurer[] {
@@ -74,6 +74,6 @@ export function ringTeam(g: Game, q: Quest): Adventurer[] {
     const a = as ? companion(as, q.level) : seasoned(blank("", m.name, m.race, m.cls, m.look), q.level);
     return { ...a, id: `rival:${i}` };
   });
-  const theirs = bought.slice(-2).map((a) => ({ ...(levelOf(a) < q.level ? seasoned({ ...structuredClone(a), points: 0 }, q.level) : a), id: `rival:${a.id}`, wounds: 0, corruption: 0 }));
+  const theirs = [withThem(g, q), ...bought.slice(-2)].filter((a): a is Adventurer => !!a).map((a) => grown(a, q.level, "rival"));
   return [...own.slice(0, Math.max(1, 4 - theirs.length)), ...theirs];
 }

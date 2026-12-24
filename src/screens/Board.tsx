@@ -16,11 +16,13 @@ import { POWERS } from "../content/powers";
 import { beacons, hillsLit } from "../rules/lodge";
 import { ringTeam, standsBy } from "../rules/outside";
 import { bannerActive, bondOf, BOND_FRIEND, isKeeper, levelOf, maxHp, paired } from "../rules/people";
+import { heardOf } from "../rules/heard";
+import { withThem } from "../rules/passed";
 import { suits } from "../rules/suits";
 import { waysIn } from "../rules/entry";
 import { ENTRY, ENTRY_KINDS } from "../content/entries";
 import { LISTEN } from "../content/keeper";
-import { canSend, leadOf, lostRegions, paidKey, partyLimit, setupFor } from "../rules/quests";
+import { canSend, leadOf, lostRegions, paidKey, partyLimit, setupFor, without } from "../rules/quests";
 import { STATS, type Adventurer, type Debt, type Game, type Quest, type RegionId } from "../rules/types";
 import { Bar, Button, face, first, Foe, hpLeft, Icon, ItemIcon, itemName, Panel, Pix, Portrait, Tip, useKeys, what } from "./ui";
 
@@ -36,6 +38,8 @@ export const questName = (g: Game, q: Quest | { kind: Quest["kind"]; region: Reg
   if (q.kind === "tale") return t(`cast.${q.tale}.quest`);
   return (raw(`quest.${q.kind === "delve" ? "delve" : q.region}`) as string[])[q.title];
 };
+/** Whoever over there has heard of somebody, by name. */
+export const heardFrom = (g: Game, q: Quest) => (q.hollowId ? first(g.hollows.find((h) => h.id === q.hollowId)?.name ?? "") : q.kind === "tourney" ? first(ringTeam(g, q)[0].name) : t(`enemy.${q.boss}`));
 const pinIcon = (q: Quest) => ({ hunt: "hunt", delve: "delve", boss: "skull", hollow: "lost", reclaim: "tower", siege: "moon", raid: "skull", tale: "book", tourney: "rope", owed: "sword", hill: "pyre" })[q.kind];
 /** What the year comes to, on the last night. Only what is so. */
 function muster(g: Game): string[] {
@@ -161,7 +165,7 @@ export function Board() {
                 <Bar kind="hp" n={hpLeft(a)} of={maxHp(a)} />
                 {a.questId ? <i>{t("ui.awayTag")}</i> : (a.idle ?? 0) > 3 && <em className="idle"><Icon kind="moon" size={1} />{a.idle}</em>}
                 <b className="lv">{levelOf(a)}</b>
-                {fit.some((x) => x.k !== "frenzy") && <em className="fit"><Icon kind="sword" size={1} /></em>}
+                {fit.length > 0 && <em className="fit"><Icon kind="sword" size={1} /></em>}
               </button>
             </Tip>
           );
@@ -213,9 +217,11 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
   // They would win it every time, and this one is not news until you say so.
   const news = useMemo(() => plain(g, q, people), [g, q, party.join()]);
   const dark = useMemo(() => !!setupFor(g, q, people).dark, [g, q]);
-  const team = useMemo(() => (q.kind === "tourney" ? ringTeam(g, q) : []), [q]);
+  const team = useMemo(() => (q.kind === "tourney" ? ringTeam(g, q) : q.kind === "boss" && withThem(g, q) ? [withThem(g, q)!] : []), [q]);
+  const theirs = withThem(g, q);
+  const heard = heardOf(g, q, people);
   const hollow = q.hollowId ? g.hollows.find((h) => h.id === q.hollowId) : undefined;
-  const counts = Object.entries(q.enemies.reduce<Record<string, number>>((m, e) => ({ ...m, [e]: (m[e] ?? 0) + 1 }), {}));
+  const counts = Object.entries((q.kind === "boss" && withThem(g, q) ? without(q.enemies, "crossbow") : q.enemies).reduce<Record<string, number>>((m, e) => ({ ...m, [e]: (m[e] ?? 0) + 1 }), {}));
   return (
     <div className="detail">
       <div className="notice">
@@ -242,6 +248,8 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
       {(q.kind === "hunt" || q.kind === "delve") && !!g.flags[paidKey(q)] && <p className="prose">{t("ui.paidOnce")}</p>}
       {(raw("questKindText") as Record<string, string>)[q.kind] && <p className="prose">{t(`questKindText.${q.kind}${!q.owed ? "" : !q.owed.item ? "Bare" : ENEMIES[q.owed.enemy].faction === "beast" ? "Beast" : ""}`)}</p>}
       {goalOf(q) && q.kind !== "hill" && <p className="goal">{t(`aim.${goalKey(q)}.0`, { name: first(q.owed?.name ?? "") })}</p>}
+      {heard && <p className="goal">{t(`heard.board.${heard.line === "hollow" ? "hollow" : heard.how}`, { who: first(g.roster.find((a) => a.id === heard.who)!.name), foe: heardFrom(g, q) })}</p>}
+      {theirs && <p className="goal">{t("passed.board", { who: first(theirs.name) })}</p>}
       {leadOf(g, q) && <p className="goal">{t(`lead.${leadOf(g, q)}.0`)}</p>}
       {dark && q.kind !== "hill" && <p className="goal unlit">{t("ui.noStar")}</p>}
       {q.kind === "siege" ? (

@@ -7,6 +7,8 @@ import { BEACONS, monthOf, night, NODE } from "../content/guild";
 import { companion, household, keeperOf, seasoned } from "./keeper";
 import { beacons, bright, has, hillsLit, known } from "./lodge";
 import { bondOf, BOND_FRIEND, isKeeper, KEEPER, levelOf } from "./people";
+import { heardOf } from "./heard";
+import { grown, takeIn, withThem } from "./passed";
 import { chance, int, next, pick, weighted } from "./rng";
 import { flame, isOpen, mayCall } from "./story";
 import { veterans } from "./company";
@@ -174,7 +176,7 @@ export function refillBoard(g: Game) {
 
 export function bossQuest(g: Game, boss: string): Quest {
   const b = BOSSES[boss];
-  return makeQuest(g, b.region, "boss", { boss, level: b.level, enemies: ENEMIES[boss] ? [boss, ...b.guard] : b.guard, gold: b.gold, xp: 120 + b.level * 38, rep: 30 + b.level * 2, loot: BOSSES[boss].legendary ? "legendary" : "rare", days: 1, expires: 999 });
+  return takeIn(g, makeQuest(g, b.region, "boss", { boss, level: b.level, enemies: ENEMIES[boss] ? [boss, ...b.guard] : b.guard, gold: b.gold, xp: 120 + b.level * 38, rep: 30 + b.level * 2, loot: BOSSES[boss].legendary ? "legendary" : "rare", days: 1, expires: 999 }));
 }
 /** Yours again, and the three who were with you, a good deal stronger than they were that night. */
 export const fourFaces = (g: Game, level: number): Adventurer[] => {
@@ -248,7 +250,7 @@ const TOLL = 3;
 /** The night the first star went. */
 const STARLESS = STARS.from;
 /** All of them but one of these. If there was none, whoever was last stays at home. */
-const without = (list: string[], e: string) => { const i = list.indexOf(e); return list.filter((_, k) => k !== (i < 0 ? list.length - 1 : i)); };
+export const without = (list: string[], e: string) => { const i = list.indexOf(e); return list.filter((_, k) => k !== (i < 0 ? list.length - 1 : i)); };
 
 /** From these months on: one of them leads, and there are fewer of them. */
 const LED = 4;
@@ -266,6 +268,10 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
     if (h) base.hollows = [h];
   }
   if (q.boss === "fourFaces") base.hollows = fourFaces(g, q.level);
+  const sworn = q.boss === "lucan" ? withThem(g, q) : undefined;
+  if (sworn) Object.assign(base, { enemies: without(q.enemies, "crossbow"), hollows: [grown(sworn, q.level, "sworn")] });
+  const heard = heardOf(g, q, party);
+  if (heard) base.heard = { who: heard.who, how: heard.how, boss: q.boss };
   if (q.kind === "tourney") Object.assign(base, { hollows: ringTeam(g, q), watched: known(g, q.rival!) });
   if (q.kind === "raid" && q.region === "deep") base.hollows = household(q.level);
   if (q.kind === "raid") Object.assign(base, { noRecall: true, door: DOOR.raid + q.level * 5 });

@@ -19,7 +19,7 @@ import { calm } from "../scenes/stage";
 import { questName } from "./Board";
 import { BannerCloth, Bar, Button, face, first, Foe, Icon, ItemIcon, itemName, ItemText, Portrait, Tip, useKeys } from "./ui";
 import { echoes, moveName } from "./say";
-import { KITS } from "../content/moves";
+import { KITS, moreOf } from "../content/moves";
 
 /** Whoever is always in the story, whatever it is about. The hand is held out by the one who would hold it out first. */
 export const told = (g: Game) => ({ you: first(keeperOf(g).name), first: first(others(g)[0]?.name ?? ""), second: first(others(g)[1]?.name ?? ""), hand: first([...others(g)].sort((a, b) => b.loyalty - a.loyalty)[0]?.name ?? ""), guild: g.legacy?.guild ?? "", before: g.legacy?.who.name ?? "" });
@@ -126,7 +126,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
                     <span>{say(words.c[i][0])}
                       {who && <small>{t("ui.checkLine", { who: first(who.name), stat: low(t(`stat.${c.check!.stat}`)), bonus, dc })}</small>}
                       {one && <small className="mine">{t("ui.canDo", { who: first(one.who.name), why: c.stat ? `${low(t(`stat.${one.why}`))} ${one.who.stats[c.stat[0]]}` : low(t(`${c.race ? "race" : "trait"}.${one.why}`)), cost: askCost(g, p, c, one.who).map((x) => t(`ui.cost.${x.k}`, { n: x.n })).join(" ") })}</small>}
-                      {i < 2 && id.endsWith("End") && hero?.cast && <small className="mine">{t(`ui.lastForm.${i}`, { move: moveName(KITS[hero.cast].at(-1)!), who: first(hero.name) })}</small>}
+                      {i < 2 && id.endsWith("End") && hero?.cast && <small className="mine">{t(`ui.lastForm.${i && !moreOf(KITS[hero.cast].at(-1)!) ? 2 : i}`, { move: moveName(KITS[hero.cast].at(-1)!), who: first(hero.name), n: moreOf(KITS[hero.cast].at(-1)!) ?? 0 })}</small>}
                       {c.origin && <small className="mine">{t(`origin.${c.origin}.name`)}</small>}
                       {c.cls && <small>{t("ui.needsCls", { cls: low(t(`cls.${c.cls}`)) })}</small>}
                     </span>
@@ -281,6 +281,7 @@ function Outcome({ g }: { g: Game }) {
         {o.win && o.kind === "hill" && <p className="prose">{t(`hills.${o.region}.${o.title}.2`)}</p>}
         {o.led && <p className="prose">{ledText(o)}</p>}
         {o.grade && <p className="meta">{t(`outcome.${o.grade}Why`)}</p>}
+        {o.asks && <p className="prose">{t("passed.asks", { who: first(o.asks) })}</p>}
         {!!o.fee && <p className="warn">{t("outcome.fee", { n: o.fee })}</p>}
         {!!o.taken && <p className="warn">{t("outcome.taken", { n: o.taken })}</p>}
         <div className="spoils">

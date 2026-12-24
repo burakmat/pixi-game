@@ -97,6 +97,8 @@ Taken from the first design file and its board, so that the house is a guild and
 - **Events know who is there.** In fourteen of them, on the road and underground, there is one more thing to do if the right person is standing there: a dwarf at a broken bridge, somebody with a scar beside a deserter (`race`, `trait`, `stat` and `deed` on a `Choice`). There is no roll, the button says who, why and what it costs, and it is never for nothing. Nobody is told that it would have been there.
 - **Who knows this kind of thing.** The board says what is already true: who hits harder at what is there, who has been waiting for this one, and who could go in first (`src/rules/suits.ts`). It changes nothing.
 - **How their own story ended** is how the last thing they can do goes from then on (`ENDED` in `src/content/moves.ts`): something of it for everybody, or a fifth more of it, and it costs them. It is said on the two answers before either is given.
+- **They have heard of them.** From the fifth month the one in charge over there knows the best known of whoever comes, and goes for them first, or leaves them for last if they are known for not falling over (`src/rules/heard.ts`). Whoever is known starts Roused. A name is made of a named weapon, a finished story, deeds and scars. The board says it before anybody is sent.
+- **The ones you did not take.** One of those left at the bar is remembered, at most four of them, and turns up in the ring of the second or the third guild, or beside Lucan (`src/rules/passed.ts`). If you win, they ask again.
 - **Callings part in two at level 3**, promises have a day on them, and the house talks (`src/content/paths.ts`, `src/content/promises.ts`).
 
 ## A year

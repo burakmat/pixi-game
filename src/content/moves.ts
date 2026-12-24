@@ -265,11 +265,16 @@ export const ORIGIN_KIT: Record<OriginId, { cls: ClassId; kit: string[]; row: nu
 };
 /** How somebody's own story ended is how the last thing they can do goes from then on: something of it for the others, or all of it, and it costs them. */
 export const ENDED = ["theirs", "alone"] as const;
-export const LAST = { shield: 0.1, more: 1.2, pay: 0.1 };
+/** What only mends or shields is worth less of itself than a blow, so it gets more of it. */
+export const LAST = { shield: 0.1, more: 1.2, mend: 1.5, pay: 0.1, roused: 2 };
+/** One of them has as much as anybody can have of what they do already, and gets angry instead. */
+const FULL = "whereHeStood";
+/** How much more of it, in percent, or nothing if it is something else. */
+export const moreOf = (k: string): number | undefined => (k === FULL ? undefined : Math.round(((MOVES[k].does.some((e) => e.e === "hit") ? LAST.more : LAST.mend) - 1) * 100));
 for (const id in KITS) {
   const k = KITS[id].at(-1)!;
   const m = MOVES[k];
   const paid = m.does.reduce((n, e) => n + (e.e === "pay" ? e.pct : 0), 0);
   MOVES[`${k}~theirs`] = { ...m, does: [...m.does, { e: "shield", pct: LAST.shield, on: "all" }] };
-  MOVES[`${k}~alone`] = { ...m, does: [{ e: "pay", pct: paid + LAST.pay }, ...m.does.filter((e) => e.e !== "pay").map((e) => ("pow" in e ? { ...e, pow: e.pow * LAST.more } : "pct" in e ? { ...e, pct: e.pct * LAST.more } : e))] };
+  MOVES[`${k}~alone`] = { ...m, does: [{ e: "pay", pct: paid + LAST.pay }, ...m.does.filter((e) => e.e !== "pay").map((e) => { const by = 1 + (moreOf(k) ?? 0) / 100; return "pow" in e ? { ...e, pow: e.pow * by } : "pct" in e ? { ...e, pct: e.pct * by } : e; }), ...(k === FULL ? [{ e: "set", s: "roused", n: LAST.roused, on: "self" } as const] : [])] };
 }
