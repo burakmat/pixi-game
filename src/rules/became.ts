@@ -1,9 +1,10 @@
 import { TRAITS } from "../content/people";
+import { atFire, hillOf } from "./lodge";
 import { isRaised } from "./story";
-import type { Adventurer, Game } from "./types";
+import type { Adventurer, Game, RegionId } from "./types";
 
 /** What is said about somebody afterwards: a key under `became` in the locale, and whoever or whatever is in it. */
-export interface Became { k: string; other?: string; boss?: string; who?: string }
+export interface Became { k: string; other?: string; boss?: string; who?: string; hill?: [RegionId, number] }
 /** What an answer comes to over a grave. Only where there is something to say. */
 export const GRAVE = ["scar1", "stone0", "stone1", "road0", "road1", "blade0", "blade1", "beside0", "beside1", "home1"];
 /** And if there is no grave. */
@@ -31,6 +32,7 @@ export function became(g: Game, a: Adventurer, alive: boolean): Became[] {
     return speaks ? { k: `both.${first.findIndex((x) => x === a || x === home) % 3}`, other } : undefined;
   };
   const on = (): Became | undefined => {
+    if (atFire(a)) { const { region, hill } = hillOf(a); return { k: "fire", hill: [region, hill] }; }
     if (isRaised(a)) return { k: "raised" };
     if (a.cast && !a.ended && g.seen.includes(`${a.cast}Confide`)) return { k: "unsettled" };
     if (a.learned) return { k: "handed" };

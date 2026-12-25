@@ -8,12 +8,13 @@ import type { EntryId } from "../content/entries";
 import { canEndDay, delveDeeper, delveLeave, endDay, finishBattle, newGame, payroll, send, sitWith } from "./days";
 import { checkBonus, checkDc, checker, checkOdds, choiceOpen, partyOf, resolveEvent } from "./events";
 import { askingPrice, bannerSlots, build, buy, canTemper, cleanse, deepen, hang, hire, learn, remember, roomCost, sellSpare, takePath, takeSpoil, temper, temperCost, tidy, rosterCap, shopPrice } from "./guild";
+import { BEACONS } from "../content/guild";
 import { LISTEN } from "../content/keeper";
 import { openDeep, openStill } from "./kit";
 import { handOn, mayGo, mayHand, others, still, TEACH_AT } from "./keeper";
 import { isKeeper, levelOf, maxHp, openPath, openSkillTier, POINTS_PER_LEVEL, raise } from "./people";
 import { canSend, partyLimit, setupFor } from "./quests";
-import { agentCost, agentIn, grow, inYard, places, nextNodes, spy, train, treePoints } from "./lodge";
+import { agentCost, agentIn, atFire, grow, inYard, places, nextNodes, spy, stayBy, train, treePoints } from "./lodge";
 import { CLASS } from "../content/people";
 import { here, promote, staffCost } from "./company";
 import { pick } from "./rng";
@@ -94,7 +95,7 @@ export function playDay(g: Game, skill = 1) {
 
   const siege = g.board.find((q) => q.kind === "siege");
   if (siege) {
-    send(g, siege.id, [...g.roster].sort((a, b) => Number(isKeeper(b)) - Number(isKeeper(a)) || levelOf(b) - levelOf(a)).slice(0, 6).map((a) => a.id));
+    send(g, siege.id, g.roster.filter((a) => !a.questId).sort((a, b) => Number(isKeeper(b)) - Number(isKeeper(a)) || levelOf(b) - levelOf(a)).slice(0, 6).map((a) => a.id));
     while (g.pending.length && !g.over) resolve(g, skill);
     return;
   }
@@ -124,11 +125,18 @@ function pickParty(g: Game, q: Quest): Adventurer[] {
   return out;
 }
 
+/** How many of its people it leaves on the hills. */
+const SITTERS = 6;
 /** Somebody who would like to see every fight that is shown on a screen, before it is fought. */
 export const watching: { fight?(g: Game, q: Quest, setup: BattleSetup): void } = {};
 function resolve(g: Game, skill: number) {
   const p = g.pending[0];
   if (p.t === "outcome" && p.outcome.offer) takeSpoil(g, p.outcome.offer[0].uid);
+  if (p.t === "fire") {
+    // The least of them, and not so many that there is nobody at the door.
+    const low = p.who.map((id) => g.roster.find((a) => a.id === id)!).sort((a, b) => levelOf(a) - levelOf(b))[0];
+    return void stayBy(g, skill > 0 && g.roster.filter(atFire).length < SITTERS && levelOf(low) > BEACONS.alone ? low.id : undefined);
+  }
   if (p.t === "outcome" || p.t === "omen" || p.t === "chapter" || p.t === "opening") return void g.pending.shift();
   if (p.t === "battle") {
     const q = g.active.find((x) => x.id === p.questId)!;

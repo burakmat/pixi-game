@@ -113,7 +113,7 @@ export const world = {
     cat: ["That grey cat came in with no snow on it.", "The cat has not looked away from the north wall.", "The cat will not sleep. It watches the north wall."],
   },
   news: {
-    beacons: "{n} fires are burning on the hills.", grew: "The guild chose: {node}.",
+    beacons: "{n} fires are burning on the hills.", sits: "{name} stayed on the hill, by the fire.", grew: "The guild chose: {node}.",
     robbed: "The hall was broken into.", wish: "Something was said, late, and it happened.",
     won_given: "The flame was put out for good. {guild} saw the morning.", won_risen: "The thirteenth month has a name. {guild} saw the morning.",
     won_shared: "The watch was shared out. {guild} saw the morning.", won_loosed: "It was given back to its owner. {guild} saw the morning.",

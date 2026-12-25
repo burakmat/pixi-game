@@ -76,7 +76,7 @@ export const fightUi = {
   retreatTip: "They take one more round of blows, and then everyone still standing goes home. The job is lost.",
   tollTip: "Everyone gets away at once, except one. You will have to say who.", tollTitle: "Somebody has to be the last one on the road", tollText: "The rest will be over the hill before anybody is past them. Whoever you say will not be coming home.", tollNo: "Nobody. We stand", mark: "Only one of them has to fall: {name}", dark: "No star here. Stay in the light",
   mend: ["Mend", "Spend an ember: one of yours heals 40% and is rid of whatever ails them."], again: ["Again", "Spend an ember: someone who has had their turn gets another one."],
-  shade: "What looks like {name}", round: "Round {n}", theirs: "Their turn", hold: "Hold out for {n} more {n|round|rounds}", holdLast: "Last round. Hold", door: "The door must stand", doorStill: "The door can still fall", waves: "{n} more {n|wave|waves} on the way",
+  shade: "What looks like {name}", round: "Round {n}", theirs: "Their turn", hold: "Hold out for {n} more {n|round|rounds}", holdLast: "Last round. Hold", door: "The door must stand", doorStill: "The door can still fall", impatient: "They have lost patience. They hit 15% harder with every round", waves: "{n} more {n|wave|waves} on the way",
   hp: "{n} of {of}", onWhom: "{move}, on {who}", onGround: "{move}, on the marked ground", nothing: "Can do nothing next round", tooFar: "Will not get there this round", lantern: "The lantern: {n} of 3 wicks.", lanternOut: "The lantern is out. No embers here.",
   bandage: "{n} of it is only bandage",
   great: ["{move}: at the end of the next round, everywhere outside the rings. {n} more damage to it, and it never comes.", "{move}: at the end of this round, everywhere outside the rings. {n} more damage to it, and it never comes."],
@@ -126,7 +126,7 @@ export const mod: Record<string, string> = {
   vsUndead: "{n}% damage to the undead and the Hollow", vsBeast: "{n}% damage to beasts and things of the frost", vsBoss: "{n}% damage to bosses", still: "{n}% damage if they have not walked", jolt: "{n}% hurt from shoving people into things",
   partyRegen: "The whole party heals {u}% every round", partyDmg: "The whole party deals {u}% more", partyDodge: "The whole party takes {u}% less from arrows and spells", freeOrder: "One free ember each fight", frenzy: "Up close, catches friends beside them too",
   pack: "{n}% damage for every friend beside the same target", guards: "Whoever stands beside them takes {u}% less", ghost: "Walks through anything", rises: "Gets up again, unless an enemy stands over them or it was fire",
-  nimble: "{u}% less from every blow, in a round in which they have taken a step", quick: "What lies on the field is theirs as soon as they step on it, and they can still act", firm: "What they mend in a fight is mended for good", partyShield: "The whole party starts with a shield worth {u}% of their health",
+  nimble: "{u}% less from every blow, in a round that they end somewhere else than they began it", quick: "What lies on the field is theirs as soon as they step on it, and they can still act", firm: "What they mend in a fight is mended for good", partyShield: "The whole party starts with a shield worth {u}% of their health",
   goldPct: "{n}% quest gold", xpPct: "{n}% experience", wagePct: "{n}% wages", check: "{n} to dice rolls", corruptPct: "{n}% corruption taken", loyaltyDay: "{n} loyalty a day",
 };
 /** What a move of theirs has grown into: see content/deep.ts. */

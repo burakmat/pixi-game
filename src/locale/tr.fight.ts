@@ -76,7 +76,7 @@ export const fightUi = {
   retreatTip: "Bir tur daha darbe yerler, sonra ayakta kalan herkes eve döner. İş kaybedilir.",
   tollTip: "Biri dışında herkes hemen kurtulur. Kim olduğunu senin söylemen gerekecek.", tollTitle: "Yolda en son birinin kalması lazım", tollText: "Kimse onu geçemeden ötekiler tepeyi aşmış olur. Kimi söylersen eve dönmeyecek.", tollNo: "Hiç kimse. Duruyoruz", mark: "Yalnız biri düşmeli: {name}", dark: "Burada yıldız yok. Işıkta kal",
   mend: ["Onar", "Bir kor harca: seninkilerden biri %40 iyileşir, üstündeki dertlerden kurtulur."], again: ["Bir daha", "Bir kor harca: hamlesini yapmış biri bir hamle daha yapar."],
-  shade: "{name'e} benzeyen", round: "{n}. tur", theirs: "Sıra onlarda", hold: "{n} tur daha dayan", holdLast: "Son tur. Dayan", door: "Kapı ayakta kalmalı", doorStill: "Kapı hâlâ yıkılabilir", waves: "{n} dalga daha yolda",
+  shade: "{name'e} benzeyen", round: "{n}. tur", theirs: "Sıra onlarda", hold: "{n} tur daha dayan", holdLast: "Son tur. Dayan", door: "Kapı ayakta kalmalı", doorStill: "Kapı hâlâ yıkılabilir", impatient: "Sabırları tükendi. Her tur %15 daha sert vuruyorlar", waves: "{n} dalga daha yolda",
   hp: "{n}/{of} can", onWhom: "{move}, hedef: {who}", onGround: "{move}, işaretli zemine", nothing: "Sıradaki tur bir şey yapamaz", tooFar: "Bu tur yetişemez", lantern: "Fener: 3 fitilden {n} yanıyor.", lanternOut: "Fener söndü. Burada kor yok.",
   bandage: "Bu canın {n} puanı yalnızca sargı",
   great: ["{move}: sıradaki turun sonunda, halkaların dışında her yere. Ona {n} hasar daha verirsen hiç gelmez.", "{move}: bu turun sonunda, halkaların dışında her yere. Ona {n} hasar daha verirsen hiç gelmez."],
@@ -126,7 +126,7 @@ export const mod: Record<string, string> = {
   vsUndead: "Ölülere ve Kovuklara %{n} hasar", vsBeast: "Yabana ve ayazın yaratıklarına %{n} hasar", vsBoss: "Büyük düşmanlara %{n} hasar", still: "Yürümediyse %{n} hasar", jolt: "Bir şeye çarptırdığında %{n} acı",
   partyRegen: "Bütün ekip her tur %{u} iyileşir", partyDmg: "Bütün ekip %{u} daha çok hasar verir", partyDodge: "Bütün ekip ok ve büyüden %{u} az hasar alır", freeOrder: "Her dövüşte bir kor bedava", frenzy: "Yakında, yanındaki dostlara da değer",
   pack: "Hedefin yanındaki her dost için %{n} hasar", guards: "Yanında duran %{u} az hasar alır", ghost: "Her şeyin içinden geçer", rises: "Başında düşman durmuyorsa ve onu düşüren ateş değilse, yeniden kalkar",
-  nimble: "Adım attığı turda her darbeden %{u} az hasar alır", quick: "Yerde yatan şey, üstüne bastığı anda onundur, hamlesi de durur", firm: "Dövüşte onardığı yara eve de onarılmış gelir", partyShield: "Bütün ekip dövüşe canının %{u} kadarı değerinde kalkanla başlar",
+  nimble: "Turu başladığı yerden başka bir yerde bitirirse her darbeden %{u} az hasar alır", quick: "Yerde yatan şey, üstüne bastığı anda onundur, hamlesi de durur", firm: "Dövüşte onardığı yara eve de onarılmış gelir", partyShield: "Bütün ekip dövüşe canının %{u} kadarı değerinde kalkanla başlar",
   goldPct: "%{n} iş kazancı", xpPct: "%{n} tecrübe", wagePct: "%{n} yevmiye", check: "Zar atışlarına {n}", corruptPct: "%{n} alınan karanlık", loyaltyDay: "Günde {n} sadakat",
 };
 /** What a move of theirs has grown into: see content/deep.ts. */

@@ -194,6 +194,9 @@ somebody who tries everything against the forecast.
 - **The last step of a room is one of two** (`third` in `src/rules/rooms.ts`): two embers a night or the first one free in every fight, winter kept off the beds or off the road, five in the yard or three who learn twice as fast.
   Gold used to run out of things to do in the second month of the winter. Both halves serve whoever goes out, and neither is better: a house with all the first ones won 52 of 60 games, one with all the others 49.
   What each is worth changes with the year, so a room can be turned round for half of what the step cost.
+- **Somebody has to sit with the fire** (`stayBy` in `src/rules/lodge.ts`). When a hill has been lit, one of those who went may stay by it. A fire is worth the level of whoever sits there, and level 3 with nobody (`BEACONS`).
+  Whoever stays is on no quest, in no story and not at the door, wears what they had on, and stays as they were until the end. They can be called down, and then nobody goes up again. So the last act asks who can be spared
+  every time a hill is lit, and the answer is not the same for the third of them as for the eighth: everybody up there is one less between the door and what comes.
 
 ## Beyond the door
 
@@ -230,7 +233,7 @@ board, the map, travel by days, Grubfang and its shaman, warrior skills (Shield 
 
 The night-by-night table is in `docs/story.md`. In short: one ember and three strangers on day 1, a new tool every
 day or two until day 14, a boss a month, three raids if the roads are bad enough (13, 37, 57), at most one delve a month and no room in it twice until all have been seen, and the Long Night on day 78. Each boss beaten, the right answer in the book,
-each power that stands by you and each fire on the hills weakens the last night; each region lost and each wish strengthens it.
+each power that stands by you and each fire on the hills, by how far along whoever sits with it is, weakens the last night; each region lost and each wish strengthens it.
 
 People tell their own stories on the night they come home from a quest, not only when they are idle, because good
 players never leave their best people idle. A run should hear about six confessions and finish about four personal quests;

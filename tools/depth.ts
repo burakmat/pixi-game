@@ -169,7 +169,7 @@ const every = samples().filter((s) => !KIND || s.kind === KIND);
 for (const s of every) if (s.day > 5 && !s.setup.keep && !s.setup.door && s.kind !== "tourney") s.setup.lantern = true;
 for (const s of every) if (s.day > 7 && !s.late && !s.setup.keep && !s.setup.door && !s.setup.hold && s.setup.mark === undefined && !s.setup.hollows?.length && s.kind !== "tourney" && s.kind !== "boss" && !(s.setup.seed % 2 && s.day > 12 && s.setup.enemies.length > 2)) s.setup.left = (["chest", "bottle", "chest", "ember"] as const)[(s.setup.seed >> 1) % 4];
 for (const s of every) if (s.day > 12 && s.setup.seed % 2 && !s.setup.hold && !s.setup.door && !s.setup.keep && s.setup.mark === undefined && !s.setup.hollows?.length && s.kind !== "boss" && s.setup.enemies.length > 2) s.setup.more = true;
-/** `PAIRS=1`: every either-or of growing up, by swapping the one for the other in everybody of that calling, with the A key playing. If one half is plainly better, there is nothing to choose. */
+/** `PAIRS=1`: every either-or of growing up, by swapping the one for the other in everybody of that calling, with the A key playing. If one half is plainly better, there is nothing to choose. It only sees the fight: what a half brings home (gold, what was lying there, less of the dark) is not in the number. */
 if (process.env.PAIRS) {
   type A = BattleSetup["party"][number];
   const score = (s: Sample) => {

@@ -6,7 +6,7 @@ import { goalOf, HOLD, LEADS, type Lead } from "../content/goals";
 import { BEACONS, monthOf, night, NODE, POTION } from "../content/guild";
 import { emberMax } from "./guild";
 import { companion, household, keeperOf, seasoned } from "./keeper";
-import { beacons, bright, has, hillsLit, known } from "./lodge";
+import { atFire, beacons, bright, glow, has, hillsLit, known } from "./lodge";
 import { bondOf, BOND_FRIEND, isKeeper, KEEPER, levelOf } from "./people";
 import { heardOf } from "./heard";
 import { grown, takeIn, withThem } from "./passed";
@@ -234,10 +234,12 @@ export function siegeQuest(g: Game): Quest {
 
 export const lostRegions = (g: Game) => REGION_IDS.filter((r) => g.regions[r].lost);
 /** How strong the Long Night is, 1 being neither helped nor hurt by what you did. */
-export const siegeStrength = (g: Game) => 1.5 + lostRegions(g).length * 0.05 - g.bosses.length * 0.03 + flame(g) * 0.02 - (g.flags.answered ? 0.08 : 0) - POWER_IDS.filter((p) => standsBy(g, p)).length * 0.04 - beacons(g) * BEACONS.weakens;
+export const siegeStrength = (g: Game) => 1.5 + lostRegions(g).length * 0.05 - g.bosses.length * 0.03 + flame(g) * 0.02 - (g.flags.answered ? 0.08 : 0) - POWER_IDS.filter((p) => standsBy(g, p)).length * 0.04 - glow(g) * BEACONS.weakens;
+/** How much weaker the fires make whatever comes, in every hundred, and how much more of it there would be with `level` beside one that has nobody. */
+export const dimmed = (g: Game, level: number = BEACONS.alone) => { const [now, off] = [siegeStrength(g), (glow(g) + level - BEACONS.alone) * BEACONS.weakens]; return (off / (now + glow(g) * BEACONS.weakens)) * 100; };
 
 /** How much more there is of whatever comes on the last night than of its kind anywhere else. */
-const LONG = 1.3;
+const LONG = 1.2;
 
 export const DIFFICULTY = {
   gentle: { tougher: 0.89, death: 18, gold: 1.15 },
@@ -251,7 +253,7 @@ const GHOSTS = 8;
 const DOOR = { raid: 45, siege: 190 };
 
 /** Whoever stays inside on the last night keeps the fire up: one more ember for every two of them. */
-export const insideEmbers = (g: Game, out: number) => Math.floor(Math.max(0, g.roster.length - out) / 2);
+export const insideEmbers = (g: Game, out: number) => Math.floor(Math.max(0, g.roster.filter((a) => !atFire(a)).length - out) / 2);
 
 /** From this month on, whoever runs leaves somebody behind to hold the road. */
 const TOLL = 3;
@@ -323,7 +325,7 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
     base.guild = { ...g, embers: g.embers + insideEmbers(g, party.length) };
     // The old party comes out first. It is what they are for. And then whoever saw it from where they went.
     const best = Math.max(1, ...g.roster.map(levelOf));
-    base.reserve = [...veterans(g), ...cameBack(g).map((a) => grown(a, best, "home")), ...g.roster.filter((a) => !party.includes(a))];
+    base.reserve = [...veterans(g), ...cameBack(g).map((a) => grown(a, best, "home")), ...g.roster.filter((a) => !party.includes(a) && !atFire(a))];
     // Whoever you lost and never laid to rest comes with it.
     base.hollows = g.hollows.slice(0, 1);
     base.later = [

@@ -90,5 +90,5 @@ export const echoes = (g: Game, id: string): string[] =>
 export const wordOf = (a: Adventurer): string => (a.word ? t(`plea.mark.${a.word.k}.${a.word.yes ? 0 : 1}`, { name: a.name.split(" ")[0] }) : "");
 /** What became of them, as far as it was your doing. */
 export const becameOf = (g: Game, a: Adventurer, alive: boolean): string =>
-  became(g, a, alive).map((x) => t(`became.${x.k}`, { name: short(a.name), other: short(x.other ?? ""), who: short(x.who ?? ""), thing: x.boss ? t(`named.${x.boss}`) : "" })).join(" ");
+  became(g, a, alive).map((x) => t(`became.${x.k}`, { name: short(a.name), other: short(x.other ?? ""), who: short(x.who ?? ""), thing: x.boss ? t(`named.${x.boss}`) : "", hill: x.hill ? low(t(`hills.${x.hill[0]}.${x.hill[1]}.0`)) : "" })).join(" ");
 const short = (name: string) => name.split(" ")[0];

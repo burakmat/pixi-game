@@ -113,7 +113,7 @@ export const world = {
     cat: ["Şu boz kedi içeri girdiğinde üstünde hiç kar yoktu.", "Kedi gözünü kuzey duvarından ayırmadı.", "Kedi uyumuyor. Kuzey duvarına bakıyor."],
   },
   news: {
-    beacons: "Tepelerde {n} ateş yanıyor.", grew: "Loncanın seçtiği: {node}.",
+    beacons: "Tepelerde {n} ateş yanıyor.", sits: "{name} tepede, ateşin başında kaldı.", grew: "Loncanın seçtiği: {node}.",
     robbed: "Konağa hırsız girdi.", wish: "Gece geç vakit bir şey söylendi, oldu.",
     won_given: "Alev bir daha yanmamak üzere söndü. {guild} sabahı gördü.", won_risen: "On üçüncü ayın bir adı var. {guild} sabahı gördü.",
     won_shared: "Nöbet paylaşıldı. {guild} sabahı gördü.", won_loosed: "Alev sahibine geri verildi. {guild} sabahı gördü.",

@@ -12,7 +12,7 @@ import { checkBonus } from "../rules/events";
 import { carrier, seenLead, wayOf } from "../rules/lantern";
 import { daysWith, mayGo, still, wontGo, WONT_GO } from "../rules/keeper";
 import { POWERS } from "../content/powers";
-import { beacons, hillsLit } from "../rules/lodge";
+import { atFire, beacons, hillsLit } from "../rules/lodge";
 import { HAND_OVER, handing, handOver, ringTeam, standsBy } from "../rules/outside";
 import { chilled, DRAWN, freezes, nextDrawn, wouldGo } from "../rules/drawn";
 import { bondOf, BOND_FRIEND, isKeeper, levelOf, maxHp, paired } from "../rules/people";
@@ -23,7 +23,7 @@ import { suits } from "../rules/suits";
 import { waysIn } from "../rules/entry";
 import { ENTRY, ENTRY_KINDS } from "../content/entries";
 import { LISTEN } from "../content/keeper";
-import { canSend, leadOf, lostRegions, paidKey, partyLimit, setupFor, without } from "../rules/quests";
+import { canSend, dimmed, leadOf, lostRegions, paidKey, partyLimit, setupFor, without } from "../rules/quests";
 import { STATS, type Adventurer, type Debt, type Game, type Quest, type RegionId } from "../rules/types";
 import { Bar, Button, face, first, Foe, hpLeft, Icon, ItemIcon, itemName, Panel, Pix, Portrait, Tip, useKeys, what } from "./ui";
 
@@ -45,8 +45,9 @@ const pinIcon = (q: Quest) => ({ hunt: "hunt", delve: "delve", boss: "skull", ho
 /** What the year comes to, on the last night. Only what is so. */
 function muster(g: Game): string[] {
   const [hills, dark, faces] = [beacons(g), lostRegions(g).length, Math.min(3, g.hollows.length)];
+  const sat = g.roster.filter(atFire);
   return [
-    hills && t("ui.muster.hills", { n: hills }), standsBy(g, "crown") && t("ui.muster.crown"), standsBy(g, "temple") && t("ui.muster.temple"), standsBy(g, "college") && t("ui.muster.college"),
+    hills && `${t("ui.muster.hills", { n: hills })} ${t("beacons.worth", { n: Math.round(dimmed(g)) })}`, sat.length && t("ui.muster.sat", { names: sat.map((a) => first(a.name)).join(", ") }), standsBy(g, "crown") && t("ui.muster.crown"), standsBy(g, "temple") && t("ui.muster.temple"), standsBy(g, "college") && t("ui.muster.college"),
     g.flags.wolfsWord && t("ui.muster.wolf"), g.flags.answered && t("ui.muster.word"), g.flags.wall && t("ui.muster.wall"), dark && t("ui.muster.dark", { n: dark }), faces && t("ui.muster.faces", { n: faces }),
     ...cameBack(g).map((a) => t("plea.mark.home.0", { name: first(a.name) })),
   ].filter((x): x is string => !!x);
@@ -165,7 +166,7 @@ export function Board() {
                 <Portrait a={face(a)} size={4} />
                 <span>{first(a.name)}</span>
                 <Bar kind="hp" n={hpLeft(a)} of={maxHp(a)} />
-                {a.questId ? <i>{t("ui.awayTag")}</i> : (a.idle ?? 0) > 3 && <em className="idle"><Icon kind="moon" size={1} />{a.idle}</em>}
+                {a.questId ? <i>{t(atFire(a) ? "ui.fireTag" : "ui.awayTag")}</i> : (a.idle ?? 0) > 3 && <em className="idle"><Icon kind="moon" size={1} />{a.idle}</em>}
                 <b className="lv">{levelOf(a)}</b>
                 {fit.length > 0 && <em className="fit"><Icon kind="sword" size={1} /></em>}
               </button>
@@ -249,7 +250,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
       {next && <p className="left">{t(`ui.drawn.${q.kind === "hill" ? "hill" : "next"}`, { n: next.nights, foe: low(t(`enemy.${next.enemy}`)) })}</p>}
       {goes && <p className="left">{!goes.room ? t("ui.drawn.full", { region: t(`region.${q.region}`), n: DRAWN.full }) : t(goes.to ? "ui.drawn.goes" : "ui.drawn.goesOn", { foe: low(t(`enemy.${goes.enemy}`)), boss: goes.to ? amid(t(`enemy.${goes.to}`)) : "" })}
         {deal && <>{" "}<Tip content={t("ui.drawn.handWhy", { rep: q.rep * HAND_OVER.rep })}><button type="button" className="hand" disabled={g.gold < deal.n} onClick={() => { if (!act((x) => handOver(x, q.id))) return play("no"); play("coin"); onBack?.(); }}>{t("ui.drawn.hand", { rival: t(`outside.rival.${deal.to}.0`), n: deal.n })}</button></Tip></>}</p>}
-      {q.kind === "hill" && <p className="goal">{t("aim.hill.0")}</p>}
+      {q.kind === "hill" && <p className="goal">{t("aim.hill.0")} {t("beacons.ask")}</p>}
       {dark && q.kind === "hill" && <p className="goal unlit">{t("ui.noStarHill")}</p>}
       {q.guest && <p className="goal">{t("ui.withAeris")}</p>}
       {(q.kind === "hunt" || q.kind === "delve") && <p className="prose">{t(`jobs.${q.kind === "delve" ? "delve" : q.region}.${q.title}.0`)}</p>}

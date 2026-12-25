@@ -21,7 +21,7 @@ import { chilled, drawIn, freezes, lapse, tended } from "./drawn";
 import { addBond, bondOf, BOND_FRIEND, BOND_SWORN, cleanest, giveXp, isKeeper, KEEPER, levelOf, makeAdventurer, maxHp, newcomer, ownMods, paired, partyMods, taint, wageOf, warm } from "./people";
 import { bossQuest, boxOf, owedQuest, canSend, DIFFICULTY, HEAVY, makeItem, newBanner, openRegions, paidKey, partyLimit, reclaimQuest, refillBoard, SCARCE, setupFor, siegeQuest, titleKey } from "./quests";
 import { FAME_PAY, monthOf, NODE, POTION, TROPHY, type TrophyId } from "../content/guild";
-import { agentBack, bright, drill, has, kindle, mount, trophies } from "./lodge";
+import { agentBack, atFire, bright, DOWN, drill, has, kindle, mount, trophies } from "./lodge";
 import { settle, watched } from "./promises";
 import { known, seenOf, type Seen } from "./deeds";
 import { chance, int, next, pick, shuffle } from "./rng";
@@ -147,6 +147,7 @@ export function endDay(g: Game): boolean {
   g.day++;
 
   for (const a of g.roster) overnight(g, a, report);
+  for (const a of g.roster) if (a.questId === DOWN) a.questId = undefined;
   for (const a of others(g)) if (a.loyalty <= 0 && !a.questId) walkOut(g, a);
   if (here(g).includes("aeris")) {
     g.gold += TAPROOM.gold[rankOf(g, "aeris")];
@@ -202,8 +203,8 @@ export function endDay(g: Game): boolean {
   if (called) g.pending.push({ t: "event", event: "turning", hero: called.id });
 
   if (g.day >= LONG_NIGHT) {
-    // Everyone still out turns round and runs for home.
-    for (const a of g.roster) a.questId = undefined;
+    // Everyone still out turns round and runs for home. Those by the fires stay where they are. It is what they stayed for.
+    for (const a of g.roster) if (!atFire(a)) a.questId = undefined;
     g.active = [];
     g.board = [siegeQuest(g)];
     g.pending.push({ t: "omen", boss: LAST });
@@ -354,6 +355,8 @@ const RESTLESS = { after: 3, most: 5 };
 export const mending = (g: Game) => 0.15 + (g.rooms.beds * 0.09 + HEALER.heal[rankOf(g, "braneth")] + (has(g, "rest") ? NODE.rest.heal : 0)) * tended(g);
 function overnight(g: Game, a: Adventurer, report: DayReport) {
   const mods = ownMods(a);
+  // Up by a fire nothing gets at them, and nothing mends.
+  if (atFire(a)) return;
   const away = !!a.questId;
   warm(a, (mods.loyaltyDay ?? 0) + (away ? 0 : g.rooms.bar * 0.5) + (g.flags.cat && !away ? 0.25 : 0) + (g.flags["origin:fiddler"] ? 0.7 : 0) + (away ? 0 : TAPROOM.loyalty[rankOf(g, "aeris")])
     - (POWER_IDS.some((p) => POWERS[p].sends === a.cls && isCold(g, p)) ? 1 : 0));
@@ -745,7 +748,10 @@ function conclude(g: Game, q: Quest, r: Result) {
     else g.pending.push({ t: "event", event: "firstGrave", hero: buried.id });
   }
   // The road loosens tongues, and the good ones are never at home for long. The night they come back is the night they talk.
-  if (r.win && !dead.length && ["hunt", "delve", "reclaim", "hill"].includes(q.kind)) confide(g, people);
+  if (r.win && !dead.length && ["hunt", "delve", "reclaim"].includes(q.kind)) confide(g, people);
+  // One of those who lit it may stay up there with it.
+  const who = r.win && q.kind === "hill" ? people.filter((a) => !isKeeper(a) && g.roster.includes(a) && a.corruption < 100).map((a) => a.id) : [];
+  if (who.length) g.pending.splice(1, 0, { t: "fire", region: q.region, hill: q.title, who });
 }
 
 /** What it does to people, to see her get up. */

@@ -229,6 +229,8 @@ export type Pending =
   | { t: "delve"; questId: string; depth: number; gold: number; xp: number; items: Item[]; event: string; hero: string; seen: string[] }
   | { t: "outcome"; outcome: Outcome }
   | { t: "omen"; boss: string }
+  /** It is lit, and it wants somebody beside it until the end. Which of its country's hills it is, and which of them could. */
+  | { t: "fire"; region: RegionId; hill: number; who: string[] }
   | { t: "chapter"; n: number }
   /** The first night, before there is anybody to play. */
   | { t: "opening" };

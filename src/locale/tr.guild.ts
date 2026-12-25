@@ -39,7 +39,7 @@ export const agent = {
   over: "Geçen haftaya kadar {rival} renklerini taşıyordu. Armayı mutfak bıçağıyla sökmüş, yeri hâlâ belli. \"Bana bir şey sorulmasın isterim,\" diyor, \"bir de yarın başlamak isterim.\"",
 };
 export const ui = {
-  doing: { idle: "Evde", out: "Yolda", rest: "İyileşiyor", train: "Avluda" },
+  doing: { idle: "Evde", out: "Yolda", rest: "İyileşiyor", train: "Avluda", fire: "Tepede, ateşin başında", down: "Tepeden iniyor" },
   standing: ["Canına yetmiş", "Huzursuz", "Yerinden memnun", "Gönülden bağlı"],
   standingTip: ["Senin için dışarı çıkmaz, %15 de fazla ister.", "Konuşulandan %15 fazla ister.", "Ne konuşulduysa ona çalışır.", "Konuşulandan %10 az ister."],
   enough: "Her seviyenin beş puanından en çok üçü tek bir şeye gidebilir.",
@@ -63,7 +63,13 @@ export const drink = ["Şişe", "Seninkilerden birine canının %{n} kadarını 
 export const door = ["Loncanın kendisi", "Konakta, R tuşu. Her seviye sana bir şey seçtirir. Kazandıkların ateşin üstünde asılı durur."];
 export const beacons = {
   title: "Tepelerdeki ateşler", lit: "On iki tepeden {n} tanesi yanıyor",
-  tip: "Vadi'den Harl'a on iki tepe var, her diyarda iki tane. Ateş tutuşana kadar başında dursunlar diye birilerini gönder. İkisi de yanınca oraya artık bir şey sokulmaz, orada dövüşürken etraf yeniden görünür. Son gece ne gelecekse önce hepsinin yanından geçmek zorunda.",
+  tip: "Vadi'den Harl'a on iki tepe var, her diyarda iki tane. Ateş tutuşana kadar başında dursunlar diye birilerini gönder. İkisi de yanınca oraya artık bir şey sokulmaz, orada dövüşürken etraf yeniden görünür. Son gece ne gelecekse önce hepsinin yanından geçmek zorunda, başında kim oturuyorsa onun da.",
+  ask: "Ateş tutunca gidenlerden biri başında kalabilir.",
+  sitTitle: "Başında biri kalmalı",
+  sitText: "Ateş tuttu. Kendi hâline bırakılırsa yıl bitmeden köz olur. Başında kalan artık başka yere gitmez, son gece kapıda da olmaz. Ne kadar çok şey görmüş biriyse ateş o kadar uzağı tutar.",
+  more: "+%{n}", left: "Hâlâ bir yere gidebilecek {n} kişisiniz.", nobody: "Kimse kalmasın. Hepsi lazım",
+  worth: "Ateşler son gece ne gelecekse onu %{n} zayıflatıyor.", worthTip: "Bir ateş, başında oturanın seviyesi kadar eder. Başında kimse yoksa 3. seviye sayılır.",
+  call: "Aşağı çağır", callSure: "Emin misin? Bir daha kimse çıkmaz", callTip: "Yarına evde olur. Ateş kendi hâline kalır, bir daha başına kimse çıkmaz.",
 };
 
 export const guildEvents: Record<string, Scene> = {
@@ -185,6 +191,7 @@ export const became = {
   alone: ["Yaşayan {other} olacaktı. {name} neden öyle olmadığını kimseye sormadı.", "İkisi de döner denmişti. {name} bunun lafını açmadı."],
   both: ["İlk kar düşünce {name} ile {other} aynı masada oluyor. Geliyorum diye yazan hiç olmadı.", "{name'i} sorana {other'in} kapısını gösteriyorlar.", "{name} ile {other} yan yana iki ev tuttu. Birinin ocağı hiç yanmadı."],
   left: "{name'in} bir yanına kimse oturmuyor. Oturan da anlayıp kalkıyor.",
+  fire: "{Hill}: o gece orada oturdu, önünden geçtiğini gördü, ateşe odun attı.",
   raised: "Bir kere kalktı. Orada yatmak nasıldı, bunu hiç anlatamadı.",
   unsettled: "{name'in} o kış kapatmak istediği bir hesap vardı. Yanında giden olmadı.",
   handed: "Dövüşte başka kimsenin yapmadığı bir şey yapıyor. Kim öğretti diye sorulunca {name} düşünmek zorunda kalıyor.",

@@ -6,7 +6,7 @@ import { at, dist, TILES, xOf } from "../src/rules/field";
 import { alive, autoTurn, bandage, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, plan, preview, reach, ready, recall, set, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, worth, type Battle } from "../src/rules/battle";
 import { ORIGINS, unpackFace } from "../src/pixel/face";
 import { anyKeeper, canSit, handOn, heirloom, firstNight, keeperOf, learnFrom, lessonOf, makeKeeper, mayGo, originOf, others, setKeeper } from "../src/rules/keeper";
-import { KEEPER } from "../src/rules/people";
+import { LEVEL_XP, KEEPER } from "../src/rules/people";
 import { playDay, playGame } from "../src/rules/bot";
 import { guess, promote, seek, staffCost } from "../src/rules/company";
 import { handing, handOver, please, powersCall, ringQuest, ringTeam, yourPlace } from "../src/rules/outside";
@@ -20,14 +20,14 @@ import { became } from "../src/rules/became";
 import { grown, withThem } from "../src/rules/passed";
 import { STAFF_IDS, TAPROOM } from "../src/content/staff";
 import { BEACONS, night, REP_LEVELS, TRAINING, TROPHY } from "../src/content/guild";
-import { agentBack, beacons, bright, drill, grow, hillsCall, kindle, mount, nightsOf, places, spy, train, treePoints } from "../src/rules/lodge";
+import { agentBack, atFire, beacons, bright, callDown, DOWN, drill, grow, hillOf, hillsCall, kindle, mount, nightsOf, places, spy, stayBy, train, treePoints } from "../src/rules/lodge";
 import { promise, settle } from "../src/rules/promises";
 import { answer, isOpen, light } from "../src/rules/story";
 import { canEndDay, endDay, finishBattle, newGame, payroll, send, sitWith, threatPerDay } from "../src/rules/days";
 import { askCost, asks, castEvent, choiceOpen, opener, partyOf, resolveEvent } from "../src/rules/events";
 import { askingPrice, build, canTemper, cleanse, saleValue, shopPrice, dismiss, equip, hire, turnHollow, unequip } from "../src/rules/guild";
 import { makeAdventurer, BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, ownMods, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
-import { bossQuest, boxOf, makeItem, makeQuest, partyLimit, raiseHills, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
+import { bossQuest, boxOf, insideEmbers, makeItem, makeQuest, partyLimit, raiseHills, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
 import { deepen, remember } from "../src/rules/guild";
 import { KEEPS } from "../src/content/keeper";
@@ -46,7 +46,7 @@ import { CAST } from "../src/content/cast";
 import { LEADS } from "../src/content/lantern";
 import { HOLD } from "../src/content/goals";
 import { GREAT } from "../src/content/great";
-import { BOSSES, REGION_IDS, ROOM_IDS, ROOMS } from "../src/content/world";
+import { LONG_NIGHT, BOSSES, REGION_IDS, ROOM_IDS, ROOMS } from "../src/content/world";
 import { carrier, wayOf } from "../src/rules/lantern";
 
 /** A guild with every door open and three people in it, as it is a few days in. */
@@ -1312,6 +1312,47 @@ describe("the rules of the house", () => {
     expect(siegeStrength(g)).toBeLessThan(before);
     for (const r of REGION_IDS) for (let i = 0; i < 3; i++) kindle(g, r);
     expect([beacons(g), hillsCall(g)]).toEqual([BEACONS.all, false]);
+  });
+  it("lets one of those who lit a hill stay by it, and has them nowhere else until the end", () => {
+    const g = fresh();
+    g.day = night(12, 2);
+    g.pending = [];
+    kindle(g, "wood");
+    const [k, a, b] = g.roster;
+    const alone = siegeStrength(g);
+    const ask = () => g.pending.unshift({ t: "fire", region: "wood", hill: 0, who: [a.id] });
+    ask();
+    expect([stayBy(g, k.id), stayBy(g, b.id), g.pending.length]).toEqual([false, false, 1]);
+    expect([stayBy(g), g.pending.length, atFire(a)]).toEqual([true, 0, false]);
+    ask();
+    a.xp = LEVEL_XP[9];
+    a.loyalty = 90;
+    a.wounds = 5;
+    expect([stayBy(g, a.id), hillOf(a)]).toEqual([true, { region: "wood", hill: 0 }]);
+    // It reaches as far as whoever sits there has come.
+    expect(siegeStrength(g)).toBeCloseTo(alone - (10 - BEACONS.alone) * BEACONS.weakens);
+    const inside = insideEmbers(g, 1);
+    g.day = LONG_NIGHT - 1;
+    expect(endDay(g)).toBe(true);
+    expect([atFire(a), a.loyalty, a.wounds, insideEmbers(g, 1)]).toEqual([true, 90, 5, inside]);
+    const s = setupFor(g, g.board.find((q) => q.kind === "siege")!, [k, b]);
+    expect(s.reserve!.some((x) => x.id === a.id)).toBe(false);
+    // By then it is too late to walk.
+    expect(callDown(g, a.id)).toBe(false);
+  });
+  it("gets them home a night after they are called, and leaves the fire to itself", () => {
+    const g = fresh();
+    g.day = night(11, 2);
+    g.pending = [];
+    kindle(g, "wood");
+    const a = g.roster[1];
+    const alone = siegeStrength(g);
+    a.xp = LEVEL_XP[9];
+    a.questId = "fire:wood:0";
+    expect([callDown(g, a.id), callDown(g, a.id), a.questId]).toEqual([true, false, DOWN]);
+    expect(siegeStrength(g)).toBeCloseTo(alone);
+    endDay(g);
+    expect(a.questId).toBeUndefined();
   });
   it("lets the yard teach only so much to somebody who has not been anywhere", () => {
     const g = fresh();

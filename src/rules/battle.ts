@@ -70,6 +70,8 @@ export interface Unit {
   /** Steps left this round. */
   steps: number;
   walked: boolean;
+  /** Where they stood when the round began. */
+  began?: number;
   acted: boolean;
   /** The round in which they last did something that takes a turn. Being told to go again does not undo it. */
   did?: number;
@@ -640,8 +642,8 @@ export function worth(b: Battle, u: Unit, v: Unit, id: string, pow: number, from
   if (is(u, "weak")) k *= 0.6;
   if (is(v, "mark")) k *= 1.35;
   if (is(v, "brace")) k *= 0.5;
-  // Hard to hit, for as long as they keep moving.
-  if (v.mods.nimble && v.walked) k *= 1 - v.mods.nimble / 100;
+  // Hard to hit, for as long as they keep moving. Out and back again is not moving.
+  if (v.mods.nimble && v.walked && v.tile !== v.began) k *= 1 - v.mods.nimble / 100;
   if (u.mods.alone && lonely(b, u, from)) k += u.mods.alone / 100;
   if (v.mods.alone && lonely(b, v)) k *= 1 - v.mods.alone / 100;
   const there = alive(b, v.side).filter((x) => x !== v && dist(x.tile, v.tile) === 1);
@@ -1274,6 +1276,7 @@ function begin(b: Battle, out: Out = []) {
     if (u.hp <= 0) continue;
     u.steps = lame(u) + (is(u, "roused") ? 1 : 0);
     u.walked = false;
+    u.began = u.tile;
     u.acted = is(u, "stun");
     if (u.acted) u.steps = 0;
     for (const k in u.cds) u.cds[k] = Math.max(0, u.cds[k] - 1);
@@ -1284,6 +1287,8 @@ function begin(b: Battle, out: Out = []) {
     if (b.round > 1 && beside(u.tile).some((k) => b.tiles[k].k === "lamp")) heal(undefined, u, u.maxHp * 0.1, out);
   }
 }
+/** A fight that drags on without anybody new coming into it gets worse with every round. */
+export const impatient = (b: Battle) => b.round - b.clock > 8;
 /** Poison, burns, and what wears off. */
 function wear(b: Battle, side: 0 | 1, out: Out) {
   for (const u of alive(b, side)) {
@@ -1534,7 +1539,7 @@ export function endTurn(b: Battle): BattleEvent[] {
     return out;
   }
   // The dark gets impatient.
-  if (b.round - b.clock > 8) for (const e of alive(b, 1)) e.atk = Math.ceil(e.atk * 1.15);
+  if (impatient(b)) for (const e of alive(b, 1)) e.atk = Math.ceil(e.atk * 1.15);
   if (b.due?.length && b.due[0] <= b.round) come(b, out);
   begin(b, out);
   const it = b.awake ? undefined : alive(b, 1).find((u) => u.deathless);

@@ -16,7 +16,8 @@ import { heirloom, others } from "../rules/keeper";
 import { answer, hasClue, isOpen } from "../rules/story";
 import { TRAINING } from "../content/guild";
 import { mending } from "../rules/days";
-import { inYard, mayTrain, nightsOf, places, train } from "../rules/lodge";
+import { atFire, callDown, DOWN, inYard, mayTrain, nightsOf, places, train } from "../rules/lodge";
+import { LONG_NIGHT } from "../content/world";
 import { rankOf } from "../rules/company";
 import { kindOf, SLOTS, STATS, type Adventurer, type Game, type Item } from "../rules/types";
 import { story } from "./Hire";
@@ -116,7 +117,8 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
             <section>
           <div className="row">
             {a.corruption > cleanest(a) && !gave(a, "cold") && isOpen(g, "cleanse") && <Tip content={t("ui.cleanseTip", { n: cleanseBy(g) })}><Button sound={null} disabled={away || g.embers < 1} onClick={() => act((x) => cleanse(x, a.id)) && play("ember")}><Icon kind="ember" size={1.2} />{t("ui.cleanse")}</Button></Tip>}
-            {!you && <Button look="plain" disabled={away} onClick={() => (sure ? act((x) => dismiss(x, a.id)) : setSure(true))}>{sure ? t("ui.dismissSure") : t("ui.dismiss")}</Button>}
+            {atFire(a) && g.day < LONG_NIGHT && <Tip content={t("beacons.callTip")}><Button look="plain" onClick={() => (sure ? act((x) => callDown(x, a.id)) && setSure(false) : setSure(true))}>{t(sure ? "beacons.callSure" : "beacons.call")}</Button></Tip>}
+            {!you && !atFire(a) && <Button look="plain" disabled={away} onClick={() => (sure ? act((x) => dismiss(x, a.id)) : setSure(true))}>{sure ? t("ui.dismissSure") : t("ui.dismiss")}</Button>}
           </div>
             </section>
           </div>
@@ -198,7 +200,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
 }
 
 /** Out, mending, at work in the yard, or none of it. */
-const doing = (a: Adventurer) => (a.questId ? "out" : a.wounds > maxHp(a) * 0.2 ? "rest" : a.train ? "train" : "idle");
+const doing = (a: Adventurer) => (atFire(a) ? "fire" : a.questId === DOWN ? "down" : a.questId ? "out" : a.wounds > maxHp(a) * 0.2 ? "rest" : a.train ? "train" : "idle");
 
 function Stash({ g }: { g: Game }) {
   const rest = g.staff.mavren ? spare(g) : [];

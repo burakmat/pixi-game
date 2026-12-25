@@ -7,7 +7,7 @@ import { LEVEL_XP, levelOf } from "./people";
 import { chance } from "./rng";
 import { third } from "./rooms";
 import { isOpen } from "./story";
-import { REGION_IDS } from "../content/world";
+import { LONG_NIGHT, REGION_IDS } from "../content/world";
 import type { Adventurer, Game, RegionId, StatKey } from "./types";
 
 /** The guild as a thing of its own: what it has learned, what hangs on its wall, who is in its yard, and whom it has watched. */
@@ -51,7 +51,7 @@ export function train(g: Game, id: string, stat?: StatKey): boolean {
 /** A night of it. Whoever is out, or cannot stand, gets nothing. */
 export function drill(g: Game): { name: string; stat: StatKey; n: number }[] {
   const out: { name: string; stat: StatKey; n: number }[] = [];
-  // If there is less room than there was, whoever came last watches.
+  // If there is less room than there was, whoever joined the guild last watches.
   for (const a of inYard(g).slice(0, places(g))) {
     if (a.questId || a.wounds > 0 || !mayTrain(a) || ++a.train!.nights < nightsOf(g)) continue;
     const n = TRAINING.gain[rankOf(g, "solira")];
@@ -116,4 +116,32 @@ export function kindle(g: Game, r: RegionId) {
   if (bright(g, r)) return;
   g.flags[`hills:${r}`] = hillsLit(g, r) + 1;
   if (beacons(g) % 4 === 0) log(g, "beacons", { n: beacons(g) });
+}
+/** Whoever stayed up there is on no job, and in no room. `fire:<country>:<which hill>`, and `down` for the night that it takes to come home. */
+const FIRE = "fire:";
+export const DOWN = "down";
+export const atFire = (a: Pick<Adventurer, "questId">) => !!a.questId?.startsWith(FIRE);
+export const hillOf = (a: Pick<Adventurer, "questId">) => { const [r, n] = a.questId!.slice(FIRE.length).split(":"); return { region: r as RegionId, hill: +n }; };
+/** What the fires come to between them on the last night. */
+export const glow = (g: Pick<Game, "flags" | "roster">) => { const sat = g.roster.filter(atFire); return sat.reduce((n, a) => n + levelOf(a), 0) + Math.max(0, beacons(g) - sat.length) * BEACONS.alone; };
+/** Say who stays, or that nobody does. It is asked once. */
+export function stayBy(g: Game, id?: string): boolean {
+  const p = g.pending[0];
+  if (p?.t !== "fire") return false;
+  if (id !== undefined) {
+    const a = g.roster.find((x) => x.id === id);
+    if (!a || !p.who.includes(id)) return false;
+    a.questId = `${FIRE}${p.region}:${p.hill}`;
+    delete a.train;
+    log(g, "sits", { name: a.name });
+  }
+  g.pending.shift();
+  return true;
+}
+/** They leave it to burn as it will, and nobody goes up to it again. */
+export function callDown(g: Game, id: string): boolean {
+  const a = g.roster.find((x) => x.id === id);
+  if (!a || !atFire(a) || g.day >= LONG_NIGHT) return false;
+  a.questId = DOWN;
+  return true;
 }
