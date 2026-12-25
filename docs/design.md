@@ -157,12 +157,34 @@ wait for them, but what only a dead boss could have told you is told when it is 
 - **What a stranger does to it.** Every change is saved, and a fight is saved at the start of each round, so closing the page is neither a loss nor a second try. The guild can be taken along as a file and opened elsewhere (Settings). A second window
   covers the first. If the browser keeps nothing, the hall says so. Space, Enter and the digits do nothing on a screen that has only just come up (`UNREAD` in `ui.tsx`), so nobody ends a day they have not seen.
 
+## What has to be given up
+
+A good player used to lose nothing: every round had an answer that cost nobody anything, and every notice could be left to run out. These
+are the prices. `tools/depth.ts` measures them: it plays the same fights as somebody who presses the first button, as the A key, and as
+somebody who tries everything against the forecast.
+
+- **The lantern** (from day 5, opened by Mavren; not in a siege, a raid, the ring, or a job with somebody to keep). A light stands on the board with three wicks. Whoever cannot get to one of
+  yours goes for it, and any blow puts out one wick, however hard. When it is out it is dark, the embers in it are gone, one more is
+  missing at home, and nobody calls the fight a great one. So stepping back from a blow is no longer free: somebody has to stand somewhere.
+- **Whoever has not taken a step strikes back** at the first who comes at them each round, in full (brackets at their feet, and the number in gold beside
+  whoever is going to get it). Enemy blows grow by 0.7 a level and not by 1, so that one can be borne. An enemy that cannot reach the one it wants takes the nearest it can.
+- **Something was left there** (from the first great enemy on). Behind them lies what whoever was here before you had with them: a box, a
+  bottle, or a lamp with an ember in it. One of yours who is on it at the end of a round, and has done nothing else, has it. After round 3
+  it is gone. It comes home only with a win, and never from a fight that came home as news.
+- **What nobody goes to, goes to it** (`src/rules/drawn.ts`). Once one great enemy is down, a hunt that runs out sends its hardest creature to stand beside
+  the month's great one. There are three places, and a harder one takes a weaker one's. A great one left standing, or a hill left dark, draws one
+  more every third night, and says which. After the last of them they wait for the last night. The board says all of it beforehand.
+- **Another house can have it.** For one and a half times its purse, and one purse more each time in the same month. They get three times
+  the renown for it.
+- **The cold.** From the fourth month the road takes 2% of everybody's health for every month after the second, a win no longer mends anybody, and
+  beds and Braneth do half as much. One party cannot do everything any more.
+
 ## Beyond the door
 
 - **Three powers** (Crown, temple, college) seal some of the quests. Each has a favour from 0 to 100: at 60 it sends somebody, at
   80 it stands behind you, under 20 it is cold. A wish pleases the college and costs you the temple.
-- **Four rival guilds** are counted against yours, and the Crown pays by place on the last night of each month. A notice left too long is
-  taken by the Red Wolf, and so are people who are not happy with you: you meet them again in the ring.
+- **Four rival guilds** are counted against yours, and the Crown pays by place on the last night of each month. People who are not happy
+  with you are taken by the Red Wolf: you meet them again in the ring.
 - **The ring at Harl** (nights 12, 25, 39) is a fight against people with your own kinds of moves. Nobody dies, and some renown changes hands.
 
 ## Kept from the old projects

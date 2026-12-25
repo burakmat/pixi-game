@@ -26,7 +26,7 @@ import { canEndDay, endDay, finishBattle, newGame, payroll, send, sitWith, threa
 import { askCost, asks, castEvent, choiceOpen, opener, partyOf, resolveEvent } from "../src/rules/events";
 import { askingPrice, cleanse, saleValue, shopPrice, dismiss, equip, hire, turnHollow, unequip } from "../src/rules/guild";
 import { makeAdventurer, BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, ownMods, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
-import { bossQuest, makeItem, makeQuest, partyLimit, raiseHills, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
+import { bossQuest, boxOf, makeItem, makeQuest, partyLimit, raiseHills, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
 import { deepen, remember } from "../src/rules/guild";
 import { KEEPS } from "../src/content/keeper";
@@ -253,6 +253,65 @@ describe("whom nobody goes to", () => {
     };
     expect(Math.max(...home(night(3, 2)))).toBe(0);
     for (const w of home(night(9, 2))) expect(w).toBeCloseTo(0.14, 1);
+  });
+});
+describe("what somebody left there", () => {
+  const field = () => {
+    const g = fresh();
+    g.bosses = ["grukthak"];
+    const q = makeQuest(g, "marsh", "hunt", { level: 1, title: 0, days: 1, seed: 4, enemies: ["goblin"] });
+    const b = startBattle(setupFor(g, q, g.roster));
+    b.tiles.forEach((t) => { t.k = "open"; delete t.fire; delete t.trap; });
+    const [a, e] = [heroes(b)[0], alive(b, 1)[0]];
+    e.hp = e.maxHp = 500;
+    e.tile = at(8, 0);
+    b.left!.tile = at(6, 4);
+    plan(b);
+    return { g, q, b, a, e };
+  };
+  it("is there from the start, behind them, on open ground", () => {
+    for (let seed = 1; seed < 30; seed++) {
+      const g = fresh();
+      const b = startBattle(setupFor(g, makeQuest(g, "wood", "hunt", { level: 4, title: 0, seed }), g.roster));
+      expect([6, 7]).toContain(b.left!.tile % 9);
+      expect(b.tiles[b.left!.tile].k).toBe("open");
+      expect(unitAt(b, b.left!.tile)).toBeUndefined();
+    }
+  });
+  it("goes to whoever stood on it and did nothing else, as foretold", () => {
+    const { b, a } = field();
+    expect(forecast(b).taken).toBeUndefined();
+    a.tile = b.left!.tile;
+    expect(forecast(b).taken).toBe(true);
+    a.did = b.round;
+    expect(forecast(b).taken).toBeUndefined();
+    delete a.did;
+    endTurn(b);
+    expect(b.left!.got).toBe(true);
+  });
+  it("cannot be found after the third round, and is found by whoever wins before that", () => {
+    const { b } = field();
+    for (let i = 0; i < 3; i++) { expect(b.left).toBeDefined(); for (const u of heroes(b)) u.hp = u.maxHp; endTurn(b); }
+    expect(b.left).toBeUndefined();
+    const quick = field();
+    quick.e.hp = 1;
+    quick.a.tile = at(7, 0);
+    use(quick.b, quick.a.id, quick.a.kit[0], quick.e.tile);
+    expect([quick.b.over, quick.b.left!.got]).toEqual(["win", true]);
+  });
+  it("only comes home with a win", () => {
+    for (const [over, more] of [["win", true], ["recalled", false]] as const) {
+      const { g, q, b } = field();
+      g.board = [q];
+      send(g, q.id, g.roster.map((x) => x.id));
+      g.pending = [{ t: "battle", questId: q.id }];
+      Object.assign(b, { over, left: { ...b.left!, what: "chest", got: true } });
+      const had = g.gold;
+      finishBattle(g, q.id, b);
+      const { outcome } = g.pending.find((p) => p.t === "outcome") as { outcome: Outcome };
+      expect(outcome.left).toEqual(more ? { what: "chest", n: boxOf(q) } : undefined);
+      expect(g.gold - had).toBe(outcome.gold + (more ? boxOf(q) : 0));
+    }
   });
 });
 describe("a debt", () => {
@@ -704,7 +763,7 @@ describe("days", () => {
     const before = g.gold;
     finishBattle(g, q.id, finish(startBattle(setupFor(g, q, partyOf(g, q)))));
     const out = g.pending[0];
-    const paid = out.t === "outcome" ? out.outcome.gold : 0;
+    const paid = out.t === "outcome" ? out.outcome.gold + (out.outcome.left?.what === "chest" ? out.outcome.left.n : 0) : 0;
     expect(paid).toBeGreaterThanOrEqual(100);
     expect(g.gold).toBe(before + paid);
     expect(g.roster.every((a) => !a.questId)).toBe(true);

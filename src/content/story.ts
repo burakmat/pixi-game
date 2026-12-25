@@ -74,7 +74,7 @@ export const GRAND_MONTHS = [5, 10, 13];
 export const OLD_CAPTAIN_DAY = 13;
 
 /** Parts of the game that stay shut until the story opens them. */
-export const DOORS = ["bar", "board", "book", "question", "hall", "room-beds", "room-hearth", "room-bar", "room-forge", "room-yard", "room-shrine", "room-tower", "cleanse", "again", "delve", "banners", "company", "world", "tree", "agents", "lantern"] as const;
+export const DOORS = ["bar", "board", "book", "question", "hall", "room-beds", "room-hearth", "room-bar", "room-forge", "room-yard", "room-shrine", "room-tower", "cleanse", "again", "delve", "banners", "company", "world", "tree", "agents", "lantern", "left"] as const;
 export type Door = (typeof DOORS)[number];
 
 export const CLUES = ["flee", "faces", "fire", "home", "song", "captain", "grave", "lamp", "days", "list", "word", "carried"] as const;

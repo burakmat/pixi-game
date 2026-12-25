@@ -2,7 +2,8 @@
  * Is there anything to think about? The same fights, out of real games, played by four people of four kinds:
  *   plain    walks up to whoever is nearest and hits them with the first button;
  *   buttons  presses whatever does the most damage, wherever it leaves them standing;
- *   auto     what the A key does;
+ *   auto     what the A key does, embers and bottles and all;
+ *   dry      the same without them, and without a look at what is lying about;
  *   thinker  tries every step, move and target, in any order, looks at what the round would come to, and takes the best.
  * If plain does as well as thinker, there is no game here. `npx vite-node tools/depth.ts -- 6` (games to take fights from)
  */
@@ -34,6 +35,7 @@ function copy(b: Battle): Battle {
   c.waves = b.waves.length ? structuredClone(b.waves) : [];
   c.reserve = b.reserve.length ? structuredClone(b.reserve) : [];
   if (b.due) c.due = [...b.due];
+  if (b.left) c.left = { ...b.left };
   if (b.lost) c.lost = [...b.lost];
   return c;
 }
@@ -89,6 +91,7 @@ function buttons(b: Battle, seen: (u: Unit, a: Act, e: BattleEvent[]) => void) {
   }
 }
 
+const GREED = +(process.env.GREED ?? 0.9);
 /** What a round came to, as one number. */
 function good(b: Battle, here: Set<number>): number {
   if (b.over === "win") return 100 + heroes(b).reduce((s, u) => s + (u.hp > 0 ? 1.2 + u.hp / u.maxHp : 0), 0) * 3 - b.round * 0.5;
@@ -96,6 +99,8 @@ function good(b: Battle, here: Set<number>): number {
   let s = 0;
   for (const u of heroes(b)) if (u.hp > 0) s += 1.3 + (u.hp + u.shield * 0.6) / u.maxHp + (u.ward ? 0.15 : 0) - (u.used.some((x) => MOVES[x]?.once) ? 0.35 : 0);
   // How many rounds of everybody's work are still standing over there, and how hard it hits until then.
+  // Worth about as much as most of somebody's health.
+  if (b.left?.got) s += GREED;
   const arm = heroes(b).reduce((n, u) => n + (u.hp > 0 ? u.atk : u.atk * 0.3), 0);
   for (const e of b.units) {
     if (e.lantern) s += 0.3 * e.hp + (e.hp ? 0.6 : 0);
@@ -142,14 +147,15 @@ function thinker(b: Battle, seen: (u: Unit, a: Act, e: BattleEvent[]) => void) {
   }
 }
 
-const PLAYERS = { plain, buttons, auto: undefined, thinker };
+const PLAYERS = { plain, buttons, dry: (b: Battle, _seen: unknown, count: (e: BattleEvent[]) => void) => count(autoTurn(b, false)), auto: (b: Battle, _seen: unknown, count: (e: BattleEvent[]) => void) => count(autoTurn(b, true, 1)), thinker };
 const MOST = +(process.env.MOST ?? 80);
 const every = samples();
 /** Evenly out of the whole year. */
 /** What every fight has by now, whenever these were written down. */
 for (const s of every) if (s.day > 5 && !s.setup.keep && !s.setup.door && s.kind !== "tourney") s.setup.lantern = true;
+for (const s of every) if (s.day > 7 && !s.late && !s.setup.keep && !s.setup.door && !s.setup.hold && s.kind !== "tourney") s.setup.left = (["chest", "bottle", "chest", "ember"] as const)[s.setup.seed % 4];
 const all = every.filter((_, i) => every.length <= MOST || Math.floor((i * MOST) / every.length) !== Math.floor(((i - 1) * MOST) / every.length));
-const line = (name: string, r: { win: number; left: number; down: number; rounds: number; wicks?: number }[]) => { const a = (f: (x: (typeof r)[number]) => number) => r.reduce((s, x) => s + f(x), 0) / Math.max(1, r.length); const lit = r.filter((x) => x.wicks !== undefined); return `${name.padEnd(9)} won ${`${Math.round(a((x) => x.win) * 100)}%`.padStart(4)}  health left ${`${Math.round(a((x) => x.left) * 100)}%`.padStart(4)}  down ${a((x) => x.down).toFixed(2)}  rounds ${a((x) => x.rounds).toFixed(1)}${lit.length ? `  lantern out ${Math.round((lit.filter((x) => !x.wicks).length / lit.length) * 100)}%, wicks lost ${(lit.reduce((n, x) => n + 3 - x.wicks!, 0) / lit.length).toFixed(1)}` : ""}`; };
+const line = (name: string, r: { win: number; left: number; down: number; rounds: number; wicks?: number; got?: boolean }[]) => { const a = (f: (x: (typeof r)[number]) => number) => r.reduce((s, x) => s + f(x), 0) / Math.max(1, r.length); const lit = r.filter((x) => x.wicks !== undefined); const lay = r.filter((x) => x.got !== undefined); return `${name.padEnd(9)} won ${`${Math.round(a((x) => x.win) * 100)}%`.padStart(4)}  health left ${`${Math.round(a((x) => x.left) * 100)}%`.padStart(4)}  down ${a((x) => x.down).toFixed(2)}  rounds ${a((x) => x.rounds).toFixed(1)}${lit.length ? `  lantern out ${Math.round((lit.filter((x) => !x.wicks).length / lit.length) * 100)}%, wicks lost ${(lit.reduce((n, x) => n + 3 - x.wicks!, 0) / lit.length).toFixed(1)}` : ""}${lay.length ? `  taken ${Math.round((lay.filter((x) => x.got).length / lay.length) * 100)}%` : ""}`; };
 console.log(`${all.length} fights`);
 for (const name of Object.keys(PLAYERS) as (keyof typeof PLAYERS)[]) {
   if (ONLY && !ONLY.includes(name)) continue;
@@ -161,12 +167,11 @@ for (const name of Object.keys(PLAYERS) as (keyof typeof PLAYERS)[]) {
     const count = (e: BattleEvent[]) => { for (const x of e) if (x.k === "hit" && unit(b, x.to).side === 1) { const c = x.cause === "blow" && x.from !== undefined && unit(b, x.from).side === 1 ? "each other" : x.cause; cause.set(c, (cause.get(c) ?? 0) + x.n / unit(b, x.to).maxHp); } };
     const seen = (_u: Unit, a: Act, e: BattleEvent[]) => { if (a.id) moves.set(a.id.split("~")[0], (moves.get(a.id.split("~")[0]) ?? 0) + 1); count(e); };
     for (let i = 0; i < 40 && !b.over; i++) {
-      const f = PLAYERS[name];
-      if (f) f(b, seen); else count(autoTurn(b, false));
+      PLAYERS[name](b, seen, count);
       count(endTurn(b));
     }
     const us = heroes(b).filter((u) => !u.guest);
-    return { day, kind, win: b.over === "win" ? 1 : 0, left: us.reduce((s, u) => s + Math.max(0, u.hp) / u.maxHp, 0) / us.length, down: us.filter((u) => u.hp <= 0).length, rounds: b.round, wicks: b.units.find((u) => u.lantern)?.hp };
+    return { day, kind, win: b.over === "win" ? 1 : 0, left: us.reduce((s, u) => s + Math.max(0, u.hp) / u.maxHp, 0) / us.length, down: us.filter((u) => u.hp <= 0).length, rounds: b.round, wicks: b.units.find((u) => u.lantern)?.hp, got: setup.left && !late ? b.over === "win" && !!b.left?.got : undefined };
   });
   console.log(line(name, res), ` (${((performance.now() - t) / 1000).toFixed(0)}s)`);
   if (process.env.EACH) {

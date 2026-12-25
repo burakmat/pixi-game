@@ -37,6 +37,8 @@ export const raw = (path: string): unknown => dig(TABLES[lang], path) ?? dig(en,
 
 /** Turkish has two letters i, so case has to be changed by somebody who knows which. */
 export const low = (s: string) => s.toLocaleLowerCase(lang);
+/** A name that begins with a small word, in the middle of a sentence. */
+export const amid = (s: string) => (lang === "en" ? s.replace(/^(The|What) /, low) : s);
 export const cap = (s: string) => s.charAt(0).toLocaleUpperCase(lang) + s.slice(1);
 
 /** `{name}` is replaced, `{Name}` the same with a capital, `{name'in}` with a Turkish ending; `{n|night|nights}` picks a word by number. */

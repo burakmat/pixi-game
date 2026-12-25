@@ -294,6 +294,7 @@ function Outcome({ g }: { g: Game }) {
         {o.asks && <p className="prose">{t("passed.asks", { who: first(o.asks) })}</p>}
         {!!o.fee && <p className="warn">{t("outcome.fee", { n: o.fee })}</p>}
         {o.out && <p className="warn">{t("outcome.out")}</p>}
+        {o.left && <p className="prose">{t(`outcome.left.${o.left.what}`, { n: o.left.n })}</p>}
         {!!o.taken && <p className="warn">{t("outcome.taken", { n: o.taken })}</p>}
         <div className="spoils">
           {o.gold > 0 && <span><Icon kind="gold" size={2} /><b>+{o.gold}</b></span>}

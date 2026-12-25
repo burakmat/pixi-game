@@ -1,9 +1,10 @@
 import { AFFIXES, BANNERS, ITEMS, RARITY } from "../content/items";
 import { CAST } from "../content/cast";
 import { BOSSES, ENEMIES, LAST, LONG_NIGHT, REGIONS, REGION_IDS } from "../content/world";
-import type { BattleSetup } from "./battle";
+import type { BattleSetup, Left } from "./battle";
 import { goalOf, HOLD, LEADS, type Lead } from "../content/goals";
-import { BEACONS, monthOf, night, NODE } from "../content/guild";
+import { BEACONS, monthOf, night, NODE, POTION } from "../content/guild";
+import { emberMax } from "./guild";
 import { companion, household, keeperOf, seasoned } from "./keeper";
 import { beacons, bright, has, hillsLit, known } from "./lodge";
 import { bondOf, BOND_FRIEND, isKeeper, KEEPER, levelOf } from "./people";
@@ -263,6 +264,13 @@ const LED = 4;
 const FEWER = 7;
 /** What the one in front has told the others. One thing at a time: not where the fight is about something else already. */
 export const leadOf = (g: Game, q: Quest): Lead | undefined => (["hunt", "tale"].includes(q.kind) && !goalOf(q) && !q.guest && monthOf(g.day) >= LED ? LEADS[q.seed % LEADS.length] : undefined);
+/** Somebody was there before yours, and did not come home. Money as often as not, and never what you have no room for. */
+function leftAt(g: Game, q: Quest): Left {
+  const what = (["chest", "bottle", "chest", "ember"] as const)[q.seed % 4];
+  return (what === "bottle" && (!g.staff.braneth || (g.potions ?? 0) >= POTION.most)) || (what === "ember" && g.embers >= emberMax(g)) ? "chest" : what;
+}
+/** What there is in the box. */
+export const boxOf = (q: Pick<Quest, "gold">) => Math.max(30, Math.round(q.gold / 15) * 5);
 /** The same setup feeds the real fight and the odds shown before you commit. */
 export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   const base: BattleSetup = {
@@ -291,6 +299,7 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   if (goal?.k === "keep") base.keep = goal.what;
   // Nobody goes out without a light, once there is one. If they have somebody to look after already, it stays in the cart.
   else if (field && isOpen(g, "lantern")) base.lantern = true;
+  if (field && !q.guest && goal?.k !== "hold" && isOpen(g, "left")) base.left = leftAt(g, q);
   base.lead = leadOf(g, q);
   if (q.owed) base.roused = party.filter((a) => bondOf(g, a.id, q.owed!.who) >= BOND_FRIEND).map((a) => a.id);
   if (field && monthOf(g.day) >= TOLL) base.toll = true;

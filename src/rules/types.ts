@@ -1,3 +1,4 @@
+import type { Left } from "./battle";
 import type { KeepId } from "../content/keeper";
 import type { PleaId } from "../content/pleas";
 import type { Way } from "../content/lantern";
@@ -204,6 +205,8 @@ export interface Outcome {
   fee?: number;
   /** The lantern did not come home alight, and there is an ember less for it. */
   out?: true;
+  /** What whoever was there before had with them. It came home. */
+  left?: { what: Left; n: number };
   /** What somebody will be known for from now on, or will not get rid of. */
   mark?: { who: string; trait: string };
   /** Whose weapon has a name now. */

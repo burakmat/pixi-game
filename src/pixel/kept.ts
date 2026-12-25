@@ -37,6 +37,34 @@ export function lanternFigure(): Figure {
 }
 /** Where each of the three burns, from the middle of the foot up. */
 export const WICK_AT: [number, number][] = [[0, 58], [-8, 58], [8, 58]];
+/** What whoever was here before you had with them, half in the snow. */
+export function leftFigure(what: "chest" | "bottle" | "ember"): Px {
+  const p = new Px(DOLL_W, DOLL_H);
+  const d = pen(p);
+  const snow = ramp("#c8d0e4", 0.3);
+  if (what === "chest") {
+    d.poly(R.wood, [[10, 54], [52, 46], [62, 53], [60, 76], [18, 80], [10, 72]], { round: 1, edge: true, grain: 0.24 });
+    d.poly(C.hide, [[8, 56], [12, 46], [28, 38], [46, 38], [62, 46], [63, 54], [20, 60]], { round: 1, edge: true, grain: 0.2 });
+    for (const [x, y] of [[20, 58], [50, 54]]) d.line(R.iron, x, y - 14, x + 1, y + 20, 3);
+    d.box(R.gold, 33, 55, 7, 9, { round: 1, edge: true });
+  } else {
+    // A pack, with the straps still done up.
+    d.poly(C.hide, [[8, 78], [10, 56], [20, 46], [36, 45], [46, 54], [48, 78]], { round: 1, edge: true, grain: 0.18 });
+    d.poly(R.leather, [[9, 60], [20, 47], [37, 46], [47, 58], [44, 64], [12, 66]], { round: 1, edge: true });
+    d.line(C.rope, 22, 52, 24, 72, 2); d.line(C.rope, 36, 51, 36, 72, 2);
+    if (what === "bottle") {
+      d.poly(ramp("#4c9c64", 0.7), [[52, 78], [51, 62], [55, 56], [55, 49], [60, 49], [60, 56], [64, 62], [64, 78]], { round: 1, edge: true });
+      d.box(R.leather, 54, 44, 7, 6, { round: 1 });
+    } else {
+      // A hand lamp, on its side.
+      d.poly(R.iron, [[48, 78], [50, 64], [66, 62], [69, 78]], { round: 1, edge: true });
+      d.fill(poly(d.mask(), [53, 75], [54, 67], [63, 66], [65, 75]), R.fire, { depth: 0, rim: false });
+      p.shine(59, 71, 16, R.fire[2], 0.5);
+    }
+  }
+  d.poly(snow, [[2, 82], [12, 74], [30, 77], [46, 74], [68, 77], [71, 82]], { round: 1 });
+  return p.outline();
+}
 const pen = (p: Px) => new Pen(p, rigOf("human", false), lookOf({ look: 0, race: "human", cls: "rogue" }));
 const still = (p: Px): Figure => ({ body: p, step: p, hand: [36, 48], grip: [0, 0] });
 /** Somebody in ordinary clothes. */

@@ -334,7 +334,7 @@ export const EVENTS: Record<string, EventDef> = {
     { win: [{ k: "flag", flag: "freeBed" }, { k: "loyalty", who: "all", n: -4 }] },
   ] },
   firstGrave: { at: "story", hero: "any", speaker: "kirel", choices: [{ win: [{ k: "loyalty", who: "all", n: 6 }] }, { win: [{ k: "embers", n: 1 }] }] },
-  shamanFire: { at: "story", opens: ["banners"], clues: ["flee"], choices: [
+  shamanFire: { at: "story", opens: ["banners", "left"], clues: ["flee"], choices: [
     { win: [{ k: "flag", flag: "wall" }, { k: "embers", n: 1 }, { k: "threat", n: -30, region: "marsh" }] },
     { win: [{ k: "gold", n: 90 }, { k: "corruption", who: "all", n: 5 }] },
   ] },

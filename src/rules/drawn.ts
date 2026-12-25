@@ -17,7 +17,7 @@ const stirs = (g: Pick<Game, "bosses">) => g.bosses.length > 0;
 
 /** Who leaves a notice that nobody goes to, and whether there is any room for them. */
 export function wouldGo(g: Game, q: Quest): { enemy: string; to?: string; room: boolean } | undefined {
-  if (q.kind !== "hunt" || !q.enemies.length || !stirs(g)) return undefined;
+  if (q.kind !== "hunt" || q.guest || !q.enemies.length || !stirs(g)) return undefined;
   const enemy = worst(q.enemies);
   const there = beside(g);
   return { enemy, to: hostOf(g)?.boss, room: there.length < DRAWN.most || cost(least(there)) < cost(enemy) };

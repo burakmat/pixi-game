@@ -19,7 +19,7 @@ import { here, rankOf, seeking, sheIsOut } from "./company";
 import { isCold, please, powersCall, ringQuest, ringToday, rivalsWork, standsBy } from "./outside";
 import { care, cold, drawIn, freezes, lapse } from "./drawn";
 import { addBond, bondOf, BOND_FRIEND, BOND_SWORN, cleanest, giveXp, isKeeper, KEEPER, levelOf, makeAdventurer, maxHp, newcomer, ownMods, paired, partyMods, taint, wageOf, warm } from "./people";
-import { bossQuest, owedQuest, canSend, DIFFICULTY, HEAVY, makeItem, newBanner, openRegions, paidKey, partyLimit, reclaimQuest, refillBoard, SCARCE, setupFor, siegeQuest, titleKey } from "./quests";
+import { bossQuest, boxOf, owedQuest, canSend, DIFFICULTY, HEAVY, makeItem, newBanner, openRegions, paidKey, partyLimit, reclaimQuest, refillBoard, SCARCE, setupFor, siegeQuest, titleKey } from "./quests";
 import { FAME_PAY, monthOf, NODE, POTION, TROPHY, type TrophyId } from "../content/guild";
 import { agentBack, bright, drill, has, kindle, mount, trophies } from "./lodge";
 import { settle, watched } from "./promises";
@@ -427,7 +427,7 @@ function arrive(g: Game, q: Quest) {
 /** Until they have done a few, and once in every new country, you see for yourself. */
 const TAUGHT = 4;
 /** They do not spend what is yours. */
-const alone = (g: Game, q: Quest, party: Adventurer[]) => { const s = setupFor(g, q, party); return { ...s, lantern: undefined, guild: { ...s.guild, embers: 0, potions: 0 } }; };
+const alone = (g: Game, q: Quest, party: Adventurer[]) => { const s = setupFor(g, q, party); return { ...s, lantern: undefined, left: undefined, guild: { ...s.guild, embers: 0, potions: 0 } }; };
 /** Would they manage this without you, every time? The quest sheet says so, and whether they would all be back, and then nobody has to watch it. */
 export const plain = (g: Game, q: Quest, party: Adventurer[]) => (q.kind === "hunt" || q.kind === "hill") && !q.guest && g.totals.quests + g.totals.lost >= TAUGHT && !!g.flags[`been:${q.region}`] ? certain(alone(g, q, party), 8) : undefined;
 /** A plain job comes home as news. If somebody would not have come home from it, you get there while there is still something to be done. */
@@ -486,6 +486,7 @@ interface Result {
   /** The lantern went out. And there was an ember at home to go with it. */
   dim?: true;
   out?: true;
+  left?: Outcome["left"];
   people: { a: Adventurer; hp: number; dealt: number; healed: number; kills: number; down: boolean; /** What put them down, if it is still on its feet. */ by?: string; seen?: Seen }[];
 }
 
@@ -513,8 +514,12 @@ export function finishBattle(g: Game, questId: string, b: Battle): boolean {
     else if (q.owed?.item) items.push(q.owed.item);
     else if (q.loot) items.push(makeItem(g, q.loot));
   }
+  const what = win && b.left?.got ? b.left.what : undefined;
+  if (what === "bottle") g.potions = Math.min(POTION.most, g.potions + 1);
+  if (what === "ember") g.embers = Math.min(emberMax(g), g.embers + 1);
+  const left = what && { what, n: what === "chest" ? boxOf(q) : 1 };
   conclude(g, q, {
-    win, fee: b.fee, given: !!b.given, called: b.called, stays: b.stays, rose: b.rose, out: b.out && had > 0 ? b.out : undefined, dim: b.out, recalled: b.over === "recalled", gold, xp: win ? q.xp : Math.round(q.xp * 0.3), items, offer,
+    win, left, fee: b.fee, given: !!b.given, called: b.called, stays: b.stays, rose: b.rose, out: b.out && had > 0 ? b.out : undefined, dim: b.out, recalled: b.over === "recalled", gold, xp: win ? q.xp : Math.round(q.xp * 0.3), items, offer,
     people: party.map((a) => {
       const u = b.units.find((x) => x.who === a.id && x.side === 0)!;
       return { a, hp: Math.max(0, u.hp / u.maxHp), seen: seenOf(b, a.id), dealt: Math.round(u.dealt), healed: Math.round(u.healed), kills: u.kills, down: u.hp <= 0 && (b.over === "loss" || u.bones === undefined), by: u.by && b.units.some((x) => x.enemy === u.by && x.hp > 0 && !x.boss) ? u.by : undefined };
@@ -564,10 +569,12 @@ function conclude(g: Game, q: Quest, r: Result) {
   if (r.win) out.asks = askAgain(g, q);
   if (r.fee) out.fee = r.fee;
   if (r.out) out.out = true;
+  if (r.left) out.left = r.left;
   // Whoever stayed to hold the road did not bring anybody home.
   if (lead && r.stays !== lead.id) out.led = { name: lead.name, way: way!, found: way === "alone" && !!r.items.length || undefined };
-  g.gold += r.gold;
-  g.totals.gold += r.gold;
+  const box = r.left?.what === "chest" ? r.left.n : 0;
+  g.gold += r.gold + box;
+  g.totals.gold += r.gold + box;
   g.stash.push(...r.items);
   const foul = q.kind === "siege" || q.kind === "raid" ? 0 : REGIONS[q.region].corrupt * (g.flags.answered ? 0.75 : 1) * (q.kind === "delve" ? 0.6 : 1) + (q.kind === "hollow" ? 8 : 0);
 

@@ -4,7 +4,7 @@ import { goalKey, goalOf } from "../content/goals";
 import { BEACONS, monthOf } from "../content/guild";
 import { ENEMIES, LONG_NIGHT, REGIONS, REGION_IDS } from "../content/world";
 import { act, getState, set, useStore } from "../game/store";
-import { low, raw, t } from "../locale";
+import { amid, low, raw, t } from "../locale";
 import { worldMap } from "../pixel/scenery";
 import { odds, startBattle } from "../rules/battle";
 import { plain, send, threatPerDay } from "../rules/days";
@@ -213,6 +213,8 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
   // Nobody has met the great ones before. Only when it looks bad is there anything to say about it.
   const danger = chance === undefined ? undefined : q.boss && chance >= 0.72 ? "unknown" : chance >= 0.93 ? "sure" : chance >= 0.72 ? "good" : chance >= 0.42 ? "even" : chance >= 0.15 ? "bad" : "doom";
   const late = !canSend(g, q);
+  // It is as cold as it will be when they get there.
+  const chill = freezes(q) ? Math.round(cold(g.day + daysWith(q, people)) * 100) : 0;
   const [goes, next, deal] = [wouldGo(g, q), nextDrawn(g, q), handing(g, q)];
   const front = carrier({ kind: q.kind, lead }, people);
   const hero = q.hero ? g.roster.find((a) => a.id === q.hero) : undefined;
@@ -235,7 +237,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
           {q.gold > 0 && <span><Icon kind="gold" size={1.3} />{q.gold}</span>}
           {q.kind === "delve" && <span><Icon kind="gold" size={1.3} />{t("ui.asDeep")}</span>}
           <span><Icon kind="rep" size={1.3} />{q.rep}</span>
-          {freezes(q) && cold(g.day) > 0 && <Tip content={t("ui.drawn.cold", { n: Math.round(cold(g.day) * 100) })}><span className="chill" tabIndex={0}><Icon kind="snow" size={1.3} />−{Math.round(cold(g.day) * 100)}%</span></Tip>}
+          {chill > 0 && <Tip content={t("ui.drawn.cold", { n: chill })}><span className="chill" tabIndex={0}><Icon kind="snow" size={1.3} />−{chill}%</span></Tip>}
           {q.owed?.item && <span className="keeps"><ItemIcon i={q.owed.item} size={1.7} />{itemName(q.owed.item)}</span>}
           {q.kind === "boss" && <span className="r-rare">{t("ui.oneOfThree")}</span>}
           {q.loot && q.kind !== "boss" && <span className={`r-${q.loot}`}>{t("ui.lootOf", { r: low(t(`rarity.${q.loot}`)) })}</span>}
@@ -245,7 +247,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
       )}
       {!!q.drawn?.length && <p className="left">{t("ui.drawn.here", { foes: q.drawn.map((e) => low(t(`enemy.${e}`))).join(", ") })}</p>}
       {next && <p className="left">{t(`ui.drawn.${q.kind === "hill" ? "hill" : "next"}`, { n: next.nights, foe: low(t(`enemy.${next.enemy}`)) })}</p>}
-      {goes && <p className="left">{!goes.room ? t("ui.drawn.full", { region: t(`region.${q.region}`), n: DRAWN.full }) : t(goes.to ? "ui.drawn.goes" : "ui.drawn.goesOn", { foe: low(t(`enemy.${goes.enemy}`)), boss: goes.to ? t(`enemy.${goes.to}`) : "" })}
+      {goes && <p className="left">{!goes.room ? t("ui.drawn.full", { region: t(`region.${q.region}`), n: DRAWN.full }) : t(goes.to ? "ui.drawn.goes" : "ui.drawn.goesOn", { foe: low(t(`enemy.${goes.enemy}`)), boss: goes.to ? amid(t(`enemy.${goes.to}`)) : "" })}
         {deal && <>{" "}<Tip content={t("ui.drawn.handWhy", { rep: q.rep * HAND_OVER.rep })}><button type="button" className="hand" disabled={g.gold < deal.n} onClick={() => { if (!act((x) => handOver(x, q.id))) return play("no"); play("coin"); onBack?.(); }}>{t("ui.drawn.hand", { rival: t(`outside.rival.${deal.to}.0`), n: deal.n })}</button></Tip></>}</p>}
       {q.kind === "hill" && <p className="goal">{t("aim.hill.0")}</p>}
       {dark && q.kind === "hill" && <p className="goal unlit">{t("ui.noStarHill")}</p>}

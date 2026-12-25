@@ -53,7 +53,7 @@ export const en = {
       "Nobody writes any more. They come and stand in the yard, and Kirel goes out to them.",
     ], boardEmpty: "Nothing is posted today. The road is quiet, or there is nobody left on it to ask.", drawn: {
       goes: "If nobody goes, the {foe} goes over to {boss}.", goesOn: "If nobody goes, the {foe} goes over to whatever comes next.", full: "If nobody goes, {region} is {n} nearer to being lost.",
-      here: "Nobody went to them, so they are here: {foes}.", next: "Left standing, it has one more beside it in {n} {n|night|nights}: {foe}.", hill: "Left dark, it lets the {foe} through in {n} {n|night|nights}, and the {foe} knows where to go.",
+      here: "Beside it by now: {foes}.", next: "Left standing, it has one more beside it in {n} {n|night|nights}: {foe}.", hill: "Left dark, it lets the {foe} through in {n} {n|night|nights}, and the {foe} knows where to go.",
       cold: "The cold. Whoever goes out leaves {n}% of their health on the road, and wounds take twice as much looking after.", hand: "Let {rival} have it, for {n} gold", handWhy: "They ask more every time in the same month, and it is their name that is said afterwards: +{rep} renown for them.",
     }, threatHint: "The bar under a place is how near it is to being lost. Work done there brings it down.", onRoad: "On the road", questLine: "Level {level}, {days} {days|day|days} away", questNear: "Level {level}, tonight", expires: "gone in {n} {n|day|days}", expiresNow: "gone tomorrow",
     allQuests: "All quests", arrives: "Arrives in {n} {n|day|days}", arrivesNow: "There by tonight", awayTag: "Away", hpLine: "{n} of {of} health", taintLine: "{n} corrupted. Stronger, and harder to trust.", friendsWith: "Friends with {name}",
@@ -89,7 +89,7 @@ export const en = {
     blood: ["One of them leads, and the rest hit harder for every one that falls.", "{name} leads. Every fall makes the rest hit harder"],
     fell: "Nobody is telling them what to do.",
   },
-  fight: { paid: "Paid", own: "Their own", laststand: "Last stand", notyet: "Not yet", together: "Together", sworn: "{name} takes the blow", dead: "{name}: not this one", wave: "More of them", recall: "Fall back", broken: "Broken!", rise: "Not tonight", bones: "Up again", crash: "Crash", fall: "Down", warded: "Turned aside", up: "It gets up", stand: "Get up" },
+  fight: { taken: "Found", sunk: "Snow", paid: "Paid", own: "Their own", laststand: "Last stand", notyet: "Not yet", together: "Together", sworn: "{name} takes the blow", dead: "{name}: not this one", wave: "More of them", recall: "Fall back", broken: "Broken!", rise: "Not tonight", bones: "Up again", crash: "Crash", fall: "Down", warded: "Turned aside", up: "It gets up", stand: "Get up" },
   move, turn, entry, status, ground, does, area, fightUi: { ...fightUi, drink }, coach, mod,
   difficulty: { gentle: "Gentle", true: "True", grim: "Grim" },
   difficultyText: { gentle: "Weaker foes, better pay. The fallen usually get back up.", true: "The way it was meant to be told.", grim: "Stronger foes, and half your fallen stay down." },
@@ -137,7 +137,7 @@ export const en = {
   tree, trophy, agent, beacons, way, led, plea, became,
   outcome: {
     deed: "{name} will be known for this: {trait}.", scar: "{name} came home with something that will stay: {trait}.",
-    named: "What {name} carries has a name now: {thing}.", fee: "It was paid for: {n} gold.", out: "The lantern came home dark, and there is an ember less for it.", takeOne: "Take one. The other two go to Mavren.", ...outcome,
+    named: "What {name} carries has a name now: {thing}.", fee: "It was paid for: {n} gold.", left: { chest: "What was in the box: {n} gold.", bottle: "The bottle was still good. It is on Braneth's shelf.", ember: "The lamp had not quite gone out. What was in it is in your hearth." }, out: "The lantern came home dark, and there is an ember less for it.", takeOne: "Take one. The other two go to Mavren.", ...outcome,
     win: "They did it", price: "At a price", taken: "They took {n} gold, and broke what they could", loss: "It went badly", recalled: "Called home", delveWin: "Out, and richer", delveLoss: "Carried out", died: "Dead", down: "Badly hurt", hurt: "{n}% hurt", fine: "Unhurt", stayed: "Held the road",
     level: "Level up!", dealt: "{n} damage", healed: "{n} healed", corrupt: "+{n} corruption",
   },
@@ -145,6 +145,7 @@ export const en = {
   roll: { need: "{who} needs {n} or more", odds: "{n}%", success: "Success", fail: "Failure" },
   /** Named when the story opens them, with where to find them. */
   door: {
+    left: ["What others left behind", "Not everybody who went out before you came home. In a fight, look at what is lying on the other side."],
     bar: ["The bar", "Click it, or press H, to see who wants work."], board: ["The blackboard", "Click it, or press Q, to choose a job and who goes."], book: ["The guild book", "Everyone's skills, gear, pay and friends. Press B."], question: ["The question", "At the back of the guild book. What you find out is kept there."],
     hall: ["The hall", "Spend gold on the house. Press R."], "room-beds": ["Beds", "The wounded heal faster."], "room-hearth": ["The hearth", "Hold more embers."], "room-bar": ["A better bar", "Better strangers."], "room-forge": ["The forge", "Buy and temper gear."], "room-yard": ["The yard", "Three can train at a time, each at one thing. Choose it in the guild book."],
     "room-shrine": ["The shrine", "Corruption fades faster."], "room-tower": ["The watchtower", "Threat rises more slowly."], cleanse: ["Burning it out", "In the guild book, spend an ember to take corruption out of someone."], again: ["Carrying the fire out", "In a fight, an ember can give someone a second turn."],

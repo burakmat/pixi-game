@@ -53,7 +53,7 @@ export function rivalsWork(g: Game, report: DayReport) {
 /** What another house wants for going in your place, and which. They ask more every time in the same month. */
 export const HAND_OVER = { price: 1.5, rep: 3 };
 export function handing(g: Game, q: Quest): { n: number; to: RivalId } | undefined {
-  if (q.kind !== "hunt" || !isOpen(g, "world") || !g.board.includes(q)) return undefined;
+  if (q.kind !== "hunt" || q.guest || !isOpen(g, "world") || !g.board.includes(q)) return undefined;
   const near = [...RIVAL_IDS].sort((a, b) => Math.abs(g.rivals[a] - g.rep) - Math.abs(g.rivals[b] - g.rep))[0];
   return { n: Math.round((q.gold * (HAND_OVER.price + (g.flags[`handed:${monthOf(g.day)}`] ?? 0))) / 5) * 5, to: near };
 }

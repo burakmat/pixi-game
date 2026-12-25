@@ -54,8 +54,8 @@ export const tr = {
       "Artık yazan yok. Gelip avluda duruyorlar, Kirel yanlarına çıkıyor.",
     ], boardEmpty: "Bugün ilan yok. Ya yol sakin, ya da yolda iş verecek kimse kalmadı.", drawn: {
       goes: "Kimse gitmezse {foe}, {boss'in} yanına geçer.", goesOn: "Kimse gitmezse {foe}, sırada ne varsa onun yanına geçer.", full: "Kimse gitmezse {region} kaybedilmeye {n} adım daha yaklaşır.",
-      here: "Kimse onlara gitmedi, şimdi buradalar: {foes}.", next: "Bırakırsan {n} gece sonra yanına biri daha gelir: {foe}.", hill: "Tepe karanlık kalırsa {n} gece sonra buradan biri geçer: {foe}. Nereye gideceğini bilir.",
-      cold: "Soğuk. Yola çıkan herkes canının %{n} kadarını yolda bırakır. Yaralar da eskisi gibi çabuk kapanmaz.", hand: "{n} altına {rival'e} bırak", handWhy: "Aynı ay içinde her seferinde daha çok isterler. Sonra da onların adı anılır: onlara +{rep} nam.",
+      here: "Şimdiden yanına geçenler: {foes}.", next: "Bırakırsan {n} gece sonra yanına biri daha gelir: {foe}.", hill: "Tepe karanlık kalırsa {n} gece sonra buradan biri geçer: {foe}. Nereye gideceğini bilir.",
+      cold: "Soğuk. Yola çıkan herkes canının %{n} kadarını yolda bırakır. Yaralar da eskisi gibi çabuk kapanmaz.", hand: "{n} altına {rival} gitsin", handWhy: "Aynı ay içinde her seferinde daha çok isterler. Sonra da onların adı anılır: onlara +{rep} nam.",
     }, threatHint: "Bir yerin altındaki çubuk, kaybedilmesine ne kadar kaldığını gösterir. Orada yapılan iş çubuğu geriletir.", onRoad: "Yolda", questLine: "Seviye {level}, {days} günlük yol", questNear: "Seviye {level}, bu gece", expires: "{n} gün sonra kalkar", expiresNow: "yarın kalkar",
     allQuests: "Bütün işler", arrives: "{n} gün sonra varır", arrivesNow: "Bu gece varır", awayTag: "Yolda", hpLine: "{of} candan {n}", taintLine: "Karanlık {n}. Daha güçlü, güvenmesi daha zor.", friendsWith: "Dostu: {name}",
     lostText: "Kaybedildi. Aşar yok, Uzun Gece'yi besliyor. Geri al.", deepText: "Burada tehdit edilecek kimse yaşamıyor.", threatText: "Tehdit {n}, günde {d} artıyor. 100 olunca kaybedilir. Güvendeyse {gold} altına kadar aşar verir.", threatLabel: "Tehdit: 100 üzerinden {n}",
@@ -90,7 +90,7 @@ export const tr = {
     blood: ["Birinin sözü geçiyor. Biri düştükçe kalanlar daha sert vuruyor.", "{name} başı çekiyor. Biri düştükçe ötekiler sertleşiyor"],
     fell: "Artık onlara ne yapacaklarını söyleyen yok.",
   },
-  fight: { paid: "Ödendi", own: "Kendilerinden biri", laststand: "Son direniş", notyet: "Daha değil", together: "Birlikte", sworn: "Darbeyi {name} aldı", dead: "{name}: bunu alamazsın", wave: "Daha geliyorlar", recall: "Geri çekilin", broken: "Kırıldı!", rise: "Bu gece değil", bones: "Yine kalktı", crash: "Çarptı", fall: "Düştü", warded: "Savuşturdu", up: "Kalkıyor", stand: "Kalk" },
+  fight: { taken: "Bulundu", sunk: "Kar örttü", paid: "Ödendi", own: "Kendilerinden biri", laststand: "Son direniş", notyet: "Daha değil", together: "Birlikte", sworn: "Darbeyi {name} aldı", dead: "{name}: bunu alamazsın", wave: "Daha geliyorlar", recall: "Geri çekilin", broken: "Kırıldı!", rise: "Bu gece değil", bones: "Yine kalktı", crash: "Çarptı", fall: "Düştü", warded: "Savuşturdu", up: "Kalkıyor", stand: "Kalk" },
   move, turn, entry, status, ground, does, area, fightUi: { ...fightUi, drink }, coach, mod,
   difficulty: { gentle: "Yumuşak", true: "Gerçek", grim: "Amansız" },
   difficultyText: { gentle: "Düşman zayıf, kazanç bol. Düşen çoğu zaman yine kalkar.", true: "Hikâye nasıl anlatılmalıysa öyle.", grim: "Düşman güçlü, düşenlerin yarısı kalkmaz." },
@@ -138,7 +138,7 @@ export const tr = {
   tree, trophy, agent, beacons, way, led, plea, became,
   outcome: {
     deed: "{name'i} artık bununla anacaklar: {trait}.", scar: "{name'in} üstünde kalacak bir şey var: {trait}.",
-    named: "{name'in} silahının artık bir adı var: {thing}.", fee: "Bedeli ödendi: {n} altın.", out: "Fener eve sönük döndü. Bir kor da onunla gitti.", takeOne: "Birini al. Öteki ikisi Mavren'e gider.", ...outcome,
+    named: "{name'in} silahının artık bir adı var: {thing}.", fee: "Bedeli ödendi: {n} altın.", left: { chest: "Sandıktan {n} altın çıktı.", bottle: "Şişe sağlam çıktı. Braneth'in rafında duruyor.", ember: "Lamba büsbütün sönmemiş. İçindeki artık senin ocağında." }, out: "Fener eve sönük döndü. Bir kor da onunla gitti.", takeOne: "Birini al. Öteki ikisi Mavren'e gider.", ...outcome,
     win: "Başardılar", price: "Bedeli oldu", taken: "{n} altın aldılar, kırabildiklerini de kırdılar", loss: "Kötü gitti", recalled: "Eve çağrıldılar", delveWin: "Çıktılar, cepleri dolu", delveLoss: "Taşınarak çıktılar", died: "Öldü", down: "Ağır yaralı", hurt: "%{n} yaralı", fine: "Yarasız", stayed: "Yolu tuttu",
     level: "Seviye atladı!", dealt: "{n} hasar", healed: "{n} iyileştirme", corrupt: "+{n} karanlık",
   },
@@ -146,6 +146,7 @@ export const tr = {
   roll: { need: "{who'e} {n} ya da üstü gerek", odds: "%{n}", success: "Başardı", fail: "Olmadı" },
   /** Named when the story opens them, with where to find them. */
   door: {
+    left: ["Geride kalanlar", "Senden önce çıkanların hepsi dönmedi. Dövüşte karşı tarafta ne yatıyor, bak."],
     bar: ["Tezgâh", "İş arayanları görmek için tıkla, ya da H'ye bas."], board: ["Kara tahta", "İşi ve gidecekleri seçmek için tıkla, ya da Q'ya bas."], book: ["Lonca defteri", "Herkesin becerisi, donanımı, yevmiyesi, dostları. B'ye bas."], question: ["Soru", "Lonca defterinin arkasında. Öğrendiklerin orada durur."],
     hall: ["Konak", "Eve altın harca. R'ye bas."], "room-beds": ["Yataklar", "Yaralılar daha çabuk iyileşir."], "room-hearth": ["Ocak", "Daha çok kor tut."], "room-bar": ["Daha iyi bir tezgâh", "Daha iyi yabancılar."], "room-forge": ["Demirhane", "Donanım al, döv."], "room-yard": ["Avlu", "Aynı anda üç kişi talim yapar, her biri tek bir şeye çalışır. Lonca defterinden seç."],
     "room-shrine": ["Sunak", "Karanlık daha çabuk azalır."], "room-tower": ["Gözcü kulesi", "Tehdit daha yavaş artar."], cleanse: ["Yakıp çıkarmak", "Lonca defterinde bir kor harca, birinin içinden karanlığı al."], again: ["Ateşi dışarı taşımak", "Dövüşte bir kor, birine ikinci bir hamle verebilir."],

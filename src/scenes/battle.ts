@@ -5,7 +5,7 @@ import { ENEMIES } from "../content/world";
 import { t } from "../locale";
 import { adventurerFigure, enemyFigure, gilded, hollowed, shaded, unarmed, type Figure } from "../pixel/doll";
 import { BURNS, burnt } from "../pixel/tints";
-import { keptFigure, lanternFigure, WICK_AT } from "../pixel/kept";
+import { keptFigure, lanternFigure, leftFigure, WICK_AT } from "../pixel/kept";
 import type { Px } from "../pixel/px";
 import { pyreAt } from "../pixel/landmarks";
 import { arena, ARENA_H, ARENA_W, groundPiece, SLIP_H } from "../pixel/scenery";
@@ -486,6 +486,7 @@ export class BattleScene implements Scene {
       hills.addChild(s, new Graphics().rect(x - 1, y - 1, 2, 2).fill(0xffd890));
     }
     this.laid(battle);
+    this.lay(battle);
     for (const u of battle.units) if (u.hp > 0) this.enter(u, u.side === 0 ? -1 : 1);
     if (!this.quiet) for (let i = 0; i < battle.units.filter((u) => u.side === 0 && u.hp > 0).length; i++) this.wait(i * 90, () => play("lamp"));
   }
@@ -519,6 +520,32 @@ export class BattleScene implements Scene {
       this.pieces.set(i, { k, s, light });
     });
     this.darken(b);
+  }
+  /** What was lying there before anybody came, with a little light on it so that it is seen. */
+  private find?: { s: Sprite; light: Sprite; at: [number, number] };
+  private lay(b: Battle) {
+    if (!b.left || b.left.got || this.find) return;
+    const { what, tile } = b.left;
+    const [x, y] = foot(tile);
+    const s = new Sprite(tex(`left:${what}`, () => leftFigure(what)));
+    s.anchor.set(0.5, 1);
+    s.scale.set(0.42);
+    s.position.set(x, y + 3);
+    // Whoever stands on it stands in front of it.
+    s.zIndex = y * 10 - 4;
+    const light = new Sprite(glow());
+    light.anchor.set(0.5);
+    light.position.set(x, y - 10);
+    Object.assign(light, { tint: what === "bottle" ? 0x8ce0a0 : 0xffc860, blendMode: "add", alpha: 0.4 });
+    light.scale.set(0.42);
+    this.floor.addChild(light);
+    this.field.addChild(s);
+    this.find = { s, light, at: [x, y] };
+  }
+  private lift() {
+    this.find?.s.destroy();
+    this.find?.light.destroy();
+    this.find = undefined;
   }
   private darken(b: Battle) {
     if (!this.unlit) return;
@@ -930,6 +957,25 @@ export class BattleScene implements Scene {
         for (const v of this.bodies.values()) if (v.side === 1 && !v.dead) v.st = { ...v.st, stun: 1 };
         this.on.leaderless();
         return 900;
+      }
+      case "taken": {
+        const at = this.find?.at;
+        this.lift();
+        if (!at) return 0;
+        play("coin");
+        this.say(t("fight.taken"), at[0], at[1] - 46, 0xffe6a0, 13, 1300);
+        this.flourish.ring(at[0], at[1], 0xffd070, 34, 600);
+        this.motes.burst(16, () => ({ x: at[0] + rand(-10, 10), y: at[1] - rand(0, 16), vy: rand(-60, -20), life: rand(400, 900), size: 2, color: 0xffe6a0, add: true }));
+        return 420;
+      }
+      case "sunk": {
+        const at = this.find?.at;
+        this.lift();
+        if (!at) return 0;
+        play("gone");
+        this.say(t("fight.sunk"), at[0], at[1] - 24, 0xb8bcf0, 11, 1300);
+        this.motes.burst(12, () => ({ x: at[0] + rand(-14, 14), y: at[1] + rand(-6, 2), vy: rand(-14, -2), life: rand(500, 1000), size: 2, color: 0xd8e0f8, alpha: 0.6 }));
+        return 300;
       }
       case "snuffed": {
         const x = this.bodies.get(e.id);
