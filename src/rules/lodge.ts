@@ -122,6 +122,8 @@ const FIRE = "fire:";
 export const DOWN = "down";
 export const atFire = (a: Pick<Adventurer, "questId">) => !!a.questId?.startsWith(FIRE);
 export const hillOf = (a: Pick<Adventurer, "questId">) => { const [r, n] = a.questId!.slice(FIRE.length).split(":"); return { region: r as RegionId, hill: +n }; };
+/** Whether anybody is up there in that country. */
+export const seenTo = (g: Pick<Game, "roster">, r: RegionId) => g.roster.some((a) => atFire(a) && hillOf(a).region === r);
 /** What the fires come to between them on the last night. */
 export const glow = (g: Pick<Game, "flags" | "roster">) => { const sat = g.roster.filter(atFire); return sat.reduce((n, a) => n + levelOf(a), 0) + Math.max(0, beacons(g) - sat.length) * BEACONS.alone; };
 /** Say who stays, or that nobody does. It is asked once. */

@@ -133,9 +133,10 @@ function resolve(g: Game, skill: number) {
   const p = g.pending[0];
   if (p.t === "outcome" && p.outcome.offer) takeSpoil(g, p.outcome.offer[0].uid);
   if (p.t === "fire") {
-    // The least of them, and not so many that there is nobody at the door.
+    // The least of them, and not so many that there is nobody at the door. Or whoever is named last, on every other hill.
+    if (skill <= 0) return void stayBy(g, p.hill ? undefined : p.who.at(-1));
     const low = p.who.map((id) => g.roster.find((a) => a.id === id)!).sort((a, b) => levelOf(a) - levelOf(b))[0];
-    return void stayBy(g, skill > 0 && g.roster.filter(atFire).length < SITTERS && levelOf(low) > BEACONS.alone ? low.id : undefined);
+    return void stayBy(g, g.roster.filter(atFire).length < SITTERS && levelOf(low) > BEACONS.alone ? low.id : undefined);
   }
   if (p.t === "outcome" || p.t === "omen" || p.t === "chapter" || p.t === "opening") return void g.pending.shift();
   if (p.t === "battle") {

@@ -66,8 +66,9 @@ export const beacons = {
   tip: "Twelve hills from the Vale down to Harl, two to a country. Send people to stand on one until the fire has caught. When both are lit, nothing more creeps into that country, and it can be seen again when you fight there. Whatever comes on the last night has to come past every one of them first, and past whoever is sitting there.",
   ask: "Once it has caught, one of those who went can stay with it.",
   sitTitle: "Somebody has to sit with it",
-  sitText: "It has caught. Left to itself it will be down to embers before the year is out. Whoever stays beside it goes nowhere else from now on, and will not be at the door on the last night. The more they have come through, the further the fire reaches.",
-  more: "+{n}%", left: "There are {n} of you who can still go anywhere.", nobody: "Nobody. We need them all",
+  sitText: "It has caught. Left to itself it will be down to embers before the year is out. Whoever stays beside it goes nowhere else from now on, and will not be at the door on the last night. They will not take any pay for it. Their bed is kept.",
+  warms: "And for as long as somebody is up here, the cold takes nothing from anyone who goes to {region}.", warm: "Where somebody is sitting, the cold takes nothing from anyone who goes to that country.", road: "One of yours is by a fire there. The road to it is not cold.",
+  more: "+{n}%", left: "{n} of you can still go anywhere.", nobody: "Nobody. We need them all",
   worth: "The fires take {n}% off whatever comes on the last night.", worthTip: "A fire counts for as much as the level of whoever sits by it. With nobody there it counts as level 3.",
   call: "Call them down", callSure: "Sure? Nobody goes up again", callTip: "They are home by tomorrow. The fire is left to itself, and nobody goes up to it again.",
 };

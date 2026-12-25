@@ -195,8 +195,11 @@ somebody who tries everything against the forecast.
   Gold used to run out of things to do in the second month of the winter. Both halves serve whoever goes out, and neither is better: a house with all the first ones won 52 of 60 games, one with all the others 49.
   What each is worth changes with the year, so a room can be turned round for half of what the step cost.
 - **Somebody has to sit with the fire** (`stayBy` in `src/rules/lodge.ts`). When a hill has been lit, one of those who went may stay by it. A fire is worth the level of whoever sits there, and level 3 with nobody (`BEACONS`).
-  Whoever stays is on no quest, in no story and not at the door, wears what they had on, and stays as they were until the end. They can be called down, and then nobody goes up again. So the last act asks who can be spared
-  every time a hill is lit, and the answer is not the same for the third of them as for the eighth: everybody up there is one less between the door and what comes.
+  Whoever stays is on no quest, in no story and not at the door, takes no pay but keeps the bed, keeps what they had on, and nothing that happens in the house reaches them. They can be called down, and then nobody goes up again. For as long as one of yours is
+  up in a country, the cold takes nothing from whoever goes there, so the first one in each country is worth something the same night. The last act asks who can be spared every time a hill is lit, and it is not the same question for the third as for the eighth:
+  with nobody up there 69% of careful houses see the morning, with three 78%, with six 87%, with seven 79%, and with ten hardly any.
+- **A bad autumn does not settle it.** What went wrong in the year makes the last night worse by less and less (`WORN` in `src/rules/quests.ts`), and a house three levels behind the time of year is always shown one smaller hunt (`BEHIND`).
+  Before that, a player who had fallen behind sat at home with nothing that could be won until the money ran out.
 
 ## Beyond the door
 

@@ -60,7 +60,7 @@ export const monthOf = (day: number) => Math.ceil(day / MONTH);
 export const dayOfMonth = (day: number) => ((day - 1) % MONTH) + 1;
 /** The night of a month. */
 export const night = (month: number, n: number) => (month - 1) * MONTH + n;
-/** Once the stars start to go: a fire on a hill for each of the twelve. On the last night it is worth the level of whoever sits by it, or `alone` with nobody there, and each point of that takes `weakens` off whatever comes. */
-export const BEACONS = { all: 12, each: 2, alone: 3, weakens: 0.004 };
+/** Once the stars start to go: a fire on a hill for each of the twelve. On the last night it is worth the level of whoever sits by it, or `alone` with nobody there, and each point of that takes `weakens` of it off whatever comes. */
+export const BEACONS = { all: 12, each: 2, alone: 3, weakens: 0.0045 };
 /** What a known name adds to a wage for every month after the fourth. */
 export const FAME_PAY = 0.09;

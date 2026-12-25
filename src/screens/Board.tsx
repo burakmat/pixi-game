@@ -12,9 +12,9 @@ import { checkBonus } from "../rules/events";
 import { carrier, seenLead, wayOf } from "../rules/lantern";
 import { daysWith, mayGo, still, wontGo, WONT_GO } from "../rules/keeper";
 import { POWERS } from "../content/powers";
-import { atFire, beacons, hillsLit } from "../rules/lodge";
+import { atFire, beacons, hillsLit, seenTo } from "../rules/lodge";
 import { HAND_OVER, handing, handOver, ringTeam, standsBy } from "../rules/outside";
-import { chilled, DRAWN, freezes, nextDrawn, wouldGo } from "../rules/drawn";
+import { chilled, DRAWN, freezes, nextDrawn, tended, wouldGo } from "../rules/drawn";
 import { bondOf, BOND_FRIEND, isKeeper, levelOf, maxHp, paired } from "../rules/people";
 import { heardOf } from "../rules/heard";
 import { grown, withThem } from "../rules/passed";
@@ -136,7 +136,7 @@ export function Board() {
                 ))}
               </div>
               {known && (
-                <Tip content={<><b>{t(`region.${r}`)}</b><br />{t(`regionText.${r}`)}<br />{reg.lost ? t("ui.lostText") : r === "deep" ? t("ui.deepText") : t("ui.threatText", { n: Math.round(reg.threat), d: threatPerDay(g, r).toFixed(1), gold: def.tithe })}</>}>
+                <Tip content={<><b>{t(`region.${r}`)}</b><br />{t(`regionText.${r}`)}<br />{reg.lost ? t("ui.lostText") : r === "deep" ? t("ui.deepText") : t("ui.threatText", { n: Math.round(reg.threat), d: threatPerDay(g, r).toFixed(1), gold: def.tithe })}{seenTo(g, r) && <><br />{t("beacons.road")}</>}</>}>
                   <span className="region-name" tabIndex={0}>{t(`region.${r}`)}{!!g.flags.beacons && <span className="fires">{Array.from({ length: BEACONS.each }, (_, i) => <i key={i} className={i < hillsLit(g, r) ? "on" : ""} />)}</span>}{r !== "deep" && <Bar kind="threat" n={reg.threat} label={t("ui.threatLabel", { n: Math.round(reg.threat) })} />}</span>
                 </Tip>
               )}
@@ -215,7 +215,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
   const danger = chance === undefined ? undefined : q.boss && chance >= 0.72 ? "unknown" : chance >= 0.93 ? "sure" : chance >= 0.72 ? "good" : chance >= 0.42 ? "even" : chance >= 0.15 ? "bad" : "doom";
   const late = !canSend(g, q);
   // It is as cold as it will be when they get there.
-  const chill = freezes(q) ? Math.round(chilled(g, g.day + daysWith(q, people)) * 100) : 0;
+  const chill = freezes(q) ? Math.round(chilled(g, g.day + daysWith(q, people), q.region) * 100) : 0;
   const [goes, next, deal] = [wouldGo(g, q), nextDrawn(g, q), handing(g, q)];
   const front = carrier({ kind: q.kind, lead }, people);
   const hero = q.hero ? g.roster.find((a) => a.id === q.hero) : undefined;
@@ -238,7 +238,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
           {q.gold > 0 && <span><Icon kind="gold" size={1.3} />{q.gold}</span>}
           {q.kind === "delve" && <span><Icon kind="gold" size={1.3} />{t("ui.asDeep")}</span>}
           <span><Icon kind="rep" size={1.3} />{q.rep}</span>
-          {chill > 0 && <Tip content={t("ui.drawn.cold", { n: chill })}><span className="chill" tabIndex={0}><Icon kind="snow" size={1.3} />−{chill}%</span></Tip>}
+          {chill > 0 && <Tip content={`${t("ui.drawn.cold", { n: chill })}${tended(g) < 1 ? ` ${t("ui.drawn.slow")}` : ""}`}><span className="chill" tabIndex={0}><Icon kind="snow" size={1.3} />−{chill}%</span></Tip>}
           {q.owed?.item && <span className="keeps"><ItemIcon i={q.owed.item} size={1.7} />{itemName(q.owed.item)}</span>}
           {q.kind === "boss" && <span className="r-rare">{t("ui.oneOfThree")}</span>}
           {q.loot && q.kind !== "boss" && <span className={`r-${q.loot}`}>{t("ui.lootOf", { r: low(t(`rarity.${q.loot}`)) })}</span>}

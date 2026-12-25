@@ -92,6 +92,13 @@ People's names stay as they are. Places and things are translated:
 | Saint Orrin's | Aziz Orrin |
 | Harrow Keep | Harrow Kalesi |
 | gold | altın |
+| the lantern (in a fight), wick | fener, fitil |
+| to strike back (whoever has not moved) | karşılığını vermek |
+| footsteps, somebody on the way | ayak sesleri; "gelen" |
+| bandage, bandaged | sargı, sarılan yara |
+| ring (safe ground from a great blow) | halka |
+| the cold (of the road) | soğuk |
+| to sit with a fire on a hill | ateşin başında kalmak / oturmak; to call down: aşağı çağırmak |
 | ward, Roused, Loud, Marked, Braced, Weakened | muska, Bilenmiş, Göz önünde, İşaretli, Siperde, Güçsüz |
 
 Small villages and inns keep their names (Harl, Ashing, Low Sallow, Marrow Cross).

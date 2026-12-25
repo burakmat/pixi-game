@@ -71,7 +71,8 @@ function refreshCandidates(g: Game) {
   delete g.flags.seek;
   for (let i = 0; i < 3 + Math.min(1, g.rooms.bar) + SCOUT.strangers[rankOf(g, "kirel")] + (has(g, "word") ? NODE.word.strangers : 0); i++) g.candidates.push(newcomer(g, { cls: kinds[i % 4], level: Math.max(fifth, level - (chance(g, 40) ? 1 : 0)), quality: g.rooms.bar + better }));
 }
-export const payroll = (g: Game) => Math.round(g.roster.reduce((sum, a) => sum + wageOf(a), 0) * (has(g, "table") ? 1 - NODE.table / 100 : 1) * (1 + FAME_PAY * Math.max(0, monthOf(g.day) - 4)));
+/** Nobody by a fire on a hill asks to be paid. There is nothing up there to spend it on. */
+export const payroll = (g: Game) => Math.round(g.roster.reduce((sum, a) => sum + (atFire(a) ? 0 : wageOf(a)), 0) * (has(g, "table") ? 1 - NODE.table / 100 : 1) * (1 + FAME_PAY * Math.max(0, monthOf(g.day) - 4)));
 
 export function send(g: Game, questId: string, party: string[], own = false, lead?: string): boolean {
   const q = g.board.find((x) => x.id === questId);
@@ -594,7 +595,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   // In the ring the edges are blunt, and somebody is counting.
   const ring = q.kind === "tourney";
   const mentor = people.some(isKeeper) || still(g, "tell");
-  const chill = freezes(q) ? chilled(g) : 0;
+  const chill = freezes(q) ? chilled(g, g.day, q.region) : 0;
   for (const p of r.people) {
     const a = p.a;
     a.questId = undefined;
@@ -750,7 +751,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   // The road loosens tongues, and the good ones are never at home for long. The night they come back is the night they talk.
   if (r.win && !dead.length && ["hunt", "delve", "reclaim"].includes(q.kind)) confide(g, people);
   // One of those who lit it may stay up there with it.
-  const who = r.win && q.kind === "hill" ? people.filter((a) => !isKeeper(a) && g.roster.includes(a) && a.corruption < 100).map((a) => a.id) : [];
+  const who = r.win && q.kind === "hill" ? people.filter((a) => !isKeeper(a) && g.roster.includes(a) && a.corruption < 100 && a.id !== r.called).map((a) => a.id) : [];
   if (who.length) g.pending.splice(1, 0, { t: "fire", region: q.region, hill: q.title, who });
 }
 

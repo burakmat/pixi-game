@@ -1,7 +1,8 @@
 import { monthOf } from "../content/guild";
 import { ENEMIES, REGIONS } from "../content/world";
+import { seenTo } from "./lodge";
 import { third } from "./rooms";
-import type { DayReport, Game, Quest } from "./types";
+import type { DayReport, Game, Quest, RegionId } from "./types";
 
 /** So many of them find room beside a great one, and one more comes every so many nights that it is left standing. */
 export const DRAWN = { most: 3, every: 3, ground: 4, full: 8 };
@@ -77,8 +78,8 @@ export function drawIn(g: Game, report: DayReport) {
 const COLD = { from: 4, each: 0.02, less: 2, care: 0.5 };
 export const cold = (day: number) => (monthOf(day) >= COLD.from ? COLD.each * (monthOf(day) - COLD.less) : 0);
 export const care = (day: number) => (monthOf(day) >= COLD.from ? COLD.care : 1);
-/** The same, with what the house does about it. */
-export const chilled = (g: Game, day = g.day) => cold(day) * (third(g, "beds", 1) ? 0.5 : 1);
+/** The same, with what the house does about it. Where somebody sits by a fire on a hill, there is somewhere to get warm on the way. */
+export const chilled = (g: Game, day = g.day, r?: RegionId) => (r && seenTo(g, r) ? 0 : cold(day) * (third(g, "beds", 1) ? 0.5 : 1));
 export const tended = (g: Game) => (third(g, "beds", 0) ? 1 : care(g.day));
 /** The cellar is out of the wind, and nobody goes anywhere to be at the ring or at your own door. */
 export const freezes = (q: Pick<Quest, "kind">) => !["siege", "raid", "tourney", "delve"].includes(q.kind);

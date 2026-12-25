@@ -6,11 +6,11 @@ import { TRAITS } from "../content/people";
 import { LAST } from "../content/world";
 import { FAVOR, POWERS, type RivalId } from "../content/powers";
 import { act, set, useStore } from "../game/store";
-import { fill, low, raw, t } from "../locale";
+import { amid, fill, low, raw, t } from "../locale";
 import { keeperOf, others } from "../rules/keeper";
 import { delveDeeper, delveLeave } from "../rules/days";
 import { takeSpoil } from "../rules/guild";
-import { atFire, beacons, stayBy } from "../rules/lodge";
+import { atFire, beacons, seenTo, stayBy } from "../rules/lodge";
 import { levelOf } from "../rules/people";
 import { dimmed } from "../rules/quests";
 import { isOpen } from "../rules/story";
@@ -257,16 +257,17 @@ function Landing({ g, p }: { g: Game; p: DelveP }) {
 function Stay({ g, p }: { g: Game; p: Extract<Pending, { t: "fire" }> }) {
   const who = p.who.map((id) => g.roster.find((a) => a.id === id)).filter((a): a is Adventurer => !!a);
   const stay = (a?: Adventurer) => { if (act((x) => stayBy(x, a?.id))) play(a ? "ignite" : "click"); };
-  useKeys({ Escape: () => stay(), ...Object.fromEntries(who.map((a, i) => [i + 1, () => stay(a)])) });
+  useKeys(Object.fromEntries([...who, undefined].map((a, i) => [i + 1, () => stay(a)])));
   return (
     <div className="veil story">
       <section className="letter landing stay" role="dialog" aria-modal="true" aria-label={t("beacons.sitTitle")}>
         <h2>{t("beacons.sitTitle")}</h2>
         <p className="meta">{t(`hills.${p.region}.${p.hill}.0`)}. {t("beacons.lit", { n: beacons(g) })}</p>
         <p className="prose">{t("beacons.sitText")}</p>
-        <div className="party-line">{who.map((a) => <button key={a.id} type="button" className="last" onClick={() => stay(a)}><Portrait a={face(a)} size={5} /><b>{first(a.name)}</b><small>{t("ui.lv", { n: levelOf(a) })}</small><i>{t("beacons.more", { n: (dimmed(g, levelOf(a)) - dimmed(g)).toFixed(1).replace(".", raw("ui.point") as string) })}</i></button>)}</div>
+        {!seenTo(g, p.region) && <p className="prose">{t("beacons.warms", { region: amid(t(`region.${p.region}`)) })}</p>}
+        <div className="party-line">{who.map((a, i) => <button key={a.id} type="button" className="last" onClick={() => stay(a)}><kbd>{i + 1}</kbd><Portrait a={face(a)} size={5} /><b>{first(a.name)}</b><small>{t("ui.lv", { n: levelOf(a) })}</small><i>{t("beacons.more", { n: (dimmed(g, levelOf(a)) - dimmed(g)).toFixed(1).replace(".", raw("ui.point") as string) })}</i></button>)}</div>
         <p className="meta">{t("beacons.worth", { n: Math.round(dimmed(g)) })} {t("beacons.left", { n: g.roster.filter((a) => !atFire(a)).length })}</p>
-        <div className="row"><Button look="timber" sound={null} onClick={() => stay()}>{t("beacons.nobody")}</Button></div>
+        <div className="row"><Button look="timber" sound={null} onClick={() => stay()} ><kbd>{who.length + 1}</kbd> {t("beacons.nobody")}</Button></div>
       </section>
     </div>
   );

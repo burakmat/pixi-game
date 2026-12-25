@@ -36,7 +36,6 @@ function copy(b: Battle): Battle {
   const c = { ...b, tiles: b.tiles.map((t) => ({ ...t })), units: b.units.map((u) => ({ ...u, cds: { ...u.cds }, st: { ...u.st }, used: [...u.used], sworn: [...u.sworn], phases: [...u.phases], great: u.great && { ...u.great }, intent: u.intent && { ...u.intent } })) };
   c.waves = b.waves.length ? structuredClone(b.waves) : [];
   c.reserve = b.reserve.length ? structuredClone(b.reserve) : [];
-  if (b.due) c.due = [...b.due];
   if (b.left) c.left = { ...b.left };
   if (b.coming) c.coming = b.coming.map((x) => ({ ...x, u: { ...x.u, cds: { ...x.u.cds }, st: { ...x.u.st }, used: [...x.u.used], sworn: [...x.u.sworn], phases: [...x.u.phases] } }));
   if (b.lost) c.lost = [...b.lost];

@@ -177,7 +177,13 @@ export function refillBoard(g: Game) {
   // There is always something a fresh or battered party could try.
   if ((g.day <= 7 || !plain().length) && !plain().some((q) => q.level <= dayLevel(g.day)) && open.length)
     g.board.push(makeQuest(g, open[0], "hunt", { level: Math.max(1, Math.floor(dayLevel(g.day)) - 1) }));
+  // The notices go by the time of year. For a house that has fallen behind it Kirel finds something smaller, one at a time, or nobody there would go out again.
+  const best = g.roster.map(levelOf).sort((a, b) => b - a).slice(0, 4);
+  const reach = best.reduce((n, l) => n + l, 0) / best.length;
+  if (g.day > 7 && open.length && dayLevel(g.day) - reach >= BEHIND && !g.board.some((q) => q.kind === "hunt" && q.level <= reach + 1)) g.board.push(makeQuest(g, open[0], "hunt", { level: Math.round(reach), days: 1 }));
 }
+/** So many levels under what the time of year asks for is behind. */
+const BEHIND = 3;
 
 export function bossQuest(g: Game, boss: string): Quest {
   const b = BOSSES[boss];
@@ -233,10 +239,14 @@ export function siegeQuest(g: Game): Quest {
 }
 
 export const lostRegions = (g: Game) => REGION_IDS.filter((r) => g.regions[r].lost);
-/** How strong the Long Night is, 1 being neither helped nor hurt by what you did. */
-export const siegeStrength = (g: Game) => 1.5 + lostRegions(g).length * 0.05 - g.bosses.length * 0.03 + flame(g) * 0.02 - (g.flags.answered ? 0.08 : 0) - POWER_IDS.filter((p) => standsBy(g, p)).length * 0.04 - glow(g) * BEACONS.weakens;
-/** How much weaker the fires make whatever comes, in every hundred, and how much more of it there would be with `level` beside one that has nobody. */
-export const dimmed = (g: Game, level: number = BEACONS.alone) => { const [now, off] = [siegeStrength(g), (glow(g) + level - BEACONS.alone) * BEACONS.weakens]; return (off / (now + glow(g) * BEACONS.weakens)) * 100; };
+/** How strong the Long Night is, 1 being neither helped nor hurt by what you did. What went wrong in the year counts for less and less, or a bad autumn would have settled it. */
+export const siegeStrength = (g: Game) => {
+  const year = 1.5 + lostRegions(g).length * 0.05 - g.bosses.length * 0.03 + flame(g) * 0.02 - (g.flags.answered ? 0.08 : 0) - POWER_IDS.filter((p) => standsBy(g, p)).length * 0.04;
+  return (year > WORN ? WORN + (year - WORN) * 0.3 : year) * (1 - dimmed(g) / 100);
+};
+const WORN = 1.05;
+/** How much of whatever comes the fires hold off, in every hundred, and how much it would be with `level` beside one that has nobody. */
+export const dimmed = (g: Game, level: number = BEACONS.alone) => (glow(g) + level - BEACONS.alone) * BEACONS.weakens * 100;
 
 /** How much more there is of whatever comes on the last night than of its kind anywhere else. */
 const LONG = 1.2;

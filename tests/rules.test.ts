@@ -27,7 +27,7 @@ import { canEndDay, endDay, finishBattle, newGame, payroll, send, sitWith, threa
 import { askCost, asks, castEvent, choiceOpen, opener, partyOf, resolveEvent } from "../src/rules/events";
 import { askingPrice, build, canTemper, cleanse, saleValue, shopPrice, dismiss, equip, hire, turnHollow, unequip } from "../src/rules/guild";
 import { makeAdventurer, BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, ownMods, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
-import { bossQuest, boxOf, insideEmbers, makeItem, makeQuest, partyLimit, raiseHills, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
+import { bossQuest, boxOf, insideEmbers, makeItem, makeQuest, partyLimit, raiseHills, refillBoard, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
 import { deepen, remember } from "../src/rules/guild";
 import { KEEPS } from "../src/content/keeper";
@@ -1330,15 +1330,33 @@ describe("the rules of the house", () => {
     a.wounds = 5;
     expect([stayBy(g, a.id), hillOf(a)]).toEqual([true, { region: "wood", hill: 0 }]);
     // It reaches as far as whoever sits there has come.
-    expect(siegeStrength(g)).toBeCloseTo(alone - (10 - BEACONS.alone) * BEACONS.weakens);
+    expect(siegeStrength(g)).toBeCloseTo((alone * (1 - 10 * BEACONS.weakens)) / (1 - BEACONS.alone * BEACONS.weakens));
     const inside = insideEmbers(g, 1);
+    // Nor do they ask for anything.
+    const paid = payroll(g);
+    a.questId = undefined;
+    expect(payroll(g)).toBeGreaterThan(paid);
+    a.questId = "fire:wood:0";
     g.day = LONG_NIGHT - 1;
     expect(endDay(g)).toBe(true);
     expect([atFire(a), a.loyalty, a.wounds, insideEmbers(g, 1)]).toEqual([true, 90, 5, inside]);
     const s = setupFor(g, g.board.find((q) => q.kind === "siege")!, [k, b]);
     expect(s.reserve!.some((x) => x.id === a.id)).toBe(false);
+    // Nobody is cold on the way to where somebody has a fire.
+    expect([chilled(g, night(12, 2), "wood"), chilled(g, night(12, 2), "pass") > 0]).toEqual([0, true]);
     // By then it is too late to walk.
     expect(callDown(g, a.id)).toBe(false);
+  });
+  it("finds something smaller for a house that has fallen behind, one at a time", () => {
+    const smaller = (xp: number) => {
+      const g = fresh();
+      g.day = 30;
+      g.board = [];
+      for (const a of g.roster) a.xp = xp;
+      for (let i = 0; i < 4; i++) refillBoard(g);
+      return g.board.filter((q) => q.kind === "hunt" && q.level <= 6).length;
+    };
+    expect([smaller(LEVEL_XP[4]), smaller(LEVEL_XP[8])]).toEqual([1, 0]);
   });
   it("gets them home a night after they are called, and leaves the fire to itself", () => {
     const g = fresh();

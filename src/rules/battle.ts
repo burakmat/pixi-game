@@ -137,8 +137,6 @@ export interface Battle {
   /** Lasting this many rounds is enough. */
   hold?: number;
   waves: Unit[][];
-  /** The rounds in which the waves come, if they do not wait to be let in. */
-  due?: number[];
   /** What they have been told, for as long as whoever said it is standing. */
   order?: Lead;
   reserve: Unit[];
@@ -323,7 +321,7 @@ export function startBattle(s: BattleSetup): Battle {
     rng: s.seed, round: 1, region: s.region, tiles: [], units: [], nextId: 0, embers: s.guild.embers, freeOrders: third(s.guild, "hearth", 1) ? 1 : 0, spent: 0,
     potions: s.guild.potions ?? 0, drunk: 0, brew: POTION.heals[s.guild.staff?.braneth ?? 0],
     sting: Math.round(4 + s.level * 0.9), hold: s.hold, waves: [], reserve: [], noRecall: s.noRecall, clock: 1, flame: s.flame, voice: s.voice,
-    due: s.due && [...s.due], dark: s.dark, toll: s.toll, lost: s.lost?.map((a) => ({ id: a.id, name: a.name })),
+    dark: s.dark, toll: s.toll, lost: s.lost?.map((a) => ({ id: a.id, name: a.name })),
   };
   b.tiles = makeField(b, s.region, s.dark);
   const all = s.party.map((a) => partyMods(a, s.party, s.guild, boss));
@@ -401,10 +399,9 @@ export function startBattle(s: BattleSetup): Battle {
   // The last night does not say who is coming.
   if (s.flame === undefined) {
     b.coming = [];
-    if (b.due) {
-      b.waves.forEach((w, i) => { for (const u of w) hear(b, enter(b, u), b.due![i] - 1); });
+    if (s.due) {
+      b.waves.forEach((w, i) => { for (const u of w) hear(b, enter(b, u), s.due![i] - 1); });
       b.waves = [];
-      delete b.due;
     }
     const least = first.filter((u) => u.enemy && !u.boss && !u.mark).map((u) => u.enemy!).sort((x, y) => ENEMIES[x].cost - ENEMIES[y].cost)[0];
     if (s.more && least) hear(b, enter(b, unitFromEnemy(least, s.level, b.nextId++, s.tougher)), MORE_AT);
@@ -1515,8 +1512,9 @@ export function endTurn(b: Battle): BattleEvent[] {
     // Somebody standing on them is enough. One of yours makes room.
     if (unitAt(b, u.tile)) {
       if (u.side === 1 || unitAt(b, u.tile)!.side === 1) { u.bones = undefined; continue; }
-      if (u.bones === 1) u.tile = standing(b, xOf(u.tile), yOf(u.tile));
     }
+    // Nor does anybody get up inside a wall that was put over them.
+    if (u.bones === 1 && !free(b, u.tile)) u.tile = standing(b, xOf(u.tile), yOf(u.tile));
     if (--u.bones > 0) continue;
     u.bones = undefined;
     u.used.push("rose");
@@ -1540,7 +1538,6 @@ export function endTurn(b: Battle): BattleEvent[] {
   }
   // The dark gets impatient.
   if (impatient(b)) for (const e of alive(b, 1)) e.atk = Math.ceil(e.atk * 1.15);
-  if (b.due?.length && b.due[0] <= b.round) come(b, out);
   begin(b, out);
   const it = b.awake ? undefined : alive(b, 1).find((u) => u.deathless);
   if (it) {
@@ -1597,7 +1594,6 @@ function awaken(b: Battle, out: Out): boolean {
 /** The next lot. */
 function come(b: Battle, out: Out) {
   const wave = b.waves.shift();
-  b.due?.shift();
   if (!wave) return;
   b.clock = b.round;
   // Four people you know. Each comes up opposite whoever they are, and nobody lifts a hand before they have been seen.
@@ -1707,6 +1703,7 @@ export function preview(b: Battle, id: number, move: string, to: number): Map<nu
     if (e.k === "together") on(e.to).with = unit(b, e.id).name;
     if (e.k === "save") on(e.to).hp = Math.max(1, on(e.to).hp);
     if (e.k === "down") on(e.id).hp = 0;
+    if (e.k === "rise") on(e.id).hp = e.hp;
   }
   return seen;
 }

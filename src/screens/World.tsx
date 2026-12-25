@@ -39,7 +39,7 @@ function Hills({ g }: { g: Game }) {
       <Tip content={<><b>{t("beacons.title")}</b><span className="line">{t("beacons.tip")}</span></>}>
         <span className="hills" tabIndex={0} role="img" aria-label={t("beacons.lit", { n: lit })}>{Array.from({ length: BEACONS.all }, (_, i) => <i key={i} className={i < lit ? "on" : ""} />)}<small>{t("beacons.lit", { n: lit })}</small></span>
       </Tip>
-      {lit > 0 && <Tip content={<>{t("beacons.worthTip")}{sat.map((a) => { const { region, hill } = hillOf(a); return <span key={a.id} className="line"><b>{a.name}</b>, {low(t("ui.lv", { n: levelOf(a) }))}: {low(t(`hills.${region}.${hill}.0`))}</span>; })}</>}><span tabIndex={0}>{t("beacons.worth", { n: Math.round(dimmed(g)) })}</span></Tip>}
+      {lit > 0 && <Tip content={<>{t("beacons.worthTip")} {t("beacons.warm")}{sat.map((a) => { const { region, hill } = hillOf(a); return <span key={a.id} className="line"><b>{a.name}</b>, {low(t("ui.lv", { n: levelOf(a) }))}: {low(t(`hills.${region}.${hill}.0`))}</span>; })}</>}><span tabIndex={0}>{t("beacons.worth", { n: Math.round(dimmed(g)) })}</span></Tip>}
     </div>
   );
 }
