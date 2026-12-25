@@ -31,7 +31,7 @@ const keep = (key: string, value: string) => { try { localStorage.setItem(key, v
 const kept = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
 const SPEED = "thirteenth-flame.speed";
 const LEARNED = "thirteenth-flame.learned";
-type Lesson = "walk" | "strike" | "intent" | "marked" | "end" | "shove" | "flank" | "ember" | "dark" | "own";
+type Lesson = "walk" | "strike" | "intent" | "marked" | "end" | "shove" | "flank" | "ember" | "dark" | "own" | "lantern";
 type Order = "mend" | "again" | "drink";
 
 const foes = (b: Battle) => alive(b, 1);
@@ -149,7 +149,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
   };
   const person = (id: number) => people.find((a) => a.id === at.current!.units.find((u) => u.id === id)?.who);
   const words = (a?: Adventurer) => (a?.cast ? (raw(`cast.${a.cast}`) as CastText) : undefined);
-  const nameOf = (u: Unit) => ((u.kept || u.mark) && about ? t(`aim.${about}.1`, { name: whose ?? "" }) : u.door ? t("enemy.door") : u.who?.startsWith("shade:") ? t("fightUi.shade", { name: first(u.name) }) : u.who ? first(u.name) : t(`enemy.${u.enemy}`));
+  const nameOf = (u: Unit) => ((u.kept || u.mark) && about ? t(`aim.${about}.1`, { name: whose ?? "" }) : u.lantern ? t("enemy.lantern") : u.door ? t("enemy.door") : u.who?.startsWith("shade:") ? t("fightUi.shade", { name: first(u.name) }) : u.who ? first(u.name) : t(`enemy.${u.enemy}`));
   const shout = (id: number, n: 0 | 2) => {
     const text = words(person(id))?.battle[n];
     const p = scene.current?.headOf(id);
@@ -195,6 +195,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
       lost: (n) => { play("whisper"); setLine({ text: (raw("story.lost") as string[])[n ? 0 : 1], key: Math.random(), long: true, low: true }); },
       given: () => { music(undefined); setMoment("given"); asked.current = performance.now(); },
       leaderless: () => { play("whisper"); setLine({ text: t("lead.fell"), key: Math.random(), low: true }); },
+      snuffed: () => { setCry(undefined); setLine({ text: t("fightUi.snuffed"), key: Math.random(), long: true, low: true }); },
       faces: () => { music("dark"); setLine({ text: t("story.faces"), key: Math.random(), long: true }); },
       herself: () => { if (at.current!.rose === 1) { play("whisper"); setLine({ text: t("story.herself"), key: Math.random(), long: true, low: true }); } },
       round: () => undefined,
@@ -246,7 +247,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
   const mine = begun && !theirs && !b.over && !moment;
   const me = sel === undefined ? undefined : b.units.find((u) => u.id === sel);
   const show = (events: BattleEvent[]) => {
-    const fell = events.find((e) => e.k === "down" && unit(b, e.id).side === 0);
+    const fell = events.find((e) => e.k === "down" && unit(b, e.id).side === 0 && !unit(b, e.id).door);
     if (fell) { const friend = heroes(b).find((u) => u.hp > 0); if (friend) setTimeout(() => shout(friend.id, 2), 900); }
     setBusy(true);
     scene.current!.play(events, b);
@@ -475,6 +476,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
   }, [version, sel, move, order, hover, plan, mine, busy, begun, theirs]);
 
   const goal = setup.keep ? ({ k: "keep" } as const) : setup.mark !== undefined ? ({ k: "mark" } as const) : undefined;
+  const lamp = b.units.find((u) => u.lantern);
   const chief = b.order && alive(b, 1).find((u) => u.lead);
   const left = ordersLeft(b);
   const us = heroes(b);
@@ -492,6 +494,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
     : !learned.includes("strike") ? "strike"
     : b.round > 1 && !learned.includes("intent") ? "intent"
     : marked && !learned.includes("marked") ? "marked"
+    : lamp && !learned.includes("lantern") ? "lantern"
     : b.dark && !learned.includes("dark") ? "dark"
     : theirOwn ? "own"
     : beside && !learned.includes("flank") ? "flank"
@@ -502,7 +505,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
   const until = b.hold ? b.hold - b.round + 1 : 0;
   const pct = (n: number) => `${n}%`;
   const box = (tile: number): CSSProperties => { const r = tileBox(tile); return { left: pct(r.left), top: pct(r.top), width: pct(r.width), height: pct(r.height) }; };
-  const label = (tile: number) => { const u = unitAt(b, tile); return u ? `${nameOf(u)}, ${t("fightUi.hp", { n: u.hp, of: u.maxHp })}` : t(`ground.${b.tiles[tile].k}.0`); };
+  const label = (tile: number) => { const u = unitAt(b, tile); return u ? `${nameOf(u)}, ${u.lantern ? t("fightUi.wicks", { n: u.hp }) : t("fightUi.hp", { n: u.hp, of: u.maxHp })}` : t(`ground.${b.tiles[tile].k}.0`); };
   return (
     <div className={`fight ${!begun && intro ? "film" : ""} ${theirs ? "theirs" : ""}`} onPointerDown={() => (theirs || busy) && hasten()}>
       <div className="tiles" onPointerLeave={() => setHover(undefined)}>
@@ -516,11 +519,12 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
 
       <div className="fight-top">
         <div className="fight-name"><b>{name}</b>
-          {begun && <span>{t("fightUi.round", { n: b.round })}{b.hold ? `. ${t(until > 1 ? "fightUi.hold" : "fightUi.holdLast", { n: until })}` : ""}{b.waves.length ? `. ${t("fightUi.waves", { n: b.waves.length })}` : ""}</span>}
+          {begun && <span>{t("fightUi.round", { n: b.round })}{b.hold ? `. ${t(until > 1 ? "fightUi.hold" : "fightUi.holdLast", { n: until })}` : ""}{b.waves.length ? `. ${t("fightUi.waves", { n: b.waves.length })}` : ""}.</span>}
           {begun && goal?.k === "mark" && <span className="warn"> {t("fightUi.mark", { name: t(`aim.${about}.1`, { name: whose ?? "" }) })}</span>}
           {begun && chief && <span className="warn"> {t(`lead.${b.order}.1`, { name: nameOf(chief) })}</span>}
-          {begun && b.units.some((u) => u.door) && <span className="warn"> {t(goal?.k === "keep" ? `aim.${about}.2` : b.awake ? "fightUi.doorStill" : "fightUi.door")}</span>}
-          {begun && b.dark && <span className="unlit"> {t("fightUi.dark")}</span>}
+          {begun && lamp && <span className={b.out || (soon?.hp.get(lamp.id) ?? lamp.hp) < lamp.hp ? "warn" : ""}> {b.out ? t("fightUi.lanternOut") : t("fightUi.lantern", { n: lamp.hp })}</span>}
+          {begun && b.units.some((u) => u.door && !u.lantern) && <span className="warn"> {t(goal?.k === "keep" ? `aim.${about}.2` : b.awake ? "fightUi.doorStill" : "fightUi.door")}</span>}
+          {begun && b.dark && !b.out && <span className="unlit"> {t("fightUi.dark")}</span>}
         </div>
         {boss && begun && <div className="boss-bar"><b>{nameOf(boss)}</b><span><i style={{ transform: `scaleX(${boss.hp / boss.maxHp})` }} />{boss.phases.map((p, i) => <u key={i} style={{ left: `${p.at * 100}%` }} />)}</span></div>}
         <div className="row">
@@ -663,7 +667,8 @@ function Plate({ b, tile, name, soon, falls }: { b: Battle; tile?: number; name(
   const hits = (soon?.by.get(u.id) ?? []).filter((h) => b.units.some((x) => x.id === h.to));
   return (
     <div className={`plate ${side}`}>
-      <header>{u.enemy && !u.door ? <span className="foe"><Foe k={u.enemy} scale={0.055} /></span> : null}<div><b>{name(u)}</b><small>{t("fightUi.hp", { n: u.hp, of: u.maxHp })}{u.shield > 0 && `, ${t("fightUi.shield", { n: u.shield })}`}{!u.door && `, ${t("fightUi.steps", { n: u.move })}`}</small></div></header>
+      <header>{u.enemy && !u.door ? <span className="foe"><Foe k={u.enemy} scale={0.055} /></span> : null}<div><b>{name(u)}</b><small>{u.lantern ? t("fightUi.wicks", { n: u.hp }) : t("fightUi.hp", { n: u.hp, of: u.maxHp })}{u.shield > 0 && `, ${t("fightUi.shield", { n: u.shield })}`}{!u.door && `, ${t("fightUi.steps", { n: u.move })}`}</small></div></header>
+      {u.lantern && <p>{t("fightUi.wicksWhy")}</p>}
       {at && <p className="intent"><Icon kind={`m:${MOVES[at.move].icon}`} size={1.3} />{at.tiles ? t("fightUi.onGround", { move: moveName(at.move) }) : at.to === undefined || at.to === u.id ? moveName(at.move) : t("fightUi.onWhom", { move: moveName(at.move), who: name(unit(b, hits[0]?.to ?? at.to)) })}</p>}
       {at && !falls && !hits.length && MOVES[at.move].aim === "foe" && <p>{t("fightUi.tooFar")}</p>}
       {u.side === 1 && !at && <p className="intent">{t("fightUi.nothing")}</p>}

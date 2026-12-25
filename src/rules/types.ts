@@ -198,6 +198,8 @@ export interface Outcome {
   /** What there was. One of them can be carried home. */
   offer?: Item[];
   fee?: number;
+  /** The lantern did not come home alight, and there is an ember less for it. */
+  out?: true;
   /** What somebody will be known for from now on, or will not get rid of. */
   mark?: { who: string; trait: string };
   /** Whose weapon has a name now. */

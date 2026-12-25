@@ -429,7 +429,7 @@ function arrive(g: Game, q: Quest) {
 /** Until they have done a few, and once in every new country, you see for yourself. */
 const TAUGHT = 4;
 /** They do not spend what is yours. */
-const alone = (g: Game, q: Quest, party: Adventurer[]) => { const s = setupFor(g, q, party); return { ...s, guild: { ...s.guild, embers: 0, potions: 0 } }; };
+const alone = (g: Game, q: Quest, party: Adventurer[]) => { const s = setupFor(g, q, party); return { ...s, lantern: undefined, guild: { ...s.guild, embers: 0, potions: 0 } }; };
 /** Would they manage this without you, every time? The quest sheet says so, and whether they would all be back, and then nobody has to watch it. */
 export const plain = (g: Game, q: Quest, party: Adventurer[]) => (q.kind === "hunt" || q.kind === "hill") && !q.guest && g.totals.quests + g.totals.lost >= TAUGHT && !!g.flags[`been:${q.region}`] ? certain(alone(g, q, party), 8) : undefined;
 /** A plain job comes home as news. If somebody would not have come home from it, you get there while there is still something to be done. */
@@ -485,6 +485,8 @@ interface Result {
   stays?: string;
   /** She got up. They all saw it. */
   rose?: number;
+  /** The lantern went out. */
+  out?: true;
   people: { a: Adventurer; hp: number; dealt: number; healed: number; kills: number; down: boolean; /** What put them down, if it is still on its feet. */ by?: string; seen?: Seen }[];
 }
 
@@ -498,7 +500,7 @@ export function finishBattle(g: Game, questId: string, b: Battle): boolean {
   // You are only asked once whether you will say it.
   else if (b.hushed) g.flags.calledUp = -1;
   const party = partyOf(g, q);
-  g.embers = Math.max(0, g.embers - b.spent);
+  g.embers = Math.max(0, g.embers - b.spent - (b.out ? 1 : 0));
   g.potions = Math.max(0, (g.potions ?? 0) - b.drunk);
   g.gold -= Math.min(g.gold, b.fee ?? 0);
   let gold = 0;
@@ -512,7 +514,7 @@ export function finishBattle(g: Game, questId: string, b: Battle): boolean {
     else if (q.loot) items.push(makeItem(g, q.loot));
   }
   conclude(g, q, {
-    win, fee: b.fee, given: !!b.given, called: b.called, stays: b.stays, rose: b.rose, recalled: b.over === "recalled", gold, xp: win ? q.xp : Math.round(q.xp * 0.3), items, offer,
+    win, fee: b.fee, given: !!b.given, called: b.called, stays: b.stays, rose: b.rose, out: b.out, recalled: b.over === "recalled", gold, xp: win ? q.xp : Math.round(q.xp * 0.3), items, offer,
     people: party.map((a) => {
       const u = b.units.find((x) => x.who === a.id && x.side === 0)!;
       return { a, hp: Math.max(0, u.hp / u.maxHp), seen: seenOf(b, a.id), dealt: Math.round(u.dealt), healed: Math.round(u.healed), kills: u.kills, down: u.hp <= 0 && (b.over === "loss" || u.bones === undefined), by: u.by && b.units.some((x) => x.enemy === u.by && x.hp > 0 && !x.boss) ? u.by : undefined };
@@ -549,7 +551,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   }
   // Nobody down and hardly a scratch is worth a good deal. Everybody down is talked about for as long.
   const fought = q.kind !== "delve" && q.kind !== "siege";
-  const grade: Outcome["grade"] = !fought ? undefined : r.win ? (r.people.every((p) => !p.down) && r.people.reduce((n, p) => n + p.hp, 0) / r.people.length >= 0.72 ? "great" : undefined) : r.people.every((p) => p.down) ? "ruin" : undefined;
+  const grade: Outcome["grade"] = !fought ? undefined : r.win ? (!r.out && r.people.every((p) => !p.down) && r.people.reduce((n, p) => n + p.hp, 0) / r.people.length >= 0.72 ? "great" : undefined) : r.people.every((p) => p.down) ? "ruin" : undefined;
   const rep = Math.round((r.win ? q.rep * (grade === "great" ? 1.4 : 1) : grade === "ruin" ? -q.rep / 2 : 0) * (r.win && has(g, "crest") ? 1 + NODE.crest / 100 : 1));
   if (grade === "great") {
     r.gold = Math.round(r.gold * 1.15);
@@ -561,6 +563,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   if (r.offer) out.offer = r.offer;
   if (r.win) out.asks = askAgain(g, q);
   if (r.fee) out.fee = r.fee;
+  if (r.out) out.out = true;
   // Whoever stayed to hold the road did not bring anybody home.
   if (lead && r.stays !== lead.id) out.led = { name: lead.name, way: way!, found: way === "alone" && !!r.items.length || undefined };
   g.gold += r.gold;

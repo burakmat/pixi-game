@@ -4,7 +4,7 @@ import { enemyFigure } from "./foes";
 import * as G from "./garb";
 import * as H from "./heads";
 import { C, R } from "./palette";
-import { ellipse, line, Px, ramp, rect } from "./px";
+import { ellipse, line, poly, Px, ramp, rect } from "./px";
 import { lookOf, type Look } from "./look";
 import { DOLL_H, DOLL_W, Pen, rigOf, type P } from "./rig";
 
@@ -20,6 +20,23 @@ export function keptFigure(k: Kept): Figure {
     case "tunnel": return still(three());
   }
 }
+/** What they carry in front of them, stood on its iron foot in the snow. The flames are put in by whoever draws it, for as many as there are. */
+export function lanternFigure(): Figure {
+  const p = new Px(DOLL_W, DOLL_H);
+  const d = pen(p);
+  // Three legs and a post, as a smith would make it who had to carry it himself.
+  for (const x of [20, 36, 52]) d.line(R.iron, 36, 56, x, x === 36 ? 82 : 79, 3);
+  d.line(R.iron, 36, 34, 36, 60, 4);
+  // A cage with glass in it, and a lid with a ring.
+  d.poly(R.iron, [[17, 34], [21, 8], [51, 8], [55, 34]], { round: 1, edge: true });
+  d.fill(poly(d.mask(), [22, 31], [25, 12], [47, 12], [50, 31]), ramp("#5c4430", 0.3), { depth: 0, rim: false });
+  d.poly(R.iron, [[17, 9], [36, -1], [55, 9]], { round: 1, edge: true });
+  d.box(R.iron, 14, 33, 44, 5, { round: undefined, depth: 2 });
+  for (const x of [28, 36, 44]) d.line(R.dark, x, 27, x, 31, 2);
+  return still(p.outline());
+}
+/** Where each of the three burns, from the middle of the foot up. */
+export const WICK_AT: [number, number][] = [[0, 58], [-8, 58], [8, 58]];
 const pen = (p: Px) => new Pen(p, rigOf("human", false), lookOf({ look: 0, race: "human", cls: "rogue" }));
 const still = (p: Px): Figure => ({ body: p, step: p, hand: [36, 48], grip: [0, 0] });
 /** Somebody in ordinary clothes. */

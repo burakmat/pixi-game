@@ -62,6 +62,10 @@ export class Shine {
     s.alpha = alpha;
     this.sparks.push({ s, left: ms, ms, alpha });
   }
+  /** Somebody has put out the only light there was. Where nobody stands it is as good as black. */
+  unlit() {
+    this.ambient = mix(this.ambient, 0x181a34, 0.55);
+  }
   /** For an instant there are no shadows at all. */
   flare(ms: number) {
     this.white = ms;

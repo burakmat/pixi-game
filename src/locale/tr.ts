@@ -115,7 +115,7 @@ export const tr = {
   slot: { weapon: "Silah", armor: "Zırh", helm: "Başlık", boots: "Çizme", trinket: "Takı", trinket2: "Takı" },
   region: { marsh: "Grubfang Bataklığı", wood: "Diken Ormanı", road: "Kral Yolu", barrows: "Kral Höyükleri", pass: "Ayaz Geçidi", deep: "Sönük Vadi" },
   enemy: {
-    goblin: "Goblin", goblinShield: "Kalkanlı goblin", slinger: "Sapancı goblin", shaman: "Bataklık şamanı", wolf: "Kurt", boar: "Azılı domuz", spider: "Diken örümceği", skeleton: "İskelet", boneArcher: "Kemik okçu", ghoul: "Gulyabani", wraith: "Tayf",
+    lantern: "Fener", goblin: "Goblin", goblinShield: "Kalkanlı goblin", slinger: "Sapancı goblin", shaman: "Bataklık şamanı", wolf: "Kurt", boar: "Azılı domuz", spider: "Diken örümceği", skeleton: "İskelet", boneArcher: "Kemik okçu", ghoul: "Gulyabani", wraith: "Tayf",
     bandit: "Haydut", crossbow: "Arbaletçi", brute: "İriyarı haydut", iceWolf: "Buz kurdu", raider: "Yağmacı", yeti: "Yeti", frostWitch: "Ayaz cadısı", cultist: "Mırıldanan", hollow: "Kovuk şövalye", gazer: "Bakan",
     grukthak: "Kemikyiyen Gruk'thak", barrowKing: "Höyük Kralı", redLedger: "Kızıl Defter", door: "Kapı",
     digger: "Kazıcı", lampwright: "Fenerci", daykeeper: "Gün Sayan", chosen: "Aday", oldBearer: "Bir Önceki", lucan: "Lucan Verros", fourFaces: "Dört yüzünüzü takan", choir: "Koro", her: "Onun yüzünü takan", fear: "Dünyanın Korkusu", you: "Olabileceğin sen",
@@ -134,7 +134,7 @@ export const tr = {
   tree, trophy, agent, beacons, way, led, plea, became,
   outcome: {
     deed: "{name'i} artık bununla anacaklar: {trait}.", scar: "{name'in} üstünde kalacak bir şey var: {trait}.",
-    named: "{name'in} silahının artık bir adı var: {thing}.", fee: "Bedeli ödendi: {n} altın.", takeOne: "Birini al. Öteki ikisi Mavren'e gider.", ...outcome,
+    named: "{name'in} silahının artık bir adı var: {thing}.", fee: "Bedeli ödendi: {n} altın.", out: "Fener eve sönük döndü. Bir kor da onunla gitti.", takeOne: "Birini al. Öteki ikisi Mavren'e gider.", ...outcome,
     win: "Başardılar", price: "Bedeli oldu", taken: "{n} altın aldılar, kırabildiklerini de kırdılar", loss: "Kötü gitti", recalled: "Eve çağrıldılar", delveWin: "Çıktılar, cepleri dolu", delveLoss: "Taşınarak çıktılar", died: "Öldü", down: "Ağır yaralı", hurt: "%{n} yaralı", fine: "Yarasız", stayed: "Yolu tuttu",
     level: "Seviye atladı!", dealt: "{n} hasar", healed: "{n} iyileştirme", corrupt: "+{n} karanlık",
   },
@@ -146,7 +146,7 @@ export const tr = {
     hall: ["Konak", "Eve altın harca. R'ye bas."], "room-beds": ["Yataklar", "Yaralılar daha çabuk iyileşir."], "room-hearth": ["Ocak", "Daha çok kor tut."], "room-bar": ["Daha iyi bir tezgâh", "Daha iyi yabancılar."], "room-forge": ["Demirhane", "Donanım al, döv."], "room-yard": ["Avlu", "Aynı anda üç kişi talim yapar, her biri tek bir şeye çalışır. Lonca defterinden seç."],
     "room-shrine": ["Sunak", "Karanlık daha çabuk azalır."], "room-tower": ["Gözcü kulesi", "Tehdit daha yavaş artar."], cleanse: ["Yakıp çıkarmak", "Lonca defterinde bir kor harca, birinin içinden karanlığı al."], again: ["Ateşi dışarı taşımak", "Dövüşte bir kor, birine ikinci bir hamle verebilir."],
     delve: ["Mahzendeki merdiven", "İnişler artık tahtada. Nereye kadar göze alırsan."], banners: ["Sancaklar", "Konağa as. Her biri ekibin dövüşünü değiştirir."],
-    tree: door, agents: ["Kirel'in adamları", "Senin için başka bir loncanın içine bakarlar, ya da ona zarar verirler. G'ye bas."], company: ["Eski yoldaşlar", "Konakta, R tuşu. Altın verdikçe işlerini daha iyi yaparlar, zaten iyiler."], world: ["Kapının ötesi", "İşi kim veriyor, hangi lonca önünde. G tuşu."],
+    tree: door, agents: ["Kirel'in adamları", "Senin için başka bir loncanın içine bakarlar, ya da ona zarar verirler. G'ye bas."], lantern: ["Fener", "Artık onlarla gidiyor. İçlerinden birine ulaşamayan, ışığa saldırır."], company: ["Eski yoldaşlar", "Konakta, R tuşu. Altın verdikçe işlerini daha iyi yaparlar, zaten iyiler."], world: ["Kapının ötesi", "İşi kim veriyor, hangi lonca önünde. G tuşu."],
   },
   ...world,
   story,

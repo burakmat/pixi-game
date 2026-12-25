@@ -293,6 +293,7 @@ function Outcome({ g }: { g: Game }) {
         {o.led && <p className="prose">{ledText(o)}</p>}
         {o.asks && <p className="prose">{t("passed.asks", { who: first(o.asks) })}</p>}
         {!!o.fee && <p className="warn">{t("outcome.fee", { n: o.fee })}</p>}
+        {o.out && <p className="warn">{t("outcome.out")}</p>}
         {!!o.taken && <p className="warn">{t("outcome.taken", { n: o.taken })}</p>}
         <div className="spoils">
           {o.gold > 0 && <span><Icon kind="gold" size={2} /><b>+{o.gold}</b></span>}

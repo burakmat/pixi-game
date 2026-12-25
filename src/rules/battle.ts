@@ -39,6 +39,8 @@ export interface Unit {
   door?: true;
   /** The same, when it is not the door of the hall: they go for this one as they would for anybody. */
   kept?: Kept;
+  /** The light they brought. Whoever cannot get to one of yours goes for it, and three blows put it out. */
+  lantern?: true;
   /** What you came for. The rest run when it falls. */
   mark?: true;
   /** The rest of them do as this one says. */
@@ -117,6 +119,8 @@ export interface Battle {
   stays?: string;
   /** No star over this place: whoever is not standing in some light at the end of a round is the worse for it. */
   dark?: true;
+  /** The lantern is out, and the embers with it: they are carried in there. */
+  out?: true;
   /** How often she got up. */
   rose?: number;
   /** When this wave came. The dark gets impatient, counting from here. */
@@ -167,6 +171,8 @@ export type BattleEvent =
   | { k: "goes"; id: number }
   /** Whoever told the others what to do has gone down. */
   | { k: "leaderless"; id: number }
+  /** There was a light, and there is none. */
+  | { k: "snuffed"; id: number }
   | { k: "rise"; id: number; hp: number }
   | { k: "spawn"; ids: number[]; why: "wave" | "adds" | "rally" | "bones" | "faces"; old?: boolean }
   | { k: "phase"; id: number; left: number; as?: string }
@@ -237,6 +243,7 @@ export interface BattleSetup {
   /** Those of yours who have been waiting for this. */
   roused?: string[];
   keep?: Kept;
+  lantern?: true;
   dark?: true;
   toll?: true;
   /** One of the party who is not one of yours. */
@@ -262,6 +269,8 @@ const FEE = 60;
 const LEADER = 1.25;
 /** Shoulder to shoulder, this much of a blow is lost on them. */
 const CLOSE = 0.35;
+/** Blows it takes to put it out, whoever strikes them. */
+export const WICKS = 3;
 const LINE: Record<number, number[]> = { 1: [2], 2: [1, 3], 3: [2, 0, 4] };
 export function startBattle(s: BattleSetup): Battle {
   const boss = !!s.hollows?.length || [s, ...(s.later ?? [])].some((w) => w.enemies.some((e) => ENEMIES[e].boss));
@@ -299,6 +308,11 @@ export function startBattle(s: BattleSetup): Battle {
     const hp = Math.round(KEPT * enemyScale(s.level).hp);
     b.tiles[tile] = { k: "open", v: 0 };
     b.units.push({ ...unitFromEnemy("door", 1, b.nextId++), side: 0, door: true, kept: s.keep, hp, maxHp: hp, tile });
+  }
+  if (s.lantern && !s.keep && !s.door) {
+    const tile = standing(b, 3, 2);
+    b.tiles[tile] = { k: "open", v: 0 };
+    b.units.push({ ...unitFromEnemy("door", 1, b.nextId++), side: 0, door: true, lantern: true, hp: WICKS, maxHp: WICKS, tile });
   }
   const wave = (w: { enemies: string[]; hollows?: Adventurer[] }) => [
     ...(w.hollows ?? []).map((h) => unitFromHollow(h, s.level, b.nextId++, s.watched)),
@@ -461,7 +475,7 @@ export function targets(b: Battle, u: Unit, id: string, from = u.tile): number[]
     if (d < lo || d > hi || (line && d > 0 && !straight(from, k))) continue;
     const v = k === from ? u : k === u.tile ? undefined : on[k];
     if (m.aim === "foe" && !(v && v.side !== u.side && !is(v, "hidden"))) continue;
-    if (m.aim === "ally" && !(v && v.side === u.side && (!v.door || m.does.some((e) => e.e === "heal" || e.e === "ward")))) continue;
+    if (m.aim === "ally" && !(v && v.side === u.side && (!v.door || m.does.some((e) => (e.e === "heal" && !v.lantern) || e.e === "ward")))) continue;
     if (m.aim === "other" && !(v && v !== u && v.side === u.side && !v.door)) continue;
     if (m.aim === "any" && (!v || (v.door && m.does.some((e) => e.e === "swap")))) continue;
     if (m.aim === "spot" && solid(b.tiles[k])) continue;
@@ -504,7 +518,7 @@ export function ready(b: Battle, u: Unit, id: string): boolean {
 /** None of theirs within two steps. */
 const lonely = (b: Battle, u: Unit, from = u.tile) => !alive(b, u.side).some((x) => x !== u && !x.door && dist(x.tile, from) <= 2);
 /** Where the dark is kept off: a light, or somebody who carries one. */
-export const litAt = (b: Battle, i: number) => lit(b.tiles, i) || b.units.some((u) => u.hp > 0 && u.mods.candle && dist(u.tile, i) <= 1);
+export const litAt = (b: Battle, i: number) => lit(b.tiles, i) || b.units.some((u) => u.hp > 0 && (u.lantern ? u.tile === i || around(u.tile).includes(i) : !!u.mods.candle && dist(u.tile, i) <= 1));
 /** What a blow comes to. The one place that decides it, for the fight, the forecast and the tooltip alike. */
 export function worth(b: Battle, u: Unit, v: Unit, id: string, pow: number, from = u.tile): { n: number; flank: boolean } {
   const close = melee(id);
@@ -577,6 +591,16 @@ function hurt(b: Battle, u: Unit | undefined, v: Unit, n: number, cause: Cause, 
   if (v.ward && cause === "blow") {
     v.ward = false;
     out.push({ k: "ward", to: v.id, on: false });
+    return;
+  }
+  // It does not matter how hard. A blow is a blow, and a wick is a wick.
+  if (v.lantern) {
+    if (cause !== "blow") return;
+    v.hp--;
+    out.push({ k: "hit", to: v.id, from: u?.id, n: 1, hp: v.hp, shield: 0, cause });
+    if (v.hp > 0) return;
+    b.out = b.dark = true;
+    out.push({ k: "down", id: v.id }, { k: "snuffed", id: v.id });
     return;
   }
   const soak = Math.min(v.shield, n);
@@ -1009,7 +1033,7 @@ function together(b: Battle, u: Unit, out: Out) {
   }
 }
 const TOGETHER = 0.5;
-export const ordersLeft = (b: Battle) => b.embers - b.spent + b.freeOrders;
+export const ordersLeft = (b: Battle) => b.out ? 0 : b.embers - b.spent + b.freeOrders;
 /** Embers bend the one rule nobody else can: another turn for somebody who has had theirs, or a wound closed for nothing. */
 export function ember(b: Battle, order: "mend" | "again", id: number): BattleEvent[] {
   const u = unit(b, id);
@@ -1111,7 +1135,7 @@ function wear(b: Battle, side: 0 | 1, out: Out) {
 // ---- theirs ----
 /** Whom one of them would go for now. Loud people come first, and nobody goes for someone they cannot see. */
 function quarry(b: Battle, e: Unit): Unit | undefined {
-  let all = alive(b, 0).filter((u) => !is(u, "hidden") && (!u.door || b.units.some((x) => x.door)));
+  let all = alive(b, 0).filter((u) => !is(u, "hidden") && !u.lantern);
   // They take one of yours for one of theirs.
   if ((e.faction === "undead" || e.faction === "dark") && all.some((u) => !u.door && !u.mods.deadkin)) all = all.filter((u) => !u.mods.deadkin || (b.heard?.by === e.id && b.heard.to === u.id));
   let people = all.filter((u) => !u.door || u.kept);
@@ -1120,7 +1144,7 @@ function quarry(b: Battle, e: Unit): Unit | undefined {
   const known = b.heard?.by === e.id ? people.find((u) => u.id === b.heard!.to) : undefined;
   if (known && b.heard!.how === "after") return known;
   if (known && people.length > 1) people = people.filter((u) => u !== known);
-  const door = all.find((u) => u.door && !u.kept);
+  const door = all.find((u) => u.door && !u.kept) ?? (people.length ? undefined : alive(b, 0).find((u) => u.lantern));
   if (b.order === "hunt" && !e.lead) {
     const first = alive(b, 1).find((x) => x.lead);
     const prey = first && quarry(b, first);
@@ -1152,7 +1176,7 @@ export function plan(b: Battle) {
       if (cooldown(e, id) || spentMove(e, id)) continue;
       if (m.aim === "self" && !m.ground) {
         const mates = alive(b, 1).length;
-        if (m.area === "foes" && !e.who ? true : m.does.some((d) => d.e === "call") ? mates < 6 : m.area === "party" ? mates > 1 : around(e.tile).some((k) => unitAt(b, k)?.side === 0)) { e.intent = { move: id, to: e.id }; break; }
+        if (m.area === "foes" && !e.who ? true : m.does.some((d) => d.e === "call") ? mates < 6 : m.area === "party" ? mates > 1 : around(e.tile).some((k) => { const v = unitAt(b, k); return v?.side === 0 && !v.lantern; })) { e.intent = { move: id, to: e.id }; break; }
         continue;
       }
       if (m.aim === "ally" || m.aim === "other") {
@@ -1164,9 +1188,9 @@ export function plan(b: Battle) {
         const best = targets(b, e, id).map((to) => {
           const tiles = caught(b, e, id, to);
           const on = tiles.map((k) => unitAt(b, k)).filter((v): v is Unit => !!v && v !== e);
-          return { to, tiles, score: (m.area === "bolt" ? on.slice(0, 1) : on).reduce((s, v) => s + (v.side === 0 ? (b.heard?.by === e.id && b.heard.to === v.id ? (b.heard.how === "after" ? 4 : 0.4) : v === prey ? 1.5 : 1) : -1.5), 0) };
+          return { to, tiles, score: (m.area === "bolt" ? on.slice(0, 1) : on).reduce((s, v) => s + (v.lantern ? 0.25 : v.side === 0 ? (b.heard?.by === e.id && b.heard.to === v.id ? (b.heard.how === "after" ? 4 : 0.4) : v === prey ? 1.5 : 1) : -1.5), 0) };
         }).sort((x, y) => y.score - x.score)[0];
-        if (best && best.score > 0) { e.intent = { move: id, tiles: best.tiles, to: unitAt(b, best.to)?.id }; break; }
+        if (best && best.score > 0.25) { e.intent = { move: id, tiles: best.tiles, to: unitAt(b, best.to)?.id }; break; }
         continue;
       }
       if (m.aim === "empty" || m.aim === "spot") continue;
@@ -1221,8 +1245,19 @@ function theirTurn(b: Battle, e: Unit, out: Out) {
     const bad = (k: number) => (b.tiles[k].fire ? 3 : 0) + (b.tiles[k].k === "thorn" ? 2 : 0);
     const from = spots.filter((s) => can(intent.move, s.tile)).sort((p, q) => bad(p.tile) - bad(q.tile) || (far ? dist(q.tile, prey.tile) - dist(p.tile, prey.tile) : 0) || p.cost - q.cost || p.tile - q.tile)[0];
     let go = from?.tile;
+    // Whoever cannot get to the one they want goes for the light.
+    const light = go === undefined && !can(intent.move, e.tile) && alive(b, 0).find((v) => v.lantern && v !== prey);
+    if (light) for (const id of [intent.move, plainOf(e)]) {
+      const hits = (k: number) => targets(b, e, id, k).includes(light.tile);
+      const at = hits(e.tile) ? e.tile : spots.filter((s) => hits(s.tile)).sort((p, q) => bad(p.tile) - bad(q.tile) || p.cost - q.cost || p.tile - q.tile)[0]?.tile;
+      if (at === undefined) continue;
+      if (at !== e.tile) walkPath(b, e, pathTo(r, at), out);
+      if (e.hp <= 0 || is(e, "stun") || !hits(e.tile)) return;
+      spend(id);
+      return perform(b, e, id, light.tile, caught(b, e, id, light.tile), out);
+    }
     if (go === undefined) {
-      const d = distances(b, e, prey.tile);
+      const d = distances(b, e, (light || prey).tile);
       go = spots.sort((p, q) => d[p.tile] + bad(p.tile) - d[q.tile] - bad(q.tile) || p.cost - q.cost)[0]?.tile;
     }
     if (go !== undefined && go !== e.tile) walkPath(b, e, pathTo(r, go), out);
@@ -1233,10 +1268,12 @@ function theirTurn(b: Battle, e: Unit, out: Out) {
     return perform(b, e, intent.move, prey.tile, caught(b, e, intent.move, prey.tile), out);
   }
   // Kept from the one they wanted, they take the one in the way.
-  const basic = e.kit.findLast((k) => MOVES[k].aim === "foe" && !MOVES[k].ground && !MOVES[k].once && !cooldown(e, k)) ?? "bite";
+  const basic = plainOf(e);
   const other = targets(b, e, basic).map((k) => unitAt(b, k)!).sort((x, y) => x.hp - y.hp)[0];
   if (other) perform(b, e, basic, other.tile, caught(b, e, basic, other.tile), out);
 }
+/** What one of them can always do. */
+const plainOf = (e: Unit) => e.kit.findLast((k) => MOVES[k].aim === "foe" && !MOVES[k].ground && !MOVES[k].once && !cooldown(e, k)) ?? "bite";
 /** Steps from everywhere to one tile, as if nobody stood in the way. */
 function distances(b: Battle, e: Unit, to: number): number[] {
   const d = Array<number>(TILES).fill(99);
@@ -1385,7 +1422,7 @@ function settle(b: Battle, out: Out) {
     b.over = "win";
     return void out.push({ k: "over", result: "win" });
   }
-  const door = b.units.find((u) => u.door);
+  const door = b.units.find((u) => u.door && !u.lantern);
   // Once it is you, it is only you.
   const gone = !!b.awake && !b.units.some((u) => u.divine && u.hp > 0);
   if (!heroes(b).some((u) => u.hp > 0 && !u.guest) || (door && door.hp <= 0) || gone || b.round - b.clock > 29) {
@@ -1480,15 +1517,18 @@ export function autoHero(b: Battle, u: Unit, heedless = false): BattleEvent[] {
       }
       return d * (u.hp < u.maxHp * 0.4 ? 1.6 : 1);
     };
-    let best = { s: -danger(u.tile) + 0.01, tile: u.tile, id: "", to: -1 };
+    // Getting nearer is worth something, unless they are striking somebody already.
+    const nearer = (k: number) => foes.length ? -Math.min(...foes.map((e) => dist(e.tile, k))) * 0.35 * (u.cls === "warrior" || u.cls === "rogue" ? 1.4 : 0.6) : 0;
+    let best = { s: -danger(u.tile) + nearer(u.tile) + 0.01, tile: u.tile, id: "", to: -1 };
     const spots = [...r.values()].filter((x) => x.cost < 99);
     for (const s of spots) {
       const home = -danger(s.tile) - s.cost * 0.05;
-      const close = foes.length ? -Math.min(...foes.map((e) => dist(e.tile, s.tile))) * 0.35 * (u.cls === "warrior" || u.cls === "rogue" ? 1.4 : 0.6) : 0;
+      const close = nearer(s.tile);
       if (home + close > best.s + 0.001 && !best.id) best = { s: home + close, tile: s.tile, id: "", to: -1 };
       for (const id of usable) for (const to of targets(b, u, id, s.tile)) {
         const v = value(b, u, id, to, s.tile);
-        if (v > 0 && home + v > best.s) best = { s: home + v, tile: s.tile, id, to };
+        const n = v > 0 ? home + v + (MOVES[id].does.some((e) => e.e === "hit") ? 0 : close) : -Infinity;
+        if (n > best.s) best = { s: n, tile: s.tile, id, to };
       }
     }
     if (best.tile !== u.tile) out.push(...walk(b, u.id, best.tile));

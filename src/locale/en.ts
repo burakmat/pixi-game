@@ -114,7 +114,7 @@ export const en = {
   slot: { weapon: "Weapon", armor: "Armour", helm: "Helm", boots: "Boots", trinket: "Trinket", trinket2: "Trinket" },
   region: { marsh: "Grubfang Marsh", wood: "Thornwood", road: "The King's Road", barrows: "The Old Barrows", pass: "Frostfell Pass", deep: "The Unlit Vale" },
   enemy: {
-    goblin: "Goblin", goblinShield: "Goblin shieldbearer", slinger: "Goblin slinger", shaman: "Bog shaman", wolf: "Wolf", boar: "Tusked boar", spider: "Thorn spider", skeleton: "Skeleton", boneArcher: "Bone archer", ghoul: "Ghoul", wraith: "Wraith",
+    lantern: "The lantern", goblin: "Goblin", goblinShield: "Goblin shieldbearer", slinger: "Goblin slinger", shaman: "Bog shaman", wolf: "Wolf", boar: "Tusked boar", spider: "Thorn spider", skeleton: "Skeleton", boneArcher: "Bone archer", ghoul: "Ghoul", wraith: "Wraith",
     bandit: "Bandit", crossbow: "Crossbow", brute: "Brute", iceWolf: "Ice wolf", raider: "Raider", yeti: "Yeti", frostWitch: "Frost witch", cultist: "One who hums", hollow: "Hollow knight", gazer: "Gazer",
     grukthak: "Gruk'thak Bone-Eater", barrowKing: "The Barrow King", redLedger: "The Red Ledger", door: "The door",
     digger: "The Digger", lampwright: "The Lamplighter", daykeeper: "The Day-Counter", chosen: "The Candidate", oldBearer: "The One Before", lucan: "Lucan Verros", fourFaces: "What wears your four faces", choir: "The Choir", her: "What wears her face", fear: "The World's Fear", you: "You, as it would have been",
@@ -133,7 +133,7 @@ export const en = {
   tree, trophy, agent, beacons, way, led, plea, became,
   outcome: {
     deed: "{name} will be known for this: {trait}.", scar: "{name} came home with something that will stay: {trait}.",
-    named: "What {name} carries has a name now: {thing}.", fee: "It was paid for: {n} gold.", takeOne: "Take one. The other two go to Mavren.", ...outcome,
+    named: "What {name} carries has a name now: {thing}.", fee: "It was paid for: {n} gold.", out: "The lantern came home dark, and there is an ember less for it.", takeOne: "Take one. The other two go to Mavren.", ...outcome,
     win: "They did it", price: "At a price", taken: "They took {n} gold, and broke what they could", loss: "It went badly", recalled: "Called home", delveWin: "Out, and richer", delveLoss: "Carried out", died: "Dead", down: "Badly hurt", hurt: "{n}% hurt", fine: "Unhurt", stayed: "Held the road",
     level: "Level up!", dealt: "{n} damage", healed: "{n} healed", corrupt: "+{n} corruption",
   },
@@ -145,7 +145,7 @@ export const en = {
     hall: ["The hall", "Spend gold on the house. Press R."], "room-beds": ["Beds", "The wounded heal faster."], "room-hearth": ["The hearth", "Hold more embers."], "room-bar": ["A better bar", "Better strangers."], "room-forge": ["The forge", "Buy and temper gear."], "room-yard": ["The yard", "Three can train at a time, each at one thing. Choose it in the guild book."],
     "room-shrine": ["The shrine", "Corruption fades faster."], "room-tower": ["The watchtower", "Threat rises more slowly."], cleanse: ["Burning it out", "In the guild book, spend an ember to take corruption out of someone."], again: ["Carrying the fire out", "In a fight, an ember can give someone a second turn."],
     delve: ["The stair in the cellar", "Delves are on the board now. Go down as far as you dare."], banners: ["Banners", "Hang them in the hall. Each one changes how a party fights."],
-    tree: door, agents: ["Kirel's people", "They will look into another guild for you, or do it some harm. Press G."], company: ["Old friends", "In the hall, press R. Gold makes them better at what they do, and they are very good."], world: ["Beyond the door", "Who sends the work, and which guild is ahead of you. Press G."],
+    tree: door, agents: ["Kirel's people", "They will look into another guild for you, or do it some harm. Press G."], lantern: ["The lantern", "It goes with them from now on. Whatever cannot get to one of them goes for the light."], company: ["Old friends", "In the hall, press R. Gold makes them better at what they do, and they are very good."], world: ["Beyond the door", "Who sends the work, and which guild is ahead of you. Press G."],
   },
   ...world,
   story,

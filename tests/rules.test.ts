@@ -81,6 +81,58 @@ describe("one of them leads", () => {
     expect(new Set(alive(b, 1).filter((u) => u.intent && !u.intent.tiles).map((u) => u.intent!.to)).size).toBe(1);
   });
 });
+describe("the lantern", () => {
+  const with1 = (kit: string[], me: number, foe: number) => {
+    const g = fresh();
+    const b = startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1, title: 0, enemies: ["goblin"] }), g.roster));
+    b.tiles.forEach((t) => { t.k = "open"; });
+    const [a, e, l] = [heroes(b)[0], alive(b, 1)[0], b.units.find((u) => u.lantern)!];
+    for (const u of heroes(b)) if (u !== a) { u.hp = 0; u.tile = -1; }
+    [a.tile, e.tile, l.tile] = [me, foe, at(3, 2)];
+    e.kit = kit;
+    plan(b);
+    return { b, a, e, l };
+  };
+  it("is gone for by whoever cannot get to one of yours, and not by whoever can", () => {
+    const far = with1(["bite"], at(0, 4), at(5, 2));
+    const had = far.a.hp;
+    expect([...forecast(far.b).lost]).toEqual([[far.l.id, 1]]);
+    endTurn(far.b);
+    expect([far.l.hp, far.a.hp]).toEqual([2, had]);
+    const near = with1(["bite"], at(4, 1), at(5, 2));
+    endTurn(near.b);
+    expect(near.l.hp).toBe(3);
+    expect(near.a.hp).toBeLessThan(near.a.maxHp);
+  });
+  it("goes out at the third blow, however hard, and takes the embers with it and one more home", () => {
+    const { b, l } = with1(["bite"], at(0, 4), at(4, 2));
+    b.embers = 2;
+    expect(ordersLeft(b)).toBe(2);
+    for (let i = 0; i < 3; i++) { expect(b.out).toBeUndefined(); heroes(b)[0].tile = at(0, 4); endTurn(b); }
+    expect([l.hp, b.out, b.dark, b.over]).toEqual([0, true, true, undefined]);
+    expect(ordersLeft(b)).toBe(0);
+    const g = fresh();
+    g.embers = 2;
+    const q = g.board[0] ?? makeQuest(g, "marsh", "hunt", { level: 1, title: 0 });
+    g.board = [q];
+    send(g, q.id, g.roster.map((x) => x.id));
+    g.pending = [{ t: "battle", questId: q.id }];
+    const c = startBattle(setupFor(g, q, partyOf(g, q)));
+    for (const u of alive(c, 1)) u.hp = 0;
+    Object.assign(c, { over: "win", out: true });
+    finishBattle(g, q.id, c);
+    expect(g.embers).toBe(1);
+    const o = g.pending.find((p) => p.t === "outcome") as { outcome: Outcome };
+    expect([o.outcome.out, o.outcome.grade]).toEqual([true, undefined]);
+  });
+  it("is not brought where there is a door, a ring, or somebody else to look after", () => {
+    const g = fresh();
+    const has = (q: Parameters<typeof setupFor>[1]) => startBattle(setupFor(g, q, g.roster)).units.some((u) => u.lantern);
+    expect([has(makeQuest(g, "marsh", "hunt", { title: 0 })), has(makeQuest(g, "wood", "hunt", { title: 1 })), has(siegeQuest(g))]).toEqual([true, false, false]);
+    delete g.flags["open:lantern"];
+    expect(has(makeQuest(g, "marsh", "hunt", { title: 0 }))).toBe(false);
+  });
+});
 describe("a debt", () => {
   it("is posted some nights later, and gives back what was taken", () => {
     const g = fresh();

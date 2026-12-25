@@ -284,6 +284,8 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   }
   if (goal?.k === "mark") Object.assign(base, { enemies: [goal.enemy, ...without(q.enemies, goal.enemy)], mark: 0 });
   if (goal?.k === "keep") base.keep = goal.what;
+  // Nobody goes out without a light, once there is one. If they have somebody to look after already, it stays in the cart.
+  else if (field && isOpen(g, "lantern")) base.lantern = true;
   base.lead = leadOf(g, q);
   if (q.owed) base.roused = party.filter((a) => bondOf(g, a.id, q.owed!.who) >= BOND_FRIEND).map((a) => a.id);
   if (field && monthOf(g.day) >= TOLL) base.toll = true;
