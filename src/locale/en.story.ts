@@ -358,6 +358,18 @@ export const story = {
     fear: ["The World's Fear", "Nobody is holding it", "It does not say anything. Everybody hears it."],
     you: ["{you}", "As it would have been", "\"Get up,\" it says, and they do."],
   },
+  /** Said once, as they begin on the thing they do to everybody. Each says where it will not reach. */
+  great: {
+    barrowKing: "\"Lie down,\" he says, kindly, to all of you. It does not carry as far as where you came in.",
+    digger: "He is measuring you, one after another, by eye. The ground is going soft everywhere but at its edges.",
+    lampwright: "He takes the lid off. \"Only a little more. From each of you.\" Beside your own light it does not pull.",
+    daykeeper: "He has stopped counting, and is looking up. There is a little of the day left where you came in.",
+    chosen: "\"I am to ask the last question now. It is better to stand close to me.\"",
+    oldBearer: "He is going to put it down. He cannot see that anybody is standing there. Stay by your own light.",
+    lucan: "\"All of you at once, then. Let us see who you leave standing in the middle.\"",
+    choir: "They all breathe in together. Close to them, you can hear that it is only people breathing.",
+    her: "\"Look at my face.\" You all begin to. Beside the lantern it is easier not to.",
+  },
   /** One line for each time a boss changes the fight. */
   phase: {
     grukthak: ["\"More! Wake up, more!\"", "\"IT IS BEHIND YOU.\""],

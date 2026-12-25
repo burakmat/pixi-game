@@ -90,7 +90,7 @@ export const tr = {
     blood: ["Birinin sözü geçiyor. Biri düştükçe kalanlar daha sert vuruyor.", "{name} başı çekiyor. Biri düştükçe ötekiler sertleşiyor"],
     fell: "Artık onlara ne yapacaklarını söyleyen yok.",
   },
-  fight: { heldBack: "Tuttu", taken: "Bulundu", sunk: "Kar örttü", paid: "Ödendi", own: "Kendilerinden biri", laststand: "Son direniş", notyet: "Daha değil", together: "Birlikte", sworn: "Darbeyi {name} aldı", dead: "{name}: bunu alamazsın", wave: "Daha geliyorlar", recall: "Geri çekilin", broken: "Kırıldı!", rise: "Bu gece değil", bones: "Yine kalktı", crash: "Çarptı", fall: "Düştü", warded: "Savuşturdu", up: "Kalkıyor", stand: "Kalk" },
+  fight: { heldBack: "Tuttu", taken: "Bulundu", sunk: "Kar örttü", paid: "Ödendi", own: "Kendilerinden biri", laststand: "Son direniş", notyet: "Daha değil", together: "Birlikte", sworn: "Darbeyi {name} aldı", dead: "{name}: bunu alamazsın", wave: "Daha geliyorlar", recall: "Geri çekilin", broken: "Kırıldı!", late: "Bekliyor", rise: "Bu gece değil", bones: "Yine kalktı", crash: "Çarptı", fall: "Düştü", warded: "Savuşturdu", up: "Kalkıyor", stand: "Kalk" },
   move, turn, entry, status, ground, does, area, fightUi: { ...fightUi, drink }, coach, mod,
   difficulty: { gentle: "Yumuşak", true: "Gerçek", grim: "Amansız" },
   difficultyText: { gentle: "Düşman zayıf, kazanç bol. Düşen çoğu zaman yine kalkar.", true: "Hikâye nasıl anlatılmalıysa öyle.", grim: "Düşman güçlü, düşenlerin yarısı kalkmaz." },

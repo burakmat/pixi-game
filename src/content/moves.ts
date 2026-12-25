@@ -30,7 +30,7 @@ export interface Move {
   aim: "foe" | "ally" | "other" | "any" | "self" | "spot" | "empty";
   range?: [number, number];
   /** What is caught by it, around the point aimed at (or around the one using it, for self). */
-  area?: "one" | "cross" | "square" | "ring" | "disc" | "line" | "path" | "arc" | "row" | "foes" | "party" | "bolt" | "dark";
+  area?: "one" | "cross" | "square" | "ring" | "disc" | "line" | "path" | "arc" | "row" | "foes" | "party" | "bolt" | "dark" | "rest";
   /** Length of a line. */
   len?: number;
   /** Only this many of them, weakest first. */
@@ -52,6 +52,8 @@ export interface Move {
 }
 
 const near: [number, number] = [1, 1];
+/** On everybody of theirs who has nowhere to stand. */
+const GREAT_POW = 0.9;
 export const MOVES: Record<string, Move> = {
   // ---- what a trade teaches ----
   strike: { aim: "foe", range: near, melee: true, does: [{ e: "hit", pow: 1 }], fx: "blades", icon: "sword" },
@@ -201,6 +203,16 @@ export const MOVES: Record<string, Move> = {
   emberRain: { aim: "foe", range: [1, 9], area: "row", ground: true, does: [{ e: "hit", pow: 1.3 }, { e: "fire", n: 1 }], cd: 1, fx: "fire", icon: "wallfire" },
   shortenDay: { aim: "self", area: "foes", does: [{ e: "hit", pow: 0.35 }, { e: "set", s: "slow", n: 1 }, { e: "set", s: "weak", n: 1 }], cd: 3, fx: "shadow", icon: "eye" },
   longCut: { aim: "foe", range: [1, 3], area: "line", len: 4, melee: true, ground: true, does: [{ e: "hit", pow: 1.7, pierce: true }], cd: 1, fx: "blades", icon: "line" },
+  // What the great ones wind up for: see content/great.ts.
+  lieDown: { aim: "self", area: "rest", ground: true, does: [{ e: "hit", pow: GREAT_POW }], fx: "bell", icon: "bell" },
+  oneEach: { aim: "self", area: "rest", ground: true, does: [{ e: "hit", pow: GREAT_POW }], fx: "roots", icon: "pit" },
+  littleMore: { aim: "self", area: "rest", ground: true, does: [{ e: "hit", pow: GREAT_POW }], fx: "fire", icon: "sig" },
+  endOfDay: { aim: "self", area: "rest", ground: true, does: [{ e: "hit", pow: GREAT_POW }], fx: "ice", icon: "eye" },
+  lastQuestion: { aim: "self", area: "rest", ground: true, does: [{ e: "hit", pow: GREAT_POW }], fx: "light", icon: "bell" },
+  putDown: { aim: "self", area: "rest", ground: true, does: [{ e: "hit", pow: GREAT_POW }], fx: "fire", icon: "sig" },
+  first: { aim: "self", area: "rest", ground: true, does: [{ e: "hit", pow: GREAT_POW }], fx: "blades", icon: "sword" },
+  wholeVerse: { aim: "self", area: "rest", ground: true, does: [{ e: "hit", pow: GREAT_POW }], fx: "bell", icon: "bell" },
+  lookAtMe: { aim: "self", area: "rest", ground: true, does: [{ e: "hit", pow: GREAT_POW }], fx: "shadow", icon: "eye" },
   verse: { aim: "self", area: "foes", does: [{ e: "hit", pow: 0.4 }, { e: "set", s: "weak", n: 1 }], cd: 2, fx: "bell", icon: "bell" },
   joinIn: { aim: "self", does: [{ e: "call", who: "hollow", n: 1 }], cd: 3, fx: "bell", icon: "pit" },
   /** The same two words, from the other end of the yard. */

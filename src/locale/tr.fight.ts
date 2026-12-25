@@ -24,6 +24,8 @@ export const move: Record<string, string> = {
   charge: "Hücum", slam: "Ezme", sweep: "Geniş savuruş", volley: "Ok yağmuru", aimed: "Nişan alıyor", blizzard: "Tipi", gaze: "Bakış", warcry: "Savaş narası", shadowstep: "Karanlıktan", raiseDead: "\"Kalk.\"", greatSweep: "Kral savuruşu",
   keepHouse: "Eskisi gibi", longNight: "Uzun Gece", byTheHand: "El ele",
   bury: "Gömme", pourOut: "Boca etme", emberRain: "Kor yağmuru", shortenDay: "Günü kısaltma", longCut: "Uzun kesik", verse: "Kıta", joinIn: "Eşlik edin", riseForMe: "\"Kalkın.\"", hisWord: "O ses",
+  // What the great ones wind up for
+  lieDown: "\"Yatın.\"", oneEach: "Herkese Bir Tane", littleMore: "Biraz Daha", endOfDay: "Günün Sonu", lastQuestion: "Son Soru", putDown: "Yere Bırakıyor", first: "Birinci", wholeVerse: "Kıtanın Tamamı", lookAtMe: "Yüzüme Bak",
   // You, on the last night
   flameStrike: "Alev", letThereBe: "Işık Olsun", getUp: "Kalkın", giveMeYourFear: "Korkunu Bana Ver", giveYourself: "Feda",
 };
@@ -66,7 +68,7 @@ export const does = {
 };
 export const area: Record<string, string> = {
   cross: "O kare ve yanındaki dört kare", square: "Üçe üç kare", ring: "Çevresindeki herkes", disc: "İki adım içindeki herkes", line: "Düz çizgide {n} kare", path: "Yolunun üstündeki herkes", bolt: "Çizgideki ilk kişi", row: "Bütün sıra",
-  arc: "Önündeki üç kare", foes: "Bütün düşmanlar", few: "En zayıf {n} düşman", party: "Bütün ekip", dark: "Işığın ulaşmadığı her kare",
+  arc: "Önündeki üç kare", foes: "Bütün düşmanlar", few: "En zayıf {n} düşman", party: "Bütün ekip", dark: "Işığın ulaşmadığı her kare", rest: "Halkaların dışında her yer",
 };
 export const fightUi = {
   reach: "Menzil {lo} ile {hi} arası", close: "Yakından", cd: "{n} turda bir", once: "Dövüşte bir kez", free: "Hamlesini harcamaz", key: "{key} tuşu", used: "Kullanıldı", low: "Ancak canı yarının altına inince",
@@ -76,7 +78,10 @@ export const fightUi = {
   mend: ["Onar", "Bir kor harca: seninkilerden biri %40 iyileşir, üstündeki dertlerden kurtulur."], again: ["Bir daha", "Bir kor harca: hamlesini yapmış biri bir hamle daha yapar."],
   shade: "{name'e} benzeyen", round: "{n}. tur", theirs: "Sıra onlarda", hold: "{n} tur daha dayan", holdLast: "Son tur. Dayan", door: "Kapı ayakta kalmalı", doorStill: "Kapı hâlâ yıkılabilir", waves: "{n} dalga daha yolda",
   hp: "{n}/{of} can", onWhom: "{move}, hedef: {who}", onGround: "{move}, işaretli zemine", nothing: "Sıradaki tur bir şey yapamaz", tooFar: "Bu tur yetişemez", lantern: "Fener: 3 fitilden {n} yanıyor.", lanternOut: "Fener söndü. Burada kor yok.",
-  bandage: "Bunun {n} kadarı yalnızca sargı",
+  bandage: "Bu canın {n} puanı yalnızca sargı",
+  great: ["{move}: sıradaki turun sonunda, halkaların dışında her yere. Ona {n} hasar daha verirsen hiç gelmez.", "{move}: bu turun sonunda, halkaların dışında her yere. Ona {n} hasar daha verirsen hiç gelmez."],
+  greatAll: ["{move}: sıradaki turun sonunda, her yere. Ona {n} hasar daha verirsen hiç gelmez.", "{move}: bu turun sonunda, her yere. Ona {n} hasar daha verirsen hiç gelmez."],
+  ring: ["Halkanın içi", "Darbe indiğinde burada duran kurtulur: {move}."],
   steps1: "Ayak sesleri", stepsWhy: "{n} tur sonra buradan biri gelecek: {foe}. O sırada üstünde duran, onu bir kereliğine bir tur geri tutar, darbesini de yer. Ateş, diken, çukur, kapan ya da kendilerinden biri canını yakar, ama yine de gelir.",
   stepsHeld: "Bir kere geri tutuldu, bir daha tutulmaz: {foe}, {n} tur.",
   left: "Karşıda bir şey yatıyor. {n} tur daha bulunur.", leftLast: "Bu turdan sonra orada yatanı kimse bulamaz.",
@@ -97,6 +102,7 @@ export const coach: Record<string, string> = {
   intent: "Kırmızı çizgiler kimin peşinde olduklarını, kırmızı sayılar neye mal olacağını gösterir. Hiç yalan söylemezler.",
   dark: "Işık olmayan yerde seninkilerin her biri tur sonunda biraz can kaybeder. Ateş de, fener de ışıktır.",
   marked: "Kırmızı zemine ağır bir darbe inecek. Çekil oradan. Ya da hazırlananı it, darbe hiç gelmesin.",
+  great: "Bu, hepinize birden. İndiği anda halkada durmayan herkesi bulur, halkalar da hiçbir zaman herkese yetmez. Ondan önce canını yeterince yakarsan, çubuğundaki soluk kısım kadar, hiç gelmez. Ya da kimin dayanacağına karar ver.",
   bandage: "Burada sarılan yara eve kadar dayanır. Yarısı evde yeniden iyileşmek zorunda: çubuğun soluk ucu. Kor ya da şişe ise gerçekten iyileştirir.",
   steps: "Gelen, görünmeden önce duyulur. Kar nerede kıpırdıyorsa bu turun sonunda oradan gelecek. Orada biri durursa onu bir kere geri tutar, bedeli bir darbe. Ya da basacağı yere bir şey bırak.",
   left: "Buraya senden önce biri gelmiş, yanındakiler hâlâ orada yatıyor. Seninkilerden biri tur bitene kadar üstünde dursun, başka bir şey yapmasın, senindir. Bedeli, o tur yapabileceği iştir.",

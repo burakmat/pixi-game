@@ -356,6 +356,18 @@ export const story = {
     fear: ["Dünyanın Korkusu", "Onu tutan yok", "Bir şey söylemiyor. Herkes duyuyor."],
     you: ["{you}", "Olsaydı böyle olurdu", "\"Kalkın,\" diyor, kalkıyorlar."],
   },
+  /** Said once, as they begin on the thing they do to everybody. Each says where it will not reach. */
+  great: {
+    barrowKing: "\"Yatın,\" diyor hepinize, şefkatle. Sesi, girdiğiniz yere kadar ulaşmıyor.",
+    digger: "Sizi tek tek gözüyle ölçüyor. Toprak ortadan yumuşuyor. Kenarlar hâlâ sert.",
+    lampwright: "Kapağını açıyor. \"Biraz daha, o kadar. Her birinizden.\" Kendi ışığının yanında o çekiş yok.",
+    daykeeper: "Saymayı bırakmış, yukarı bakıyor. Girdiğiniz yerde günden biraz kalmış.",
+    chosen: "\"Şimdi son soruyu soracağım. Bana yakın durmanız daha iyi olur.\"",
+    oldBearer: "Elindekini yere bırakacak. Orada birinin durduğunu görmüyor. Kendi ışığının yanından ayrılma.",
+    lucan: "\"Öyleyse hepiniz birden. Ortada kimi bırakacaksın, görelim.\"",
+    choir: "Hepsi birden nefes alıyor. Yakınlarında, bunun yalnızca insan nefesi olduğu duyuluyor.",
+    her: "\"Yüzüme bak.\" Hepiniz bakmaya başlıyorsunuz. Fenerin yanında bakmamak daha kolay.",
+  },
   /** One line for each time a boss changes the fight. */
   phase: {
     grukthak: ["\"Daha! Kalkın, daha!\"", "\"ARKANIZDA DİYORUM.\""],

@@ -638,12 +638,14 @@ kbd { font: 700 .92rem/1.5rem var(--ui); min-width: 1.5rem; padding: 0 .35rem; t
 @keyframes spoken { 0% { opacity: 0; transform: scale(.94); } 10%, 84% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 .boss-bar u { position: absolute; top: 0; bottom: 0; width: .18rem; background: #120a10; }
 .boss-bar span { position: relative; }
+.boss-bar s { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(115deg, #fff0c0e0 0 .28rem, #fff0c066 .28rem .56rem); transition: left .2s, width .2s; }
+.boss-bar p { margin: .45rem 0 0; font: 600 1.05rem/1.25 var(--ui); color: #fff0c0; text-shadow: 0 0 .3rem #000, .1rem .1rem #000; } .boss-bar p.now { color: #ffb49c; }
 .cry { font-weight: 700; z-index: 1; }
 .aim-text, .coach { position: absolute; left: 50%; top: 4.7rem; translate: -50% 0; width: max-content; max-width: 37rem; pointer-events: none; z-index: 2; }
 .aim-text small { display: none; }
 .aim-text { font-size: 1.3rem; font-weight: 700; color: #ffd890; text-shadow: .12rem .12rem #120d16; }
 .coach { top: .7rem; left: 28.5rem; translate: none; width: 27rem; font-size: 1.05rem; line-height: 1.25; padding: .5rem .8rem .6rem; background: var(--vellum); color: var(--ink); box-shadow: 0 0 0 .13rem var(--ink); animation: pop .25s; }
-.coach.low { top: 4.3rem; left: 26.5rem; }
+.coach.low { top: 7.3rem; left: 26.5rem; }
 .tiles { position: absolute; inset: 0; pointer-events: none; }
 .tile { position: absolute; pointer-events: auto; cursor: default; }
 .tile:not(:disabled) { cursor: pointer; }

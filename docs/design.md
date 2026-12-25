@@ -171,6 +171,10 @@ somebody who tries everything against the forecast.
 - **Something was left there** (from the first great enemy on, in the plain hunts where nobody else is on the way: one thing more to think of, and never two). Behind them lies what whoever was here before you had with them: a box, a
   bottle, or a lamp with an ember in it. One of yours who is on it at the end of a round, and has done nothing else, has it. After round 3
   it is gone. It comes home only with a win, and never from a fight that came home as news.
+- **What a great one does to everybody** (`src/content/great.ts`; nine of the twelve, from the third month).
+  It says so two rounds before, and marks the only places it will not reach: always two fewer than there are people, and each of them in its own way (where they came in, close beside it, round the lantern).
+  Take a fifth of its health off it in time and it never comes; stunned, it waits a round. So for two rounds the question is whom to leave alone: the great one, its guards, or the two of yours who have no ring.
+  Before this a careful player could walk round a great enemy for thirty rounds and nobody was hurt.
 - **A bandage is not a cure.** Half of what one of them mends in another during a fight comes home as a wound: the pale end of the bar (`bandage` in `src/rules/battle.ts`).
   An ember, a bottle, a lamp and whatever closes by itself are real. So a blow that was taken for a box is paid for by somebody's night at home.
 - **Footsteps** (`hear` and `arrive` in `src/rules/battle.ts`; everywhere but on the last night). Nobody drops in any more. Whoever is

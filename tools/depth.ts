@@ -31,7 +31,7 @@ function samples(): Sample[] {
 
 /** Quicker than structuredClone, and it is asked for a great many times. */
 function copy(b: Battle): Battle {
-  const c = { ...b, tiles: b.tiles.map((t) => ({ ...t })), units: b.units.map((u) => ({ ...u, cds: { ...u.cds }, st: { ...u.st }, used: [...u.used], sworn: [...u.sworn], phases: [...u.phases], intent: u.intent && { ...u.intent } })) };
+  const c = { ...b, tiles: b.tiles.map((t) => ({ ...t })), units: b.units.map((u) => ({ ...u, cds: { ...u.cds }, st: { ...u.st }, used: [...u.used], sworn: [...u.sworn], phases: [...u.phases], great: u.great && { ...u.great }, intent: u.intent && { ...u.intent } })) };
   c.waves = b.waves.length ? structuredClone(b.waves) : [];
   c.reserve = b.reserve.length ? structuredClone(b.reserve) : [];
   if (b.due) c.due = [...b.due];
@@ -114,6 +114,8 @@ function good(b: Battle, here: Set<number>): number {
     if (e.side !== 1 || !here.has(e.id)) continue;
     const dead = e.hp <= 0;
     if (dead && e.bones === undefined) continue;
+    // What it is winding up for, and how much of the way to stopping it is still to go.
+    if (e.great && !dead) s -= 1.5 * (0.4 + (0.6 * e.great.left) / e.great.of);
     const left = e.hp + e.maxHp * 0.25 * e.phases.length;
     s -= (e.mark || e.lead ? 1.6 : 1) * (b.hold ? 0.6 : 1) * ((dead ? 0.3 : 0.6) + (1.5 * (dead ? e.maxHp * 0.5 : left + (e.boss ? 0 : e.shield))) / arm);
   }
@@ -158,7 +160,8 @@ function thinker(b: Battle, seen: (u: Unit, a: Act, e: BattleEvent[]) => void) {
 
 const PLAYERS = { plain, buttons, dry: (b: Battle, _seen: unknown, count: (e: BattleEvent[]) => void) => count(autoTurn(b, false)), auto: (b: Battle, _seen: unknown, count: (e: BattleEvent[]) => void) => count(autoTurn(b, true, 1)), thinker };
 const MOST = +(process.env.MOST ?? 80);
-const every = samples();
+const KIND = process.env.KIND;
+const every = samples().filter((s) => !KIND || s.kind === KIND);
 /** Evenly out of the whole year. */
 /** What every fight has by now, whenever these were written down. */
 for (const s of every) if (s.day > 5 && !s.setup.keep && !s.setup.door && s.kind !== "tourney") s.setup.lantern = true;
@@ -172,9 +175,10 @@ for (const name of Object.keys(PLAYERS) as (keyof typeof PLAYERS)[]) {
   const t = performance.now();
   const moves = new Map<string, number>();
   const cause = new Map<string, number>();
+  const great = { begun: 0, stopped: 0, late: 0, landed: 0 };
   const res = all.map(({ setup, day, kind, late }) => {
     const b = (late ? startLate : startBattle)(structuredClone(setup));
-    const count = (e: BattleEvent[]) => { for (const x of e) if (x.k === "hit" && unit(b, x.to).side === 1) { const c = x.cause === "blow" && x.from !== undefined && unit(b, x.from).side === 1 ? "each other" : x.cause; cause.set(c, (cause.get(c) ?? 0) + x.n / unit(b, x.to).maxHp); } };
+    const count = (e: BattleEvent[]) => { for (const x of e) if (x.k === "winds") great.begun++; else if (x.k === "broken") great[x.late ? "late" : "stopped"]++; else if (x.k === "use" && MOVES[x.move].area === "rest") great.landed++; else if (x.k === "hit" && unit(b, x.to).side === 1) { const c = x.cause === "blow" && x.from !== undefined && unit(b, x.from).side === 1 ? "each other" : x.cause; cause.set(c, (cause.get(c) ?? 0) + x.n / unit(b, x.to).maxHp); } };
     const seen = (_u: Unit, a: Act, e: BattleEvent[]) => { if (a.id) moves.set(a.id.split("~")[0], (moves.get(a.id.split("~")[0]) ?? 0) + 1); count(e); };
     for (let i = 0; i < 40 && !b.over; i++) {
       PLAYERS[name](b, seen, count);
@@ -190,6 +194,7 @@ for (const name of Object.keys(PLAYERS) as (keyof typeof PLAYERS)[]) {
   }
   const sum = [...cause.values()].reduce((x, y) => x + y, 0);
   console.log("    what hurt them:", [...cause].sort((x, y) => y[1] - x[1]).map(([k, n]) => `${k} ${Math.round((n / sum) * 100)}%`).join(", "));
+  if (great.begun) console.log("    great blows:", JSON.stringify(great));
   if (moves.size) { const m = [...moves.values()].reduce((x, y) => x + y, 0); console.log("    pressed:", [...moves].sort((x, y) => y[1] - x[1]).slice(0, 16).map(([k, n]) => `${k} ${Math.round((n / m) * 100)}%`).join(", ")); }
 }
 if (stats.turns) console.log(`thinker: the first button at the nearest foe would have been right ${Math.round((stats.same / stats.turns) * 100)}% of the time; best is ${(stats.gap / stats.turns).toFixed(2)} better than the middle one; ${(stats.close / stats.turns).toFixed(1)} choices as good as the best`);

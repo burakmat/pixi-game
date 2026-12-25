@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { EVENTS, type EventDef } from "../src/content/events";
 import { CLUES, CLUES_NEEDED, DOORS, OLD_CAPTAIN_DAY } from "../src/content/story";
 import { KITS, moreOf, MOVES, ORIGIN_KIT } from "../src/content/moves";
-import { at, dist, TILES } from "../src/rules/field";
+import { at, dist, TILES, xOf } from "../src/rules/field";
 import { alive, autoTurn, bandage, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, plan, preview, reach, ready, recall, set, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, worth, type Battle } from "../src/rules/battle";
 import { ORIGINS, unpackFace } from "../src/pixel/face";
 import { anyKeeper, canSit, handOn, heirloom, firstNight, keeperOf, learnFrom, lessonOf, makeKeeper, mayGo, originOf, others, setKeeper } from "../src/rules/keeper";
@@ -44,6 +44,7 @@ import { STATS, type DayReport, type Game, type Item, type Outcome } from "../sr
 import { CAST } from "../src/content/cast";
 import { LEADS } from "../src/content/lantern";
 import { HOLD } from "../src/content/goals";
+import { GREAT } from "../src/content/great";
 import { BOSSES, REGION_IDS } from "../src/content/world";
 import { carrier, wayOf } from "../src/rules/lantern";
 
@@ -442,6 +443,56 @@ describe("one thing more to think of", () => {
     expect([...kinds].sort()).toEqual(["bottle", "chest", "ember", "more"]);
     const goal = setupFor(g, makeQuest(g, "wood", "hunt", { title: 0 }), g.roster);
     expect([goal.more, goal.left]).toEqual([undefined, undefined]);
+  });
+});
+describe("what a great one does to everybody", () => {
+  const wound = () => {
+    const g = fresh();
+    g.day = 20;
+    const b = startBattle(setupFor(g, bossQuest(g, "barrowKing"), g.roster));
+    b.tiles.forEach((t) => { t.k = "open"; delete t.fire; });
+    const e = alive(b, 1).find((u) => u.boss)!;
+    for (const u of alive(b, 1)) if (u !== e) { u.hp = 0; u.tile = -1; }
+    b.units.find((u) => u.lantern)!.tile = at(4, 2);
+    e.tile = at(8, 2);
+    heroes(b).forEach((u, i) => { u.tile = at(1 + (i >> 2), i % 4); u.hp = u.maxHp = 900; u.kit = ["strike"]; });
+    b.round = 2;
+    plan(b);
+    return { b, e };
+  };
+  it("is said a round before, with fewer places than people, and lands on whoever is in none of them", () => {
+    const { b, e } = wound();
+    const safe = [...e.great!.safe];
+    expect(safe.length).toBe(Math.max(1, heroes(b).length - 2));
+    expect(e.intent?.tiles).toBeUndefined();
+    endTurn(b);
+    expect(e.great!.safe).toEqual(safe);
+    expect(e.intent!.move).toBe(GREAT.barrowKing.move);
+    const [a, ...rest] = heroes(b);
+    for (const u of rest) if (safe.includes(u.tile)) u.tile = at(3, 3);
+    a.tile = safe[0];
+    const said = forecast(b);
+    expect([said.lost.has(a.id), rest.every((u) => said.lost.has(u.id))]).toEqual([false, true]);
+    const struck = endTurn(b).flatMap((x) => (x.k === "hit" && x.from === e.id && rest.some((u) => u.id === x.to) ? [[x.to, x.n]] : []));
+    expect(struck).toEqual(rest.map((u) => [u.id, said.lost.get(u.id)]).sort((p, q) => rest.find((u) => u.id === p[0])!.tile - rest.find((u) => u.id === q[0])!.tile));
+    expect(e.great).toBeUndefined();
+  });
+  it("never comes if it is hurt badly enough first, and waits a round if it is stunned", () => {
+    const { b, e } = wound();
+    endTurn(b);
+    const [a] = heroes(b);
+    a.tile = at(xOf(e.tile) - 1, 2);
+    if (unitAt(b, e.tile) !== e) throw new Error("somebody is in the way");
+    const late = structuredClone(b);
+    e.great!.left = 1;
+    expect(use(b, a.id, "strike", e.tile).some((x) => x.k === "broken" && !x.late)).toBe(true);
+    expect([e.great, e.intent]).toEqual([undefined, undefined]);
+    const x = unit(late, e.id);
+    x.intent = undefined;
+    x.st.stun = 1;
+    const at0 = x.great!.at;
+    endTurn(late);
+    expect([x.great!.at, x.intent!.move]).toEqual([at0 + 1, GREAT.barrowKing.move]);
   });
 });
 describe("a debt", () => {

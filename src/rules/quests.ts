@@ -236,7 +236,7 @@ export const lostRegions = (g: Game) => REGION_IDS.filter((r) => g.regions[r].lo
 export const siegeStrength = (g: Game) => 1.5 + lostRegions(g).length * 0.05 - g.bosses.length * 0.03 + flame(g) * 0.02 - (g.flags.answered ? 0.08 : 0) - POWER_IDS.filter((p) => standsBy(g, p)).length * 0.04 - beacons(g) * BEACONS.weakens;
 
 /** How much more there is of whatever comes on the last night than of its kind anywhere else. */
-const LONG = 1.4;
+const LONG = 1.3;
 
 export const DIFFICULTY = {
   gentle: { tougher: 0.89, death: 18, gold: 1.15 },

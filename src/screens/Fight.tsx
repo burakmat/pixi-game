@@ -31,7 +31,7 @@ const keep = (key: string, value: string) => { try { localStorage.setItem(key, v
 const kept = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
 const SPEED = "thirteenth-flame.speed";
 const LEARNED = "thirteenth-flame.learned";
-type Lesson = "walk" | "strike" | "intent" | "marked" | "end" | "shove" | "flank" | "ember" | "dark" | "own" | "lantern" | "set" | "left" | "steps" | "bandage";
+type Lesson = "walk" | "strike" | "intent" | "marked" | "end" | "shove" | "flank" | "ember" | "dark" | "own" | "lantern" | "set" | "left" | "steps" | "bandage" | "great";
 type Order = "mend" | "again" | "drink";
 
 const foes = (b: Battle) => alive(b, 1);
@@ -186,6 +186,12 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
         const u = at.current!.units.find((x) => x.id === id)!;
         const said = raw(`story.phase.${u.who ? "hollow" : as}`) as string[] | undefined;
         if (said) setLine({ text: said[Math.max(0, said.length - 1 - left)], key: Math.random() });
+      },
+      winds: (id) => {
+        // It is said once. After that the rings say it.
+        const key = `winds:${id}`;
+        if (!seen.current.has(key)) setLine({ text: t(`story.great.${unit(at.current!, id).enemy}`), key: Math.random(), low: true });
+        seen.current.add(key);
       },
       despair: (n) => {
         if (!n) music("dark");
@@ -454,6 +460,10 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
   }, true, 0);
 
   // ---- what the board lights up ----
+  const winder = alive(later, 1).find((e) => e.great);
+  const great = winder?.great;
+  // Where the fight changes, it lets go of it as well.
+  const stops = winder && great ? Math.min(great.left, winder.hp - Math.round(winder.maxHp * (winder.phases[0]?.at ?? 0))) : 0;
   const spent = useMemo(() => new Set(mine ? heroes(b).filter((u) => doneFor(b, u)).map((u) => u.id) : []), [version, mine]);
   useEffect(() => {
     const s = scene.current;
@@ -464,7 +474,8 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
       chosen: me?.hp ? sel : undefined,
       spent,
       set: calm ? [] : later.units.filter((u) => planted(later, u)).map((u) => u.id),
-      marked: foes.flatMap((e) => e.intent?.tiles ?? []),
+      marked: foes.flatMap((e) => (e.great ? [] : e.intent?.tiles ?? [])),
+      rings: great && { safe: great.safe, now: great.at <= b.round },
       lines: calm ? [] : foes.flatMap((e) => (soon?.by.get(e.id) ?? []).map((h) => ({ from: e.id, to: h.to, loud: under?.id === e.id || under?.id === h.to }))),
       walk: steps && !busy ? [...steps.keys()].filter((k) => canStand(steps, k)) : [],
       aim: aims,
@@ -486,7 +497,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
   const standing = us.filter((u) => u.hp > 0).length;
   const mood = standing === 1 && us.length > 1 ? -1 : dying?.length || last ? 2 : b.round > 1 || b.units.some((u) => u.hp < u.maxHp) ? 1 : 0;
   useEffect(() => heat(mood), [mood]);
-  const marked = alive(b, 1).some((e) => e.intent?.tiles);
+  const marked = alive(b, 1).some((e) => e.intent?.tiles && !e.great);
   // They strike where they said they would, whoever is standing there by then.
   const theirOwn = !learned.includes("own") && !!soon && foes(b).some((u) => soon.by.get(u.id)?.some((h) => unit(b, h.to)?.side === 1));
   const answers = !learned.includes("set") && !!soon && us.some((u) => soon.by.get(u.id)?.some((h) => unit(b, h.to)?.side === 1));
@@ -495,6 +506,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
     : !learned.includes("walk") ? "walk"
     : !learned.includes("strike") ? "strike"
     : b.round > 1 && !learned.includes("intent") ? "intent"
+    : great && !learned.includes("great") ? "great"
     : marked && !learned.includes("marked") ? "marked"
     : lamp && !learned.includes("lantern") ? "lantern"
     : b.dark && !learned.includes("dark") ? "dark"
@@ -533,7 +545,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
           {begun && b.left && !b.left.got && <span className={b.round >= b.left.till ? "warn" : ""}> {t(b.round >= b.left.till ? "fightUi.leftLast" : "fightUi.left", { n: b.left.till - b.round + 1 })}</span>}
           {begun && b.dark && !b.out && <span className="unlit"> {t("fightUi.dark")}</span>}
         </div>
-        {boss && begun && <div className="boss-bar"><b>{nameOf(boss)}</b><span><i style={{ transform: `scaleX(${boss.hp / boss.maxHp})` }} />{boss.phases.map((p, i) => <u key={i} style={{ left: `${p.at * 100}%` }} />)}</span></div>}
+        {boss && begun && <div className="boss-bar"><b>{nameOf(boss)}</b><span><i style={{ transform: `scaleX(${boss.hp / boss.maxHp})` }} />{winder && <s style={{ left: `${((winder.hp - stops) / winder.maxHp) * 100}%`, width: `${(stops / winder.maxHp) * 100}%` }} />}{boss.phases.map((p, i) => <u key={i} style={{ left: `${p.at * 100}%` }} />)}</span>{great && !theirs && <p className={great.at <= b.round ? "now" : ""}>{t(`fightUi.${great.safe.length ? "great" : "greatAll"}.${great.at <= b.round ? 1 : 0}`, { move: moveName(great.move), n: stops + winder!.shield })}</p>}</div>}
         <div className="row">
           <Tip content={t("fightUi.autoTip")}><Button onClick={() => setAuto(!auto)} title="A" aria-pressed={auto} className={auto ? "on" : ""}>{t("fightUi.auto")}</Button></Tip>
           <Button onClick={swift} title="F" aria-label={`${t("ui.speed")} ${speed}×`}>{speed}×</Button>
@@ -669,8 +681,10 @@ function Plate({ b, tile, name, soon, falls }: { b: Battle; tile?: number; name(
   const heard = b.coming?.find((c) => c.tile === tile);
   const steps = heard && <p className="land"><b>{t("fightUi.steps1")}.</b> {t(heard.held ? "fightUi.stepsHeld" : "fightUi.stepsWhy", { foe: low(name(heard.u)), n: heard.at - b.round + 1 })}</p>;
   const under = g.fire ? "fire" : g.trap ? "trap" : g.k;
+  const ring = b.units.find((e) => e.hp > 0 && e.great?.safe.includes(tile))?.great;
+  const safe = ring && <p className="land"><b>{t("fightUi.ring.0")}.</b> {t("fightUi.ring.1", { move: moveName(ring.move) })}</p>;
   const land = under !== "open" && <p className="land"><b>{t(`ground.${under}.0`)}.</b> {t(`ground.${under}.1`, { n: g.fire ?? 0 })}</p>;
-  if (!u) return land || left || steps ? <div className={`plate ${side}`}>{steps}{left}{land}</div> : null;
+  if (!u) return land || left || steps || safe ? <div className={`plate ${side}`}>{safe}{steps}{left}{land}</div> : null;
   const quirks: Mods = u.enemy ? (ENEMIES[u.enemy].mods ?? {}) : u.cast ? CAST[u.cast].quirk : {};
   const at = u.side === 1 && u.intent ? u.intent : undefined;
   // They may be thinking of somebody who is only there if you go through with it.
@@ -680,7 +694,7 @@ function Plate({ b, tile, name, soon, falls }: { b: Battle; tile?: number; name(
       <header>{u.enemy && !u.door ? <span className="foe"><Foe k={u.enemy} scale={0.055} /></span> : null}<div><b>{name(u)}</b><small>{u.lantern ? t("fightUi.wicks", { n: u.hp }) : t("fightUi.hp", { n: u.hp, of: u.maxHp })}{u.shield > 0 && `, ${t("fightUi.shield", { n: u.shield })}`}{!u.door && `, ${t("fightUi.steps", { n: u.move })}`}</small></div></header>
       {u.lantern && <p>{t("fightUi.wicksWhy")}</p>}
       {u.side === 0 && bandage(u) > 0 && <p>{t("fightUi.bandage", { n: bandage(u) })}</p>}
-      {at && <p className="intent"><Icon kind={`m:${MOVES[at.move].icon}`} size={1.3} />{at.tiles ? t("fightUi.onGround", { move: moveName(at.move) }) : at.to === undefined || at.to === u.id ? moveName(at.move) : t("fightUi.onWhom", { move: moveName(at.move), who: name(unit(b, hits[0]?.to ?? at.to)) })}</p>}
+      {at && <p className="intent"><Icon kind={`m:${MOVES[at.move].icon}`} size={1.3} />{u.great && at.move === u.great.move ? moveName(at.move) : at.tiles ? t("fightUi.onGround", { move: moveName(at.move) }) : at.to === undefined || at.to === u.id ? moveName(at.move) : t("fightUi.onWhom", { move: moveName(at.move), who: name(unit(b, hits[0]?.to ?? at.to)) })}</p>}
       {at && !falls && !hits.length && MOVES[at.move].aim === "foe" && <p>{t("fightUi.tooFar")}</p>}
       {u.side === 1 && !at && <p className="intent">{t("fightUi.nothing")}</p>}
       {b.heard?.by === u.id && unit(b, b.heard.to).hp > 0 ? <p>{t(`heard.smart.${b.heard.how}`, { who: name(unit(b, b.heard.to)) })}</p> : u.enemy && !u.door && !u.boss && <p>{t(`fightUi.smart.${ENEMIES[u.enemy].smart}`)}</p>}
@@ -688,6 +702,7 @@ function Plate({ b, tile, name, soon, falls }: { b: Battle; tile?: number; name(
       {(u.armor > 0 || u.dodge > 0) && <p>{[u.armor > 0 && t("fightUi.armor", { n: u.armor }), u.dodge > 0 && t("fightUi.dodge", { n: u.dodge })].filter(Boolean).join(", ")}</p>}
       {u.side === 1 && modLines({ ...quirks, dodge: 0 }).map((l) => <p key={l}>{l}</p>)}
       {(Object.keys(u.st) as (keyof Unit["st"])[]).filter((s) => u.st[s]).map((s) => <p key={s} className={`st ${s}`}><b>{t(`status.${s}.0`)}.</b> {t(`status.${s}.1`)}</p>)}
+      {safe}
       {steps}
       {left}
       {land}

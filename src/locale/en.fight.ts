@@ -24,6 +24,8 @@ export const move: Record<string, string> = {
   charge: "Charge", slam: "Slam", sweep: "Great sweep", volley: "Volley", aimed: "Taking aim", blizzard: "Blizzard", gaze: "The gaze", warcry: "War cry", shadowstep: "Out of the dark", raiseDead: "\"Stand.\"", greatSweep: "Royal sweep",
   keepHouse: "As it was", longNight: "The Long Night", byTheHand: "By the hand",
   bury: "Bury", pourOut: "Pour it out", emberRain: "Ember rain", shortenDay: "Shorten the day", longCut: "The long cut", verse: "The verse", joinIn: "Join in", riseForMe: "\"Get up.\"", hisWord: "That voice",
+  // What the great ones wind up for
+  lieDown: "\"Lie down.\"", oneEach: "One for Everybody", littleMore: "A Little More", endOfDay: "The End of the Day", lastQuestion: "The Last Question", putDown: "He Puts It Down", first: "First", wholeVerse: "The Whole Verse", lookAtMe: "Look at My Face",
   // You, on the last night
   flameStrike: "The Flame", letThereBe: "Let There Be Light", getUp: "Get Up", giveMeYourFear: "Give Me Your Fear", giveYourself: "Sacrifice",
 };
@@ -66,7 +68,7 @@ export const does = {
 };
 export const area: Record<string, string> = {
   cross: "That tile and the four beside it", square: "Three tiles by three", ring: "Everyone round them", disc: "Everyone within two steps", line: "{n} tiles in a line", path: "Everyone on the way", bolt: "The first one in line", row: "The whole row",
-  arc: "Three tiles in front", foes: "Every enemy", few: "The {n} weakest enemies", party: "The whole party", dark: "Every tile the light does not reach",
+  arc: "Three tiles in front", foes: "Every enemy", few: "The {n} weakest enemies", party: "The whole party", dark: "Every tile the light does not reach", rest: "Everywhere outside the rings",
 };
 export const fightUi = {
   reach: "Reach {lo} to {hi}", close: "Up close", cd: "Every {n} rounds", once: "Once a fight", free: "Does not use their turn", key: "Key {key}", used: "Used", low: "Only once it is below half",
@@ -77,6 +79,9 @@ export const fightUi = {
   shade: "What looks like {name}", round: "Round {n}", theirs: "Their turn", hold: "Hold out for {n} more {n|round|rounds}", holdLast: "Last round. Hold", door: "The door must stand", doorStill: "The door can still fall", waves: "{n} more {n|wave|waves} on the way",
   hp: "{n} of {of}", onWhom: "{move}, on {who}", onGround: "{move}, on the marked ground", nothing: "Can do nothing next round", tooFar: "Will not get there this round", lantern: "The lantern: {n} of 3 wicks.", lanternOut: "The lantern is out. No embers here.",
   bandage: "{n} of it is only bandage",
+  great: ["{move}: at the end of the next round, everywhere outside the rings. {n} more damage to it, and it never comes.", "{move}: at the end of this round, everywhere outside the rings. {n} more damage to it, and it never comes."],
+  greatAll: ["{move}: at the end of the next round, everywhere. {n} more damage to it, and it never comes.", "{move}: at the end of this round, everywhere. {n} more damage to it, and it never comes."],
+  ring: ["Inside a ring", "{move} does not reach whoever stands here when it lands."],
   steps1: "Footsteps", stepsWhy: "In {n} {n|round|rounds} the {foe} comes in here. Whoever of yours is on it then holds it back for a round, once, and takes its blow. Fire, thorns, a hole, a snare or one of their own will hurt it, but it still comes in.",
   stepsHeld: "The {foe} has been held back once, and will not be again: {n} {n|round|rounds}.",
   left: "Something is lying over there, for {n} more {n|round|rounds}.", leftLast: "After this round nobody will find what is lying there.",
@@ -97,6 +102,7 @@ export const coach: Record<string, string> = {
   intent: "The red lines show whom they are after, and the red numbers what it will cost. They always tell the truth.",
   dark: "Where there is no light, everyone of yours loses a little at the end of every round. Fires and lamps are light.",
   marked: "Red ground is where a heavy blow will land. Step off it. Or shove whoever is winding up, and it never comes.",
+  great: "This one is for all of you at once. It strikes everyone of yours who is not standing in a ring when it lands, and there are never rings enough. Hurt it badly enough before that, the pale part of its bar, and it never comes. Or decide who can bear it.",
   bandage: "What is tied up out here holds until they are home. Half of it has to heal again there: the pale end of the bar. An ember or a bottle mends for good.",
   steps: "You can hear somebody before you see them. They come in where the snow is moving, at the end of this round. Stand there, and it holds them back once, for the price of a blow. Or leave them something to step on.",
   left: "Somebody was here before you, and what they had with them is still lying there. Leave one of yours standing on it until the round is over, doing nothing else, and it is yours. It costs you what they would have done.",

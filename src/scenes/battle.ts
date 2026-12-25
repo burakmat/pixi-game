@@ -49,7 +49,7 @@ const topOf = (p: Px) => {
 };
 
 /** One of yours going down, a boss turning, somebody's one great move: never hurried past. */
-const weighty = (e: BattleEvent, b: Battle) => ["phase", "despair", "awaken", "lost", "given", "save", "rise", "over", "leaderless"].includes(e.k) || (e.k === "spawn" && e.why === "faces") || (e.k === "down" && unit(b, e.id).side === 0) || (e.k === "use" && (!!MOVES[e.move].once || unit(b, e.id).boss));
+const weighty = (e: BattleEvent, b: Battle) => ["phase", "despair", "awaken", "lost", "given", "save", "rise", "over", "leaderless", "winds"].includes(e.k) || (e.k === "spawn" && e.why === "faces") || (e.k === "down" && unit(b, e.id).side === 0) || (e.k === "use" && (!!MOVES[e.move].once || unit(b, e.id).boss));
 /** Someone on the board. It shows what has been played so far, which may be a little behind the rules. */
 class Body {
   readonly root = new Container();
@@ -374,6 +374,8 @@ export interface Lights {
   path?: number[];
   /** Ground they have marked. */
   marked?: Iterable<number>;
+  /** The few places something will not reach, and whether everywhere else is struck at the end of this very round. */
+  rings?: { safe: number[]; now: boolean };
   /** From whom, to whom. */
   lines?: { from: number; to: number; loud: boolean }[];
   soon?: Map<number, number>;
@@ -388,6 +390,8 @@ export interface SceneWatcher {
   signature(id: number, move: string): void;
   phase(id: number, left: number, as?: string): void;
   /** It gets up again. Then you do, and everything waits for `wake`. Then, perhaps, you walk over to it. */
+  /** One of the great ones has begun on something. */
+  winds(id: number): void;
   despair(n: number): void;
   awaken(): void;
   /** How many of the dead have come to the fence. */
@@ -873,9 +877,18 @@ export class BattleScene implements Scene {
         play("interrupt");
         this.shake = Math.max(this.shake, 5);
         this.freeze = Math.max(this.freeze, 90);
-        this.say(t("fight.broken"), x.chest[0], x.chest[1] - 34, 0xfff0b0, 14, 1300);
+        this.say(t(e.late ? "fight.late" : "fight.broken"), x.chest[0], x.chest[1] - 34, 0xfff0b0, 14, 1300);
         this.motes.burst(22, () => ({ x: x.chest[0], y: x.chest[1] - 16, vx: rand(-110, 110), vy: rand(-110, 40), gravity: 260, life: rand(300, 700), size: rand(1.5, 3), color: 0xffd860, add: true }));
         return 200;
+      }
+      case "winds": {
+        const x = this.bodies.get(e.id);
+        if (!x) return 0;
+        play("boom");
+        this.dim = Math.max(this.dim, 0.9);
+        this.flourish.ring(x.root.x, x.root.y, 0xfff0c0, 90, 900);
+        this.on.winds(e.id);
+        return 320;
       }
       case "again": {
         const x = this.bodies.get(e.id);
@@ -1485,6 +1498,15 @@ export class BattleScene implements Scene {
     for (const i of l.walk ?? []) box(i, 0x8cc4ff, 0.3, 0.75);
     for (const i of l.aim ?? []) box(i, l.kind === "help" ? 0x9ce08c : 0xffb040, 0.16 + beat * 0.1, 0.85);
     for (const i of l.area ?? []) box(i, l.kind === "help" ? 0x9ce08c : 0xffc860, 0.42, 1);
+    if (l.rings) {
+      const { safe, now } = l.rings;
+      if (now) for (let i = 0; i < TILES; i++) if (!safe.includes(i)) box(i, 0xff4c34, 0.1 + beat * 0.06, 0);
+      for (const i of safe) {
+        const [x, y] = foot(i);
+        g.ellipse(x, y - 2, 25, 11).fill({ color: 0xfff0c0, alpha: 0.2 + beat * 0.12 }).stroke({ color: 0xfff0c0, width: 2.5, alpha: 1 });
+        g.ellipse(x, y - 2, 19, 7.5).stroke({ color: 0xfff0c0, width: 1, alpha: 0.6 });
+      }
+    }
     if (l.path?.length) {
       const pts = l.path.map(foot);
       g.moveTo(...pts[0]);

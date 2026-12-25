@@ -1,6 +1,7 @@
 import { COMPANY } from "../content/company";
 import { GOD_KIT, MOVES, ORIGIN_KIT, type Effect, type Status } from "../content/moves";
 import type { Kept, Lead } from "../content/goals";
+import { GREAT, GREATLY } from "../content/great";
 import { POTION } from "../content/guild";
 import { ENEMIES, HOLLOW_PHASES, LAST, PHASES, type Faction, type Phase } from "../content/world";
 import { isKeeperLook, unpackFace } from "../pixel/face";
@@ -80,6 +81,10 @@ export interface Unit {
   deathless?: true;
   /** You, once you know what you are: twice a round, and not like anybody else. */
   divine?: true;
+  /** What it is winding up for, the only places it will not reach, the round it lands in, and how much more it has to be hurt for it never to come. */
+  great?: { move: string; safe: number[]; at: number; left: number; of: number };
+  /** The round in which it can begin another. */
+  next?: number;
   /** So much of their health is somebody's work in the middle of a fight. */
   patched?: number;
   dealt: number;
@@ -181,7 +186,10 @@ export type BattleEvent =
   | { k: "leap"; id: number; tile: number }
   | { k: "swap"; a: number; b: number }
   | { k: "ground"; tiles: number[] }
-  | { k: "broken"; id: number }
+  /** `late`: it was stopped for now, and not for good. */
+  | { k: "broken"; id: number; late?: true }
+  /** One of the great ones has begun on something. */
+  | { k: "winds"; id: number }
   | { k: "again"; id: number }
   | { k: "ember"; order: "mend" | "again"; to: number }
   | { k: "drink"; to: number }
@@ -596,6 +604,7 @@ export function caught(b: Battle, u: Unit, id: string, to: number, from = u.tile
     }
     case "foes": return foes.sort((x, y) => x.hp - y.hp || x.id - y.id).slice(0, m.most ?? 99).map((v) => v.tile);
     case "party": return b.units.filter((v) => v.side === u.side && !v.door).map((v) => v.tile);
+    case "rest": return [];
     case "dark": return Array.from({ length: TILES }, (_, k) => k).filter((k) => !solid(b.tiles[k]) && !litAt(b, k));
   }
 }
@@ -656,7 +665,7 @@ function heal(u: Unit | undefined, v: Unit, n: number, out: Out) {
   v.hp += n;
   if (u) {
     u.healed += n;
-    v.patched = (v.patched ?? 0) + n;
+    if (u !== v) v.patched = (v.patched ?? 0) + n;
   }
   out.push({ k: "heal", to: v.id, n, hp: v.hp });
 }
@@ -670,7 +679,11 @@ export function afflict(_b: Battle, v: Unit, s: Status, n: number, out: Out) {
     // The big ones get their breath back between one stun and the next.
     if (v.used.includes("dazed") || (v.mods.stunResist ?? 0) >= 60) s = "slow";
     else if (v.boss) v.used.push("dazed");
-    if (s === "stun") interrupt(v, out);
+    if (s === "stun") {
+      interrupt(v, out);
+      // What it was going to do to everybody can wait a round. It does not forget.
+      if (v.great && v.intent?.tiles) { v.great.at++; v.intent = undefined; out.push({ k: "broken", id: v.id, late: true }); }
+    }
   }
   if (s === "root" && v.boss) s = "slow";
   if (s === "roused" && !v.st.roused && v.side === 0 && !v.walked) v.steps++;
@@ -679,6 +692,7 @@ export function afflict(_b: Battle, v: Unit, s: Status, n: number, out: Out) {
 }
 function interrupt(v: Unit, out: Out) {
   if (!v.intent?.tiles) return;
+  if (v.great) return;
   v.intent = undefined;
   out.push({ k: "broken", id: v.id });
 }
@@ -703,9 +717,12 @@ function hurt(b: Battle, u: Unit | undefined, v: Unit, n: number, cause: Cause, 
   v.shield -= soak;
   v.hp -= n - soak;
   if (u) u.dealt += n;
+  // The bandage comes off with the rest of it.
+  if (v.patched) v.patched = Math.min(v.patched, Math.max(0, v.hp));
   if (v.side === 0 && cause === "blow") v.took = (v.took ?? 0) + n + Math.min(0, v.hp);
   const line = v.phases[0] && Math.round(v.maxHp * v.phases[0].at);
   if (line !== undefined && v.hp <= line) v.hp = Math.max(1, line);
+  if (v.great && v.hp > 0 && (v.great.left -= n - soak) <= 0) spoil(b, v, out);
   // It bleeds. It does not mind.
   if (v.deathless) v.hp = Math.max(v.hp, Math.ceil(v.maxHp * 0.3));
   out.push({ k: "hit", to: v.id, from: u?.id, n, hp: Math.max(0, v.hp), shield: v.shield, cause, flank, big: n >= v.maxHp * 0.3 });
@@ -781,9 +798,30 @@ function hurt(b: Battle, u: Unit | undefined, v: Unit, n: number, cause: Cause, 
     } else if (b.order === "blood") for (const x of rest) x.st.roused = 2;
   }
 }
+/** Hurt badly enough, it lets go of what it was doing, and has nothing else in hand. */
+function spoil(b: Battle, v: Unit, out: Out) {
+  if (!v.great) return;
+  if (v.intent?.move === v.great.move) v.intent = undefined;
+  delete v.great;
+  v.next = b.round + GREATLY.again;
+  out.push({ k: "broken", id: v.id });
+}
+/** Where it will not reach: fixed from the moment it begins, and never enough for everybody. */
+function rings(b: Battle, e: Unit): number[] {
+  const { room } = GREAT[e.enemy!];
+  const light = b.units.find((u) => u.lantern && u.hp > 0);
+  if (room === "lantern" && !light) return [];
+  const n = Math.max(1, heroes(b).filter((u) => u.hp > 0).length - GREATLY.short);
+  const far = (k: number) => room === "beside" ? dist(k, e.tile) * 10 + xOf(k) : room === "lantern" ? dist(k, light!.tile) * 10 + xOf(k)
+    : room === "back" ? xOf(k) * 10 + (yOf(k) % (ROWS - 1) ? 5 : 0) : Math.abs(xOf(k) - (COLS >> 1)) * 10 + (yOf(k) % (ROWS - 1) ? 25 : 0);
+  return Array.from({ length: TILES }, (_, k) => k)
+    .filter((k) => { const v = unitAt(b, k); return !solid(b.tiles[k]) && b.tiles[k].k !== "pit" && !(v && (v.side === 1 || v.door)); })
+    .sort((x, y) => far(x) - far(y) || x - y).slice(0, n);
+}
 function turnPhase(b: Battle, u: Unit, out: Out) {
   const [p, ...rest] = u.phases;
   u.phases = rest;
+  spoil(b, u, out);
   interrupt(u, out);
   u.st = {};
   out.push({ k: "phase", id: u.id, left: rest.length, as: u.enemy });
@@ -910,7 +948,7 @@ function perform(b: Battle, u: Unit, id: string, to: number, tiles: number[], ou
   let on = tiles;
   // First everybody it is meant for is picked, then it happens to them. Being shoved clear does not save anyone.
   const foes = () => {
-    const all = on.map((k) => unitAt(b, k)).filter((v): v is Unit => !!v && v !== u && (m.ground ? true : v.side !== u.side) && !(v.door && v.side === u.side && u.side === 0));
+    const all = on.map((k) => unitAt(b, k)).filter((v): v is Unit => !!v && v !== u && (m.ground && m.area !== "rest" ? true : v.side !== u.side) && !(v.door && v.side === u.side && u.side === 0));
     return m.area === "bolt" ? all.slice(0, 1) : all;
   };
   const friends = (e: Effect & { on?: string }) => (e.on === "self" ? [u] : e.on === "all" || m.area === "party" || m.aim === "self" ? b.units.filter((v) => v.side === u.side && !v.door) : target ? [target] : [u]);
@@ -1279,10 +1317,20 @@ function quarry(b: Battle, e: Unit): Unit | undefined {
 const near = (list: Unit[], e: Unit) => list.reduce((x, y) => (dist(y.tile, e.tile) < dist(x.tile, e.tile) || (dist(y.tile, e.tile) === dist(x.tile, e.tile) && y.hp < x.hp) ? y : x));
 
 /** After everyone has moved, each of them decides, and says so. */
-export function plan(b: Battle) {
+export function plan(b: Battle, out: Out = []) {
   for (const e of alive(b, 1)) {
     e.intent = undefined;
+    if (b.flame === undefined && e.boss && e.enemy && GREAT[e.enemy] && !e.great && b.round >= (e.next ?? GREATLY.from)) {
+      const of = Math.round(e.maxHp * GREATLY.stops);
+      e.great = { move: GREAT[e.enemy].move, safe: rings(b, e), at: b.round + 1, left: of, of };
+      out.push({ k: "winds", id: e.id });
+    }
     if (is(e, "stun")) continue;
+    if (e.great && e.great.at <= b.round) {
+      const { move, safe } = e.great;
+      e.intent = { move, tiles: Array.from({ length: TILES }, (_, k) => k).filter((k) => !solid(b.tiles[k]) && !safe.includes(k)) };
+      continue;
+    }
     const prey = quarry(b, e);
     for (const id of e.kit) {
       const m = MOVES[id];
@@ -1328,7 +1376,13 @@ function theirTurn(b: Battle, e: Unit, out: Out) {
   for (const k in e.cds) e.cds[k] = Math.max(0, e.cds[k] - 1);
   e.walked = false;
   const { intent } = e;
-  if (is(e, "stun") || !intent) return;
+  if (is(e, "stun")) { if (e.great && e.great.at <= b.round) e.great.at = b.round + 1; return; }
+  if (!intent) return;
+  if (e.great && intent.move === e.great.move) {
+    delete e.great;
+    e.next = b.round + GREATLY.again;
+    return perform(b, e, intent.move, e.tile, intent.tiles!, out);
+  }
   const m = MOVES[intent.move];
   const spend = (id: string) => {
     if (MOVES[id].cd) e.cds[id] = MOVES[id].cd! + 1;
@@ -1479,7 +1533,7 @@ export function endTurn(b: Battle): BattleEvent[] {
     out.push({ k: "despair", id: it.id, n: b.round - b.despair! });
     if (b.round - b.despair! >= HOPELESS && !b.blind) awaken(b, out);
   }
-  plan(b);
+  plan(b, out);
   out.push({ k: "round", n: b.round }, { k: "turn", side: 0 });
   return out;
 }
@@ -1693,7 +1747,7 @@ function value(b: Battle, u: Unit, id: string, to: number, from: number): number
     const on = "on" in e && e.on === "self" ? [u] : "on" in e && e.on === "all" ? heroes(b) : mine;
     if (e.e === "hit") for (const v of hit) {
       const n = worth(b, u, v, id, e.pow, from).n;
-      s += Math.min(n, v.hp + v.shield) * (v.mark || v.lead ? 1.5 : v.boss ? 1.1 : 1) + (n >= v.hp + v.shield ? v.atk * 1.6 + 3 : 0) + (e.drain ? Math.min(u.maxHp - u.hp, n * 0.5) * 0.6 : 0);
+      s += Math.min(n, v.hp + v.shield) * (v.mark || v.lead || v.great ? 1.5 : v.boss ? 1.1 : 1) + (n >= v.hp + v.shield ? v.atk * 1.6 + 3 : 0) + (e.drain ? Math.min(u.maxHp - u.hp, n * 0.5) * 0.6 : 0);
     }
     if (e.e === "push" || e.e === "pull") for (const v of hit) s += (v.intent?.tiles && melee(v.intent.move) ? v.atk * 1.5 : 0.8);
     if (e.e === "set" && !e.on) for (const v of hit) s += v.atk * { stun: 1.5, root: 0.5, slow: 0.25, weak: 0.5, mark: 0.4, poison: 0.45 * e.n, burn: 0.4, hidden: 0, taunt: 0, brace: 0, roused: 0 }[e.s];
