@@ -5,7 +5,7 @@ import { CAST, FIRST_CLERIC, FIRST_WARRIOR } from "../content/cast";
 import { EVENTS } from "../content/events";
 import { CHAPTER_DAYS, GRAND_MONTHS, OLD_CAPTAIN_DAY, RAID_DAYS } from "../content/story";
 import { BOSSES, LAST, LONG_NIGHT, REGIONS, REGION_IDS, ROOM_IDS } from "../content/world";
-import { certain, finish, heroes, startBattle, type Battle } from "./battle";
+import { bandage, certain, finish, heroes, startBattle, type Battle } from "./battle";
 import { castEvent, delveRoom, partyOf, rollEvent, worstRegion } from "./events";
 import { canWear, emberMax, hollowsStir, log, refreshShop, turnHollow } from "./guild";
 import { LANTERN } from "../content/lantern";
@@ -487,7 +487,7 @@ interface Result {
   dim?: true;
   out?: true;
   left?: Outcome["left"];
-  people: { a: Adventurer; hp: number; dealt: number; healed: number; kills: number; down: boolean; /** What put them down, if it is still on its feet. */ by?: string; seen?: Seen }[];
+  people: { a: Adventurer; hp: number; /** So much of that is bandages, and does not come home. */ soft?: number; dealt: number; healed: number; kills: number; down: boolean; /** What put them down, if it is still on its feet. */ by?: string; seen?: Seen }[];
 }
 
 /** Called once, when the fight on screen (or skipped) is over. */
@@ -522,7 +522,7 @@ export function finishBattle(g: Game, questId: string, b: Battle): boolean {
     win, left, fee: b.fee, given: !!b.given, called: b.called, stays: b.stays, rose: b.rose, out: b.out && had > 0 ? b.out : undefined, dim: b.out, recalled: b.over === "recalled", gold, xp: win ? q.xp : Math.round(q.xp * 0.3), items, offer,
     people: party.map((a) => {
       const u = b.units.find((x) => x.who === a.id && x.side === 0)!;
-      return { a, hp: Math.max(0, u.hp / u.maxHp), seen: seenOf(b, a.id), dealt: Math.round(u.dealt), healed: Math.round(u.healed), kills: u.kills, down: u.hp <= 0 && (b.over === "loss" || u.bones === undefined), by: u.by && b.units.some((x) => x.enemy === u.by && x.hp > 0 && !x.boss) ? u.by : undefined };
+      return { a, hp: Math.max(0, u.hp / u.maxHp), soft: bandage(u) / u.maxHp, seen: seenOf(b, a.id), dealt: Math.round(u.dealt), healed: Math.round(u.healed), kills: u.kills, down: u.hp <= 0 && (b.over === "loss" || u.bones === undefined), by: u.by && b.units.some((x) => x.enemy === u.by && x.hp > 0 && !x.boss) ? u.by : undefined };
     }),
   });
   if (g.over && !win && b.units.some((u) => u.divine && u.hp > 0) && b.units.some((u) => u.door && u.hp <= 0)) g.over.door = true;
@@ -598,7 +598,7 @@ function conclude(g: Game, q: Quest, r: Result) {
     const stayed = r.stays === a.id;
     const died = stayed || (lost && !isKeeper(a));
     if (lost && !died) carried = true;
-    a.wounds = Math.min(max - 1, Math.round((1 - Math.min(1, p.hp + (chill ? -chill : r.win && !p.down && q.kind !== "delve" ? 0.12 : 0) - (way ? LANTERN[way].spent : 0))) * max * (ring ? 0.4 : 1)));
+    a.wounds = Math.min(max - 1, Math.round((1 - Math.min(1, (p.down || ring ? p.hp : Math.max(0.05, p.hp - (p.soft ?? 0))) + (chill ? -chill : r.win && !p.down && q.kind !== "delve" ? 0.12 : 0) - (way ? LANTERN[way].spent : 0))) * max * (ring ? 0.4 : 1)));
     delete a.rested;
     const corruption = Math.round(foul * (0.7 + next(g) * 0.6) * Math.max(0.1, 1 + (partyMods(a, people, g).corruptPct ?? 0) / 100) * (r.win ? 1 : 1.5)) + (r.rose ? SEEN_HER : 0);
     taint(a, a.corruption + corruption);

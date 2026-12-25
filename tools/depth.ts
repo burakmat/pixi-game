@@ -9,7 +9,7 @@
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { MOVES } from "../src/content/moves";
-import { alive, autoTurn, canStand, caught, endTurn, heroes, mayWalk, reach, ready, startBattle, startLate, targets, unit, unitAt, use, walk, worth, type Battle, type BattleEvent, type BattleSetup, type Unit } from "../src/rules/battle";
+import { alive, autoTurn, bandage, canStand, caught, endTurn, heroes, mayWalk, reach, ready, startBattle, startLate, targets, unit, unitAt, use, walk, worth, type Battle, type BattleEvent, type BattleSetup, type Unit } from "../src/rules/battle";
 import { playGame, watching } from "../src/rules/bot";
 import { dist } from "../src/rules/field";
 
@@ -162,10 +162,10 @@ const every = samples();
 /** Evenly out of the whole year. */
 /** What every fight has by now, whenever these were written down. */
 for (const s of every) if (s.day > 5 && !s.setup.keep && !s.setup.door && s.kind !== "tourney") s.setup.lantern = true;
-for (const s of every) if (s.day > 7 && !s.late && !s.setup.keep && !s.setup.door && !s.setup.hold && s.kind !== "tourney") s.setup.left = (["chest", "bottle", "chest", "ember"] as const)[s.setup.seed % 4];
-for (const s of every) if (s.day > 6 && !s.setup.hold && !s.setup.door && !s.setup.hollows?.length && s.kind !== "boss" && s.setup.enemies.length > 2) s.setup.more = true;
+for (const s of every) if (s.day > 7 && !s.late && !s.setup.keep && !s.setup.door && !s.setup.hold && s.setup.mark === undefined && !s.setup.hollows?.length && s.kind !== "tourney" && s.kind !== "boss" && !(s.setup.seed % 2 && s.day > 12 && s.setup.enemies.length > 2)) s.setup.left = (["chest", "bottle", "chest", "ember"] as const)[(s.setup.seed >> 1) % 4];
+for (const s of every) if (s.day > 12 && s.setup.seed % 2 && !s.setup.hold && !s.setup.door && !s.setup.keep && s.setup.mark === undefined && !s.setup.hollows?.length && s.kind !== "boss" && s.setup.enemies.length > 2) s.setup.more = true;
 const all = every.filter((_, i) => every.length <= MOST || Math.floor((i * MOST) / every.length) !== Math.floor(((i - 1) * MOST) / every.length));
-const line = (name: string, r: { win: number; left: number; down: number; rounds: number; wicks?: number; got?: boolean }[]) => { const a = (f: (x: (typeof r)[number]) => number) => r.reduce((s, x) => s + f(x), 0) / Math.max(1, r.length); const lit = r.filter((x) => x.wicks !== undefined); const lay = r.filter((x) => x.got !== undefined); return `${name.padEnd(9)} won ${`${Math.round(a((x) => x.win) * 100)}%`.padStart(4)}  health left ${`${Math.round(a((x) => x.left) * 100)}%`.padStart(4)}  down ${a((x) => x.down).toFixed(2)}  rounds ${a((x) => x.rounds).toFixed(1)}${lit.length ? `  lantern out ${Math.round((lit.filter((x) => !x.wicks).length / lit.length) * 100)}%, wicks lost ${(lit.reduce((n, x) => n + 3 - x.wicks!, 0) / lit.length).toFixed(1)}` : ""}${lay.length ? `  taken ${Math.round((lay.filter((x) => x.got).length / lay.length) * 100)}%` : ""}`; };
+const line = (name: string, r: { win: number; left: number; down: number; rounds: number; wicks?: number; got?: boolean; soft?: number }[]) => { const a = (f: (x: (typeof r)[number]) => number) => r.reduce((s, x) => s + f(x), 0) / Math.max(1, r.length); const lit = r.filter((x) => x.wicks !== undefined); const lay = r.filter((x) => x.got !== undefined); return `${name.padEnd(9)} won ${`${Math.round(a((x) => x.win) * 100)}%`.padStart(4)}  health left ${`${Math.round(a((x) => x.left) * 100)}%`.padStart(4)}  of it bandage ${Math.round(a((x) => x.soft ?? 0) * 100)}%  down ${a((x) => x.down).toFixed(2)}  rounds ${a((x) => x.rounds).toFixed(1)}${lit.length ? `  lantern out ${Math.round((lit.filter((x) => !x.wicks).length / lit.length) * 100)}%, wicks lost ${(lit.reduce((n, x) => n + 3 - x.wicks!, 0) / lit.length).toFixed(1)}` : ""}${lay.length ? `  taken ${Math.round((lay.filter((x) => x.got).length / lay.length) * 100)}%` : ""}`; };
 console.log(`${all.length} fights`);
 for (const name of Object.keys(PLAYERS) as (keyof typeof PLAYERS)[]) {
   if (ONLY && !ONLY.includes(name)) continue;
@@ -181,7 +181,7 @@ for (const name of Object.keys(PLAYERS) as (keyof typeof PLAYERS)[]) {
       count(endTurn(b));
     }
     const us = heroes(b).filter((u) => !u.guest);
-    return { day, kind, win: b.over === "win" ? 1 : 0, left: us.reduce((s, u) => s + Math.max(0, u.hp) / u.maxHp, 0) / us.length, down: us.filter((u) => u.hp <= 0).length, rounds: b.round, wicks: b.units.find((u) => u.lantern)?.hp, got: setup.left && !late ? b.over === "win" && !!b.left?.got : undefined };
+    return { day, kind, win: b.over === "win" ? 1 : 0, left: us.reduce((s, u) => s + Math.max(0, u.hp) / u.maxHp, 0) / us.length, down: us.filter((u) => u.hp <= 0).length, rounds: b.round, wicks: b.units.find((u) => u.lantern)?.hp, soft: us.reduce((s, u) => s + bandage(u) / u.maxHp, 0) / us.length, got: setup.left && !late ? b.over === "win" && !!b.left?.got : undefined };
   });
   console.log(line(name, res), ` (${((performance.now() - t) / 1000).toFixed(0)}s)`);
   if (process.env.EACH) {

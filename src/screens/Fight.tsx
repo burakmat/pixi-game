@@ -9,7 +9,7 @@ import { still as keeps } from "../rules/keeper";
 import { concludeBattle, getState, useStore } from "../game/store";
 import { low, fill, raw, t } from "../locale";
 import type { CastText } from "../locale/cast/types";
-import { alive, autoTurn, callUp, canStand, caught, cooldown, bottlesLeft, drink, ember, endTurn, finish, forecast, heroes, hush, known, leave, lying, mayWalk, ordersLeft, preview, reach, ready, recall, set as planted, spentMove, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Seen, type Unit } from "../rules/battle";
+import { alive, autoTurn, bandage, callUp, canStand, caught, cooldown, bottlesLeft, drink, ember, endTurn, finish, forecast, heroes, hush, known, leave, lying, mayWalk, ordersLeft, preview, reach, ready, recall, set as planted, spentMove, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Seen, type Unit } from "../rules/battle";
 import { partyOf } from "../rules/events";
 import { COLS, dist, TILES, xOf, yOf } from "../rules/field";
 import { beacons } from "../rules/lodge";
@@ -31,7 +31,7 @@ const keep = (key: string, value: string) => { try { localStorage.setItem(key, v
 const kept = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
 const SPEED = "thirteenth-flame.speed";
 const LEARNED = "thirteenth-flame.learned";
-type Lesson = "walk" | "strike" | "intent" | "marked" | "end" | "shove" | "flank" | "ember" | "dark" | "own" | "lantern" | "set" | "left" | "steps";
+type Lesson = "walk" | "strike" | "intent" | "marked" | "end" | "shove" | "flank" | "ember" | "dark" | "own" | "lantern" | "set" | "left" | "steps" | "bandage";
 type Order = "mend" | "again" | "drink";
 
 const foes = (b: Battle) => alive(b, 1);
@@ -500,6 +500,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
     : b.dark && !learned.includes("dark") ? "dark"
     : b.coming?.some((c) => c.at <= b.round) && !learned.includes("steps") ? "steps"
     : b.left && !b.left.got && !learned.includes("left") ? "left"
+    : us.some((u) => bandage(u) > 0) && !learned.includes("bandage") ? "bandage"
     : answers ? "set"
     : theirOwn ? "own"
     : beside && !learned.includes("flank") ? "flank"
@@ -576,7 +577,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
               <button key={u.id} type="button" className={`fighter ${u.hp <= 0 ? "out" : ""} ${u.id === sel ? "on" : ""} ${spent.has(u.id) ? "spent" : ""} ${mine && !busy && u.hp > 0 && fate <= 0 ? "dying" : ""}`} disabled={u.hp <= 0} aria-label={`${u.name}, ${t("fightUi.hp", { n: u.hp, of: u.maxHp })}`} onClick={() => tap(u.tile)}>
                 <Portrait a={{ ...a, wounds: (1 - p) * 100 }} size={us.length > 7 ? 2.7 : us.length > 4 ? 3.4 : 4.6} />
                 <b>{first(u.name)}</b>
-                <span className="bar hp"><i style={{ transform: `scaleX(${p})` }} />{u.shield > 0 && <u style={{ transform: `scaleX(${Math.min(1, u.shield / u.maxHp)})` }} />}</span>
+                <span className="bar hp"><i style={{ transform: `scaleX(${p})` }} />{bandage(u) > 0 && <s style={{ left: `${p * 100 - (bandage(u) / u.maxHp) * 100}%`, width: `${(bandage(u) / u.maxHp) * 100}%` }} />}{u.shield > 0 && <u style={{ transform: `scaleX(${Math.min(1, u.shield / u.maxHp)})` }} />}</span>
                 <small>{u.hp}/{u.maxHp}</small>
               </button>
             );
@@ -678,6 +679,7 @@ function Plate({ b, tile, name, soon, falls }: { b: Battle; tile?: number; name(
     <div className={`plate ${side}`}>
       <header>{u.enemy && !u.door ? <span className="foe"><Foe k={u.enemy} scale={0.055} /></span> : null}<div><b>{name(u)}</b><small>{u.lantern ? t("fightUi.wicks", { n: u.hp }) : t("fightUi.hp", { n: u.hp, of: u.maxHp })}{u.shield > 0 && `, ${t("fightUi.shield", { n: u.shield })}`}{!u.door && `, ${t("fightUi.steps", { n: u.move })}`}</small></div></header>
       {u.lantern && <p>{t("fightUi.wicksWhy")}</p>}
+      {u.side === 0 && bandage(u) > 0 && <p>{t("fightUi.bandage", { n: bandage(u) })}</p>}
       {at && <p className="intent"><Icon kind={`m:${MOVES[at.move].icon}`} size={1.3} />{at.tiles ? t("fightUi.onGround", { move: moveName(at.move) }) : at.to === undefined || at.to === u.id ? moveName(at.move) : t("fightUi.onWhom", { move: moveName(at.move), who: name(unit(b, hits[0]?.to ?? at.to)) })}</p>}
       {at && !falls && !hits.length && MOVES[at.move].aim === "foe" && <p>{t("fightUi.tooFar")}</p>}
       {u.side === 1 && !at && <p className="intent">{t("fightUi.nothing")}</p>}

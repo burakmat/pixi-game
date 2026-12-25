@@ -80,6 +80,8 @@ export interface Unit {
   deathless?: true;
   /** You, once you know what you are: twice a round, and not like anybody else. */
   divine?: true;
+  /** So much of their health is somebody's work in the middle of a fight. */
+  patched?: number;
   dealt: number;
   healed: number;
   kills: number;
@@ -98,8 +100,8 @@ export interface Coming {
   u: Unit;
   /** Who called them. If there is nobody left to come to, they do not. */
   by?: number;
-  /** Somebody has stood in the way once. Nobody can do that twice. */
-  held?: true;
+  /** The round in which somebody stood in the way. Nobody can do that twice. */
+  held?: number;
 }
 export interface Battle {
   /** Everywhere but on the last night, whoever comes is heard first. */
@@ -439,7 +441,9 @@ function enter(b: Battle, u: Unit): Unit {
 function hear(b: Battle, u: Unit, at: number, by?: number) {
   const taken = [...b.coming!.map((c) => c.tile), b.left?.tile];
   const near = (k: number) => dist(k, u.tile);
-  const tile = Array.from({ length: TILES }, (_, i) => i).filter((i) => free(b, i) && !taken.includes(i) && b.tiles[i].k !== "pit").sort((p, q) => near(p) - near(q) || p - q)[0];
+  // Nobody would see it behind a rock.
+  const behind = (k: number) => (yOf(k) + 1 < ROWS && solid(b.tiles[k + COLS]) ? 3 : 0);
+  const tile = Array.from({ length: TILES }, (_, i) => i).filter((i) => free(b, i) && !taken.includes(i) && b.tiles[i].k !== "pit").sort((p, q) => near(p) + behind(p) - near(q) - behind(q) || p - q)[0];
   if (tile !== undefined) b.coming!.push({ tile, at, u: { ...u, tile }, by });
 }
 const plainPow = (id: string) => (MOVES[id].does.find((e) => e.e === "hit") as { pow: number } | undefined)?.pow ?? 1;
@@ -450,7 +454,7 @@ function arrive(b: Battle, out: Out) {
   for (const c of now) {
     const who = unitAt(b, c.tile);
     if (who?.side === 0 && !who.door && !c.held) {
-      c.held = true;
+      c.held = b.round;
       c.at = b.round + 1;
       out.push({ k: "kept", id: who.id, tile: c.tile });
       hurt(b, undefined, who, worth(b, c.u, who, plainOf(c.u), plainPow(plainOf(c.u))).n, "blow", out);
@@ -462,7 +466,8 @@ function arrive(b: Battle, out: Out) {
     here.push([c, who]);
   }
   if (!here.length) return;
-  b.clock = b.round;
+  // Whoever is called to somebody does not make the others any more patient.
+  if (here.some(([c]) => c.by === undefined)) b.clock = b.round;
   out.push({ k: "spawn", ids: here.map(([c]) => c.u.id), why: here.some(([c]) => c.by === undefined) ? "wave" : "adds" });
   for (const [c, who] of here) {
     // Two of them in one place.
@@ -649,9 +654,15 @@ function heal(u: Unit | undefined, v: Unit, n: number, out: Out) {
   n = Math.min(v.maxHp - v.hp, Math.round(n));
   if (n <= 0) return;
   v.hp += n;
-  if (u) u.healed += n;
+  if (u) {
+    u.healed += n;
+    v.patched = (v.patched ?? 0) + n;
+  }
   out.push({ k: "heal", to: v.id, n, hp: v.hp });
 }
+/** What somebody else has tied up out here holds until they are home, and half of it no longer. An ember or a bottle is not a bandage. */
+const HOLDS = 0.5;
+export const bandage = (u: Unit) => Math.max(0, Math.min(u.hp - 1, Math.round((u.patched ?? 0) * (1 - HOLDS))));
 const BUFFS: Status[] = ["hidden", "taunt", "brace", "roused"];
 export function afflict(_b: Battle, v: Unit, s: Status, n: number, out: Out) {
   if (v.hp <= 0 || v.door) return;
@@ -1554,7 +1565,7 @@ function settle(b: Battle, out: Out) {
   }
   // Those who were heard are not put off by it. They only hurry.
   if (b.coming?.length && !(named && named.hp <= 0)) {
-    for (const c of b.coming) c.at = Math.min(c.at, b.round);
+    for (const c of b.coming) c.at = Math.min(c.at, c.held === b.round ? b.round + 1 : b.round);
     return;
   }
   // There is time to look about, once there is nobody left to stop you.

@@ -168,11 +168,13 @@ somebody who tries everything against the forecast.
   missing at home, and nobody calls the fight a great one. So stepping back from a blow is no longer free: somebody has to stand somewhere.
 - **Whoever has not taken a step strikes back** at the first who comes at them each round, in full (brackets at their feet, and the number in gold beside
   whoever is going to get it). Enemy blows grow by 0.7 a level and not by 1, so that one can be borne. An enemy that cannot reach the one it wants takes the nearest it can.
-- **Something was left there** (from the first great enemy on). Behind them lies what whoever was here before you had with them: a box, a
+- **Something was left there** (from the first great enemy on, in the plain hunts where nobody else is on the way: one thing more to think of, and never two). Behind them lies what whoever was here before you had with them: a box, a
   bottle, or a lamp with an ember in it. One of yours who is on it at the end of a round, and has done nothing else, has it. After round 3
   it is gone. It comes home only with a win, and never from a fight that came home as news.
+- **A bandage is not a cure.** Half of what one of them mends in another during a fight comes home as a wound: the pale end of the bar (`bandage` in `src/rules/battle.ts`).
+  An ember, a bottle, a lamp and whatever closes by itself are real. So a blow that was taken for a box is paid for by somebody's night at home.
 - **Footsteps** (`hear` and `arrive` in `src/rules/battle.ts`; everywhere but on the last night). Nobody drops in any more. Whoever is
-  coming, be it a wave, somebody called, or one more of the least of them (from the second month, at the end of the second round), is heard first, and the
+  coming, be it a wave, somebody called, or one more of the least of them (from the third month, in half of the plain hunts, at the end of the second round), is heard first, and the
   board shows where. One of yours who stands there holds them back for a round, once, and takes their blow. A hole, a snare, fire, thorns or one of their
   own on the spot is what they step on. Whoever was called does not come if whoever called is down. If the rest are down they only hurry.
 - **What nobody goes to, goes to it** (`src/rules/drawn.ts`). Once one great enemy is down, a hunt that runs out sends its hardest creature to stand beside

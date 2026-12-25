@@ -3,7 +3,7 @@ import { EVENTS, type EventDef } from "../src/content/events";
 import { CLUES, CLUES_NEEDED, DOORS, OLD_CAPTAIN_DAY } from "../src/content/story";
 import { KITS, moreOf, MOVES, ORIGIN_KIT } from "../src/content/moves";
 import { at, dist, TILES } from "../src/rules/field";
-import { alive, autoTurn, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, plan, preview, reach, ready, recall, set, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, worth, type Battle } from "../src/rules/battle";
+import { alive, autoTurn, bandage, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, plan, preview, reach, ready, recall, set, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, worth, type Battle } from "../src/rules/battle";
 import { ORIGINS, unpackFace } from "../src/pixel/face";
 import { anyKeeper, canSit, handOn, heirloom, firstNight, keeperOf, learnFrom, lessonOf, makeKeeper, mayGo, originOf, others, setKeeper } from "../src/rules/keeper";
 import { KEEPER } from "../src/rules/people";
@@ -272,7 +272,7 @@ describe("what somebody left there", () => {
   it("is there from the start, behind them, on open ground", () => {
     for (let seed = 1; seed < 30; seed++) {
       const g = fresh();
-      const b = startBattle(setupFor(g, makeQuest(g, "wood", "hunt", { level: 4, title: 0, seed }), g.roster));
+      const b = startBattle(setupFor(g, makeQuest(g, "barrows", "hunt", { level: 4, title: 0, seed: seed * 2 }), g.roster));
       expect([6, 7]).toContain(b.left!.tile % 9);
       expect(b.tiles[b.left!.tile].k).toBe("open");
       expect(unitAt(b, b.left!.tile)).toBeUndefined();
@@ -317,8 +317,8 @@ describe("what somebody left there", () => {
 describe("whoever is heard first", () => {
   const field = (foe = at(8, 0), mark = at(5, 2)) => {
     const g = fresh();
-    g.day = 9;
-    const b = startBattle({ ...setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1, title: 0, days: 1, enemies: ["goblin", "goblin", "goblin"] }), g.roster), lantern: undefined, left: undefined });
+    g.day = 15;
+    const b = startBattle({ ...setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1, title: 0, days: 1, seed: 5, enemies: ["goblin", "goblin", "goblin"] }), g.roster), lantern: undefined, left: undefined });
     b.tiles.forEach((t) => { t.k = "open"; delete t.fire; delete t.trap; });
     const [a] = heroes(b);
     for (const u of heroes(b)) if (u !== a) { u.hp = 0; u.tile = -1; }
@@ -388,6 +388,60 @@ describe("whoever is heard first", () => {
     king.phases = [];
     endTurn(b);
     expect([b.over, b.coming]).toEqual(["win", []]);
+  });
+});
+describe("what is tied up out there", () => {
+  it("comes home by half, and an ember's work whole", () => {
+    const home = (tie: (b: Battle) => void) => {
+      const g = fresh();
+      const q = makeQuest(g, "marsh", "hunt", { level: 1, title: 0, days: 1, seed: 4 });
+      g.board = [q];
+      g.day = night(4, 1);
+      send(g, q.id, g.roster.map((x) => x.id));
+      g.pending = [{ t: "battle", questId: q.id }];
+      const b = startBattle(setupFor(g, q, partyOf(g, q)));
+      b.embers = 3;
+      const a = heroes(b).at(-1)!;
+      a.hp = 1;
+      tie(b);
+      const { hp } = a;
+      const soft = bandage(a);
+      b.over = "win";
+      finishBattle(g, q.id, b);
+      const who = g.roster.find((x) => x.id === a.who)!;
+      return { gained: hp - 1, soft, home: 1 - who.wounds / maxHp(who), out: hp / a.maxHp };
+    };
+    const cold4 = cold(night(4, 1));
+    const ember1 = home((b) => { const a = heroes(b).at(-1)!; a.acted = true; ember(b, "mend", a.id); });
+    expect(ember1.soft).toBe(0);
+    expect(ember1.home).toBeCloseTo(ember1.out - cold4, 1);
+    const tied = home((b) => { const a = heroes(b).at(-1)!; a.hp += 30; a.patched = 30; });
+    expect([tied.gained, tied.soft]).toEqual([30, 15]);
+    expect(tied.out - tied.home).toBeGreaterThan(cold4 + 0.1);
+  });
+  it("counts whoever is mended by somebody, and never leaves them with nothing", () => {
+    const g = fresh();
+    const b = fight(g);
+    const a = heroes(b)[0];
+    a.patched = 9999;
+    a.hp = 5;
+    expect(bandage(a)).toBe(4);
+  });
+});
+describe("one thing more to think of", () => {
+  it("is never two, and none where the fight is about something already", () => {
+    const g = fresh();
+    Object.assign(g, { day: 20, embers: 0, potions: 0 });
+    g.staff.braneth = 1;
+    const kinds = new Set<string>();
+    for (let seed = 1; seed < 60; seed++) {
+      const s = setupFor(g, makeQuest(g, "barrows", "hunt", { level: 5, title: 0, seed, enemies: ["skeleton", "wraith", "ghoul"] }), g.roster);
+      expect(!!s.more && !!s.left).toBe(false);
+      kinds.add(s.more ? "more" : s.left ?? "none");
+    }
+    expect([...kinds].sort()).toEqual(["bottle", "chest", "ember", "more"]);
+    const goal = setupFor(g, makeQuest(g, "wood", "hunt", { title: 0 }), g.roster);
+    expect([goal.more, goal.left]).toEqual([undefined, undefined]);
   });
 });
 describe("a debt", () => {

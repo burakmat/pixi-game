@@ -96,7 +96,7 @@ export function Board() {
   };
   const best = () => {
     play("equip");
-    const worth = (id: string) => { const a = home.find((x) => x.id === id)!; return levelOf(a) * 10 + (hpLeft(a) / maxHp(a)) * 30 - (hurt(a) ? 1000 : 0); };
+    const worth = (id: string) => { const a = home.find((x) => x.id === id)!; return levelOf(a) * (hpLeft(a) / maxHp(a)) * 10 - (hurt(a) ? 1000 : 0); };
     const ids = home.map((a) => a.id).sort((a, b) => worth(b) - worth(a));
     // One of each trade first, then whoever is strongest.
     const chosen: string[] = q!.hero && home.some((a) => a.id === q!.hero) ? [q!.hero] : [];

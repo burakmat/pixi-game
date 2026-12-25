@@ -9,7 +9,7 @@ import { keptFigure, lanternFigure, leftFigure, WICK_AT } from "../pixel/kept";
 import type { Px } from "../pixel/px";
 import { pyreAt } from "../pixel/landmarks";
 import { arena, ARENA_H, ARENA_W, groundPiece, SLIP_H } from "../pixel/scenery";
-import { litAt, unit, type Battle, type BattleEvent, type Unit } from "../rules/battle";
+import { bandage, litAt, unit, type Battle, type BattleEvent, type Unit } from "../rules/battle";
 import { COLS, ROWS, TILES, xOf, yOf } from "../rules/field";
 import { isKeeper } from "../rules/people";
 import type { Adventurer, RegionId } from "../rules/types";
@@ -105,6 +105,8 @@ class Body {
   /** Has nothing left to do this round. */
   spent = false;
   chosen = false;
+  /** So much of their health is bandages. */
+  soft = 0;
   /** It is a lantern, and these are its flames. */
   wicks?: Graphics;
   /** Stands where nothing shines. */
@@ -337,6 +339,8 @@ class Body {
     if (this.hurtAt > this.shown) g.rect(x, y, w * this.hurtAt, 4).fill(0xf0e0c0);
     const ink = this.side === 0 ? (now < 0.3 ? 0xe0a03c : 0x7cbc5c) : 0xc8443c;
     g.rect(x, y, w * this.shown, 4).fill(ink);
+    // What is only tied up.
+    if (this.soft > 0) { const s = Math.min(this.shown, this.soft / this.maxHp); g.rect(x + w * (this.shown - s), y, w * s, 4).fill({ color: 0xd8dcb8, alpha: 0.75 }); }
     if (this.soon !== undefined && this.soon < this.hp) {
       const left = clamp01(this.soon / this.maxHp);
       g.rect(x + w * left, y, w * (this.shown - left), 4).fill({ color: this.side === 0 ? 0xff5a3c : 0xfff0d0, alpha: 0.55 + Math.sin(clock / 140) * 0.4 });
@@ -700,6 +704,8 @@ export class BattleScene implements Scene {
       b.soon = l.soon?.get(b.id);
       b.spent = !!l.spent?.has(b.id);
       b.chosen = l.chosen === b.id;
+      const u = this.battle.units.find((x) => x.id === b.id);
+      b.soft = u && u.side === 0 ? bandage(u) : 0;
     }
   }
   play(events: BattleEvent[], after: Battle) {
