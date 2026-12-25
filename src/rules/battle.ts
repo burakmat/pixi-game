@@ -195,9 +195,10 @@ export function unitFromAdventurer(a: Adventurer, mods: Mods, id: number, side: 
     atk: d.atk, armor: d.armor, dodge: d.dodge, flank: d.flank, move: d.move, mods, kit: kitOf(a), ward: !!a.sat || !!mods.warded,
   };
 }
-/** What yours carry adds up faster than their levels do, so what comes against them has to as well. */
+/** What yours carry adds up faster than their levels do, so what comes against them has to last longer as well. */
 const late = (level: number) => Math.max(0, level - 4) ** 2;
-export const enemyScale = (level: number) => ({ hp: 1.6 + 0.84 * (level - 1) + 0.045 * late(level), atk: 2 + 1.0 * (level - 1) + 0.028 * late(level) });
+/** A blow has to be something that can be borne, or armour, bracing and mending are only words: about a fifth of whoever stands in front, and half of whoever should not. */
+export const enemyScale = (level: number) => ({ hp: 1.75 + 1.12 * (level - 1) + 0.054 * late(level), atk: 2 + 0.7 * (level - 1) });
 function unitFromEnemy(key: string, level: number, id: number, tougher = 1): Unit {
   const e = ENEMIES[key];
   const s = enemyScale(level);
@@ -835,6 +836,7 @@ function perform(b: Battle, u: Unit, id: string, to: number, tiles: number[], ou
         else if (!free(b, to)) spot = beside(to).filter((k) => free(b, k) && b.tiles[k].k !== "pit").sort((p, q) => dist(p, u.tile) - dist(q, u.tile))[0] ?? u.tile;
         if (spot === u.tile) break;
         u.tile = spot;
+        u.walked = true;
         out.push({ k: "leap", id: u.id, tile: spot });
         land(b, u, out);
         if (m.area === "ring") { on = [...around(u.tile)]; hit = foes(); }
@@ -853,9 +855,10 @@ function perform(b: Battle, u: Unit, id: string, to: number, tiles: number[], ou
           if (u.mods.shieldBreak) v.armor = Math.max(0, v.armor - Math.round(u.mods.shieldBreak / 4));
           if (u.mods.burn && !m.melee) afflict(b, v, "burn", u.mods.burn >= 60 ? 2 : 1, out);
           if (u.mods.poison) afflict(b, v, "poison", u.mods.poison >= 45 ? 2 : 1, out);
-          if ((u.mods.slow ?? 0) >= 25) afflict(b, v, "slow", 1, out);
+          // It takes standing still.
+          if ((u.mods.slow ?? 0) >= 25 && !u.walked) afflict(b, v, "slow", 1, out);
           if (m.melee && v.mods.thorns) hurt(b, v, u, Math.round((w.n * v.mods.thorns) / 100), "thorn", out);
-          if (m.melee && v.mods.payback && !is(v, "stun") && dist(u.tile, v.tile) === 1) hurt(b, v, u, worth(b, v, u, "bite", v.mods.payback / 200).n, "blow", out);
+          if (m.melee && !m.ground && u.side !== v.side) answer(b, v, u, out);
         }
         if (u.mods.cleave && m.melee && m.aim === "foe" && !m.area && target) {
           const near = alive(b, u.side === 0 ? 1 : 0).find((v) => v !== target && dist(v.tile, u.tile) === 1);
@@ -946,6 +949,7 @@ function perform(b: Battle, u: Unit, id: string, to: number, tiles: number[], ou
       case "swap":
         if (target && !target.door) {
           [u.tile, target.tile] = [target.tile, u.tile];
+          u.walked = true;
           out.push({ k: "swap", a: u.id, b: target.id });
           if (target.side !== u.side) {
             if (target.intent?.tiles && melee(target.intent.move)) interrupt(target, out);
@@ -972,6 +976,16 @@ function perform(b: Battle, u: Unit, id: string, to: number, tiles: number[], ou
         break;
     }
   }
+}
+/** Whoever has not taken a step this round is ready for whoever comes: the first of them gets it back in full. */
+export const set = (b: Battle, u: Unit) => u.side === 0 && !u.door && u.hp > 0 && !u.walked && !is(u, "stun") && !is(u, "hidden") && !u.used.includes(`set${b.round}`);
+function answer(b: Battle, v: Unit, u: Unit, out: Out) {
+  if (v.hp <= 0 || u.hp <= 0 || is(v, "stun") || dist(u.tile, v.tile) > 1) return;
+  const plain = v.kit[0];
+  const pow = set(b, v) ? (MOVES[plain].does.find((e) => e.e === "hit") as { pow: number } | undefined)?.pow ?? 1 : (v.mods.payback ?? 0) / 200;
+  if (!pow) return;
+  if (set(b, v)) v.used.push(`set${b.round}`);
+  hurt(b, v, u, worth(b, v, u, plain, pow).n, "blow", out);
 }
 function kindle(b: Battle, k: number, n: number) {
   const t = b.tiles[k];
@@ -1245,16 +1259,20 @@ function theirTurn(b: Battle, e: Unit, out: Out) {
     const bad = (k: number) => (b.tiles[k].fire ? 3 : 0) + (b.tiles[k].k === "thorn" ? 2 : 0);
     const from = spots.filter((s) => can(intent.move, s.tile)).sort((p, q) => bad(p.tile) - bad(q.tile) || (far ? dist(q.tile, prey.tile) - dist(p.tile, prey.tile) : 0) || p.cost - q.cost || p.tile - q.tile)[0];
     let go = from?.tile;
-    // Whoever cannot get to the one they want goes for the light.
-    const light = go === undefined && !can(intent.move, e.tile) && alive(b, 0).find((v) => v.lantern && v !== prey);
-    if (light) for (const id of [intent.move, plainOf(e)]) {
-      const hits = (k: number) => targets(b, e, id, k).includes(light.tile);
-      const at = hits(e.tile) ? e.tile : spots.filter((s) => hits(s.tile)).sort((p, q) => bad(p.tile) - bad(q.tile) || p.cost - q.cost || p.tile - q.tile)[0]?.tile;
-      if (at === undefined) continue;
-      if (at !== e.tile) walkPath(b, e, pathTo(r, at), out);
-      if (e.hp <= 0 || is(e, "stun") || !hits(e.tile)) return;
+    const light = alive(b, 0).find((v) => v.lantern && v !== prey);
+    // Whoever cannot get to the one they want takes whoever they can get to, the nearest first. If there is nobody, it is the light.
+    if (go === undefined && !can(intent.move, e.tile)) for (const some of [alive(b, 0).filter((v) => v !== prey && !is(v, "hidden") && (!v.door || v.kept)), light ? [light] : []]) for (const id of new Set([intent.move, plainOf(e)])) {
+      const picks = some.flatMap((v) => {
+        const hits = (k: number) => targets(b, e, id, k).includes(v.tile);
+        const s = hits(e.tile) ? { tile: e.tile, cost: 0 } : spots.filter((x) => hits(x.tile)).sort((p, q) => bad(p.tile) - bad(q.tile) || p.cost - q.cost || p.tile - q.tile)[0];
+        return s ? [{ v, tile: s.tile, cost: s.cost }] : [];
+      }).sort((p, q) => p.cost - q.cost || p.v.hp - q.v.hp || p.v.id - q.v.id);
+      const it = picks[0];
+      if (!it) continue;
+      if (it.tile !== e.tile) walkPath(b, e, pathTo(r, it.tile), out);
+      if (e.hp <= 0 || is(e, "stun") || !targets(b, e, id).includes(it.v.tile)) return;
       spend(id);
-      return perform(b, e, id, light.tile, caught(b, e, id, light.tile), out);
+      return perform(b, e, id, it.v.tile, caught(b, e, id, it.v.tile), out);
     }
     if (go === undefined) {
       const d = distances(b, e, (light || prey).tile);
@@ -1613,10 +1631,21 @@ export function startLate(s: BattleSetup): Battle {
     const x = structuredClone(b);
     autoTurn(x);
     endTurn(x);
-    if (x.over || heroes(x).some((u) => u.hp <= 0)) return b;
+    if (x.over || heroes(x).some((u) => u.hp <= 0)) return relit(b, s);
     b = x;
-    if (heroes(b).some((u) => u.hp < u.maxHp * 0.35)) return b;
+    if (heroes(b).some((u) => u.hp < u.maxHp * 0.35)) return relit(b, s);
   }
+}
+/** Whoever comes late brings the light with them. What was lost of it before that is not theirs to answer for. */
+function relit(b: Battle, s: BattleSetup): Battle {
+  const l = b.units.find((u) => u.lantern);
+  if (!l) return b;
+  if (l.hp <= 0) l.tile = standing(b, 3, 2);
+  l.hp = WICKS;
+  delete b.out;
+  b.dark = s.dark;
+  plan(b);
+  return b;
 }
 const tried = (s: BattleSetup, i: number) => finish(startBattle({ ...s, seed: s.seed + 7919 * (i + 1) }));
 /** Share of fights a party would win without you, 0 to 1. */

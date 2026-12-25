@@ -9,7 +9,7 @@ import { still as keeps } from "../rules/keeper";
 import { concludeBattle, getState, useStore } from "../game/store";
 import { fill, raw, t } from "../locale";
 import type { CastText } from "../locale/cast/types";
-import { alive, autoTurn, callUp, canStand, caught, cooldown, bottlesLeft, drink, ember, endTurn, finish, forecast, heroes, hush, known, leave, lying, mayWalk, ordersLeft, preview, reach, ready, recall, spentMove, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Seen, type Unit } from "../rules/battle";
+import { alive, autoTurn, callUp, canStand, caught, cooldown, bottlesLeft, drink, ember, endTurn, finish, forecast, heroes, hush, known, leave, lying, mayWalk, ordersLeft, preview, reach, ready, recall, set as planted, spentMove, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Seen, type Unit } from "../rules/battle";
 import { partyOf } from "../rules/events";
 import { COLS, dist, TILES, xOf, yOf } from "../rules/field";
 import { beacons } from "../rules/lodge";
@@ -31,7 +31,7 @@ const keep = (key: string, value: string) => { try { localStorage.setItem(key, v
 const kept = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
 const SPEED = "thirteenth-flame.speed";
 const LEARNED = "thirteenth-flame.learned";
-type Lesson = "walk" | "strike" | "intent" | "marked" | "end" | "shove" | "flank" | "ember" | "dark" | "own" | "lantern";
+type Lesson = "walk" | "strike" | "intent" | "marked" | "end" | "shove" | "flank" | "ember" | "dark" | "own" | "lantern" | "set";
 type Order = "mend" | "again" | "drink";
 
 const foes = (b: Battle) => alive(b, 1);
@@ -463,6 +463,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
     s.light(!begun || theirs ? {} : {
       chosen: me?.hp ? sel : undefined,
       spent,
+      set: calm ? [] : later.units.filter((u) => planted(later, u)).map((u) => u.id),
       marked: foes.flatMap((e) => e.intent?.tiles ?? []),
       lines: calm ? [] : foes.flatMap((e) => (soon?.by.get(e.id) ?? []).map((h) => ({ from: e.id, to: h.to, loud: under?.id === e.id || under?.id === h.to }))),
       walk: steps && !busy ? [...steps.keys()].filter((k) => canStand(steps, k)) : [],
@@ -488,6 +489,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
   const marked = alive(b, 1).some((e) => e.intent?.tiles);
   // They strike where they said they would, whoever is standing there by then.
   const theirOwn = !learned.includes("own") && !!soon && foes(b).some((u) => soon.by.get(u.id)?.some((h) => unit(b, h.to)?.side === 1));
+  const answers = !learned.includes("set") && !!soon && us.some((u) => soon.by.get(u.id)?.some((h) => unit(b, h.to)?.side === 1));
   const beside = me && !me.acted && b.round > 1 && MOVES[me.kit[0]].melee && foes(b).some((e) => us.some((u) => u !== me && u.hp > 0 && dist(u.tile, e.tile) === 1));
   const lesson: Lesson | undefined = !mine || auto || busy || order || b.flame !== undefined ? undefined
     : !learned.includes("walk") ? "walk"
@@ -496,6 +498,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
     : marked && !learned.includes("marked") ? "marked"
     : lamp && !learned.includes("lantern") ? "lantern"
     : b.dark && !learned.includes("dark") ? "dark"
+    : answers ? "set"
     : theirOwn ? "own"
     : beside && !learned.includes("flank") ? "flank"
     : dying?.length && left > 0 && !learned.includes("ember") ? "ember"
@@ -639,8 +642,8 @@ function Chip({ b, u, soon, head, seen, moved }: { b: Battle; u: Unit; soon?: Re
     if (!lost || moved) return moved && lost ? <span className="chip hurt" style={at}>−{lost}</span> : null;
     return <span className={`chip hurt ${(soon!.hp.get(u.id) ?? 1) <= 0 ? "kills" : ""}`} style={at}>−{lost}{(soon!.hp.get(u.id) ?? 1) <= 0 && <Icon kind="skull" size={1.3} />}</span>;
   }
-  // One of theirs is about to do this to another.
-  const lost = (soon && b.units.some((x) => x.side === 1 && x.id !== u.id && soon.by.get(x.id)?.some((h) => h.to === u.id)) && soon.lost.get(u.id)) || 0;
+  // One of theirs is about to do this to another, or one of yours is going to give it back.
+  const lost = (soon && b.units.some((x) => x.id !== u.id && soon.by.get(x.id)?.some((h) => h.to === u.id)) && soon.lost.get(u.id)) || 0;
   const own = lost ? <em className="own">−{lost}{(soon!.hp.get(u.id) ?? 1) <= 0 && <Icon kind="skull" size={1.2} />}</em> : null;
   if (!u.intent) return <span className={`chip ${own ? "means" : "idle"}`} style={at}>{own ?? "z"}</span>;
   const all = soon?.by.get(u.id) ?? [];

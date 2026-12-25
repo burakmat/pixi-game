@@ -232,6 +232,9 @@ export const lostRegions = (g: Game) => REGION_IDS.filter((r) => g.regions[r].lo
 /** How strong the Long Night is, 1 being neither helped nor hurt by what you did. */
 export const siegeStrength = (g: Game) => 1.5 + lostRegions(g).length * 0.05 - g.bosses.length * 0.03 + flame(g) * 0.02 - (g.flags.answered ? 0.08 : 0) - POWER_IDS.filter((p) => standsBy(g, p)).length * 0.04 - beacons(g) * BEACONS.weakens;
 
+/** How much more there is of whatever comes on the last night than of its kind anywhere else. */
+const LONG = 1.5;
+
 export const DIFFICULTY = {
   gentle: { tougher: 0.93, death: 18, gold: 1.15 },
   true: { tougher: 1.1, death: 35, gold: 1.08 },
@@ -296,7 +299,7 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   }
   if (mayCall(g) && field && party.some(isKeeper)) base.voice = true;
   if (q.kind === "siege") {
-    base.tougher = DIFFICULTY[g.difficulty].tougher * siegeStrength(g);
+    base.tougher = DIFFICULTY[g.difficulty].tougher * siegeStrength(g) * LONG;
     base.noRecall = true;
     base.door = Math.round(DOOR.siege + g.rooms.tower * 20);
     base.guild = { ...g, embers: g.embers + insideEmbers(g, party.length) };

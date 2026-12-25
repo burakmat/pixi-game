@@ -374,6 +374,8 @@ export interface Lights {
   lines?: { from: number; to: number; loud: boolean }[];
   soon?: Map<number, number>;
   spent?: Set<number>;
+  /** Have not taken a step, and will strike back. */
+  set?: number[];
   hover?: number;
 }
 export interface SceneWatcher {
@@ -1393,6 +1395,14 @@ export class BattleScene implements Scene {
     if (l.hover !== undefined) box(l.hover, 0xffffff, 0.08, 0.7);
     const me = l.chosen === undefined ? undefined : this.bodies.get(l.chosen);
     if (me && !me.dead) g.ellipse(me.pos[0], me.pos[1], 18, 7).stroke({ color: 0xffe6a0, width: 2, alpha: 0.7 + beat * 0.3 });
+    // Feet planted: a bracket on either side of them, until they step.
+    for (const id of l.set ?? []) {
+      const b = this.bodies.get(id);
+      if (!b || b.dead || b.moving) continue;
+      const [x, y] = b.pos;
+      for (const d of [-1, 1]) g.moveTo(x + d * 17, y - 6).lineTo(x + d * 22, y - 1).lineTo(x + d * 17, y + 4);
+      g.stroke({ color: 0xffd890, width: 2, alpha: 0.95 });
+    }
     const s = this.lines.clear();
     if (this.playing) return;
     for (const { from, to, loud } of l.lines ?? []) {

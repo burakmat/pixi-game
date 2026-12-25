@@ -3,7 +3,7 @@ import { EVENTS, type EventDef } from "../src/content/events";
 import { CLUES, CLUES_NEEDED, DOORS, OLD_CAPTAIN_DAY } from "../src/content/story";
 import { KITS, moreOf, MOVES, ORIGIN_KIT } from "../src/content/moves";
 import { at, dist, TILES } from "../src/rules/field";
-import { alive, autoTurn, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, plan, preview, reach, ready, recall, startBattle, stayers, targets, unit, unitAt, use, walk, worth, type Battle } from "../src/rules/battle";
+import { alive, autoTurn, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, plan, preview, reach, ready, recall, set, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, worth, type Battle } from "../src/rules/battle";
 import { ORIGINS, unpackFace } from "../src/pixel/face";
 import { anyKeeper, canSit, handOn, heirloom, firstNight, keeperOf, learnFrom, lessonOf, makeKeeper, mayGo, originOf, others, setKeeper } from "../src/rules/keeper";
 import { KEEPER } from "../src/rules/people";
@@ -131,6 +131,54 @@ describe("the lantern", () => {
     expect([has(makeQuest(g, "marsh", "hunt", { title: 0 })), has(makeQuest(g, "wood", "hunt", { title: 1 })), has(siegeQuest(g))]).toEqual([true, false, false]);
     delete g.flags["open:lantern"];
     expect(has(makeQuest(g, "marsh", "hunt", { title: 0 }))).toBe(false);
+  });
+});
+describe("whoever has not taken a step", () => {
+  const field = (kits: string[][], foes: number[], me = at(4, 2)) => {
+    const g = fresh();
+    const b = startBattle({ ...setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1, title: 0, enemies: kits.map(() => "goblin") }), g.roster), lantern: undefined });
+    b.tiles.forEach((t) => { t.k = "open"; delete t.fire; });
+    const a = heroes(b)[0];
+    for (const u of heroes(b)) if (u !== a) { u.hp = 0; u.tile = -1; }
+    a.tile = me;
+    a.hp = a.maxHp = 400;
+    a.mods = {};
+    const es = alive(b, 1);
+    es.forEach((e, i) => { e.tile = foes[i]; e.kit = kits[i]; e.hp = e.maxHp = 200; e.mods = {}; });
+    plan(b);
+    return { b, a, es };
+  };
+  const lost = (es: { hp: number }[]) => es.map((e) => 200 - e.hp);
+  it("strikes back at the first of those who come, once, for what was foretold", () => {
+    const { b, a, es } = field([["bite"], ["bite"]], [at(5, 2), at(3, 2)]);
+    expect(set(b, a)).toBe(true);
+    const told = forecast(b).lost;
+    endTurn(b);
+    expect(lost(es).filter((n) => n > 0)).toHaveLength(1);
+    expect(lost(es)).toEqual(es.map((e) => told.get(e.id) ?? 0));
+  });
+  it("and nobody who has walked does", () => {
+    const { b, a, es } = field([["bite"]], [at(6, 2)]);
+    walk(b, a.id, at(4, 1));
+    expect(set(b, a)).toBe(false);
+    endTurn(b);
+    expect(lost(es)).toEqual([0]);
+  });
+  it("is taken instead by whoever cannot get to the one they want", () => {
+    const { b, a, es } = field([["bite"]], [at(5, 2)], at(0, 0));
+    const other = heroes(b)[1];
+    Object.assign(other, { hp: 300, maxHp: 300, shield: 0, ward: false, tile: at(4, 2), mods: {} });
+    es[0].intent = { move: "bite", to: a.id };
+    endTurn(b);
+    expect([a.hp, other.hp < 300]).toEqual([400, true]);
+  });
+  it("finds the light as it was brought, if they come late", () => {
+    const g = fresh();
+    for (let seed = 1; seed < 12; seed++) {
+      const b = startLate({ ...setupFor(g, makeQuest(g, "marsh", "hunt", { level: 3, title: 0 }), g.roster), seed });
+      if (b.over) continue;
+      expect([b.units.find((u) => u.lantern)!.hp, b.out, b.dark]).toEqual([3, undefined, undefined]);
+    }
   });
 });
 describe("a debt", () => {
