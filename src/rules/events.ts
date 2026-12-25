@@ -369,7 +369,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       break;
     }
     case "stat":
-      for (const a of e.cls ? g.roster.filter((x) => x.cls === e.cls) : people(g, p, "hero")) {
+      for (const a of e.cls ? g.roster.filter((x) => x.cls === e.cls && !atFire(x)) : people(g, p, "hero")) {
         const key = e.stat === "main" ? CLASS[a.cls].main : e.stat;
         a.stats[key] = Math.max(1, a.stats[key] + e.n);
         if (!e.cls) r.changes.push({ k: "stat", n: e.n, id: key, who: a.name });
@@ -377,7 +377,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       if (e.cls) r.changes.push({ k: "stat", n: e.n, id: e.stat, who: `@${e.cls}` });
       break;
     case "level":
-      for (const a of e.cls ? g.roster.filter((x) => x.cls === e.cls) : people(g, p, "hero")) {
+      for (const a of e.cls ? g.roster.filter((x) => x.cls === e.cls && !atFire(x)) : people(g, p, "hero")) {
         const next = LEVEL_XP[levelOf(a)];
         if (next === undefined) continue;
         a.xp = Math.max(next, a.xp);

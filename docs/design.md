@@ -198,7 +198,7 @@ somebody who tries everything against the forecast.
   Whoever stays is on no quest, in no story and not at the door, takes no pay but keeps the bed, keeps what they had on, and nothing that happens in the house reaches them. They can be called down, and then nobody goes up again. For as long as one of yours is
   up in a country, the cold takes nothing from whoever goes there, so the first one in each country is worth something the same night. The last act asks who can be spared every time a hill is lit, and it is not the same question for the third as for the eighth:
   with nobody up there 69% of careful houses see the morning, with three 78%, with six 87%, with seven 79%, and with ten hardly any.
-- **A bad autumn does not settle it.** What went wrong in the year makes the last night worse by less and less (`WORN` in `src/rules/quests.ts`), and a house three levels behind the time of year is always shown one smaller hunt (`BEHIND`).
+- **A bad autumn does not settle it.** The year counts in full only for a house that did nearly everything in it: above `WORN` in `src/rules/quests.ts` whatever went well or badly weighs a third, and a house three levels behind the time of year is always shown one smaller hunt until the stars go (`BEHIND`).
   Before that, a player who had fallen behind sat at home with nothing that could be won until the money ran out.
 
 ## Beyond the door

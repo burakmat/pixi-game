@@ -136,7 +136,7 @@ export function endDay(g: Game): boolean {
     report.wages = g.gold;
     g.gold = 0;
     g.unpaid++;
-    for (const a of g.roster) a.loyalty = Math.max(0, a.loyalty - 12);
+    for (const a of g.roster) if (!atFire(a)) a.loyalty = Math.max(0, a.loyalty - 12);
     please(g, "crown", -4);
     log(g, "unpaid", { left: UNPAID_LIMIT - g.unpaid });
     if (g.unpaid >= UNPAID_LIMIT) return end(g, false, "ruin");

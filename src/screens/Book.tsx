@@ -106,7 +106,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
           {a.word && <Tip content={modLines(PLEAS[a.word.k][a.word.yes ? 0 : 1]).join(", ")}><p className="prose asked" tabIndex={0}>{wordOf(a)}</p></Tip>}
           <Gifts a={a} />
           <div className="gauges two">
-            {!you && <Tip content={<>{t("ui.aNight", { n: wageOf(a) })}. {t(`ui.standingTip.${standing(a)}`)}<br />{t("ui.loyalTip")}</>}><span tabIndex={0}><b>{t("ui.loyalty")}</b><Bar kind="loyal" n={a.loyalty} /><i>{Math.round(a.loyalty)}</i><em>{t(`ui.standing.${standing(a)}`)}</em></span></Tip>}
+            {!you && <Tip content={<>{!atFire(a) && <>{t("ui.aNight", { n: wageOf(a) })}. {t(`ui.standingTip.${standing(a)}`)}<br /></>}{t("ui.loyalTip")}</>}><span tabIndex={0}><b>{t("ui.loyalty")}</b><Bar kind="loyal" n={a.loyalty} /><i>{Math.round(a.loyalty)}</i><em>{t(`ui.standing.${standing(a)}`)}</em></span></Tip>}
             <Tip content={<>{t("ui.taintTip")}{isKeeper(a) && <><br />{t("ui.blackLeg", { n: BLACK_LEG })}</>}</>}><span tabIndex={0}><b>{t("ui.corruption")}</b><Bar kind="taint" n={a.corruption} /><i>{Math.round(a.corruption)}</i></span></Tip>
           </div>
           <div className="cols">

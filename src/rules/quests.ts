@@ -239,7 +239,7 @@ export function siegeQuest(g: Game): Quest {
 }
 
 export const lostRegions = (g: Game) => REGION_IDS.filter((r) => g.regions[r].lost);
-/** How strong the Long Night is, 1 being neither helped nor hurt by what you did. What went wrong in the year counts for less and less, or a bad autumn would have settled it. */
+/** How strong the Long Night is, 1 being neither helped nor hurt by what you did. Above `WORN` the year weighs a third of what it does below it, or a bad autumn would have settled it. */
 export const siegeStrength = (g: Game) => {
   const year = 1.5 + lostRegions(g).length * 0.05 - g.bosses.length * 0.03 + flame(g) * 0.02 - (g.flags.answered ? 0.08 : 0) - POWER_IDS.filter((p) => standsBy(g, p)).length * 0.04;
   return (year > WORN ? WORN + (year - WORN) * 0.3 : year) * (1 - dimmed(g) / 100);

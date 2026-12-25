@@ -67,7 +67,7 @@ export const beacons = {
   ask: "Ateş tutunca gidenlerden biri başında kalabilir.",
   sitTitle: "Başında biri kalmalı",
   sitText: "Ateş tuttu. Kendi hâline bırakılırsa yıl bitmeden köz olur. Başında kalan artık başka yere gitmez, son gece kapıda da olmaz. Bunun için yevmiye almaz. Yatağı onundur.",
-  warms: "Burada biri oturduğu sürece {region} tarafına gidenlerden soğuk hiçbir şey almaz.", warm: "Başında biri oturan ateş hangi diyardaysa, oraya gidenlerden soğuk hiçbir şey almaz.", road: "Sizden biri orada, bir ateşin başında. Yolu artık soğuk değil.",
+  warms: "Burada biri oturduğu sürece {region} tarafına gidenlerden soğuk hiçbir şey almaz.", warm: "Başında biri oturan ateş hangi diyardaysa, oraya gidenlerden soğuk hiçbir şey almaz.", road: "Seninkilerden biri orada, bir ateşin başında. Yolu artık soğuk değil.",
   more: "+%{n}", left: "Hâlâ bir yere gidebilecek {n} kişisiniz.", nobody: "Kimse kalmasın. Hepsi lazım",
   worth: "Ateşler son gece ne gelecekse onu %{n} zayıflatıyor.", worthTip: "Bir ateş, başında oturanın seviyesi kadar eder. Başında kimse yoksa 3. seviye sayılır.",
   call: "Aşağı çağır", callSure: "Emin misin? Bir daha kimse çıkmaz", callTip: "Yarına evde olur. Ateş kendi hâline kalır, bir daha başına kimse çıkmaz.",
