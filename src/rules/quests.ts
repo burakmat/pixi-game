@@ -259,6 +259,8 @@ const STARLESS = STARS.from;
 /** All of them but one of these. If there was none, whoever was last stays at home. */
 export const without = (list: string[], e: string) => { const i = list.indexOf(e); return list.filter((_, k) => k !== (i < 0 ? list.length - 1 : i)); };
 
+/** From this month on, one more of them is on the way when a fight begins. */
+const HEARD_FROM = 2;
 /** From these months on: one of them leads, and there are fewer of them. */
 const LED = 4;
 const FEWER = 7;
@@ -300,6 +302,8 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   // Nobody goes out without a light, once there is one. If they have somebody to look after already, it stays in the cart.
   else if (field && isOpen(g, "lantern")) base.lantern = true;
   if (field && !q.guest && goal?.k !== "hold" && isOpen(g, "left")) base.left = leftAt(g, q);
+  // Those who live there hear a fight as well as anybody.
+  if (field && !q.boss && !q.hollowId && !q.guest && goal?.k !== "hold" && q.enemies.length > 2 && monthOf(g.day) >= HEARD_FROM) base.more = true;
   base.lead = leadOf(g, q);
   if (q.owed) base.roused = party.filter((a) => bondOf(g, a.id, q.owed!.who) >= BOND_FRIEND).map((a) => a.id);
   if (field && monthOf(g.day) >= TOLL) base.toll = true;

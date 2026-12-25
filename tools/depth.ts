@@ -36,6 +36,7 @@ function copy(b: Battle): Battle {
   c.reserve = b.reserve.length ? structuredClone(b.reserve) : [];
   if (b.due) c.due = [...b.due];
   if (b.left) c.left = { ...b.left };
+  if (b.coming) c.coming = b.coming.map((x) => ({ ...x, u: { ...x.u, cds: { ...x.u.cds }, st: { ...x.u.st }, used: [...x.u.used], sworn: [...x.u.sworn], phases: [...x.u.phases] } }));
   if (b.lost) c.lost = [...b.lost];
   return c;
 }
@@ -102,7 +103,11 @@ function good(b: Battle, here: Set<number>): number {
   // Worth about as much as most of somebody's health.
   if (b.left?.got) s += GREED;
   const arm = heroes(b).reduce((n, u) => n + (u.hp > 0 ? u.atk : u.atk * 0.3), 0);
+  // Not here yet, and just as much work.
+  for (const c of b.coming ?? []) if (here.has(c.u.id)) s -= 0.6 + (1.5 * c.u.hp) / arm;
+  const size = heroes(b).reduce((n, u) => n + u.maxHp, 0) / heroes(b).length;
   for (const e of b.units) {
+    if (e.side === 1 && e.hp > 0 && soonHere.has(e.id)) s -= (e.atk / size) * 0.9;
     if (e.lantern) s += 0.3 * e.hp + (e.hp ? 0.6 : 0);
     else if (e.door) s += (2.5 * e.hp) / e.maxHp;
     // Whoever comes because it is going well is no reason for it not to go well.
@@ -114,10 +119,14 @@ function good(b: Battle, here: Set<number>): number {
   }
   return s;
 }
+/** Whoever is here already can strike next round, and whoever is held back cannot. */
+const soonHere = new Set<number>();
 const after = (b: Battle, here: Set<number>) => { const c = copy(b); c.blind = true; endTurn(c); return good(c, here); };
 const stats = { turns: 0, same: 0, gap: 0, close: 0 };
 function thinker(b: Battle, seen: (u: Unit, a: Act, e: BattleEvent[]) => void) {
   const here = new Set(b.units.map((u) => u.id));
+  soonHere.clear();
+  for (const c of b.coming ?? []) { here.add(c.u.id); soonHere.add(c.u.id); }
   for (let n = 0; n < 14 && !b.over; n++) {
     const now = after(b, here);
     let best: { u: number; a: Act; s: number } | undefined;
@@ -154,6 +163,7 @@ const every = samples();
 /** What every fight has by now, whenever these were written down. */
 for (const s of every) if (s.day > 5 && !s.setup.keep && !s.setup.door && s.kind !== "tourney") s.setup.lantern = true;
 for (const s of every) if (s.day > 7 && !s.late && !s.setup.keep && !s.setup.door && !s.setup.hold && s.kind !== "tourney") s.setup.left = (["chest", "bottle", "chest", "ember"] as const)[s.setup.seed % 4];
+for (const s of every) if (s.day > 6 && !s.setup.hold && !s.setup.door && !s.setup.hollows?.length && s.kind !== "boss" && s.setup.enemies.length > 2) s.setup.more = true;
 const all = every.filter((_, i) => every.length <= MOST || Math.floor((i * MOST) / every.length) !== Math.floor(((i - 1) * MOST) / every.length));
 const line = (name: string, r: { win: number; left: number; down: number; rounds: number; wicks?: number; got?: boolean }[]) => { const a = (f: (x: (typeof r)[number]) => number) => r.reduce((s, x) => s + f(x), 0) / Math.max(1, r.length); const lit = r.filter((x) => x.wicks !== undefined); const lay = r.filter((x) => x.got !== undefined); return `${name.padEnd(9)} won ${`${Math.round(a((x) => x.win) * 100)}%`.padStart(4)}  health left ${`${Math.round(a((x) => x.left) * 100)}%`.padStart(4)}  down ${a((x) => x.down).toFixed(2)}  rounds ${a((x) => x.rounds).toFixed(1)}${lit.length ? `  lantern out ${Math.round((lit.filter((x) => !x.wicks).length / lit.length) * 100)}%, wicks lost ${(lit.reduce((n, x) => n + 3 - x.wicks!, 0) / lit.length).toFixed(1)}` : ""}${lay.length ? `  taken ${Math.round((lay.filter((x) => x.got).length / lay.length) * 100)}%` : ""}`; };
 console.log(`${all.length} fights`);

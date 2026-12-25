@@ -7,7 +7,7 @@ import { ENEMIES, PHASES } from "../content/world";
 import { LISTEN } from "../content/keeper";
 import { still as keeps } from "../rules/keeper";
 import { concludeBattle, getState, useStore } from "../game/store";
-import { fill, raw, t } from "../locale";
+import { low, fill, raw, t } from "../locale";
 import type { CastText } from "../locale/cast/types";
 import { alive, autoTurn, callUp, canStand, caught, cooldown, bottlesLeft, drink, ember, endTurn, finish, forecast, heroes, hush, known, leave, lying, mayWalk, ordersLeft, preview, reach, ready, recall, set as planted, spentMove, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Seen, type Unit } from "../rules/battle";
 import { partyOf } from "../rules/events";
@@ -31,7 +31,7 @@ const keep = (key: string, value: string) => { try { localStorage.setItem(key, v
 const kept = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
 const SPEED = "thirteenth-flame.speed";
 const LEARNED = "thirteenth-flame.learned";
-type Lesson = "walk" | "strike" | "intent" | "marked" | "end" | "shove" | "flank" | "ember" | "dark" | "own" | "lantern" | "set" | "left";
+type Lesson = "walk" | "strike" | "intent" | "marked" | "end" | "shove" | "flank" | "ember" | "dark" | "own" | "lantern" | "set" | "left" | "steps";
 type Order = "mend" | "again" | "drink";
 
 const foes = (b: Battle) => alive(b, 1);
@@ -498,6 +498,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
     : marked && !learned.includes("marked") ? "marked"
     : lamp && !learned.includes("lantern") ? "lantern"
     : b.dark && !learned.includes("dark") ? "dark"
+    : b.coming?.some((c) => c.at <= b.round) && !learned.includes("steps") ? "steps"
     : b.left && !b.left.got && !learned.includes("left") ? "left"
     : answers ? "set"
     : theirOwn ? "own"
@@ -519,7 +520,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
             onClick={(e) => tap(i, (e.nativeEvent as PointerEvent).pointerType === "touch")} />
         ))}
       </div>
-      {begun && !busy && !b.over && !line?.long && <div className="chips" aria-hidden="true">{later.units.filter((u) => u.hp > 0 || (plan?.seen?.has(u.id) && unit(b, u.id).hp > 0)).map((u) => <Chip key={u.id} b={later} u={u} soon={soon} head={scene.current?.headOf(u.id)} seen={plan?.seen?.get(u.id)} moved={b.units.find((x) => x.id === u.id)?.tile !== u.tile} />)}{alive(later, 1).filter((u) => u.who?.startsWith("shade:")).map((u) => { const r = tileBox(u.tile); return <b key={`n${u.id}`} className="whose" style={{ left: pct(r.left + r.width / 2), top: pct(r.top + r.height) }}>{first(u.name)}</b>; })}{later.left && !later.left.got && (() => { const r = tileBox(later.left.tile); return <span className={`chip find ${soon?.taken ? "mine" : ""}`} style={{ left: pct(r.left + r.width * 0.82), top: pct(r.top + r.height * 1.02) }}><Icon kind={{ chest: "gold", bottle: "bottle", ember: "ember" }[later.left.what]} size={1.1} />{later.left.till - b.round + 1}</span>; })()}</div>}
+      {begun && !busy && !b.over && !line?.long && <div className="chips" aria-hidden="true">{later.units.filter((u) => u.hp > 0 || (plan?.seen?.has(u.id) && unit(b, u.id).hp > 0)).map((u) => <Chip key={u.id} b={later} u={u} soon={soon} head={scene.current?.headOf(u.id)} seen={plan?.seen?.get(u.id)} moved={b.units.find((x) => x.id === u.id)?.tile !== u.tile} />)}{alive(later, 1).filter((u) => u.who?.startsWith("shade:")).map((u) => { const r = tileBox(u.tile); return <b key={`n${u.id}`} className="whose" style={{ left: pct(r.left + r.width / 2), top: pct(r.top + r.height) }}>{first(u.name)}</b>; })}{later.coming?.map((c) => { const r = tileBox(c.tile); const on = unitAt(later, c.tile); const n = soon?.met.get(c.u.id); return <span key={`c${c.u.id}`} className={`chip steps ${c.at <= b.round ? "now" : ""}`} style={{ left: pct(r.left + r.width * 0.2), top: pct(r.top + r.height * 1.02) }}><Icon kind={c.at <= b.round && on?.side === 0 && !on.door && !c.held ? "ward" : "boots"} size={1.1} />{c.at - b.round + 1}{!!n && <em className="own">−{n}</em>}</span>; })}{later.left && !later.left.got && (() => { const r = tileBox(later.left.tile); return <span className={`chip find ${soon?.taken ? "mine" : ""}`} style={{ left: pct(r.left + r.width * 0.82), top: pct(r.top + r.height * 1.02) }}><Icon kind={{ chest: "gold", bottle: "bottle", ember: "ember" }[later.left.what]} size={1.1} />{later.left.till - b.round + 1}</span>; })()}</div>}
 
       <div className="fight-top">
         <div className="fight-name"><b>{name}</b>
@@ -664,9 +665,11 @@ function Plate({ b, tile, name, soon, falls }: { b: Battle; tile?: number; name(
   // Never over yours: under the buttons, or down in the corner if that is where you are looking.
   const side = xOf(tile) > 5 && yOf(tile) < 3 ? "low" : "right";
   const left = b.left && !b.left.got && b.left.tile === tile && <p className="land"><b>{t(`fightUi.lying.${b.left.what}`)}.</b> {t("fightUi.lyingWhy", { n: b.left.till })}</p>;
+  const heard = b.coming?.find((c) => c.tile === tile);
+  const steps = heard && <p className="land"><b>{t("fightUi.steps1")}.</b> {t(heard.held ? "fightUi.stepsHeld" : "fightUi.stepsWhy", { foe: low(name(heard.u)), n: heard.at - b.round + 1 })}</p>;
   const under = g.fire ? "fire" : g.trap ? "trap" : g.k;
   const land = under !== "open" && <p className="land"><b>{t(`ground.${under}.0`)}.</b> {t(`ground.${under}.1`, { n: g.fire ?? 0 })}</p>;
-  if (!u) return land || left ? <div className={`plate ${side}`}>{left}{land}</div> : null;
+  if (!u) return land || left || steps ? <div className={`plate ${side}`}>{steps}{left}{land}</div> : null;
   const quirks: Mods = u.enemy ? (ENEMIES[u.enemy].mods ?? {}) : u.cast ? CAST[u.cast].quirk : {};
   const at = u.side === 1 && u.intent ? u.intent : undefined;
   // They may be thinking of somebody who is only there if you go through with it.
@@ -683,6 +686,7 @@ function Plate({ b, tile, name, soon, falls }: { b: Battle; tile?: number; name(
       {(u.armor > 0 || u.dodge > 0) && <p>{[u.armor > 0 && t("fightUi.armor", { n: u.armor }), u.dodge > 0 && t("fightUi.dodge", { n: u.dodge })].filter(Boolean).join(", ")}</p>}
       {u.side === 1 && modLines({ ...quirks, dodge: 0 }).map((l) => <p key={l}>{l}</p>)}
       {(Object.keys(u.st) as (keyof Unit["st"])[]).filter((s) => u.st[s]).map((s) => <p key={s} className={`st ${s}`}><b>{t(`status.${s}.0`)}.</b> {t(`status.${s}.1`)}</p>)}
+      {steps}
       {left}
       {land}
     </div>

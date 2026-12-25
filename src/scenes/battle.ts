@@ -487,6 +487,7 @@ export class BattleScene implements Scene {
     }
     this.laid(battle);
     this.lay(battle);
+    this.hearken(battle);
     for (const u of battle.units) if (u.hp > 0) this.enter(u, u.side === 0 ? -1 : 1);
     if (!this.quiet) for (let i = 0; i < battle.units.filter((u) => u.side === 0 && u.hp > 0).length; i++) this.wait(i * 90, () => play("lamp"));
   }
@@ -541,6 +542,32 @@ export class BattleScene implements Scene {
     this.floor.addChild(light);
     this.field.addChild(s);
     this.find = { s, light, at: [x, y] };
+  }
+  /** Whoever can be heard and not seen: what they are, as a shape in the falling snow, and the snow moving under it. */
+  private heard = new Map<number, Container>();
+  private hearken(b: Battle) {
+    const now = new Set(b.coming?.map((c) => c.u.id));
+    for (const [id, c] of this.heard) if (!now.has(id)) { c.destroy({ children: true }); this.heard.delete(id); }
+    for (const c of b.coming ?? []) {
+      if (this.heard.has(c.u.id)) continue;
+      const look = this.look(c.u);
+      const [x, y] = foot(c.tile);
+      const root = new Container();
+      root.position.set(x, y);
+      root.zIndex = y * 10 - 6;
+      const f = look.make();
+      const s = new Sprite(silhouette(`f:${look.key}`, () => f.body));
+      s.anchor.set(0.5, 1);
+      s.scale.set(-look.size, look.size);
+      Object.assign(s, { tint: 0xc4d0ff, alpha: 0.5 });
+      const mark = new Graphics();
+      for (const [dx, dy] of [[-13, 1], [-6, -4], [3, 1], [10, -4]]) mark.ellipse(dx, dy, 3.4, 1.8);
+      mark.fill({ color: 0x141024, alpha: 0.75 }).ellipse(0, -1, 21, 8).stroke({ color: 0xc4d0ff, width: 2, alpha: 0.9 });
+      root.addChild(mark, s);
+      this.field.addChild(root);
+      this.heard.set(c.u.id, root);
+      if (this.age > 900) play("step");
+    }
   }
   private lift() {
     this.find?.s.destroy();
@@ -968,6 +995,14 @@ export class BattleScene implements Scene {
         this.motes.burst(16, () => ({ x: at[0] + rand(-10, 10), y: at[1] - rand(0, 16), vy: rand(-60, -20), life: rand(400, 900), size: 2, color: 0xffe6a0, add: true }));
         return 420;
       }
+      case "kept": {
+        const x = this.bodies.get(e.id);
+        if (!x) return 0;
+        play("shield");
+        this.say(t("fight.heldBack"), x.chest[0], x.chest[1] - 34, 0xffe6a0, 11, 1100);
+        this.ringAt(x, 0xa8b8e8);
+        return 160;
+      }
       case "sunk": {
         const at = this.find?.at;
         this.lift();
@@ -1020,7 +1055,19 @@ export class BattleScene implements Scene {
           }));
           return 500 + ids.length * 650 + 2200;
         }
-        for (const id of e.ids) { const u = b.units.find((x) => x.id === id); if (u) this.enter(u, u.side === 0 ? -1 : 1); }
+        // Whoever was heard comes up out of the place where they were heard.
+        for (const id of e.ids) { const u = b.units.find((x) => x.id === id); if (u) this.enter(u, this.heard.has(id) ? 0 : u.side === 0 ? -1 : 1); }
+        if (e.ids.some((id) => this.heard.has(id))) {
+          for (const id of e.ids) {
+            const [x, y] = this.bodies.get(id)?.pos ?? [0, 0];
+            this.heard.get(id)?.destroy({ children: true });
+            this.heard.delete(id);
+            this.motes.burst(16, () => ({ x: x + rand(-14, 14), y: y - rand(0, 30), vx: rand(-40, 40), vy: rand(-50, 10), gravity: 90, life: rand(350, 800), size: rand(1.5, 3), color: 0xd8e0f8 }));
+          }
+          play("horn");
+          this.shake = 4;
+          return 380;
+        }
         play("horn");
         this.shake = 6;
         if (e.why === "wave") this.announce(t("fight.wave"), 0x9cffe8, 22, 2200);
@@ -1337,6 +1384,7 @@ export class BattleScene implements Scene {
       // Whatever wore off without a sound.
       for (const x of this.bodies.values()) { const u = this.battle.units.find((v) => v.id === x.id); if (u) { x.st = { ...u.st }; x.shield = u.shield; x.ward = u.ward; if (!x.dead) x.hp = u.hp; } }
       this.laid(this.battle);
+      this.hearken(this.battle);
       this.burning = this.battle;
       this.on.still();
     }

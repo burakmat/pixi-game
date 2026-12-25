@@ -654,6 +654,7 @@ kbd { font: 700 .92rem/1.5rem var(--ui); min-width: 1.5rem; padding: 0 .35rem; t
 .chip.means { color: #ffb49c; box-shadow: 0 0 0 .12rem #a83a2c; }
 .chip.means.big { background: #7c1c14f0; color: #fff; }
 .chip.means.far { opacity: .62; box-shadow: 0 0 0 .1rem #0a0610; }
+.chip.steps { color: #ccd6ff; font-size: 1.05rem; line-height: 1.3rem; } .chip.steps.now { box-shadow: 0 0 0 .12rem #8c9ce0; }
 .chip.find { color: #ffe6a0; font-size: 1.05rem; line-height: 1.3rem; } .chip.find.mine { color: #2a1c08; background: #e8c468; box-shadow: 0 0 0 .12rem #6a4a14; }
 .chip.amiss { color: #2a1c08; background: #e8c468; box-shadow: 0 0 0 .12rem #6a4a14; }
 .chip .own { font-style: normal; display: inline-flex; align-items: center; margin-left: .25rem; padding: 0 .25rem; color: #2a1c08; background: #e8c468; } .chip.means:has(.own), .chip.amiss:has(.own) { opacity: 1; padding-right: 0; }

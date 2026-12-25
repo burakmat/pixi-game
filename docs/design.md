@@ -171,6 +171,10 @@ somebody who tries everything against the forecast.
 - **Something was left there** (from the first great enemy on). Behind them lies what whoever was here before you had with them: a box, a
   bottle, or a lamp with an ember in it. One of yours who is on it at the end of a round, and has done nothing else, has it. After round 3
   it is gone. It comes home only with a win, and never from a fight that came home as news.
+- **Footsteps** (`hear` and `arrive` in `src/rules/battle.ts`; everywhere but on the last night). Nobody drops in any more. Whoever is
+  coming, be it a wave, somebody called, or one more of the least of them (from the second month, at the end of the second round), is heard first, and the
+  board shows where. One of yours who stands there holds them back for a round, once, and takes their blow. A hole, a snare, fire, thorns or one of their
+  own on the spot is what they step on. Whoever was called does not come if whoever called is down. If the rest are down they only hurry.
 - **What nobody goes to, goes to it** (`src/rules/drawn.ts`). Once one great enemy is down, a hunt that runs out sends its hardest creature to stand beside
   the month's great one. There are three places, and a harder one takes a weaker one's. A great one left standing, or a hill left dark, draws one
   more every third night, and says which. After the last of them they wait for the last night. The board says all of it beforehand.

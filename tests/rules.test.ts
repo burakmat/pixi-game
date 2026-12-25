@@ -314,6 +314,82 @@ describe("what somebody left there", () => {
     }
   });
 });
+describe("whoever is heard first", () => {
+  const field = (foe = at(8, 0), mark = at(5, 2)) => {
+    const g = fresh();
+    g.day = 9;
+    const b = startBattle({ ...setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1, title: 0, days: 1, enemies: ["goblin", "goblin", "goblin"] }), g.roster), lantern: undefined, left: undefined });
+    b.tiles.forEach((t) => { t.k = "open"; delete t.fire; delete t.trap; });
+    const [a] = heroes(b);
+    for (const u of heroes(b)) if (u !== a) { u.hp = 0; u.tile = -1; }
+    const [e, ...rest] = alive(b, 1);
+    for (const x of rest) { x.hp = 0; x.tile = -1; }
+    Object.assign(a, { hp: 300, maxHp: 300, tile: at(0, 4), mods: {}, dodge: 0 });
+    Object.assign(e, { hp: 400, maxHp: 400, tile: foe, mods: {}, move: 0 });
+    const [c] = b.coming!;
+    c.tile = mark;
+    plan(b);
+    return { b, a, e, c };
+  };
+  it("is there at the end of the second round, where the snow was moving", () => {
+    const { b, c } = field();
+    expect([b.coming!.length, c.at]).toEqual([1, 2]);
+    endTurn(b);
+    expect(alive(b, 1)).toHaveLength(1);
+    endTurn(b);
+    expect([b.coming!.length, unitAt(b, at(5, 2))?.id]).toEqual([0, c.u.id]);
+  });
+  it("is held back once by whoever stands there, for the blow that was foretold", () => {
+    const { b, a, c } = field();
+    endTurn(b);
+    a.tile = c.tile;
+    const told = forecast(b).lost.get(a.id)!;
+    expect(told).toBeGreaterThan(0);
+    endTurn(b);
+    expect([a.maxHp - a.hp, alive(b, 1).length, b.coming!.length]).toEqual([told, 1, 1]);
+    a.tile = c.tile;
+    endTurn(b);
+    expect([alive(b, 1).length, b.coming!.length]).toEqual([2, 0]);
+    expect(unit(b, c.u.id).tile).not.toBe(a.tile);
+  });
+  it("comes in on whatever has been left there, and that is foretold too", () => {
+    for (const lay of ["pit", "trap", "one of theirs"] as const) {
+      const { b, e, c } = field();
+      endTurn(b);
+      if (lay === "pit") b.tiles[c.tile].k = "pit";
+      else if (lay === "trap") b.tiles[c.tile].trap = true;
+      else e.tile = c.tile;
+      const told = forecast(b).met.get(c.u.id)!;
+      expect(told, lay).toBeGreaterThan(0);
+      endTurn(b);
+      expect(c.u.maxHp - c.u.hp, lay).toBe(told);
+    }
+  });
+  it("only hurries when the others are down, and the fight is not over without them", () => {
+    const { b, e, c } = field();
+    e.hp = 0;
+    endTurn(b);
+    expect([b.over, alive(b, 1).map((u) => u.id)]).toEqual([undefined, [c.u.id]]);
+    c.u.hp = 0;
+    endTurn(b);
+    expect(b.over).toBe("win");
+  });
+  it("does not come to somebody who has gone down", () => {
+    const g = fresh();
+    g.day = 16;
+    const b = startBattle(setupFor(g, bossQuest(g, "barrowKing"), g.roster));
+    expect(b.coming).toEqual([]);
+    const king = alive(b, 1).find((u) => u.boss)!;
+    for (const u of alive(b, 1)) if (u !== king) { u.hp = 0; u.bones = undefined; }
+    king.intent = { move: "raiseDead", to: king.id };
+    endTurn(b);
+    expect(b.coming!.map((c) => [c.by, c.at])).toEqual([[king.id, 2], [king.id, 2]]);
+    king.hp = 0;
+    king.phases = [];
+    endTurn(b);
+    expect([b.over, b.coming]).toEqual(["win", []]);
+  });
+});
 describe("a debt", () => {
   it("is posted some nights later, and gives back what was taken", () => {
     const g = fresh();

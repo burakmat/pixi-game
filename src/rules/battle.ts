@@ -90,7 +90,20 @@ export interface Unit {
 }
 /** What whoever was here before you had with them. */
 export type Left = "chest" | "bottle" | "ember";
+/** Somebody who is not here yet, and can be heard. */
+export interface Coming {
+  tile: number;
+  /** They are here at the end of this round. */
+  at: number;
+  u: Unit;
+  /** Who called them. If there is nobody left to come to, they do not. */
+  by?: number;
+  /** Somebody has stood in the way once. Nobody can do that twice. */
+  held?: true;
+}
 export interface Battle {
+  /** Everywhere but on the last night, whoever comes is heard first. */
+  coming?: Coming[];
   /** It is lying over there. Whoever stands on it for a round and does nothing else has it, and after some rounds nobody can find it any more. */
   left?: { what: Left; tile: number; till: number; got?: true };
   /** Owed for a blow that did not kill. */
@@ -182,6 +195,8 @@ export type BattleEvent =
   /** Somebody has what was lying there, or nobody ever will. */
   | { k: "taken"; tile: number; id?: number }
   | { k: "sunk"; tile: number }
+  /** One of yours was standing where somebody wanted to come in. */
+  | { k: "kept"; id: number; tile: number }
   | { k: "rise"; id: number; hp: number }
   | { k: "spawn"; ids: number[]; why: "wave" | "adds" | "rally" | "bones" | "faces"; old?: boolean }
   | { k: "phase"; id: number; left: number; as?: string }
@@ -255,6 +270,8 @@ export interface BattleSetup {
   keep?: Kept;
   lantern?: true;
   left?: Left;
+  /** One more of the least of them is on the way. */
+  more?: true;
   dark?: true;
   toll?: true;
   /** One of the party who is not one of yours. */
@@ -284,6 +301,8 @@ const CLOSE = 0.35;
 export const LEFT_FOR = 3;
 /** Blows it takes to put it out, whoever strikes them. */
 export const WICKS = 3;
+/** The end of the round in which one more of them is there. */
+const MORE_AT = 2;
 const LINE: Record<number, number[]> = { 1: [2], 2: [1, 3], 3: [2, 0, 4] };
 export function startBattle(s: BattleSetup): Battle {
   const boss = !!s.hollows?.length || [s, ...(s.later ?? [])].some((w) => w.enemies.some((e) => ENEMIES[e].boss));
@@ -366,6 +385,17 @@ export function startBattle(s: BattleSetup): Battle {
     const spots = Array.from({ length: TILES }, (_, i) => i).filter((i) => (xOf(i) === 6 || xOf(i) === 7) && b.tiles[i].k === "open" && !b.tiles[i].trap && !unitAt(b, i) && steps[i] < 99);
     if (spots.length) b.left = { what: s.left, tile: spots[s.seed % spots.length], till: LEFT_FOR };
   }
+  // The last night does not say who is coming.
+  if (s.flame === undefined) {
+    b.coming = [];
+    if (b.due) {
+      b.waves.forEach((w, i) => { for (const u of w) hear(b, enter(b, u), b.due![i] - 1); });
+      b.waves = [];
+      delete b.due;
+    }
+    const least = first.filter((u) => u.enemy && !u.boss && !u.mark).map((u) => u.enemy!).sort((x, y) => ENEMIES[x].cost - ENEMIES[y].cost)[0];
+    if (s.more && least) hear(b, enter(b, unitFromEnemy(least, s.level, b.nextId++, s.tougher)), MORE_AT);
+  }
   for (const u of heroes(b)) if (s.roused?.includes(u.who!)) u.st.roused = 3;
   // What somebody is known for takes a moment to come to.
   for (const u of b.units) if (u.kit.length && MOVES[u.kit.at(-1)!].once) u.cds[u.kit.at(-1)!] = 3;
@@ -403,6 +433,42 @@ function enter(b: Battle, u: Unit): Unit {
   const hides = (k: number) => [k - COLS, k + COLS].reduce((n, i) => n + (unitAt(b, i) ? (unitAt(b, i)!.boss || u.boss ? 3 : 1.6) : 0), 0);
   u.tile = Array.from({ length: TILES }, (_, i) => i).filter((i) => free(b, i) && b.tiles[i].k !== "pit").sort((p, q) => dist(p, want) + hides(p) - dist(q, want) - hides(q) || p - q)[0];
   return u;
+}
+
+/** Where they will come in is where the snow has begun to move. No two of them in one place, and never on top of anything. */
+function hear(b: Battle, u: Unit, at: number, by?: number) {
+  const taken = [...b.coming!.map((c) => c.tile), b.left?.tile];
+  const near = (k: number) => dist(k, u.tile);
+  const tile = Array.from({ length: TILES }, (_, i) => i).filter((i) => free(b, i) && !taken.includes(i) && b.tiles[i].k !== "pit").sort((p, q) => near(p) - near(q) || p - q)[0];
+  if (tile !== undefined) b.coming!.push({ tile, at, u: { ...u, tile }, by });
+}
+const plainPow = (id: string) => (MOVES[id].does.find((e) => e.e === "hit") as { pow: number } | undefined)?.pow ?? 1;
+/** Whoever was heard is here now. What is waiting for them there is whatever you have put there. */
+function arrive(b: Battle, out: Out) {
+  const now = b.coming?.filter((c) => c.at <= b.round) ?? [];
+  const here: [Coming, Unit | undefined][] = [];
+  for (const c of now) {
+    const who = unitAt(b, c.tile);
+    if (who?.side === 0 && !who.door && !c.held) {
+      c.held = true;
+      c.at = b.round + 1;
+      out.push({ k: "kept", id: who.id, tile: c.tile });
+      hurt(b, undefined, who, worth(b, c.u, who, plainOf(c.u), plainPow(plainOf(c.u))).n, "blow", out);
+      continue;
+    }
+    b.coming = b.coming!.filter((x) => x !== c);
+    c.u.tile = who || solid(b.tiles[c.tile]) ? standing(b, xOf(c.tile), yOf(c.tile)) : c.tile;
+    b.units.push(c.u);
+    here.push([c, who]);
+  }
+  if (!here.length) return;
+  b.clock = b.round;
+  out.push({ k: "spawn", ids: here.map(([c]) => c.u.id), why: here.some(([c]) => c.by === undefined) ? "wave" : "adds" });
+  for (const [c, who] of here) {
+    // Two of them in one place.
+    if (who?.side === 1) for (const v of [who, c.u]) hurt(b, undefined, v, bruise(b, v, 1.1), "crash", out);
+    if (c.u.hp > 0) land(b, c.u, out);
+  }
 }
 
 // ---- looking at the board ----
@@ -745,10 +811,11 @@ function turnPhase(b: Battle, u: Unit, out: Out) {
 function spawn(b: Battle, by: Unit, keys: string[], why: "adds" | "wave", out: Out) {
   const ids: number[] = [];
   for (const key of keys) {
-    if (alive(b, 1).length >= 8) break;
+    if (alive(b, 1).length + (b.coming?.length ?? 0) >= 8) break;
     const v = unitFromEnemy(key, by.level, b.nextId++, 0.85);
     v.used.push("rose");
     v.tile = standing(b, Math.min(COLS - 1, xOf(by.tile) + 1), yOf(by.tile));
+    if (b.coming) { hear(b, v, b.round + 1, by.id); continue; }
     b.units.push(v);
     ids.push(v.id);
   }
@@ -1002,7 +1069,7 @@ export const set = (b: Battle, u: Unit) => u.side === 0 && !u.door && u.hp > 0 &
 function answer(b: Battle, v: Unit, u: Unit, out: Out) {
   if (v.hp <= 0 || u.hp <= 0 || is(v, "stun") || dist(u.tile, v.tile) > 1) return;
   const plain = v.kit[0];
-  const pow = set(b, v) ? (MOVES[plain].does.find((e) => e.e === "hit") as { pow: number } | undefined)?.pow ?? 1 : (v.mods.payback ?? 0) / 200;
+  const pow = set(b, v) ? plainPow(plain) : (v.mods.payback ?? 0) / 200;
   if (!pow) return;
   if (set(b, v)) v.used.push(`set${b.round}`);
   hurt(b, v, u, worth(b, v, u, plain, pow).n, "blow", out);
@@ -1353,6 +1420,9 @@ export function endTurn(b: Battle): BattleEvent[] {
     if (who) { b.left.got = true; out.push({ k: "taken", tile: b.left.tile, id: who.id }); }
     else if (b.round >= b.left.till) { out.push({ k: "sunk", tile: b.left.tile }); delete b.left; }
   }
+  arrive(b, out);
+  settle(b, out);
+  if (b.over) return out;
   // The ground
   const changed: number[] = [];
   b.tiles.forEach((t, i) => {
@@ -1474,11 +1544,18 @@ function settle(b: Battle, out: Out) {
     b.over = "loss";
     return void out.push({ k: "over", result: "loss" });
   }
+  // Nobody comes to somebody who is not there any more.
+  if (b.coming?.length) b.coming = b.coming.filter((c) => c.by === undefined || unit(b, c.by).hp > 0 || unit(b, c.by).bones !== undefined);
   const named = b.units.find((u) => u.mark);
   if ((!named || named.hp > 0) && (alive(b, 1).length || b.units.some((u) => u.side === 1 && u.bones !== undefined))) return;
   if (b.waves.length) {
     come(b, out);
     return plan(b);
+  }
+  // Those who were heard are not put off by it. They only hurry.
+  if (b.coming?.length && !(named && named.hp <= 0)) {
+    for (const c of b.coming) c.at = Math.min(c.at, b.round);
+    return;
   }
   // There is time to look about, once there is nobody left to stop you.
   if (b.left && !b.left.got) { b.left.got = true; out.push({ k: "taken", tile: b.left.tile }); }
@@ -1486,7 +1563,7 @@ function settle(b: Battle, out: Out) {
   out.push({ k: "over", result: "win" });
 }
 /** Whoever has it in their hands, and nothing else. */
-export const holding = (b: Battle) => (b.left && !b.left.got ? heroes(b).find((u) => u.hp > 0 && !u.guest && u.tile === b.left!.tile && u.did !== b.round) : undefined);
+export const holding = (b: Battle) => (b.left && !b.left.got ? heroes(b).find((u) => u.hp > 0 && !u.guest && u.tile === b.left!.tile && u.did !== b.round && !is(u, "stun")) : undefined);
 
 /** What the end of this round would do, person by person. The other side keeps its word, so this is a promise. */
 export interface Forecast {
@@ -1498,13 +1575,19 @@ export interface Forecast {
   ends?: Battle["over"];
   /** What was lying there is yours at the end of it. */
   taken?: true;
+  /** What is waiting for those who come in at the end of it, by who they are. */
+  met: Map<number, number>;
 }
 export function forecast(b: Battle): Forecast {
   const c = structuredClone(b);
   c.blind = true;
   // Some of those who are hit may only have come up in the middle of it. Nobody can be shown what happens to them.
   const here = new Set(b.units.map((u) => u.id));
-  const out = endTurn(c).filter((e) => (e.k === "hit" || e.k === "save") && here.has(e.to));
+  const coming = new Set(b.coming?.map((x) => x.u.id));
+  const met: Forecast["met"] = new Map();
+  const all = endTurn(c);
+  for (const e of all) if (e.k === "hit" && coming.has(e.to)) met.set(e.to, (met.get(e.to) ?? 0) + e.n);
+  const out = all.filter((e) => (e.k === "hit" || e.k === "save") && here.has(e.to));
   const lost = new Map<number, number>();
   for (const e of out) if (e.k === "hit") lost.set(e.to, (lost.get(e.to) ?? 0) + e.n);
   const low = new Map(b.units.map((u) => [u.id, u.hp]));
@@ -1521,7 +1604,7 @@ export function forecast(b: Battle): Forecast {
     else list.push({ to: e.to, n: e.n });
     by.set(e.from, list);
   }
-  return { hp: low, lost, by, ends: c.over, taken: (c.left?.got && !b.left?.got) || undefined };
+  return { hp: low, lost, by, met, ends: c.over, taken: (c.left?.got && !b.left?.got) || undefined };
 }
 /** The board after a move, as far as anybody can know it: without whoever the move would bring in. */
 export function known(after: Battle, now: Battle): Battle {
@@ -1626,6 +1709,10 @@ const FIRST: ClassId[] = ["warrior", "mage", "rogue", "cleric"];
 function fetch(b: Battle, out: Out): Unit | undefined {
   if (!b.left || b.left.got) return undefined;
   const spot = b.left.tile;
+  // If they can win it now, it is theirs anyway.
+  const now = structuredClone(b);
+  autoTurn(now);
+  if (now.over === "win") return undefined;
   for (const u of heroes(b).filter((x) => x.hp > x.maxHp / 2 && !x.guest && !is(x, "stun")).sort((x, y) => x.atk - y.atk)) {
     if (u.tile !== spot && !canStand(reach(b, u), spot)) continue;
     const c = structuredClone(b);
