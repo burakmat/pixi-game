@@ -81,10 +81,20 @@ export const world = {
     owedBare: "Bir çiftçi onu karanlık basınca kuyunun başında görmüş. Hiç acelesi yokmuş.",
     owed: "Bir çiftçi onu karanlık basınca kuyunun başında görmüş. Yanında eskiden olmayan bir şey varmış, onu da doğru tutuyormuş.",
   },
+  /** The last step of a room is one of these two, and never both. */
+  third: {
+    hearth: [["Başında iki kişi", "Her gün bir değil, iki kor geri gelir."], ["Kutudaki köz", "Her dövüşün ilk koru evdekilerden eksilmez."]],
+    beds: [["Çivili kepenkler", "Kış artık evde geçen gecenin yarısını almaz."], ["Ölülerin paltoları", "Soğuk, yoldaki herkesten yarısı kadarını alır."]],
+    yard: [["Karda beş kişi", "Aynı anda üç değil, beş kişi talim yapar."], ["Keskin demir", "Yine üç kişi, ama karşılığı dört değil iki gecede gelir."]],
+    bar: [["Sürgüsüz kapı", "Yeni yüzler, seninkilerin beşincisi kadar iyidir."], ["İki sandalye", "Bir akşamda ikisiyle oturabilirsin."]],
+    forge: [["Bir ateş daha", "Donanım bir adım daha dövülür. Başka hiçbir demirci bunu yapmaz."], ["Çivi ve levha", "Yola çıkan herkes yakın darbelerden en fazla %6 daha az hasar alır."]],
+    shrine: [["Her ada bir mum", "Kaybettiğin hiç kimse öbür tarafta yeniden kalkmaz."], ["Çizmelere tuz", "Dışarıda karanlık onlara yarısı kadar bulaşır."]],
+    tower: [["Önden koşan biri", "Yeni avlar üç gece daha uzun bekler."], ["Çanın ipi", "Geçen geceler büyük düşmana kimseyi çekmez. Yalnız kimsenin gitmediği av çeker."]],
+  },
   room: {
     hearth: ["Ocak", ["3 kor tutar. Gün aşırı biri geri gelir.", "4 kor tutar.", "5 kor tutar. Her gün biri geri gelir.", "6 kor tutar. Her gün biri geri gelir."]],
     beds: ["Yataklar", ["Yaralılar günde %15 iyileşir.", "Yaralılar günde %24 iyileşir.", "Yaralılar günde %33 iyileşir.", "Yaralılar günde %42 iyileşir."]],
-    yard: ["Talim avlusu", ["Henüz talim yok.", "Evde kalan biraz tecrübe kazanır. Üç kişi birer şeye çalışabilir.", "Evde kalan tecrübe kazanır. Üç kişi birer şeye çalışabilir.", "Evde kalan çok tecrübe kazanır. Üç kişi birer şeye çalışabilir."]],
+    yard: ["Talim avlusu", ["Henüz talim yok.", "Evde kalan biraz tecrübe kazanır. Üç kişi birer şeye çalışabilir.", "Evde kalan tecrübe kazanır. Üç kişi birer şeye çalışabilir.", "Evde kalan çok tecrübe kazanır."]],
     bar: ["Tezgâh", ["İş arayan üç yabancı.", "Dört yabancı, hem daha iyileri. Burası daha çok seviliyor.", "Görmüş geçirmiş yabancılar. Burası çok seviliyor.", "Ülkenin en iyileri iş için buraya gelir."]],
     forge: ["Demirhane", ["Henüz demirci yok.", "Donanım satın al. Eli yüzü düzgün olana dek döv.", "Daha iyi mal. İyi işçiliğe dek döv.", "En iyi mal. Usta işi olana dek döv."]],
     shrine: ["Sunak", ["Karanlık günde 1 artar.", "Evde karanlık günde 2 azalır.", "Evde karanlık günde 5 azalır.", "Evde karanlık günde 8 azalır."]],
@@ -103,7 +113,7 @@ export const world = {
     cat: ["Şu boz kedi içeri girdiğinde üstünde hiç kar yoktu.", "Kedi gözünü kuzey duvarından ayırmadı.", "Kedi uyumuyor. Kuzey duvarına bakıyor."],
   },
   news: {
-    beacons: "Tepelerde {n} ateş yanıyor.", grew: "Loncanın seçtiği: {node}.",
+    beacons: "Tepelerde {n} ateş yanıyor.", sits: "{name} tepede, ateşin başında kaldı.", grew: "Loncanın seçtiği: {node}.",
     robbed: "Konağa hırsız girdi.", wish: "Gece geç vakit bir şey söylendi, oldu.",
     won_given: "Alev bir daha yanmamak üzere söndü. {guild} sabahı gördü.", won_risen: "On üçüncü ayın bir adı var. {guild} sabahı gördü.",
     won_shared: "Nöbet paylaşıldı. {guild} sabahı gördü.", won_loosed: "Alev sahibine geri verildi. {guild} sabahı gördü.",

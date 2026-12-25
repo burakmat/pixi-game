@@ -132,12 +132,12 @@ export const LONG_NIGHT = YEAR;
 
 /** Cost of each level. What a level does lives with the rule that reads it. */
 export const ROOMS: Record<RoomId, { costs: number[] }> = {
-  hearth: { costs: [150, 420, 1000] },
-  beds: { costs: [110, 320, 800] },
-  yard: { costs: [140, 400, 900] },
-  bar: { costs: [100, 300, 760] },
-  forge: { costs: [130, 400, 950] },
-  shrine: { costs: [120, 340, 820] },
-  tower: { costs: [120, 380, 900] },
+  hearth: { costs: [150, 420, 1500] },
+  beds: { costs: [110, 320, 1200] },
+  yard: { costs: [140, 400, 1350] },
+  bar: { costs: [100, 300, 1140] },
+  forge: { costs: [130, 400, 1420] },
+  shrine: { costs: [120, 340, 1240] },
+  tower: { costs: [120, 380, 1360] },
 };
 export const ROOM_IDS = Object.keys(ROOMS) as RoomId[];

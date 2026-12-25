@@ -11,7 +11,7 @@ export const storyEvents: Record<string, Scene> = {
   branethComes: { title: "The shut rooms", text: "The inn has five rooms upstairs, and Aeris has found the keys. The beds are made. Nobody has slept in them for four years, since people stopped having a reason to go up to the Vale, and no longer had one to come down.\n\nAt noon there is a goat at the gate, and Braneth is behind it, shouting. \"Kirel wrote to me! He writes as if somebody were robbing him!\" He has got fat. He lifts you off the ground, leg and all, and puts you down again rather carefully. He takes both of Aeris's hands. He holds on to them a moment longer than a man does, with his thumb on her wrist, and lets them go. \"Now,\" he says. \"Who is bleeding? Somebody is always bleeding.\"", c: [
     ["\"You have got fat.\"", "\"I have got well,\" says Braneth. He is holding his ribs on the left side. \"It is the food,\" he says, when he sees you look."],
     ["Carry the mattresses down", "He sees to everybody, and sings while he does it. He does not look at your leg until he is asked. Then he looks at it for a good while, and rolls the cloth back down, and asks what is for supper."]] },
-  mavrenComes: { title: "A trade for a roof", text: "There is a cart in the yard, and Mavren is already asking what you paid for the house. He carried the packs for you once, and that night he held the horses. He was paid in advance. \"I heard that you were back in business,\" he says. \"I have brought stock. I have also brought him.\"\n\nBehind the cart is a man with an anvil on a sledge and no horse. He had a forge in the Vale. \"I am not asking for money,\" he says. \"I am asking for a wall with people on the other side of it.\" Aeris brings them something hot. Mavren takes the cup, thanks her, and counts the people in the yard under his breath, as he used to count the horses. He seems to get one more than he had expected.", c: [
+  mavrenComes: { title: "A trade for a roof", text: "There is a cart in the yard, and Mavren is already asking what you paid for the house. He carried the packs for you once, and that night he held the horses. He was paid in advance. \"I heard that you were back in business,\" he says. \"I have brought stock. I have also brought him.\"\n\nBehind the cart is a man with an anvil on a sledge and no horse. He had a forge in the Vale. \"I am not asking for money,\" he says. \"I am asking for a wall with people on the other side of it.\" On top of the anvil there is a lantern on an iron foot, with three wicks. \"That goes with yours,\" says the smith, \"when they go out. Whatever cannot get to them will go for it. It did with mine.\" Aeris brings them something hot. Mavren takes the cup, thanks her, and counts the people in the yard under his breath, as he used to count the horses. He seems to get one more than he had expected.", c: [
     ["Give the smith the cart shed", "By evening there is hammering. It is the first sound this house has made that can be heard from the road."],
     ["\"What are you counting?\"", "\"Stock,\" says Mavren. He pays you forty in advance for the use of the shed, and that is so unlike him that you check the coins."]] },
   darkHand: { title: "A hand in the fire", text: "You wake because there is more light than there was. {hero} is sitting by the hearth in the dark with one arm in it up to the elbow, looking at the hand. It is black to the wrist. It is not burned. \"It does not hurt,\" says {hero}. \"It is the only part of me that does not.\"\n\nBraneth says the word for it, in the doorway, in his nightshirt. The dark. It has been about since that winter, and nobody knows where it comes from. It makes you strong. Then it makes you tired. When it has all of you, you get up one morning with your own face, and there is nobody in.", c: [
@@ -357,6 +357,18 @@ export const story = {
     her: ["What you see when you shut your eyes", "It is wearing the blue sleeve", "\"You did not even look at my face.\""],
     fear: ["The World's Fear", "Nobody is holding it", "It does not say anything. Everybody hears it."],
     you: ["{you}", "As it would have been", "\"Get up,\" it says, and they do."],
+  },
+  /** Said once, as they begin on the thing they do to everybody. Each says where it will not reach. */
+  great: {
+    barrowKing: "\"Lie down,\" he says, kindly, to all of you. It does not carry as far as where you came in.",
+    digger: "He is measuring you, one after another, by eye. The ground is going soft everywhere but at its edges.",
+    lampwright: "He takes the lid off. \"Only a little more. From each of you.\" Beside your own light it does not pull.",
+    daykeeper: "He has stopped counting, and is looking up. There is a little of the day left where you came in.",
+    chosen: "\"I am to ask the last question now. It is better to stand close to me.\"",
+    oldBearer: "He is going to put it down. He cannot see that anybody is standing there. Stay by your own light.",
+    lucan: "\"All of you at once, then. Let us see who you leave standing in the middle.\"",
+    choir: "They all breathe in together. Close to them, you can hear that it is only people breathing.",
+    her: "\"Look at my face.\" You all begin to. Beside the lantern it is easier not to.",
   },
   /** One line for each time a boss changes the fight. */
   phase: {

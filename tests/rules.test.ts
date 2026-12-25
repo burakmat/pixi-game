@@ -2,14 +2,16 @@ import { describe, expect, it } from "vitest";
 import { EVENTS, type EventDef } from "../src/content/events";
 import { CLUES, CLUES_NEEDED, DOORS, OLD_CAPTAIN_DAY } from "../src/content/story";
 import { KITS, moreOf, MOVES, ORIGIN_KIT } from "../src/content/moves";
-import { at, dist, TILES } from "../src/rules/field";
-import { alive, autoTurn, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, plan, preview, reach, ready, recall, startBattle, stayers, targets, unit, unitAt, use, walk, worth, type Battle } from "../src/rules/battle";
+import { at, dist, TILES, xOf } from "../src/rules/field";
+import { alive, autoTurn, bandage, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, plan, preview, reach, ready, recall, set, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, worth, type Battle } from "../src/rules/battle";
 import { ORIGINS, unpackFace } from "../src/pixel/face";
 import { anyKeeper, canSit, handOn, heirloom, firstNight, keeperOf, learnFrom, lessonOf, makeKeeper, mayGo, originOf, others, setKeeper } from "../src/rules/keeper";
-import { KEEPER } from "../src/rules/people";
+import { LEVEL_XP, KEEPER } from "../src/rules/people";
 import { playDay, playGame } from "../src/rules/bot";
 import { guess, promote, seek, staffCost } from "../src/rules/company";
-import { please, powersCall, ringQuest, ringTeam, yourPlace } from "../src/rules/outside";
+import { handing, handOver, please, powersCall, ringQuest, ringTeam, yourPlace } from "../src/rules/outside";
+import { chilled, cold, drawIn, lapse, nextDrawn, tended, wouldGo } from "../src/rules/drawn";
+import { turn } from "../src/rules/rooms";
 import { PRIZES } from "../src/content/powers";
 import { fame, heardOf } from "../src/rules/heard";
 import { PLEA_IDS, PLEA, pleaEvent, type PleaId } from "../src/content/pleas";
@@ -18,14 +20,14 @@ import { became } from "../src/rules/became";
 import { grown, withThem } from "../src/rules/passed";
 import { STAFF_IDS, TAPROOM } from "../src/content/staff";
 import { BEACONS, night, REP_LEVELS, TRAINING, TROPHY } from "../src/content/guild";
-import { agentBack, beacons, bright, drill, grow, hillsCall, kindle, mount, spy, train, treePoints } from "../src/rules/lodge";
+import { agentBack, atFire, beacons, bright, callDown, DOWN, drill, grow, hillOf, hillsCall, kindle, mount, nightsOf, places, spy, stayBy, train, treePoints } from "../src/rules/lodge";
 import { promise, settle } from "../src/rules/promises";
 import { answer, isOpen, light } from "../src/rules/story";
 import { canEndDay, endDay, finishBattle, newGame, payroll, send, sitWith, threatPerDay } from "../src/rules/days";
 import { askCost, asks, castEvent, choiceOpen, opener, partyOf, resolveEvent } from "../src/rules/events";
-import { askingPrice, cleanse, saleValue, shopPrice, dismiss, equip, hire, turnHollow, unequip } from "../src/rules/guild";
+import { askingPrice, build, canTemper, cleanse, saleValue, shopPrice, dismiss, equip, hire, turnHollow, unequip } from "../src/rules/guild";
 import { makeAdventurer, BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, ownMods, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
-import { bossQuest, makeItem, makeQuest, partyLimit, raiseHills, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
+import { bossQuest, boxOf, insideEmbers, makeItem, makeQuest, partyLimit, raiseHills, refillBoard, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
 import { deepen, remember } from "../src/rules/guild";
 import { KEEPS } from "../src/content/keeper";
@@ -34,16 +36,17 @@ import { DEEP_LEVELS, PLAIN } from "../src/content/deep";
 import { KNACK_AT, knacksFor, knacksIn } from "../src/content/knacks";
 import { WORK } from "../src/content/items";
 import { takeSpoil } from "../src/rules/guild";
-import { ROLLED_BAD, ROLLED_GOOD, TRAITS } from "../src/content/people";
+import { ROLLED_BAD, ROLLED_GOOD, SKILL_TREE, SKILLS, TRAITS } from "../src/content/people";
 import { known, seenOf } from "../src/rules/deeds";
 import type { EntryId } from "../src/content/entries";
 import { enterBy, waysIn } from "../src/rules/entry";
 import { ITEMS } from "../src/content/items";
-import { STATS, type Game, type Item, type Outcome } from "../src/rules/types";
+import { STATS, type DayReport, type Game, type Item, type Outcome } from "../src/rules/types";
 import { CAST } from "../src/content/cast";
 import { LEADS } from "../src/content/lantern";
 import { HOLD } from "../src/content/goals";
-import { REGION_IDS } from "../src/content/world";
+import { GREAT } from "../src/content/great";
+import { LONG_NIGHT, BOSSES, REGION_IDS, ROOM_IDS, ROOMS } from "../src/content/world";
 import { carrier, wayOf } from "../src/rules/lantern";
 
 /** A guild with every door open and three people in it, as it is a few days in. */
@@ -79,6 +82,498 @@ describe("one of them leads", () => {
   it("and until then they all go for whoever it goes for", () => {
     const b = led("hunt");
     expect(new Set(alive(b, 1).filter((u) => u.intent && !u.intent.tiles).map((u) => u.intent!.to)).size).toBe(1);
+  });
+});
+describe("the lantern", () => {
+  const with1 = (kit: string[], me: number, foe: number) => {
+    const g = fresh();
+    const b = startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1, title: 0, enemies: ["goblin"] }), g.roster));
+    b.tiles.forEach((t) => { t.k = "open"; });
+    const [a, e, l] = [heroes(b)[0], alive(b, 1)[0], b.units.find((u) => u.lantern)!];
+    for (const u of heroes(b)) if (u !== a) { u.hp = 0; u.tile = -1; }
+    [a.tile, e.tile, l.tile] = [me, foe, at(3, 2)];
+    e.kit = kit;
+    plan(b);
+    return { b, a, e, l };
+  };
+  it("is gone for by whoever cannot get to one of yours, and not by whoever can", () => {
+    const far = with1(["bite"], at(0, 4), at(5, 2));
+    const had = far.a.hp;
+    expect([...forecast(far.b).lost]).toEqual([[far.l.id, 1]]);
+    endTurn(far.b);
+    expect([far.l.hp, far.a.hp]).toEqual([2, had]);
+    const near = with1(["bite"], at(4, 1), at(5, 2));
+    endTurn(near.b);
+    expect(near.l.hp).toBe(3);
+    expect(near.a.hp).toBeLessThan(near.a.maxHp);
+  });
+  it("goes out at the third blow, however hard, and takes the embers with it and one more home", () => {
+    const { b, l } = with1(["bite"], at(0, 4), at(4, 2));
+    b.embers = 2;
+    expect(ordersLeft(b)).toBe(2);
+    for (let i = 0; i < 3; i++) { expect(b.out).toBeUndefined(); heroes(b)[0].tile = at(0, 4); endTurn(b); }
+    expect([l.hp, b.out, b.dark, b.over]).toEqual([0, true, true, undefined]);
+    expect(ordersLeft(b)).toBe(0);
+    const g = fresh();
+    g.embers = 2;
+    const q = g.board[0] ?? makeQuest(g, "marsh", "hunt", { level: 1, title: 0 });
+    g.board = [q];
+    send(g, q.id, g.roster.map((x) => x.id));
+    g.pending = [{ t: "battle", questId: q.id }];
+    const c = startBattle(setupFor(g, q, partyOf(g, q)));
+    for (const u of alive(c, 1)) u.hp = 0;
+    Object.assign(c, { over: "win", out: true });
+    finishBattle(g, q.id, c);
+    expect(g.embers).toBe(1);
+    const o = g.pending.find((p) => p.t === "outcome") as { outcome: Outcome };
+    expect([o.outcome.out, o.outcome.grade]).toEqual([true, undefined]);
+  });
+  it("is not brought where there is a door, a ring, or somebody else to look after", () => {
+    const g = fresh();
+    const has = (q: Parameters<typeof setupFor>[1]) => startBattle(setupFor(g, q, g.roster)).units.some((u) => u.lantern);
+    expect([has(makeQuest(g, "marsh", "hunt", { title: 0 })), has(makeQuest(g, "wood", "hunt", { title: 1 })), has(siegeQuest(g))]).toEqual([true, false, false]);
+    delete g.flags["open:lantern"];
+    expect(has(makeQuest(g, "marsh", "hunt", { title: 0 }))).toBe(false);
+  });
+});
+describe("whoever has not taken a step", () => {
+  const field = (kits: string[][], foes: number[], me = at(4, 2)) => {
+    const g = fresh();
+    const b = startBattle({ ...setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1, title: 0, enemies: kits.map(() => "goblin") }), g.roster), lantern: undefined });
+    b.tiles.forEach((t) => { t.k = "open"; delete t.fire; });
+    const a = heroes(b)[0];
+    for (const u of heroes(b)) if (u !== a) { u.hp = 0; u.tile = -1; }
+    a.tile = me;
+    a.hp = a.maxHp = 400;
+    a.mods = {};
+    const es = alive(b, 1);
+    es.forEach((e, i) => { e.tile = foes[i]; e.kit = kits[i]; e.hp = e.maxHp = 200; e.mods = {}; });
+    plan(b);
+    return { b, a, es };
+  };
+  const lost = (es: { hp: number }[]) => es.map((e) => 200 - e.hp);
+  it("strikes back at the first of those who come, once, for what was foretold", () => {
+    const { b, a, es } = field([["bite"], ["bite"]], [at(5, 2), at(3, 2)]);
+    expect(set(b, a)).toBe(true);
+    const told = forecast(b).lost;
+    endTurn(b);
+    expect(lost(es).filter((n) => n > 0)).toHaveLength(1);
+    expect(lost(es)).toEqual(es.map((e) => told.get(e.id) ?? 0));
+  });
+  it("and nobody who has walked does", () => {
+    const { b, a, es } = field([["bite"]], [at(6, 2)]);
+    walk(b, a.id, at(4, 1));
+    expect(set(b, a)).toBe(false);
+    endTurn(b);
+    expect(lost(es)).toEqual([0]);
+  });
+  it("is taken instead by whoever cannot get to the one they want", () => {
+    const { b, a, es } = field([["bite"]], [at(5, 2)], at(0, 0));
+    const other = heroes(b)[1];
+    Object.assign(other, { hp: 300, maxHp: 300, shield: 0, ward: false, tile: at(4, 2), mods: {} });
+    es[0].intent = { move: "bite", to: a.id };
+    endTurn(b);
+    expect([a.hp, other.hp < 300]).toEqual([400, true]);
+  });
+  it("finds the light as it was brought, if they come late", () => {
+    const g = fresh();
+    for (let seed = 1; seed < 12; seed++) {
+      const b = startLate({ ...setupFor(g, makeQuest(g, "marsh", "hunt", { level: 3, title: 0 }), g.roster), seed });
+      if (b.over) continue;
+      expect([b.units.find((u) => u.lantern)!.hp, b.out, b.dark]).toEqual([3, undefined, undefined]);
+    }
+  });
+});
+describe("whom nobody goes to", () => {
+  const report = () => ({ day: 0, wages: 0, tithe: 0, unpaid: false, healed: [], lost: [] }) as DayReport;
+  const later = () => {
+    const g = fresh();
+    g.day = 17;
+    g.bosses = ["grukthak"];
+    g.board = [bossQuest(g, "barrowKing")];
+    return g;
+  };
+  const hunt = (g: Game, ...enemies: string[]) => makeQuest(g, "marsh", "hunt", { title: 0, enemies });
+  it("goes over to the great one, the worst of them, and three find room", () => {
+    const g = later();
+    const [host] = g.board;
+    const was = [...BOSSES.barrowKing.guard];
+    const q = hunt(g, "wolf", "yeti", "goblin");
+    expect(wouldGo(g, q)).toEqual({ enemy: "yeti", to: "barrowKing", room: true });
+    for (const e of ["yeti", "wolf", "ghoul"]) lapse(g, hunt(g, e), report());
+    expect([host.drawn, host.enemies.length]).toEqual([["yeti", "wolf", "ghoul"], 7]);
+    expect(wouldGo(g, hunt(g, "goblin"))!.room).toBe(false);
+    lapse(g, hunt(g, "brute"), report());
+    expect([host.drawn, host.enemies.length]).toEqual([["yeti", "ghoul", "brute"], 7]);
+    expect(BOSSES.barrowKing.guard).toEqual(was);
+  });
+  it("waits for the next one if there is none, and is there when it comes", () => {
+    const g = later();
+    g.board = [];
+    lapse(g, hunt(g, "yeti"), report());
+    expect(g.drawn).toEqual(["yeti"]);
+    expect(bossQuest(g, "lucan").drawn).toBeUndefined();
+    const next = bossQuest(g, "digger");
+    expect([next.drawn, next.enemies.at(-1), g.drawn]).toEqual([["yeti"], "yeti", undefined]);
+  });
+  it("comes to it every third night, as it was said", () => {
+    const g = later();
+    const [host] = g.board;
+    const said = nextDrawn(g, host)!;
+    expect(said.nights).toBe(3);
+    for (let i = 0; i < 3; i++) { expect(host.drawn).toBeUndefined(); g.day++; drawIn(g, report()); }
+    expect(host.drawn).toEqual([said.enemy]);
+  });
+  it("can be left to another house, for more every time", () => {
+    const g = later();
+    g.gold = 9999;
+    const [a, b] = [hunt(g, "yeti"), hunt(g, "yeti")];
+    g.board.push(a, b);
+    b.gold = a.gold;
+    const first = handing(g, a)!;
+    const had = g.rivals[first.to];
+    expect(handOver(g, a.id)).toBe(true);
+    expect([g.gold, g.rivals[first.to] - had, g.board.includes(a)]).toEqual([9999 - first.n, a.rep * 3, false]);
+    expect(handing(g, b)!.n).toBeGreaterThan(first.n);
+    g.gold = 0;
+    expect([handOver(g, b.id), handOver(g, g.board[0].id)]).toEqual([false, false]);
+  });
+  it("and from the fourth month the road takes its share of everybody", () => {
+    expect([cold(night(3, 6)), cold(night(4, 1)), cold(night(13, 1))].map((n) => Math.round(n * 100))).toEqual([0, 4, 22]);
+    const home = (day: number) => {
+      const g = fresh();
+      g.day = day;
+      const q = makeQuest(g, "marsh", "hunt", { level: 1, title: 0, days: 0 });
+      g.board = [q];
+      send(g, q.id, g.roster.map((x) => x.id));
+      g.pending = [{ t: "battle", questId: q.id }];
+      const b = startBattle(setupFor(g, q, partyOf(g, q)));
+      for (const u of alive(b, 1)) u.hp = 0;
+      b.over = "win";
+      finishBattle(g, q.id, b);
+      return g.roster.map((a) => a.wounds / maxHp(a));
+    };
+    expect(Math.max(...home(night(3, 2)))).toBe(0);
+    for (const w of home(night(9, 2))) expect(w).toBeCloseTo(0.14, 1);
+  });
+});
+describe("what somebody left there", () => {
+  const field = () => {
+    const g = fresh();
+    g.bosses = ["grukthak"];
+    const q = makeQuest(g, "marsh", "hunt", { level: 1, title: 0, days: 1, seed: 4, enemies: ["goblin"] });
+    const b = startBattle(setupFor(g, q, g.roster));
+    b.tiles.forEach((t) => { t.k = "open"; delete t.fire; delete t.trap; });
+    const [a, e] = [heroes(b)[0], alive(b, 1)[0]];
+    e.hp = e.maxHp = 500;
+    e.tile = at(8, 0);
+    b.left!.tile = at(6, 4);
+    plan(b);
+    return { g, q, b, a, e };
+  };
+  it("is there from the start, behind them, on open ground", () => {
+    for (let seed = 1; seed < 30; seed++) {
+      const g = fresh();
+      const b = startBattle(setupFor(g, makeQuest(g, "barrows", "hunt", { level: 4, title: 0, seed: seed * 2 }), g.roster));
+      expect([6, 7]).toContain(b.left!.tile % 9);
+      expect(b.tiles[b.left!.tile].k).toBe("open");
+      expect(unitAt(b, b.left!.tile)).toBeUndefined();
+    }
+  });
+  it("goes to whoever stood on it and did nothing else, as foretold", () => {
+    const { b, a } = field();
+    expect(forecast(b).taken).toBeUndefined();
+    a.tile = b.left!.tile;
+    expect(forecast(b).taken).toBe(true);
+    a.did = b.round;
+    expect(forecast(b).taken).toBeUndefined();
+    delete a.did;
+    endTurn(b);
+    expect(b.left!.got).toBe(true);
+  });
+  it("cannot be found after the third round, and is found by whoever wins before that", () => {
+    const { b } = field();
+    for (let i = 0; i < 3; i++) { expect(b.left).toBeDefined(); for (const u of heroes(b)) u.hp = u.maxHp; endTurn(b); }
+    expect(b.left).toBeUndefined();
+    const quick = field();
+    quick.e.hp = 1;
+    quick.a.tile = at(7, 0);
+    use(quick.b, quick.a.id, quick.a.kit[0], quick.e.tile);
+    expect([quick.b.over, quick.b.left!.got]).toEqual(["win", true]);
+  });
+  it("only comes home with a win", () => {
+    for (const [over, more] of [["win", true], ["recalled", false]] as const) {
+      const { g, q, b } = field();
+      g.board = [q];
+      send(g, q.id, g.roster.map((x) => x.id));
+      g.pending = [{ t: "battle", questId: q.id }];
+      Object.assign(b, { over, left: { ...b.left!, what: "chest", got: true } });
+      const had = g.gold;
+      finishBattle(g, q.id, b);
+      const { outcome } = g.pending.find((p) => p.t === "outcome") as { outcome: Outcome };
+      expect(outcome.left).toEqual(more ? { what: "chest", n: boxOf(q) } : undefined);
+      expect(g.gold - had).toBe(outcome.gold + (more ? boxOf(q) : 0));
+    }
+  });
+});
+describe("whoever is heard first", () => {
+  const field = (foe = at(8, 0), mark = at(5, 2)) => {
+    const g = fresh();
+    g.day = 15;
+    const b = startBattle({ ...setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1, title: 0, days: 1, seed: 5, enemies: ["goblin", "goblin", "goblin"] }), g.roster), lantern: undefined, left: undefined });
+    b.tiles.forEach((t) => { t.k = "open"; delete t.fire; delete t.trap; });
+    const [a] = heroes(b);
+    for (const u of heroes(b)) if (u !== a) { u.hp = 0; u.tile = -1; }
+    const [e, ...rest] = alive(b, 1);
+    for (const x of rest) { x.hp = 0; x.tile = -1; }
+    Object.assign(a, { hp: 300, maxHp: 300, tile: at(0, 4), mods: {}, dodge: 0 });
+    Object.assign(e, { hp: 400, maxHp: 400, tile: foe, mods: {}, move: 0 });
+    const [c] = b.coming!;
+    c.tile = mark;
+    plan(b);
+    return { b, a, e, c };
+  };
+  it("is there at the end of the second round, where the snow was moving", () => {
+    const { b, c } = field();
+    expect([b.coming!.length, c.at]).toEqual([1, 2]);
+    endTurn(b);
+    expect(alive(b, 1)).toHaveLength(1);
+    endTurn(b);
+    expect([b.coming!.length, unitAt(b, at(5, 2))?.id]).toEqual([0, c.u.id]);
+  });
+  it("is held back once by whoever stands there, for the blow that was foretold", () => {
+    const { b, a, c } = field();
+    endTurn(b);
+    a.tile = c.tile;
+    const told = forecast(b).lost.get(a.id)!;
+    expect(told).toBeGreaterThan(0);
+    endTurn(b);
+    expect([a.maxHp - a.hp, alive(b, 1).length, b.coming!.length]).toEqual([told, 1, 1]);
+    a.tile = c.tile;
+    endTurn(b);
+    expect([alive(b, 1).length, b.coming!.length]).toEqual([2, 0]);
+    expect(unit(b, c.u.id).tile).not.toBe(a.tile);
+  });
+  it("comes in on whatever has been left there, and that is foretold too", () => {
+    for (const lay of ["pit", "trap", "one of theirs"] as const) {
+      const { b, e, c } = field();
+      endTurn(b);
+      if (lay === "pit") b.tiles[c.tile].k = "pit";
+      else if (lay === "trap") b.tiles[c.tile].trap = true;
+      else e.tile = c.tile;
+      const told = forecast(b).met.get(c.u.id)!;
+      expect(told, lay).toBeGreaterThan(0);
+      endTurn(b);
+      expect(c.u.maxHp - c.u.hp, lay).toBe(told);
+    }
+  });
+  it("only hurries when the others are down, and the fight is not over without them", () => {
+    const { b, e, c } = field();
+    e.hp = 0;
+    endTurn(b);
+    expect([b.over, alive(b, 1).map((u) => u.id)]).toEqual([undefined, [c.u.id]]);
+    c.u.hp = 0;
+    endTurn(b);
+    expect(b.over).toBe("win");
+  });
+  it("does not come to somebody who has gone down", () => {
+    const g = fresh();
+    g.day = 16;
+    const b = startBattle(setupFor(g, bossQuest(g, "barrowKing"), g.roster));
+    expect(b.coming).toEqual([]);
+    const king = alive(b, 1).find((u) => u.boss)!;
+    for (const u of alive(b, 1)) if (u !== king) { u.hp = 0; u.bones = undefined; }
+    king.intent = { move: "raiseDead", to: king.id };
+    endTurn(b);
+    expect(b.coming!.map((c) => [c.by, c.at])).toEqual([[king.id, 2], [king.id, 2]]);
+    king.hp = 0;
+    king.phases = [];
+    endTurn(b);
+    expect([b.over, b.coming]).toEqual(["win", []]);
+  });
+});
+describe("what is tied up out there", () => {
+  it("comes home by half, and an ember's work whole", () => {
+    const home = (tie: (b: Battle) => void) => {
+      const g = fresh();
+      const q = makeQuest(g, "marsh", "hunt", { level: 1, title: 0, days: 1, seed: 4 });
+      g.board = [q];
+      g.day = night(4, 1);
+      send(g, q.id, g.roster.map((x) => x.id));
+      g.pending = [{ t: "battle", questId: q.id }];
+      const b = startBattle(setupFor(g, q, partyOf(g, q)));
+      b.embers = 3;
+      const a = heroes(b).at(-1)!;
+      a.hp = 1;
+      tie(b);
+      const { hp } = a;
+      const soft = bandage(a);
+      b.over = "win";
+      finishBattle(g, q.id, b);
+      const who = g.roster.find((x) => x.id === a.who)!;
+      return { gained: hp - 1, soft, home: 1 - who.wounds / maxHp(who), out: hp / a.maxHp };
+    };
+    const cold4 = cold(night(4, 1));
+    const ember1 = home((b) => { const a = heroes(b).at(-1)!; a.acted = true; ember(b, "mend", a.id); });
+    expect(ember1.soft).toBe(0);
+    expect(ember1.home).toBeCloseTo(ember1.out - cold4, 1);
+    const tied = home((b) => { const a = heroes(b).at(-1)!; a.hp += 30; a.patched = 30; });
+    expect([tied.gained, tied.soft]).toEqual([30, 15]);
+    expect(tied.out - tied.home).toBeGreaterThan(cold4 + 0.1);
+  });
+  it("counts whoever is mended by somebody, and never leaves them with nothing", () => {
+    const g = fresh();
+    const b = fight(g);
+    const a = heroes(b)[0];
+    a.patched = 9999;
+    a.hp = 5;
+    expect(bandage(a)).toBe(4);
+  });
+});
+describe("one thing more to think of", () => {
+  it("is never two, and none where the fight is about something already", () => {
+    const g = fresh();
+    Object.assign(g, { day: 20, embers: 0, potions: 0 });
+    g.staff.braneth = 1;
+    const kinds = new Set<string>();
+    for (let seed = 1; seed < 60; seed++) {
+      const s = setupFor(g, makeQuest(g, "barrows", "hunt", { level: 5, title: 0, seed, enemies: ["skeleton", "wraith", "ghoul"] }), g.roster);
+      expect(!!s.more && !!s.left).toBe(false);
+      kinds.add(s.more ? "more" : s.left ?? "none");
+    }
+    expect([...kinds].sort()).toEqual(["bottle", "chest", "ember", "more"]);
+    const goal = setupFor(g, makeQuest(g, "wood", "hunt", { title: 0 }), g.roster);
+    expect([goal.more, goal.left]).toEqual([undefined, undefined]);
+  });
+});
+describe("what a great one does to everybody", () => {
+  const wound = () => {
+    const g = fresh();
+    g.day = 20;
+    const b = startBattle(setupFor(g, bossQuest(g, "barrowKing"), g.roster));
+    b.tiles.forEach((t) => { t.k = "open"; delete t.fire; });
+    const e = alive(b, 1).find((u) => u.boss)!;
+    for (const u of alive(b, 1)) if (u !== e) { u.hp = 0; u.tile = -1; }
+    b.units.find((u) => u.lantern)!.tile = at(4, 2);
+    e.tile = at(8, 2);
+    heroes(b).forEach((u, i) => { u.tile = at(1 + (i >> 2), i % 4); u.hp = u.maxHp = 900; u.kit = ["strike"]; });
+    b.round = 2;
+    plan(b);
+    return { b, e };
+  };
+  it("is said a round before, with fewer places than people, and lands on whoever is in none of them", () => {
+    const { b, e } = wound();
+    const safe = [...e.great!.safe];
+    expect(safe.length).toBe(Math.max(1, heroes(b).length - 2));
+    expect(e.intent?.tiles).toBeUndefined();
+    endTurn(b);
+    expect(e.great!.safe).toEqual(safe);
+    expect(e.intent!.move).toBe(GREAT.barrowKing.move);
+    const [a, ...rest] = heroes(b);
+    for (const u of rest) if (safe.includes(u.tile)) u.tile = at(3, 3);
+    a.tile = safe[0];
+    const said = forecast(b);
+    expect([said.lost.has(a.id), rest.every((u) => said.lost.has(u.id))]).toEqual([false, true]);
+    const struck = endTurn(b).flatMap((x) => (x.k === "hit" && x.from === e.id && rest.some((u) => u.id === x.to) ? [[x.to, x.n]] : []));
+    expect(struck).toEqual(rest.map((u) => [u.id, said.lost.get(u.id)]).sort((p, q) => rest.find((u) => u.id === p[0])!.tile - rest.find((u) => u.id === q[0])!.tile));
+    expect(e.great).toBeUndefined();
+  });
+  it("never comes if it is hurt badly enough first, and waits a round if it is stunned", () => {
+    const { b, e } = wound();
+    endTurn(b);
+    const [a] = heroes(b);
+    a.tile = at(xOf(e.tile) - 1, 2);
+    if (unitAt(b, e.tile) !== e) throw new Error("somebody is in the way");
+    const late = structuredClone(b);
+    e.great!.left = 1;
+    expect(use(b, a.id, "strike", e.tile).some((x) => x.k === "broken" && !x.late)).toBe(true);
+    expect([e.great, e.intent]).toEqual([undefined, undefined]);
+    const x = unit(late, e.id);
+    x.intent = undefined;
+    x.st.stun = 1;
+    const at0 = x.great!.at;
+    endTurn(late);
+    expect([x.great!.at, x.intent!.move]).toEqual([at0 + 1, GREAT.barrowKing.move]);
+  });
+});
+describe("what somebody can choose to become", () => {
+  it("is never nothing: every skill changes something in a seasoned fighter", () => {
+    const g = fresh();
+    for (const cls of ["warrior", "mage", "cleric", "rogue"] as const) for (const two of SKILL_TREE[cls]) for (const k of two) {
+      const a = makeAdventurer(g, { cls, level: 12 });
+      Object.assign(a.stats, { dex: 40 });
+      a.skills = [];
+      a.gear = { armor: makeItem(g, "rare", { base: Object.keys(ITEMS).find((i) => ITEMS[i].slot === "armor" && ITEMS[i].classes?.includes(cls))!, tier: 4 }) };
+      const before = partyMods(a, [a], g);
+      a.skills = [k];
+      const after = partyMods(a, [a], g);
+      const only = Object.keys(SKILLS[k]).filter((m) => !["armor", "dodge"].includes(m));
+      expect([derive(a, after), only.map((m) => after[m as "armor"])], k).not.toEqual([derive(a, before), only.map((m) => before[m as "armor"])]);
+    }
+  });
+  it("does in a fight what it says", () => {
+    const g = fresh();
+    const b = startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1, title: 0, enemies: ["goblin"] }), g.roster));
+    b.tiles.forEach((t) => { t.k = "open"; delete t.fire; });
+    const [a, e] = [heroes(b)[0], alive(b, 1)[0]];
+    [a.tile, e.tile] = [at(2, 0), at(8, 4)];
+    for (const u of heroes(b).slice(1)) u.tile = at(0, u.id % 5);
+    const still = worth(b, e, a, "bite", 10).n;
+    a.mods = { ...a.mods, nimble: 25, quick: 1 };
+    expect(worth(b, e, a, "bite", 10).n).toBe(still);
+    b.left = { what: "chest", tile: at(3, 0), till: 3 };
+    const out = walk(b, a.id, at(3, 0));
+    expect([out.some((x) => x.k === "taken"), b.left.got, a.acted]).toEqual([true, true, false]);
+    expect(worth(b, e, a, "bite", 10).n).toBeCloseTo(still * 0.75, -0.5);
+  });
+});
+describe("the last step of a room", () => {
+  const house = (day = 40) => {
+    const g = fresh();
+    for (const d of DOORS) g.flags[`open:${d}`] = 1;
+    Object.assign(g, { day, gold: 20000 });
+    for (const r of ROOM_IDS) g.rooms[r] = 2;
+    return g;
+  };
+  it("is one of two, and can be turned round for half of what it cost", () => {
+    const g = house();
+    expect(build(g, "beds", 1)).toBe(true);
+    expect([chilled(g), tended(g)]).toEqual([cold(40) / 2, 0.5]);
+    const had = g.gold;
+    expect(turn(g, "beds", 1)).toBe(false);
+    expect(turn(g, "beds", 0)).toBe(true);
+    expect(had - g.gold).toBe(ROOMS.beds.costs[2] / 2);
+    expect([chilled(g), tended(g)]).toEqual([cold(40), 1]);
+  });
+  it("costs nothing to choose in a house that was finished before there was a choice", () => {
+    const g = house();
+    g.rooms.hearth = 3;
+    const had = g.gold;
+    expect(turn(g, "hearth", 1)).toBe(true);
+    expect(g.gold).toBe(had);
+    const b = startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { title: 0 }), g.roster));
+    expect(ordersLeft(b)).toBe(g.embers + 1);
+  });
+  it("does what it says in every room", () => {
+    const g = house();
+    build(g, "yard", 0);
+    build(g, "forge", 0);
+    const item = makeItem(g, "rare", { tier: 4 });
+    expect([places(g), nightsOf(g), canTemper(g, item)]).toEqual([5, 4, true]);
+    turn(g, "yard", 1);
+    turn(g, "forge", 1);
+    expect([places(g), nightsOf(g), canTemper(g, item)]).toEqual([3, 2, false]);
+    expect((partyMods(g.roster[0], g.roster, g).armor ?? 0) - (partyMods(g.roster[0], g.roster, { ...g, third: {} }).armor ?? 0)).toBe(6);
+    build(g, "bar", 1);
+    const three = others(g).slice(0, 3);
+    while (three.length < 3) { const a = makeAdventurer(g, { level: 3 }); g.roster.push(a); three.push(a); }
+    expect(three.map((a) => sitWith(g, a.id))).toEqual([true, true, false]);
+    g.bosses = ["grukthak"];
+    const q = bossQuest(g, "barrowKing");
+    g.board = [q];
+    expect(nextDrawn(g, q)).toBeDefined();
+    build(g, "tower", 1);
+    expect(nextDrawn(g, q)).toBeUndefined();
   });
 });
 describe("a debt", () => {
@@ -530,7 +1025,7 @@ describe("days", () => {
     const before = g.gold;
     finishBattle(g, q.id, finish(startBattle(setupFor(g, q, partyOf(g, q)))));
     const out = g.pending[0];
-    const paid = out.t === "outcome" ? out.outcome.gold : 0;
+    const paid = out.t === "outcome" ? out.outcome.gold + (out.outcome.left?.what === "chest" ? out.outcome.left.n : 0) : 0;
     expect(paid).toBeGreaterThanOrEqual(100);
     expect(g.gold).toBe(before + paid);
     expect(g.roster.every((a) => !a.questId)).toBe(true);
@@ -817,6 +1312,65 @@ describe("the rules of the house", () => {
     expect(siegeStrength(g)).toBeLessThan(before);
     for (const r of REGION_IDS) for (let i = 0; i < 3; i++) kindle(g, r);
     expect([beacons(g), hillsCall(g)]).toEqual([BEACONS.all, false]);
+  });
+  it("lets one of those who lit a hill stay by it, and has them nowhere else until the end", () => {
+    const g = fresh();
+    g.day = night(12, 2);
+    g.pending = [];
+    kindle(g, "wood");
+    const [k, a, b] = g.roster;
+    const alone = siegeStrength(g);
+    const ask = () => g.pending.unshift({ t: "fire", region: "wood", hill: 0, who: [a.id] });
+    ask();
+    expect([stayBy(g, k.id), stayBy(g, b.id), g.pending.length]).toEqual([false, false, 1]);
+    expect([stayBy(g), g.pending.length, atFire(a)]).toEqual([true, 0, false]);
+    ask();
+    a.xp = LEVEL_XP[9];
+    a.loyalty = 90;
+    a.wounds = 5;
+    expect([stayBy(g, a.id), hillOf(a)]).toEqual([true, { region: "wood", hill: 0 }]);
+    // It reaches as far as whoever sits there has come.
+    expect(siegeStrength(g)).toBeCloseTo((alone * (1 - 10 * BEACONS.weakens)) / (1 - BEACONS.alone * BEACONS.weakens));
+    const inside = insideEmbers(g, 1);
+    // Nor do they ask for anything.
+    const paid = payroll(g);
+    a.questId = undefined;
+    expect(payroll(g)).toBeGreaterThan(paid);
+    a.questId = "fire:wood:0";
+    g.day = LONG_NIGHT - 1;
+    expect(endDay(g)).toBe(true);
+    expect([atFire(a), a.loyalty, a.wounds, insideEmbers(g, 1)]).toEqual([true, 90, 5, inside]);
+    const s = setupFor(g, g.board.find((q) => q.kind === "siege")!, [k, b]);
+    expect(s.reserve!.some((x) => x.id === a.id)).toBe(false);
+    // Nobody is cold on the way to where somebody has a fire.
+    expect([chilled(g, night(12, 2), "wood"), chilled(g, night(12, 2), "pass") > 0]).toEqual([0, true]);
+    // By then it is too late to walk.
+    expect(callDown(g, a.id)).toBe(false);
+  });
+  it("finds something smaller for a house that has fallen behind, one at a time", () => {
+    const smaller = (xp: number) => {
+      const g = fresh();
+      g.day = 30;
+      g.board = [];
+      for (const a of g.roster) a.xp = xp;
+      for (let i = 0; i < 4; i++) refillBoard(g);
+      return g.board.filter((q) => q.kind === "hunt" && q.level <= 6).length;
+    };
+    expect([smaller(LEVEL_XP[4]), smaller(LEVEL_XP[8])]).toEqual([1, 0]);
+  });
+  it("gets them home a night after they are called, and leaves the fire to itself", () => {
+    const g = fresh();
+    g.day = night(11, 2);
+    g.pending = [];
+    kindle(g, "wood");
+    const a = g.roster[1];
+    const alone = siegeStrength(g);
+    a.xp = LEVEL_XP[9];
+    a.questId = "fire:wood:0";
+    expect([callDown(g, a.id), callDown(g, a.id), a.questId]).toEqual([true, false, DOWN]);
+    expect(siegeStrength(g)).toBeCloseTo(alone);
+    endDay(g);
+    expect(a.questId).toBeUndefined();
   });
   it("lets the yard teach only so much to somebody who has not been anywhere", () => {
     const g = fresh();

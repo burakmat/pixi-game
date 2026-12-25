@@ -39,7 +39,7 @@ export const agent = {
   over: "Has worn the colours of {rival} until last week, and has cut the badge off with a kitchen knife. You can see where it was. \"I would like to be asked nothing about it,\" they say, \"and to start tomorrow.\"",
 };
 export const ui = {
-  doing: { idle: "At home", out: "Away", rest: "Mending", train: "In the yard" },
+  doing: { idle: "At home", out: "Away", rest: "Mending", train: "In the yard", fire: "On a hill, by the fire", down: "On the way down from the hill" },
   standing: ["Has had enough", "Restless", "Content", "Devoted"],
   standingTip: ["Will not go out for you, and asks for 15% more.", "Asks for 15% more than was agreed.", "Works for what was agreed.", "Asks for 10% less than was agreed."],
   enough: "No more than three of each level's five may go into one thing.",
@@ -63,7 +63,14 @@ export const drink = ["Bottle", "Gives one of yours {n}% of their health back an
 export const door = ["The guild itself", "In the hall, press R. Every level gives you something to choose, and what you have won hangs over the fire."];
 export const beacons = {
   title: "Fires on the hills", lit: "{n} of twelve lit",
-  tip: "Twelve hills from the Vale down to Harl, two to a country. Send people to stand on one until the fire has caught. When both are lit, nothing more creeps into that country, and it can be seen again when you fight there. Whatever comes on the last night has to come past every one of them first.",
+  tip: "Twelve hills from the Vale down to Harl, two to a country. Send people to stand on one until the fire has caught. When both are lit, nothing more creeps into that country, and it can be seen again when you fight there. Whatever comes on the last night has to come past every one of them first, and past whoever is sitting there.",
+  ask: "Once it has caught, one of those who went can stay with it.",
+  sitTitle: "Somebody has to sit with it",
+  sitText: "It has caught. Left to itself it will be down to embers before the year is out. Whoever stays beside it goes nowhere else from now on, and will not be at the door on the last night. They will not take any pay for it. Their bed is kept.",
+  warms: "And for as long as somebody is up here, the cold takes nothing from anyone who goes to {region}.", warm: "Where somebody is sitting, the cold takes nothing from anyone who goes to that country.", road: "One of yours is by a fire there. The road to it is not cold.",
+  more: "+{n}%", left: "{n} of you can still go anywhere.", nobody: "Nobody. We need them all",
+  worth: "The fires take {n}% off whatever comes on the last night.", worthTip: "A fire counts for as much as the level of whoever sits by it. With nobody there it counts as level 3.",
+  call: "Call them down", callSure: "Sure? Nobody goes up again", callTip: "They are home by tomorrow. The fire is left to itself, and nobody goes up to it again.",
 };
 
 export const guildEvents: Record<string, Scene> = {
@@ -185,6 +192,7 @@ export const became = {
   alone: ["It was to have been {other} who lived. {name} has not asked anybody why it was not.", "It had been said that it would be both. {name} has not brought it up."],
   both: ["When the first snow comes, {name} and {other} are at the same table. Neither of them has ever written to say so.", "Ask for {name}, and people send you to {other}'s door.", "{name} and {other} took two houses side by side. One of them has never had a fire lit in it."],
   left: "Nobody sits on one side of {name}. People find that out, and move.",
+  fire: "Saw it go past that night, from {hill}, and put more wood on.",
   raised: "Got up once, and has never been able to say what it was like to lie there.",
   unsettled: "There was something that {name} had meant to settle that winter. Nobody went with them.",
   handed: "Can do one thing in a fight that nobody else does. Asked who taught it, {name} has to think.",

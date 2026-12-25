@@ -9,6 +9,7 @@ import { isKeeperLook, unpackFace } from "../pixel/face";
 import type { MoodId } from "../content/promises";
 import { PLEAS } from "../content/pleas";
 import { chance, int, pick, weighted } from "./rng";
+import { third } from "./rooms";
 import { CLASSES, RACES, STATS, type Adventurer, type ClassId, type Game, type Item, type ModKey, type Mods, type RaceId, type StatKey, type Stats } from "./types";
 
 /** You are in the book like everybody else, under this. */
@@ -131,10 +132,11 @@ export function moodMods(id: MoodId, a: Adventurer, party: Adventurer[]): Mods {
 }
 
 /** Everything that applies to one member of a party. */
-export function partyMods(a: Adventurer, party: Adventurer[], g: Pick<Game, "hung" | "bonds" | "mood" | "trophies" | "tree">, boss = false): Mods {
+export function partyMods(a: Adventurer, party: Adventurer[], g: Pick<Game, "hung" | "bonds" | "mood" | "trophies" | "tree"> & Partial<Pick<Game, "rooms" | "third">>, boss = false): Mods {
   const out = ownMods(a);
   // Everybody has walked past what is over the fire.
   for (const t of g.trophies ?? []) addMods(out, TROPHY[t].mods, g.tree?.includes("glory") ? NODE.glory : 1);
+  if (third(g, "forge", 1)) addMods(out, { armor: 6 });
   if (g.mood) addMods(out, moodMods(g.mood.id, a, party));
   for (const b of g.hung) if (bannerActive(BANNERS[b].cond, party, g.bonds, boss)) addMods(out, BANNERS[b].mods);
   for (const other of party) {
@@ -163,6 +165,8 @@ export interface Derived {
   dodge: number;
 }
 
+/** The first forty count in full, and after that every other one: enough is enough, and more is still more. */
+export const bend = (n: number) => Math.min(75, Math.round(n <= 40 ? n : 40 + (n - 40) / 2));
 export function derive(a: Adventurer, mods: Mods = ownMods(a)): Derived {
   const c = CLASS[a.cls];
   const s = totalStats(a, mods);
@@ -172,8 +176,8 @@ export function derive(a: Adventurer, mods: Mods = ownMods(a)): Derived {
     atk: Math.max(1, Math.round((3 + s[c.main] * 0.62 + s[c.second] * 0.15) * (1 + (mods.dmgPct ?? 0) / 100))),
     move: Math.max(1, c.move + (mods.move ?? 0)),
     flank: Math.round(c.flank + s.dex * 0.8 + (mods.crit ?? 0) * 1.5 + (mods.critDmg ?? 0)),
-    armor: Math.min(60, Math.round(c.armor + (mods.armor ?? 0))),
-    dodge: Math.min(60, Math.round(c.dodge + s.dex * 0.6 + (mods.dodge ?? 0))),
+    armor: bend(c.armor + (mods.armor ?? 0)),
+    dodge: bend(c.dodge + s.dex * 0.6 + (mods.dodge ?? 0)),
   };
 }
 

@@ -6,6 +6,7 @@ import { ORIGINS, packFace, unpackFace, type FaceBits, type OriginId } from "../
 import type { BattleSetup } from "./battle";
 import { growing, kitOf } from "./kit";
 import { log } from "./log";
+import { third } from "./rooms";
 import { addBond, autoSpend, BLACK_LEG, growStats, isKeeper, KEEPER, LEVEL_XP, openSkillTier, POINTS_PER_LEVEL, warm } from "./people";
 import type { Adventurer, Game, Quest, RaceId } from "./types";
 
@@ -91,12 +92,13 @@ const SHARED = new Set(Object.values(KITS).flat().filter((k, _, all) => all.filt
 /** Everybody has something only they can do. The last of a kit is who they are, and cannot be shown. The one before it can. */
 export const lessonOf = (g: Game, a: Adventurer): string | undefined =>
   a.cast ? KITS[a.cast].slice(0, -1).filter((k) => !SHARED.has(k) && !ORIGIN_KIT[originOf(g)].kit.includes(k)).at(-1) : undefined;
-export const canSit = (g: Game, a: Adventurer) => !isKeeper(a) && !a.questId && !keeperOf(g).questId && g.flags.sat !== g.day;
-/** One evening, one person. */
+export const canSit = (g: Game, a: Adventurer) => !isKeeper(a) && !a.questId && !keeperOf(g).questId && (g.flags.sat !== g.day || (third(g, "bar", 1) && g.flags.sat2 !== g.day && a.evening !== g.day));
+/** One evening, one person. With a second chair, two. */
 export function sit(g: Game, id: string): boolean {
   const a = g.roster.find((x) => x.id === id);
   if (!a || !canSit(g, a)) return false;
-  g.flags.sat = g.day;
+  g.flags[g.flags.sat === g.day ? "sat2" : "sat"] = g.day;
+  a.evening = g.day;
   warm(a, 12);
   a.sat = true;
   a.corruption = Math.max(0, a.corruption - 3);

@@ -1,18 +1,21 @@
 import { AFFIXES, BANNERS, ITEMS, RARITY } from "../content/items";
 import { CAST } from "../content/cast";
 import { BOSSES, ENEMIES, LAST, LONG_NIGHT, REGIONS, REGION_IDS } from "../content/world";
-import type { BattleSetup } from "./battle";
+import type { BattleSetup, Left } from "./battle";
 import { goalOf, HOLD, LEADS, type Lead } from "../content/goals";
-import { BEACONS, monthOf, night, NODE } from "../content/guild";
+import { BEACONS, monthOf, night, NODE, POTION } from "../content/guild";
+import { emberMax } from "./guild";
 import { companion, household, keeperOf, seasoned } from "./keeper";
-import { beacons, bright, has, hillsLit, known } from "./lodge";
+import { atFire, beacons, bright, glow, has, hillsLit, known } from "./lodge";
 import { bondOf, BOND_FRIEND, isKeeper, KEEPER, levelOf } from "./people";
 import { heardOf } from "./heard";
 import { grown, takeIn, withThem } from "./passed";
 import { chance, int, next, pick, weighted } from "./rng";
+import { third } from "./rooms";
 import { flame, isOpen, mayCall } from "./story";
 import { veterans } from "./company";
 import { cameBack } from "./pleas";
+import { gathered } from "./drawn";
 import { ringTeam, sponsorFor, standsBy } from "./outside";
 import { POWER_IDS } from "../content/powers";
 import type { Adventurer, Debt, Game, Item, Quest, QuestKind, Rarity, RegionId } from "./types";
@@ -94,9 +97,10 @@ export function makeQuest(g: Game, region: RegionId, kind: QuestKind = "hunt", o
     gold: Math.round(((84 + Math.min(level, 10) * 17 + Math.max(0, level - 10) * 7) * (0.75 + far * 0.3) * hard * (has(g, "maps") ? 1 + NODE.maps.gold / 100 : 1) * (0.9 + next(g) * 0.25)) / 5) * 5,
     xp: Math.round(40 + level * 17),
     rep: 5 + Math.round(level * 1.6),
-    expires: g.day + int(g, 3, 6),
+    expires: g.day + int(g, 3, 6) + (kind === "hunt" && third(g, "tower", 0) ? 3 : 0),
     seed: int(g, 1, 2 ** 30),
     party: [],
+    posted: g.day,
     ...over,
   };
   if (kind === "hunt" && monthOf(g.day) >= HEAVY) for (const k of ["gold", "xp", "rep"] as const) q[k] = Math.round(q[k] * WEIGHT);
@@ -173,11 +177,17 @@ export function refillBoard(g: Game) {
   // There is always something a fresh or battered party could try.
   if ((g.day <= 7 || !plain().length) && !plain().some((q) => q.level <= dayLevel(g.day)) && open.length)
     g.board.push(makeQuest(g, open[0], "hunt", { level: Math.max(1, Math.floor(dayLevel(g.day)) - 1) }));
+  // The notices go by the time of year. For a house that has fallen behind it Kirel finds something smaller, one at a time, or nobody there would go out again.
+  const best = g.roster.map(levelOf).sort((a, b) => b - a).slice(0, 4);
+  const reach = best.reduce((n, l) => n + l, 0) / best.length;
+  if (g.day > 7 && open.length && dayLevel(g.day) - reach >= BEHIND && !g.board.some((q) => q.kind === "hunt" && q.level <= reach + 1)) g.board.push(makeQuest(g, open[0], "hunt", { level: Math.round(reach), days: 1 }));
 }
+/** So many levels under what the time of year asks for is behind. */
+const BEHIND = 3;
 
 export function bossQuest(g: Game, boss: string): Quest {
   const b = BOSSES[boss];
-  return takeIn(g, makeQuest(g, b.region, "boss", { boss, level: b.level, enemies: ENEMIES[boss] ? [boss, ...b.guard] : b.guard, gold: b.gold, xp: 120 + b.level * 38, rep: 30 + b.level * 2, loot: BOSSES[boss].legendary ? "legendary" : "rare", days: 1, expires: 999 }));
+  return gathered(g, takeIn(g, makeQuest(g, b.region, "boss", { boss, level: b.level, enemies: ENEMIES[boss] ? [boss, ...b.guard] : [...b.guard], gold: b.gold, xp: 120 + b.level * 38, rep: 30 + b.level * 2, loot: BOSSES[boss].legendary ? "legendary" : "rare", days: 1, expires: 999 })));
 }
 /** Yours again, and the three who were with you, a good deal stronger than they were that night. */
 export const fourFaces = (g: Game, level: number): Adventurer[] => {
@@ -229,13 +239,22 @@ export function siegeQuest(g: Game): Quest {
 }
 
 export const lostRegions = (g: Game) => REGION_IDS.filter((r) => g.regions[r].lost);
-/** How strong the Long Night is, 1 being neither helped nor hurt by what you did. */
-export const siegeStrength = (g: Game) => 1.5 + lostRegions(g).length * 0.05 - g.bosses.length * 0.03 + flame(g) * 0.02 - (g.flags.answered ? 0.08 : 0) - POWER_IDS.filter((p) => standsBy(g, p)).length * 0.04 - beacons(g) * BEACONS.weakens;
+/** How strong the Long Night is, 1 being neither helped nor hurt by what you did. Above `WORN` the year weighs a third of what it does below it, or a bad autumn would have settled it. */
+export const siegeStrength = (g: Game) => {
+  const year = 1.5 + lostRegions(g).length * 0.05 - g.bosses.length * 0.03 + flame(g) * 0.02 - (g.flags.answered ? 0.08 : 0) - POWER_IDS.filter((p) => standsBy(g, p)).length * 0.04;
+  return (year > WORN ? WORN + (year - WORN) * 0.3 : year) * (1 - dimmed(g) / 100);
+};
+const WORN = 1.05;
+/** How much of whatever comes the fires hold off, in every hundred, and how much it would be with `level` beside one that has nobody. */
+export const dimmed = (g: Game, level: number = BEACONS.alone) => (glow(g) + level - BEACONS.alone) * BEACONS.weakens * 100;
+
+/** How much more there is of whatever comes on the last night than of its kind anywhere else. */
+const LONG = 1.2;
 
 export const DIFFICULTY = {
-  gentle: { tougher: 0.93, death: 18, gold: 1.15 },
-  true: { tougher: 1.1, death: 35, gold: 1.08 },
-  grim: { tougher: 1.28, death: 55, gold: 0.92 },
+  gentle: { tougher: 0.89, death: 18, gold: 1.15 },
+  true: { tougher: 1.05, death: 35, gold: 1.08 },
+  grim: { tougher: 1.23, death: 55, gold: 0.92 },
 } as const;
 
 /** How many of the dead there is room for along the fence. */
@@ -244,7 +263,7 @@ const GHOSTS = 8;
 const DOOR = { raid: 45, siege: 190 };
 
 /** Whoever stays inside on the last night keeps the fire up: one more ember for every two of them. */
-export const insideEmbers = (g: Game, out: number) => Math.floor(Math.max(0, g.roster.length - out) / 2);
+export const insideEmbers = (g: Game, out: number) => Math.floor(Math.max(0, g.roster.filter((a) => !atFire(a)).length - out) / 2);
 
 /** From this month on, whoever runs leaves somebody behind to hold the road. */
 const TOLL = 3;
@@ -253,11 +272,20 @@ const STARLESS = STARS.from;
 /** All of them but one of these. If there was none, whoever was last stays at home. */
 export const without = (list: string[], e: string) => { const i = list.indexOf(e); return list.filter((_, k) => k !== (i < 0 ? list.length - 1 : i)); };
 
+/** From this month on, one more of them is on the way when a fight begins. */
+const HEARD_FROM = 3;
 /** From these months on: one of them leads, and there are fewer of them. */
 const LED = 4;
 const FEWER = 7;
 /** What the one in front has told the others. One thing at a time: not where the fight is about something else already. */
 export const leadOf = (g: Game, q: Quest): Lead | undefined => (["hunt", "tale"].includes(q.kind) && !goalOf(q) && !q.guest && monthOf(g.day) >= LED ? LEADS[q.seed % LEADS.length] : undefined);
+/** Somebody was there before yours, and did not come home. Money as often as not, and never what you have no room for. */
+function leftAt(g: Game, q: Quest): Left {
+  const what = (["chest", "bottle", "chest", "ember"] as const)[(q.seed >> 1) % 4];
+  return (what === "bottle" && (!g.staff.braneth || (g.potions ?? 0) >= POTION.most)) || (what === "ember" && g.embers >= emberMax(g)) ? "chest" : what;
+}
+/** What there is in the box. */
+export const boxOf = (q: Pick<Quest, "gold">) => Math.max(30, Math.round(q.gold / 15) * 5);
 /** The same setup feeds the real fight and the odds shown before you commit. */
 export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   const base: BattleSetup = {
@@ -284,6 +312,13 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   }
   if (goal?.k === "mark") Object.assign(base, { enemies: [goal.enemy, ...without(q.enemies, goal.enemy)], mark: 0 });
   if (goal?.k === "keep") base.keep = goal.what;
+  // Nobody goes out without a light, once there is one. If they have somebody to look after already, it stays in the cart.
+  else if (field && isOpen(g, "lantern")) base.lantern = true;
+  // One thing more to think of, and never two: something was left there, or somebody has heard it. Where the fight is about something else already, neither.
+  if (field && !goal && !q.boss && !q.hollowId && !q.guest) {
+    if (q.seed % 2 && monthOf(g.day) >= HEARD_FROM && q.enemies.length > 2) base.more = true;
+    else if (isOpen(g, "left")) base.left = leftAt(g, q);
+  }
   base.lead = leadOf(g, q);
   if (q.owed) base.roused = party.filter((a) => bondOf(g, a.id, q.owed!.who) >= BOND_FRIEND).map((a) => a.id);
   if (field && monthOf(g.day) >= TOLL) base.toll = true;
@@ -294,17 +329,17 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   }
   if (mayCall(g) && field && party.some(isKeeper)) base.voice = true;
   if (q.kind === "siege") {
-    base.tougher = DIFFICULTY[g.difficulty].tougher * siegeStrength(g);
+    base.tougher = DIFFICULTY[g.difficulty].tougher * siegeStrength(g) * LONG;
     base.noRecall = true;
     base.door = Math.round(DOOR.siege + g.rooms.tower * 20);
     base.guild = { ...g, embers: g.embers + insideEmbers(g, party.length) };
     // The old party comes out first. It is what they are for. And then whoever saw it from where they went.
     const best = Math.max(1, ...g.roster.map(levelOf));
-    base.reserve = [...veterans(g), ...cameBack(g).map((a) => grown(a, best, "home")), ...g.roster.filter((a) => !party.includes(a))];
+    base.reserve = [...veterans(g), ...cameBack(g).map((a) => grown(a, best, "home")), ...g.roster.filter((a) => !party.includes(a) && !atFire(a))];
     // Whoever you lost and never laid to rest comes with it.
     base.hollows = g.hollows.slice(0, 1);
     base.later = [
-      { enemies: ["raider", "yeti", "frostWitch", "boneArcher"], hollows: g.hollows.slice(1, 2) },
+      { enemies: ["raider", "yeti", "frostWitch", "boneArcher", ...(g.drawn ?? [])], hollows: g.hollows.slice(1, 2) },
       { enemies: [LAST, "gazer", "hollow"], hollows: g.hollows.slice(2, 3) },
     ];
     // And then there is you.

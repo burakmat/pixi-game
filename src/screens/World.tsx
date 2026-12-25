@@ -2,13 +2,15 @@ import { COMPANY } from "../content/company";
 import { FAVOR, POWER_IDS, POWERS, PRIZES, RING, RIVALS, type RivalId } from "../content/powers";
 import { BOSSES, LONG_NIGHT } from "../content/world";
 import { set, useStore } from "../game/store";
-import { raw, t } from "../locale";
+import { low, raw, t } from "../locale";
 import { isCold, ladder, nextRing, prizeIn, yourPlace } from "../rules/outside";
 import type { Game } from "../rules/types";
 import { play } from "../audio/audio";
 import { act } from "../game/store";
 import { AGENT, BEACONS } from "../content/guild";
-import { agentCost, agentIn, beacons, known, spy } from "../rules/lodge";
+import { agentCost, agentIn, atFire, beacons, hillOf, known, spy } from "../rules/lodge";
+import { levelOf } from "../rules/people";
+import { dimmed } from "../rules/quests";
 import { rankOf } from "../rules/company";
 import { isOpen } from "../rules/story";
 import { Icon, Panel, Portrait, Tip, useKeys } from "./ui";
@@ -31,11 +33,13 @@ export function World() {
 /** Once the stars begin to go: a fire on every hill that somebody has stood on. */
 function Hills({ g }: { g: Game }) {
   const lit = beacons(g);
+  const sat = g.roster.filter(atFire);
   return (
     <div className="relight">
       <Tip content={<><b>{t("beacons.title")}</b><span className="line">{t("beacons.tip")}</span></>}>
         <span className="hills" tabIndex={0} role="img" aria-label={t("beacons.lit", { n: lit })}>{Array.from({ length: BEACONS.all }, (_, i) => <i key={i} className={i < lit ? "on" : ""} />)}<small>{t("beacons.lit", { n: lit })}</small></span>
       </Tip>
+      {lit > 0 && <Tip content={<>{t("beacons.worthTip")} {t("beacons.warm")}{sat.map((a) => { const { region, hill } = hillOf(a); return <span key={a.id} className="line"><b>{a.name}</b>, {low(t("ui.lv", { n: levelOf(a) }))}: {low(t(`hills.${region}.${hill}.0`))}</span>; })}</>}><span tabIndex={0}>{t("beacons.worth", { n: Math.round(dimmed(g)) })}</span></Tip>}
     </div>
   );
 }

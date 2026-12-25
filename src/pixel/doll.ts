@@ -22,7 +22,7 @@ export type { Figure } from "./dress";
 /** What somebody has on. The same clothes for the figure and for the portrait. */
 export const outfitOf = (l: Look): Outfit => (l.origin ? KEEPER_DRESS[l.origin](l) : l.who ? (CAST_DRESS[l.who] ?? COMPANY_DRESS[l.who])(l) : stranger(l));
 
-const TIER_METAL = ["#7c6858", "#7c6858", "#949ea8", "#bcc6ce", "#dccf9c"];
+const TIER_METAL = ["#7c6858", "#7c6858", "#949ea8", "#bcc6ce", "#dccf9c", "#e8a468"];
 export function adventurerFigure(a: { look: number; race: RaceId; cls: ClassId; gear?: { weapon?: { base: string; tier: number; rarity: string } } }, turned = false): Figure {
   const l = lookOf(a);
   const o = outfitOf(l);

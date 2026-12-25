@@ -2,7 +2,8 @@ import { useState } from "react";
 import { play } from "../audio/audio";
 import { BOSSES, LONG_NIGHT } from "../content/world";
 import { kindle, set, sleep, useStore, type Panel as PanelId } from "../game/store";
-import { low, t } from "../locale";
+import { amid, low, t } from "../locale";
+import { cold } from "../rules/drawn";
 import { canEndDay, payroll, TITHE_EVERY, UNPAID_LIMIT } from "../rules/days";
 import { emberMax, guildLevel, REP_LEVELS, rosterCap } from "../rules/guild";
 import { dayOfMonth, monthOf, POTION } from "../content/guild";
@@ -182,7 +183,8 @@ function Dawn() {
       {(d.lent || d.unpaid || g.day <= 6) && <span className={d.unpaid ? "bad" : ""}>{d.lent ? t("ui.lent") : d.unpaid ? t("ui.unpaid", { left: UNPAID_LIMIT - g.unpaid }) : t("ui.paid", { n: d.wages })}</span>}
       {d.tithe > 0 && <span className="good">{t("ui.tithed", { n: d.tithe })}</span>}
       {d.prize && <span className="good">{t("ui.prize", d.prize)}</span>}
-      {!!d.taken && <span className="bad">{t("ui.wolfTook", { n: d.taken })}</span>}
+      {d.drawn?.map((x, i) => <span key={i} className="bad">{t(x.to ? "ui.joined" : "ui.waits", { foe: low(t(`enemy.${x.enemy}`)), boss: x.to ? amid(t(`enemy.${x.to}`)) : "" })}</span>)}
+      {cold(g.day) > 0 && !cold(d.day) && <span className="bad">{t("ui.coldCame")}</span>}
       {d.spied && <span className="good">{t(`ui.${d.spied.event}`, { rival: t(`outside.rival.${d.spied.rival}.0`) })}</span>}
       {d.drilled?.map((x) => <span key={x.name} className="good">{t("ui.drilled", { who: first(x.name), stat: low(t(`stat.${x.stat}`)), n: x.n })}</span>)}
       {d.beside && <span className="good">{t("ui.beside", { a: first(d.beside[0]), b: first(d.beside[1]) })}</span>}

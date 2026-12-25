@@ -2,22 +2,25 @@ import { EVENTS } from "../content/events";
 import { KNACK_AT, knacksFor } from "../content/knacks";
 import { SKILL_TREE } from "../content/people";
 import { ANSWERS, RIGHT_ANSWER } from "../content/story";
-import { finish, heroes, odds, startBattle, startLate } from "./battle";
+import { finish, heroes, odds, startBattle, startLate, type BattleSetup } from "./battle";
 import { enterBy, waysIn } from "./entry";
 import type { EntryId } from "../content/entries";
 import { canEndDay, delveDeeper, delveLeave, endDay, finishBattle, newGame, payroll, send, sitWith } from "./days";
 import { checkBonus, checkDc, checker, checkOdds, choiceOpen, partyOf, resolveEvent } from "./events";
 import { askingPrice, bannerSlots, build, buy, canTemper, cleanse, deepen, hang, hire, learn, remember, roomCost, sellSpare, takePath, takeSpoil, temper, temperCost, tidy, rosterCap, shopPrice } from "./guild";
+import { BEACONS } from "../content/guild";
 import { LISTEN } from "../content/keeper";
 import { openDeep, openStill } from "./kit";
 import { handOn, mayGo, mayHand, others, still, TEACH_AT } from "./keeper";
 import { isKeeper, levelOf, maxHp, openPath, openSkillTier, POINTS_PER_LEVEL, raise } from "./people";
 import { canSend, partyLimit, setupFor } from "./quests";
-import { agentCost, agentIn, grow, inYard, nextNodes, spy, train, treePoints } from "./lodge";
+import { agentCost, agentIn, atFire, grow, inYard, places, nextNodes, spy, stayBy, train, treePoints } from "./lodge";
 import { CLASS } from "../content/people";
 import { here, promote, staffCost } from "./company";
 import { pick } from "./rng";
 import { answer, isOpen, light } from "./story";
+import { wouldGo } from "./drawn";
+import { handing, handOver } from "./outside";
 import { STATS, type Adventurer, type Difficulty, type Game, type Quest, type RoomId } from "./types";
 
 /** A sensible but unremarkable player, used to measure balance and to prove a run can be finished. At skill 0 it uses neither embers nor bottles nor the yard nor the smith, leaves what nobody wants in the chest, does not look, one turn in three, at where the enemy has said that it will strike, never answers the question in the book, and sends people out on an even chance. Below that it says anything to anyone, to see what breaks. */
@@ -43,7 +46,7 @@ export function playDay(g: Game, skill = 1) {
     if (a.corruption > 55 && g.embers > 1) cleanse(g, a.id);
   }
   if (treePoints(g) > 0) for (const n of nextNodes(g)) grow(g, n);
-  if (skill > 0 && g.rooms.yard) for (const a of [...others(g)].sort((x, y) => levelOf(y) - levelOf(x))) if (!a.train && inYard(g).length < 3) train(g, a.id, CLASS[a.cls].main);
+  if (skill > 0 && g.rooms.yard) for (const a of [...others(g)].sort((x, y) => levelOf(y) - levelOf(x))) if (!a.train && inYard(g).length < places(g)) train(g, a.id, CLASS[a.cls].main);
   if (skill > 0 && g.gold > payroll(g) * 4 && !agentIn(g) && g.gold > agentCost(g)) spy(g, "wolf", g.day % 8 < 4 ? "spoil" : "look");
   if (skill < 0 && answer(g, pick(g, [...ANSWERS]))) return playDay(g, skill);
   if (skill > 0 && answer(g, RIGHT_ANSWER)) return playDay(g, skill);
@@ -59,8 +62,7 @@ export function playDay(g: Game, skill = 1) {
   }
   tidy(g);
   if (skill > 0) {
-    const low = others(g).filter((a) => !a.questId).sort((x, y) => x.loyalty - y.loyalty)[0];
-    if (low && sitWith(g, low.id) && g.pending.length) return playDay(g, skill);
+    for (const low of others(g).filter((a) => !a.questId).sort((x, y) => x.loyalty - y.loyalty).slice(0, 2)) if (sitWith(g, low.id) && g.pending.length) return playDay(g, skill);
   }
   while (isOpen(g, "banners") && g.hung.length < bannerSlots(g) && g.banners.some((b) => !g.hung.includes(b))) hang(g, g.banners.find((b) => !g.hung.includes(b))!);
 
@@ -93,7 +95,7 @@ export function playDay(g: Game, skill = 1) {
 
   const siege = g.board.find((q) => q.kind === "siege");
   if (siege) {
-    send(g, siege.id, [...g.roster].sort((a, b) => Number(isKeeper(b)) - Number(isKeeper(a)) || levelOf(b) - levelOf(a)).slice(0, 6).map((a) => a.id));
+    send(g, siege.id, g.roster.filter((a) => !a.questId).sort((a, b) => Number(isKeeper(b)) - Number(isKeeper(a)) || levelOf(b) - levelOf(a)).slice(0, 6).map((a) => a.id));
     while (g.pending.length && !g.over) resolve(g, skill);
     return;
   }
@@ -105,10 +107,14 @@ export function playDay(g: Game, skill = 1) {
     const risk = q.kind === "delve" ? 1 : odds(setupFor(g, q, party), 4);
     if (risk >= (q.kind === "boss" ? 0.45 : skill > 0 ? 0.75 : 0.5)) send(g, q.id, party.map((a) => a.id));
   }
+  // What nobody here can go to tonight goes to somebody else, if that is cheaper than meeting it later.
+  if (skill > 0) for (const q of g.board.filter((x) => x.expires <= g.day && wouldGo(g, x))) if (g.gold - (handing(g, q)?.n ?? Infinity) > payroll(g) * 4) handOver(g, q.id);
 }
 
+/** The best who can still stand up straight. */
+const fit = (a: Adventurer) => levelOf(a) * (1 - a.wounds / maxHp(a));
 function pickParty(g: Game, q: Quest): Adventurer[] {
-  const free = g.roster.filter((a) => mayGo(a, q) && a.wounds < maxHp(a) * 0.4).sort((a, b) => levelOf(b) - levelOf(a));
+  const free = g.roster.filter((a) => mayGo(a, q) && a.wounds < maxHp(a) * 0.4).sort((a, b) => fit(b) - fit(a));
   const most = partyLimit(g, q);
   const out: Adventurer[] = free.filter((a) => a.id === q.hero || isKeeper(a));
   for (const cls of ["warrior", "cleric", "mage", "rogue"]) {
@@ -119,13 +125,24 @@ function pickParty(g: Game, q: Quest): Adventurer[] {
   return out;
 }
 
+/** How many of its people it leaves on the hills. */
+const SITTERS = 6;
+/** Somebody who would like to see every fight that is shown on a screen, before it is fought. */
+export const watching: { fight?(g: Game, q: Quest, setup: BattleSetup): void } = {};
 function resolve(g: Game, skill: number) {
   const p = g.pending[0];
   if (p.t === "outcome" && p.outcome.offer) takeSpoil(g, p.outcome.offer[0].uid);
+  if (p.t === "fire") {
+    // The least of them, and not so many that there is nobody at the door. Or whoever is named last, on every other hill.
+    if (skill <= 0) return void stayBy(g, p.hill ? undefined : p.who.at(-1));
+    const low = p.who.map((id) => g.roster.find((a) => a.id === id)!).sort((a, b) => levelOf(a) - levelOf(b))[0];
+    return void stayBy(g, g.roster.filter(atFire).length < SITTERS && levelOf(low) > BEACONS.alone ? low.id : undefined);
+  }
   if (p.t === "outcome" || p.t === "omen" || p.t === "chapter" || p.t === "opening") return void g.pending.shift();
   if (p.t === "battle") {
     const q = g.active.find((x) => x.id === p.questId)!;
     const last = q.kind === "boss" || q.kind === "siege";
+    watching.fight?.(g, q, setupFor(g, q, partyOf(g, q)));
     const first = (q.late ? startLate : startBattle)(setupFor(g, q, partyOf(g, q)));
     // Somebody who looks at the ground first. Not at this fight as it will go, but at three like it.
     const like = (k?: EntryId, who = "") => [1, 2, 3].reduce((n, i) => {

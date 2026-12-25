@@ -13,6 +13,7 @@ import { log } from "./log";
 import { standsBy } from "./outside";
 import { autoSpend, cleanest, hireCost, isKeeper, openPath, openSkillTier, raise } from "./people";
 import { hollowQuest, makeItem, priceOf, SCARCE, sellPrice } from "./quests";
+import { third } from "./rooms";
 import { chance } from "./rng";
 import { isOpen } from "./story";
 import { kindOf, type Adventurer, type Game, type Item, type RegionId, type RoomId, type Slot, type StatKey } from "./types";
@@ -116,7 +117,7 @@ export function buy(g: Game, uid: string): boolean {
   return true;
 }
 export const temperCost = (i: Item) => Math.round(40 * i.tier * (i.rarity === "rare" ? 1.6 : i.rarity === "uncommon" ? 1.25 : 1));
-export const canTemper = (g: Game, i: Item) => i.rarity !== "legendary" && i.tier < Math.min(4, 1 + g.rooms.forge);
+export const canTemper = (g: Game, i: Item) => i.rarity !== "legendary" && i.tier < Math.min(4, 1 + g.rooms.forge) + (third(g, "forge", 0) ? 1 : 0);
 export function temper(g: Game, uid: string): boolean {
   const item = [...g.stash, ...g.roster.flatMap((a) => Object.values(a.gear))].find((i) => i?.uid === uid);
   if (!item || !canTemper(g, item) || g.gold < temperCost(item)) return false;
@@ -212,11 +213,13 @@ export const roomCost = (g: Game, room: RoomId): number | undefined => ROOMS[roo
 export function refreshShop(g: Game) {
   g.shop = Array.from({ length: (g.day > SCARCE ? 2 : 3) + TRADER.goods[rankOf(g, "mavren")] }, () => makeItem(g, chance(g, (6 + g.rooms.forge * 7 + TRADER.rare[rankOf(g, "mavren")]) * (g.day > SCARCE ? 1.7 : 1)) ? "rare" : g.day > SCARCE || chance(g, 45) ? "uncommon" : "common"));
 }
-export function build(g: Game, room: RoomId): boolean {
+/** `way`: which of the two, for the last step. */
+export function build(g: Game, room: RoomId, way: 0 | 1 = 0): boolean {
   const cost = roomCost(g, room);
   if (cost === undefined || g.gold < cost || !isOpen(g, `room-${room}`)) return false;
   g.gold -= cost;
   g.rooms[room]++;
+  if (g.rooms[room] === 3) (g.third ??= {})[room] = way;
   if (room === "hearth") g.embers = Math.min(emberMax(g), g.embers + 1);
   if (room === "forge") refreshShop(g);
   log(g, "built", { room, level: g.rooms[room] });

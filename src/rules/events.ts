@@ -2,6 +2,7 @@ import { REGIONS } from "../content/world";
 import { EVENTS, type Choice, type Effect, type EventDef, type Who } from "../content/events";
 import { ORRIN } from "../content/cast";
 import { others } from "./keeper";
+import { atFire } from "./lodge";
 import { addBond, bondOf, BOND_FRIEND, giveXp, isKeeper, KEEPER, LEVEL_XP, levelOf, POINTS_PER_LEVEL, newcomer, makeAdventurer, maxHp, ownMods, paired, partyMods, taint, totalStats, warm } from "./people";
 import { bandQuest, houseQuest, makeItem, makeQuest, newBanner, raidQuest, raiseHills, taleQuest } from "./quests";
 import { int, pick, shuffle, weighted } from "./rng";
@@ -266,7 +267,7 @@ function spend(g: Game, n: number, r: EventResult) {
 }
 
 function people(g: Game, p: EventPending | DelvePending, who: Who): Adventurer[] {
-  if (who === "all") return g.roster;
+  if (who === "all") return g.roster.filter((a) => !atFire(a));
   if (who === "party") {
     const q = p.questId ? g.active.find((x) => x.id === p.questId) : undefined;
     return q ? partyOf(g, q) : g.roster.filter((a) => a.id === p.hero);
@@ -368,7 +369,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       break;
     }
     case "stat":
-      for (const a of e.cls ? g.roster.filter((x) => x.cls === e.cls) : people(g, p, "hero")) {
+      for (const a of e.cls ? g.roster.filter((x) => x.cls === e.cls && !atFire(x)) : people(g, p, "hero")) {
         const key = e.stat === "main" ? CLASS[a.cls].main : e.stat;
         a.stats[key] = Math.max(1, a.stats[key] + e.n);
         if (!e.cls) r.changes.push({ k: "stat", n: e.n, id: key, who: a.name });
@@ -376,7 +377,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       if (e.cls) r.changes.push({ k: "stat", n: e.n, id: e.stat, who: `@${e.cls}` });
       break;
     case "level":
-      for (const a of e.cls ? g.roster.filter((x) => x.cls === e.cls) : people(g, p, "hero")) {
+      for (const a of e.cls ? g.roster.filter((x) => x.cls === e.cls && !atFire(x)) : people(g, p, "hero")) {
         const next = LEVEL_XP[levelOf(a)];
         if (next === undefined) continue;
         a.xp = Math.max(next, a.xp);

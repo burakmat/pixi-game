@@ -157,12 +157,56 @@ wait for them, but what only a dead boss could have told you is told when it is 
 - **What a stranger does to it.** Every change is saved, and a fight is saved at the start of each round, so closing the page is neither a loss nor a second try. The guild can be taken along as a file and opened elsewhere (Settings). A second window
   covers the first. If the browser keeps nothing, the hall says so. Space, Enter and the digits do nothing on a screen that has only just come up (`UNREAD` in `ui.tsx`), so nobody ends a day they have not seen.
 
+## What has to be given up
+
+A good player used to lose nothing: every round had an answer that cost nobody anything, and every notice could be left to run out. These
+are the prices. `tools/depth.ts` measures them: it plays the same fights as somebody who presses the first button, as the A key, and as
+somebody who tries everything against the forecast.
+
+- **The lantern** (from day 5, opened by Mavren; not in a siege, a raid, the ring, or a job with somebody to keep). A light stands on the board with three wicks. Whoever cannot get to one of
+  yours goes for it, and any blow puts out one wick, however hard. When it is out it is dark, the embers in it are gone, one more is
+  missing at home, and nobody calls the fight a great one. So stepping back from a blow is no longer free: somebody has to stand somewhere.
+- **Whoever has not taken a step strikes back** at the first who comes at them each round, in full (brackets at their feet, and the number in gold beside
+  whoever is going to get it). Enemy blows grow by 0.7 a level and not by 1, so that one can be borne. An enemy that cannot reach the one it wants takes the nearest it can.
+- **Something was left there** (from the first great enemy on, in the plain hunts where nobody else is on the way: one thing more to think of, and never two). Behind them lies what whoever was here before you had with them: a box, a
+  bottle, or a lamp with an ember in it. One of yours who is on it at the end of a round, and has done nothing else, has it. After round 3
+  it is gone. It comes home only with a win, and never from a fight that came home as news.
+- **What a great one does to everybody** (`src/content/great.ts`; nine of the twelve, from the third month).
+  It says so two rounds before, and marks the only places it will not reach: always two fewer than there are people, and each of them in its own way (where they came in, close beside it, round the lantern).
+  Take a fifth of its health off it in time and it never comes; stunned, it waits a round. So for two rounds the question is whom to leave alone: the great one, its guards, or the two of yours who have no ring.
+  Before this a careful player could walk round a great enemy for thirty rounds and nobody was hurt.
+- **A bandage is not a cure.** Half of what one of them mends in another during a fight comes home as a wound: the pale end of the bar (`bandage` in `src/rules/battle.ts`).
+  An ember, a bottle, a lamp and whatever closes by itself are real. So a blow that was taken for a box is paid for by somebody's night at home.
+- **Footsteps** (`hear` and `arrive` in `src/rules/battle.ts`; everywhere but on the last night). Nobody drops in any more. Whoever is
+  coming, be it a wave, somebody called, or one more of the least of them (from the third month, in half of the plain hunts, at the end of the second round), is heard first, and the
+  board shows where. One of yours who stands there holds them back for a round, once, and takes their blow. A hole, a snare, fire, thorns or one of their
+  own on the spot is what they step on. Whoever was called does not come if whoever called is down. If the rest are down they only hurry.
+- **What nobody goes to, goes to it** (`src/rules/drawn.ts`). Once one great enemy is down, a hunt that runs out sends its hardest creature to stand beside
+  the month's great one. There are three places, and a harder one takes a weaker one's. A great one left standing, or a hill left dark, draws one
+  more every third night, and says which. After the last of them they wait for the last night. The board says all of it beforehand.
+- **Another house can have it.** For one and a half times its purse, and one purse more each time in the same month. They get three times
+  the renown for it.
+- **The cold.** From the fourth month the road takes 2% of everybody's health for every month after the second, a win no longer mends anybody, and
+  beds and Braneth do half as much. One party cannot do everything any more.
+- **No half of a choice is worth nothing.** Every either-or of growing up is compared by swapping the one for the other in two hundred real fights (`PAIRS=1 npx vite-node tools/depth.ts`).
+  Three of them had been settled before anybody saw them: armour and dodge stopped at 60, and nine rogues in ten were past it. Now the first 40 count in full and the rest by half, up to 75.
+  Evasion is for those who keep moving (the strike-back is for those who do not), Sticky Fingers do not have to stop for what lies there, and what Purity mends is mended for good.
+- **The last step of a room is one of two** (`third` in `src/rules/rooms.ts`): two embers a night or the first one free in every fight, winter kept off the beds or off the road, five in the yard or three who learn twice as fast.
+  Gold used to run out of things to do in the second month of the winter. Both halves serve whoever goes out, and neither is better: a house with all the first ones won 52 of 60 games, one with all the others 49.
+  What each is worth changes with the year, so a room can be turned round for half of what the step cost.
+- **Somebody has to sit with the fire** (`stayBy` in `src/rules/lodge.ts`). When a hill has been lit, one of those who went may stay by it. A fire is worth the level of whoever sits there, and level 3 with nobody (`BEACONS`).
+  Whoever stays is on no quest, in no story and not at the door, takes no pay but keeps the bed, keeps what they had on, and nothing that happens in the house reaches them. They can be called down, and then nobody goes up again. For as long as one of yours is
+  up in a country, the cold takes nothing from whoever goes there, so the first one in each country is worth something the same night. The last act asks who can be spared every time a hill is lit, and it is not the same question for the third as for the eighth:
+  with nobody up there 69% of careful houses see the morning, with three 78%, with six 87%, with seven 79%, and with ten hardly any.
+- **A bad autumn does not settle it.** The year counts in full only for a house that did nearly everything in it: above `WORN` in `src/rules/quests.ts` whatever went well or badly weighs a third, and a house three levels behind the time of year is always shown one smaller hunt until the stars go (`BEHIND`).
+  Before that, a player who had fallen behind sat at home with nothing that could be won until the money ran out.
+
 ## Beyond the door
 
 - **Three powers** (Crown, temple, college) seal some of the quests. Each has a favour from 0 to 100: at 60 it sends somebody, at
   80 it stands behind you, under 20 it is cold. A wish pleases the college and costs you the temple.
-- **Four rival guilds** are counted against yours, and the Crown pays by place on the last night of each month. A notice left too long is
-  taken by the Red Wolf, and so are people who are not happy with you: you meet them again in the ring.
+- **Four rival guilds** are counted against yours, and the Crown pays by place on the last night of each month. People who are not happy
+  with you are taken by the Red Wolf: you meet them again in the ring.
 - **The ring at Harl** (nights 12, 25, 39) is a fight against people with your own kinds of moves. Nobody dies, and some renown changes hands.
 
 ## Kept from the old projects
@@ -192,7 +236,7 @@ board, the map, travel by days, Grubfang and its shaman, warrior skills (Shield 
 
 The night-by-night table is in `docs/story.md`. In short: one ember and three strangers on day 1, a new tool every
 day or two until day 14, a boss a month, three raids if the roads are bad enough (13, 37, 57), at most one delve a month and no room in it twice until all have been seen, and the Long Night on day 78. Each boss beaten, the right answer in the book,
-each power that stands by you and each fire on the hills weakens the last night; each region lost and each wish strengthens it.
+each power that stands by you and each fire on the hills, by how far along whoever sits with it is, weakens the last night; each region lost and each wish strengthens it.
 
 People tell their own stories on the night they come home from a quest, not only when they are idle, because good
 players never leave their best people idle. A run should hear about six confessions and finish about four personal quests;

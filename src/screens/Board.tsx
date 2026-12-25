@@ -4,7 +4,7 @@ import { goalKey, goalOf } from "../content/goals";
 import { BEACONS, monthOf } from "../content/guild";
 import { ENEMIES, LONG_NIGHT, REGIONS, REGION_IDS } from "../content/world";
 import { act, getState, set, useStore } from "../game/store";
-import { low, raw, t } from "../locale";
+import { amid, low, raw, t } from "../locale";
 import { worldMap } from "../pixel/scenery";
 import { odds, startBattle } from "../rules/battle";
 import { plain, send, threatPerDay } from "../rules/days";
@@ -12,8 +12,9 @@ import { checkBonus } from "../rules/events";
 import { carrier, seenLead, wayOf } from "../rules/lantern";
 import { daysWith, mayGo, still, wontGo, WONT_GO } from "../rules/keeper";
 import { POWERS } from "../content/powers";
-import { beacons, hillsLit } from "../rules/lodge";
-import { ringTeam, standsBy } from "../rules/outside";
+import { atFire, beacons, hillsLit, seenTo } from "../rules/lodge";
+import { HAND_OVER, handing, handOver, ringTeam, standsBy } from "../rules/outside";
+import { chilled, DRAWN, freezes, nextDrawn, tended, wouldGo } from "../rules/drawn";
 import { bondOf, BOND_FRIEND, isKeeper, levelOf, maxHp, paired } from "../rules/people";
 import { heardOf } from "../rules/heard";
 import { grown, withThem } from "../rules/passed";
@@ -22,7 +23,7 @@ import { suits } from "../rules/suits";
 import { waysIn } from "../rules/entry";
 import { ENTRY, ENTRY_KINDS } from "../content/entries";
 import { LISTEN } from "../content/keeper";
-import { canSend, leadOf, lostRegions, paidKey, partyLimit, setupFor, without } from "../rules/quests";
+import { canSend, dimmed, leadOf, lostRegions, paidKey, partyLimit, setupFor, without } from "../rules/quests";
 import { STATS, type Adventurer, type Debt, type Game, type Quest, type RegionId } from "../rules/types";
 import { Bar, Button, face, first, Foe, hpLeft, Icon, ItemIcon, itemName, Panel, Pix, Portrait, Tip, useKeys, what } from "./ui";
 
@@ -44,8 +45,9 @@ const pinIcon = (q: Quest) => ({ hunt: "hunt", delve: "delve", boss: "skull", ho
 /** What the year comes to, on the last night. Only what is so. */
 function muster(g: Game): string[] {
   const [hills, dark, faces] = [beacons(g), lostRegions(g).length, Math.min(3, g.hollows.length)];
+  const sat = g.roster.filter(atFire);
   return [
-    hills && t("ui.muster.hills", { n: hills }), standsBy(g, "crown") && t("ui.muster.crown"), standsBy(g, "temple") && t("ui.muster.temple"), standsBy(g, "college") && t("ui.muster.college"),
+    hills && `${t("ui.muster.hills", { n: hills })} ${t("beacons.worth", { n: Math.round(dimmed(g)) })}`, sat.length && t("ui.muster.sat", { names: sat.map((a) => first(a.name)).join(", ") }), standsBy(g, "crown") && t("ui.muster.crown"), standsBy(g, "temple") && t("ui.muster.temple"), standsBy(g, "college") && t("ui.muster.college"),
     g.flags.wolfsWord && t("ui.muster.wolf"), g.flags.answered && t("ui.muster.word"), g.flags.wall && t("ui.muster.wall"), dark && t("ui.muster.dark", { n: dark }), faces && t("ui.muster.faces", { n: faces }),
     ...cameBack(g).map((a) => t("plea.mark.home.0", { name: first(a.name) })),
   ].filter((x): x is string => !!x);
@@ -95,7 +97,7 @@ export function Board() {
   };
   const best = () => {
     play("equip");
-    const worth = (id: string) => { const a = home.find((x) => x.id === id)!; return levelOf(a) * 10 + (hpLeft(a) / maxHp(a)) * 30 - (hurt(a) ? 1000 : 0); };
+    const worth = (id: string) => { const a = home.find((x) => x.id === id)!; return levelOf(a) * (hpLeft(a) / maxHp(a)) * 10 - (hurt(a) ? 1000 : 0); };
     const ids = home.map((a) => a.id).sort((a, b) => worth(b) - worth(a));
     // One of each trade first, then whoever is strongest.
     const chosen: string[] = q!.hero && home.some((a) => a.id === q!.hero) ? [q!.hero] : [];
@@ -134,7 +136,7 @@ export function Board() {
                 ))}
               </div>
               {known && (
-                <Tip content={<><b>{t(`region.${r}`)}</b><br />{t(`regionText.${r}`)}<br />{reg.lost ? t("ui.lostText") : r === "deep" ? t("ui.deepText") : t("ui.threatText", { n: Math.round(reg.threat), d: threatPerDay(g, r).toFixed(1), gold: def.tithe })}</>}>
+                <Tip content={<><b>{t(`region.${r}`)}</b><br />{t(`regionText.${r}`)}<br />{reg.lost ? t("ui.lostText") : r === "deep" ? t("ui.deepText") : t("ui.threatText", { n: Math.round(reg.threat), d: threatPerDay(g, r).toFixed(1), gold: def.tithe })}{seenTo(g, r) && <><br />{t("beacons.road")}</>}</>}>
                   <span className="region-name" tabIndex={0}>{t(`region.${r}`)}{!!g.flags.beacons && <span className="fires">{Array.from({ length: BEACONS.each }, (_, i) => <i key={i} className={i < hillsLit(g, r) ? "on" : ""} />)}</span>}{r !== "deep" && <Bar kind="threat" n={reg.threat} label={t("ui.threatLabel", { n: Math.round(reg.threat) })} />}</span>
                 </Tip>
               )}
@@ -164,7 +166,7 @@ export function Board() {
                 <Portrait a={face(a)} size={4} />
                 <span>{first(a.name)}</span>
                 <Bar kind="hp" n={hpLeft(a)} of={maxHp(a)} />
-                {a.questId ? <i>{t("ui.awayTag")}</i> : (a.idle ?? 0) > 3 && <em className="idle"><Icon kind="moon" size={1} />{a.idle}</em>}
+                {a.questId ? <i>{t(atFire(a) ? "ui.fireTag" : "ui.awayTag")}</i> : (a.idle ?? 0) > 3 && <em className="idle"><Icon kind="moon" size={1} />{a.idle}</em>}
                 <b className="lv">{levelOf(a)}</b>
                 {fit.length > 0 && <em className="fit"><Icon kind="sword" size={1} /></em>}
               </button>
@@ -212,6 +214,9 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
   // Nobody has met the great ones before. Only when it looks bad is there anything to say about it.
   const danger = chance === undefined ? undefined : q.boss && chance >= 0.72 ? "unknown" : chance >= 0.93 ? "sure" : chance >= 0.72 ? "good" : chance >= 0.42 ? "even" : chance >= 0.15 ? "bad" : "doom";
   const late = !canSend(g, q);
+  // It is as cold as it will be when they get there.
+  const chill = freezes(q) ? Math.round(chilled(g, g.day + daysWith(q, people), q.region) * 100) : 0;
+  const [goes, next, deal] = [wouldGo(g, q), nextDrawn(g, q), handing(g, q)];
   const front = carrier({ kind: q.kind, lead }, people);
   const hero = q.hero ? g.roster.find((a) => a.id === q.hero) : undefined;
   // They would win it every time, and this one is not news until you say so.
@@ -233,6 +238,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
           {q.gold > 0 && <span><Icon kind="gold" size={1.3} />{q.gold}</span>}
           {q.kind === "delve" && <span><Icon kind="gold" size={1.3} />{t("ui.asDeep")}</span>}
           <span><Icon kind="rep" size={1.3} />{q.rep}</span>
+          {chill > 0 && <Tip content={`${t("ui.drawn.cold", { n: chill })}${tended(g) < 1 ? ` ${t("ui.drawn.slow")}` : ""}`}><span className="chill" tabIndex={0}><Icon kind="snow" size={1.3} />−{chill}%</span></Tip>}
           {q.owed?.item && <span className="keeps"><ItemIcon i={q.owed.item} size={1.7} />{itemName(q.owed.item)}</span>}
           {q.kind === "boss" && <span className="r-rare">{t("ui.oneOfThree")}</span>}
           {q.loot && q.kind !== "boss" && <span className={`r-${q.loot}`}>{t("ui.lootOf", { r: low(t(`rarity.${q.loot}`)) })}</span>}
@@ -240,7 +246,11 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
           {(still(g, "tell") ? people.some((a) => !isKeeper(a)) : people.length > 1 && people.some(isKeeper)) && <Tip content={t(people.some(isKeeper) ? "ui.mentor" : "still.tell.1")}><span tabIndex={0}>{t("ui.mentorBy")}</span></Tip>}
         </div>
       )}
-      {q.kind === "hill" && <p className="goal">{t("aim.hill.0")}</p>}
+      {!!q.drawn?.length && <p className="left">{t("ui.drawn.here", { foes: q.drawn.map((e) => low(t(`enemy.${e}`))).join(", ") })}</p>}
+      {next && <p className="left">{t(`ui.drawn.${q.kind === "hill" ? "hill" : "next"}`, { n: next.nights, foe: low(t(`enemy.${next.enemy}`)) })}</p>}
+      {goes && <p className="left">{!goes.room ? t("ui.drawn.full", { region: t(`region.${q.region}`), n: DRAWN.full }) : t(goes.to ? "ui.drawn.goes" : "ui.drawn.goesOn", { foe: low(t(`enemy.${goes.enemy}`)), boss: goes.to ? amid(t(`enemy.${goes.to}`)) : "" })}
+        {deal && <>{" "}<Tip content={t("ui.drawn.handWhy", { rep: q.rep * HAND_OVER.rep })}><button type="button" className="hand" disabled={g.gold < deal.n} onClick={() => { if (!act((x) => handOver(x, q.id))) return play("no"); play("coin"); onBack?.(); }}>{t("ui.drawn.hand", { rival: t(`outside.rival.${deal.to}.0`), n: deal.n })}</button></Tip></>}</p>}
+      {q.kind === "hill" && <p className="goal">{t("aim.hill.0")} {t("beacons.ask")}</p>}
       {dark && q.kind === "hill" && <p className="goal unlit">{t("ui.noStarHill")}</p>}
       {q.guest && <p className="goal">{t("ui.withAeris")}</p>}
       {(q.kind === "hunt" || q.kind === "delve") && <p className="prose">{t(`jobs.${q.kind === "delve" ? "delve" : q.region}.${q.title}.0`)}</p>}
@@ -263,7 +273,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
       )}
       {q.sponsor && <p className="hint sealed"><Icon kind={POWERS[q.sponsor].icon} size={1.3} />{t("outside.sponsor", { power: t(`outside.power.${q.sponsor}.0`) })}</p>}
       </div>
-      {people.filter(hurt).map((a) => <p key={a.id} className="warn">{t("ui.spent", { name: first(a.name) })}</p>)}
+      {people.some(hurt) && <p className="warn">{t("ui.spent", { name: people.filter(hurt).map((a) => first(a.name)).join(", ") })}</p>}
       {!people.length && <p className="hint">{t("ui.pickParty", { n: partyLimit(g, q) })} <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></p>}
       {ways.map((w) => <p key={w.k} className="hint"><Icon kind={ENTRY[w.k].icon} size={1.2} />{" "}{t("ui.suits.way", { way: t(`entry.${w.k}.0`, { hero: first(w.who.name), foe: "" }) })}</p>)}
       {danger && !news && <p className={`danger d-${danger}`}><b>{t(`danger.${danger}`)}</b></p>}

@@ -334,7 +334,7 @@ export const EVENTS: Record<string, EventDef> = {
     { win: [{ k: "flag", flag: "freeBed" }, { k: "loyalty", who: "all", n: -4 }] },
   ] },
   firstGrave: { at: "story", hero: "any", speaker: "kirel", choices: [{ win: [{ k: "loyalty", who: "all", n: 6 }] }, { win: [{ k: "embers", n: 1 }] }] },
-  shamanFire: { at: "story", opens: ["banners"], clues: ["flee"], choices: [
+  shamanFire: { at: "story", opens: ["banners", "left"], clues: ["flee"], choices: [
     { win: [{ k: "flag", flag: "wall" }, { k: "embers", n: 1 }, { k: "threat", n: -30, region: "marsh" }] },
     { win: [{ k: "gold", n: 90 }, { k: "corruption", who: "all", n: 5 }] },
   ] },
@@ -353,7 +353,7 @@ export const EVENTS: Record<string, EventDef> = {
   pastTheDoor: { at: "story", icon: "moon", clues: ["flee"], choices: [{ win: [{ k: "xp", who: "all", n: 10 }] }, { win: [{ k: "loyalty", who: "all", n: 4 }] }] },
   kirelBook: { at: "story", speaker: "kirel", opens: ["book", "question"], clues: ["faces"], choices: [{ win: [] }, { win: [] }] },
   branethComes: { at: "story", speaker: "braneth", brings: ["braneth"], opens: ["hall", "company", "room-beds", "room-hearth", "room-bar"], choices: [{ win: [{ k: "loan", n: 40 }] }, { win: [{ k: "wound", who: "all", n: -20 }] }] },
-  mavrenComes: { at: "story", speaker: "mavren", brings: ["mavren"], opens: ["room-forge", "room-yard"], choices: [{ win: [{ k: "item", rarity: "common" }] }, { win: [{ k: "loan", n: 40 }] }] },
+  mavrenComes: { at: "story", speaker: "mavren", brings: ["mavren"], opens: ["room-forge", "room-yard", "lantern"], choices: [{ win: [{ k: "item", rarity: "common" }] }, { win: [{ k: "loan", n: 40 }] }] },
   darkHand: { at: "story", hero: "any", opens: ["cleanse", "room-shrine"], choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "corruption", who: "all", n: -8 }] }] },
   theLine: { at: "story", speaker: "kirel", opens: ["again"], choices: [{ win: [{ k: "xp", who: "all", n: 12 }] }, { win: [{ k: "bond", who: "all", n: 6 }] }] },
   theStair: { at: "story", speaker: "solira", brings: ["solira"], opens: ["delve"], choices: [{ win: [] }, { win: [] }] },

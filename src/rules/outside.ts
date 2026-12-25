@@ -1,4 +1,5 @@
 import { FAVOR, POWER_IDS, POWERS, PRIZE_EVERY, PRIZES, RING, RIVAL_IDS, RIVALS, type PowerId, type RivalId, gainOn } from "../content/powers";
+import { monthOf } from "../content/guild";
 import { LONG_NIGHT } from "../content/world";
 import { grown, takeIn, withThem } from "./passed";
 import { companyOf } from "../content/company";
@@ -49,10 +50,23 @@ export function rivalsWork(g: Game, report: DayReport) {
   report.prize = { place, n };
   log(g, "prize", { place });
 }
-/** A notice you left too long. Once the Red Wolf is on the road, it is likely to be them who took it. */
-export function takenByWolf(g: Game, q: Quest): boolean {
-  if (!g.flags.lucan || !chance(g, 60)) return false;
-  g.rivals.wolf += q.rep;
+/** What another house wants for going in your place, and which. They ask more every time in the same month. */
+export const HAND_OVER = { price: 1.5, rep: 3 };
+export function handing(g: Game, q: Quest): { n: number; to: RivalId } | undefined {
+  if (q.kind !== "hunt" || q.guest || !isOpen(g, "world") || !g.board.includes(q)) return undefined;
+  const near = [...RIVAL_IDS].sort((a, b) => Math.abs(g.rivals[a] - g.rep) - Math.abs(g.rivals[b] - g.rep))[0];
+  return { n: Math.round((q.gold * (HAND_OVER.price + (g.flags[`handed:${monthOf(g.day)}`] ?? 0))) / 5) * 5, to: near };
+}
+/** Nobody has to die of it, and nobody has to thank you for it either. */
+export function handOver(g: Game, id: string): boolean {
+  const q = g.board.find((x) => x.id === id);
+  const deal = q && handing(g, q);
+  if (!deal || g.gold < deal.n) return false;
+  g.gold -= deal.n;
+  g.rivals[deal.to] += q.rep * HAND_OVER.rep;
+  const key = `handed:${monthOf(g.day)}`;
+  g.flags[key] = (g.flags[key] ?? 0) + 1;
+  g.board = g.board.filter((x) => x !== q);
   return true;
 }
 

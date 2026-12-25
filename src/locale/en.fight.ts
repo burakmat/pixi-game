@@ -24,6 +24,8 @@ export const move: Record<string, string> = {
   charge: "Charge", slam: "Slam", sweep: "Great sweep", volley: "Volley", aimed: "Taking aim", blizzard: "Blizzard", gaze: "The gaze", warcry: "War cry", shadowstep: "Out of the dark", raiseDead: "\"Stand.\"", greatSweep: "Royal sweep",
   keepHouse: "As it was", longNight: "The Long Night", byTheHand: "By the hand",
   bury: "Bury", pourOut: "Pour it out", emberRain: "Ember rain", shortenDay: "Shorten the day", longCut: "The long cut", verse: "The verse", joinIn: "Join in", riseForMe: "\"Get up.\"", hisWord: "That voice",
+  // What the great ones wind up for
+  lieDown: "\"Lie down.\"", oneEach: "One for Everybody", littleMore: "A Little More", endOfDay: "The End of the Day", lastQuestion: "The Last Question", putDown: "He Puts It Down", first: "First", wholeVerse: "The Whole Verse", lookAtMe: "Look at My Face",
   // You, on the last night
   flameStrike: "The Flame", letThereBe: "Let There Be Light", getUp: "Get Up", giveMeYourFear: "Give Me Your Fear", giveYourself: "Sacrifice",
 };
@@ -66,7 +68,7 @@ export const does = {
 };
 export const area: Record<string, string> = {
   cross: "That tile and the four beside it", square: "Three tiles by three", ring: "Everyone round them", disc: "Everyone within two steps", line: "{n} tiles in a line", path: "Everyone on the way", bolt: "The first one in line", row: "The whole row",
-  arc: "Three tiles in front", foes: "Every enemy", few: "The {n} weakest enemies", party: "The whole party", dark: "Every tile the light does not reach",
+  arc: "Three tiles in front", foes: "Every enemy", few: "The {n} weakest enemies", party: "The whole party", dark: "Every tile the light does not reach", rest: "Everywhere outside the rings",
 };
 export const fightUi = {
   reach: "Reach {lo} to {hi}", close: "Up close", cd: "Every {n} rounds", once: "Once a fight", free: "Does not use their turn", key: "Key {key}", used: "Used", low: "Only once it is below half",
@@ -74,8 +76,18 @@ export const fightUi = {
   retreatTip: "They take one more round of blows, and then everyone still standing goes home. The job is lost.",
   tollTip: "Everyone gets away at once, except one. You will have to say who.", tollTitle: "Somebody has to be the last one on the road", tollText: "The rest will be over the hill before anybody is past them. Whoever you say will not be coming home.", tollNo: "Nobody. We stand", mark: "Only one of them has to fall: {name}", dark: "No star here. Stay in the light",
   mend: ["Mend", "Spend an ember: one of yours heals 40% and is rid of whatever ails them."], again: ["Again", "Spend an ember: someone who has had their turn gets another one."],
-  shade: "What looks like {name}", round: "Round {n}", theirs: "Their turn", hold: "Hold out for {n} more {n|round|rounds}", holdLast: "Last round. Hold", door: "The door must stand", doorStill: "The door can still fall", waves: "{n} more {n|wave|waves} on the way",
-  hp: "{n} of {of}", onWhom: "{move}, on {who}", onGround: "{move}, on the marked ground", nothing: "Can do nothing next round", tooFar: "Will not get there this round",
+  shade: "What looks like {name}", round: "Round {n}", theirs: "Their turn", hold: "Hold out for {n} more {n|round|rounds}", holdLast: "Last round. Hold", door: "The door must stand", doorStill: "The door can still fall", impatient: "They have lost patience. They hit 15% harder with every round", waves: "{n} more {n|wave|waves} on the way",
+  hp: "{n} of {of}", onWhom: "{move}, on {who}", onGround: "{move}, on the marked ground", nothing: "Can do nothing next round", tooFar: "Will not get there this round", lantern: "The lantern: {n} of 3 wicks.", lanternOut: "The lantern is out. No embers here.",
+  bandage: "{n} of it is only bandage",
+  great: ["{move}: at the end of the next round, everywhere outside the rings. {n} more damage to it, and it never comes.", "{move}: at the end of this round, everywhere outside the rings. {n} more damage to it, and it never comes."],
+  greatAll: ["{move}: at the end of the next round, everywhere. {n} more damage to it, and it never comes.", "{move}: at the end of this round, everywhere. {n} more damage to it, and it never comes."],
+  ring: ["Inside a ring", "{move} does not reach whoever stands here when it lands."],
+  steps1: "Footsteps", stepsWhy: "In {n} {n|round|rounds} the {foe} comes in here. Whoever of yours is on it then holds it back for a round, once, and takes its blow. Fire, thorns, a hole, a snare or one of their own will hurt it, but it still comes in.",
+  stepsHeld: "The {foe} has been held back once, and will not be again: {n} {n|round|rounds}.",
+  left: "Something is lying over there, for {n} more {n|round|rounds}.", leftLast: "After this round nobody will find what is lying there.",
+  lying: { chest: "Somebody's strongbox", bottle: "Somebody's pack, and a bottle that is still full", ember: "Somebody's pack, and a lamp that is not quite out" },
+  lyingWhy: "They were here before you, and did not get away. Have one of yours on it when the round ends, having done nothing that takes a turn, and it goes home with you if you win. After round {n} the snow has it.",
+  wicks: "{n} of 3 wicks burning", wicksWhy: "Whoever cannot get to one of yours goes for it. Any blow puts out one wick. When the last goes, it is dark here, no ember can be used, and one ember will be missing at home.", snuffed: "It is out. For a moment nobody moves, on either side.",
   steps: "{n} {n|step|steps}", armor: "{n}% off blows up close", dodge: "{n}% off arrows and spells", shield: "{n} shield",
   smart: { near: "Goes for whoever is nearest", alone: "Goes for whoever stands alone", frail: "Goes for the weakest", hurt: "Goes for whoever is hurt worst", door: "Goes for the door" },
   lastOfThese: "That is the last of these. There are more behind them.",
@@ -90,9 +102,15 @@ export const coach: Record<string, string> = {
   intent: "The red lines show whom they are after, and the red numbers what it will cost. They always tell the truth.",
   dark: "Where there is no light, everyone of yours loses a little at the end of every round. Fires and lamps are light.",
   marked: "Red ground is where a heavy blow will land. Step off it. Or shove whoever is winding up, and it never comes.",
+  great: "This one is for all of you at once. It strikes everyone of yours who is not standing in a ring when it lands, and there are never rings enough. Hurt it badly enough before that, the pale part of its bar, and it never comes. Or decide who can bear it.",
+  bandage: "What is tied up out here holds until they are home. Half of it has to heal again there: the pale end of the bar. An ember or a bottle mends for good.",
+  steps: "You can hear somebody before you see them. They come in where the snow is moving, at the end of this round. Stand there, and it holds them back once, for the price of a blow. Or leave them something to step on.",
+  left: "Somebody was here before you, and what they had with them is still lying there. Leave one of yours standing on it until the round is over, doing nothing else, and it is yours. It costs you what they would have done.",
+  lantern: "Whoever cannot get to one of yours goes for the lantern. Three blows put it out, and your embers are in it. Get out of the way, or stand in it.",
   end: "Everyone has had their turn. End the round, and it goes the way it says.",
   shove: "Shove them into rock, into each other, into fire or down a pit. It hurts more than the blow.",
   flank: "Two of yours beside the same enemy hit it 25% harder.",
+  set: "Whoever has not taken a step this round strikes back at the first one to hit them up close. The brackets at their feet say who. Stand and pay for it, or step away and stay silent.",
   own: "A gold number is what they are about to do to each other. A heavy blow lands where it was aimed, whoever is standing there by then.",
   ember: "Someone is going to fall. An ember can mend them, or give somebody a second turn.",
 };
@@ -102,12 +120,13 @@ export const mod: Record<string, string> = {
   hungry: "A kill makes ready whichever move has longest to wait", oath: "While they are Braced, whoever stands beside them is too", candle: "The dark keeps off whoever stands beside them", deadkin: "The dead and the Hollow go for somebody else if they can", alone: "{u}% more damage, and {u}% less taken, with none of yours within two steps", paid: "Once a fight, a killing blow is paid for instead: 60 gold",
   warded: "The first blow of a fight does not land", holds: "Nobody walks past them", light: "May walk after acting", move: "{n} {n|step|steps} a round", lifesteal: "Heals by {u}% of what they deal", regen: "Heals {u}% of their health every round", thorns: "Gives back {u}% of blows up close",
   healPct: "{n}% healing", startShield: "Starts with a shield worth {u}% of their health", mana: "Moves come back a round sooner", stunResist: "Cannot be stunned, and is harder to shove",
-  shieldBreak: "Every hit knocks off armour", rage: "Up to {n}% damage as their health falls", payback: "Strikes back at whoever hits them up close", execute: "{n}% damage to anyone below 40% health", opening: "{n}% damage to anyone still unhurt",
-  burn: "Hits set enemies on fire", poison: "Hits poison", slow: "Hits slow", cleave: "Blows also catch a second enemy for {u}%", taunt: "Enemies within three steps go for them first", lastStand: "Survives one killing blow each fight",
+  shieldBreak: "Every hit knocks off armour", rage: "Up to {n}% damage as their health falls", payback: "Strikes back a little at everyone who hits them up close, whether they have stepped or not", execute: "{n}% damage to anyone below 40% health", opening: "{n}% damage to anyone still unhurt",
+  burn: "Hits set enemies on fire", poison: "Hits poison", slow: "Hits slow, if they have not taken a step", cleave: "Blows also catch a second enemy for {u}%", taunt: "Enemies within three steps go for them first", lastStand: "Survives one killing blow each fight",
   dive: "Walks through enemies, and always strikes from the flank", healShield: "Healing also leaves a shield, {u}% as big", revive: "Once a fight, stops someone from falling", soloPct: "{n}% damage and health when sent alone",
   vsUndead: "{n}% damage to the undead and the Hollow", vsBeast: "{n}% damage to beasts and things of the frost", vsBoss: "{n}% damage to bosses", still: "{n}% damage if they have not walked", jolt: "{n}% hurt from shoving people into things",
   partyRegen: "The whole party heals {u}% every round", partyDmg: "The whole party deals {u}% more", partyDodge: "The whole party takes {u}% less from arrows and spells", freeOrder: "One free ember each fight", frenzy: "Up close, catches friends beside them too",
   pack: "{n}% damage for every friend beside the same target", guards: "Whoever stands beside them takes {u}% less", ghost: "Walks through anything", rises: "Gets up again, unless an enemy stands over them or it was fire",
+  nimble: "{u}% less from every blow, in a round that they end somewhere else than they began it", quick: "What lies on the field is theirs as soon as they step on it, and they can still act", firm: "What they mend in a fight is mended for good", partyShield: "The whole party starts with a shield worth {u}% of their health",
   goldPct: "{n}% quest gold", xpPct: "{n}% experience", wagePct: "{n}% wages", check: "{n} to dice rolls", corruptPct: "{n}% corruption taken", loyaltyDay: "{n} loyalty a day",
 };
 /** What a move of theirs has grown into: see content/deep.ts. */
@@ -149,7 +168,7 @@ export const turn: Record<string, [string, string]> = {
 export const entry = {
   ask: "How do you go in?", shut: "Nobody here has {n} {stat} of their own.",
   walk: ["Walk in", "As you are. It costs nothing."],
-  quiet: ["{hero} goes round first", "The two at the back lose their first turn. {hero} starts behind them, alone."],
+  quiet: ["{hero} goes round first", "The two at the back lose their first turn. {hero} starts behind them, alone and Marked."],
   break: ["{hero} goes straight at them", "Their front goes back a step, and yours are Roused for a round. {hero} is Loud and Marked."],
   read: ["{hero} reads the ground", "Two snares where they mean to step. Nobody of yours walks in the first round."],
   pray: ["{hero} prays first", "A ward on your two weakest. {hero} can neither walk nor strike in the first round."],

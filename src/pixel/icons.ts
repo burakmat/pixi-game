@@ -2,8 +2,8 @@ import { R } from "./palette";
 import { ellipse, line, poly, Px, ramp, rect, type Ramp } from "./px";
 
 const S = 24;
-const METAL: Ramp[] = [R.iron, ramp("#8c7464", 0.5), ramp("#96a2ae", 0.7), ramp("#bccad6", 0.7), ramp("#e2cf8c", 0.7)];
-const CLOTH: Ramp[] = [R.leather, ramp("#7a6450"), ramp("#5c7a58"), ramp("#3f6c94"), ramp("#8a3f74")];
+const METAL: Ramp[] = [R.iron, ramp("#8c7464", 0.5), ramp("#96a2ae", 0.7), ramp("#bccad6", 0.7), ramp("#e2cf8c", 0.7), ramp("#f0a868", 0.7)];
+const CLOTH: Ramp[] = [R.leather, ramp("#7a6450"), ramp("#5c7a58"), ramp("#3f6c94"), ramp("#8a3f74"), ramp("#a4482c")];
 
 /** Item, order, room and quest pictures. `tier` picks the material, `glow` marks legendaries. */
 export function icon(kind: string, tier = 2, glow = false): Px {
@@ -34,7 +34,7 @@ export function icon(kind: string, tier = 2, glow = false): Px {
     case "robe": case "cloak":
       p.paint(poly(m(), [8, 3], [16, 3], [18, 9], [20, 21], [4, 21], [6, 9]), cloth, { depth: 2 }).paint(kind === "robe" ? rect(m(), 11, 4, 2, 17) : ellipse(m(), 12, 6, 2, 2), R.gold, { onto: true });
       break;
-    case "ring": { const o = ellipse(m(), 12, 14, 7, 7); const h = ellipse(m(), 12, 14, 4, 4); o.d.forEach((_, i) => h.d[i] && (o.d[i] = 0)); p.paint(o, R.gold, { depth: 2 }).paint(poly(m(), [9, 6], [12, 2], [15, 6], [12, 9]), glow ? R.cold : [R.blood, R.blood, ramp("#4c8c5c", 0.7), ramp("#4a7ac0", 0.7), ramp("#a04ac0", 0.7)][tier]); break; }
+    case "ring": { const o = ellipse(m(), 12, 14, 7, 7); const h = ellipse(m(), 12, 14, 4, 4); o.d.forEach((_, i) => h.d[i] && (o.d[i] = 0)); p.paint(o, R.gold, { depth: 2 }).paint(poly(m(), [9, 6], [12, 2], [15, 6], [12, 9]), glow ? R.cold : [R.blood, R.blood, ramp("#4c8c5c", 0.7), ramp("#4a7ac0", 0.7), ramp("#a04ac0", 0.7), ramp("#e08030", 0.7)][tier]); break; }
     case "gourd": p.paint(line(m(), 12, 5, 15, 1, 2), ramp("#5c7a48"), { depth: 0 }).paint(ellipse(ellipse(ellipse(m(), 8, 13, 6, 8), 16, 13, 6, 8), 12, 13, 5, 9), ramp("#c4702c", 0.6), { depth: 2 }).paint(poly(poly(m(), [6, 9], [10, 11], [7, 13]), [18, 9], [14, 11], [17, 13]), R.fire, { rim: false, depth: 0 }).paint(poly(m(), [6, 16], [9, 18], [12, 16], [15, 18], [18, 16], [15, 20], [12, 18], [9, 20]), R.fire, { rim: false, depth: 0 }); break;
     case "amulet": p.paint(line(line(m(), 5, 2, 12, 12, 1), 19, 2, 12, 12, 1), R.gold, { depth: 0 }).paint(ellipse(m(), 12, 15, 5, 6), R.gold, { depth: 2 }).paint(ellipse(m(), 12, 15, 2.6, 3.4), glow ? R.cold : cloth); break;
     case "charm": p.paint(line(m(), 12, 2, 12, 7, 1), R.leather, { depth: 0 }).paint(ellipse(m(), 12, 11, 5, 5), R.bone, { depth: 2 }).paint(poly(m(), [9, 15], [11, 22], [12, 16], [15, 21], [15, 15]), cloth); p.dots(R.blood[2], [12, 9], [12, 10], [12, 11], [12, 12], [11, 10], [13, 10]); break;

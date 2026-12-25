@@ -1,3 +1,4 @@
+import type { Left } from "./battle";
 import type { KeepId } from "../content/keeper";
 import type { PleaId } from "../content/pleas";
 import type { Way } from "../content/lantern";
@@ -35,7 +36,8 @@ export type ModKey =
   | "shieldBreak" | "rage" | "payback" | "execute" | "opening" | "burn" | "poison" | "slow" | "cleave"
   | "taunt" | "lastStand" | "dive" | "healShield" | "revive" | "soloPct" | "vsUndead" | "vsBeast" | "vsBoss"
   | "move" | "holds" | "still" | "light" | "pack" | "guards" | "ghost" | "rises" | "jolt" | "warded" | "hungry" | "oath" | "candle" | "deadkin" | "alone" | "paid"
-  | "partyRegen" | "partyDodge" | "partyDmg" | "freeOrder" | "frenzy"
+  | "partyRegen" | "partyDodge" | "partyDmg" | "partyShield" | "freeOrder" | "frenzy"
+  | "nimble" | "quick" | "firm"
   | "goldPct" | "xpPct" | "wagePct" | "check" | "corruptPct" | "loyaltyDay";
 export type Mods = Partial<Record<ModKey, number>>;
 
@@ -94,6 +96,8 @@ export interface Adventurer {
   idle?: number;
   /** You sat up with them. The first thing that comes at them does not get there. */
   sat?: true;
+  /** The last evening you sat with them. */
+  evening?: number;
   joined: number;
   quests: number;
   kills: number;
@@ -161,6 +165,10 @@ export interface Quest {
   guest?: true;
   /** It was going to be news, and then it was not. You come in where it goes wrong. */
   late?: true;
+  /** The day it went up. */
+  posted?: number;
+  /** Who has come to stand beside it, because nobody went to them. They are among the enemies as well. */
+  drawn?: string[];
 }
 
 /** One of them killed one of yours, and walked away from it. */
@@ -198,6 +206,10 @@ export interface Outcome {
   /** What there was. One of them can be carried home. */
   offer?: Item[];
   fee?: number;
+  /** The lantern did not come home alight, and there is an ember less for it. */
+  out?: true;
+  /** What whoever was there before had with them. It came home. */
+  left?: { what: Left; n: number };
   /** What somebody will be known for from now on, or will not get rid of. */
   mark?: { who: string; trait: string };
   /** Whose weapon has a name now. */
@@ -217,6 +229,8 @@ export type Pending =
   | { t: "delve"; questId: string; depth: number; gold: number; xp: number; items: Item[]; event: string; hero: string; seen: string[] }
   | { t: "outcome"; outcome: Outcome }
   | { t: "omen"; boss: string }
+  /** It is lit, and it wants somebody beside it until the end. Which of its country's hills it is, and which of them could. */
+  | { t: "fire"; region: RegionId; hill: number; who: string[] }
   | { t: "chapter"; n: number }
   /** The first night, before there is anybody to play. */
   | { t: "opening" };
@@ -245,8 +259,8 @@ export interface DayReport {
   prize?: { place: number; n: number };
   /** Whose work in the yard has come to something. */
   drilled?: { name: string; stat: StatKey; n: number }[];
-  /** Notices the Red Wolf got to first. */
-  taken?: number;
+  /** Whom nobody went to, and whom they went to. */
+  drawn?: { enemy: string; to?: string }[];
   /** Somebody who has never been out, and has black under the nails. */
   stained?: string;
   /** Mavren has paid them himself. */
@@ -301,6 +315,8 @@ export interface Game {
   stash: Item[];
   shop: Item[];
   rooms: Record<RoomId, number>;
+  /** Which of the two the last step of a room was: see rules/rooms.ts. */
+  third?: Partial<Record<RoomId, 0 | 1>>;
   /** The old friends: 0 is not here, 1 to 5 is bronze to platinum. */
   staff: Record<StaffId, number>;
   /** What the three powers think of you, 0 to 100. */
@@ -322,6 +338,8 @@ export interface Game {
   /** On Braneth's shelf. */
   potions?: number;
   debt?: Debt;
+  /** They have nobody to go to yet. */
+  drawn?: string[];
   pending: Pending[];
   chronicle: ChronicleEntry[];
   report?: DayReport;

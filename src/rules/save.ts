@@ -59,6 +59,9 @@ export function decode(text: string | null | undefined): Game | undefined {
     // They used to be lit from the house outwards, for money, and only counted.
     if (g.flags.lit12) REGION_IDS.forEach((r, i) => { g.flags[`hills:${r}`] = Math.max(0, Math.min(BEACONS.each, g.flags.lit12 - i * BEACONS.each)); });
     delete g.flags.lit12;
+    // The smith has been here longer than his lantern has.
+    if (g.flags["open:room-forge"]) g.flags["open:lantern"] = 1;
+    if (g.flags["open:banners"]) g.flags["open:left"] = 1;
     // It used to be written down only in the book.
     for (const a of [...g.roster, ...(g.hollows ?? []), ...g.fallen.map((f) => f.who)]) if (a.cast && !a.ended && g.flags[`end:${a.cast}`]) a.ended = g.flags[`end:${a.cast}`] > 1 ? 2 : 1;
     // Anything used to be able to make somebody quicker. Now it is their boots or nothing.
