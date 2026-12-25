@@ -9,7 +9,8 @@ import { anyKeeper, canSit, handOn, heirloom, firstNight, keeperOf, learnFrom, l
 import { KEEPER } from "../src/rules/people";
 import { playDay, playGame } from "../src/rules/bot";
 import { guess, promote, seek, staffCost } from "../src/rules/company";
-import { please, powersCall, ringQuest, ringTeam, yourPlace } from "../src/rules/outside";
+import { handing, handOver, please, powersCall, ringQuest, ringTeam, yourPlace } from "../src/rules/outside";
+import { cold, drawIn, lapse, nextDrawn, wouldGo } from "../src/rules/drawn";
 import { PRIZES } from "../src/content/powers";
 import { fame, heardOf } from "../src/rules/heard";
 import { PLEA_IDS, PLEA, pleaEvent, type PleaId } from "../src/content/pleas";
@@ -39,11 +40,11 @@ import { known, seenOf } from "../src/rules/deeds";
 import type { EntryId } from "../src/content/entries";
 import { enterBy, waysIn } from "../src/rules/entry";
 import { ITEMS } from "../src/content/items";
-import { STATS, type Game, type Item, type Outcome } from "../src/rules/types";
+import { STATS, type DayReport, type Game, type Item, type Outcome } from "../src/rules/types";
 import { CAST } from "../src/content/cast";
 import { LEADS } from "../src/content/lantern";
 import { HOLD } from "../src/content/goals";
-import { REGION_IDS } from "../src/content/world";
+import { BOSSES, REGION_IDS } from "../src/content/world";
 import { carrier, wayOf } from "../src/rules/lantern";
 
 /** A guild with every door open and three people in it, as it is a few days in. */
@@ -179,6 +180,79 @@ describe("whoever has not taken a step", () => {
       if (b.over) continue;
       expect([b.units.find((u) => u.lantern)!.hp, b.out, b.dark]).toEqual([3, undefined, undefined]);
     }
+  });
+});
+describe("whom nobody goes to", () => {
+  const report = () => ({ day: 0, wages: 0, tithe: 0, unpaid: false, healed: [], lost: [] }) as DayReport;
+  const later = () => {
+    const g = fresh();
+    g.day = 17;
+    g.bosses = ["grukthak"];
+    g.board = [bossQuest(g, "barrowKing")];
+    return g;
+  };
+  const hunt = (g: Game, ...enemies: string[]) => makeQuest(g, "marsh", "hunt", { title: 0, enemies });
+  it("goes over to the great one, the worst of them, and three find room", () => {
+    const g = later();
+    const [host] = g.board;
+    const was = [...BOSSES.barrowKing.guard];
+    const q = hunt(g, "wolf", "yeti", "goblin");
+    expect(wouldGo(g, q)).toEqual({ enemy: "yeti", to: "barrowKing", room: true });
+    for (const e of ["yeti", "wolf", "ghoul"]) lapse(g, hunt(g, e), report());
+    expect([host.drawn, host.enemies.length]).toEqual([["yeti", "wolf", "ghoul"], 7]);
+    expect(wouldGo(g, hunt(g, "goblin"))!.room).toBe(false);
+    lapse(g, hunt(g, "brute"), report());
+    expect([host.drawn, host.enemies.length]).toEqual([["yeti", "ghoul", "brute"], 7]);
+    expect(BOSSES.barrowKing.guard).toEqual(was);
+  });
+  it("waits for the next one if there is none, and is there when it comes", () => {
+    const g = later();
+    g.board = [];
+    lapse(g, hunt(g, "yeti"), report());
+    expect(g.drawn).toEqual(["yeti"]);
+    expect(bossQuest(g, "lucan").drawn).toBeUndefined();
+    const next = bossQuest(g, "digger");
+    expect([next.drawn, next.enemies.at(-1), g.drawn]).toEqual([["yeti"], "yeti", undefined]);
+  });
+  it("comes to it every third night, as it was said", () => {
+    const g = later();
+    const [host] = g.board;
+    const said = nextDrawn(g, host)!;
+    expect(said.nights).toBe(3);
+    for (let i = 0; i < 3; i++) { expect(host.drawn).toBeUndefined(); g.day++; drawIn(g, report()); }
+    expect(host.drawn).toEqual([said.enemy]);
+  });
+  it("can be left to another house, for more every time", () => {
+    const g = later();
+    g.gold = 9999;
+    const [a, b] = [hunt(g, "yeti"), hunt(g, "yeti")];
+    g.board.push(a, b);
+    b.gold = a.gold;
+    const first = handing(g, a)!;
+    const had = g.rivals[first.to];
+    expect(handOver(g, a.id)).toBe(true);
+    expect([g.gold, g.rivals[first.to] - had, g.board.includes(a)]).toEqual([9999 - first.n, a.rep * 3, false]);
+    expect(handing(g, b)!.n).toBeGreaterThan(first.n);
+    g.gold = 0;
+    expect([handOver(g, b.id), handOver(g, g.board[0].id)]).toEqual([false, false]);
+  });
+  it("and from the fourth month the road takes its share of everybody", () => {
+    expect([cold(night(3, 6)), cold(night(4, 1)), cold(night(13, 1))].map((n) => Math.round(n * 100))).toEqual([0, 4, 22]);
+    const home = (day: number) => {
+      const g = fresh();
+      g.day = day;
+      const q = makeQuest(g, "marsh", "hunt", { level: 1, title: 0, days: 0 });
+      g.board = [q];
+      send(g, q.id, g.roster.map((x) => x.id));
+      g.pending = [{ t: "battle", questId: q.id }];
+      const b = startBattle(setupFor(g, q, partyOf(g, q)));
+      for (const u of alive(b, 1)) u.hp = 0;
+      b.over = "win";
+      finishBattle(g, q.id, b);
+      return g.roster.map((a) => a.wounds / maxHp(a));
+    };
+    expect(Math.max(...home(night(3, 2)))).toBe(0);
+    for (const w of home(night(9, 2))) expect(w).toBeCloseTo(0.14, 1);
   });
 });
 describe("a debt", () => {

@@ -13,7 +13,8 @@ import { carrier, seenLead, wayOf } from "../rules/lantern";
 import { daysWith, mayGo, still, wontGo, WONT_GO } from "../rules/keeper";
 import { POWERS } from "../content/powers";
 import { beacons, hillsLit } from "../rules/lodge";
-import { ringTeam, standsBy } from "../rules/outside";
+import { HAND_OVER, handing, handOver, ringTeam, standsBy } from "../rules/outside";
+import { cold, DRAWN, freezes, nextDrawn, wouldGo } from "../rules/drawn";
 import { bondOf, BOND_FRIEND, isKeeper, levelOf, maxHp, paired } from "../rules/people";
 import { heardOf } from "../rules/heard";
 import { grown, withThem } from "../rules/passed";
@@ -212,6 +213,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
   // Nobody has met the great ones before. Only when it looks bad is there anything to say about it.
   const danger = chance === undefined ? undefined : q.boss && chance >= 0.72 ? "unknown" : chance >= 0.93 ? "sure" : chance >= 0.72 ? "good" : chance >= 0.42 ? "even" : chance >= 0.15 ? "bad" : "doom";
   const late = !canSend(g, q);
+  const [goes, next, deal] = [wouldGo(g, q), nextDrawn(g, q), handing(g, q)];
   const front = carrier({ kind: q.kind, lead }, people);
   const hero = q.hero ? g.roster.find((a) => a.id === q.hero) : undefined;
   // They would win it every time, and this one is not news until you say so.
@@ -233,6 +235,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
           {q.gold > 0 && <span><Icon kind="gold" size={1.3} />{q.gold}</span>}
           {q.kind === "delve" && <span><Icon kind="gold" size={1.3} />{t("ui.asDeep")}</span>}
           <span><Icon kind="rep" size={1.3} />{q.rep}</span>
+          {freezes(q) && cold(g.day) > 0 && <Tip content={t("ui.drawn.cold", { n: Math.round(cold(g.day) * 100) })}><span className="chill" tabIndex={0}><Icon kind="snow" size={1.3} />−{Math.round(cold(g.day) * 100)}%</span></Tip>}
           {q.owed?.item && <span className="keeps"><ItemIcon i={q.owed.item} size={1.7} />{itemName(q.owed.item)}</span>}
           {q.kind === "boss" && <span className="r-rare">{t("ui.oneOfThree")}</span>}
           {q.loot && q.kind !== "boss" && <span className={`r-${q.loot}`}>{t("ui.lootOf", { r: low(t(`rarity.${q.loot}`)) })}</span>}
@@ -240,6 +243,10 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
           {(still(g, "tell") ? people.some((a) => !isKeeper(a)) : people.length > 1 && people.some(isKeeper)) && <Tip content={t(people.some(isKeeper) ? "ui.mentor" : "still.tell.1")}><span tabIndex={0}>{t("ui.mentorBy")}</span></Tip>}
         </div>
       )}
+      {!!q.drawn?.length && <p className="left">{t("ui.drawn.here", { foes: q.drawn.map((e) => low(t(`enemy.${e}`))).join(", ") })}</p>}
+      {next && <p className="left">{t(`ui.drawn.${q.kind === "hill" ? "hill" : "next"}`, { n: next.nights, foe: low(t(`enemy.${next.enemy}`)) })}</p>}
+      {goes && <p className="left">{!goes.room ? t("ui.drawn.full", { region: t(`region.${q.region}`), n: DRAWN.full }) : t(goes.to ? "ui.drawn.goes" : "ui.drawn.goesOn", { foe: low(t(`enemy.${goes.enemy}`)), boss: goes.to ? t(`enemy.${goes.to}`) : "" })}
+        {deal && <>{" "}<Tip content={t("ui.drawn.handWhy", { rep: q.rep * HAND_OVER.rep })}><button type="button" className="hand" disabled={g.gold < deal.n} onClick={() => { if (!act((x) => handOver(x, q.id))) return play("no"); play("coin"); onBack?.(); }}>{t("ui.drawn.hand", { rival: t(`outside.rival.${deal.to}.0`), n: deal.n })}</button></Tip></>}</p>}
       {q.kind === "hill" && <p className="goal">{t("aim.hill.0")}</p>}
       {dark && q.kind === "hill" && <p className="goal unlit">{t("ui.noStarHill")}</p>}
       {q.guest && <p className="goal">{t("ui.withAeris")}</p>}
@@ -263,7 +270,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
       )}
       {q.sponsor && <p className="hint sealed"><Icon kind={POWERS[q.sponsor].icon} size={1.3} />{t("outside.sponsor", { power: t(`outside.power.${q.sponsor}.0`) })}</p>}
       </div>
-      {people.filter(hurt).map((a) => <p key={a.id} className="warn">{t("ui.spent", { name: first(a.name) })}</p>)}
+      {people.some(hurt) && <p className="warn">{t("ui.spent", { name: people.filter(hurt).map((a) => first(a.name)).join(", ") })}</p>}
       {!people.length && <p className="hint">{t("ui.pickParty", { n: partyLimit(g, q) })} <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></p>}
       {ways.map((w) => <p key={w.k} className="hint"><Icon kind={ENTRY[w.k].icon} size={1.2} />{" "}{t("ui.suits.way", { way: t(`entry.${w.k}.0`, { hero: first(w.who.name), foe: "" }) })}</p>)}
       {danger && !news && <p className={`danger d-${danger}`}><b>{t(`danger.${danger}`)}</b></p>}

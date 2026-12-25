@@ -18,6 +18,8 @@ import { CLASS } from "../content/people";
 import { here, promote, staffCost } from "./company";
 import { pick } from "./rng";
 import { answer, isOpen, light } from "./story";
+import { wouldGo } from "./drawn";
+import { handing, handOver } from "./outside";
 import { STATS, type Adventurer, type Difficulty, type Game, type Quest, type RoomId } from "./types";
 
 /** A sensible but unremarkable player, used to measure balance and to prove a run can be finished. At skill 0 it uses neither embers nor bottles nor the yard nor the smith, leaves what nobody wants in the chest, does not look, one turn in three, at where the enemy has said that it will strike, never answers the question in the book, and sends people out on an even chance. Below that it says anything to anyone, to see what breaks. */
@@ -105,10 +107,14 @@ export function playDay(g: Game, skill = 1) {
     const risk = q.kind === "delve" ? 1 : odds(setupFor(g, q, party), 4);
     if (risk >= (q.kind === "boss" ? 0.45 : skill > 0 ? 0.75 : 0.5)) send(g, q.id, party.map((a) => a.id));
   }
+  // What nobody here can go to tonight goes to somebody else, if that is cheaper than meeting it later.
+  if (skill > 0) for (const q of g.board.filter((x) => x.expires <= g.day && wouldGo(g, x))) if (g.gold - (handing(g, q)?.n ?? Infinity) > payroll(g) * 4) handOver(g, q.id);
 }
 
+/** The best who can still stand up straight. */
+const fit = (a: Adventurer) => levelOf(a) * (1 - a.wounds / maxHp(a));
 function pickParty(g: Game, q: Quest): Adventurer[] {
-  const free = g.roster.filter((a) => mayGo(a, q) && a.wounds < maxHp(a) * 0.4).sort((a, b) => levelOf(b) - levelOf(a));
+  const free = g.roster.filter((a) => mayGo(a, q) && a.wounds < maxHp(a) * 0.4).sort((a, b) => fit(b) - fit(a));
   const most = partyLimit(g, q);
   const out: Adventurer[] = free.filter((a) => a.id === q.hero || isKeeper(a));
   for (const cls of ["warrior", "cleric", "mage", "rogue"]) {

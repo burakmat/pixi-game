@@ -161,6 +161,10 @@ export interface Quest {
   guest?: true;
   /** It was going to be news, and then it was not. You come in where it goes wrong. */
   late?: true;
+  /** The day it went up. */
+  posted?: number;
+  /** Who has come to stand beside it, because nobody went to them. They are among the enemies as well. */
+  drawn?: string[];
 }
 
 /** One of them killed one of yours, and walked away from it. */
@@ -247,8 +251,8 @@ export interface DayReport {
   prize?: { place: number; n: number };
   /** Whose work in the yard has come to something. */
   drilled?: { name: string; stat: StatKey; n: number }[];
-  /** Notices the Red Wolf got to first. */
-  taken?: number;
+  /** Whom nobody went to, and whom they went to. */
+  drawn?: { enemy: string; to?: string }[];
   /** Somebody who has never been out, and has black under the nails. */
   stained?: string;
   /** Mavren has paid them himself. */
@@ -324,6 +328,8 @@ export interface Game {
   /** On Braneth's shelf. */
   potions?: number;
   debt?: Debt;
+  /** They have nobody to go to yet. */
+  drawn?: string[];
   pending: Pending[];
   chronicle: ChronicleEntry[];
   report?: DayReport;

@@ -864,6 +864,8 @@ function perform(b: Battle, u: Unit, id: string, to: number, tiles: number[], ou
           const near = alive(b, u.side === 0 ? 1 : 0).find((v) => v !== target && dist(v.tile, u.tile) === 1);
           if (near) hurt(b, u, near, worth(b, u, near, id, (e.pow * u.mods.cleave) / 100).n, "blow", out);
         }
+        // Whoever got it back, and fell for it, does nothing more.
+        if (u.hp <= 0) return;
         // Too deep in the dark to tell which side is which.
         if (u.mods.frenzy && u.side === 0 && m.melee) for (const v of alive(b, 0)) if (v !== u && !v.door && dist(v.tile, u.tile) === 1) hurt(b, undefined, v, Math.round((u.atk * u.mods.frenzy) / 100) + 1, "blow", out);
         break;
@@ -1261,7 +1263,7 @@ function theirTurn(b: Battle, e: Unit, out: Out) {
     let go = from?.tile;
     const light = alive(b, 0).find((v) => v.lantern && v !== prey);
     // Whoever cannot get to the one they want takes whoever they can get to, the nearest first. If there is nobody, it is the light.
-    if (go === undefined && !can(intent.move, e.tile)) for (const some of [alive(b, 0).filter((v) => v !== prey && !is(v, "hidden") && (!v.door || v.kept)), light ? [light] : []]) for (const id of new Set([intent.move, plainOf(e)])) {
+    if (go === undefined && !can(intent.move, e.tile)) for (const some of [is(prey, "taunt") ? [] : alive(b, 0).filter((v) => v !== prey && !is(v, "hidden") && (!v.door || v.kept)), light ? [light] : []]) for (const id of new Set([intent.move, plainOf(e)])) {
       const picks = some.flatMap((v) => {
         const hits = (k: number) => targets(b, e, id, k).includes(v.tile);
         const s = hits(e.tile) ? { tile: e.tile, cost: 0 } : spots.filter((x) => hits(x.tile)).sort((p, q) => bad(p.tile) - bad(q.tile) || p.cost - q.cost || p.tile - q.tile)[0];

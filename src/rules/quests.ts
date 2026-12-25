@@ -13,6 +13,7 @@ import { chance, int, next, pick, weighted } from "./rng";
 import { flame, isOpen, mayCall } from "./story";
 import { veterans } from "./company";
 import { cameBack } from "./pleas";
+import { gathered } from "./drawn";
 import { ringTeam, sponsorFor, standsBy } from "./outside";
 import { POWER_IDS } from "../content/powers";
 import type { Adventurer, Debt, Game, Item, Quest, QuestKind, Rarity, RegionId } from "./types";
@@ -97,6 +98,7 @@ export function makeQuest(g: Game, region: RegionId, kind: QuestKind = "hunt", o
     expires: g.day + int(g, 3, 6),
     seed: int(g, 1, 2 ** 30),
     party: [],
+    posted: g.day,
     ...over,
   };
   if (kind === "hunt" && monthOf(g.day) >= HEAVY) for (const k of ["gold", "xp", "rep"] as const) q[k] = Math.round(q[k] * WEIGHT);
@@ -177,7 +179,7 @@ export function refillBoard(g: Game) {
 
 export function bossQuest(g: Game, boss: string): Quest {
   const b = BOSSES[boss];
-  return takeIn(g, makeQuest(g, b.region, "boss", { boss, level: b.level, enemies: ENEMIES[boss] ? [boss, ...b.guard] : b.guard, gold: b.gold, xp: 120 + b.level * 38, rep: 30 + b.level * 2, loot: BOSSES[boss].legendary ? "legendary" : "rare", days: 1, expires: 999 }));
+  return gathered(g, takeIn(g, makeQuest(g, b.region, "boss", { boss, level: b.level, enemies: ENEMIES[boss] ? [boss, ...b.guard] : [...b.guard], gold: b.gold, xp: 120 + b.level * 38, rep: 30 + b.level * 2, loot: BOSSES[boss].legendary ? "legendary" : "rare", days: 1, expires: 999 })));
 }
 /** Yours again, and the three who were with you, a good deal stronger than they were that night. */
 export const fourFaces = (g: Game, level: number): Adventurer[] => {
@@ -233,12 +235,12 @@ export const lostRegions = (g: Game) => REGION_IDS.filter((r) => g.regions[r].lo
 export const siegeStrength = (g: Game) => 1.5 + lostRegions(g).length * 0.05 - g.bosses.length * 0.03 + flame(g) * 0.02 - (g.flags.answered ? 0.08 : 0) - POWER_IDS.filter((p) => standsBy(g, p)).length * 0.04 - beacons(g) * BEACONS.weakens;
 
 /** How much more there is of whatever comes on the last night than of its kind anywhere else. */
-const LONG = 1.5;
+const LONG = 1.4;
 
 export const DIFFICULTY = {
-  gentle: { tougher: 0.93, death: 18, gold: 1.15 },
-  true: { tougher: 1.1, death: 35, gold: 1.08 },
-  grim: { tougher: 1.28, death: 55, gold: 0.92 },
+  gentle: { tougher: 0.89, death: 18, gold: 1.15 },
+  true: { tougher: 1.05, death: 35, gold: 1.08 },
+  grim: { tougher: 1.23, death: 55, gold: 0.92 },
 } as const;
 
 /** How many of the dead there is room for along the fence. */
@@ -309,7 +311,7 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
     // Whoever you lost and never laid to rest comes with it.
     base.hollows = g.hollows.slice(0, 1);
     base.later = [
-      { enemies: ["raider", "yeti", "frostWitch", "boneArcher"], hollows: g.hollows.slice(1, 2) },
+      { enemies: ["raider", "yeti", "frostWitch", "boneArcher", ...(g.drawn ?? [])], hollows: g.hollows.slice(1, 2) },
       { enemies: [LAST, "gazer", "hollow"], hollows: g.hollows.slice(2, 3) },
     ];
     // And then there is you.

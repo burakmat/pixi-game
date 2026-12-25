@@ -16,7 +16,8 @@ import { ITEMS, NAMED, WORK } from "../content/items";
 import { FAVOR, newFavor, newRivals, POWER_IDS, POWERS } from "../content/powers";
 import { HEALER, SCOUT, TAPROOM, TEACHER } from "../content/staff";
 import { here, rankOf, seeking, sheIsOut } from "./company";
-import { isCold, please, powersCall, ringQuest, ringToday, rivalsWork, standsBy, takenByWolf } from "./outside";
+import { isCold, please, powersCall, ringQuest, ringToday, rivalsWork, standsBy } from "./outside";
+import { care, cold, drawIn, freezes, lapse } from "./drawn";
 import { addBond, bondOf, BOND_FRIEND, BOND_SWORN, cleanest, giveXp, isKeeper, KEEPER, levelOf, makeAdventurer, maxHp, newcomer, ownMods, paired, partyMods, taint, wageOf, warm } from "./people";
 import { bossQuest, owedQuest, canSend, DIFFICULTY, HEAVY, makeItem, newBanner, openRegions, paidKey, partyLimit, reclaimQuest, refillBoard, SCARCE, setupFor, siegeQuest, titleKey } from "./quests";
 import { FAME_PAY, monthOf, NODE, POTION, TROPHY, type TrophyId } from "../content/guild";
@@ -170,6 +171,7 @@ export function endDay(g: Game): boolean {
     report.month = monthOf(g.day);
     if (GRAND_MONTHS.includes(report.month)) g.pending.push({ t: "chapter", n: report.month });
   }
+  drawIn(g, report);
   for (const id of Object.keys(BOSSES)) {
     if (BOSSES[id].day !== g.day) continue;
     g.board.unshift(bossQuest(g, id));
@@ -184,11 +186,7 @@ export function endDay(g: Game): boolean {
     if (q.expires >= g.day) return true;
     if (q.hero || q.kind === "tourney") return false;
     if (q.sponsor) please(g, q.sponsor, FAVOR.late);
-    if (takenByWolf(g, q)) {
-      report.taken = (report.taken ?? 0) + 1;
-      return false;
-    }
-    g.regions[q.region].threat = Math.min(99, g.regions[q.region].threat + 4);
+    lapse(g, q, report);
     return false;
   });
   const ring = ringToday(g);
@@ -368,7 +366,7 @@ function overnight(g: Game, a: Adventurer, report: DayReport) {
   }
   a.rested = !a.wounds && a.questId === undefined ? HEALER.rested[rankOf(g, "braneth")] || undefined : undefined;
   if (a.wounds > 0) {
-    a.wounds = Math.max(0, a.wounds - Math.ceil(maxHp(a) * (0.15 + g.rooms.beds * 0.09 + HEALER.heal[rankOf(g, "braneth")] + (has(g, "rest") ? NODE.rest.heal : 0))));
+    a.wounds = Math.max(0, a.wounds - Math.ceil(maxHp(a) * (0.15 + (g.rooms.beds * 0.09 + HEALER.heal[rankOf(g, "braneth")] + (has(g, "rest") ? NODE.rest.heal : 0)) * care(g.day))));
     if (!a.wounds) report.healed.push(a.name);
   }
   // The three in the yard get most of it. The rest watch.
@@ -581,6 +579,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   // In the ring the edges are blunt, and somebody is counting.
   const ring = q.kind === "tourney";
   const mentor = people.some(isKeeper) || still(g, "tell");
+  const chill = freezes(q) ? cold(g.day) : 0;
   for (const p of r.people) {
     const a = p.a;
     a.questId = undefined;
@@ -592,7 +591,7 @@ function conclude(g: Game, q: Quest, r: Result) {
     const stayed = r.stays === a.id;
     const died = stayed || (lost && !isKeeper(a));
     if (lost && !died) carried = true;
-    a.wounds = Math.min(max - 1, Math.round((1 - Math.min(1, p.hp + (r.win && !p.down && q.kind !== "delve" ? 0.12 : 0) - (way ? LANTERN[way].spent : 0))) * max * (ring ? 0.4 : 1)));
+    a.wounds = Math.min(max - 1, Math.round((1 - Math.min(1, p.hp + (chill ? -chill : r.win && !p.down && q.kind !== "delve" ? 0.12 : 0) - (way ? LANTERN[way].spent : 0))) * max * (ring ? 0.4 : 1)));
     delete a.rested;
     const corruption = Math.round(foul * (0.7 + next(g) * 0.6) * Math.max(0.1, 1 + (partyMods(a, people, g).corruptPct ?? 0) / 100) * (r.win ? 1 : 1.5)) + (r.rose ? SEEN_HER : 0);
     taint(a, a.corruption + corruption);

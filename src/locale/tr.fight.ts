@@ -95,7 +95,7 @@ export const coach: Record<string, string> = {
   end: "Herkes hamlesini yaptı. Turu bitir, gördüğün gibi olacak.",
   shove: "Kayaya it, birbirlerine it, ateşe ya da çukura it. Darbenin kendisinden çok can yakar.",
   flank: "Aynı düşmanın yanında seninkilerden ikisi varsa %25 daha sert vururlar.",
-  set: "Bu tur yerinden kıpırdamayan, ona yakından ilk vurana karşılığını verir. Kim olduğunu ayaklarının iki yanındaki işaret söyler. Ya durup bedelini ödersin, ya çekilip susarsın.",
+  set: "Bu tur yerinden kıpırdamayan, kendisine yakından ilk vurana karşılığını verir. Kim olduğunu ayaklarının iki yanındaki işaret söyler. Ya durup bedelini ödersin, ya çekilip susarsın.",
   own: "Altın sayı, birbirlerine yapacakları. Ağır darbe nişan aldığı yere iner, o sırada orada kim durursa dursun.",
   ember: "Biri düşmek üzere. Bir kor onu onarabilir, ya da birine ikinci bir hamle verebilir.",
 };
@@ -105,7 +105,7 @@ export const mod: Record<string, string> = {
   hungry: "Birini öldürünce, en çok bekleyen hamlesi hazır olur", oath: "Siperdeyken, yanında duran da siperde sayılır", candle: "Yanında durana karanlık yaklaşamaz", deadkin: "Ölüler ve Kovuklar, başkası varken ona gitmez", alone: "İki adım içinde dostu yoksa %{u} fazla hasar verir, %{u} az hasar alır", paid: "Dövüşte bir kez, öldürücü darbenin bedeli ödenir: 60 altın",
   warded: "Dövüşün ilk darbesi boşa gider", holds: "Kimse yanından geçemez", light: "Hamlesinden sonra yürüyebilir", move: "Turda {n} adım", lifesteal: "Verdiği hasarın %{u} kadarı can olur", regen: "Her tur canının %{u} kadarı iyileşir", thorns: "Yakın darbelerin %{u} kadarını geri verir",
   healPct: "%{n} iyileştirme", startShield: "Dövüşe canının %{u} kadarı değerinde kalkanla başlar", mana: "Hamleler bir tur erken hazır olur", stunResist: "Sersemletilemez, itmesi daha zordur",
-  shieldBreak: "Her vuruş zırh düşürür", rage: "Canı azaldıkça %{n} değerine kadar hasar", payback: "Yakından vuran herkese, adım atmış olsa da, azıcık karşılık verir", execute: "Canı %40'ın altındakine %{n} hasar", opening: "Hiç yara almamış olana %{n} hasar",
+  shieldBreak: "Her vuruş zırh düşürür", rage: "Canı azaldıkça %{n} değerine kadar hasar", payback: "Yakından vuran herkese, adım atmış olsa da hafif bir karşılık verir", execute: "Canı %40'ın altındakine %{n} hasar", opening: "Hiç yara almamış olana %{n} hasar",
   burn: "Vuruşları tutuşturur", poison: "Vuruşları zehirler", slow: "Adım atmadıysa vuruşları ağırlaştırır", cleave: "Darbeler ikinci bir düşmanı da %{u} hasarla yakalar", taunt: "Üç adım içindeki düşmanlar önce ona gider", lastStand: "Her dövüşte öldürücü bir darbeden sağ çıkar",
   dive: "Düşmanların arasından geçer, hep yandan vurur", healShield: "İyileştirmesi, %{u} büyüklüğünde bir kalkan da bırakır", revive: "Dövüşte bir kez, birinin düşmesini önler", soloPct: "Tek başına gönderilirse %{n} hasar ve can",
   vsUndead: "Ölülere ve Kovuklara %{n} hasar", vsBeast: "Yabana ve ayazın yaratıklarına %{n} hasar", vsBoss: "Büyük düşmanlara %{n} hasar", still: "Yürümediyse %{n} hasar", jolt: "Bir şeye çarptırdığında %{n} acı",
