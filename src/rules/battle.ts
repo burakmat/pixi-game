@@ -10,6 +10,7 @@ import { kitOf } from "./kit";
 import { HEARD } from "../content/heard";
 import { addMods, derive, KEEPER, levelOf, paired, partyMods } from "./people";
 import { int } from "./rng";
+import { third } from "./rooms";
 import type { Adventurer, ClassId, Game, Mods, RegionId } from "./types";
 
 /**
@@ -296,7 +297,7 @@ export interface BattleSetup {
   voice?: true;
   /** One of yours whose name has got there first, and which of them it matters to. */
   heard?: { who: string; how: "after" | "round"; boss?: string };
-  guild: Pick<Game, "hung" | "bonds" | "embers" | "mood" | "trophies" | "tree" | "potions"> & { staff?: Game["staff"] };
+  guild: Pick<Game, "hung" | "bonds" | "embers" | "mood" | "trophies" | "tree" | "potions"> & Partial<Pick<Game, "staff" | "rooms" | "third">>;
 }
 
 /** Health of whoever has to be kept alive, in the points of an enemy, and how much more the one you came for can take. */
@@ -317,7 +318,7 @@ const LINE: Record<number, number[]> = { 1: [2], 2: [1, 3], 3: [2, 0, 4] };
 export function startBattle(s: BattleSetup): Battle {
   const boss = !!s.hollows?.length || [s, ...(s.later ?? [])].some((w) => w.enemies.some((e) => ENEMIES[e].boss));
   const b: Battle = {
-    rng: s.seed, round: 1, region: s.region, tiles: [], units: [], nextId: 0, embers: s.guild.embers, freeOrders: 0, spent: 0,
+    rng: s.seed, round: 1, region: s.region, tiles: [], units: [], nextId: 0, embers: s.guild.embers, freeOrders: third(s.guild, "hearth", 1) ? 1 : 0, spent: 0,
     potions: s.guild.potions ?? 0, drunk: 0, brew: POTION.heals[s.guild.staff?.braneth ?? 0],
     sting: Math.round(4 + s.level * 0.9), hold: s.hold, waves: [], reserve: [], noRecall: s.noRecall, clock: 1, flame: s.flame, voice: s.voice,
     due: s.due && [...s.due], dark: s.dark, toll: s.toll, lost: s.lost?.map((a) => ({ id: a.id, name: a.name })),
@@ -682,7 +683,7 @@ export function afflict(_b: Battle, v: Unit, s: Status, n: number, out: Out) {
     if (s === "stun") {
       interrupt(v, out);
       // What it was going to do to everybody can wait a round. It does not forget.
-      if (v.great && v.intent?.tiles) { v.great.at++; v.intent = undefined; out.push({ k: "broken", id: v.id, late: true }); }
+      if (v.great && greatly(v)) { v.great.at++; v.intent = undefined; out.push({ k: "broken", id: v.id, late: true }); }
     }
   }
   if (s === "root" && v.boss) s = "slow";
@@ -690,9 +691,11 @@ export function afflict(_b: Battle, v: Unit, s: Status, n: number, out: Out) {
   v.st[s] = Math.max(v.st[s] ?? 0, n);
   out.push({ k: "status", to: v.id, s });
 }
+/** This round it is that, and not something it does by the way. */
+export const greatly = (u: Unit) => !!u.great && u.intent?.move === u.great.move;
 function interrupt(v: Unit, out: Out) {
   if (!v.intent?.tiles) return;
-  if (v.great) return;
+  if (greatly(v)) return;
   v.intent = undefined;
   out.push({ k: "broken", id: v.id });
 }
@@ -801,7 +804,7 @@ function hurt(b: Battle, u: Unit | undefined, v: Unit, n: number, cause: Cause, 
 /** Hurt badly enough, it lets go of what it was doing, and has nothing else in hand. */
 function spoil(b: Battle, v: Unit, out: Out) {
   if (!v.great) return;
-  if (v.intent?.move === v.great.move) v.intent = undefined;
+  if (greatly(v)) v.intent = undefined;
   delete v.great;
   v.next = b.round + GREATLY.again;
   out.push({ k: "broken", id: v.id });
@@ -1378,7 +1381,7 @@ function theirTurn(b: Battle, e: Unit, out: Out) {
   const { intent } = e;
   if (is(e, "stun")) { if (e.great && e.great.at <= b.round) e.great.at = b.round + 1; return; }
   if (!intent) return;
-  if (e.great && intent.move === e.great.move) {
+  if (greatly(e)) {
     delete e.great;
     e.next = b.round + GREATLY.again;
     return perform(b, e, intent.move, e.tile, intent.tiles!, out);

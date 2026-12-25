@@ -14,7 +14,7 @@ import { daysWith, mayGo, still, wontGo, WONT_GO } from "../rules/keeper";
 import { POWERS } from "../content/powers";
 import { beacons, hillsLit } from "../rules/lodge";
 import { HAND_OVER, handing, handOver, ringTeam, standsBy } from "../rules/outside";
-import { cold, DRAWN, freezes, nextDrawn, wouldGo } from "../rules/drawn";
+import { chilled, DRAWN, freezes, nextDrawn, wouldGo } from "../rules/drawn";
 import { bondOf, BOND_FRIEND, isKeeper, levelOf, maxHp, paired } from "../rules/people";
 import { heardOf } from "../rules/heard";
 import { grown, withThem } from "../rules/passed";
@@ -214,7 +214,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
   const danger = chance === undefined ? undefined : q.boss && chance >= 0.72 ? "unknown" : chance >= 0.93 ? "sure" : chance >= 0.72 ? "good" : chance >= 0.42 ? "even" : chance >= 0.15 ? "bad" : "doom";
   const late = !canSend(g, q);
   // It is as cold as it will be when they get there.
-  const chill = freezes(q) ? Math.round(cold(g.day + daysWith(q, people)) * 100) : 0;
+  const chill = freezes(q) ? Math.round(chilled(g, g.day + daysWith(q, people)) * 100) : 0;
   const [goes, next, deal] = [wouldGo(g, q), nextDrawn(g, q), handing(g, q)];
   const front = carrier({ kind: q.kind, lead }, people);
   const hero = q.hero ? g.roster.find((a) => a.id === q.hero) : undefined;

@@ -1,6 +1,6 @@
 import type { ClassId, Kind, Mods, Rarity } from "../rules/types";
 
-/** `mods` are per tier (1 to 4) and scale with rarity. `flat` is the same in all of them. */
+/** `mods` are per tier (1 to 4, and 5 at a forge with one more fire) and scale with rarity. `flat` is the same in all of them. */
 export const ITEMS: Record<string, { slot: Kind; classes?: ClassId[]; mods: Mods; flat?: Mods; icon: string; legendary?: true; /** Not yours to sell. */ keep?: true; /** Good for one kind of person: it waits until you put it in a hand. */ hand?: true }> = {
   sword: { slot: "weapon", classes: ["warrior", "rogue"], mods: { dmgPct: 7, crit: 2 }, icon: "sword" },
   axe: { slot: "weapon", classes: ["warrior"], mods: { dmgPct: 9 }, icon: "axe" },

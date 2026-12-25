@@ -15,7 +15,7 @@ import { openDeep, openStill, turnsOf, undecided } from "../rules/kit";
 import { heirloom, others } from "../rules/keeper";
 import { answer, hasClue, isOpen } from "../rules/story";
 import { TRAINING } from "../content/guild";
-import { inYard, train, mayTrain } from "../rules/lodge";
+import { inYard, mayTrain, nightsOf, places, train } from "../rules/lodge";
 import { rankOf } from "../rules/company";
 import { kindOf, SLOTS, STATS, type Adventurer, type Game, type Item } from "../rules/types";
 import { story } from "./Hire";
@@ -84,7 +84,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
   const fits = (i: Item) => !!slot && !keptBy(a, slot) && ITEMS[i.base].slot === kindOf(slot) && canWear(a, i);
   const yard = g.rooms.yard > 0;
   const full = !mayTrain(a);
-  const room = !full && (!!a.train || inYard(g).length < TRAINING.places);
+  const room = !full && (!!a.train || inYard(g).length < places(g));
   return (
     <div className="page right">
       <div className="who">
@@ -138,9 +138,9 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
           </dl>
           <p className="meta">{t("ui.fightLine", { hp: d.hp, atk: d.atk, move: d.move })}<br />{t("ui.fightLine2", { flank: d.flank + 25, dodge: d.dodge, armor: d.armor })}</p>
           {yard && <>
-          <h4>{t("ui.yard")}<em className="calm">{t("ui.yardPlaces", { n: TRAINING.places - inYard(g).length })}</em></h4>
+          <h4>{t("ui.yard")}<em className="calm">{t("ui.yardPlaces", { n: Math.max(0, places(g) - inYard(g).length) })}</em></h4>
           <div className="drill">
-            {STATS.map((k) => <Tip key={k} content={<><b>{t(`stat.${k}`)}</b><span className="line">{t("ui.yardTip", { n: TRAINING.gain[rankOf(g, "solira")], nights: TRAINING.nights })}</span>{full && <span className="line warn">{t("ui.yardFull")}</span>}<KnackText a={a} stat={k} /></>}><button type="button" className={a.train?.stat === k ? "on" : ""} aria-pressed={a.train?.stat === k} disabled={!room} onClick={() => act((x) => train(x, a.id, k)) && play("click")}>{t(`ui.short.${k}`)}{a.train?.stat === k && <i style={{ width: `${(a.train.nights / TRAINING.nights) * 100}%` }} />}</button></Tip>)}
+            {STATS.map((k) => <Tip key={k} content={<><b>{t(`stat.${k}`)}</b><span className="line">{t("ui.yardTip", { n: TRAINING.gain[rankOf(g, "solira")], nights: nightsOf(g) })}</span>{full && <span className="line warn">{t("ui.yardFull")}</span>}<KnackText a={a} stat={k} /></>}><button type="button" className={a.train?.stat === k ? "on" : ""} aria-pressed={a.train?.stat === k} disabled={!room} onClick={() => act((x) => train(x, a.id, k)) && play("click")}>{t(`ui.short.${k}`)}{a.train?.stat === k && <i style={{ width: `${(a.train.nights / nightsOf(g)) * 100}%` }} />}</button></Tip>)}
           </div></>}
           <h4>{t("ui.gear")}</h4>
           <div className="gear">

@@ -13,7 +13,7 @@ import { openDeep, openStill } from "./kit";
 import { handOn, mayGo, mayHand, others, still, TEACH_AT } from "./keeper";
 import { isKeeper, levelOf, maxHp, openPath, openSkillTier, POINTS_PER_LEVEL, raise } from "./people";
 import { canSend, partyLimit, setupFor } from "./quests";
-import { agentCost, agentIn, grow, inYard, nextNodes, spy, train, treePoints } from "./lodge";
+import { agentCost, agentIn, grow, inYard, places, nextNodes, spy, train, treePoints } from "./lodge";
 import { CLASS } from "../content/people";
 import { here, promote, staffCost } from "./company";
 import { pick } from "./rng";
@@ -45,7 +45,7 @@ export function playDay(g: Game, skill = 1) {
     if (a.corruption > 55 && g.embers > 1) cleanse(g, a.id);
   }
   if (treePoints(g) > 0) for (const n of nextNodes(g)) grow(g, n);
-  if (skill > 0 && g.rooms.yard) for (const a of [...others(g)].sort((x, y) => levelOf(y) - levelOf(x))) if (!a.train && inYard(g).length < 3) train(g, a.id, CLASS[a.cls].main);
+  if (skill > 0 && g.rooms.yard) for (const a of [...others(g)].sort((x, y) => levelOf(y) - levelOf(x))) if (!a.train && inYard(g).length < places(g)) train(g, a.id, CLASS[a.cls].main);
   if (skill > 0 && g.gold > payroll(g) * 4 && !agentIn(g) && g.gold > agentCost(g)) spy(g, "wolf", g.day % 8 < 4 ? "spoil" : "look");
   if (skill < 0 && answer(g, pick(g, [...ANSWERS]))) return playDay(g, skill);
   if (skill > 0 && answer(g, RIGHT_ANSWER)) return playDay(g, skill);
@@ -61,8 +61,7 @@ export function playDay(g: Game, skill = 1) {
   }
   tidy(g);
   if (skill > 0) {
-    const low = others(g).filter((a) => !a.questId).sort((x, y) => x.loyalty - y.loyalty)[0];
-    if (low && sitWith(g, low.id) && g.pending.length) return playDay(g, skill);
+    for (const low of others(g).filter((a) => !a.questId).sort((x, y) => x.loyalty - y.loyalty).slice(0, 2)) if (sitWith(g, low.id) && g.pending.length) return playDay(g, skill);
   }
   while (isOpen(g, "banners") && g.hung.length < bannerSlots(g) && g.banners.some((b) => !g.hung.includes(b))) hang(g, g.banners.find((b) => !g.hung.includes(b))!);
 

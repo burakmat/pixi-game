@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { play } from "../audio/audio";
 import { ROOM_IDS } from "../content/world";
 import { act, set, useStore } from "../game/store";
@@ -6,6 +6,7 @@ import { raw, t } from "../locale";
 import { COMPANY } from "../content/company";
 import { RANKS, STAFF_IDS } from "../content/staff";
 import { promote, rankOf, staffCost } from "../rules/company";
+import { turn, turnCost } from "../rules/rooms";
 import { bannerSlots, build, buy, canTemper, hang, roomCost, shopPrice, temper, temperCost } from "../rules/guild";
 import { BRANCH_IDS, REP_LEVELS, TREE, TROPHY, type TrophyId } from "../content/guild";
 import { grow, guildLevel, has, nextNodes, treePoints, trophies } from "../rules/lodge";
@@ -17,14 +18,14 @@ type Tab = "rooms" | "company" | "tree" | "smith" | "banners";
 export function Hall() {
   const { game, focus } = useStore();
   const g = game!;
-  // Once there is nothing left to build, there is nothing to look at.
+  // Once there is nothing left to build, there is something else to look at first.
   const building = ROOM_IDS.some((r) => !isOpen(g, `room-${r}`) || roomCost(g, r) !== undefined);
   const [tab, setTab] = useState<Tab>(focus === "company" || focus === "tree" ? focus : building || !isOpen(g, "company") ? "rooms" : "company");
   const close = () => set({ panel: undefined });
   useKeys({ Escape: close });
   return (
     <Panel title={t("ui.hallTitle")} onClose={close} className="wood hall" side={
-      <div className="tabs" role="tablist">{(["rooms", "company", "tree", "smith", "banners"] as const).filter((k) => k === "rooms" ? building || tab === k : k === "company" ? isOpen(g, "company") : k === "tree" ? isOpen(g, "tree") : k === "smith" ? isOpen(g, "room-forge") : isOpen(g, "banners") || g.banners.length > 0).map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => { play("click"); setTab(k); }}>{t(`ui.tab.${k}`)}{k === "tree" && treePoints(g) > 0 && <em className="hot">!</em>}</button>)}<span className="gold-now"><Icon kind="gold" size={1.3} />{g.gold}</span></div>
+      <div className="tabs" role="tablist">{(["rooms", "company", "tree", "smith", "banners"] as const).filter((k) => k === "rooms" ? true : k === "company" ? isOpen(g, "company") : k === "tree" ? isOpen(g, "tree") : k === "smith" ? isOpen(g, "room-forge") : isOpen(g, "banners") || g.banners.length > 0).map((k) => <button key={k} type="button" role="tab" aria-selected={tab === k} className={tab === k ? "on" : ""} onClick={() => { play("click"); setTab(k); }}>{t(`ui.tab.${k}`)}{k === "tree" && treePoints(g) > 0 && <em className="hot">!</em>}</button>)}<span className="gold-now"><Icon kind="gold" size={1.3} />{g.gold}</span></div>
     }>
       {tab === "rooms" && <Rooms g={g} />}
       {tab === "company" && <Friends g={g} />}
@@ -41,16 +42,33 @@ function Rooms({ g }: { g: Game }) {
       {ROOM_IDS.filter((r) => isOpen(g, `room-${r}`)).map((r) => {
         const [name, steps] = raw(`room.${r}`) as [string, string[]];
         const level = g.rooms[r];
+        const thirds = raw(`third.${r}`) as [string, string][];
         const cost = roomCost(g, r);
         return (
-          <li key={r} className="vellum">
+          <li key={r} className={`vellum ${level > 1 ? "two" : ""}`}>
             <Icon kind={r === "hearth" ? "ember" : r} size={3.2} />
             <div>
               <h3>{name}<span className="pips" aria-label={t("ui.ofThree", { n: level })}>{[0, 1, 2].map((i) => <i key={i} className={i < level ? "on" : ""} />)}</span></h3>
-              <p>{steps[level]}</p>
+              <p>{steps[level]}{level > 2 && g.third?.[r] !== undefined && <> <b>{thirds[g.third[r]!][0]}.</b> {thirds[g.third[r]!][1]}</>}</p>
               {cost !== undefined && <p className="next">{t("ui.next")} {steps[level + 1]}</p>}
+              {level > 1 && (
+                <div className={`ways n${level}`}>
+                  {([0, 1] as const).filter((w) => g.third?.[r] !== w || level < 3).map((w, i) => {
+                    const n = cost ?? turnCost(g, r)!;
+                    return (
+                      <Fragment key={w}>
+                        {i > 0 && <i>{t("ui.or")}</i>}
+                        <button type="button" disabled={g.gold < n} onClick={() => act((x) => (level < 3 ? build(x, r, w) : turn(x, r, w))) && play("build")}>
+                          <b>{thirds[w][0]}</b><span>{thirds[w][1]}</span>
+                          <em>{level < 3 ? n : n ? t("ui.turnRound", { n }) : t("ui.turnFree")}{n > 0 && <Icon kind="gold" size={1} />}</em>
+                        </button>
+                      </Fragment>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-            {cost !== undefined ? <Button look="ember" sound={null} disabled={g.gold < cost} onClick={() => act((x) => build(x, r)) && play("build")}>{t(level ? "ui.improve" : "ui.build", { n: cost })}<Icon kind="gold" size={1.1} /></Button> : <span className="done">{t("ui.finished")}</span>}
+            {level < 2 && cost !== undefined && <Button look="ember" sound={null} disabled={g.gold < cost} onClick={() => act((x) => build(x, r)) && play("build")}>{t(level ? "ui.improve" : "ui.build", { n: cost })}<Icon kind="gold" size={1.1} /></Button>}
           </li>
         );
       })}

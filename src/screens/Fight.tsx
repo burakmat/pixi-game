@@ -9,7 +9,7 @@ import { still as keeps } from "../rules/keeper";
 import { concludeBattle, getState, useStore } from "../game/store";
 import { low, fill, raw, t } from "../locale";
 import type { CastText } from "../locale/cast/types";
-import { alive, autoTurn, bandage, callUp, canStand, caught, cooldown, bottlesLeft, drink, ember, endTurn, finish, forecast, heroes, hush, known, leave, lying, mayWalk, ordersLeft, preview, reach, ready, recall, set as planted, spentMove, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Seen, type Unit } from "../rules/battle";
+import { alive, autoTurn, bandage, callUp, canStand, caught, cooldown, bottlesLeft, drink, ember, endTurn, finish, forecast, greatly, heroes, hush, known, leave, lying, mayWalk, ordersLeft, preview, reach, ready, recall, set as planted, spentMove, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Seen, type Unit } from "../rules/battle";
 import { partyOf } from "../rules/events";
 import { COLS, dist, TILES, xOf, yOf } from "../rules/field";
 import { beacons } from "../rules/lodge";
@@ -474,7 +474,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
       chosen: me?.hp ? sel : undefined,
       spent,
       set: calm ? [] : later.units.filter((u) => planted(later, u)).map((u) => u.id),
-      marked: foes.flatMap((e) => (e.great ? [] : e.intent?.tiles ?? [])),
+      marked: foes.flatMap((e) => (greatly(e) ? [] : e.intent?.tiles ?? [])),
       rings: great && { safe: great.safe, now: great.at <= b.round },
       lines: calm ? [] : foes.flatMap((e) => (soon?.by.get(e.id) ?? []).map((h) => ({ from: e.id, to: h.to, loud: under?.id === e.id || under?.id === h.to }))),
       walk: steps && !busy ? [...steps.keys()].filter((k) => canStand(steps, k)) : [],
@@ -497,7 +497,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
   const standing = us.filter((u) => u.hp > 0).length;
   const mood = standing === 1 && us.length > 1 ? -1 : dying?.length || last ? 2 : b.round > 1 || b.units.some((u) => u.hp < u.maxHp) ? 1 : 0;
   useEffect(() => heat(mood), [mood]);
-  const marked = alive(b, 1).some((e) => e.intent?.tiles && !e.great);
+  const marked = alive(b, 1).some((e) => e.intent?.tiles && !greatly(e));
   // They strike where they said they would, whoever is standing there by then.
   const theirOwn = !learned.includes("own") && !!soon && foes(b).some((u) => soon.by.get(u.id)?.some((h) => unit(b, h.to)?.side === 1));
   const answers = !learned.includes("set") && !!soon && us.some((u) => soon.by.get(u.id)?.some((h) => unit(b, h.to)?.side === 1));
@@ -694,7 +694,7 @@ function Plate({ b, tile, name, soon, falls }: { b: Battle; tile?: number; name(
       <header>{u.enemy && !u.door ? <span className="foe"><Foe k={u.enemy} scale={0.055} /></span> : null}<div><b>{name(u)}</b><small>{u.lantern ? t("fightUi.wicks", { n: u.hp }) : t("fightUi.hp", { n: u.hp, of: u.maxHp })}{u.shield > 0 && `, ${t("fightUi.shield", { n: u.shield })}`}{!u.door && `, ${t("fightUi.steps", { n: u.move })}`}</small></div></header>
       {u.lantern && <p>{t("fightUi.wicksWhy")}</p>}
       {u.side === 0 && bandage(u) > 0 && <p>{t("fightUi.bandage", { n: bandage(u) })}</p>}
-      {at && <p className="intent"><Icon kind={`m:${MOVES[at.move].icon}`} size={1.3} />{u.great && at.move === u.great.move ? moveName(at.move) : at.tiles ? t("fightUi.onGround", { move: moveName(at.move) }) : at.to === undefined || at.to === u.id ? moveName(at.move) : t("fightUi.onWhom", { move: moveName(at.move), who: name(unit(b, hits[0]?.to ?? at.to)) })}</p>}
+      {at && <p className="intent"><Icon kind={`m:${MOVES[at.move].icon}`} size={1.3} />{greatly(u) ? moveName(at.move) : at.tiles ? t("fightUi.onGround", { move: moveName(at.move) }) : at.to === undefined || at.to === u.id ? moveName(at.move) : t("fightUi.onWhom", { move: moveName(at.move), who: name(unit(b, hits[0]?.to ?? at.to)) })}</p>}
       {at && !falls && !hits.length && MOVES[at.move].aim === "foe" && <p>{t("fightUi.tooFar")}</p>}
       {u.side === 1 && !at && <p className="intent">{t("fightUi.nothing")}</p>}
       {b.heard?.by === u.id && unit(b, b.heard.to).hp > 0 ? <p>{t(`heard.smart.${b.heard.how}`, { who: name(unit(b, b.heard.to)) })}</p> : u.enemy && !u.door && !u.boss && <p>{t(`fightUi.smart.${ENEMIES[u.enemy].smart}`)}</p>}

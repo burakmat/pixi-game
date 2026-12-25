@@ -5,6 +5,7 @@ import { blank, seasoned } from "./keeper";
 import { log } from "./log";
 import { LEVEL_XP, levelOf } from "./people";
 import { chance } from "./rng";
+import { third } from "./rooms";
 import { isOpen } from "./story";
 import { REGION_IDS } from "../content/world";
 import type { Adventurer, Game, RegionId, StatKey } from "./types";
@@ -34,6 +35,8 @@ export function mount(g: Game, id: TrophyId): boolean {
 
 // ---- the yard ----
 export const inYard = (g: Pick<Game, "roster">) => g.roster.filter((a) => a.train);
+export const places = (g: Game) => (third(g, "yard", 0) ? 5 : TRAINING.places);
+export const nightsOf = (g: Game) => (third(g, "yard", 1) ? 2 : TRAINING.nights);
 /** There is only so much in a yard. The rest is learned on the road, and then there is more to be had here. */
 export const mayTrain = (a: Adventurer) => (a.drilled ?? 0) < TRAINING.perLevel * levelOf(a);
 /** Put somebody to work on one thing, or, with nothing named, let them stop. */
@@ -41,7 +44,7 @@ export function train(g: Game, id: string, stat?: StatKey): boolean {
   const a = g.roster.find((x) => x.id === id);
   if (!a || !g.rooms.yard) return false;
   if (!stat || a.train?.stat === stat) return a.train ? delete a.train : false;
-  if (!mayTrain(a) || (!a.train && inYard(g).length >= TRAINING.places)) return false;
+  if (!mayTrain(a) || (!a.train && inYard(g).length >= places(g))) return false;
   a.train = { stat, nights: 0 };
   return true;
 }
@@ -49,7 +52,7 @@ export function train(g: Game, id: string, stat?: StatKey): boolean {
 export function drill(g: Game): { name: string; stat: StatKey; n: number }[] {
   const out: { name: string; stat: StatKey; n: number }[] = [];
   for (const a of inYard(g)) {
-    if (a.questId || a.wounds > 0 || !mayTrain(a) || ++a.train!.nights < TRAINING.nights) continue;
+    if (a.questId || a.wounds > 0 || !mayTrain(a) || ++a.train!.nights < nightsOf(g)) continue;
     const n = TRAINING.gain[rankOf(g, "solira")];
     a.stats[a.train!.stat] += n;
     a.drilled = (a.drilled ?? 0) + n;

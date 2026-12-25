@@ -81,10 +81,20 @@ export const world = {
     owedBare: "A farmer saw it at the well, after dark. He says that it was in no hurry.",
     owed: "A farmer saw it at the well, after dark. It had something with it that it did not have before, he says, and it was holding it the right way round.",
   },
+  /** The last step of a room is one of these two, and never both. */
+  third: {
+    hearth: [["Two to sit up", "Two embers return every day, and not one."], ["A coal in the tin", "The first ember of every fight costs nothing."]],
+    beds: [["Nailed shutters", "Winter no longer halves what a night in the house is worth."], ["Dead men's coats", "The cold takes half as much from everybody on the road."]],
+    yard: [["Five in the snow", "Five can train at a time, not three."], ["Sharp iron", "Still three, and it shows after two nights, not four."]],
+    bar: [["The door on the latch", "New faces are as good as the fifth best of yours."], ["Two chairs", "You can sit with two of them in an evening."]],
+    forge: [["One more fire", "Gear can be tempered one step further than anywhere else."], ["Nails and plate", "Everybody you send out takes 6% less from blows up close."]],
+    shrine: [["A candle for each name", "Nobody you lose gets up again on the other side."], ["Salt on the boots", "Out there, the dark leaves half as much on them."]],
+    tower: [["Somebody who runs ahead", "New hunts wait three nights longer."], ["The bell rope", "Nights alone draw nobody to a great one. Only a hunt that nobody went to still does."]],
+  },
   room: {
     hearth: ["The Hearth", ["Hold 3 embers. One returns every other day.", "Hold 4 embers.", "Hold 5 embers. One returns every day.", "Hold 6 embers. One returns every day."]],
     beds: ["Beds", ["The wounded heal 15% a day.", "The wounded heal 24% a day.", "The wounded heal 33% a day.", "The wounded heal 42% a day."]],
-    yard: ["Training yard", ["No training yet.", "Anyone at home gains a little experience. Three can train one thing each.", "Anyone at home gains experience. Three can train one thing each.", "Anyone at home gains a lot of experience. Three can train one thing each."]],
+    yard: ["Training yard", ["No training yet.", "Anyone at home gains a little experience. Three can train one thing each.", "Anyone at home gains experience. Three can train one thing each.", "Anyone at home gains a lot of experience."]],
     bar: ["The bar", ["Three strangers looking for work.", "Four strangers, better ones. People like it here more.", "Seasoned strangers. People like it here a lot.", "The best in the land come here for work."]],
     forge: ["Forge", ["No smith yet.", "Buy gear. Temper it to Honest.", "Better stock. Temper to Fine.", "The best stock. Temper to Masterwork."]],
     shrine: ["Shrine", ["Corruption grows by 1 a day.", "Corruption fades by 2 a day at home.", "Corruption fades by 5 a day at home.", "Corruption fades by 8 a day at home."]],

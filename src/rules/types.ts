@@ -95,6 +95,8 @@ export interface Adventurer {
   idle?: number;
   /** You sat up with them. The first thing that comes at them does not get there. */
   sat?: true;
+  /** The last evening you sat with them. */
+  evening?: number;
   joined: number;
   quests: number;
   kills: number;
@@ -310,6 +312,8 @@ export interface Game {
   stash: Item[];
   shop: Item[];
   rooms: Record<RoomId, number>;
+  /** Which of the two the last step of a room was: see rules/rooms.ts. */
+  third?: Partial<Record<RoomId, 0 | 1>>;
   /** The old friends: 0 is not here, 1 to 5 is bronze to platinum. */
   staff: Record<StaffId, number>;
   /** What the three powers think of you, 0 to 100. */

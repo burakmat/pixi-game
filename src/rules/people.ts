@@ -9,6 +9,7 @@ import { isKeeperLook, unpackFace } from "../pixel/face";
 import type { MoodId } from "../content/promises";
 import { PLEAS } from "../content/pleas";
 import { chance, int, pick, weighted } from "./rng";
+import { third } from "./rooms";
 import { CLASSES, RACES, STATS, type Adventurer, type ClassId, type Game, type Item, type ModKey, type Mods, type RaceId, type StatKey, type Stats } from "./types";
 
 /** You are in the book like everybody else, under this. */
@@ -131,10 +132,11 @@ export function moodMods(id: MoodId, a: Adventurer, party: Adventurer[]): Mods {
 }
 
 /** Everything that applies to one member of a party. */
-export function partyMods(a: Adventurer, party: Adventurer[], g: Pick<Game, "hung" | "bonds" | "mood" | "trophies" | "tree">, boss = false): Mods {
+export function partyMods(a: Adventurer, party: Adventurer[], g: Pick<Game, "hung" | "bonds" | "mood" | "trophies" | "tree"> & Partial<Pick<Game, "rooms" | "third">>, boss = false): Mods {
   const out = ownMods(a);
   // Everybody has walked past what is over the fire.
   for (const t of g.trophies ?? []) addMods(out, TROPHY[t].mods, g.tree?.includes("glory") ? NODE.glory : 1);
+  if (third(g, "forge", 1)) addMods(out, { armor: 6 });
   if (g.mood) addMods(out, moodMods(g.mood.id, a, party));
   for (const b of g.hung) if (bannerActive(BANNERS[b].cond, party, g.bonds, boss)) addMods(out, BANNERS[b].mods);
   for (const other of party) {

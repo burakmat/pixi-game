@@ -1,5 +1,6 @@
 import { monthOf } from "../content/guild";
 import { ENEMIES, REGIONS } from "../content/world";
+import { third } from "./rooms";
 import type { DayReport, Game, Quest } from "./types";
 
 /** So many of them find room beside a great one, and one more comes every so many nights that it is left standing. */
@@ -55,7 +56,7 @@ export function gathered(g: Game, q: Quest): Quest {
 }
 /** Who comes next if a great one is left standing, or a hill is left dark, and in how many nights. */
 export function nextDrawn(g: Game, q: Quest): { enemy: string; nights: number } | undefined {
-  if (!(q.kind === "hill" || (q.boss && q === hostOf(g))) || q.posted === undefined || !stirs(g)) return undefined;
+  if (!(q.kind === "hill" || (q.boss && q === hostOf(g))) || q.posted === undefined || !stirs(g) || third(g, "tower", 1)) return undefined;
   const pool = REGIONS[q.region].pool.filter((e) => cost(e) > 2);
   const n = Math.floor((g.day - q.posted) / DRAWN.every);
   const enemy = pool[(q.seed + n) % pool.length];
@@ -76,5 +77,8 @@ export function drawIn(g: Game, report: DayReport) {
 const COLD = { from: 4, each: 0.02, less: 2, care: 0.5 };
 export const cold = (day: number) => (monthOf(day) >= COLD.from ? COLD.each * (monthOf(day) - COLD.less) : 0);
 export const care = (day: number) => (monthOf(day) >= COLD.from ? COLD.care : 1);
+/** The same, with what the house does about it. */
+export const chilled = (g: Game, day = g.day) => cold(day) * (third(g, "beds", 1) ? 0.5 : 1);
+export const tended = (g: Game) => (third(g, "beds", 0) ? 1 : care(g.day));
 /** The cellar is out of the wind, and nobody goes anywhere to be at the ring or at your own door. */
 export const freezes = (q: Pick<Quest, "kind">) => !["siege", "raid", "tourney", "delve"].includes(q.kind);

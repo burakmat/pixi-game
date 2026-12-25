@@ -17,7 +17,7 @@ import { FAVOR, newFavor, newRivals, POWER_IDS, POWERS } from "../content/powers
 import { HEALER, SCOUT, TAPROOM, TEACHER } from "../content/staff";
 import { here, rankOf, seeking, sheIsOut } from "./company";
 import { isCold, please, powersCall, ringQuest, ringToday, rivalsWork, standsBy } from "./outside";
-import { care, cold, drawIn, freezes, lapse } from "./drawn";
+import { chilled, drawIn, freezes, lapse, tended } from "./drawn";
 import { addBond, bondOf, BOND_FRIEND, BOND_SWORN, cleanest, giveXp, isKeeper, KEEPER, levelOf, makeAdventurer, maxHp, newcomer, ownMods, paired, partyMods, taint, wageOf, warm } from "./people";
 import { bossQuest, boxOf, owedQuest, canSend, DIFFICULTY, HEAVY, makeItem, newBanner, openRegions, paidKey, partyLimit, reclaimQuest, refillBoard, SCARCE, setupFor, siegeQuest, titleKey } from "./quests";
 import { FAME_PAY, monthOf, NODE, POTION, TROPHY, type TrophyId } from "../content/guild";
@@ -25,6 +25,7 @@ import { agentBack, bright, drill, has, kindle, mount, trophies } from "./lodge"
 import { settle, watched } from "./promises";
 import { known, seenOf, type Seen } from "./deeds";
 import { chance, int, next, pick, shuffle } from "./rng";
+import { third } from "./rooms";
 import { calledUp, hands, HANDS, isOpen, isRaised, tellStory } from "./story";
 import { CLASSES, type Adventurer, type DayReport, type Difficulty, type Game, type Item, type Legacy, type Outcome, type Pending, type Quest, type RegionId, type RoomId } from "./types";
 
@@ -59,7 +60,9 @@ function refreshCandidates(g: Game) {
   // Whoever has asked for a bed waits a few nights for the answer.
   g.candidates = g.candidates.filter((a) => a.from && g.day - a.joined < 4);
   const better = SCOUT.quality[rankOf(g, "kirel")] + (has(g, "word") ? NODE.word.quality : 0);
-  const level = Math.max(1, Math.round(g.day / 8.5 + (g.rooms.bar + better) * 0.5));
+  // With the door on the latch, word goes round of who is sitting inside.
+  const fifth = third(g, "bar", 0) ? g.roster.map(levelOf).sort((x, y) => y - x)[4] ?? 1 : 1;
+  const level = Math.max(fifth, Math.round(g.day / 8.5 + (g.rooms.bar + better) * 0.5));
   // One of each calling before any calling twice, so there is always a choice worth making.
   const kinds = shuffle(g, CLASSES);
   // Unless you asked him for somebody.
@@ -155,7 +158,7 @@ export function endDay(g: Game): boolean {
   }
   report.beside = bind(g);
   rivalsWork(g, report);
-  g.embers = Math.min(emberMax(g), g.embers + (g.day % 2 === 0 || g.rooms.hearth >= 2 ? 1 : 0));
+  g.embers = Math.min(emberMax(g), g.embers + (g.day % 2 === 0 || g.rooms.hearth >= 2 ? 1 : 0) + (third(g, "hearth", 0) ? 1 : 0));
 
   spreadThreat(g, report);
   if (g.day % TITHE_EVERY === 0) {
@@ -366,7 +369,7 @@ function overnight(g: Game, a: Adventurer, report: DayReport) {
   }
   a.rested = !a.wounds && a.questId === undefined ? HEALER.rested[rankOf(g, "braneth")] || undefined : undefined;
   if (a.wounds > 0) {
-    a.wounds = Math.max(0, a.wounds - Math.ceil(maxHp(a) * (0.15 + (g.rooms.beds * 0.09 + HEALER.heal[rankOf(g, "braneth")] + (has(g, "rest") ? NODE.rest.heal : 0)) * care(g.day))));
+    a.wounds = Math.max(0, a.wounds - Math.ceil(maxHp(a) * (0.15 + (g.rooms.beds * 0.09 + HEALER.heal[rankOf(g, "braneth")] + (has(g, "rest") ? NODE.rest.heal : 0)) * tended(g))));
     if (!a.wounds) report.healed.push(a.name);
   }
   // The three in the yard get most of it. The rest watch.
@@ -586,7 +589,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   // In the ring the edges are blunt, and somebody is counting.
   const ring = q.kind === "tourney";
   const mentor = people.some(isKeeper) || still(g, "tell");
-  const chill = freezes(q) ? cold(g.day) : 0;
+  const chill = freezes(q) ? chilled(g) : 0;
   for (const p of r.people) {
     const a = p.a;
     a.questId = undefined;
@@ -600,14 +603,16 @@ function conclude(g: Game, q: Quest, r: Result) {
     if (lost && !died) carried = true;
     a.wounds = Math.min(max - 1, Math.round((1 - Math.min(1, (p.down || ring ? p.hp : Math.max(0.05, p.hp - (p.soft ?? 0))) + (chill ? -chill : r.win && !p.down && q.kind !== "delve" ? 0.12 : 0) - (way ? LANTERN[way].spent : 0))) * max * (ring ? 0.4 : 1)));
     delete a.rested;
-    const corruption = Math.round(foul * (0.7 + next(g) * 0.6) * Math.max(0.1, 1 + (partyMods(a, people, g).corruptPct ?? 0) / 100) * (r.win ? 1 : 1.5)) + (r.rose ? SEEN_HER : 0);
+    const corruption = Math.round(foul * (third(g, "shrine", 1) ? 0.5 : 1) * (0.7 + next(g) * 0.6) * Math.max(0.1, 1 + (partyMods(a, people, g).corruptPct ?? 0) / 100) * (r.win ? 1 : 1.5)) + (r.rose ? SEEN_HER : 0);
     taint(a, a.corruption + corruption);
     warm(a, r.win ? 5 : grade === "ruin" ? -8 : -5);
     delete a.sat;
     // The order can see it on them, and does not like who is sending them out.
     if (r.win && a.corruption >= 50 && !isKeeper(a)) please(g, "temple", -1);
     // Watching you do it is worth a good deal more than being told.
-    const levels = died ? 0 : giveXp(a, Math.round(r.xp * (mentor && !isKeeper(a) ? MENTOR : 1)));
+    // What is over the fire, and what the house is in the mood for, teaches as well.
+    const house = 1 + ((partyMods(a, people, g).xpPct ?? 0) - (ownMods(a).xpPct ?? 0)) / 100;
+    const levels = died ? 0 : giveXp(a, Math.round(r.xp * house * (mentor && !isKeeper(a) ? MENTOR : 1)));
     if (died) dead.push(a);
     out.people.push({ id: a.id, name: a.name, dealt: p.dealt, healed: p.healed, wounds: Math.round((a.wounds / max) * 100), died, down: p.down, levels, corruption, ...(stayed && { stayed }) });
   }
@@ -748,7 +753,7 @@ function mourn(g: Game, a: Adventurer, q: Quest, foul: number) {
   g.pending = g.pending.filter((p) => !(p.t === "event" && pleaOf(p.event) && [p.hero, p.other].includes(a.id)));
   g.roster = g.roster.filter((x) => x !== a);
   // Where the dark is thick, the dead do not always stay down.
-  if (foul >= 9 && !g.flags["origin:sexton"] && !gave(a, "road") && (foul === 99 || chance(g, 45 + a.corruption / 2))) turnHollow(g, a, q.region);
+  if (foul >= 9 && !third(g, "shrine", 0) && !g.flags["origin:sexton"] && !gave(a, "road") && (foul === 99 || chance(g, 45 + a.corruption / 2))) turnHollow(g, a, q.region);
   else {
     const kept = buryWith(a);
     for (const i of Object.values(a.gear)) if (i) g.stash.push(i);

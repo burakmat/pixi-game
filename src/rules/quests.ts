@@ -11,6 +11,7 @@ import { bondOf, BOND_FRIEND, isKeeper, KEEPER, levelOf } from "./people";
 import { heardOf } from "./heard";
 import { grown, takeIn, withThem } from "./passed";
 import { chance, int, next, pick, weighted } from "./rng";
+import { third } from "./rooms";
 import { flame, isOpen, mayCall } from "./story";
 import { veterans } from "./company";
 import { cameBack } from "./pleas";
@@ -96,7 +97,7 @@ export function makeQuest(g: Game, region: RegionId, kind: QuestKind = "hunt", o
     gold: Math.round(((84 + Math.min(level, 10) * 17 + Math.max(0, level - 10) * 7) * (0.75 + far * 0.3) * hard * (has(g, "maps") ? 1 + NODE.maps.gold / 100 : 1) * (0.9 + next(g) * 0.25)) / 5) * 5,
     xp: Math.round(40 + level * 17),
     rep: 5 + Math.round(level * 1.6),
-    expires: g.day + int(g, 3, 6),
+    expires: g.day + int(g, 3, 6) + (kind === "hunt" && third(g, "tower", 0) ? 3 : 0),
     seed: int(g, 1, 2 ** 30),
     party: [],
     posted: g.day,

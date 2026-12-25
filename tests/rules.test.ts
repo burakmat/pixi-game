@@ -10,7 +10,8 @@ import { KEEPER } from "../src/rules/people";
 import { playDay, playGame } from "../src/rules/bot";
 import { guess, promote, seek, staffCost } from "../src/rules/company";
 import { handing, handOver, please, powersCall, ringQuest, ringTeam, yourPlace } from "../src/rules/outside";
-import { cold, drawIn, lapse, nextDrawn, wouldGo } from "../src/rules/drawn";
+import { chilled, cold, drawIn, lapse, nextDrawn, tended, wouldGo } from "../src/rules/drawn";
+import { turn } from "../src/rules/rooms";
 import { PRIZES } from "../src/content/powers";
 import { fame, heardOf } from "../src/rules/heard";
 import { PLEA_IDS, PLEA, pleaEvent, type PleaId } from "../src/content/pleas";
@@ -19,12 +20,12 @@ import { became } from "../src/rules/became";
 import { grown, withThem } from "../src/rules/passed";
 import { STAFF_IDS, TAPROOM } from "../src/content/staff";
 import { BEACONS, night, REP_LEVELS, TRAINING, TROPHY } from "../src/content/guild";
-import { agentBack, beacons, bright, drill, grow, hillsCall, kindle, mount, spy, train, treePoints } from "../src/rules/lodge";
+import { agentBack, beacons, bright, drill, grow, hillsCall, kindle, mount, nightsOf, places, spy, train, treePoints } from "../src/rules/lodge";
 import { promise, settle } from "../src/rules/promises";
 import { answer, isOpen, light } from "../src/rules/story";
 import { canEndDay, endDay, finishBattle, newGame, payroll, send, sitWith, threatPerDay } from "../src/rules/days";
 import { askCost, asks, castEvent, choiceOpen, opener, partyOf, resolveEvent } from "../src/rules/events";
-import { askingPrice, cleanse, saleValue, shopPrice, dismiss, equip, hire, turnHollow, unequip } from "../src/rules/guild";
+import { askingPrice, build, canTemper, cleanse, saleValue, shopPrice, dismiss, equip, hire, turnHollow, unequip } from "../src/rules/guild";
 import { makeAdventurer, BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, ownMods, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
 import { bossQuest, boxOf, makeItem, makeQuest, partyLimit, raiseHills, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
@@ -45,7 +46,7 @@ import { CAST } from "../src/content/cast";
 import { LEADS } from "../src/content/lantern";
 import { HOLD } from "../src/content/goals";
 import { GREAT } from "../src/content/great";
-import { BOSSES, REGION_IDS } from "../src/content/world";
+import { BOSSES, REGION_IDS, ROOM_IDS, ROOMS } from "../src/content/world";
 import { carrier, wayOf } from "../src/rules/lantern";
 
 /** A guild with every door open and three people in it, as it is a few days in. */
@@ -493,6 +494,55 @@ describe("what a great one does to everybody", () => {
     const at0 = x.great!.at;
     endTurn(late);
     expect([x.great!.at, x.intent!.move]).toEqual([at0 + 1, GREAT.barrowKing.move]);
+  });
+});
+describe("the last step of a room", () => {
+  const house = (day = 40) => {
+    const g = fresh();
+    for (const d of DOORS) g.flags[`open:${d}`] = 1;
+    Object.assign(g, { day, gold: 20000 });
+    for (const r of ROOM_IDS) g.rooms[r] = 2;
+    return g;
+  };
+  it("is one of two, and can be turned round for half of what it cost", () => {
+    const g = house();
+    expect(build(g, "beds", 1)).toBe(true);
+    expect([chilled(g), tended(g)]).toEqual([cold(40) / 2, 0.5]);
+    const had = g.gold;
+    expect(turn(g, "beds", 1)).toBe(false);
+    expect(turn(g, "beds", 0)).toBe(true);
+    expect(had - g.gold).toBe(ROOMS.beds.costs[2] / 2);
+    expect([chilled(g), tended(g)]).toEqual([cold(40), 1]);
+  });
+  it("costs nothing to choose in a house that was finished before there was a choice", () => {
+    const g = house();
+    g.rooms.hearth = 3;
+    const had = g.gold;
+    expect(turn(g, "hearth", 1)).toBe(true);
+    expect(g.gold).toBe(had);
+    const b = startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { title: 0 }), g.roster));
+    expect(ordersLeft(b)).toBe(g.embers + 1);
+  });
+  it("does what it says in every room", () => {
+    const g = house();
+    build(g, "yard", 0);
+    build(g, "forge", 0);
+    const item = makeItem(g, "rare", { tier: 4 });
+    expect([places(g), nightsOf(g), canTemper(g, item)]).toEqual([5, 4, true]);
+    turn(g, "yard", 1);
+    turn(g, "forge", 1);
+    expect([places(g), nightsOf(g), canTemper(g, item)]).toEqual([3, 2, false]);
+    expect((partyMods(g.roster[0], g.roster, g).armor ?? 0) - (partyMods(g.roster[0], g.roster, { ...g, third: {} }).armor ?? 0)).toBe(6);
+    build(g, "bar", 1);
+    const three = others(g).slice(0, 3);
+    while (three.length < 3) { const a = makeAdventurer(g, { level: 3 }); g.roster.push(a); three.push(a); }
+    expect(three.map((a) => sitWith(g, a.id))).toEqual([true, true, false]);
+    g.bosses = ["grukthak"];
+    const q = bossQuest(g, "barrowKing");
+    g.board = [q];
+    expect(nextDrawn(g, q)).toBeDefined();
+    build(g, "tower", 1);
+    expect(nextDrawn(g, q)).toBeUndefined();
   });
 });
 describe("a debt", () => {
