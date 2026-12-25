@@ -87,7 +87,7 @@ export const world = {
     beds: [["Çivili kepenkler", "Kış artık evde geçen gecenin yarısını almaz."], ["Ölülerin paltoları", "Soğuk, yoldaki herkesten yarısı kadarını alır."]],
     yard: [["Karda beş kişi", "Aynı anda üç değil, beş kişi talim yapar."], ["Keskin demir", "Yine üç kişi, ama karşılığı dört değil iki gecede gelir."]],
     bar: [["Sürgüsüz kapı", "Yeni yüzler, seninkilerin beşincisi kadar iyidir."], ["İki sandalye", "Bir akşamda ikisiyle oturabilirsin."]],
-    forge: [["Bir ateş daha", "Donanım bir adım daha dövülür. Başka hiçbir demirci bunu yapmaz."], ["Çivi ve levha", "Yola çıkan herkes yakın darbelerden %6 az hasar alır."]],
+    forge: [["Bir ateş daha", "Donanım bir adım daha dövülür. Başka hiçbir demirci bunu yapmaz."], ["Çivi ve levha", "Yola çıkan herkes yakın darbelerden en fazla %6 daha az hasar alır."]],
     shrine: [["Her ada bir mum", "Kaybettiğin hiç kimse öbür tarafta yeniden kalkmaz."], ["Çizmelere tuz", "Dışarıda karanlık onlara yarısı kadar bulaşır."]],
     tower: [["Önden koşan biri", "Yeni avlar üç gece daha uzun bekler."], ["Çanın ipi", "Geçen geceler büyük düşmana kimseyi çekmez. Yalnız kimsenin gitmediği av çeker."]],
   },

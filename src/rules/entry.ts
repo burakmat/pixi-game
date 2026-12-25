@@ -35,6 +35,8 @@ export function enterBy(b: Battle, k: EntryId, leader: string): BattleEvent[] {
     you.tile = standing(b, COLS - 1, yOf(two[0].tile));
     out.push({ k: "leap", id: you.id, tile: you.tile });
     for (const v of two) afflict(b, v, "stun", 1, out);
+    // Whoever is left has seen who came from there. It is counted down once before they come.
+    afflict(b, you, "mark", 2, out);
   }
   if (k === "break") {
     for (const v of front(b)) shove(b, you, v, 1, 0, 1, out);

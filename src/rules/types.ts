@@ -36,7 +36,8 @@ export type ModKey =
   | "shieldBreak" | "rage" | "payback" | "execute" | "opening" | "burn" | "poison" | "slow" | "cleave"
   | "taunt" | "lastStand" | "dive" | "healShield" | "revive" | "soloPct" | "vsUndead" | "vsBeast" | "vsBoss"
   | "move" | "holds" | "still" | "light" | "pack" | "guards" | "ghost" | "rises" | "jolt" | "warded" | "hungry" | "oath" | "candle" | "deadkin" | "alone" | "paid"
-  | "partyRegen" | "partyDodge" | "partyDmg" | "freeOrder" | "frenzy"
+  | "partyRegen" | "partyDodge" | "partyDmg" | "partyShield" | "freeOrder" | "frenzy"
+  | "nimble" | "quick" | "firm"
   | "goldPct" | "xpPct" | "wagePct" | "check" | "corruptPct" | "loyaltyDay";
 export type Mods = Partial<Record<ModKey, number>>;
 

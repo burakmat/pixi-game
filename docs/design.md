@@ -188,6 +188,9 @@ somebody who tries everything against the forecast.
   the renown for it.
 - **The cold.** From the fourth month the road takes 2% of everybody's health for every month after the second, a win no longer mends anybody, and
   beds and Braneth do half as much. One party cannot do everything any more.
+- **No half of a choice is worth nothing.** Every either-or of growing up is compared by swapping the one for the other in two hundred real fights (`PAIRS=1 npx vite-node tools/depth.ts`).
+  Three of them had been settled before anybody saw them: armour and dodge stopped at 60, and nine rogues in ten were past it. Now the first 40 count in full and the rest by half, up to 75.
+  Evasion is for those who keep moving (the strike-back is for those who do not), Sticky Fingers do not have to stop for what lies there, and what Purity mends is mended for good.
 - **The last step of a room is one of two** (`third` in `src/rules/rooms.ts`): two embers a night or the first one free in every fight, winter kept off the beds or off the road, five in the yard or three who learn twice as fast.
   Gold used to run out of things to do in the second month of the winter. Both halves serve whoever goes out, and neither is better: a house with all the first ones won 52 of 60 games, one with all the others 49.
   What each is worth changes with the year, so a room can be turned round for half of what the step cost.

@@ -62,14 +62,14 @@ function refreshCandidates(g: Game) {
   const better = SCOUT.quality[rankOf(g, "kirel")] + (has(g, "word") ? NODE.word.quality : 0);
   // With the door on the latch, word goes round of who is sitting inside.
   const fifth = third(g, "bar", 0) ? g.roster.map(levelOf).sort((x, y) => y - x)[4] ?? 1 : 1;
-  const level = Math.max(fifth, Math.round(g.day / 8.5 + (g.rooms.bar + better) * 0.5));
+  const level = Math.max(1, Math.round(g.day / 8.5 + (g.rooms.bar + better) * 0.5));
   // One of each calling before any calling twice, so there is always a choice worth making.
   const kinds = shuffle(g, CLASSES);
   // Unless you asked him for somebody.
   const asked = seeking(g);
   if (asked) kinds.splice(0, 4, asked, asked, ...kinds.filter((c) => c !== asked).slice(0, 2));
   delete g.flags.seek;
-  for (let i = 0; i < 3 + Math.min(1, g.rooms.bar) + SCOUT.strangers[rankOf(g, "kirel")] + (has(g, "word") ? NODE.word.strangers : 0); i++) g.candidates.push(newcomer(g, { cls: kinds[i % 4], level: Math.max(1, level - (chance(g, 40) ? 1 : 0)), quality: g.rooms.bar + better }));
+  for (let i = 0; i < 3 + Math.min(1, g.rooms.bar) + SCOUT.strangers[rankOf(g, "kirel")] + (has(g, "word") ? NODE.word.strangers : 0); i++) g.candidates.push(newcomer(g, { cls: kinds[i % 4], level: Math.max(fifth, level - (chance(g, 40) ? 1 : 0)), quality: g.rooms.bar + better }));
 }
 export const payroll = (g: Game) => Math.round(g.roster.reduce((sum, a) => sum + wageOf(a), 0) * (has(g, "table") ? 1 - NODE.table / 100 : 1) * (1 + FAME_PAY * Math.max(0, monthOf(g.day) - 4)));
 
@@ -350,6 +350,8 @@ function oldCaptain(g: Game) {
 const COOLS = 0.1;
 /** Once the stars go, nobody asks that any more. */
 const RESTLESS = { after: 3, most: 5 };
+/** How much of somebody a night in the house mends. */
+export const mending = (g: Game) => 0.15 + (g.rooms.beds * 0.09 + HEALER.heal[rankOf(g, "braneth")] + (has(g, "rest") ? NODE.rest.heal : 0)) * tended(g);
 function overnight(g: Game, a: Adventurer, report: DayReport) {
   const mods = ownMods(a);
   const away = !!a.questId;
@@ -369,7 +371,7 @@ function overnight(g: Game, a: Adventurer, report: DayReport) {
   }
   a.rested = !a.wounds && a.questId === undefined ? HEALER.rested[rankOf(g, "braneth")] || undefined : undefined;
   if (a.wounds > 0) {
-    a.wounds = Math.max(0, a.wounds - Math.ceil(maxHp(a) * (0.15 + (g.rooms.beds * 0.09 + HEALER.heal[rankOf(g, "braneth")] + (has(g, "rest") ? NODE.rest.heal : 0)) * tended(g))));
+    a.wounds = Math.max(0, a.wounds - Math.ceil(maxHp(a) * mending(g)));
     if (!a.wounds) report.healed.push(a.name);
   }
   // The three in the yard get most of it. The rest watch.

@@ -326,7 +326,7 @@ export function startBattle(s: BattleSetup): Battle {
   b.tiles = makeField(b, s.region, s.dark);
   const all = s.party.map((a) => partyMods(a, s.party, s.guild, boss));
   const shared: Mods = {};
-  for (const m of all) addMods(shared, { regen: m.partyRegen ?? 0, dodge: m.partyDodge ?? 0, dmgPct: m.partyDmg ?? 0 });
+  for (const m of all) addMods(shared, { regen: m.partyRegen ?? 0, dodge: m.partyDodge ?? 0, dmgPct: m.partyDmg ?? 0, startShield: m.partyShield ?? 0 });
   s.party.forEach((a, i) => {
     const mods = addMods(all[i], shared);
     // Living with the dark is a bargain. What it gives is in darkMods, and this is what it takes.
@@ -640,6 +640,8 @@ export function worth(b: Battle, u: Unit, v: Unit, id: string, pow: number, from
   if (is(u, "weak")) k *= 0.6;
   if (is(v, "mark")) k *= 1.35;
   if (is(v, "brace")) k *= 0.5;
+  // Hard to hit, for as long as they keep moving.
+  if (v.mods.nimble && v.walked) k *= 1 - v.mods.nimble / 100;
   if (u.mods.alone && lonely(b, u, from)) k += u.mods.alone / 100;
   if (v.mods.alone && lonely(b, v)) k *= 1 - v.mods.alone / 100;
   const there = alive(b, v.side).filter((x) => x !== v && dist(x.tile, v.tile) === 1);
@@ -666,7 +668,7 @@ function heal(u: Unit | undefined, v: Unit, n: number, out: Out) {
   v.hp += n;
   if (u) {
     u.healed += n;
-    if (u !== v) v.patched = (v.patched ?? 0) + n;
+    if (u !== v && !u.mods.firm) v.patched = (v.patched ?? 0) + n;
   }
   out.push({ k: "heal", to: v.id, n, hp: v.hp });
 }
@@ -1144,6 +1146,11 @@ export function walk(b: Battle, id: number, tile: number): BattleEvent[] {
   if (!canStand(r, tile) || tile === u.tile) return out;
   u.steps -= r.get(tile)!.cost;
   walkPath(b, u, pathTo(r, tile), out);
+  // Some of them do not have to stop for it.
+  if (b.left && !b.left.got && u.mods.quick && u.hp > 0 && u.tile === b.left.tile) {
+    b.left.got = true;
+    out.push({ k: "taken", tile: u.tile, id: u.id });
+  }
   settle(b, out);
   return out;
 }
@@ -1781,13 +1788,13 @@ function fetch(b: Battle, out: Out): Unit | undefined {
   const now = structuredClone(b);
   autoTurn(now);
   if (now.over === "win") return undefined;
-  for (const u of heroes(b).filter((x) => x.hp > x.maxHp / 2 && !x.guest && !is(x, "stun")).sort((x, y) => x.atk - y.atk)) {
+  for (const u of heroes(b).filter((x) => x.hp > x.maxHp / 2 && !x.guest && !is(x, "stun")).sort((x, y) => (y.mods.quick ?? 0) - (x.mods.quick ?? 0) || x.atk - y.atk)) {
     if (u.tile !== spot && !canStand(reach(b, u), spot)) continue;
     const c = structuredClone(b);
     if (u.tile !== spot) walk(c, u.id, spot);
     if (unit(c, u.id).tile !== spot || (forecast(c).lost.get(u.id) ?? 0) > u.hp * 0.45) continue;
     if (u.tile !== spot) out.push(...walk(b, u.id, spot));
-    return u;
+    return u.mods.quick ? undefined : u;
   }
 }
 export function autoTurn(b: Battle, careful = false, keep = 0, heedless = false): BattleEvent[] {

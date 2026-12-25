@@ -36,7 +36,7 @@ import { DEEP_LEVELS, PLAIN } from "../src/content/deep";
 import { KNACK_AT, knacksFor, knacksIn } from "../src/content/knacks";
 import { WORK } from "../src/content/items";
 import { takeSpoil } from "../src/rules/guild";
-import { ROLLED_BAD, ROLLED_GOOD, TRAITS } from "../src/content/people";
+import { ROLLED_BAD, ROLLED_GOOD, SKILL_TREE, SKILLS, TRAITS } from "../src/content/people";
 import { known, seenOf } from "../src/rules/deeds";
 import type { EntryId } from "../src/content/entries";
 import { enterBy, waysIn } from "../src/rules/entry";
@@ -494,6 +494,37 @@ describe("what a great one does to everybody", () => {
     const at0 = x.great!.at;
     endTurn(late);
     expect([x.great!.at, x.intent!.move]).toEqual([at0 + 1, GREAT.barrowKing.move]);
+  });
+});
+describe("what somebody can choose to become", () => {
+  it("is never nothing: every skill changes something in a seasoned fighter", () => {
+    const g = fresh();
+    for (const cls of ["warrior", "mage", "cleric", "rogue"] as const) for (const two of SKILL_TREE[cls]) for (const k of two) {
+      const a = makeAdventurer(g, { cls, level: 12 });
+      Object.assign(a.stats, { dex: 40 });
+      a.skills = [];
+      a.gear = { armor: makeItem(g, "rare", { base: Object.keys(ITEMS).find((i) => ITEMS[i].slot === "armor" && ITEMS[i].classes?.includes(cls))!, tier: 4 }) };
+      const before = partyMods(a, [a], g);
+      a.skills = [k];
+      const after = partyMods(a, [a], g);
+      const only = Object.keys(SKILLS[k]).filter((m) => !["armor", "dodge"].includes(m));
+      expect([derive(a, after), only.map((m) => after[m as "armor"])], k).not.toEqual([derive(a, before), only.map((m) => before[m as "armor"])]);
+    }
+  });
+  it("does in a fight what it says", () => {
+    const g = fresh();
+    const b = startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1, title: 0, enemies: ["goblin"] }), g.roster));
+    b.tiles.forEach((t) => { t.k = "open"; delete t.fire; });
+    const [a, e] = [heroes(b)[0], alive(b, 1)[0]];
+    [a.tile, e.tile] = [at(2, 0), at(8, 4)];
+    for (const u of heroes(b).slice(1)) u.tile = at(0, u.id % 5);
+    const still = worth(b, e, a, "bite", 10).n;
+    a.mods = { ...a.mods, nimble: 25, quick: 1 };
+    expect(worth(b, e, a, "bite", 10).n).toBe(still);
+    b.left = { what: "chest", tile: at(3, 0), till: 3 };
+    const out = walk(b, a.id, at(3, 0));
+    expect([out.some((x) => x.k === "taken"), b.left.got, a.acted]).toEqual([true, true, false]);
+    expect(worth(b, e, a, "bite", 10).n).toBeCloseTo(still * 0.75, -0.5);
   });
 });
 describe("the last step of a room", () => {

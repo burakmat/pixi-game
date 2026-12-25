@@ -9,6 +9,8 @@
  */
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { MOVES } from "../src/content/moves";
+import { PATHS } from "../src/content/paths";
+import { SKILL_TREE } from "../src/content/people";
 import { alive, autoTurn, bandage, canStand, caught, endTurn, heroes, mayWalk, reach, ready, startBattle, startLate, targets, unit, unitAt, use, walk, worth, type Battle, type BattleEvent, type BattleSetup, type Unit } from "../src/rules/battle";
 import { playGame, watching } from "../src/rules/bot";
 import { dist } from "../src/rules/field";
@@ -167,6 +169,28 @@ const every = samples().filter((s) => !KIND || s.kind === KIND);
 for (const s of every) if (s.day > 5 && !s.setup.keep && !s.setup.door && s.kind !== "tourney") s.setup.lantern = true;
 for (const s of every) if (s.day > 7 && !s.late && !s.setup.keep && !s.setup.door && !s.setup.hold && s.setup.mark === undefined && !s.setup.hollows?.length && s.kind !== "tourney" && s.kind !== "boss" && !(s.setup.seed % 2 && s.day > 12 && s.setup.enemies.length > 2)) s.setup.left = (["chest", "bottle", "chest", "ember"] as const)[(s.setup.seed >> 1) % 4];
 for (const s of every) if (s.day > 12 && s.setup.seed % 2 && !s.setup.hold && !s.setup.door && !s.setup.keep && s.setup.mark === undefined && !s.setup.hollows?.length && s.kind !== "boss" && s.setup.enemies.length > 2) s.setup.more = true;
+/** `PAIRS=1`: every either-or of growing up, by swapping the one for the other in everybody of that calling, with the A key playing. If one half is plainly better, there is nothing to choose. */
+if (process.env.PAIRS) {
+  type A = BattleSetup["party"][number];
+  const score = (s: Sample) => {
+    const b = (s.late ? startLate : startBattle)(structuredClone(s.setup));
+    for (let i = 0; i < 40 && !b.over; i++) { autoTurn(b, true, 1); endTurn(b); }
+    const us = heroes(b).filter((u) => !u.guest);
+    return (b.over === "win" ? 50 : 0) + (100 * us.reduce((n, u) => n + Math.max(0, u.hp - bandage(u)) / u.maxHp, 0)) / us.length - 12 * us.filter((u) => u.hp <= 0).length;
+  };
+  const pair = (name: string, [x, y]: readonly [string, string], has: (a: A) => boolean, put: (a: A, k: string) => void) => {
+    const fs = every.filter((s) => s.kind !== "tourney" && s.setup.party.some(has));
+    const as = (s: Sample, k: string) => { const c = structuredClone(s); for (const a of c.setup.party) if (has(a)) put(a, k); return score(c); };
+    const d = fs.map((s) => as(s, y) - as(s, x));
+    const m = d.reduce((n, v) => n + v, 0) / d.length;
+    console.log(`${name.padEnd(14)} ${y} is ${m.toFixed(1)}±${Math.sqrt(d.reduce((n, v) => n + (v - m) ** 2, 0) / d.length ** 2).toFixed(1)} better than ${x}  (${fs.length} fights, ${d.filter((v) => !v).length} the same)`);
+  };
+  for (const cls of ["warrior", "mage", "cleric", "rogue"] as const) {
+    SKILL_TREE[cls].forEach((two, i) => pair(`${cls} ${i + 1}`, two, (a) => a.cls === cls && !!a.skills[i], (a, k) => { a.skills[i] = k; }));
+    pair(`${cls} path`, PATHS[cls], (a) => a.cls === cls && !!a.path, (a, k) => { a.path = k as A["path"]; });
+  }
+  process.exit();
+}
 const all = every.filter((_, i) => every.length <= MOST || Math.floor((i * MOST) / every.length) !== Math.floor(((i - 1) * MOST) / every.length));
 const line = (name: string, r: { win: number; left: number; down: number; rounds: number; wicks?: number; got?: boolean; soft?: number }[]) => { const a = (f: (x: (typeof r)[number]) => number) => r.reduce((s, x) => s + f(x), 0) / Math.max(1, r.length); const lit = r.filter((x) => x.wicks !== undefined); const lay = r.filter((x) => x.got !== undefined); return `${name.padEnd(9)} won ${`${Math.round(a((x) => x.win) * 100)}%`.padStart(4)}  health left ${`${Math.round(a((x) => x.left) * 100)}%`.padStart(4)}  of it bandage ${Math.round(a((x) => x.soft ?? 0) * 100)}%  down ${a((x) => x.down).toFixed(2)}  rounds ${a((x) => x.rounds).toFixed(1)}${lit.length ? `  lantern out ${Math.round((lit.filter((x) => !x.wicks).length / lit.length) * 100)}%, wicks lost ${(lit.reduce((n, x) => n + 3 - x.wicks!, 0) / lit.length).toFixed(1)}` : ""}${lay.length ? `  taken ${Math.round((lay.filter((x) => x.got).length / lay.length) * 100)}%` : ""}`; };
 console.log(`${all.length} fights`);

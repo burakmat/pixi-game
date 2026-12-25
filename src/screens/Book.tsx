@@ -15,6 +15,7 @@ import { openDeep, openStill, turnsOf, undecided } from "../rules/kit";
 import { heirloom, others } from "../rules/keeper";
 import { answer, hasClue, isOpen } from "../rules/story";
 import { TRAINING } from "../content/guild";
+import { mending } from "../rules/days";
 import { inYard, mayTrain, nightsOf, places, train } from "../rules/lodge";
 import { rankOf } from "../rules/company";
 import { kindOf, SLOTS, STATS, type Adventurer, type Game, type Item } from "../rules/types";
@@ -123,7 +124,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
       ) : (
         <>
           <div className="gauges two">
-            <Tip content={t("ui.hpTip", { n: 15 + g.rooms.beds * 9 })}><span tabIndex={0}><b>{t("ui.health")}</b><Bar kind="hp" n={hpLeft(a)} of={maxHp(a)} /><i>{Math.round(hpLeft(a))}/{maxHp(a)}</i></span></Tip>
+            <Tip content={t("ui.hpTip", { n: Math.round(mending(g) * 100) })}><span tabIndex={0}><b>{t("ui.health")}</b><Bar kind="hp" n={hpLeft(a)} of={maxHp(a)} /><i>{Math.round(hpLeft(a))}/{maxHp(a)}</i></span></Tip>
             <Tip content={next ? t("ui.xpTip", { n: next - a.xp }) : t("ui.xpTop")}><span tabIndex={0}><b>{t("ui.experience")}</b><Bar kind="xp" n={next ? a.xp - floor : 1} of={next ? next - floor : 1} /><i>{t("ui.lv", { n: level })}</i></span></Tip>
           </div>
           <div className="cols">
@@ -176,7 +177,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
                 <small>{t("ui.lv", { n: SKILL_LEVELS[i] })}</small>
                 {pair.map((k) => {
                   const has = a.skills[i] === k;
-                  return <Tip key={k} content={<SkillText k={k} />}><button type="button" className={has ? "has" : a.skills[i] ? "passed" : ""} aria-disabled={i !== tier} onClick={() => { if (i === tier && act((x) => learn(x, a.id, k))) play("learn"); }}>{t(`skill.${k}`)}</button></Tip>;
+                  return <Tip key={k} content={<SkillText k={k} a={a.skills[i] ? undefined : a} />}><button type="button" className={has ? "has" : a.skills[i] ? "passed" : ""} aria-disabled={i !== tier} onClick={() => { if (i === tier && act((x) => learn(x, a.id, k))) play("learn"); }}>{t(`skill.${k}`)}</button></Tip>;
                 })}
               </li>
               {you && i > 0 && <Still a={a} step={i - 1} />}

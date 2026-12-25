@@ -126,6 +126,7 @@ export const mod: Record<string, string> = {
   vsUndead: "Ölülere ve Kovuklara %{n} hasar", vsBeast: "Yabana ve ayazın yaratıklarına %{n} hasar", vsBoss: "Büyük düşmanlara %{n} hasar", still: "Yürümediyse %{n} hasar", jolt: "Bir şeye çarptırdığında %{n} acı",
   partyRegen: "Bütün ekip her tur %{u} iyileşir", partyDmg: "Bütün ekip %{u} daha çok hasar verir", partyDodge: "Bütün ekip ok ve büyüden %{u} az hasar alır", freeOrder: "Her dövüşte bir kor bedava", frenzy: "Yakında, yanındaki dostlara da değer",
   pack: "Hedefin yanındaki her dost için %{n} hasar", guards: "Yanında duran %{u} az hasar alır", ghost: "Her şeyin içinden geçer", rises: "Başında düşman durmuyorsa ve onu düşüren ateş değilse, yeniden kalkar",
+  nimble: "Adım attığı turda her darbeden %{u} az hasar alır", quick: "Yerde yatan şey, üstüne bastığı anda onundur, hamlesi de durur", firm: "Dövüşte onardığı yara eve de onarılmış gelir", partyShield: "Bütün ekip dövüşe canının %{u} kadarı değerinde kalkanla başlar",
   goldPct: "%{n} iş kazancı", xpPct: "%{n} tecrübe", wagePct: "%{n} yevmiye", check: "Zar atışlarına {n}", corruptPct: "%{n} alınan karanlık", loyaltyDay: "Günde {n} sadakat",
 };
 /** What a move of theirs has grown into: see content/deep.ts. */
@@ -167,7 +168,7 @@ export const turn: Record<string, [string, string]> = {
 export const entry = {
   ask: "Nasıl gireceksin?", shut: "Burada kendi {stat} puanı {n'i} bulan yok.",
   walk: ["Yürü, gir", "Olduğunuz gibi. Bedeli yok."],
-  quiet: ["{hero} arkadan dolanır", "Arkadaki ikisi ilk turunu kaçırır. {hero} arkalarında başlar, tek başına."],
+  quiet: ["{hero} arkadan dolanır", "Arkadaki ikisi ilk turunu kaçırır. {hero} arkalarında başlar, tek başına ve İşaretli."],
   break: ["{hero} üstlerine yürür", "Öndekiler bir adım geri gider, seninkiler bir tur Bilenmiş. {hero} Göz önünde ve İşaretli."],
   read: ["{hero} yeri okur", "Basacakları yere iki tuzak. İlk tur seninkilerden kimse yürüyemez."],
   pray: ["{hero} önce dua eder", "En zayıf iki kişine birer muska. {hero} ilk tur ne yürüyebilir ne vurabilir."],

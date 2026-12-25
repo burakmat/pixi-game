@@ -51,7 +51,8 @@ export function train(g: Game, id: string, stat?: StatKey): boolean {
 /** A night of it. Whoever is out, or cannot stand, gets nothing. */
 export function drill(g: Game): { name: string; stat: StatKey; n: number }[] {
   const out: { name: string; stat: StatKey; n: number }[] = [];
-  for (const a of inYard(g)) {
+  // If there is less room than there was, whoever came last watches.
+  for (const a of inYard(g).slice(0, places(g))) {
     if (a.questId || a.wounds > 0 || !mayTrain(a) || ++a.train!.nights < nightsOf(g)) continue;
     const n = TRAINING.gain[rankOf(g, "solira")];
     a.stats[a.train!.stat] += n;

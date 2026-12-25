@@ -87,7 +87,7 @@ export const world = {
     beds: [["Nailed shutters", "Winter no longer halves what a night in the house is worth."], ["Dead men's coats", "The cold takes half as much from everybody on the road."]],
     yard: [["Five in the snow", "Five can train at a time, not three."], ["Sharp iron", "Still three, and it shows after two nights, not four."]],
     bar: [["The door on the latch", "New faces are as good as the fifth best of yours."], ["Two chairs", "You can sit with two of them in an evening."]],
-    forge: [["One more fire", "Gear can be tempered one step further than anywhere else."], ["Nails and plate", "Everybody you send out takes 6% less from blows up close."]],
+    forge: [["One more fire", "Gear can be tempered one step further than anywhere else."], ["Nails and plate", "Everybody you send out takes up to 6% less from blows up close."]],
     shrine: [["A candle for each name", "Nobody you lose gets up again on the other side."], ["Salt on the boots", "Out there, the dark leaves half as much on them."]],
     tower: [["Somebody who runs ahead", "New hunts wait three nights longer."], ["The bell rope", "Nights alone draw nobody to a great one. Only a hunt that nobody went to still does."]],
   },

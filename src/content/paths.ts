@@ -15,7 +15,7 @@ export type PathId = (typeof PATHS)[ClassId][number];
 /** Each one is a move nobody else has, a leaning, and what the leaning comes to in the end. */
 export const PATH: Record<PathId, { move: string; mods: Mods; master: Mods }> = {
   warden: { move: "getBehind", mods: { armor: 8 }, master: { hpPct: 10, thorns: 20 } },
-  berserker: { move: "redHour", mods: { dmgPct: 8, armor: -6 }, master: { lifesteal: 12, rage: 30 } },
+  berserker: { move: "redHour", mods: { dmgPct: 14, armor: -6 }, master: { lifesteal: 20, rage: 30 } },
   firebrand: { move: "whiteHeat", mods: { vsBoss: 15 }, master: { dmgPct: 14 } },
   stormcaller: { move: "forked", mods: { dodge: 6 }, master: { dmgPct: 8 } },
   shieldpriest: { move: "overThem", mods: { armor: 6 }, master: { healShield: 30, startShield: 10 } },

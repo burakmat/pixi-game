@@ -38,7 +38,7 @@ export const still = {
 };
 export const chat = {
   you: "Sen", ask: { mood: "Nasılsın, idare ediyor musun?", aeris: "Aeris hakkında ne düşünüyorsun?", teach: "Şunu nasıl yaptığını göster", hand: "Dur, sana bir şey göstereyim", sit: "Yanında biraz otur", book: "Deftere bak" },
-  sitTip: "Gecede bir kez. Sana daha çok güvenirler, bir sonraki dövüşte yiyecekleri ilk darbe de boşa gider.",
+  sitTip: "Akşamları. Sana daha çok güvenirler, bir sonraki dövüşte yiyecekleri ilk darbe de boşa gider.",
   sitDone: "Bu gece zaten biriyle oturdun.", handTip: "{move} öğrenir, onda kalır. Bunu bir kez yapabilirsin.", handed: "Üçüncü denemede oluyor. Senin dokuz denemen gerekmişti. Bunu söylemiyorsun.", teachTip: "{move}. Bunlardan yalnız birini aklında tutabilirsin.", teachHave: "Bunu artık yapabiliyorsun: {move}.", teachWait: "Sana daha çok güvenmesi gerek. Sadakat {n}, gereken {of}.",
   bye: "Kendi hâline bırak",
   friend: { goal: "Yapılacak ne var?", work: "İşler nasıl?", night: "O geceden ne hatırlıyorsun?", kirel: "Kirel hakkında ne düşünüyorsun?", better: "Daha iyisi için neye ihtiyacın var?" },

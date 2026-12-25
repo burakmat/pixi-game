@@ -165,6 +165,8 @@ export interface Derived {
   dodge: number;
 }
 
+/** The first forty count in full, and after that every other one: enough is enough, and more is still more. */
+export const bend = (n: number) => Math.min(75, Math.round(n <= 40 ? n : 40 + (n - 40) / 2));
 export function derive(a: Adventurer, mods: Mods = ownMods(a)): Derived {
   const c = CLASS[a.cls];
   const s = totalStats(a, mods);
@@ -174,8 +176,8 @@ export function derive(a: Adventurer, mods: Mods = ownMods(a)): Derived {
     atk: Math.max(1, Math.round((3 + s[c.main] * 0.62 + s[c.second] * 0.15) * (1 + (mods.dmgPct ?? 0) / 100))),
     move: Math.max(1, c.move + (mods.move ?? 0)),
     flank: Math.round(c.flank + s.dex * 0.8 + (mods.crit ?? 0) * 1.5 + (mods.critDmg ?? 0)),
-    armor: Math.min(60, Math.round(c.armor + (mods.armor ?? 0))),
-    dodge: Math.min(60, Math.round(c.dodge + s.dex * 0.6 + (mods.dodge ?? 0))),
+    armor: bend(c.armor + (mods.armor ?? 0)),
+    dodge: bend(c.dodge + s.dex * 0.6 + (mods.dodge ?? 0)),
   };
 }
 

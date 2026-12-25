@@ -17,7 +17,7 @@ import type { Px } from "../pixel/px";
 import { set } from "../game/store";
 import { MASTER_LEVEL, PATH, type PathId } from "../content/paths";
 import { kitOf } from "../rules/kit";
-import { derive, isKeeper, itemMods, levelOf, maxHp } from "../rules/people";
+import { addMods, derive, isKeeper, itemMods, levelOf, maxHp, ownMods } from "../rules/people";
 import type { Adventurer, Item, StatKey } from "../rules/types";
 import { toCanvas } from "../scenes/pix";
 import { modLines, moveDoes, moveFacts, moveName, moveTurn } from "./say";
@@ -163,7 +163,11 @@ export const Lines = ({ of }: { of: string[] }) => <>{of.map((l) => <span classN
 export const Trait = ({ k }: { k: string }) => (
   <Tip content={<><b>{t(`trait.${k}`)}</b><Lines of={modLines(TRAITS[k].mods)} /></>}><span className={`trait t-${k} ${TRAITS[k].earned ?? ""}`} tabIndex={0}>{t(`trait.${k}`)}</span></Tip>
 );
-export const SkillText = ({ k }: { k: string }) => <><b>{t(`skill.${k}`)}</b><Lines of={modLines(SKILLS[k])} /></>;
+/** With somebody to give it to, also what it would come to for them: the more of it they have, the less another one does. */
+export const SkillText = ({ k, a }: { k: string; a?: Adventurer }) => {
+  const [now, then] = a ? [derive(a), derive(a, addMods({ ...ownMods(a) }, SKILLS[k]))] : [];
+  return <><b>{t(`skill.${k}`)}</b><Lines of={modLines(SKILLS[k])} />{now && then && (["armor", "dodge"] as const).filter((x) => SKILLS[k][x]).map((x) => <small key={x}>{t("ui.forThem", { what: t(`fightUi.${x}`, { n: `${now[x]}` }), n: then[x] })}</small>)}</>;
+};
 /** What more of it would be good for, for somebody who does not live by it. */
 export const KnackText = ({ a, stat }: { a: Adventurer; stat: StatKey }) => {
   const own = knacksFor(a.cls, stat);

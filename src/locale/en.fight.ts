@@ -126,6 +126,7 @@ export const mod: Record<string, string> = {
   vsUndead: "{n}% damage to the undead and the Hollow", vsBeast: "{n}% damage to beasts and things of the frost", vsBoss: "{n}% damage to bosses", still: "{n}% damage if they have not walked", jolt: "{n}% hurt from shoving people into things",
   partyRegen: "The whole party heals {u}% every round", partyDmg: "The whole party deals {u}% more", partyDodge: "The whole party takes {u}% less from arrows and spells", freeOrder: "One free ember each fight", frenzy: "Up close, catches friends beside them too",
   pack: "{n}% damage for every friend beside the same target", guards: "Whoever stands beside them takes {u}% less", ghost: "Walks through anything", rises: "Gets up again, unless an enemy stands over them or it was fire",
+  nimble: "{u}% less from every blow, in a round in which they have taken a step", quick: "What lies on the field is theirs as soon as they step on it, and they can still act", firm: "What they mend in a fight is mended for good", partyShield: "The whole party starts with a shield worth {u}% of their health",
   goldPct: "{n}% quest gold", xpPct: "{n}% experience", wagePct: "{n}% wages", check: "{n} to dice rolls", corruptPct: "{n}% corruption taken", loyaltyDay: "{n} loyalty a day",
 };
 /** What a move of theirs has grown into: see content/deep.ts. */
@@ -167,7 +168,7 @@ export const turn: Record<string, [string, string]> = {
 export const entry = {
   ask: "How do you go in?", shut: "Nobody here has {n} {stat} of their own.",
   walk: ["Walk in", "As you are. It costs nothing."],
-  quiet: ["{hero} goes round first", "The two at the back lose their first turn. {hero} starts behind them, alone."],
+  quiet: ["{hero} goes round first", "The two at the back lose their first turn. {hero} starts behind them, alone and Marked."],
   break: ["{hero} goes straight at them", "Their front goes back a step, and yours are Roused for a round. {hero} is Loud and Marked."],
   read: ["{hero} reads the ground", "Two snares where they mean to step. Nobody of yours walks in the first round."],
   pray: ["{hero} prays first", "A ward on your two weakest. {hero} can neither walk nor strike in the first round."],
