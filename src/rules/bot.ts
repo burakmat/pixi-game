@@ -2,7 +2,7 @@ import { EVENTS } from "../content/events";
 import { KNACK_AT, knacksFor } from "../content/knacks";
 import { SKILL_TREE } from "../content/people";
 import { ANSWERS, RIGHT_ANSWER } from "../content/story";
-import { finish, heroes, odds, startBattle, startLate } from "./battle";
+import { finish, heroes, odds, startBattle, startLate, type BattleSetup } from "./battle";
 import { enterBy, waysIn } from "./entry";
 import type { EntryId } from "../content/entries";
 import { canEndDay, delveDeeper, delveLeave, endDay, finishBattle, newGame, payroll, send, sitWith } from "./days";
@@ -119,6 +119,8 @@ function pickParty(g: Game, q: Quest): Adventurer[] {
   return out;
 }
 
+/** Somebody who would like to see every fight that is shown on a screen, before it is fought. */
+export const watching: { fight?(g: Game, q: Quest, setup: BattleSetup): void } = {};
 function resolve(g: Game, skill: number) {
   const p = g.pending[0];
   if (p.t === "outcome" && p.outcome.offer) takeSpoil(g, p.outcome.offer[0].uid);
@@ -126,6 +128,7 @@ function resolve(g: Game, skill: number) {
   if (p.t === "battle") {
     const q = g.active.find((x) => x.id === p.questId)!;
     const last = q.kind === "boss" || q.kind === "siege";
+    watching.fight?.(g, q, setupFor(g, q, partyOf(g, q)));
     const first = (q.late ? startLate : startBattle)(setupFor(g, q, partyOf(g, q)));
     // Somebody who looks at the ground first. Not at this fight as it will go, but at three like it.
     const like = (k?: EntryId, who = "") => [1, 2, 3].reduce((n, i) => {
