@@ -22,10 +22,10 @@ export const companyEvents: typeof en = {
     ["Ödülü al, ona bir içki ısmarla", "Dövüşü bütün çadıra anlatıyor, hem de iki kere. İkincisinde hâli çok daha iyi. İddianın borcunu son kuruşuna kadar ödedi. Sen kalkarken o hâlâ kuzeye giden yola bakıyor."]] },
   lucanWins: { title: "Kazanmasını bilen", text: "Lucan hakkında kısa bir konuşma yapıyor. Cömert bir konuşma, çeyrek saat sürüyor. Sonra elinde iki bardakla yanına oturuyor, dolu olanı sana veriyor. \"Bacağın gidince sol yanını açık bırakıyorsun,\" diyor alçak sesle. \"Oradan girmedim. Gördüğümü bil istedim.\"\n\nKendi bardağını çeviriyor. \"O işe ben de talip olmuştum, biliyor musun,\" diyor Lucan. \"Vadi'dekine. Elli altın istedim, bulamadılar. Ben olmalıydım.\"", c: [
     ["\"Olmadığına şükret.\"", "O kadar uzun susuyor ki çadırın gürültüsü uzaklaşmış gibi oluyor. \"Şu sol yanı ne yapacağımı bana da göster,\" diyor Lucan, \"belki bulaşıcıdır.\" Elini veriyor.", "\"Bir gün,\" diyor Lucan, içten. Omzuna vurup ışığın olduğu yere dönüyor. Konuşmaya baştan başladığını duyuyorsun."],
-    ["Onun sağlığına iç", "Söyleyecek doğru bir şey buluyorsun. Biraz zaman alıyor. Seninkiler buna masaya vuruyor, gereğinden sert. Eve, sanki kazanmışlar gibi yürüyorlar."]] },
+    ["Onun sağlığına iç", "Söyleyecek doğru bir şey buluyorsun. Biraz zaman alıyor. Seninkiler masaya vurarak karşılık veriyor, gereğinden sert. Eve, sanki kazanmışlar gibi yürüyorlar."]] },
   wolfsLetter: { title: "Kâğıdı da iyi", text: "{hero'e} bir mektup gelmiş, mührü kurt. {hero} onu tezgâhın üstünde açık bırakmış, görmemen mümkün değil. Kızılkurt iki kat yevmiye veriyormuş. Pencere kenarında bir yatak varmış, bir de astarlı pelerin. Pelerinin resmini de çizmişler.\n\n\"Cevap yazmadım,\" diyor {hero}.", c: [
     ["{hero'e} mektupta ne yazıyorsa onu öde", "Parayı resmin üstüne koyuyorsun. {hero} bakıyor, sonra mektubu katlamadan ateşe atıyor. \"Pelerin de çirkindi zaten,\" diyor {hero}."],
-    ["Gidersen üzülürüm de", "Bundan fazlasını söylemeyecektin, söylüyorsun. {hero} sonuna kadar dinliyor. Sabah mektupla lambaları yakmışlar.", "{hero} sonuna kadar dinliyor, teşekkür ediyor, içten görünüyor. Öğlene yatak toplanmış, battaniyeler katlanmış. En son çizmeler gidiyor."],
+    ["\"Gidersen üzülürüm.\"", "Bundan fazlasını söylemeyecektin, söylüyorsun. {hero} sonuna kadar dinliyor. Sabah mektupla lambaları yakmışlar.", "{hero} sonuna kadar dinliyor, teşekkür ediyor, içten görünüyor. Öğlene yatak toplanmış, battaniyeler katlanmış. En son çizmeler gidiyor."],
     ["\"Git. İyi bir teklif.\"", "{hero} bunu beklemiyordu. Bir sonraki postayla bir kese geliyor, zahmetinin karşılığı, yanında Lucan'ın kendi eliyle yazdığı bir not. Harl'da görüşmek için sabırsızlanıyormuş."]] },
   silverBox: { title: "Bir kutu için iki kişi", text: "Biri basamağa gümüş bir kutu bırakmış, içinde bir parmak var. Öğlene kalmadan kutu için iki kişi geliyor. Aziz Orrin'den gelen birader, bu mübarek bir adamındı, yeri toprağın altıdır diyor. Kış Akademisi'nden gelen bey, pekâlâ öyle olabilir diyor, yalnız kıpırdıyor. Onlara masanın iki ayrı ucunda sandalye verilmiş. Kutu ortada.", c: [
     ["Biradere ver", "Kutuyu cübbesinin altında, kaburgasına bastırarak götürüyor, yuvadan düşmüş bir şey taşır gibi. Akademi'den gelen bey bahçe kapısına kadar gözlüyor, parmağın ne yanı gösterdiğini yazıyor."],
@@ -51,8 +51,8 @@ export const companyEvents: typeof en = {
 };
 
 export const staff = {
-  title: "Eski yoldaşlar", intro: "Peşinden buraya kadar geldiler, para da istemiyorlar. İstedikleri, ellerinde çalışacak bir şey olması.",
-  rank: ["", "Bronz", "Gümüş", "Altın", "Elmas", "Platin"], raise: "{rank}, {n}", top: "Daha iyisi yok", away: "Henüz burada değil",
+  title: "Eski yoldaşlar", intro: "Peşinden buraya kadar geldiler, para da istemiyorlar. İstedikleri, ellerinde çalışacak bir şey olması. Altının üstüne ikisi çıkabilir, fazlası değil.",
+  rank: ["", "Bronz", "Gümüş", "Altın", "Elmas", "Platin"], raise: "{rank}, {n}", top: "Daha iyisi yok", crowded: "İkisi altını geçti. Yukarıda üçüncüye yer yok.", away: "Henüz burada değil",
   job: { kirel: "İzci", aeris: "Meyhane", braneth: "Şifacı", mavren: "Tüccar", solira: "Hoca" },
   who: {
     kirel: "Adam bulur. Onlar seni görmeden o onları görmüş olur.",
@@ -62,11 +62,11 @@ export const staff = {
     solira: "Evde kim varsa ders verir. İstemiş mi, istememiş mi, sormaz.",
   },
   does: {
-    kirel: ["", "Yabancılar hakkında kaba bir tahmin. Huylarına kefil olamaz.", "Daha yakın bir tahmin, huylarına da kefil olur. Ondan belli bir sınıfı aramasını isteyebilirsin.", "Neredeyse hiç yanılmaz. Tezgâhta bir yabancı fazla.", "Kesin sayılar, daha iyi yabancılar. %20 ucuza gelirler.", "Yoldakilerin en iyileri. %30 ucuza gelirler."],
-    aeris: ["", "Gecede 4 altın. Evdekiler eve biraz daha ısınır.", "Gecede 8 altın, daha sıcak bir ev.", "Gecede 13 altın, daha da sıcak bir ev.", "Gecede 19 altın. Kimsenin gidesi gelmez.", "Gecede 27 altın. Adınız yola yayılır: her gece 1 nam."],
-    braneth: ["", "Yaralılar günde %4 daha hızlı iyileşir. Dört günde bir şişe kaynatır.", "%8 daha hızlı. Evde yarasız uyuyan, sonraki dövüşe küçük bir kalkanla başlar. Düşenlerin daha azı ölür.", "%12 daha hızlı. Kalkan daha iyi. Ölecek beş kişiden biri yaşar.", "%16 daha hızlı. Kalkan sağlam. Ölecek dört kişiden biri yaşar.", "%22 daha hızlı. Kalkan çok sağlam. Ölecek beş kişiden ikisi yaşar."],
-    mavren: ["", "Demircinin masasında bir parça fazla. Seninkini %10 pahalıya satar.", "%5 indirim, %20 pahalıya satar.", "Masada iki parça fazla, %10 indirim, %30 pahalıya satar.", "%15 indirim, daha nadir mal, %40 pahalıya satar.", "Üç parça fazla, %20 indirim, en nadir mal, yarı yarıya pahalıya satar."],
-    solira: ["", "Evde kalan her gece biraz öğrenir.", "Her gece daha çok öğrenirler.", "Daha da çok. Avlu bir seferde 2 verir. Bir kor 6 karanlık daha yakar.", "Çok şey öğrenirler. Bir kor 10 karanlık daha yakar.", "Ondan iyi öğreten yok. Bir kor 14 karanlık daha yakar."],
+    kirel: ["", "Yabancılar hakkında kaba bir tahmin. Huylarına kefil olamaz.", "Daha yakın bir tahmin, huylarına da kefil olur. Ondan belli bir meslekten adam aramasını isteyebilirsin.", "Neredeyse hiç yanılmaz. Tezgâhta bir yabancı fazla.", "Kesin sayılar, çok daha iyi yabancılar. %30 ucuza gelirler.", "Yoldakilerin en iyileri. %45 ucuza gelirler."],
+    aeris: ["", "Gecede 4 altın. Evdekiler eve biraz daha ısınır.", "Gecede 8 altın, daha sıcak bir ev.", "Gecede 13 altın, daha da sıcak bir ev.", "Gecede 35 altın. Kimsenin gidesi gelmez. Her gece 1 nam.", "Gecede 70 altın. Adınız yola yayılır: her gece 4 nam."],
+    braneth: ["", "Yaralılar günde %4 daha hızlı iyileşir. Dört günde bir şişe kaynatır.", "%8 daha hızlı. Evde yarasız uyuyan, sonraki dövüşe küçük bir kalkanla başlar. Düşenlerin daha azı ölür.", "%12 daha hızlı. Kalkan daha iyi. Ölecek beş kişiden biri yaşar.", "%22 daha hızlı. Kalkan sağlam. Ölecek beş kişiden ikisi yaşar.", "%32 daha hızlı. Kalkan çok sağlam. Ölecek beş kişiden üçü yaşar."],
+    mavren: ["", "Demircinin masasında bir parça fazla. Seninkini %10 pahalıya satar.", "%5 indirim, %20 pahalıya satar.", "Masada iki parça fazla, %10 indirim, %30 pahalıya satar.", "Üç parça fazla, %20 indirim, daha nadir mal, %45 pahalıya satar.", "Dört parça fazla, %30 indirim, en nadir mal, %60 pahalıya satar."],
+    solira: ["", "Evde kalan her gece biraz öğrenir.", "Her gece daha çok öğrenirler.", "Daha da çok. Avlu bir seferde 2 verir. Bir kor 6 karanlık daha yakar.", "İki kat öğrenirler. Bir kor 14 karanlık daha yakar.", "Ondan iyi öğreten yok: altındakinin üç katından fazlası. Bir kor 22 karanlık daha yakar."],
   },
   last: "Son gece Kirel, Braneth ve Solira dışarı çıkıp dövüşür. Rütbeleri ne kadar yüksekse o kadar güçlüler.",
   seek: "Kimi arasın?", seekOn: "Bir {cls} arıyor. {n} güne yeni yüzler gelir.", hidden: "Kirel diyor ki: \"Bunda bir şey var. Daha dibine inemedim.\"", guess: "Kirel'in tahmini",
@@ -78,7 +78,7 @@ export const companyTalk: Record<string, { greet: string[]; about: [string, stri
     about: ["\"Yahnisi güzel,\" diyor Kirel. Düşünüyor. \"Dört yıldır tıpatıp aynı yapıyor,\" diyor. \"Ben yapamazdım bunu. Sen yapabilir misin?\"", "\"Tabakları hâlâ sayıyorum,\" diyor Kirel. \"O da hâlâ çoraplarımı yamıyor. Hesap tutsun diye uğraşmayı bıraktım.\""],
     night: "\"Kolumu konuşalım daha iyi,\" diyor Kirel. \"Kolumu da konuşmayalım.\"",
     paid: ["\"Parayı kim vermiş, öğrenmiş mi?\"", "\"Buradan Harl'a kadar hiçbir kasadan çıkmamış,\" diyor Kirel. \"Paralardan birini görmüş. Üstünde kimsenin yüzü yokmuş. Hoşuna gitmedi. Oysa başkasının parasını çok görmüştür.\"", "\"Listede kim varsa çizdim,\" diyor Kirel. \"Kimse kalmadı, ama iş yapılmış. Böyle listeyi sevmem.\""],
-    own: ["\"Bu kimin fikriydi?\"", "\"Benim,\" diyor Kirel. \"Her bahar ellerinde ödünç kılıç, o yola çıkıyorlar. Onlara bir şey anlatan yok. Kenarda durup bakan olmak istemedim. Bir kere oldum.\""],
+    own: ["\"Bu kimin fikriydi?\"", "\"Benimdi,\" diyor Kirel. \"Her bahar ellerinde ödünç kılıç, o yola çıkıyorlar. Onlara bir şey anlatan yok. Kenarda durup bakan olmak istemedim. Bir kere oldum.\""],
     later: {
       "seen:theGrave": { night: "\"Başının altına koyacak bir şey bulamadım,\" diyor Kirel. \"Senin atkını koydum. Bütün kış bana atkını sordun.\"" },
       "seen:oneTable": { about: "\"Tabakları hâlâ sayıyorum,\" diyor Kirel. \"Braneth, söylemek zalimlik olur diyor. O, Aeris'in elini tuttu, sustu. Ben küreği tuttum, sustum. Dört yıl. Buna ne diyor, bilmem.\"" },
@@ -156,20 +156,20 @@ export const companyFate: Record<string, { lived: string; given?: string; risen?
     given: "At gibi yiyor. Türküyü artık sonuna kadar söylüyor, yılda bir kere, ormanda, bir taşa. Yanında iki tabak götürüyor, ikisi de boş dönüyor.",
     risen: "Hana o bakıyor. Senin sakat bacağını, yatağın çoğunu kapladığını hatırlayan bir o var. Lambaya o günün nasıl geçtiğini anlatıyor.",
     loosed: "Yukarıda, küçük bir alevin yanında, elinde bir çocuk eli. Yeni bir türküye başladı. Tepeye tırmanan birilerini anlatıyor.",
-    lost: "Kapı açıldığında oradaydı. Gömleğinin arkasından tutuyordu." },
+    lost: "Kapı açıldığında oradaydı. Senin gömleğini arkadan tutuyordu." },
   braneth: { shared: "Bir zamanlar dua ettiği tanrı şimdi sofrasında oturuyor. Braneth ona çorbanı bitir diyor.", loosed: "Seninle gitti. Altmış yıl Öğle'ye dua etmiş, şimdi yüzüne söyleyecekleri var.", ruin: "Keçiyle eve yürüdü, her mil taşında ağladı. Rüzgârdandı diyor.", lived: "Artık güneye bakan pencereli bir şapeli var. Öğleleri dua ediyor, kime ettiğini söylemiyor. Keçinin kendi sandalyesi var.", risen: "Öğleden başka, yılda bir gece, gece yarısı da dua ediyor. Öteki rahipler tuhaf buluyor. Ayıp olmasın diye, diyor.", lost: "Elinde çekiçle kapıda durdu. Gece bitene kadar, kendisi bitene kadar." },
   mavren: { loosed: "Yolun bittiği yere kadar atları tuttu. Sonra onları bir ağaca bağladı, bu sefer o da geldi.", ruin: "Sıraları değerinden ucuza aldı. Bir ahırda duruyorlar, satmıyor.", lived: "Sabah çıkanları saydı. Sayı tuttu. Arabasının basamağına oturup ağladı, sonra birine fatura yolladı.", given: "Sabah çıkanları saydı, bir eksik çıktı, baştan saydı. O günden beri her yıl yolun dönemecinde, öğlene kadar atları tutuyor.", lost: "Atları tutuyordu. Sonunda bıraktı." },
   solira: { ruin: "En son o gitti. Mahzende, merdivenin başında bir lamba yanık bıraktı, sonra gelecek olan için.", lived: "Her şeyi yazmaya başladı. Uzun bir kitap. İlk sayfasında şöyle diyor: bu oldu, ben oradaydım, unutmayacağım.", loosed: "Seninle gitti. Bunu en son deneyenlerin yanında ben de vardım, diyor. Şimdiye kadar unutmayı başarmış.", lost: "Sabaha kadar yandı. Yoldaki son ışık oydu, maviydi." },
 };
 
 export const outside = {
-  title: "Kapının ötesi", powers: "İşi verenler", ladder: "Taht'ın listesi", you: "Sen", favor: "İtibar {n}, tavan 100", ranks: ["Soğuk", "Tanıdık", "Güvenilir", "Sözlü"],
+  title: "Kapının ötesi", powers: "İşi verenler", ladder: "Taht'ın listesi", you: "Sen", favor: "İtibar {n}, tavan 100", ranks: ["Soğuk", "Tanıdık", "Güvenilir", "Yeminli"],
   power: {
     crown: ["Taht", "Yolunu geri istiyor, bir de defterde adlar.", "60'ta zindanından birini yollar.", "80'de güvenli yollar üçte bir fazla öder.", "20'nin altında aşar azalır, düzenbazlar evinde huzursuz olur."],
     temple: ["Aziz Orrin Tarikatı", "Ölüler yatsın istiyor, kendininkinden başka mucize de olmasın. Seninkileri duyuyor.", "60'ta sana bir rahip yollar.", "80'de bir kor 10 karanlık daha yakar.", "20'nin altında rahipler evinde huzursuz olur."],
     college: ["Kış Akademisi", "Yalnız kar yağınca açılır. Ateşin nasıl çalıştığını bilmek istiyor.", "60'ta sana bir öğrenci yollar.", "80'de ocağın bir kor fazla tutar.", "20'nin altında büyücüler evinde huzursuz olur."],
   },
-  last: "80'de arkanda duran, Uzun Gece'de elinden gelen yardımı da yollar.",
+  last: "İtibarın 80'i bulduğu kim varsa, Uzun Gece'de sana yardım da yollar.",
   rival: { wolf: ["Kızılkurt", "Lucan Verros, altmış kılıç, bir ayna"], bell: ["Dokuzuncu Çan", "Öteki sekizine ne olduğunu bilen yok"], salt: ["Tuz Yolu Bölüğü", "Fersah başına para alırlar, dönüş de dahil"], widow: ["Dulun Feneri", "Küçük, eski, bir kez olsun geç kalmadı"] } as Record<string, string[]>,
   prize: "Taht {n} gün sonra sıraya göre ödüyor: {list}.", ring: "Harl meydanı {n} gün sonra. Karşınızda {rival}.", ringNow: "Harl meydanı açık. Kara tahtada yazıyor.", ringDone: "Uzun Gece'den önce Harl'da başka meydan kurulmayacak.", noLucan: "Öteki loncalardan seni görmeye gelen olmadı daha.",
   oswald: ["\"Sizi 'umut vadediyor' diye yazdım,\" diyor Oswald. \"Bir o seçenek var, bir de 'merhum'.\"", "\"Üçü de bana sizin hakkınızda yazdı,\" diyor Oswald. \"Mektupları ayrı ceplerde taşıyorum.\"", "\"Taht adınızın nasıl yazıldığını sordu,\" diyor Oswald. \"Bakmam gerekir dedim.\"", "\"Bir şikâyet var,\" diyor Oswald. \"Kimden olduğunu söylemem yasak. Çanı olan.\"", "\"Akademi son mektubunuzu geri yolladı,\" diyor Oswald. \"Yanlışlarını düzeltmişler.\"", "\"Dolmak üzere,\" diyor Oswald. Listeyi kastediyor. \"Vadi yolunda bir kapı açıkta kalmıştı. Kendimi yazdım.\""],

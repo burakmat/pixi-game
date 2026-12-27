@@ -1,9 +1,11 @@
 import { COMPANY } from "../content/company";
+import { muses } from "../screens/say";
 import type { StaffId } from "../content/staff";
 import { here as inHouse } from "../rules/company";
 import { Container, Graphics, Sprite, Texture } from "pixi.js";
 import { LONG_NIGHT } from "../content/world";
-import { fill, list, t } from "../locale";
+import { amid, fill, list, t } from "../locale";
+import { TROPHY } from "../content/guild";
 import { adventurerFigure, DOLL_H, DOLL_W } from "../pixel/doll";
 import { cat, plainTable, plainTavern, roundTable } from "../pixel/furniture";
 import { Px } from "../pixel/px";
@@ -13,7 +15,8 @@ import { frost } from "../pixel/scenery";
 import { flame } from "../rules/story";
 import { emberMax } from "../rules/guild";
 import { bondOf, BOND_FRIEND, isKeeper, maxHp } from "../rules/people";
-import type { Adventurer, Game } from "../rules/types";
+import { atFire } from "../rules/lodge";
+import type { Adventurer, Game, RegionId } from "../rules/types";
 import { Motes } from "./motes";
 import { artTexture, glow, tex } from "./pix";
 import { calm, H, rand, W, type Scene } from "./stage";
@@ -26,8 +29,24 @@ const ROWS = [246, 372];
 /** Two behind each table, so the table hides their legs and they read as sitting. */
 const SEATS = ROWS.flatMap((y) => COLUMNS.flatMap((x) => [{ x: x + 27, y: y + 13, row: y }, { x: x + 71, y: y + 13, row: y }]));
 const SEAT_ORDER = [2, 3, 0, 1, 4, 5, 8, 9, 6, 7, 10, 11];
+/** A shelf under the banners, for the cups of those who will not be wanting them. */
+const SHELF = { x: 270, y: 142, w: 154, holds: 9 };
+/** Nailed up on both sides of the chimney. */
+const NAILS: P[] = [[446, 76], [614, 76], [470, 76], [592, 76], [446, 102], [614, 102], [470, 102], [592, 102]];
+/** What each step of a room adds to what can be seen from the fire. */
+const ROOMS: [room: "forge" | "shrine" | "yard" | "tower" | "bar", kind: string, step: number, at: P, scale: number][] = [
+  ["forge", "forge", 1, [454, 172], 2], ["forge", "sword", 2, [484, 170], 1], ["forge", "hammer", 3, [428, 172], 1],
+  ["shrine", "shrine", 1, [628, 172], 2], ["shrine", "shrine", 2, [654, 172], 1], ["shrine", "shrine", 3, [672, 172], 1],
+  ["yard", "yard", 1, [286, 206], 2], ["yard", "yard", 2, [326, 196], 2], ["yard", "yard", 3, [246, 196], 2],
+  ["tower", "bell", 1, [682, 150], 1],
+  ["bar", "bottle", 1, [66, 356], 1], ["bar", "bottle", 2, [84, 354], 1], ["bar", "bottle", 3, [102, 356], 1],
+];
+/** What they go on talking about for some days. */
+const TOLD = ["boss", "lost", "reclaimed", "sits", "named", "freed"];
+/** Those who were not killed, or not like anybody else. */
+const UNSAID = ["lucan", "chosen", "fourFaces", "choir", "her", "fear", "you"];
 /** Where the old friends stand. Kirel has his back to a wall, and can see the door. */
-const POSTS: Record<StaffId, P> = { aeris: [150, 318], kirel: [812, 194], braneth: [598, 196], mavren: [398, 198], solira: [950, 262] };
+const POSTS: Record<StaffId, P> = { aeris: [150, 318], kirel: [812, 194], braneth: [598, 196], mavren: [398, 198], solira: [330, 244] };
 /** From the fire to the door and out: where you have trodden, since the leg. One more length of it for every time you said it. */
 const TRAIL: P[] = [[738, 184], [722, 194], [704, 200], [688, 208], [668, 209], [650, 212], [630, 211], [612, 208], [596, 204], [580, 200], [566, 194], [554, 187]];
 const STRANGERS: P[] = [[262, 322], [334, 322], [262, 398], [334, 398]];
@@ -48,6 +67,9 @@ const REACH = 46;
 const SIZE = 0.8;
 /** How high over the floor somebody's head is, hat and all. */
 const heights = new Map<string, number>();
+
+/** Dead a week or more. */
+const shelved = (g: Game) => g.fallen.filter((f) => f.cause !== "left" && f.day > 0 && g.day - f.day >= 7);
 
 class Walker {
   readonly tall: number;
@@ -200,6 +222,7 @@ export class Tavern implements Scene {
   private seats = new Map<string, number>();
   private cups: Sprite[] = [];
   private banners = new Container();
+  private shelf = new Container();
   private get quiet() { return calm(); }
   private ended = false;
 
@@ -219,7 +242,7 @@ export class Tavern implements Scene {
     this.rime.alpha = 0;
     this.gloom = new Graphics().rect(0, 0, W, H).fill(0x06050f);
     this.gloom.eventMode = "none";
-    this.root.addChild(this.room, this.banners, this.mantle, this.prints, this.floor, this.shade, this.rime, this.gloom, this.lights, this.motes.root, this.dark);
+    this.root.addChild(this.room, this.shelf, this.banners, this.mantle, this.prints, this.floor, this.shade, this.rime, this.gloom, this.lights, this.motes.root, this.dark);
     this.furnish();
     // Point at the floor, and you go there.
     const ground = new Container();
@@ -384,11 +407,19 @@ export class Tavern implements Scene {
       w.walk(this.route([w.root.x, w.root.y], DOOR), () => this.drop(this.people, id));
     }
     let late = 0;
+    // Whoever walks beside somebody sits beside them, if there is room.
+    const free = (n: number) => ![...this.seats.values()].includes(n);
+    const place = (a: Adventurer) => {
+      const by = a.beside && this.seats.get(a.beside);
+      if (by !== undefined && by !== "" && free(by ^ 1)) return by ^ 1;
+      const pair = a.beside && home.some((b) => b.id === a.beside && !this.seats.has(b.id));
+      return (pair ? SEAT_ORDER.find((s) => free(s) && free(s ^ 1)) : undefined) ?? SEAT_ORDER.find(free);
+    };
     for (const a of home) {
       const old = this.people.get(a.id);
       if (old && !old.gone) continue;
       if (old) this.drop(this.people, a.id);
-      const n = SEAT_ORDER.find((s) => ![...this.seats.values()].includes(s));
+      const n = place(a);
       if (n === undefined) continue;
       this.seats.set(a.id, n);
       const s = SEATS[n];
@@ -418,6 +449,21 @@ export class Tavern implements Scene {
       this.floor.addChild(s);
       this.cups.push(s);
     });
+    // After a week it goes up on the shelf with the others, and nobody drinks from those.
+    this.shelf.removeChildren().forEach((c) => c.destroy());
+    const gone = shelved(g).slice(-SHELF.holds);
+    if (gone.length) this.shelf.addChild(new Graphics().rect(SHELF.x, SHELF.y, SHELF.w, 4).fill(0x5a3c28).rect(SHELF.x, SHELF.y + 4, SHELF.w, 2).fill(0x2a1a16));
+    gone.forEach((f, i) => {
+      const s = new Sprite(tex("i:cup", () => icon("cup")));
+      s.anchor.set(0.5, 0.12);
+      s.scale.set(0.6, -0.6);
+      s.position.set(SHELF.x + 12 + i * 16, SHELF.y - 1);
+      s.tint = 0xb0a8a0;
+      s.eventMode = "static";
+      s.on("pointerover", () => this.on.name({ x: s.x, y: s.y - 18, text: f.who.name }));
+      s.on("pointerout", () => this.on.name(undefined));
+      this.shelf.addChild(s);
+    });
     for (const [id] of this.strangers) if (!g.candidates.some((c) => c.id === id)) this.drop(this.strangers, id);
     g.candidates.forEach((c) => {
       if (this.strangers.has(c.id)) return;
@@ -445,14 +491,25 @@ export class Tavern implements Scene {
       s.position.set([282, 346, 410, 656][i] ?? 656, 62);
       this.banners.addChild(s);
     });
-    for (const [room, x, y] of [["forge", 454, 172], ["shrine", 628, 172], ["yard", 960, 214]] as const) {
-      if (!g.rooms[room]) continue;
-      const s = new Sprite(tex(`i:${room}`, () => icon(room)));
+    for (const [room, kind, step, at, scale] of ROOMS) {
+      if (g.rooms[room] < step) continue;
+      const s = new Sprite(tex(`i:${kind}`, () => icon(kind)));
       s.anchor.set(0.5, 1);
-      s.scale.set(2);
-      s.position.set(x, y);
+      s.scale.set(scale);
+      s.position.set(...at);
       this.banners.addChild(s);
     }
+    g.trophies?.forEach((k, i) => {
+      const at = NAILS[i];
+      if (!at) return;
+      const s = new Sprite(tex(`i:${TROPHY[k].icon}`, () => icon(TROPHY[k].icon)));
+      s.anchor.set(0.5, 0);
+      s.position.set(...at);
+      s.eventMode = "static";
+      s.on("pointerover", () => this.on.name({ x: s.x, y: s.y - 2, text: t(`trophy.${k}`) }));
+      s.on("pointerout", () => this.on.name(undefined));
+      this.banners.addChild(s);
+    });
     const late01 = g.day / LONG_NIGHT;
     // From candle-warm to moon-cold as the nights go by.
     const mix = (a: number, b: number) => Math.round(a + (b - a) * late01);
@@ -547,7 +604,7 @@ export class Tavern implements Scene {
     const w = sitting[Math.floor(Math.random() * sitting.length)];
     const a = g.roster.find((x) => x.id === w.who.id);
     if (!a) return;
-    const friends = g.roster.filter((b) => b.id !== a.id && bondOf(g, a.id, b.id) >= BOND_FRIEND);
+    const friends = g.roster.filter((b) => b.id !== a.id && !b.questId && bondOf(g, a.id, b.id) >= BOND_FRIEND);
     const dead = g.fallen.filter((f) => f.cause !== "left" && f.day > 0 && g.day - f.day < 7).at(-1);
     const kinds = ["any"];
     if (g.day <= 2) kinds.push("first", "first");
@@ -558,12 +615,16 @@ export class Tavern implements Scene {
     if (friends.length) kinds.push("friend");
     if (dead) kinds.push("grief", "grief");
     if (g.day > 24) kinds.push("late", "late");
+    if (shelved(g).length) kinds.push("shelf");
+    const told = g.chronicle.filter((e) => TOLD.includes(e.k) && g.day - e.day < 6 && e.p?.name !== a.name && !UNSAID.includes(String(e.p?.boss)) && (e.k !== "named" || g.roster.some((b) => b.name === e.p!.name)) && (e.k !== "sits" || g.roster.some((b) => b.name === e.p!.name && atFire(b))) && (e.k !== "lost" || g.regions[e.p!.region as RegionId].lost)).at(-1);
+    if (told) kinds.push(told.k, told.k, told.k);
     if (g.flags.cat) kinds.push("cat");
     // Mostly they talk like themselves.
     if (a.cast) kinds.push(...Array(kinds.length + 1).fill("own"));
     const kind = kinds[Math.floor(Math.random() * kinds.length)];
-    const lines = kind === "own" ? list(`cast.${a.cast}.${g.day > 26 && Math.random() < 0.5 ? "late" : "barks"}`) : list(`bark.${kind}`);
-    const text = fill(lines[Math.floor(Math.random() * lines.length)], { other: friends[0]?.name.split(" ")[0] ?? "", dead: dead?.who.name.split(" ")[0] ?? "" });
+    if (kind === "own") return this.say(w, muses(a, g.day > 26 && Math.random() < 0.5));
+    const lines = list(`bark.${kind}`);
+    const text = fill(lines[Math.floor(Math.random() * lines.length)], { other: friends[0]?.name.split(" ")[0] ?? "", dead: dead?.who.name.split(" ")[0] ?? "", name: String(told?.p?.name ?? "").split(" ")[0], boss: told?.p?.boss ? t(`enemy.${told.p.boss}`) : "", region: told?.p?.region ? amid(t(`region.${told.p.region}`)) : "" });
     this.say(w, text);
   }
   private say(w: Walker, text: string) {

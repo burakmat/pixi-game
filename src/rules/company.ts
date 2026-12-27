@@ -1,4 +1,4 @@
-import { RANK_COSTS, SCOUT, STAFF_IDS, VETERAN, type StaffId } from "../content/staff";
+import { FIRST_RATE, RANK_COSTS, SCOUT, STAFF_IDS, VETERAN, type StaffId } from "../content/staff";
 import { log } from "./log";
 import { companion } from "./keeper";
 import { seeded } from "./rng";
@@ -6,7 +6,9 @@ import { CLASSES, type Adventurer, type ClassId, type Game } from "./types";
 
 /** 0 while they are somewhere else, then 1 to 5. */
 export const rankOf = (g: Pick<Game, "staff">, id: StaffId) => g.staff[id] ?? 0;
-export const staffCost = (g: Pick<Game, "staff">, id: StaffId): number | undefined => (rankOf(g, id) ? RANK_COSTS[rankOf(g, id) - 1] : undefined);
+/** There are two at the top already, and there is no room up there for this one. */
+export const crowded = (g: Pick<Game, "staff">, id: StaffId) => rankOf(g, id) === FIRST_RATE.from && STAFF_IDS.filter((x) => rankOf(g, x) > FIRST_RATE.from).length >= FIRST_RATE.most;
+export const staffCost = (g: Pick<Game, "staff">, id: StaffId): number | undefined => (rankOf(g, id) && !crowded(g, id) ? RANK_COSTS[rankOf(g, id) - 1] : undefined);
 /** From the night she goes to look at the stone until the morning she is back. Nobody is behind the bar. */
 export const sheIsOut = (g: Pick<Game, "seen">) => ["aerisAsks", "aerisFinds"].some((e) => g.seen.includes(e)) && !sheIsBack(g);
 export const sheIsBack = (g: Pick<Game, "seen">) => ["bringHerHome", "sheWalksHome"].some((e) => g.seen.includes(e));

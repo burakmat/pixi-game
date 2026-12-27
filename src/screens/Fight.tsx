@@ -9,7 +9,7 @@ import { still as keeps } from "../rules/keeper";
 import { concludeBattle, getState, useStore } from "../game/store";
 import { low, fill, raw, t } from "../locale";
 import type { CastText } from "../locale/cast/types";
-import { alive, autoTurn, bandage, callUp, canStand, caught, cooldown, bottlesLeft, drink, ember, endTurn, finish, forecast, greatly, heroes, hush, impatient, known, leave, lying, mayWalk, ordersLeft, preview, reach, ready, recall, set as planted, spentMove, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Seen, type Unit } from "../rules/battle";
+import { alive, autoTurn, bandage, callUp, canStand, caught, cooldown, bottlesLeft, drink, ember, endTurn, finish, forecast, greatly, heroes, hush, impatient, known, leave, lying, mayWalk, ordersLeft, preview, reach, ready, recall, set as planted, settled, spentMove, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Seen, type Unit } from "../rules/battle";
 import { partyOf } from "../rules/events";
 import { COLS, dist, TILES, xOf, yOf } from "../rules/field";
 import { beacons } from "../rules/lodge";
@@ -30,6 +30,8 @@ import { Button, first, Foe, Icon, modLines, moveName, MoveText, Portrait, Tip, 
 const keep = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* fine */ } };
 const kept = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
 const SPEED = "thirteenth-flame.speed";
+/** On their own they leave this many embers alone, which is all of them: those are for you to spend. */
+const MINE = 99;
 const LEARNED = "thirteenth-flame.learned";
 type Lesson = "walk" | "strike" | "intent" | "marked" | "end" | "shove" | "flank" | "ember" | "dark" | "own" | "lantern" | "set" | "left" | "steps" | "bandage" | "great";
 type Order = "mend" | "again" | "drink";
@@ -117,7 +119,8 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
   const [hover, setHover] = useState<number>();
   const [theirs, setTheirs] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [sure, setSure] = useState(false);
+  /** What the button asks before it ends the round. */
+  const [sure, setSure] = useState<string>();
   const [speed, setSpeed] = useState(() => Number(kept(SPEED)) || 1);
   /** For this fight, and not for the next one. */
   const [auto, setAuto] = useState(false);
@@ -141,11 +144,13 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
     keep(LEARNED, JSON.stringify(all));
     return all;
   });
-  const conclude = () => {
+  const conclude = (spend = true) => {
     if (done.current) return;
     done.current = true;
+    // It was said that nothing would be spent, and how it would end.
+    if (!spend) return tell(finish(at.current!));
     // As well as they would have done it with you watching.
-    tell(finish(at.current!, true, at.current!.units.some((u) => u.boss) ? 0 : 1));
+    tell(finish(at.current!, true, MINE));
   };
   const person = (id: number) => people.find((a) => a.id === at.current!.units.find((u) => u.id === id)?.who);
   const words = (a?: Adventurer) => (a?.cast ? (raw(`cast.${a.cast}`) as CastText) : undefined);
@@ -205,7 +210,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
       faces: () => { music("dark"); setLine({ text: t("story.faces"), key: Math.random(), long: true }); },
       herself: () => { if (at.current!.rose === 1) { play("whisper"); setLine({ text: t("story.herself"), key: Math.random(), long: true, low: true }); } },
       round: () => undefined,
-      over: conclude,
+      over: () => conclude(),
     }, about, day, fires);
     scene.current = s;
     stage.show(s);
@@ -221,7 +226,9 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
   useEffect(() => { if (line) { const x = setTimeout(() => setLine(undefined), line.long ? 5200 : 3200); return () => clearTimeout(x); } }, [line]);
   useEffect(() => { if (cry) { const x = setTimeout(() => setCry(undefined), 2200); return () => clearTimeout(x); } }, [cry]);
   useEffect(() => { if (banner) { const x = setTimeout(() => setBanner(undefined), 800); return () => clearTimeout(x); } }, [banner]);
-  useEffect(() => { if (sure) { const x = setTimeout(() => setSure(false), 3000); return () => clearTimeout(x); } }, [sure]);
+  useEffect(() => { if (sure) { const x = setTimeout(() => setSure(undefined), 3000); return () => clearTimeout(x); } }, [sure]);
+
+  useEffect(() => setSure(undefined), [version]);
 
   const wake = () => {
     if (moment !== "awaken") return;
@@ -378,9 +385,12 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
   const idle = mine ? heroes(b).filter((u) => u.hp > 0 && !u.acted && u.kit.some((id) => !MOVES[id].free && ready(b, u, id) && targets(b, u, id).length)) : [];
   const finishRound = () => {
     if (!mine || busy) return;
-    if (idle.length && !sure) { play("no"); return setSure(true); }
+    // As things stand, whatever the pointer happens to be over.
+    const ends = sure ? undefined : forecast(b);
+    const falls = ends && heroes(b).find((u) => u.hp > 0 && (ends.hp.get(u.id) ?? 1) <= 0);
+    if (!sure && (falls || idle.length)) { play("no"); return setSure(falls ? t("fightUi.willFall", { name: nameOf(falls) }) : t("fightUi.stillTurn", { n: idle.length })); }
     learn("end", ...(lesson ? [lesson] : []));
-    setSure(false);
+    setSure(undefined);
     setMove(undefined);
     setOrder(undefined);
     setSel(undefined);
@@ -391,7 +401,11 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
   };
   const doors = useMemo(() => (from || !quest ? [] : waysIn(b, quest, setup.party.filter((a) => a.id !== setup.guest), keeps(getState().game!, "listen") ? LISTEN : 0)), []);
   const goBy = (k: EntryId, who: string) => { if (begun) return; const out = enterBy(b, k, who); go(); if (out.length) show(out); };
+  const started = useRef(false);
   const go = () => {
+    // The one that was waiting to begin by itself does not know that somebody has pressed.
+    if (started.current) return;
+    started.current = true;
     if (begun) return;
     play(horn ? "send" : "boom");
     // It has opened, so it is not the fight that is broken.
@@ -413,7 +427,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
       setOrder(undefined);
       setSel(undefined);
       past.current = [];
-      const out = autoTurn(b, true, 1);
+      const out = autoTurn(b, true, MINE);
       if (!b.over) out.push(...endTurn(b));
       setTheirs(true);
       show(out);
@@ -428,6 +442,8 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
   // Nothing to press before an ordinary fight. The big ones get their moment.
   useEffect(() => { if (!intro && !doors.length) { const x = setTimeout(go, wait); return () => clearTimeout(x); } }, []);
 
+  /** Nobody has to play out what is already won. Not in the first days, when the playing is what is being learned. */
+  const theirsNow = useMemo(() => (mine && !busy && !fresh && !!day && day > 6 ? settled(b) : undefined), [version, mine, busy]);
   const next = () => { const n = pickNext(sel); if (n !== undefined) choose(n); };
   /** Nobody needs to watch the fourth goblin make up its mind. */
   const hasten = () => { if (scene.current) scene.current.hurried = true; };
@@ -455,7 +471,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
     1: () => (moment ? press(true) : !begun ? read() && go() : kit[0] && arm(kit[0])), 2: () => (moment ? press(false) : !begun ? doorway(0) : kit[1] && arm(kit[1])),
     " ": () => (moment ? (wake(), lieDown()) : theirs || busy ? hasten() : begun ? finishRound() : read() && go()), Enter: () => (moment ? (wake(), lieDown()) : begun ? undefined : read() && go()),
     ...Object.fromEntries([3, 4, 5, 6, 7].map((n) => [String(n), () => !begun ? n === 3 && doorway(1) : kit[n - 1] && arm(kit[n - 1])])),
-    Tab: next, q: () => bid("mend"), w: () => bid("again"), e: () => b.potions > 0 && bid("drink"), z: undo, r: retreat, a: () => setAuto(!auto), f: swift,
+    Tab: next, q: () => bid("mend"), w: () => bid("again"), e: () => b.potions > 0 && bid("drink"), z: undo, r: retreat, a: () => setAuto(!auto), f: swift, s: () => theirsNow !== undefined && conclude(false),
     Escape: () => (moment === "toll" ? stay() : move || order ? (setMove(undefined), setOrder(undefined)) : setSel(undefined)),
   }, true, 0);
 
@@ -505,6 +521,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
   const lesson: Lesson | undefined = !mine || auto || busy || order || b.flame !== undefined ? undefined
     : !learned.includes("walk") ? "walk"
     : !learned.includes("strike") ? "strike"
+    : dying?.length && !learned.includes("ember") ? "ember"
     : b.round > 1 && !learned.includes("intent") ? "intent"
     : great && !learned.includes("great") ? "great"
     : marked && !learned.includes("marked") ? "marked"
@@ -512,11 +529,10 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
     : b.dark && !learned.includes("dark") ? "dark"
     : b.coming?.some((c) => c.at <= b.round) && !learned.includes("steps") ? "steps"
     : b.left && !b.left.got && !learned.includes("left") ? "left"
-    : us.some((u) => bandage(u) > 0) && !learned.includes("bandage") ? "bandage"
+    : !!day && us.some((u) => bandage(u) > 0) && !learned.includes("bandage") ? "bandage"
     : answers ? "set"
     : theirOwn ? "own"
     : beside && !learned.includes("flank") ? "flank"
-    : dying?.length && left > 0 && !learned.includes("ember") ? "ember"
     : !idle.length && !learned.includes("end") ? "end"
     : me?.kit.some((k) => k.startsWith("shove")) && !me.acted && b.round > 1 && !learned.includes("shove") ? "shove" : undefined;
   const hint = !mine || busy ? undefined : more ? t("fightUi.lastOfThese") : order ? t(`fightUi.${{ mend: "whoMend", again: "whoAgain", drink: "whoDrink" }[order]}`) : move && me ? (aims.length ? <>{t(MOVES[move].aim === "self" ? "fightUi.onSelf" : "fightUi.where", { move: moveName(move) })}<small>{moveDoes(move, me.atk)}</small></> : t("fightUi.noTarget")) : undefined;
@@ -525,7 +541,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
   const box = (tile: number): CSSProperties => { const r = tileBox(tile); return { left: pct(r.left), top: pct(r.top), width: pct(r.width), height: pct(r.height) }; };
   const label = (tile: number) => { const u = unitAt(b, tile); return u ? `${nameOf(u)}, ${u.lantern ? t("fightUi.wicks", { n: u.hp }) : t("fightUi.hp", { n: u.hp, of: u.maxHp })}` : t(`ground.${b.tiles[tile].k}.0`); };
   return (
-    <div className={`fight ${!begun && intro ? "film" : ""} ${theirs ? "theirs" : ""}`} onPointerDown={() => (theirs || busy) && hasten()}>
+    <div className={`fight ${!begun && intro ? "film" : ""} ${theirs ? "theirs" : ""}`} onPointerDown={() => (theirs || busy ? hasten() : !begun && !intro && !doors.length && go())}>
       <div className="tiles" onPointerLeave={() => setHover(undefined)}>
         {Array.from({ length: TILES }, (_, i) => (
           <button key={i} type="button" className="tile" style={box(i)} disabled={!mine} aria-label={label(i)} tabIndex={-1}
@@ -550,7 +566,8 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
         <div className="row">
           <Tip content={t("fightUi.autoTip")}><Button onClick={() => setAuto(!auto)} title="A" aria-pressed={auto} className={auto ? "on" : ""}>{t("fightUi.auto")}</Button></Tip>
           <Button onClick={swift} title="F" aria-label={`${t("ui.speed")} ${speed}×`}>{speed}×</Button>
-          {b.flame === undefined && !fresh && <Button onClick={conclude}>{t("fightUi.skip")}</Button>}
+          {b.flame === undefined && !fresh && (theirsNow === undefined ? <Button onClick={() => conclude()}>{t("fightUi.skip")}</Button>
+            : <Tip content={t("fightUi.wonTip", { n: Math.round(theirsNow * 100) })}><Button look="ember" title="S" onClick={() => conclude(false)}>{t("fightUi.won")}</Button></Tip>)}
         </div>
       </div>
       {!begun && intro && (
@@ -624,7 +641,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
           </div>
         </div>
         <div className="ends">
-          <Button look="ember" sound={null} className={`end-round ${mine && !idle.length ? "now" : ""}`} disabled={!mine || busy || auto} onClick={finishRound}>{sure ? t("fightUi.stillTurn", { n: idle.length }) : t("fightUi.end")}</Button>
+          <Button look="ember" sound={null} className={`end-round ${mine && !idle.length ? "now" : ""}`} disabled={!mine || busy || auto} onClick={finishRound}>{sure ?? t("fightUi.end")}</Button>
           <div className="row">
             <button type="button" className="link" disabled={!mine || !past.current.length} onClick={undo} title="Z">{t("fightUi.undo")}</button>
             {!b.noRecall && <Tip content={t(b.toll ? "fightUi.tollTip" : "fightUi.retreatTip")}><button type="button" className={`link ${b.leaving ? "warn" : ""}`} disabled={!mine} onClick={retreat}>{t(b.leaving ? "fightUi.stay" : "fightUi.retreat")}</button></Tip>}

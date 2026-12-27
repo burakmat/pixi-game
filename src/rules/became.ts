@@ -15,9 +15,10 @@ export function became(g: Game, a: Adventurer, alive: boolean): Became[] {
   const home = g.roster.find((x) => x.id === a.beside);
   const other = (home ?? g.fallen.find((f) => f.who.id === a.beside)?.who)?.name;
   const here = !!home && !(g.over && !g.over.win);
+  const open = a.cast && !a.ended && g.seen.includes(`${a.cast}Confide`);
   if (!alive) {
     const walks = g.hollows.some((h) => h.id === a.id);
-    if (!word || !(walks ? WALKS : GRAVE).includes(word) || (word === "beside0" && !here)) return [];
+    if (!word || !(walks ? WALKS : GRAVE).includes(word) || (word === "beside0" && !here)) return !walks && open ? [{ k: "grave.unsettled" }] : [];
     return [{ k: `${walks ? "walks" : "grave"}.${word}`, other }];
   }
   const between = (): Became | undefined => {
@@ -32,9 +33,9 @@ export function became(g: Game, a: Adventurer, alive: boolean): Became[] {
     return speaks ? { k: `both.${first.findIndex((x) => x === a || x === home) % 3}`, other } : undefined;
   };
   const on = (): Became | undefined => {
-    if (atFire(a)) { const { region, hill } = hillOf(a); return { k: "fire", hill: [region, hill] }; }
+    if (atFire(a)) { const { region, hill } = hillOf(a); return { k: `fire.${g.roster.filter(atFire).indexOf(a) % 3}`, hill: [region, hill] }; }
     if (isRaised(a)) return { k: "raised" };
-    if (a.cast && !a.ended && g.seen.includes(`${a.cast}Confide`)) return { k: "unsettled" };
+    if (open) return { k: "unsettled" };
     if (a.learned) return { k: "handed" };
     const named = a.gear.weapon?.named;
     if (named && a.word?.k !== "blade") return { k: `blade.${named.who === a.name ? 0 : 1}`, boss: named.boss, who: named.who };

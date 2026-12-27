@@ -238,12 +238,19 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
           {q.gold > 0 && <span><Icon kind="gold" size={1.3} />{q.gold}</span>}
           {q.kind === "delve" && <span><Icon kind="gold" size={1.3} />{t("ui.asDeep")}</span>}
           <span><Icon kind="rep" size={1.3} />{q.rep}</span>
-          {chill > 0 && <Tip content={`${t("ui.drawn.cold", { n: chill })}${tended(g) < 1 ? ` ${t("ui.drawn.slow")}` : ""}`}><span className="chill" tabIndex={0}><Icon kind="snow" size={1.3} />−{chill}%</span></Tip>}
+          {chill > 0 && <Tip content={`${t("ui.drawn.cold", { n: chill })}${tended(g) < 1 ? ` ${t("ui.drawn.slow")}` : ""}`}><span className="chill" tabIndex={0}><Icon kind="snow" size={1.3} />−{t("ui.pct", { n: chill })}</span></Tip>}
           {q.owed?.item && <span className="keeps"><ItemIcon i={q.owed.item} size={1.7} />{itemName(q.owed.item)}</span>}
           {q.kind === "boss" && <span className="r-rare">{t("ui.oneOfThree")}</span>}
           {q.loot && q.kind !== "boss" && <span className={`r-${q.loot}`}>{t("ui.lootOf", { r: low(t(`rarity.${q.loot}`)) })}</span>}
           {people.flatMap((a) => people.filter((b) => a.id < b.id && paired(a, b)).map((b) => <Tip key={a.id} content={t("ui.swornTip")}><span tabIndex={0}>{t("ui.sideBySide", { a: first(a.name), b: first(b.name) })}</span></Tip>))}
           {(still(g, "tell") ? people.some((a) => !isKeeper(a)) : people.length > 1 && people.some(isKeeper)) && <Tip content={t(people.some(isKeeper) ? "ui.mentor" : "still.tell.1")}><span tabIndex={0}>{t("ui.mentorBy")}</span></Tip>}
+        </div>
+      )}
+      {q.kind !== "siege" && q.kind !== "delve" && (
+        <div className="foes">
+          {hollow && <Tip content={hollow.name}><span className="face-foe"><Portrait a={hollow} turned size={3.6} /></span></Tip>}
+          {team.map((a) => <Tip key={a.id} content={<><b>{a.name}</b><br />{what(a)}</>}><span className="face-foe" tabIndex={0}><Portrait a={a} size={3.4} /></span></Tip>)}
+          {counts.map(([e, n]) => <Tip key={e} content={t(`enemy.${e}`)}><span className="foe" tabIndex={0}><Foe k={e} scale={0.056} />{n > 1 && <b>×{n}</b>}</span></Tip>)}
         </div>
       )}
       {!!q.drawn?.length && <p className="left">{t("ui.drawn.here", { foes: q.drawn.map((e) => low(t(`enemy.${e}`))).join(", ") })}</p>}
@@ -262,14 +269,8 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
       {theirs && <p className="goal">{t("passed.board", { who: first(theirs.name) })}</p>}
       {leadOf(g, q) && <p className="goal">{t(`lead.${leadOf(g, q)}.0`)}</p>}
       {dark && q.kind !== "hill" && <p className="goal unlit">{t("ui.noStar")}</p>}
-      {q.kind === "siege" ? (
+      {q.kind === "siege" && (
         <div className="prose"><p>{t("ui.siegeText")}</p><ul className="muster">{muster(g).map((x) => <li key={x}>{x}</li>)}</ul></div>
-      ) : q.kind !== "delve" && (
-        <div className="foes">
-          {hollow && <Tip content={hollow.name}><span className="face-foe"><Portrait a={hollow} turned size={3.6} /></span></Tip>}
-          {team.map((a) => <Tip key={a.id} content={<><b>{a.name}</b><br />{what(a)}</>}><span className="face-foe" tabIndex={0}><Portrait a={a} size={3.4} /></span></Tip>)}
-          {counts.map(([e, n]) => <Tip key={e} content={t(`enemy.${e}`)}><span className="foe" tabIndex={0}><Foe k={e} scale={0.056} />{n > 1 && <b>×{n}</b>}</span></Tip>)}
-        </div>
       )}
       {q.sponsor && <p className="hint sealed"><Icon kind={POWERS[q.sponsor].icon} size={1.3} />{t("outside.sponsor", { power: t(`outside.power.${q.sponsor}.0`) })}</p>}
       </div>

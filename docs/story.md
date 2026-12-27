@@ -134,7 +134,7 @@ the Crown's list: each has a piece, and in the ninth month they are on one table
 | 44 | The black is over the knee. | |
 | 46 | **The One Before** (month 8), who held a flame, and dropped it. In his tongue the two words are one word. | |
 | 50 | Lucan has been drinking the dark, and is winning. | |
-| 52 | They ask you what you killed, and you say it. If you are wrong, somebody pushes a thing you found across the table. **Tells:** what you are. If Aeris was told, she is in the room. | |
+| 52 | They ask you what you killed, and you say it. If you are wrong, somebody pushes a thing you found across the table. **Tells:** what the thirteenth was for, what the dark is, what you are, and why she got up. If Aeris was told, she is in the room. | |
 | 53 | **Lucan** (month 9). Give him your hand, or leave him in the snow. | |
 | 56 | The first star goes out, and you watch it go. It is the one over everybody's door. | beacons on the hills |
 | 57 | The household from the Vale is at the door. "The other one never came back either," says Tobias. | |
@@ -210,4 +210,4 @@ way of fighting. None of them knows the truth, but several hold a piece. At nigh
 - **Sylvar**, elf, he. A killer with one contract left. The name on it is the keeper's: yours.
 - **Norri**, dwarf, she. Tunnel thief, nine days under a fallen roof with three friends. Came out alone and well fed.
 - **Vola**, half-orc, she. Collected debts for the Red Ledger. Her own is unpaid, and it is not money. The cooper paid on the day. The boy was told nothing, and has been paying it off ever since.
-- **Tamsin**, human, she. Nineteen. Her twin brother walked out into the dark last winter. She leaves a window open for him.
+- **Tamsin**, human, she. Nineteen. Her twin brother walked out into the dark four winters ago. She leaves a window open for him.

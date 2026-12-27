@@ -24,7 +24,7 @@ export const way = {
   home: ["Brings them home", "Nobody who goes down is left there. A quarter less gold: they drop what is heavy."],
   on: ["Does not stop", "A third more gold. Everybody comes back the worse for it."],
   alone: ["Walks ahead", "Now and then there is something extra. Nobody gets to know anybody."],
-  unknown: "You have not seen {name} lead anybody yet.",
+  unknown: "You have not seen {name} lead anybody yet. It decides how they all come home.",
 };
 export const led = {
   home: { win: "{name} turned them round as soon as it was done. Everybody is here. Some of the gold is not.", loss: "{name} would not leave anybody. It took all night." },
@@ -52,7 +52,7 @@ export const ui = {
   stained: "{who} has the dark in their hands, and has not once left the house.",
   kirelPays: "Hire. It is paid for",
   loyalTip: "At zero they pack and leave. Wins, evenings with you and a good bar raise it. Nights with nothing to do wear it away.",
-  restless: "{n} nights at home", lantern: "Who carries the lantern?", tidy: "Let them see to it", tidyTip: "Everybody works on what their trade needs, and takes the best there is in the chest. Skills and paths stay yours to choose.", sellRest: "Mavren sells the {count} that nobody would wear, for {n}", orrin: "He was raised to be a month. He folds his blanket square every morning, and asks whom he should give it back to.",
+  restless: "{n} nights at home", lantern: "Who goes in front?", tidy: "Let them see to it", tidyTip: "Everybody works on what you last had them work on, or on what their trade needs, and takes the best there is in the chest. Skills and paths stay yours to choose.", sellRest: "Mavren sells the {count} that nobody would wear, for {n}", orrin: "He was raised to be a month. He folds his blanket square every morning, and asks whom he should give it back to.",
   taintTip: "For every 10 they have 2 more of what they are best at, and 1 less Constitution. It grows by one a day until something is done about it. From 40 they sometimes hit friends, and Saint Orrin's takes it badly from 50. At 100 they walk out into the dark, and come back as something else.",
 };
 export const outcome = {
@@ -192,9 +192,9 @@ export const became = {
   alone: ["It was to have been {other} who lived. {name} has not asked anybody why it was not.", "It had been said that it would be both. {name} has not brought it up."],
   both: ["When the first snow comes, {name} and {other} are at the same table. Neither of them has ever written to say so.", "Ask for {name}, and people send you to {other}'s door.", "{name} and {other} took two houses side by side. One of them has never had a fire lit in it."],
   left: "Nobody sits on one side of {name}. People find that out, and move.",
-  fire: "Saw it go past that night, from {hill}, and put more wood on.",
+  fire: ["Saw it go past that night, from {hill}, and put more wood on.", "Kept such a fire on {hill} that it left the road and went round.", "Came down from {hill} in the morning, black to the elbows, and asked who else was up."],
   raised: "Got up once, and has never been able to say what it was like to lie there.",
-  unsettled: "There was something that {name} had meant to settle that winter. Nobody went with them.",
+  unsettled: "There was something that {name} had meant to settle that winter. Nobody went along.",
   handed: "Can do one thing in a fight that nobody else does. Asked who taught it, {name} has to think.",
   blade: ["{Thing} hangs over the door. People ask to see it, and do not ask to hold it.", "{Thing} was {who}'s before. {name} says that first, to anybody who asks."],
   mark: {
@@ -220,6 +220,7 @@ export const became = {
     beside0: "It is {other} who is left. That had been agreed.",
     beside1: "It had been said that it would be both.",
     home1: "There was no bag to put {name}'s things in. It had been burned.",
+    unsettled: "There was something that {name} had meant to settle that winter. It is still out there.",
   },
   walks: {
     cold0: "{name} had asked for it to be left in. You had given your word.",

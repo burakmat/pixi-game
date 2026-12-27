@@ -42,6 +42,7 @@ People's names stay as they are. Places and things are translated:
 | the god's moves: The Flame, Let There Be Light, Get Up, Give Me Your Fear, Sacrifice | Alev, Işık Olsun, Kalkın, Korkunu Bana Ver, Feda |
 | the lights on the hills (beacons) | tepelerdeki ateşler |
 | the Hollow | Kovuk, plural Kovuklar |
+| gazer | Gözünü kırpmayan |
 | corruption | karanlık (the number), "karanlığa bulaşmış" |
 | the dark | karanlık |
 | the Long Night, the longest night | Uzun Gece, en uzun gece |

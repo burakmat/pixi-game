@@ -11,6 +11,7 @@ import { keeperOf, others } from "../rules/keeper";
 import { delveDeeper, delveLeave } from "../rules/days";
 import { takeSpoil } from "../rules/guild";
 import { atFire, beacons, seenTo, stayBy } from "../rules/lodge";
+import { undecided } from "../rules/kit";
 import { levelOf } from "../rules/people";
 import { dimmed } from "../rules/quests";
 import { isOpen } from "../rules/story";
@@ -30,7 +31,7 @@ export const told = (g: Game) => ({ you: first(keeperOf(g).name), first: first(o
 type EventP = Extract<Pending, { t: "event" }>;
 type DelveP = Extract<Pending, { t: "delve" }>;
 export interface Words { title: string; text: string; c: [string, string, string?][] }
-export const Prose = ({ text }: { text: string }) => <>{text.split("\n\n").map((x, i) => <p key={i} className="prose">{x}</p>)}</>;
+export const Prose = ({ text }: { text: string }) => <>{text.split("\n\n").map((x, i) => <p key={i} className={`prose ${x.includes("\n") ? "verse" : ""}`}>{x}</p>)}</>;
 
 const lookup = (g: Game, id?: string): Adventurer | undefined => g.roster.find((a) => a.id === id) ?? g.hollows.find((a) => a.id === id) ?? g.fallen.findLast((f) => f.who.id === id)?.who;
 
@@ -81,7 +82,9 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
     play(r?.changes.some((c) => c.k === "open") ? "unlock" : "click");
     set({ result: undefined });
   };
-  useKeys(r ? { " ": next, Enter: next, Escape: next } : Object.fromEntries(shown.map((i, n) => [String(n + 1), () => choose(i)])));
+  // What to do next is asked where they are standing, and not on a page of its own.
+  const onward = r && rolled && delve && !delve.event ? delve : undefined;
+  useKeys(onward ? {} : r ? { " ": next, Enter: next, Escape: next } : Object.fromEntries(shown.map((i, n) => [String(n + 1), () => choose(i)])));
   const ref = useRef<HTMLElement>(null);
   const speaker = EVENTS[id].speaker;
   // One of the old party, or somebody from outside, by name. Those who arrive in a scene are in it too.
@@ -90,16 +93,18 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
   // The last evening remembers more than one thing.
   const body = r ? "" : [
     id === "emptyPlace" ? t(`cast.${hero?.cast}.lost`) : say(words.text),
-    (id === "emptyPlace" || id === "firstGrave") && hero && becameOf(g, hero, false),
+    // Whoever has a morning of their own to come is told then.
+    (id === "emptyPlace" || (id === "firstGrave" && !hero?.cast)) && hero && becameOf(g, hero, false),
     id === "emptyPlace" && other && say(words.text),
     id === "lastEvening" && g.flags.knewHer && t(`story.two.evening.${g.flags.knewHer > 0 ? "knew" : "wrong"}`),
     id === "lastEvening" && (g.flags.ate || g.flags.leftIt) && t(`story.supper.${g.flags.ate ? "ate" : "leftIt"}`),
-    ...echoes(g, id),
+    // The longer the scene, the fewer: the last answer has to stay on the page.
+    ...echoes(g, id).slice(0, words.text.length > 1000 ? 2 : 3),
   ].filter(Boolean).join("\n\n");
   return (
     <div className={`veil story ${id.startsWith("wish") ? "wish" : ""}`}>
       {delve && <Stairs p={delve} />}
-      <section className={`letter ${body.length + words.c.length * 70 + body.split("\n\n").length * 40 > 900 ? "long" : ""}`} role="dialog" aria-modal="true" aria-label={words.title} ref={ref} tabIndex={-1}>
+      <section className={`letter ${body.length + words.c.length * 70 + body.split("\n\n").length * 40 > 900 ? "long" : ""} ${body.length > 1050 ? "full" : ""}`} role="dialog" aria-modal="true" aria-label={words.title} ref={ref} tabIndex={-1}>
         <div className="cast">
           {faces.map((k) => <figure key={k}><Portrait a={COMPANY[k]} size={faces.length > 1 ? 6 : 8} /><figcaption>{COMPANY[k].name}</figcaption></figure>)}
           {id === "oneTable" && <div className="pair">{(["kirel", "braneth", "mavren"] as const).map((k) => <Portrait key={k} a={COMPANY[k]} size={2.65} />)}</div>}
@@ -115,7 +120,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
             <div className="result" aria-live="polite">
               <Prose text={say((r.win ? words.c[r.choice][1] : words.c[r.choice][2]) ?? words.c[r.choice][1])} />
               <Changes list={r.changes} />
-              <Button look="ember" onClick={next}>{t("ui.continueBtn")}</Button>
+              {onward ? <Onward g={g} p={onward} brief onGo={() => set({ result: undefined })} /> : <Button look="ember" onClick={next}>{t("ui.continueBtn")}</Button>}
             </div>
           )}
           {!r && p && (
@@ -135,12 +140,12 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
                       {one && <small className="mine">{t("ui.canDo", { who: first(one.who.name), why: c.stat ? `${low(t(`stat.${one.why}`))} ${one.who.stats[c.stat[0]]}` : low(t(`${c.race ? "race" : "trait"}.${one.why}`)), cost: askCost(g, p, c, one.who).map((x) => t(`ui.cost.${x.k}`, { n: x.n })).join(" ") })}</small>}
                       {plea && hero && <Terms g={g} p={p} i={i} k={plea} hero={hero} />}
                       {i < 2 && id.endsWith("End") && hero?.cast && <small className="mine">{t(`ui.lastForm.${i && !moreOf(KITS[hero.cast].at(-1)!) ? 2 : i}`, { move: moveName(KITS[hero.cast].at(-1)!), who: first(hero.name), n: moreOf(KITS[hero.cast].at(-1)!) ?? 0 })}</small>}
-                      {c.origin && <small className="mine">{t(`origin.${c.origin}.name`)}</small>}
+                      {c.origin && <small className="mine was">{t(`origin.${c.origin}.name`)}</small>}
                       {c.cls && <small>{t("ui.needsCls", { cls: low(t(`cls.${c.cls}`)) })}</small>}
                     </span>
                     {c.gold ? <i>{c.gold}<Icon kind="gold" size={1.2} /></i> : null}
                     {c.embers ? <i>{c.embers}<Icon kind="ember" size={1.2} /></i> : null}
-                    {who && <b className={`odds ${checkOdds(bonus, dc) >= 65 ? "good" : checkOdds(bonus, dc) >= 40 ? "" : "bad"}`}>{checkOdds(bonus, dc)}%</b>}
+                    {who && <b className={`odds ${checkOdds(bonus, dc) >= 65 ? "good" : checkOdds(bonus, dc) >= 40 ? "" : "bad"}`}>{t("ui.pct", { n: checkOdds(bonus, dc) })}</b>}
                   </button></li>
                 );
               })}
@@ -180,7 +185,11 @@ function Die({ g, r, done }: { g: Game; r: EventResult; done(): void }) {
       timer = window.setTimeout(turn, 45 + i * 9);
     };
     timer = window.setTimeout(turn, 45);
-    return () => clearTimeout(timer);
+    // It falls as it was going to fall, whoever is in a hurry.
+    const press = () => void (i < 11 && (i = 11));
+    addEventListener("pointerdown", press);
+    addEventListener("keydown", press);
+    return () => { clearTimeout(timer); removeEventListener("pointerdown", press); removeEventListener("keydown", press); };
   }, []);
   const who = lookup(g, roll.who);
   return (
@@ -231,25 +240,33 @@ function Stairs({ p }: { p: DelveP }) {
 /** Between rooms: the only decision in a delve that matters. */
 function Landing({ g, p }: { g: Game; p: DelveP }) {
   const q = g.active.find((x) => x.id === p.questId)!;
-  const hurt = !!g.flags.delveHurt;
-  const bottom = p.depth >= 5;
-  const leave = () => { play("send"); act((x) => delveLeave(x)); };
-  const deeper = () => { play("page"); act((x) => delveDeeper(x)); };
-  const party = q.party.map((id) => g.roster.find((a) => a.id === id)).filter((a): a is Adventurer => !!a);
-  useKeys({ "1": () => (hurt || bottom ? leave() : deeper()), "2": leave });
   return (
     <div className="veil story">
       <Stairs p={p} />
       <section className="letter landing" role="dialog" aria-modal="true" aria-label={questName(g, q)}>
         <h2>{questName(g, q)}</h2>
-        <p className="prose">{hurt ? t("delve.hurt") : bottom ? t("delve.end") : t("delve.hint")}</p>
-        <div className="party-line">{party.map((a) => <figure key={a.id}><Portrait a={face(a)} size={4.6} /><Bar kind="hp" n={100 - face(a).wounds} /><figcaption>{first(a.name)}</figcaption></figure>)}</div>
-        <div className="row">
-          <Button look={hurt || bottom ? "ember" : "timber"} sound={null} onClick={leave}>{hurt ? t("ui.carryOut", { n: Math.round(p.gold / 2) }) : t("ui.leaveWith", { n: p.gold })}</Button>
-          {!hurt && !bottom && <Button look="ember" sound={null} onClick={deeper}>{t("delve.deeper")}</Button>}
-        </div>
+        <Onward g={g} p={p} />
       </section>
     </div>
+  );
+}
+function Onward({ g, p, brief, onGo }: { g: Game; p: DelveP; brief?: boolean; onGo?(): void }) {
+  const q = g.active.find((x) => x.id === p.questId)!;
+  const hurt = !!g.flags.delveHurt;
+  const bottom = p.depth >= 5;
+  const leave = () => { play("send"); act((x) => delveLeave(x)); onGo?.(); };
+  const deeper = () => { play("page"); act((x) => delveDeeper(x)); onGo?.(); };
+  const party = q.party.map((id) => g.roster.find((a) => a.id === id)).filter((a): a is Adventurer => !!a);
+  useKeys({ "1": () => (hurt || bottom ? leave() : deeper()), "2": leave });
+  return (
+    <>
+      {(!brief || hurt || bottom || p.depth === 1) && <p className="prose">{hurt ? t("delve.hurt") : bottom ? t("delve.end") : t("delve.hint")}</p>}
+      <div className="party-line">{party.map((a) => <figure key={a.id}><Portrait a={face(a)} size={4.6} /><Bar kind="hp" n={100 - face(a).wounds} /><figcaption>{first(a.name)}</figcaption></figure>)}</div>
+      <div className="row">
+        <Button look={hurt || bottom ? "ember" : "timber"} sound={null} onClick={leave}>{hurt ? t("ui.carryOut", { n: Math.round(p.gold / 2) }) : t("ui.leaveWith", { n: p.gold })}</Button>
+        {!hurt && !bottom && <Button look="ember" sound={null} onClick={deeper}>{t("delve.deeper")}</Button>}
+      </div>
+    </>
   );
 }
 
@@ -340,8 +357,8 @@ function Outcome({ g }: { g: Game }) {
                 {a && <Portrait a={{ ...a, wounds: x.died ? 80 : x.wounds }} turned={g.hollows.some((h) => h.id === x.id)} size={4} />}
                 <span><b>{x.name}</b><small>{x.stayed ? t("outcome.stayed") : x.died ? t("outcome.died") : state === "down" ? t("outcome.down") : state === "hurt" ? t("outcome.hurt", { n: x.wounds }) : t("outcome.fine")}</small></span>
                 <small>{x.dealt > 0 && <>{t("outcome.dealt", { n: x.dealt })}<br /></>}{x.healed > 0 && t("outcome.healed", { n: x.healed })}</small>
-                {x.corruption > 0 && !x.died && <small className="cold">{t("outcome.corrupt", { n: x.corruption })}</small>}
-                {x.levels > 0 && <em>{t("outcome.level")}</em>}
+                {x.corruption > 0 && !x.died && <Tip content={t("ui.taintTip")}><small className="cold" tabIndex={0}>{t("outcome.corrupt", { n: x.corruption })}</small></Tip>}
+                {x.levels > 0 && a && <em>{t(undecided(a) ? "outcome.levelPick" : "outcome.level", { n: levelOf(a) })}</em>}
               </li>
             );
           })}

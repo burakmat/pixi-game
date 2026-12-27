@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { play } from "../audio/audio";
 import { act, getState, set, useStore } from "../game/store";
 import { low, t } from "../locale";
@@ -25,17 +25,24 @@ export function Hire() {
   const last = useRef(0);
   const take = (a: Adventurer) => {
     // A double click is one decision.
-    if (performance.now() - last.current < 600) return;
+    if (s.hush || performance.now() - last.current < 600) return;
     last.current = performance.now();
-    if (!act((x) => hire(x, a.id))) return;
+    set({ hush: true });
+    const done = act((x) => hire(x, a.id));
+    // After the first one there is something to be told, but they say their own word first.
+    if (!getState().game!.pending.length) set({ hush: false });
+    if (!done) return;
     play("coin");
-    // The first one closes the bar behind them: there is something to be told.
-    if (getState().game!.pending.length) return close();
     setHired(a);
   };
+  useEffect(() => {
+    if (!s.hush) return;
+    const after = setTimeout(close, 3400);
+    return () => { clearTimeout(after); set({ hush: false }); };
+  }, [s.hush]);
   const [id, setId] = useState(s.focus);
   const a = g.candidates.find((x) => x.id === id) ?? g.candidates[0];
-  const look = (to: string) => { if (to !== a?.id) { play("click"); setId(to); setHired(undefined); } };
+  const look = (to: string) => { if (to !== a?.id) { play("click"); setId(to); if (!s.hush) setHired(undefined); } };
   const cost = a ? askingPrice(g, a) : 0;
   const d = a && derive(a);
   // Kirel tells you what he can see from where he sits.
@@ -64,7 +71,7 @@ export function Hire() {
               <div className="row spread-out">
                 <div className="traits">{a.traits.filter(known).map((x) => <Trait key={x} k={x} />)}{a.traits.some((x) => !known(x)) && <Tip content={t("staff.hidden")}><span className="trait unknown" tabIndex={0}>?</span></Tip>}</div>
                 <span className="meta">{t("ui.aNight", { n: wageOf(a) })}</span>
-                <Button look="ember" sound={null} disabled={full || g.gold < cost} onClick={() => take(a)}>{cost ? <>{t("ui.hireFor", { n: cost })}<Icon kind="gold" size={1.2} /></> : t("ui.kirelPays")}</Button>
+                <Button look="ember" sound={null} disabled={full || s.hush || g.gold < cost} onClick={() => take(a)}>{cost ? <>{t("ui.hireFor", { n: cost })}<Icon kind="gold" size={1.2} /></> : t("ui.kirelPays")}</Button>
               </div>
             </div>
           </article>

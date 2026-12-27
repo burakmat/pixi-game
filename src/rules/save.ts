@@ -62,6 +62,8 @@ export function decode(text: string | null | undefined): Game | undefined {
     // The smith has been here longer than his lantern has.
     if (g.flags["open:room-forge"]) g.flags["open:lantern"] = 1;
     if (g.flags["open:banners"]) g.flags["open:left"] = 1;
+    // What the crown says about her was not counted as something you know.
+    if (g.seen?.includes("kingsCrown")) g.flags["clue:kept"] ??= 1;
     // It used to be written down only in the book.
     for (const a of [...g.roster, ...(g.hollows ?? []), ...g.fallen.map((f) => f.who)]) if (a.cast && !a.ended && g.flags[`end:${a.cast}`]) a.ended = g.flags[`end:${a.cast}`] > 1 ? 2 : 1;
     // Anything used to be able to make somebody quicker. Now it is their boots or nothing.

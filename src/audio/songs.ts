@@ -3,7 +3,7 @@
  * `*8` after any of them makes it last eight steps. `|` is only there for the eye.
  *
  * Everything is on D. The theme is the Flamebearers' song, five rising notes, D E F A B, and then nothing: that is where the
- * last verse should be. Other songs get a piece of it. In `flame` it goes on to the sixth, high D, for the first time.
+ * last verse should be. Other songs get a piece of it. In `flame` it goes on to the sixth, high D, for the first time, and in `whole` she gets there by herself.
  * In `dawn` it does so quietly, and the F is sharp: the only place in the game where the home chord is major.
  */
 export type Voice = "gut" | "bow" | "dig" | "gurdy" | "flute" | "voice" | "choir" | "horn" | "bell" | "breath" | "drum";
@@ -148,6 +148,18 @@ export const SONGS: Record<string, Song> = {
       { voice: "gurdy", gain: 0.05, play: "D2+A2*88 .*24" },
       { voice: "breath", gain: 0.5, play: ".*12 i*4 .*36 i*4 .*36 o*8 .*12" },
       { voice: "bell", gain: 0.3, far: true, play: ".*92 G#2*20" },
+    ],
+  },
+
+  // Aeris again, on the night when she has the last verse. It goes up. She had always taken it down.
+  whole: {
+    rate: 2, gain: 1.35,
+    tracks: [
+      { voice: "voice", gain: 0.42, play: ".*16 | D4*2 E4*2 F4*4 | A4*2 B4*8 .*6 | .*8 | A4*2 G4*2 F4*4 | E4*3 F4*1 D4*10 .*2 | D4*2 E4*2 F4*4 | A4*2 B4*6 | D5*14 .*2 | .*16" },
+      { voice: "gut", gain: 0.85, play: "D2*2 A2*2 D3*4 | D2*2 A2*2 F3*4 | D2*2 A2*2 D3*4 | F2*2 C3*2 F3*4 | G2*4 D3*4 | A#1*2 F2*2 D3*4 | F2*2 C3*6 | A1*2 E2*2 C3*4 | D2*8 | D2*2 A2*2 D3*4 | G2*2 D3*14 | .*24" },
+      { voice: "gurdy", gain: 0.05, play: "D2+A2*104 .*8" },
+      { voice: "breath", gain: 0.5, play: ".*12 i*4 .*36 i*4 .*36 o*8 .*12" },
+      { voice: "bell", gain: 0.3, far: true, play: ".*92 D3*20" },
     ],
   },
 

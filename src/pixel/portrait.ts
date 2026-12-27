@@ -12,7 +12,7 @@ const NEAR: Record<RaceId, { k: number; up: number; left: number }> = {
 };
 
 /** Head and shoulders by the light of the hearth, which is low and to the right. Same seed, same person as the little figure. */
-export function portrait(a: { look: number; race: RaceId; cls: ClassId; corruption?: number; wounds?: number }, turned = false): Px {
+export function portrait(a: { look: number; race: RaceId; cls: ClassId; corruption?: number; wounds?: number; traits?: string[] }, turned = false): Px {
   const l = lookOf(a);
   const o = outfitOf(l);
   const n = NEAR[l.race];
@@ -64,5 +64,5 @@ function veins(d: Pen, l: Look, corruption: number) {
       y -= noise(i, 2 + s, l.mark + 3) < 0.8 ? 1 : 0;
     }
   }
-  if (corruption >= 60 && !(l.mark === 6 && !l.fem) && l.who !== "nimue" && l.who !== "elowen") d.p.dots([142, 236, 214], [near, cy], [near + 1, cy]);
+  if (corruption >= 60 && !(l.mark === 6 && (l.eye || !l.fem)) && l.who !== "nimue" && l.who !== "elowen") d.p.dots([142, 236, 214], [near, cy], [near + 1, cy]);
 }

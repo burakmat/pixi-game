@@ -111,6 +111,13 @@ export const world = {
     grief: ["That was {dead}'s chair.", "I keep setting out a cup for {dead}.", "{dead} used to sing this one.", "Do you think {dead} is out there?"],
     late: ["The nights are getting longer.", "How many days left?", "When it comes, who goes to the door?", "Whatever comes, I am glad there was a fire.", "It was dark before I had finished my bread."],
     cat: ["That grey cat came in with no snow on it.", "The cat has not looked away from the north wall.", "The cat will not sleep. It watches the north wall."],
+    shelf: ["Nobody drinks from the ones on the shelf.", "I know whose cup that is. Leave it."],
+    boss: ["{boss} is dead. I still look at the door.", "{boss} is dead, and there were carts on the road today."],
+    lost: ["Nobody has come up the road from {region}.", "I had an aunt in {region}. I do not know how to say it now."],
+    reclaimed: ["There was smoke over {region} this morning. From chimneys."],
+    sits: ["You can see {name}'s fire from the stair window."],
+    named: ["Look how {name} puts it down now. With both hands."],
+    freed: ["{name} is in the ground. I went and looked."],
   },
   news: {
     beacons: "{n} fires are burning on the hills.", sits: "{name} stayed on the hill, by the fire.", grew: "The guild chose: {node}.",

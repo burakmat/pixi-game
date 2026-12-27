@@ -11,10 +11,10 @@ import { safe } from "../rules/save";
 import { hillsCall, treePoints } from "../rules/lodge";
 import { rankOf } from "../rules/company";
 import { PROMISES } from "../content/promises";
-import { others } from "../rules/keeper";
+import { canSit, others } from "../rules/keeper";
 import { progress } from "../rules/promises";
 import { undecided } from "../rules/kit";
-import { maxHp, wageOf } from "../rules/people";
+import { levelOf, maxHp, wageOf } from "../rules/people";
 import { hasClue, isOpen } from "../rules/story";
 import type { Game } from "../rules/types";
 import { ledText } from "./Moments";
@@ -51,6 +51,9 @@ function errand(g: Game): string | undefined {
   if (eager && isOpen(g, "book") && g.day <= 20) return t("goal.learn", { name: first(eager.name) });
   if (isOpen(g, "hall") && g.day <= 14 && Object.values(g.rooms).every((r) => !r) && g.gold > 200) return t("goal.build");
   if (home.length >= 3 && g.board.length > 1) return t("ui.idle", { n: home.length });
+  // The evening goes by whether it is used or not.
+  const low = home.filter((a) => a.loyalty < 58 && canSit(g, a)).sort((a, b) => a.loyalty - b.loyalty)[0];
+  if (low && isOpen(g, "book")) return t("goal.evening", { name: first(low.name) });
   return undefined;
 }
 
@@ -185,7 +188,7 @@ function Dawn() {
       {d.prize && <span className="good">{t("ui.prize", d.prize)}</span>}
       {d.drawn?.map((x, i) => <span key={i} className="bad">{t(x.to ? "ui.joined" : "ui.waits", { foe: low(t(`enemy.${x.enemy}`)), boss: x.to ? amid(t(`enemy.${x.to}`)) : "" })}</span>)}
       {cold(g.day) > 0 && !cold(d.day) && <span className="bad">{t("ui.coldCame")}</span>}
-      {d.spied && <span className="good">{t(`ui.${d.spied.event}`, { rival: t(`outside.rival.${d.spied.rival}.0`) })}</span>}
+      {d.spied && <span className={d.spied.event === "agentCaught" ? "bad" : "good"}>{t(`ui.${d.spied.event}`, { rival: t(`outside.rival.${d.spied.rival}.0`) })}</span>}
       {d.drilled?.map((x) => <span key={x.name} className="good">{t("ui.drilled", { who: first(x.name), stat: low(t(`stat.${x.stat}`)), n: x.n })}</span>)}
       {d.beside && <span className="good">{t("ui.beside", { a: first(d.beside[0]), b: first(d.beside[1]) })}</span>}
       {d.healed.length > 0 && <span className="good">{t("ui.healed", { names: d.healed.map(first).join(", ") })}</span>}
@@ -196,7 +199,7 @@ function Dawn() {
       {d.back?.map((o) => (
         <div key={o.questId} className="back">
           <span className="who">{o.people.map((p) => { const a = g.roster.find((x) => x.id === p.id); return a && <Portrait key={p.id} a={face(a)} size={2.5} />; })}</span>
-          <span><b>{questName(g, o)}</b>{o.kind === "hill" ? t(`hills.${o.region}.${o.title}.2`) : o.led ? ledText(o) : t(o.grade ? "ui.cameWell" : "ui.cameBack")}{o.mark && ` ${t("outcome.deed", { name: first(o.mark.who), trait: t(`trait.${o.mark.trait}`) })}`}</span>
+          <span><b>{questName(g, o)}</b>{o.kind === "hill" ? t(`hills.${o.region}.${o.title}.2`) : o.led ? ledText(o) : t(o.people.every((p) => p.wounds < 25) ? "ui.cameWell" : "ui.cameBack")}{o.mark && ` ${t("outcome.deed", { name: first(o.mark.who), trait: t(`trait.${o.mark.trait}`) })}`}{o.people.some((p) => p.wounds >= 60) && <><br />{t("ui.badlyHurt", { who: o.people.filter((p) => p.wounds >= 60).map((p) => first(p.name)).join(", ") })}</>}{o.people.some((p) => p.levels > 0) && <><br />{t("ui.grew", { who: o.people.flatMap((p) => { const a = p.levels > 0 && g.roster.find((x) => x.id === p.id); return a ? [`${first(a.name)} (${low(t("ui.lv", { n: levelOf(a) }))})`] : []; }).join(", ") })}</>}</span>
           <i>+{o.gold}<Icon kind="gold" size={1.1} />{o.item && <ItemIcon i={o.item} size={1.6} />}</i>
         </div>
       ))}

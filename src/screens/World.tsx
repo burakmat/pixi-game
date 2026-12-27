@@ -1,8 +1,9 @@
 import { COMPANY } from "../content/company";
-import { FAVOR, POWER_IDS, POWERS, PRIZES, RING, RIVALS, type RivalId } from "../content/powers";
+import { FAVOR, POWER_IDS, POWERS, prizeFor, RING, RIVALS, type RivalId } from "../content/powers";
 import { BOSSES, LONG_NIGHT } from "../content/world";
 import { set, useStore } from "../game/store";
 import { low, raw, t } from "../locale";
+import { monthOf } from "../content/guild";
 import { isCold, ladder, nextRing, prizeIn, yourPlace } from "../rules/outside";
 import type { Game } from "../rules/types";
 import { play } from "../audio/audio";
@@ -98,7 +99,7 @@ function Ladder({ g }: { g: Game }) {
           </li>
         ))}
       </ol>
-      {g.day + prizeIn(g) < LONG_NIGHT && <p className="hint">{t("outside.prize", { n: prizeIn(g), list: PRIZES.slice(0, 4).join(", ") })}</p>}
+      {g.day + prizeIn(g) < LONG_NIGHT && <p className="hint">{t("outside.prize", { n: prizeIn(g), list: [1, 2, 3, 4].map((p) => prizeFor(p, monthOf(g.day + prizeIn(g)))).join(", ") })}</p>}
       {isOpen(g, "agents") && (!!g.flags.spy || !g.flags.agent) && <p className="hint">{t(g.flags.spy ? "agent.out" : "agent.hint")}</p>}
       <p className="hint ring">{open ? t("outside.ringNow") : next && next.day > g.day ? t("outside.ring", { n: next.day - g.day, rival: t(`outside.rival.${next.rival}.0`) }) : g.day > RING.at(-1)!.day ? t("outside.ringDone") : ""}</p>
     </section>

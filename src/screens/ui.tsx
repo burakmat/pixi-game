@@ -40,11 +40,11 @@ export function Pix({ k, make, size, className = "", alt = "", style }: { k: str
 export const Icon = ({ kind, size = 1.5, tier, glow, className }: { kind: string; size?: number; tier?: number; glow?: boolean; className?: string }) => (
   <Pix k={`i:${kind}:${tier ?? 2}:${glow ? 1 : 0}`} make={() => icon(kind, tier, glow)} size={size} className={className} />
 );
-type Face = Pick<Adventurer, "look" | "race" | "cls"> & { corruption?: number; wounds?: number; name?: string };
+type Face = Pick<Adventurer, "look" | "race" | "cls"> & { corruption?: number; wounds?: number; name?: string; traits?: string[] };
 export function Portrait({ a, size = 4, turned }: { a: Face; size?: number; turned?: boolean }) {
   const taint = turned ? 100 : Math.floor((a.corruption ?? 0) / 20) * 20;
   const hurt = Math.min(3, Math.ceil((a.wounds ?? 0) / 25));
-  return <Pix k={`p:${a.look}:${a.race}:${a.cls}:${taint}:${hurt}:${turned ? 1 : 0}`} make={() => portrait({ ...a, corruption: taint, wounds: hurt * 25 }, turned)} size={size} className="portrait" />;
+  return <Pix k={`p:${a.look}:${a.race}:${a.cls}:${taint}:${hurt}:${turned ? 1 : 0}${a.traits?.includes("oneEye") ? ":eye" : ""}`} make={() => portrait({ ...a, corruption: taint, wounds: hurt * 25 }, turned)} size={size} className="portrait" />;
 }
 export function Doll({ a, scale = 0.2, turned }: { a: Adventurer; scale?: number; turned?: boolean }) {
   const w = a.gear.weapon;

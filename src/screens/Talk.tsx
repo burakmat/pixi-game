@@ -11,7 +11,8 @@ import { derive, maxHp } from "../rules/people";
 import { hasClue, isOpen } from "../rules/story";
 import type { Adventurer, Game } from "../rules/types";
 import { goalText } from "./Hud";
-import { holds, mourned, wordOf } from "./say";
+import { story } from "./Hire";
+import { holds, mourned, muses, wordOf } from "./say";
 import { Bar, Button, face, first, Icon, MoveText, moveName, Portrait, Tip, useKeys, what } from "./ui";
 
 interface Ask {
@@ -42,7 +43,7 @@ const mood = (g: Game, a: Adventurer) => {
   return a.loyalty > 78 ? "happy" : "fine";
 };
 function Person({ g, a }: { g: Game; a: Adventurer }) {
-  const [said, say] = useState(() => (a.word && g.day - a.word.day <= 8 && (g.day + a.quests) % 2 ? wordOf(a) : a.cast ? `"${any(`cast.${a.cast}.barks`)}"` : t(`ui.stranger.${Math.abs(a.look) % 4}`)));
+  const [said, say] = useState(() => (a.word && g.day - a.word.day <= 8 && (g.day + a.quests) % 2 ? wordOf(a) : a.cast ? `"${a.ended ? (raw(`after.${a.cast}`) as string[])[a.ended - 1] : muses(a)}"` : story(a)));
   const [asked, setAsked] = useState<string[]>([]);
   const own = a.cast ? (raw(`talk.${a.cast}`) as { aeris: string; fear: string; teach: string }) : undefined;
   const move = lessonOf(g, a);
@@ -61,7 +62,7 @@ function Person({ g, a }: { g: Game; a: Adventurer }) {
       go: () => { if (!act((x) => handOn(x, a.id))) return; play("learn"); return t("chat.handed"); },
     }] : []),
     {
-      label: t("chat.ask.sit"), icon: "ember", shut: !canSit(g, a), note: canSit(g, a) ? t("chat.sitTip") : t("chat.sitDone"),
+      label: t("chat.ask.sit"), icon: "ember", shut: !canSit(g, a), note: canSit(g, a) ? `${t("chat.sitTip")}${a.cast && !g.seen.includes(`${a.cast}Confide`) ? ` ${t("chat.sitTell")}` : ""}` : t("chat.sitDone"),
       go: () => {
         if (!act((x) => sitWith(x, a.id))) return;
         play("heal");
@@ -69,7 +70,7 @@ function Person({ g, a }: { g: Game; a: Adventurer }) {
         if (getState().game!.pending.length) return close();
         // The first evening it is about her, the second about themselves. After that you know each other.
         const k = (["aeris", "fear"] as const)[getState().game!.flags[`sat:${a.id}`] - 1];
-        return k ? own?.[k] ?? t(`chat.stranger.${k}`) : any("chat.sat");
+        return k ? `${k === "aeris" ? `${t("chat.ofAeris")} ` : ""}${own?.[k] ?? t(`chat.stranger.${k}`)}` : any("chat.sat");
       },
     },
     ...(isOpen(g, "book") ? [{ label: t("chat.ask.book"), go: () => { play("page"); set({ panel: "book", focus: a.id }); } }] : []),

@@ -70,7 +70,7 @@ export const warriors: Record<string, CastText> = {
     battle: ["Toprak yumuşak. İyi.", "Hadi, içeri.", "Seninle sonra ilgilenirim."],
     fear: "Torga yine sona kalmaktan korkuyor. Kazmayı bilen kimse kalmaz diye korkuyor.",
     epilogue: "Torga Dunmere'e döndü, mezarlığın duvarını onardı. Orada yine dokuz ev var, kuru tarafta, çoğunun bacası tütüyor. Kuyunun nereye açılmayacağını onlara o gösterdi.",
-    lost: "Toprak demir gibiydi, loncada don vurmuş toprağı kazmış kimse yoktu. Onun küreğiyle iki gün uğraştılar. Köşelerin düzgün olmasına dikkat ettiler.",
+    lost: "Mezarı kendi küreğiyle kazıldı. İş bitince biri geri dönüp köşelerini düzeltti.",
   },
   krusk: {
     story: "\"Ben Gruk'thak'ın yanındaydım,\" diyor Krusk, sen daha bir şey sormadan. \"Baştan söylüyorum. Başkasından duyma.\" Çetenin boyasını kollarından ovarak çıkarmış, derisinin bir kısmı da onunla gitmiş. Oturmak için odada ateşe en uzak yeri seçmiş.",
@@ -141,7 +141,7 @@ export const warriors: Record<string, CastText> = {
     late: ["Kimse gücenmezse önde durmak isterim.", "Geri adım atarsam lütfen bana bağırır mısınız?"],
     battle: ["İyi günler. Israr edeceğim.", "Hâlâ buradayım. Bakınız.", "Kaçmadım. Buradaydım."],
     fear: "Edmund, biri Edmund diye bağıracak diye korkuyor. O kim, hatırlayana kadar kaçmış olurum diye korkuyor.",
-    epilogue: "Vane Konağı'nın altındaki yol ağzında bir bank, bir de fener var. Karanlık basınca, zırhı üstüne tam oturan bir adam seni bir sonraki köye kadar geçirir, yolun hâli için özür diler. Adını sorarsan, Piers, der.",
+    epilogue: "Vane Konağı'nın altındaki yol ağzında bir bank, bir de fener var. Karanlık basınca, zırhı üstüne tam oturan bir adam seni bir sonraki köye kadar geçirir, yolun hâli için özür diler. Adını sorarsan, söylemeden önce bir an düşünür.",
     lost: "Ayakları yerinden oynamamıştı. Lonca, Vane Konağı'na Edmund'un öldüğünü, ne kadar sağlam durduğunu yazdı. Cevap kibar ve kısaydı. Teşekkür ediyor, hangi oğulları olduğunu soruyorlardı.",
   },
   vaelis: {
@@ -170,7 +170,7 @@ export const warriors: Record<string, CastText> = {
       text: "Okçunun boğazında bir toka vardı, kılıçlılardan birinde de. Üçüncüsü Vaelis'in üstünde. İkisini düzgünce yatırmış, ellerinden ne kaldıysa kavuşturmuş. \"Burayı çok iyi beklemişler,\" diyor Vaelis. Kapının eşiği çukurlaşmış, iki kişi yıllarca aynı yerde dönmüş. Vaelis avucunu çukura koyuyor. \"Hancı. Bir taşın bu hâle gelmesi ne kadar sürer?\"",
       c: [
         ["Nöbetin bittiğini söyle", "Beklediğinin dört kış önce öldüğünü, bunu orada olduğun için bildiğini söylüyorsun. Vaelis seni sonuna kadar dinliyor, yoldan geçen herhangi birini dinler gibi, nezaketle. Sonra tokasını çözüp ötekilerin yanına bırakıyor. Dönüş yolunda adını soruyor. Bu sefer unutmuyor."],
-        ["Yolu yine birinin beklemesi gerek, de", "\"Evet,\" diyor Vaelis. \"Ben de öyle düşünmüştüm.\" İkisinin üstünü temiz pelerinlerle örtüyor, üç tokayı da kendi pelerinine takıyor. Dönüşte geldiğinden hızlı yürüyor. Artık üç kişilik yolu var."],
+        ["Yolu yine birinin beklemesi gerek, de", "\"Evet,\" diyor Vaelis. \"Ben de öyle düşünmüştüm.\" İkisinin üstünü temiz pelerinlerle örtüyor, üç tokayı da kendi pelerinine takıyor. Dönüşte geldiğinden hızlı yürüyor. Artık üç kişinin yolunu bekliyor."],
       ],
     },
     barks: ["Haziranda bu yolda daha çok ışık vardı.", "Geçen olmadı. Bakmak hoşuma gidiyor, o kadar.", "İyi akşamlar, Anselm. Yok. Bağışla.", "Son baktığımdan beri nehrin yerini değiştirmişler.", "Eşiği süpürdüm. Yorgun gelen hep olur.", "Şimdi hangi kral var?"],

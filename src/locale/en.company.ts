@@ -53,8 +53,8 @@ export const companyEvents: Record<string, Scene> = {
 };
 
 export const staff = {
-  title: "Old friends", intro: "They followed you up here, and they do not want paying. What they need is something to work with.",
-  rank: ["", "Bronze", "Silver", "Gold", "Diamond", "Platinum"], raise: "{rank}, {n}", top: "There is nobody better", away: "Not here yet",
+  title: "Old friends", intro: "They followed you up here, and they do not want paying. What they need is something to work with. Two of them can go past gold, and no more than two.",
+  rank: ["", "Bronze", "Silver", "Gold", "Diamond", "Platinum"], raise: "{rank}, {n}", top: "There is nobody better", crowded: "Two of them are past gold. There is no room up there for a third.", away: "Not here yet",
   job: { kirel: "Scout", aeris: "Taproom", braneth: "Healer", mavren: "Merchant", solira: "Teacher" },
   who: {
     kirel: "He finds people, and has a look at them before they have a look at you.",
@@ -64,11 +64,11 @@ export const staff = {
     solira: "She teaches whoever is at home, whether or not they had asked.",
   },
   does: {
-    kirel: ["", "A rough guess at strangers. He cannot vouch for their habits.", "A closer guess, and he vouches for them. Ask him to look for one calling.", "He is hardly ever wrong. One more stranger at the bar.", "Exact numbers, better strangers. They ask 20% less.", "The best on the road. They ask 30% less."],
-    aeris: ["", "4 gold a night. People at home grow a little fonder of the house.", "8 gold a night, and a warmer house.", "13 gold a night, and a warmer house still.", "19 gold a night. Nobody wants to leave.", "27 gold a night, and your name travels: 1 renown a night."],
-    braneth: ["", "The wounded heal 4% faster a day. He brews a bottle every fourth day.", "Heals 8% faster. Those who sleep at home unhurt start their next fight with a small shield. Fewer of the fallen die.", "Heals 12% faster. A better shield. One in five of the dying lives.", "Heals 16% faster. A good shield. More than one in four of the dying lives.", "Heals 22% faster. A strong shield. Two in five of the dying live."],
-    mavren: ["", "One more thing on the smith's table. He sells yours for 10% more.", "5% off, and sells for 20% more.", "Two more things on the table, 10% off, and sells for 30% more.", "15% off, rarer stock, and sells for 40% more.", "Three more things, 20% off, the rarest stock, and sells for half as much again."],
-    solira: ["", "Whoever is at home learns a little every night.", "They learn more every night.", "And more. The yard gives 2 at a time. An ember burns out 6 more corruption.", "They learn a great deal. An ember burns out 10 more.", "Nobody teaches better. An ember burns out 14 more."],
+    kirel: ["", "A rough guess at strangers. He cannot vouch for their habits.", "A closer guess, and he vouches for them. Ask him to look for one calling.", "He is hardly ever wrong. One more stranger at the bar.", "Exact numbers, much better strangers. They ask 30% less.", "The best on the road. They ask 45% less."],
+    aeris: ["", "4 gold a night. People at home grow a little fonder of the house.", "8 gold a night, and a warmer house.", "13 gold a night, and a warmer house still.", "35 gold a night. Nobody wants to leave. 1 renown a night.", "70 gold a night, and your name travels: 4 renown a night."],
+    braneth: ["", "The wounded heal 4% faster a day. He brews a bottle every fourth day.", "Heals 8% faster. Those who sleep at home unhurt start their next fight with a small shield. Fewer of the fallen die.", "Heals 12% faster. A better shield. One in five of the dying lives.", "Heals 22% faster. A good shield. Two in five of the dying live.", "Heals 32% faster. A strong shield. Three in five of the dying live."],
+    mavren: ["", "One more thing on the smith's table. He sells yours for 10% more.", "5% off, and sells for 20% more.", "Two more things on the table, 10% off, and sells for 30% more.", "Three more things, 20% off, rarer stock, and sells for 45% more.", "Four more things, 30% off, the rarest stock, and sells for 60% more."],
+    solira: ["", "Whoever is at home learns a little every night.", "They learn more every night.", "And more. The yard gives 2 at a time. An ember burns out 6 more corruption.", "They learn twice as much. An ember burns out 14 more.", "Nobody teaches better: more than three times what they learned at gold. An ember burns out 22 more."],
   },
   last: "On the last night Kirel, Braneth and Solira come out and fight. The higher their rank, the stronger they are.",
   seek: "Whom should he look for?", seekOn: "He is looking for a {cls}. New faces in {n} {n|day|days}.", hidden: "Kirel says: \"There is something about this one. I have not got to the bottom of it.\"", guess: "Kirel's guess",

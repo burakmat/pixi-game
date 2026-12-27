@@ -8,7 +8,7 @@ const scope = () => [...document.querySelectorAll<HTMLElement>("[aria-modal=true
 const seen = (el: HTMLElement) => {
   if (el.closest("[inert]")) return false;
   const r = el.getBoundingClientRect();
-  return r.width > 0 && r.bottom > 0 && r.top < innerHeight && getComputedStyle(el).visibility !== "hidden";
+  return r.width > 0 && r.bottom > 0 && (r.top < innerHeight || !!el.closest(".outcome")) && getComputedStyle(el).visibility !== "hidden";
 };
 const targets = () => [...scope().querySelectorAll<HTMLElement>("button:not(:disabled), input, [tabindex='0']")].filter((el) => el.tagName !== "DIV" && seen(el));
 
@@ -16,6 +16,9 @@ function move(way: Way) {
   const all = targets();
   const now = document.activeElement as HTMLElement | null;
   document.body.classList.add("by-key");
+  // Something long is read to its end before the arrows leave it.
+  const on = way === "ArrowDown" ? 1 : way === "ArrowUp" ? -1 : 0;
+  if (on && now?.matches("div.scroll") && (on > 0 ? now.scrollTop + now.clientHeight < now.scrollHeight - 2 : now.scrollTop > 0)) return now.scrollBy({ top: on * now.clientHeight * 0.4 });
   if (!now || !all.includes(now)) return (all.find((el) => el.matches("[data-first]")) ?? all.find((el) => el.matches(".ember, .call")) ?? all.find((el) => !el.matches(".close, .cog")) ?? all[0])?.focus();
   const a = now.getBoundingClientRect();
   const across = way === "ArrowLeft" || way === "ArrowRight";
@@ -34,6 +37,8 @@ function move(way: Way) {
     const far = ahead + gap * 4 + Math.abs(across ? dy : dx) * 0.2 + (el.matches("button, input") ? 0 : 120);
     if (far < least) [least, best] = [far, el];
   }
+  // Nothing further that way: turn whatever long thing is open.
+  if (!best && on) return [...scope().querySelectorAll<HTMLElement>("div.scroll")].at(-1)?.scrollBy({ top: on * innerHeight * 0.3 });
   best?.focus();
   best?.scrollIntoView({ block: "nearest" });
 }

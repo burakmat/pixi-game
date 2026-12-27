@@ -165,13 +165,16 @@ export function refillBoard(g: Game) {
   const open = openRegions(g).filter((r) => !calm(r));
   const plain = () => g.board.filter((q) => q.kind === "hunt" || q.kind === "delve");
   // After the first week a notice comes in most nights, and not a wall of them: there is always one you are glad of and one you have to let go.
-  let come = g.day <= 7 ? 9 : (chance(g, monthOf(g.day) >= HEAVY ? 60 : 80) ? 1 : 0) + (chance(g, 10 + (has(g, "maps") ? 12 : 0) + (g.rooms.tower >= 2 ? 12 : 0)) ? 1 : 0);
+  // Later they come three at a time, and none of them can wait: whoever is on the way to one of them is not at the other two.
+  const heavy = monthOf(g.day) >= HEAVY;
+  let come = g.day <= 7 ? 9 : (heavy ? (chance(g, AT_ONCE.chance) ? AT_ONCE.n : 0) : chance(g, 80) ? 1 : 0) + (chance(g, 10 + (has(g, "maps") ? 12 : 0) + (g.rooms.tower >= 2 ? 12 : 0)) ? 1 : 0);
   while (open.length && plain().length < boardSize(g) && come-- > 0) {
     const region = weighted(g, open, (r) => (15 + g.regions[r].threat) / (1 + g.board.filter((q) => q.region === r).length * 1.5));
     // Once a month at the most: there are only so many cellars.
     const delve = isOpen(g, "delve") && g.flags.delved !== monthOf(g.day) && !g.board.some((q) => q.kind === "delve") && chance(g, 30);
     const q = makeQuest(g, region, delve ? "delve" : "hunt");
     q.sponsor = sponsorFor(g, q);
+    if (heavy && !delve) q.expires = Math.min(q.expires, g.day + AT_ONCE.keeps);
     g.board.push(q);
   }
   // There is always something a fresh or battered party could try.
@@ -182,6 +185,8 @@ export function refillBoard(g: Game) {
   const reach = best.reduce((n, l) => n + l, 0) / best.length;
   if (g.day > 7 && open.length && dayLevel(g.day) - reach >= BEHIND && !g.board.some((q) => q.kind === "hunt" && q.level <= reach + 1)) g.board.push(makeQuest(g, open[0], "hunt", { level: Math.round(reach), days: 1 }));
 }
+/** From the fourth month on: how often a bad night comes, how many notices there are on it, and how many nights they keep. */
+const AT_ONCE = { chance: 26, n: 3, keeps: 1 };
 /** So many levels under what the time of year asks for is behind. */
 const BEHIND = 3;
 
@@ -197,8 +202,10 @@ export const fourFaces = (g: Game, level: number): Adventurer[] => {
 };
 
 export function hollowQuest(g: Game, who: Adventurer, region: RegionId): Quest {
-  const level = Math.max(2, Math.min(levelOf(who) + 1, Math.round(dayLevel(g.day) + 0.5)));
-  return makeQuest(g, region, "hollow", { hollowId: who.id, level, enemies: ["cultist", "hollow"], gold: 60, xp: 90 + level * 26, rep: 15, days: 1, expires: 999 });
+  // The first of them is one this house can face. After that it has been out there as long as the winter has, and it is not alone.
+  const early = g.day <= 18;
+  const level = early ? Math.max(2, Math.min(levelOf(who) + 1, Math.round(dayLevel(g.day) + 0.5))) : Math.round(dayLevel(g.day) + 2.5);
+  return makeQuest(g, region, "hollow", { hollowId: who.id, level, enemies: early ? ["cultist", "hollow"] : ["cultist", "hollow", "hollow"], gold: 60, xp: 90 + level * 26, rep: 15, days: 1, expires: 999 });
 }
 
 export function reclaimQuest(g: Game, region: RegionId): Quest {
@@ -208,8 +215,10 @@ export function reclaimQuest(g: Game, region: RegionId): Quest {
 
 export function taleQuest(g: Game, tale: string, hero: string): Quest {
   const t = CAST[tale].tale;
-  const level = Math.max(2, Math.round(dayLevel(g.day) + 1.4));
-  return makeQuest(g, t.region, "tale", { tale, hero, level, enemies: t.enemies, gold: 70 + level * 12, xp: 90 + level * 24, rep: 18, days: 1, expires: g.day + 9 });
+  // After the first weeks there is one more of them than there was.
+  const enemies = g.day > 18 ? [...t.enemies, t.enemies[1]] : t.enemies;
+  const level = Math.max(2, Math.round(dayLevel(g.day) + (g.day > 18 ? 2 : 1.4)));
+  return makeQuest(g, t.region, "tale", { tale, hero, level, enemies, gold: 70 + level * 12, xp: 90 + level * 24, rep: 18, days: 1, expires: g.day + 9 });
 }
 /** It is still out there, it still has it, and it has not gone far. */
 export function owedQuest(g: Game, owed: Debt): Quest {
@@ -218,14 +227,15 @@ export function owedQuest(g: Game, owed: Debt): Quest {
 }
 /** Whatever got through comes for the hall itself, and whoever is home answers the door. */
 export function raidQuest(g: Game, region: RegionId, party: string[]): Quest {
-  const level = Math.max(2, Math.round(dayLevel(g.day)));
+  // Everybody who is at home stands in the door, so what comes to it has to be worth all of them.
+  const level = Math.max(2, Math.round(dayLevel(g.day) + 2));
   const q = makeQuest(g, region, "raid", { level, days: 0, gold: 60 + level * 16, xp: 60 + level * 18, rep: 14, loot: "uncommon", expires: g.day });
-  return { ...q, party, started: g.day, arrives: g.day, enemies: q.enemies.slice(0, Math.max(2, Math.min(5, party.length + 1))) };
+  return { ...q, party, started: g.day, arrives: g.day, enemies: q.enemies.slice(0, Math.max(2, Math.min(6, party.length + 2))) };
 }
 /** Men with a grievance: whoever has come for the head. */
 export function bandQuest(g: Game, party: string[]): Quest {
   const q = raidQuest(g, "road", party);
-  return { ...q, enemies: ["bandit", "crossbow", "brute", "bandit"].slice(0, Math.max(2, Math.min(4, party.length))) };
+  return { ...q, enemies: ["bandit", "crossbow", "brute", "bandit"].slice(0, Math.max(2, Math.min(4, party.length + 1))) };
 }
 /** The farm where you slept the night before. They would like you to stay again. */
 export function houseQuest(g: Game, party: string[]): Quest {
