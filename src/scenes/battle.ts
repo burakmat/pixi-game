@@ -941,6 +941,19 @@ export class BattleScene implements Scene {
         }
         return 520;
       }
+      case "ended": {
+        const [x, v] = [this.bodies.get(e.id), this.bodies.get(e.to)];
+        if (!x || !v) return 0;
+        play("save");
+        x.lit();
+        const [cx, cy] = v.chest;
+        const color = { fell: 0xffe0b0, fan: 0xff9a3c, burst: 0x9cd45c, spare: 0xffe6a0 }[e.how];
+        this.shake = Math.max(this.shake, 3);
+        this.shine.spark(cx, cy, color, 1.6);
+        this.motes.burst(20, () => ({ x: cx, y: cy, vx: rand(-90, 90), vy: rand(-90, 20), life: rand(260, 560), size: rand(1.4, 2.8), color, add: true }));
+        this.say(t(`ends.${e.how}.said`), cx, cy - 52, color, 12, 1300);
+        return 260;
+      }
       case "together": {
         const [x, v] = [this.bodies.get(e.id), this.bodies.get(e.to)];
         if (!x || !v) return 0;

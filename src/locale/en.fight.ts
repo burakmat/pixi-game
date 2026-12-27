@@ -72,7 +72,7 @@ export const area: Record<string, string> = {
 };
 export const fightUi = {
   reach: "Reach {lo} to {hi}", close: "Up close", cd: "Every {n} rounds", once: "Once a fight", free: "Does not use their turn", key: "Key {key}", used: "Used", low: "Only once it is below half",
-  end: "End the round", undo: "Take it back", auto: "Let them", autoTip: "They fight on their own, and well enough. They leave your embers alone, but not the bottles. Press again to take over.", skip: "Skip to the end", won: "Won. End it", wonTip: "They have it from here. Nobody goes down, nothing of yours is spent, and at the end of it they have {n}% of their health between them. The way home is another matter.", retreat: "Fall back", stay: "Stay after all",
+  end: "End the round", undo: "Take it back", auto: "Let them", autoTip: "They fight on their own, each for themselves. Your embers, your bottles and whatever is lying there wait for you, and nobody thinks about who stands next to whom. They win what can be won like that, and more of them come home hurt. Press again to take over.", skip: "Skip to the end", won: "Won. End it", wonTip: "They have it from here. Nobody goes down, nothing of yours is spent, and at the end of it they have {n}% of their health between them. The way home is another matter.", retreat: "Fall back", stay: "Stay after all",
   retreatTip: "They take one more round of blows, and then everyone still standing goes home. The job is lost.",
   tollTip: "Everyone gets away at once, except one. You will have to say who.", tollTitle: "Somebody has to be the last one on the road", tollText: "The rest will be over the hill before anybody is past them. Whoever you say will not be coming home.", tollNo: "Nobody. We stand", mark: "Only one of them has to fall: {name}", dark: "No star here. Stay in the light",
   mend: ["Mend", "Spend an ember: one of yours heals 40% and is rid of whatever ails them."], again: ["Again", "Spend an ember: someone who has had their turn gets another one."],
@@ -93,7 +93,7 @@ export const fightUi = {
   lastOfThese: "That is the last of these. There are more behind them.",
   flanked: "from two sides", with: "with {name}", who: "Whose turn?", where: "{move}: choose where", onSelf: "{move}: press the lit square", whoMend: "Who needs it?", whoAgain: "Who goes again?", whoDrink: "Who drinks it?", doneAll: "Everyone has had their turn", noTarget: "Nobody in reach",
   class: { warrior: "Nobody walks past a warrior.", mage: "A mage who has not moved hits 25% harder.", cleric: "Whoever stands beside a cleric mends a little every round.", rogue: "A rogue may walk again after striking, and a kill gives them their legs back." },
-  stillTurn: "{n} can still act. End?", willFall: "{name} falls. End?", begin: "To it",
+  clean: "Beautifully done, so far", stillTurn: "{n} can still act. End?", willFall: "{name} falls. End?", begin: "To it",
 };
 /** One at a time, the first time each of them matters. */
 export const coach: Record<string, string> = {
@@ -112,6 +112,7 @@ export const coach: Record<string, string> = {
   flank: "Two of yours beside the same enemy hit it 25% harder.",
   set: "Whoever has not taken a step this round strikes back at the first one to hit them up close. The brackets at their feet say who. Stand and pay for it, or step away and stay silent.",
   own: "A gold number is what they are about to do to each other. A heavy blow lands where it was aimed, whoever is standing there by then.",
+  ends: "The mark over that one's head: somebody has begun something there that {name} can end. Point at it to see what comes of it.",
   ember: "A skull is somebody who falls if you end the round now. Walk them away, stop whoever is after them, or spend an ember to mend them.",
 };
 export const mod: Record<string, string> = {
@@ -128,6 +129,14 @@ export const mod: Record<string, string> = {
   pack: "{n}% damage for every friend beside the same target", guards: "Whoever stands beside them takes {u}% less", ghost: "Walks through anything", rises: "Gets up again, unless an enemy stands over them or it was fire",
   nimble: "{u}% less from every blow, in a round that they end somewhere else than they began it", quick: "What lies on the field is theirs as soon as they step on it, and they can still act", firm: "What they mend in a fight is mended for good", partyShield: "The whole party starts with a shield worth {u}% of their health",
   goldPct: "{n}% quest gold", xpPct: "{n}% experience", wagePct: "{n}% wages", check: "{n} to dice rolls", corruptPct: "{n}% corruption taken", loyaltyDay: "{n} loyalty a day",
+};
+/** What one of yours begins and another ends: see content/ends.ts. */
+export const ends = {
+  fell: { who: "{a} holds, {b} fells", said: "Down it goes", what: "Whatever somebody else has Rooted or Slowed, their blow brings down hard, and it loses its next turn, if it can be stunned." },
+  fan: { who: "{a} lights, {b} spreads it", said: "It spreads", what: "Whatever somebody else has set Burning, their blow fans, and the fire leaps to everybody beside it." },
+  burst: { who: "{a} poisons, {b} sets it off", said: "It goes up", what: "Whatever somebody else has Poisoned, their blow sets off all at once." },
+  spare: { who: "{a} finds the gap, {b} uses it", said: "A breath back", what: "When their blow lands on what somebody else has Marked or Weakened, whoever of yours is worst off heals {n}%." },
+  once: "Once on each enemy, and it comes off with it.", then: "A {path} can end what this begins.", can: "{name} can end it.", board: "Between them:",
 };
 /** What a move of theirs has grown into: see content/deep.ts. */
 export const turn: Record<string, [string, string]> = {

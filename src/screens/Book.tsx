@@ -8,7 +8,7 @@ import { SKILL_LEVELS, SKILL_TREE } from "../content/people";
 import { ANSWERS, CLUES, CLUES_NEEDED, RIGHT_ANSWER, TRAIL } from "../content/story";
 import { act, getState, set, useStore } from "../game/store";
 import { list, low, raw, t } from "../locale";
-import { canWear, cleanse, cleanseBy, deepen, dismiss, equip, learn, remember, rosterCap, saleValue, sell, sellSpare, spare, spendPoint, takePath, tidy, unequip, untidy } from "../rules/guild";
+import { canWear, cleanse, cleanseBy, deepen, dismiss, equip, learn, remember, rosterCap, saleValue, sell, sellSpare, spare, spendPoint, takePath, tidy, turnedTonight, turnRound, TURN_LEVEL, mayTurn, unequip, untidy } from "../rules/guild";
 import { BLACK_LEG, cleanest, bondOf, BOND_FRIEND, derive, isKeeper, LEVEL_XP, levelOf, maxHp, mayRaise, paired, openPath, openSkillTier, standing, totalStats, wageOf } from "../rules/people";
 import { KEEP_LEVELS, KEEPS } from "../content/keeper";
 import { openDeep, openStill, turnsOf, undecided } from "../rules/kit";
@@ -86,6 +86,11 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
   const fits = (i: Item) => !!slot && !keptBy(a, slot) && ITEMS[i.base].slot === kindOf(slot) && canWear(a, i);
   const yard = g.rooms.yard > 0;
   const full = !mayTrain(a);
+  /** The half that was left: a click, once there is nothing new to take. */
+  const again = (k: string) => { if (act((x) => turnRound(x, a.id, k))) play("learn"); };
+  const other = (k: string) => (mayTurn(g, a, k) ? "turnable" : "");
+  const Other = ({ k }: { k: string }) => (mayTurn(g, a, k) ? <span className="line calm">{t("ui.otherWay.tip")}</span> : null);
+  const turned = turnedTonight(g);
   const room = !full && (!!a.train || inYard(g).length < places(g));
   return (
     <div className="page right">
@@ -175,24 +180,25 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
             {SKILL_TREE[a.cls].map((pair, i) => <Fragment key={i}>
               {i === 1 && <li className={`way ${openPath(a) ? "open" : a.path ? "" : "shut"}`}>
                 <small>{t("ui.lv", { n: PATH_LEVEL })}</small>
-                {PATHS[a.cls].map((k) => <Tip key={k} content={<PathText k={k} atk={d.atk} />}><button type="button" className={a.path === k ? "has" : a.path ? "passed" : ""} aria-disabled={!openPath(a)} onClick={() => { if (openPath(a) && act((x) => takePath(x, a.id, k))) play("learn"); }}>{t(`path.${k}.0`)}</button></Tip>)}
+                {PATHS[a.cls].map((k) => <Tip key={k} content={<><PathText k={k} atk={d.atk} /><Other k={k} /></>}><button type="button" className={a.path === k ? "has" : a.path ? `passed ${other(k)}` : ""} aria-disabled={!openPath(a) && !other(k)} onClick={() => { if (other(k)) again(k); else if (openPath(a) && act((x) => takePath(x, a.id, k))) play("learn"); }}>{t(`path.${k}.0`)}</button></Tip>)}
               </li>}
               <li className={i === tier ? "open" : a.skills[i] ? "" : "shut"}>
                 <small>{t("ui.lv", { n: SKILL_LEVELS[i] })}</small>
                 {pair.map((k) => {
                   const has = a.skills[i] === k;
-                  return <Tip key={k} content={<SkillText k={k} a={a.skills[i] ? undefined : a} />}><button type="button" className={has ? "has" : a.skills[i] ? "passed" : ""} aria-disabled={i !== tier} onClick={() => { if (i === tier && act((x) => learn(x, a.id, k))) play("learn"); }}>{t(`skill.${k}`)}</button></Tip>;
+                  return <Tip key={k} content={<><SkillText k={k} a={a.skills[i] ? undefined : a} /><Other k={k} /></>}><button type="button" className={has ? "has" : a.skills[i] ? `passed ${other(k)}` : ""} aria-disabled={i !== tier && !other(k)} onClick={() => { if (other(k)) again(k); else if (i === tier && act((x) => learn(x, a.id, k))) play("learn"); }}>{t(`skill.${k}`)}</button></Tip>;
                 })}
               </li>
               {you && i > 0 && <Still a={a} step={i - 1} />}
               {i > 0 && <li className={`turns ${openDeep(a) && (a.deep?.length ?? 0) === i - 1 ? "open" : a.deep?.[i - 1] ? "" : "shut"}`}>
                 <small>{t("ui.lv", { n: DEEP_LEVELS[i - 1] })}</small>
-                {turnsOf(a, i - 1).map((k) => <Tip key={k} content={<MoveText k={k} atk={d.atk} />}><button type="button" className={a.deep?.[i - 1] === k ? "has" : a.deep?.[i - 1] ? "passed" : ""} aria-disabled={!openDeep(a)?.includes(k)} onClick={() => { if (act((x) => deepen(x, a.id, k))) play("learn"); }}><small>{moveName(k)}</small>{moveTurn(k)![0]}</button></Tip>)}
+                {turnsOf(a, i - 1).map((k) => <Tip key={k} content={<><MoveText k={k} atk={d.atk} /><Other k={k} /></>}><button type="button" className={a.deep?.[i - 1] === k ? "has" : a.deep?.[i - 1] ? `passed ${other(k)}` : ""} aria-disabled={!openDeep(a)?.includes(k) && !other(k)} onClick={() => { if (other(k)) again(k); else if (act((x) => deepen(x, a.id, k))) play("learn"); }}><small>{moveName(k)}</small>{moveTurn(k)![0]}</button></Tip>)}
               </li>}
               {you && i === 2 && <Still a={a} step={2} />}
             </Fragment>)}
           </ol>
           {undecided(a) && <p className="hint">{t(openPath(a) ? "ui.pickPath" : tier !== undefined ? "ui.pickSkill" : openDeep(a) ? "ui.pickDeep" : "ui.pickStill")}</p>}
+          {!undecided(a) && !away && level >= TURN_LEVEL && <p className="hint">{turned ? t("ui.otherWay.done", { name: first(turned.name) }) : t("ui.otherWay.hint")}</p>}
             </section>
           </div>
         </>

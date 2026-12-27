@@ -91,7 +91,10 @@ Taken from the first design file and its board, so that the house is a guild and
   you with Saint Orrin's from 50. At 100 they walk out.
 - **How well it went.** Nobody down and hardly a scratch is worth more gold and renown. Everybody down costs renown.
 - **Kirel's people** look into another house, or do it harm, for gold and at a risk.
-- **Moves grow.** At level 5 the plain move turns into one of three things, and at level 9 the move that is theirs turns into one of two (`src/content/deep.ts`). It takes the place of the old one, so nobody ever has more buttons than before, and it stays that way.
+- **Moves grow.** At level 5 the plain move turns into one of three things, and at level 9 the move that is theirs turns into one of two (`src/content/deep.ts`). It takes the place of the old one, so nobody ever has more buttons than before.
+- **What one begins, another ends** (`src/content/ends.ts`, `src/rules/pairs.ts`). Four of the eight ways a calling can go finish what somebody else has put on an enemy, and take it off: a berserker brings down whoever is held or slowed, a trickster spreads a fire,
+  a stormcaller sets off a poison, a preacher gives a breath to whoever is worst off when a marked or weakened one is hit. Once on each enemy for each of the four, never by the one who began it, and the preview says it before it is pressed. So who they became matters most by who goes with them. The board names only the pairs that are really in the party, and "Pick for me" does not look for them.
+- **From level 10 nothing on that page is settled** (`turnRound` in `src/rules/guild.ts`). After level 9 there was nothing left to choose, for almost half of the year. Now one choice a night, in the whole house, can go the other way, for nothing, and back again: a skill, a way, or what a move turned into. Before that a choice still has to be lived with.
 - **What nobody taught them.** A cleric with a strong back stands their ground, and a warrior with a quick eye sees it first. At 8 and at 14 of their own in something their calling does not live by, somebody can do a thing that has nothing to do with their calling (`src/content/knacks.ts`). Rings, the dark and "Let them see to it" never get anybody there: only the player does.
 - **The way in.** Before the fights that are somebody's story, a boss, a debt or a lost country, there are up to two other ways than walking in, and the country says which (`src/content/entries.ts`, `src/rules/entry.ts`). One of yours has to have 8 of their own in it, and more of it the worse the place is. There are no dice: the button says what it does and what it costs, and walking in has to stay the right answer often enough.
 - **Fewer things, each with a story.** After day 12 nobody picks up what is only better than nothing: half as many things, no common ones, the difference in the purse. Something great leaves three things behind, and one of them can be carried home (`threeThings` in `src/rules/days.ts`). Every legendary does something that nothing else does. A weapon that has been through twelve of them and then through a great one gets a name (`NAMED` in `src/content/items.ts`), learns something from it, and keeps both when its bearer is dead.
@@ -113,7 +116,7 @@ Thirteen months of six nights: 78, and three to four hours. Every month has a na
 of the ladder at its end; the three that turn the year (5, 10, 13) have a page of their own. Bosses stay on the board until they are beaten and the story does not
 wait for them, but what only a dead boss could have told you is told when it is dead.
 
-- **Your embers are yours**: when they are left to fight by themselves they never spend one, so the difference between watching and playing is there to be seen in a big fight. Ending a round in which somebody will fall asks once, by name.
+- **Your embers are yours**: when they are left to fight by themselves they never spend one, open no bottle and go for nothing that lies about, and the button says so. They still win what can be won like that, but they bring more of it home. Playing it yourself is what a clean fight is for: "Beautifully done, so far" stands on the screen for as long as it is true, and whoever comes home like that has lost nothing to the cold. Ending a round in which somebody will fall asks once, by name.
 - **What is won is won** (`settled` in `src/rules/battle.ts`). When yours would win from here by themselves, with nobody down and nothing of yours spent, four times out of four, the button to the end is lit and says so, and does exactly that. Two rounds in three used to be like this. A fight that is like it before it has begun is too easy:
   measure how many are after changing the enemies (44% before the bosses of months 8, 9 and 12, the hollows, the raids and people's own quests were made harder, 22% now, and 31% of people's own quests).
 - **Three things a morning, at most** (`endDay` in `src/rules/days.ts`). Fights, the story, and one person who wants to talk. Everything else gives way, waits a
@@ -167,8 +170,8 @@ wait for them, but what only a dead boss could have told you is told when it is 
 ## What has to be given up
 
 A good player used to lose nothing: every round had an answer that cost nobody anything, and every notice could be left to run out. These
-are the prices. `tools/depth.ts` measures them: it plays the same fights as somebody who presses the first button, as the A key, and as
-somebody who tries everything against the forecast.
+are the prices. `tools/depth.ts` measures them: it plays the same fights as somebody who presses the first button, as "Let them", and as
+somebody who tries everything against the forecast (`HARD=1.5` for stronger enemies, where there is more to be seen).
 
 - **The lantern** (from day 5, opened by Mavren; not in a siege, a raid, the ring, or a job with somebody to keep). A light stands on the board with three wicks. Whoever cannot get to one of
   yours goes for it, and any blow puts out one wick, however hard. When it is out it is dark, the embers in it are gone, one more is
@@ -193,7 +196,7 @@ somebody who tries everything against the forecast.
   more every third night, and says which. After the last of them they wait for the last night. The board says all of it beforehand.
 - **Another house can have it.** For one and a half times its purse, and one purse more each time in the same month. They get three times
   the renown for it.
-- **The cold.** From the fourth month the road takes 2% of everybody's health for every month after the second, a win no longer mends anybody, and
+- **The cold.** From the fourth month the road takes 2% of everybody's health for every month after the second (not after a clean fight), a win no longer mends anybody, and
   beds and Braneth do half as much. One party cannot do everything any more.
 - **No half of a choice is worth nothing.** Every either-or of growing up is compared by swapping the one for the other in two hundred real fights (`PAIRS=1 npx vite-node tools/depth.ts`).
   Three of them had been settled before anybody saw them: armour and dodge stopped at 60, and nine rogues in ten were past it. Now the first 40 count in full and the rest by half, up to 75.

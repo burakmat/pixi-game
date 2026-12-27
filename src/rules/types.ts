@@ -73,6 +73,8 @@ export interface Adventurer {
   skills: string[];
   /** What two of their moves have grown into, as `base~turn`. */
   deep?: string[];
+  /** The last of all these that was turned the other way, and the night of it. */
+  turned?: { what: string; day: number };
   /** Which of the two ways their calling went. */
   path?: PathId;
   gear: Partial<Record<Slot, Item>>;

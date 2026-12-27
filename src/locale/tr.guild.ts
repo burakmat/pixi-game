@@ -56,7 +56,7 @@ export const ui = {
   taintTip: "Her 10 karanlık, en iyi olduğu şeye 2 ekler, Dayanıklılığından 1 alır. Bir şey yapılmazsa günde bir artar. 40'tan sonra bazen dosta vurur, 50'den sonra Aziz Orrin bunu hoş görmez. 100 olunca karanlığa yürür, başka bir şey olup döner.",
 };
 export const outcome = {
-  great: "Tertemiz iş", greatWhy: "Kimse düşmedi, üstlerinde çizik bile yok sayılır. Bu konuşulur: daha çok nam, daha çok altın.",
+  great: "Tertemiz iş", greatWhy: "Kimse düşmedi, üstlerinde çizik bile yok sayılır. Bu konuşulur: daha çok nam, daha çok altın.", greatCold: "Dönüş yolunda soğuk da onlardan bir şey alamaz.",
   ruin: "Felaket", ruinWhy: "Hepsi düştü. Bu da konuşulur.",
 };
 export const drink = ["Şişe", "Seninkilerden birine canının %{n} kadarını geri verir, zehri de alır. Turda bir tane. Ne kor gider ne sıra."];

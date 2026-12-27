@@ -1,8 +1,10 @@
 import { COMPANY } from "../content/company";
+import { END, ENDS, type EndId } from "../content/ends";
 import { GOD_KIT, MOVES, ORIGIN_KIT, type Effect, type Status } from "../content/moves";
 import type { Kept, Lead } from "../content/goals";
 import { GREAT, GREATLY } from "../content/great";
 import { POTION } from "../content/guild";
+import type { PathId } from "../content/paths";
 import { ENEMIES, HOLLOW_PHASES, LAST, PHASES, type Faction, type Phase } from "../content/world";
 import { isKeeperLook, unpackFace } from "../pixel/face";
 import { around, at, beside, COLS, dist, inside, lit, makeField, ROWS, solid, TILES, xOf, yOf, type Tile } from "./field";
@@ -67,6 +69,10 @@ export interface Unit {
   cds: Record<string, number>;
   used: string[];
   st: Partial<Record<Status, number>>;
+  /** Which of yours put each of those there, where anybody did. */
+  whose?: Partial<Record<Status, number>>;
+  /** The way they went, if it is one that ends what others begin. */
+  path?: PathId;
   /** Steps left this round. */
   steps: number;
   walked: boolean;
@@ -196,6 +202,8 @@ export type BattleEvent =
   | { k: "drink"; to: number }
   | { k: "save"; to: number; by?: number; how: "laststand" | "notyet" | "sworn" | "dead" | "paid"; ghost?: string }
   | { k: "together"; id: number; to: number }
+  /** Somebody ended what somebody else had begun. */
+  | { k: "ended"; id: number; to: number; how: EndId }
   | { k: "down"; id: number }
   /** They were talked to, and they have gone home. */
   | { k: "goes"; id: number }
@@ -227,7 +235,7 @@ export function unitFromAdventurer(a: Adventurer, mods: Mods, id: number, side: 
   return {
     ...fresh(), id, side, who: a.id, cls: a.cls, cast: a.cast, name: a.name, level: levelOf(a), boss: false, tile: -1,
     hp: Math.max(1, d.hp - a.wounds), maxHp: d.hp, shield: Math.round((d.hp * (mods.startShield ?? 0)) / 100),
-    atk: d.atk, armor: d.armor, dodge: d.dodge, flank: d.flank, move: d.move, mods, kit: kitOf(a), ward: !!a.sat || !!mods.warded,
+    atk: d.atk, armor: d.armor, dodge: d.dodge, flank: d.flank, move: d.move, mods, kit: kitOf(a), ward: !!a.sat || !!mods.warded, ...(side === 0 && a.path && ENDS[a.path] && { path: a.path }),
   };
 }
 /** What yours carry adds up faster than their levels do, so what comes against them has to last longer as well. */
@@ -675,7 +683,8 @@ function heal(u: Unit | undefined, v: Unit, n: number, out: Out) {
 const HOLDS = 0.5;
 export const bandage = (u: Unit) => Math.max(0, Math.min(u.hp - 1, Math.round((u.patched ?? 0) * (1 - HOLDS))));
 const BUFFS: Status[] = ["hidden", "taunt", "brace", "roused"];
-export function afflict(_b: Battle, v: Unit, s: Status, n: number, out: Out) {
+/** `by`: whose work it is. If two of them have a hand in it, or nobody, it is not only the one's. */
+export function afflict(_b: Battle, v: Unit, s: Status, n: number, out: Out, by?: Unit) {
   if (v.hp <= 0 || v.door) return;
   if (s === "stun") {
     // The big ones get their breath back between one stun and the next.
@@ -689,6 +698,7 @@ export function afflict(_b: Battle, v: Unit, s: Status, n: number, out: Out) {
   }
   if (s === "root" && v.boss) s = "slow";
   if (s === "roused" && !v.st.roused && v.side === 0 && !v.walked) v.steps++;
+  if (v.side === 1) (v.whose ??= {})[s] = !by || (is(v, s) && v.whose[s] !== by.id) ? -1 : by.id;
   v.st[s] = Math.max(v.st[s] ?? 0, n);
   out.push({ k: "status", to: v.id, s });
 }
@@ -991,10 +1001,10 @@ function perform(b: Battle, u: Unit, id: string, to: number, tiles: number[], ou
           if (drain) heal(u, u, (Math.max(0, before - Math.max(0, v.hp)) * drain) / 100, out);
           if (v.hp <= 0) continue;
           if (u.mods.shieldBreak) v.armor = Math.max(0, v.armor - Math.round(u.mods.shieldBreak / 4));
-          if (u.mods.burn && !m.melee) afflict(b, v, "burn", u.mods.burn >= 60 ? 2 : 1, out);
-          if (u.mods.poison) afflict(b, v, "poison", u.mods.poison >= 45 ? 2 : 1, out);
+          if (u.mods.burn && !m.melee) afflict(b, v, "burn", u.mods.burn >= 60 ? 2 : 1, out, u);
+          if (u.mods.poison) afflict(b, v, "poison", u.mods.poison >= 45 ? 2 : 1, out, u);
           // It takes standing still.
-          if ((u.mods.slow ?? 0) >= 25 && !u.walked) afflict(b, v, "slow", 1, out);
+          if ((u.mods.slow ?? 0) >= 25 && !u.walked) afflict(b, v, "slow", 1, out, u);
           if (m.melee && v.mods.thorns) hurt(b, v, u, Math.round((w.n * v.mods.thorns) / 100), "thorn", out);
           if (m.melee && !m.ground && u.side !== v.side) answer(b, v, u, out);
         }
@@ -1021,7 +1031,7 @@ function perform(b: Battle, u: Unit, id: string, to: number, tiles: number[], ou
       }
       case "set":
         if (e.on) for (const v of friends(e)) { if (v.hp > 0) afflict(b, v, e.s, e.n, out); }
-        else for (const v of hit) if (v.hp > 0) afflict(b, v, e.s, e.n, out);
+        else for (const v of hit) if (v.hp > 0) afflict(b, v, e.s, e.n, out, u);
         break;
       case "heal":
         for (const v of friends(e)) if (v.hp > 0) {
@@ -1172,10 +1182,32 @@ export function use(b: Battle, id: number, move: string, to: number): BattleEven
   // The round it is used in counts as one.
   // What takes no turn can still be done only once in one.
   if (m.cd || m.free) u.cds[move] = Math.max(1, (m.cd ?? 0) + 1 - ((u.mods.mana ?? 0) >= 30 ? 1 : 0));
+  const open = begun(b, u);
   perform(b, u, move, to, caught(b, u, move, to), out);
+  finishes(b, u, open, out);
   together(b, u, out);
   settle(b, out);
   return out;
+}
+/** On whom somebody else has already put something that this one knows how to end. */
+export const begun = (b: Battle, u: Unit): { v: Unit; s: Status }[] => {
+  const e = u.path && ENDS[u.path];
+  return e ? alive(b, 1).flatMap((v) => { const s = v.used.includes(`end:${e.k}`) ? undefined : e.of.find((x) => is(v, x) && v.whose?.[x] !== u.id); return s ? [{ v, s }] : []; }) : [];
+};
+/** One of them for each blow, and never the same way twice on one enemy. */
+function finishes(b: Battle, u: Unit, open: { v: Unit; s: Status }[], out: Out) {
+  const hit = out.flatMap((e) => (e.k === "hit" && e.from === u.id && e.cause === "blow" ? [e.to] : []));
+  const at = open.filter((x) => x.v.hp > 0 && hit.includes(x.v.id)).sort((x, y) => hit.indexOf(x.v.id) - hit.indexOf(y.v.id))[0];
+  if (!at || u.hp <= 0) return;
+  const { v } = at;
+  const how = ENDS[u.path!]!;
+  v.used.push(`end:${how.k}`);
+  for (const s of how.of) delete v.st[s];
+  out.push({ k: "ended", id: u.id, to: v.id, how: how.k });
+  if (how.k === "fell") { hurt(b, u, v, bruise(b, v, END.fell), "crash", out); afflict(b, v, "stun", 1, out); }
+  if (how.k === "burst") hurt(b, u, v, bruise(b, v, END.burst), "poison", out);
+  if (how.k === "fan") for (const x of alive(b, 1).filter((x) => x === v || around(v.tile).includes(x.tile))) hurt(b, u, x, bruise(b, x, END.fan), "fire", out);
+  if (how.k === "spare") { const low = heroes(b).filter((x) => x.hp > 0).reduce((x, y) => (y.hp / y.maxHp < x.hp / x.maxHp ? y : x)); heal(u, low, low.maxHp * END.spare, out); }
 }
 /** Once a fight, whoever walks beside them ends what they began. */
 function together(b: Battle, u: Unit, out: Out) {
@@ -1687,7 +1719,7 @@ export function known(after: Battle, now: Battle): Battle {
   const here = new Set(now.units.map((u) => u.id));
   return after.units.every((u) => here.has(u.id)) ? after : { ...after, units: after.units.filter((u) => here.has(u.id)) };
 }
-export interface Seen { n: number; hp: number; heal: number; broken?: boolean; flank?: boolean; with?: string }
+export interface Seen { n: number; hp: number; heal: number; broken?: boolean; flank?: boolean; with?: string; ended?: EndId }
 /** The same for one move, before it is made. */
 export function preview(b: Battle, id: number, move: string, to: number): Map<number, Seen> {
   const c = structuredClone(b);
@@ -1701,6 +1733,7 @@ export function preview(b: Battle, id: number, move: string, to: number): Map<nu
     if (e.k === "heal" || e.k === "shield") on(e.to).heal += e.n;
     if (e.k === "broken") on(e.id).broken = true;
     if (e.k === "together") on(e.to).with = unit(b, e.id).name;
+    if (e.k === "ended") on(e.to).ended = e.how;
     if (e.k === "save") on(e.to).hp = Math.max(1, on(e.to).hp);
     if (e.k === "down") on(e.id).hp = 0;
     if (e.k === "rise") on(e.id).hp = e.hp;
