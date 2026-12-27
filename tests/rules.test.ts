@@ -3,7 +3,8 @@ import { EVENTS, type EventDef } from "../src/content/events";
 import { CLUES, CLUES_NEEDED, DOORS, OLD_CAPTAIN_DAY } from "../src/content/story";
 import { KITS, moreOf, MOVES, ORIGIN_KIT } from "../src/content/moves";
 import { at, dist, TILES, xOf } from "../src/rules/field";
-import { afflict, alive, autoTurn, bandage, begun, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, plan, preview, reach, ready, recall, set, settled, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, worth, type Battle } from "../src/rules/battle";
+import { afflict, alive, autoTurn, bandage, begun, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, mayWalk as mayStep, odds, ordersLeft, plan, preview, reach, ready, recall, set, settled, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, worth, type Battle } from "../src/rules/battle";
+import { noAim, noStrike, noWalk, prey, rush, scope } from "../src/rules/can";
 import { ORIGINS, unpackFace } from "../src/pixel/face";
 import { anyKeeper, canSit, handOn, heirloom, firstNight, keeperOf, learnFrom, lessonOf, makeKeeper, mayGo, originOf, others, setKeeper } from "../src/rules/keeper";
 import { LEVEL_XP, KEEPER } from "../src/rules/people";
@@ -971,6 +972,61 @@ describe("the way in", () => {
     const { g, q, b } = at8("marsh");
     for (const u of alive(b, 1)) u.mark = true;
     expect(waysIn(b, q, g.roster).map((w) => w.k)).toEqual(["break"]);
+  });
+});
+describe("the first fight, for somebody who has never played", () => {
+  const school = (origin: (typeof ORIGINS)[number]) => startBattle(firstNight(makeKeeper({ ...anyKeeper(3), origin }), true));
+  it("is won by somebody who only ever clicks the first enemy that lights up", () => {
+    for (const origin of ORIGINS) {
+      const b = school(origin);
+      while (!b.over && b.round < 20) {
+        for (const u of heroes(b)) {
+          const foe = !b.over && u.hp > 0 && prey(b, u)[0];
+          if (!foe) continue;
+          const how = rush(b, u, foe)!;
+          if (how.tile !== u.tile) walk(b, u.id, how.tile);
+          use(b, u.id, how.id, foe.tile);
+        }
+        if (!b.over) endTurn(b);
+      }
+      expect([origin, b.over]).toEqual([origin, "win"]);
+    }
+  });
+  it("opens one thing after another, and never takes one back", () => {
+    const b = school("sellsword");
+    const you = heroes(b)[0];
+    const open = (round: number) => { b.round = round; return you.kit.filter((k) => ready(b, you, k)).length; };
+    const seen = [1, 2, 3, 4, 5, 6].map(open);
+    expect(seen.slice(0, 3)).toEqual([1, 1, 2]);
+    expect(seen).toEqual([...seen].sort((p, q) => p - q));
+    b.round = 3;
+    expect(ordersLeft(b)).toBe(0);
+    b.round = 4;
+    expect(ordersLeft(b)).toBe(3);
+  });
+});
+describe("why it cannot be done", () => {
+  it("has a reason for every tile that does nothing, and for no tile that does something", () => {
+    for (const seed of [1, 2, 3, 4]) {
+      const b = startBattle({ ...firstNight(makeKeeper(anyKeeper(seed))), seed });
+      for (let round = 0; round < 3 && !b.over; round++) {
+        for (const u of heroes(b).filter((v) => v.hp > 0)) {
+          const r = reach(b, u);
+          for (let k = 0; k < TILES; k++) {
+            const on = unitAt(b, k);
+            if (on?.side === 1) expect([k, !noStrike(b, u, on)]).toEqual([k, !!rush(b, u, on)]);
+            else if (!on) expect([k, !noWalk(b, u, k)]).toEqual([k, mayStep(b, u) && canStand(r, k)]);
+            for (const id of u.kit) expect([id, k, !noAim(b, u, id, k)]).toEqual([id, k, targets(b, u, id).includes(k)]);
+          }
+        }
+        autoTurn(b);
+        if (!b.over) endTurn(b);
+      }
+    }
+  });
+  it("shows a move's reach as every tile it could be aimed at", () => {
+    const b = startBattle(firstNight(makeKeeper(anyKeeper(1))));
+    for (const u of heroes(b)) for (const id of u.kit) if (MOVES[id].aim !== "self") for (const k of targets(b, u, id)) if (k !== u.tile) expect(scope(b, u, id)).toContain(k);
   });
 });
 describe("the keeper", () => {

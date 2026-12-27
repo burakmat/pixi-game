@@ -1,6 +1,6 @@
 import { COMPANY } from "../content/company";
 import { END, ENDS, type EndId } from "../content/ends";
-import { GOD_KIT, MOVES, ORIGIN_KIT, type Effect, type Status } from "../content/moves";
+import { GOD_KIT, MOVES, ORIGIN_KIT, type Effect, type Move, type Status } from "../content/moves";
 import type { Kept, Lead } from "../content/goals";
 import { GREAT, GREATLY } from "../content/great";
 import { POTION } from "../content/guild";
@@ -175,6 +175,8 @@ export interface Battle {
   /** Looking ahead: a forecast does not promise miracles. */
   blind?: true;
   heard?: { by: number; to: number; how: "after" | "round" };
+  /** Somebody is playing this for the first time: see SCHOOL. */
+  school?: true;
   noRecall?: boolean;
   over?: "win" | "loss" | "recalled";
 }
@@ -303,6 +305,8 @@ export interface BattleSetup {
   /** The dead, for the end of the last night. */
   lost?: Adventurer[];
   voice?: true;
+  /** For somebody who has never played: things are opened round by round. */
+  school?: true;
   /** One of yours whose name has got there first, and which of them it matters to. */
   heard?: { who: string; how: "after" | "round"; boss?: string };
   guild: Pick<Game, "hung" | "bonds" | "embers" | "mood" | "trophies" | "tree" | "potions"> & Partial<Pick<Game, "staff" | "rooms" | "third">>;
@@ -329,7 +333,7 @@ export function startBattle(s: BattleSetup): Battle {
     rng: s.seed, round: 1, region: s.region, tiles: [], units: [], nextId: 0, embers: s.guild.embers, freeOrders: third(s.guild, "hearth", 1) ? 1 : 0, spent: 0,
     potions: s.guild.potions ?? 0, drunk: 0, brew: POTION.heals[s.guild.staff?.braneth ?? 0],
     sting: Math.round(4 + s.level * 0.9), hold: s.hold, waves: [], reserve: [], noRecall: s.noRecall, clock: 1, flame: s.flame, voice: s.voice,
-    dark: s.dark, toll: s.toll, lost: s.lost?.map((a) => ({ id: a.id, name: a.name })),
+    dark: s.dark, toll: s.toll, school: s.school, lost: s.lost?.map((a) => ({ id: a.id, name: a.name })),
   };
   b.tiles = makeField(b, s.region, s.dark);
   const all = s.party.map((a) => partyMods(a, s.party, s.guild, boss));
@@ -565,6 +569,18 @@ function ray(b: Battle, from: number, to: number, len: number): number[] {
   return out;
 }
 const straight = (a: number, c: number) => xOf(a) === xOf(c) || yOf(a) === yOf(c);
+const inLine = (m: Move) => m.area === "line" || m.area === "path" || m.area === "bolt";
+const jumps = (m: Move) => m.does.some((d) => d.e === "leap") && m.aim === "empty" && m.area !== "path";
+/** What keeps a move from getting from one tile to another, whoever is standing there. */
+export function short(b: Battle, id: string, from: number, to: number): "near" | "far" | "line" | "sight" | undefined {
+  const m = MOVES[id];
+  const [lo, hi] = m.range ?? [1, 1];
+  const d = dist(from, to);
+  if (d < lo) return "near";
+  if (d > hi) return "far";
+  if (inLine(m)) return d > 0 && !straight(from, to) ? "line" : ray(b, from, to, d).length < d ? "sight" : undefined;
+  return !jumps(m) && d > 1 && !sees(b, from, to) ? "sight" : undefined;
+}
 
 /** Everything a move may be pointed at, from where they stand or from somewhere they might. */
 export function targets(b: Battle, u: Unit, id: string, from = u.tile): number[] {
@@ -572,8 +588,8 @@ export function targets(b: Battle, u: Unit, id: string, from = u.tile): number[]
   if (m.aim === "self") return [from];
   const [lo, hi] = m.range ?? [1, 1];
   const out: number[] = [];
-  const line = m.area === "line" || m.area === "path" || m.area === "bolt";
-  const leaps = m.does.some((d) => d.e === "leap") && m.aim === "empty" && m.area !== "path";
+  const line = inLine(m);
+  const leaps = jumps(m);
   const on: (Unit | undefined)[] = [];
   for (const v of b.units) if (v.hp > 0) on[v.tile] ??= v;
   for (let k = 0; k < TILES; k++) {
@@ -618,8 +634,15 @@ export function caught(b: Battle, u: Unit, id: string, to: number, from = u.tile
 }
 export const cooldown = (u: Unit, id: string) => u.cds[id] ?? 0;
 export const spentMove = (u: Unit, id: string) => !!MOVES[id].once && u.used.includes(id);
+/**
+ * The first fight of the first game opens the rules one at a time: how many of their moves each of yours has in each round, the plain one first.
+ * Until SCHOOL_EMBER there is nothing to spend, and nobody strikes back in it at all. That is for the next fight.
+ */
+export const SCHOOL = [1, 1, 2, 2, 3];
+export const SCHOOL_EMBER = 4;
+export const taught = (b: Battle, u: Unit, id: string) => !b.school || u.side === 1 || u.kit.indexOf(id) < (SCHOOL[b.round - 1] ?? 99);
 export function ready(b: Battle, u: Unit, id: string): boolean {
-  return !b.over && u.hp > 0 && !is(u, "stun") && u.kit.includes(id) && !cooldown(u, id) && !spentMove(u, id) && (!u.acted || !!MOVES[id].free) && (!MOVES[id].low || alive(b, u.side === 0 ? 1 : 0).some((v) => v.boss && !v.deathless && v.hp < v.maxHp / 2));
+  return !b.over && taught(b, u, id) && u.hp > 0 && !is(u, "stun") && u.kit.includes(id) && !cooldown(u, id) && !spentMove(u, id) && (!u.acted || !!MOVES[id].free) && (!MOVES[id].low || alive(b, u.side === 0 ? 1 : 0).some((v) => v.boss && !v.deathless && v.hp < v.maxHp / 2));
 }
 
 /** None of theirs within two steps. */
@@ -1128,7 +1151,7 @@ function perform(b: Battle, u: Unit, id: string, to: number, tiles: number[], ou
   }
 }
 /** Whoever has not taken a step this round is ready for whoever comes: the first of them gets it back in full. */
-export const set = (b: Battle, u: Unit) => u.side === 0 && !u.door && u.hp > 0 && !u.walked && !is(u, "stun") && !is(u, "hidden") && !u.used.includes(`set${b.round}`);
+export const set = (b: Battle, u: Unit) => !b.school && u.side === 0 && !u.door && u.hp > 0 && !u.walked && !is(u, "stun") && !is(u, "hidden") && !u.used.includes(`set${b.round}`);
 function answer(b: Battle, v: Unit, u: Unit, out: Out) {
   if (v.hp <= 0 || u.hp <= 0 || is(v, "stun") || dist(u.tile, v.tile) > 1) return;
   const plain = v.kit[0];
@@ -1187,6 +1210,8 @@ export function use(b: Battle, id: number, move: string, to: number): BattleEven
   finishes(b, u, open, out);
   together(b, u, out);
   settle(b, out);
+  // Everybody has a fresh turn when more of them come, so in the taught fight it is a round of its own: otherwise it is over before its lessons are.
+  if (b.school && out.some((e) => e.k === "spawn")) b.round++;
   return out;
 }
 /** On whom somebody else has already put something that this one knows how to end. */
@@ -1225,7 +1250,7 @@ function together(b: Battle, u: Unit, out: Out) {
   }
 }
 const TOGETHER = 0.5;
-export const ordersLeft = (b: Battle) => b.out ? 0 : b.embers - b.spent + b.freeOrders;
+export const ordersLeft = (b: Battle) => b.out || (b.school && b.round < SCHOOL_EMBER) ? 0 : b.embers - b.spent + b.freeOrders;
 /** Embers bend the one rule nobody else can: another turn for somebody who has had theirs, or a wound closed for nothing. */
 export function ember(b: Battle, order: "mend" | "again", id: number): BattleEvent[] {
   const u = unit(b, id);
@@ -1636,7 +1661,8 @@ function come(b: Battle, out: Out) {
     b.units.push(own ? u : enter(b, u));
   }
   out.push({ k: "spawn", ids: wave.map((u) => u.id), why: faces ? "faces" : "wave" });
-  if (faces) for (const v of heroes(b)) if (v.hp > 0 && !is(v, "stun")) Object.assign(v, { acted: false, walked: false, steps: lame(v) });
+  // Nor is somebody who has never played struck by what they had no turn left to answer.
+  if (faces || b.school) for (const v of heroes(b)) if (v.hp > 0 && !is(v, "stun")) Object.assign(v, { acted: false, walked: false, steps: lame(v) });
 }
 function settle(b: Battle, out: Out) {
   if (b.over) return;
@@ -1673,6 +1699,7 @@ function settle(b: Battle, out: Out) {
 /** Whoever has it in their hands, and nothing else. */
 export const holding = (b: Battle) => (b.left && !b.left.got ? heroes(b).find((u) => u.hp > 0 && !u.guest && u.tile === b.left!.tile && u.did !== b.round && !is(u, "stun")) : undefined);
 
+export interface Harm { n: number; from?: number; cause: Cause }
 /** What the end of this round would do, person by person. The other side keeps its word, so this is a promise. */
 export interface Forecast {
   /** Health left, for whoever is hurt. */
@@ -1680,6 +1707,8 @@ export interface Forecast {
   lost: Map<number, number>;
   /** For each of them, everyone they reach and how hard. */
   by: Map<number, { to: number; n: number }[]>;
+  /** The same from the other end: for whoever is hurt, by whom or by what, and how much of it. */
+  why: Map<number, Harm[]>;
   ends?: Battle["over"];
   /** What was lying there is yours at the end of it. */
   taken?: true;
@@ -1700,11 +1729,18 @@ export function forecast(b: Battle): Forecast {
   for (const e of out) if (e.k === "hit") lost.set(e.to, (lost.get(e.to) ?? 0) + e.n);
   const low = new Map(b.units.map((u) => [u.id, u.hp]));
   const by: Forecast["by"] = new Map();
+  const why: Forecast["why"] = new Map();
   for (const e of out) {
     // Whatever it was that kept them from falling, it is going to.
     if (e.k === "save") low.set(e.to, Math.max(1, low.get(e.to) ?? 1));
     if (e.k !== "hit") continue;
     low.set(e.to, e.hp);
+    // Whoever struck, or else whatever it was. What somebody threw them into counts as the one who threw them.
+    const all = why.get(e.to) ?? [];
+    const same = all.find((x) => x.from === e.from && (e.from !== undefined || x.cause === e.cause));
+    if (same) same.n += e.n;
+    else all.push({ n: e.n, from: e.from, cause: e.cause });
+    why.set(e.to, all);
     if (e.from === undefined) continue;
     const list = by.get(e.from) ?? [];
     const old = list.find((x) => x.to === e.to);
@@ -1712,7 +1748,7 @@ export function forecast(b: Battle): Forecast {
     else list.push({ to: e.to, n: e.n });
     by.set(e.from, list);
   }
-  return { hp: low, lost, by, met, ends: c.over, taken: (c.left?.got && !b.left?.got) || undefined };
+  return { hp: low, lost, by, why, met, ends: c.over, taken: (c.left?.got && !b.left?.got) || undefined };
 }
 /** The board after a move, as far as anybody can know it: without whoever the move would bring in. */
 export function known(after: Battle, now: Battle): Battle {

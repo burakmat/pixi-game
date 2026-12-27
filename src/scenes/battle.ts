@@ -368,6 +368,10 @@ export interface Lights {
   chosen?: number;
   walk?: Iterable<number>;
   aim?: Iterable<number>;
+  /** Whom they could walk up to and strike. */
+  prey?: Iterable<number>;
+  /** How far the move in their hand gets, whoever is there. */
+  scope?: Iterable<number>;
   /** What the thing being pointed at would touch. */
   area?: Iterable<number>;
   kind?: "harm" | "help";
@@ -1511,6 +1515,7 @@ export class BattleScene implements Scene {
       g.stroke({ color: 0xff6a48, width: 1, alpha: 0.35 });
     }
     for (const i of l.walk ?? []) box(i, 0x8cc4ff, 0.3, 0.75);
+    for (const i of l.scope ?? []) box(i, 0xe8dcc8, 0.1, 0.28);
     for (const i of l.aim ?? []) box(i, l.kind === "help" ? 0x9ce08c : 0xffb040, 0.16 + beat * 0.1, 0.85);
     for (const i of l.area ?? []) box(i, l.kind === "help" ? 0x9ce08c : 0xffc860, 0.42, 1);
     if (l.rings) {
@@ -1528,6 +1533,12 @@ export class BattleScene implements Scene {
       for (const p of pts.slice(1)) g.lineTo(...p);
       g.stroke({ color: 0xd8ecff, width: 2.5, alpha: 0.85 });
       g.circle(...pts.at(-1)!, 3).fill(0xd8ecff);
+    }
+    // Four corners round whoever can be struck from here: seen from across the board, and not taken for ground.
+    for (const i of l.prey ?? []) {
+      const [x, y, w, h] = [BOARD_X + xOf(i) * TW + 2, BOARD_Y + yOf(i) * TH + 2, TW - 4, TH - 4];
+      for (const [cx, cy, dx, dy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) g.moveTo(cx + dx * 11, cy).lineTo(cx, cy).lineTo(cx, cy + dy * 8);
+      g.stroke({ color: 0xffa040, width: 2.5, alpha: 0.75 + beat * 0.25 });
     }
     if (l.hover !== undefined) box(l.hover, 0xffffff, 0.08, 0.7);
     const me = l.chosen === undefined ? undefined : this.bodies.get(l.chosen);

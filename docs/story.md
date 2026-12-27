@@ -10,6 +10,10 @@ Dread comes from small wrong details, and from kindness in the wrong mouth. Peop
 bitter that is also funny, but the narration never jokes, never winks, never uses whimsy or modern irony. Never use
 em dashes. Never explain early: a scene may show, but only the scenes marked **tells** below may tell.
 
+**But never unclear.** What is hidden is what happened, and never what a sentence says. Somebody on their first evening has to follow every line: who is there, what they are to you,
+who does what. A detail may be strange, the sentence that holds it may not. The rules for this, for both languages, are at the top of `docs/turkish.md`. Text that explains the game (a button, a tip, a lesson) is
+not part of the ballad at all: it is plain.
+
 ## The question
 
 **What did the Flamebearers kill?** The guild book has a page for it, and clues are written there. The answer is: a god.

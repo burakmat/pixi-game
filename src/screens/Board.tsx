@@ -137,7 +137,7 @@ export function Board() {
                 ))}
               </div>
               {known && (
-                <Tip content={<><b>{t(`region.${r}`)}</b><br />{t(`regionText.${r}`)}<br />{reg.lost ? t("ui.lostText") : r === "deep" ? t("ui.deepText") : t("ui.threatText", { n: Math.round(reg.threat), d: threatPerDay(g, r).toFixed(1), gold: def.tithe })}{seenTo(g, r) && <><br />{t("beacons.road")}</>}</>}>
+                <Tip content={<><b>{t(`region.${r}`)}</b><br />{t(`regionText.${r}`)}<br />{reg.lost ? t("ui.lostText") : r === "deep" ? t("ui.deepText") : t("ui.threatText", { n: Math.round(reg.threat), d: threatPerDay(g, r).toFixed(1).replace(".", t("ui.point")), gold: def.tithe })}{seenTo(g, r) && <><br />{t("beacons.road")}</>}</>}>
                   <span className="region-name" tabIndex={0}>{t(`region.${r}`)}{!!g.flags.beacons && <span className="fires">{Array.from({ length: BEACONS.each }, (_, i) => <i key={i} className={i < hillsLit(g, r) ? "on" : ""} />)}</span>}{r !== "deep" && <Bar kind="threat" n={reg.threat} label={t("ui.threatLabel", { n: Math.round(reg.threat) })} />}</span>
                 </Tip>
               )}

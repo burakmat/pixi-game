@@ -3,6 +3,19 @@
 The Turkish is not a translation of the sentences. It is the same story told by somebody who grew up with it: a winter
 tale from a cold road, told low, by a tired person who is exact about small things. Read `docs/story.md` first.
 
+## First of all: it has to be understood
+
+A new player read the game and said that many sentences meant nothing to them, or were badly built. So this comes before tone, in both languages.
+
+- **Understood at the first reading, by somebody who has not read `docs/story.md`.** Who does what, to whom, is in the sentence or in the one just before it. If you had to read it twice, write it again.
+- **The mystery is in what happened, never in the grammar.** "Aeris'in tabağı yine dolu" is a clue. "Sonra öteki şeyde de" is only a sentence nobody can follow. Keep every clue in its place, and say it in plain words.
+- **No "o", "bu", "şey", "it", "that one", "the other thing" for something that has not been named on the same page.** Name a person the first time they come up in a scene, and say what they are to you if the player cannot know yet ("eski yoldaşın Braneth").
+- **Whole sentences.** A verb, and whoever does it. One cut-off sentence in a paragraph is a rhythm, three are a riddle. No inverted sentence unless somebody is speaking.
+- **No translated English.** Say it aloud: would somebody in Anatolia say it like this? If not, forget the English sentence and write what it means. The two languages have to say the same thing, and not word for word.
+- **A joke or a hint may go. The sense may not.** If a clever line and a clear line do not fit into the same box, take the clear one.
+- **Rules are not story.** Buttons, tips, lessons, what a move or a room does: plain, flat, one fact to a sentence, in the order somebody needs it (what happens, to whom, how much, for how long). No images, no voice, no withholding. "Turu burada bitirirsen Kirel yere serilir", not "Kuru kafa düşecek olandır".
+- **A name says what the thing is.** A move is a verb or something you can picture, and somebody who has only read its name can guess what it does. Only the last move of a kit may be a title out of its owner's story, and then the title has to be good Turkish by itself.
+
 ## Tone
 
 - Short, concrete sentences. Dread sits in one wrong detail, so keep that detail and its place at the end of the line.
@@ -30,7 +43,7 @@ People's names stay as they are. Places and things are translated:
 | ember | kor |
 | landlord, innkeeper, keeper (you, and the ones before) | hancı |
 | house | ev |
-| the hall (the building, its rooms) | konak |
+| the hall (the building, its rooms) | han |
 | guild, guild book | lonca, lonca defteri |
 | the Vale, the Unlit Vale (region) | Vadi, Sönük Vadi |
 | one who hums (cultist) | Mırıldanan |
@@ -41,8 +54,8 @@ People's names stay as they are. Places and things are translated:
 | the god of Noon | Öğle |
 | the god's moves: The Flame, Let There Be Light, Get Up, Give Me Your Fear, Sacrifice | Alev, Işık Olsun, Kalkın, Korkunu Bana Ver, Feda |
 | the lights on the hills (beacons) | tepelerdeki ateşler |
-| the Hollow | Kovuk, plural Kovuklar |
-| gazer | Gözünü kırpmayan |
+| the Hollow | Sönmüş, plural Sönmüşler (they went out like a lamp) |
+| gazer | Göz Kırpmayan |
 | corruption | karanlık (the number), "karanlığa bulaşmış" |
 | the dark | karanlık |
 | the Long Night, the longest night | Uzun Gece, en uzun gece |
@@ -53,15 +66,15 @@ People's names stay as they are. Places and things are translated:
 | party | ekip |
 | delve | iniş; the stair in the cellar: mahzendeki merdiven |
 | threat | tehdit |
-| tithe | aşar |
-| wages | yevmiye |
-| renown | nam |
+| tithe | vergi |
+| wages | ücret |
+| renown | ün |
 | loyalty | sadakat |
 | banner | sancak |
-| shrine | türbe köşesi, short: sunak |
+| shrine | sunak |
 | warrior, mage, cleric, rogue | savaşçı, büyücü, rahip, düzenbaz |
 | human, elf, dwarf, half-orc | insan, elf, cüce, yarı ork |
-| the Flamebearers | Alev Taşıyanlar |
+| the Flamebearers | Alev Taşıyıcıları, one of them: alev taşıyıcısı |
 | sellsword | kiralık kılıç |
 | lute | lavta |
 | the song (about you) | türkü |
@@ -77,8 +90,8 @@ People's names stay as they are. Places and things are translated:
 | month | ay |
 | helm, cap, great helm, hood, circlet, greaves | başlık, takke, miğfer, kukuleta, alınlık, baldırlık |
 | the Red Wolf, the Ninth Bell, the Salt Road Company, the Widow's Lantern | Kızılkurt, Dokuzuncu Çan, Tuz Yolu Bölüğü, Dulun Feneri |
-| the ladder, the list (of guilds) | sıralama, liste; its order of merit: Liyakat Sırası |
-| the ring at Harl (tournament) | Harl meydanı; turnuva |
+| the ladder, the list (of guilds) | sıralama, or "Taht'ın listesi" |
+| the ring at Harl (tournament) | Harl turnuvası |
 | deserter, sexton, poacher, hedge witch, lamplighter, fiddler | kaçak asker, mezarcı, kaçak avcı, köy cadısı, fenerci, kemancı |
 | Grubfang Marsh / the Grubfang goblins | Grubfang Bataklığı / Grubfang goblinleri |
 | Thornwood | Diken Ormanı |
@@ -94,13 +107,18 @@ People's names stay as they are. Places and things are translated:
 | Harrow Keep | Harrow Kalesi |
 | gold | altın |
 | the lantern (in a fight), wick | fener, fitil |
-| to strike back (whoever has not moved) | karşılığını vermek |
+| to strike back (whoever has not moved) | karşılık vermek |
 | footsteps, somebody on the way | ayak sesleri; "gelen" |
 | bandage, bandaged | sargı, sarılan yara |
 | ring (safe ground from a great blow) | halka |
 | the cold (of the road) | soğuk |
 | to sit with a fire on a hill | ateşin başında kalmak / oturmak; to call down: aşağı çağırmak |
-| ward, Roused, Loud, Marked, Braced, Weakened | muska, Bilenmiş, Göz önünde, İşaretli, Siperde, Güçsüz |
+| to heal (Heal, a move and an ember) | iyileştirmek, İyileştir; never "onarmak", which is for things |
+| ward (turns one blow aside) | muska |
+| Stunned, Rooted, Slowed, Weakened, Marked | Sersemlemiş, Sabitlenmiş, Yavaşlamış, Güçsüz, İşaretli |
+| Hidden, Taunting, Guarding, Fired up | Gizlenmiş, Kışkırtıyor, Savunmada, Yüreklenmiş |
+| to act, a turn (one of yours) | hamle; a round (everybody): tur |
+| tile, step | kare, adım |
 
 Small villages and inns keep their names (Harl, Ashing, Low Sallow, Marrow Cross).
 

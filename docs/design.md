@@ -25,10 +25,16 @@ of them the Long Night comes to your door. Take in strangers, sit up with them, 
 ## The first night
 
 The game opens four winters ago, in a farm kitchen in the Vale, with you and your old party at full strength on the night before the job. A boy asks who
-you are, and one answer is enough: how you look can be changed there too, and nobody has to. What comes in at the shutters is the first fight, two pages into
-the game. Then the player strikes the last blow in the dark, with one button that no key presses for them, and is not told what it hit. The people of that farm come to the door on night 57.
+you are, and one answer is enough: how you look can be changed there too, and nobody has to. Before he asks, the page has said which of them is you, who the
+other three are to you, and what you told your wife. Somebody who had never played could not tell, and it does not spoil anything to say it. What comes into the
+yard is the first fight, three pages into the game. Then the player strikes the last blow in the dark, with one button that no key presses for them, and is not told what it hit. The people of that farm come to the door on night 57.
 
 The last of the first fight is four people who come up the road one at a time, and you know how each of them walks. They stop opposite whoever they are.
+
+**It teaches one thing at a time.** Somebody who has never finished it before (`school`) gets walking and one plain blow in the first round and not a number
+more, what the enemy means to do in the second, a second move each in the third, embers in the fourth and the rest from the fifth. Nobody strikes back in it,
+the four are weaker, and there is no button that plays it for them, only the one that skips it. Whoever does nothing but click what lights up still wins, and a test
+holds it to that. Everybody else gets the fight as it always was.
 
 ## Seven pasts
 
@@ -104,7 +110,7 @@ Taken from the first design file and its board, so that the house is a guild and
 - **Events know who is there.** In fourteen of them, on the road and underground, there is one more thing to do if the right person is standing there: a dwarf at a broken bridge, somebody with a scar beside a deserter (`race`, `trait`, `stat` and `deed` on a `Choice`). There is no roll, the button says who, why and what it costs, and it is never for nothing. Nobody is told that it would have been there.
 - **Who knows this kind of thing.** The board says what is already true: who hits harder at what is there, who has been waiting for this one, and who could go in first (`src/rules/suits.ts`). It changes nothing.
 - **How their own story ended** is how the last thing they can do goes from then on (`ENDED` in `src/content/moves.ts`): something of it for everybody, or a fifth more of it, and it costs them. It is said on the two answers before either is given.
-- **They have heard of them.** From the fifth month the one in charge over there knows the best known of whoever comes, and goes for them first, or leaves them for last if they are known for not falling over (`src/rules/heard.ts`). Whoever is known starts Roused. A name is made of a named weapon, a finished story, deeds and scars. The board says it before anybody is sent.
+- **They have heard of them.** From the fifth month the one in charge over there knows the best known of whoever comes, and goes for them first, or leaves them for last if they are known for not falling over (`src/rules/heard.ts`). Whoever is known starts Fired up. A name is made of a named weapon, a finished story, deeds and scars. The board says it before anybody is sent.
 - **The ones you did not take.** One of those left at the bar is remembered, at most four of them, and turns up in the ring of the second or the third guild, or beside Lucan (`src/rules/passed.ts`). If you win, they ask again.
 - **What they ask of you.** Ten things that somebody who has earned it may ask, each once a game and one to a person (`src/content/pleas.ts`, `src/rules/pleas.ts`): to be let go, to be buried with what they carry, not to be burned clean, to have a song stopped. They come in place of something that happens to the house, so there are no more scenes in a morning than there were. Both answers cost something, both are on them for good, and what they say about it stays on their page.
 - **What they became.** After the last night everybody has their own ending, and under it what of it was your doing: a word given or not given, the one beside them, a weapon with a name, what they were known for (`src/rules/became.ts`, two lines at most). Over a grave it is one line, and it is read out the morning after. Living people never speak of "you" there, because in some endings nobody remembers that there was one.
@@ -116,14 +122,14 @@ Thirteen months of six nights: 78, and three to four hours. Every month has a na
 of the ladder at its end; the three that turn the year (5, 10, 13) have a page of their own. Bosses stay on the board until they are beaten and the story does not
 wait for them, but what only a dead boss could have told you is told when it is dead.
 
-- **Your embers are yours**: when they are left to fight by themselves they never spend one, open no bottle and go for nothing that lies about, and the button says so. They still win what can be won like that, but they bring more of it home. Playing it yourself is what a clean fight is for: "Beautifully done, so far" stands on the screen for as long as it is true, and whoever comes home like that has lost nothing to the cold. Ending a round in which somebody will fall asks once, by name.
+- **Your embers are yours**: when they are left to fight by themselves they never spend one, open no bottle and go for nothing that lies about, and the button says so. They still win what can be won like that, but they bring more of it home. Playing it yourself is what a clean fight is for: "Nobody badly hurt so far" stands on the screen for as long as it is true, and whoever comes home like that has lost nothing to the cold. Ending a round in which somebody will fall asks once, by name.
 - **What is won is won** (`settled` in `src/rules/battle.ts`). When yours would win from here by themselves, with nobody down and nothing of yours spent, four times out of four, the button to the end is lit and says so, and does exactly that. Two rounds in three used to be like this. A fight that is like it before it has begun is too easy:
   measure how many are after changing the enemies (44% before the bosses of months 8, 9 and 12, the hollows, the raids and people's own quests were made harder, 22% now, and 31% of people's own quests).
 - **Three things a morning, at most** (`endDay` in `src/rules/days.ts`). Fights, the story, and one person who wants to talk. Everything else gives way, waits a
   night, or is a line in the morning's news. A stair is an evening by itself: only the story may stand beside it. After any change to the days, count how many screens a morning has.
 - **A plain hunt comes home as news.** Once the player has seen four jobs through and been in a country before, a hunt that the party would win every time without
   them is a line at breakfast. If somebody would not have come home from it, it is not news: the player comes in at the last moment before that (`startLate`), so those fights are
-  short and already bad. The quest sheet says which it will be (they will manage; they would win, but not all of them might walk home; or the odds), and "Go and see" keeps it. So a fight on the screen is always a new place, somebody with a name, or a close thing.
+  short and already bad. The quest sheet says which it will be (they will manage; they would win, but not all of them might walk home; or the odds), and "Lead the fight" keeps it. So a fight on the screen is always a new place, somebody with a name, or a close thing.
 
 - **Not every fight is about killing everybody** (`src/content/goals.ts`). Some notices are about one of them, who hangs back, and the rest run when it falls. Some are about standing
   somewhere for five rounds while more keep coming. Some are about a widow, a door or a cart that cannot fight and must not fall. The notice says so, the board shows it, and most
@@ -210,6 +216,19 @@ somebody who tries everything against the forecast (`HARD=1.5` for stronger enem
   with nobody up there 69% of careful houses see the morning, with three 78%, with six 87%, with seven 79%, and with ten hardly any.
 - **A bad autumn does not settle it.** The year counts in full only for a house that did nearly everything in it: above `WORN` in `src/rules/quests.ts` whatever went well or badly weighs a third, and a house three levels behind the time of year is always shown one smaller hunt until the stars go (`BEHIND`).
   Before that, a player who had fallen behind sat at home with nothing that could be won until the money ran out.
+
+### What a fight has to say, and how
+
+- **It never just refuses.** Whatever a click will not do, a small note on that tile says why, with the number: too far by how many steps, a move that only goes
+  in a straight line, somebody who has already acted. All of them are in `src/rules/can.ts`, and a test walks every tile. Where it is likely that somebody meant it,
+  pointing is enough.
+- **Who can be struck is lit before anybody points at them** (four orange corners), how far a move gets is pale ground, and each portrait has a boot and a sword for
+  what is left of the turn.
+- **A number that will be lost has a minus and a reason.** Red is yours, yellow is theirs, and under it is what does it: struck back, its own friend, fire. What an
+  enemy means to do has no minus, it has the name of whoever it is for.
+- **Rules and story are two voices.** The rules are slate with a cold edge, in the letters of the buttons. People and the story are vellum, or the bare dark, in the
+  letters of a book, and whoever speaks has their name on it.
+- **One lesson in a round**, after walking, striking, playing the others and ending the round. What the colours mean is behind the question mark (H) at any time.
 
 ## Beyond the door
 

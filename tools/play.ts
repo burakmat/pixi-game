@@ -95,7 +95,7 @@ await shoot(async (page, snap) => {
           return page.waitForTimeout(3500);
         }
         // A great one cannot be skipped until it has shown what it does, so they fight it themselves until then.
-        if (await page.locator(".fight-top .btn").count() > 2) return page.click(".fight-top .btn >> nth=-1");
+        if (await has(".fight-top .skip")) return page.click(".fight-top .skip");
         if (!(await has(".fight-top .btn.on"))) await page.keyboard.press("a");
         return page.waitForTimeout(500);
       }
