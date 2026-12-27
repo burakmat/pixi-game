@@ -76,13 +76,18 @@ export function seasoned(a: Adventurer, level: number): Adventurer {
   return a;
 }
 const LEGEND = 6;
-/** The night they stopped being heroes. First what was running from it, and then what it was: four people they knew. */
-export function firstNight(keeper: Adventurer): BattleSetup {
-  const party = [seasoned(structuredClone(keeper), LEGEND), ...(["braneth", "kirel", "solira"] as const).map((c) => companion(c, LEGEND))];
+/** The four they meet, for somebody who has only just learned to walk: whoever does nothing but click what lights up still sees the morning. */
+const APPRENTICE = 2;
+/**
+ * The night they stopped being heroes. First what was running from it, and then what it was: four people they knew.
+ * `school` is for somebody who has never played: walking and one blow to begin with, no door to mind, and what comes, comes two at a time.
+ */
+export function firstNight(keeper: Adventurer, school = false): BattleSetup {
+  const all = (level: number) => [seasoned(structuredClone(keeper), level), ...(["braneth", "kirel", "solira"] as const).map((c) => companion(c, level))];
+  const faces = { enemies: [], hollows: all(school ? APPRENTICE : LEGEND).map((a) => ({ ...a, id: `shade:${a.id}` })) };
   return {
-    seed: 39, level: 4, region: "siege", enemies: ["wolf", "wolf", "boar"], party,
-    later: [{ enemies: [], hollows: party.map((a) => ({ ...structuredClone(a), id: `shade:${a.id}` })) }],
-    tougher: 0.8, noRecall: true, door: 120, guild: { hung: [], bonds: {}, embers: 3 },
+    seed: 39, level: 4, region: "siege", party: all(LEGEND), noRecall: true, guild: { hung: [], bonds: {}, embers: 3 },
+    ...(school ? { school: true, enemies: ["wolf", "wolf"], later: [{ enemies: ["wolf", "boar"] }, faces], tougher: 0.6 } : { enemies: ["wolf", "wolf", "boar"], later: [faces], tougher: 0.8, door: 120 }),
   };
 }
 

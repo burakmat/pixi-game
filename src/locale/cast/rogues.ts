@@ -6,7 +6,7 @@ export const rogues: Record<string, CastText> = {
     quirk: "Reads Tracks",
     confide: {
       title: "The one who was in the woodshed",
-      text: "Corin is counting the logs. He has counted them twice already. \"I was at the last farm in the Vale,\" he says. \"I had gone out for wood. I heard three knocks, and then I heard the bar come up. Nobody shouted. I want you to understand that. I stood in that shed until it was light, and I listened to nobody shout.\"",
+      text: "Corin is counting the logs. He has counted them twice already. \"I was at the last farm in the Vale,\" he says. \"I had gone out for wood. I heard three knocks, and then I heard the bar come up. Nobody shouted. I want you to understand that. I stood in that shed until it was light, and I never once heard anybody shout.\"",
       c: [
         ["Stay, and count them with him", "There are two hundred and six. He says the number aloud. After that he sits down with the others for the first time, at the end of the bench."],
         ["Ask who lifted the bar", "\"My mother,\" he says at once. \"She said, it is your father.\" He turns a log over. \"We had buried him in the spring.\""],
@@ -14,7 +14,7 @@ export const rogues: Record<string, CastText> = {
     },
     ask: {
       title: "Snares that somebody else has been emptying",
-      text: "\"There is a line of snares in Thornwood that I set five winters ago, on the way out,\" says Corin. \"I went by this week. They have been emptied, and set again. My knots.\" He turns his cup round. \"There were eleven of us in that house. I would like to know who is hungry.\"",
+      text: "\"There is a line of snares in Thornwood that I set five winters ago, on the way out of the Vale,\" says Corin. \"I went by this week. They have been emptied, and set again. My knots.\" He turns his cup round. \"There were eleven of us in that house. I would like to know who is hungry.\"",
       c: [
         ["Go with him", "He nods, and goes to grease his boots. He greases yours as well."],
         ["Not now", "\"No,\" he agrees. \"Whoever it is has managed so far.\""],
@@ -29,10 +29,10 @@ export const rogues: Record<string, CastText> = {
         ["Leave him be", "\"I would not come out either,\" says Corin. He turns out his pockets on the bed: salt, wire, the good gloves. He takes one bird, and leaves every snare as it was. He walks differently in a wood after that, like somebody who may be listened to."],
       ],
     },
-    barks: ["Whoever sat here last moved the chair.", "Snow by dark. I can smell it.", "Someone should oil that bar.", "I counted eleven of us once.", "You leave a light in the window. Why?", "Your wife goes out at night. The snow does not say so."],
-    late: ["If it knocks, look at me. Not at the door.", "I will take the woodshed side."],
+    barks: ["Whoever sat here last moved the chair.", "Snow by dark. I can smell it.", "Someone should oil that bar.", "I counted eleven of us once.", "You leave a light in the window. Why?", "Your wife goes out at night. She leaves no tracks."],
+    late: ["If there is a knock, look at me. Not at the door.", "I will take the woodshed side."],
     battle: ["Watch the tree line.", "I heard you knock.", "No. Not again."],
-    fear: "Corin Vale is afraid that it was his father. He is afraid that they left him standing out there.",
+    fear: "Corin Vale is afraid that it really was his father at the door. He is afraid that they kept him standing out there.",
     epilogue: "Corin Vale built a house where the last farm stood, with two doors. He keeps a row of small birds on the sill, and in winter he sleeps in the room nearest the road.",
     lost: "They found Corin with his back against a tree and all his snares set round him. Whatever had come for him had been made to work for it.",
   },
@@ -50,7 +50,7 @@ export const rogues: Record<string, CastText> = {
     },
     ask: {
       title: "What grows in the snow",
-      text: "\"There is a carter,\" says Joss, going round your chair as they talk. \"He came through Thornwood and he saw it. The earth has been turned again. There are blue flowers. In this weather, so they cannot be... I only know one thing that blue. No. Never mind. Will you come? Now, I mean, before I have thought about it.\"",
+      text: "\"There is a carter,\" says Joss, going round your chair as they talk. \"He came through Thornwood and he saw my grave. The earth has been turned again. There are blue flowers. In this weather, so they cannot be... I only know one thing that blue. No. Never mind. Will you come? Now, I mean, before I have thought about it.\"",
       c: [
         ["Come now", "They are through the door before you have found your coat. At the gate they stop and wait for you, which is new."],
         ["Not today", "\"Good. Fine. Yes.\" They unfold the almanac, look at it, and fold it again, smaller."],
@@ -66,7 +66,7 @@ export const rogues: Record<string, CastText> = {
       ],
     },
     barks: ["Which day is it? No, do not say.", "I could be at the coast by... no. Sit. Sit down.", "This bed is fine. The last bed was fine too.", "Nobody unpack my bag. I mean it. Thank you.", "Six empty farms, and every chair facing the door.", "Who sews here? No reason. Just, who sews?"],
-    late: ["It is this one, is it not? This longest night.", "I have stopped running. Nobody has told my feet."],
+    late: ["The night on my gravestone. It is this one, is it not?", "I have stopped running. Nobody has told my feet."],
     battle: ["Fast, be fast, go.", "Late! You are too late!", "No, wait. Get up. Wait."],
     fear: "Joss is afraid of a date. There is a bag packed for it, under the bed.",
     epilogue: "\"What is today?\" said Joss, the morning after, and stayed for the answer. In spring they went to Thornwood and took up the stone. It is a doorstep now. They wipe their boots on it.",
@@ -78,7 +78,7 @@ export const rogues: Record<string, CastText> = {
     quirk: "Clean Work",
     confide: {
       title: "An apple, peeled for you",
-      text: "Sylvar sets the apple on your side of the table, and the knife next to it with the handle towards you. \"Forty engagements, landlord, and I was never once rude. The forty-first is in my coat. I am late with it.\" He folds his hands. \"The party sleeps badly, and gets up to bank the fire a second time. I have begun to look for mistakes in the paperwork.\"",
+      text: "Sylvar sets the apple on your side of the table, and the knife next to it with the handle towards you. \"Forty engagements, landlord, and I was never once rude. The forty-first is in my coat. I am late with it.\" He folds his hands. \"The person named in it sleeps badly, and gets up to bank the fire a second time. I have begun to look for mistakes in the paperwork.\"",
       c: [
         ["Eat the apple", "He watches until it is gone. \"You did not ask me whether it was safe,\" he says. He seems to find this very hard to forgive."],
         ["Ask whose name is on the paper", "\"That is confidential.\" He folds the peel into his handkerchief. \"I would bolt your door tonight, landlord. Purely as a matter of form.\""],
@@ -88,21 +88,21 @@ export const rogues: Record<string, CastText> = {
       title: "Overdue",
       text: "Sylvar lays a folded paper by your plate and withdraws three paces. The name on it is yours. \"My client has lost patience, landlord, and engaged some other people. They are waiting on the King's Road. They are not careful workers. I should like to return the deposit in person, and you are entitled to attend.\"",
       c: [
-        ["Hand him back the paper, and go", "He puts it away with great care. \"Walk on my left, if you please,\" he says. \"I use the right.\""],
+        ["Hand him back the paper, and go", "He puts it away with great care. \"Walk on my left, if you please,\" he says. \"I need my right arm.\""],
         ["Tell him it will have to wait", "\"Then I shall go on being late.\" That night there is a chair outside your door, and he is in it until morning, facing the stairs."],
       ],
     },
     quest: "To return a deposit",
     end: {
       title: "The client",
-      text: "She is an old woman in a hired cart, with a rug over her knees. Her son went out of a farm in the Vale the winter before you came. \"They were walking behind it,\" she tells you. \"All of them. As long as it walked, they walked. I went to look. There are tracks as far as the place where you killed it, and none after.\" Sylvar sets her purse on the seat. \"I had one name to give him,\" she says. \"Is it done, or is it not?\"",
+      text: "She is an old woman in a hired cart, with a rug over her knees. Her son went out of a farm in the Vale the winter before you came. \"They were walking behind that thing,\" she tells you. \"All of them. As long as it walked, they walked. I went to look. There are tracks as far as the place where you killed it, and none after.\" Sylvar sets her purse on the seat. \"I gave this man one name,\" she says. \"Is it done, or is it not?\"",
       c: [
         ["Tell her what you heard in there", "There was singing in that dark, a little flat, and you did not stop to see who it was. She makes you tell her which song. Sylvar puts the paper to her lamp, and holds it until the flame has reached his glove."],
         ["Let Sylvar answer her", "\"Postponed, madam,\" says Sylvar, and bows. He keeps the paper. Some evenings he unfolds it beside the whetstone, reads it through to the end, and goes on sharpening."],
       ],
     },
     barks: ["Your window latch was loose, landlord. I have seen to it.", "One knocks. It is only manners.", "An apple, landlord? I have already tried it.", "There were four ways into your room. Now there are three.", "Whoever borrowed my knife, kindly return it clean.", "My client had five names for me. I said that I took one."],
-    late: ["You may not die tonight, landlord. I should take it ill.", "I have a prior claim on you. It can wait its turn."],
+    late: ["You may not die tonight, landlord. I should take it ill.", "I have a prior claim on you. The others can wait."],
     battle: ["Good evening. Shall we?", "With my client's regards.", "That was never agreed."],
     fear: "Sylvar is afraid that somebody will ask him to explain the delay, and that he will tell them the truth.",
     epilogue: "Sylvar bought an orchard, and is said to be a courteous neighbour. Every winter a letter comes to the house, asking after the landlord's health. It is always the same letter, and there is always an apple with it.",
@@ -137,10 +137,10 @@ export const rogues: Record<string, CastText> = {
         ["Let her bring the tunnel down", "Norri knocks out the props herself, and stands nearer than she has to. The tin comes home with all four spoons in it. She sleeps with a palm flat to the wall now, and is up before anything falls."],
       ],
     },
-    barks: ["Knock on it. If it sounds full, sit under it.", "Osk would have this lock open by now.", "Bread is fine. No meat. Bread is fine.", "I robbed an empty farm once. Not one lock was forced.", "Boot prints into the barrows. Small ones. None out.", "Whoever is leaving that, wrap it up. Do not waste it."],
+    barks: ["Knock on the beam. If it sounds full, sit under it.", "Osk would have this lock open by now.", "Bread is fine. No meat. Bread is fine.", "I robbed an empty farm once. Not one lock was forced.", "Boot prints into the barrows. Small ones. None out.", "Whoever leaves food out, wrap it. Do not waste it."],
     late: ["When the roof goes, get under the stairs. Not the gallery.", "One night. I have done nine."],
     battle: ["Mind your heads.", "Roof is coming down!", "Keep breathing. I will dig."],
-    fear: "Norri is afraid that somebody will ask, quite kindly, how she lasted nine days.",
+    fear: "Norri is afraid that somebody will ask, quite kindly, how she lasted nine days underground.",
     epilogue: "Norri props other people's mines, and no roof of hers has moved. The crews like her. At dinner she walks the length of the table before she sits, and makes sure that everybody has a plate.",
     lost: "Norri fell in the open, with nothing over her but weather. Her tin was still in her coat. At supper the plates were filled and passed along, and nobody could be the one to start.",
   },
@@ -150,7 +150,7 @@ export const rogues: Record<string, CastText> = {
     quirk: "To the Last Copper",
     confide: {
       title: "An entry marked settled",
-      text: "Vola is adding up a column on the back of a bill. The column has one line in it. \"Fourteen years I collected for the Red Ledger,\" she says. \"There was a cooper who came up short, so I took his boy as surety. One month, I told him. We shook on it. He paid on the day, every copper. I went to fetch the boy, and she had sold him on.\" She rules a line under the sum. \"So I wrote it down as settled.\"",
+      text: "Vola is adding up a column on the back of a bill. The column has one line in it. \"Fourteen years I collected for the Red Ledger,\" she says. \"There was a cooper who came up short, so I took his boy as surety. One month, I told him. We shook on it. He paid on the day, every copper. I went to fetch the boy, and the woman who runs the Ledger had sold him.\" She rules a line under the sum. \"So I wrote it down as settled.\"",
       c: [
         ["Ask what the boy was called", "\"Perrin.\" She writes it where the figure should go. Then she puts a coin by your hand, for the listening. In the morning the coin is gone, and she nods to you across the room."],
         ["Say that the debt is the Ledger's", "\"The money was hers. The hand was mine.\" She turns the bill over and charges herself for the candle."],
@@ -170,7 +170,7 @@ export const rogues: Record<string, CastText> = {
       text: "The one who signs the receipts is sitting in the road beside an empty crossbow. \"You said a month, if he paid,\" he tells Vola. \"So he had not paid.\" He holds his book up to her. It begins with the cooper's debt, in a child's figures, and the debt goes down, toll by toll, until the hand is a man's. \"Two more winters,\" says Perrin. \"Then I can go home, and he need not be ashamed to see me.\" Vola has read it to the last line. She goes on looking at the last line.",
       c: [
         ["Stand by her while she tells him", "\"He paid on the day,\" says Vola. \"Every copper. You were not there to give back.\" Perrin shuts the book, very carefully. At the cooper's door the old man gets hold of his son's sleeve and does not let go of it. Vola waits on the step to hear the charge. After a time somebody asks her in out of the cold, and she goes."],
-        ["Let her pay what is left", "She counts it out on the road, to the last copper, and Perrin writes her a receipt and makes for home, quickly, like a boy let out of school. \"His father will tell him before he has his boots off,\" says Vola. \"I could have.\" She carries the receipt in the empty strap, and touches it before she draws."],
+        ["Let her pay what is left", "She counts the money out on the road, to the last copper, and Perrin writes her a receipt and makes for home, quickly, like a boy let out of school. \"Before he has his boots off, his father will tell him that it was paid on the day,\" says Vola. \"I could have.\" She carries the receipt in the empty strap, and touches it before she draws."],
       ],
     },
     barks: ["You gave me the bigger bowl. What is it for?", "The till is two coppers out. I will find them.", "The farms in the Vale left tidy books. All paid up.", "Never shake on a thing with a child in it.", "I sat in your chair an hour. I left a copper.", "Everybody pays. I used to say that as a threat."],
@@ -183,10 +183,10 @@ export const rogues: Record<string, CastText> = {
   tamsin: {
     story: "\"We will have the soup,\" she says, and then, \"I will. One soup.\" She is nineteen at the most, with a red mitten on her left hand and nothing on her right. She has pushed open the window beside her, and it is snowing on the table.",
     arrive: "\"Can we have a room with a window? Can I, I mean.\"",
-    quirk: "They Always Raced",
+    quirk: "Quick on Her Feet",
     confide: {
       title: "Five notes",
-      text: "Tamsin leans out into the dark, whistles five notes, and waits. \"Wil does the end part,\" she says. \"He got up one night, four winters ago. He said there was somebody out there who had lost someone, and he would only be a minute. And at home we have a rule. After dark you do not open, whatever it says.\" She tries the five notes again. \"He was gone an hour,\" says Tamsin. \"Then there was a knock.\"",
+      text: "Tamsin leans out into the dark, whistles five notes, and waits. \"My twin, Wil, does the end part,\" she says. \"He got up one night, four winters ago. He said there was somebody out there who had lost someone, and he would only be a minute. And at home we have a rule. After dark you do not open, whatever it says.\" She tries the five notes again. \"He was gone an hour,\" says Tamsin. \"Then there was a knock.\"",
       c: [
         ["Listen with her", "There is only the wind in the gutter. She falls asleep against your shoulder with the snow settling on you both, and you leave the window as it is."],
         ["Shut the window", "\"All right,\" says Tamsin. She waits until she thinks you are in bed. Then you hear the latch."],
@@ -209,10 +209,10 @@ export const rogues: Record<string, CastText> = {
         ["Let him stay where he can see it", "They change mittens, her left for his right. The window at the hall stays open. She sleeps so lightly now that a cat on the stairs will have her on her feet with a knife out."],
       ],
     },
-    barks: ["Leave that window to me.", "Did somebody whistle? Just now, in the yard?", "Wil likes the crusts. I will just leave them here.", "Has anyone seen a red mitten? A right one?", "He only went because it sounded so sad.", "If it says it is me, how would you know? Truly?"],
-    late: ["If he knocks, I will ask him things. Only Wil things.", "We were born on the longest night. He was first."],
+    barks: ["Leave that window to me.", "Did somebody whistle? Just now, in the yard?", "Wil likes the crusts. I will just leave them here.", "Has anyone seen a red mitten? A right one?", "Wil only went because the voice sounded so sad.", "If the one outside says, it is me, how would you know?"],
+    late: ["If Wil knocks, I will ask what only Wil would know.", "Wil and I were born on the longest night. He was first."],
     battle: ["Race you!", "Now, Wil!", "Please. Please, it is Tam."],
-    fear: "Tamsin is afraid that he will knock. She is afraid that she will ask him who he is.",
+    fear: "Tamsin is afraid that her twin, Wil, will knock. She is afraid that she will ask him who he is.",
     epilogue: "At the edge of the marsh there is a house with a lamp in every window. Tamsin opens to anyone who knocks, at any hour. She asks them who they are, and she believes them.",
     lost: "They opened Tamsin's window that night, and nobody said why. Towards morning the whole hall heard five notes whistled out in the yard, and then the end part.",
   },

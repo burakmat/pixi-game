@@ -178,7 +178,7 @@ export const KnackText = ({ a, stat }: { a: Adventurer; stat: StatKey }) => {
 };
 export const PathText = ({ k, atk }: { k: PathId; atk: number }) => <><b>{t(`path.${k}.0`)}</b><small>{t(`path.${k}.1`)}</small><MoveText k={PATH[k].move} atk={atk} />{ENDS[k] && <><span className="line ends">{t(`ends.${ENDS[k].k}.what`, { n: Math.round(END.spare * 100) })}</span><small>{t("ends.once")}</small></>}<Lines of={modLines(PATH[k].mods)} /><small>{t("ui.master", { n: MASTER_LEVEL, what: modLines(PATH[k].master).join(". ") })}</small></>;
 export const BannerText = ({ k }: { k: string }) => <><b>{t(`banner.${k}`)}</b><small>{t(`bannerWhen.${BANNERS[k].cond}`)}</small><Lines of={modLines(BANNERS[k].mods)} /></>;
-export const MoveText = ({ k, atk, extra }: { k: string; atk: number; extra?: string }) => <span className="move-text"><b>{moveName(k)}</b>{moveTurn(k) && <em>{moveTurn(k)![0]}. {moveTurn(k)![1]}</em>}<span className="line">{moveDoes(k, atk)}</span><small>{[...moveFacts(k), extra].filter(Boolean).join(". ")}</small></span>;
+export const MoveText = ({ k, atk, extra, no }: { k: string; atk: number; extra?: string; /** Why it cannot be used now. */ no?: string }) => <span className="move-text"><b>{moveName(k)}</b>{moveTurn(k) && <em>{moveTurn(k)![0]}. {moveTurn(k)![1]}</em>}<span className="line">{moveDoes(k, atk)}</span><small>{[...moveFacts(k), extra].filter(Boolean).join(". ")}</small>{no && <span className="line cannot">{no}</span>}</span>;
 /** How somebody fights, move by move. */
 export function Kit({ a, size = 2.2 }: { a: Adventurer; size?: number }) {
   const { atk } = derive(a);
@@ -196,8 +196,8 @@ export function Gifts({ a }: { a: Adventurer }) {
   );
 }
 export const first = (name: string) => name.split(" ")[0];
-/** What the keeper brings to a house: in words when it is not only a number. */
-export const giftOf = (o: OriginId) => (raw(`origin.${o}`) as { gift?: string }).gift ?? modLines(ORIGIN[o].mods).join(". ");
+/** What the keeper brings: what is not a number first, in words, and then the numbers. */
+export const giftOf = (o: OriginId) => [(raw(`origin.${o}`) as { gift?: string }).gift, ...modLines(ORIGIN[o].mods)].filter(Boolean).join(". ");
 /** You are what you were. Everybody else is what they do. */
 export const trade = (a: Adventurer) => low(isKeeper(a) ? t(`origin.${unpackFace(a.look).origin}.name`) : a.path ? t(`path.${a.path}.0`) : t(`cls.${a.cls}`));
 export const what = (a: Adventurer) => t("ui.levelClass", { n: levelOf(a), cls: trade(a) });

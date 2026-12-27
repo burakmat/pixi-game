@@ -20,7 +20,7 @@ export class Someone {
   private arm = new Sprite();
   private t = Math.random() * 9;
   front = false;
-  constructor(readonly x: number, readonly y: number, public dir: 1 | -1) {
+  constructor(readonly x: number, readonly y: number, public dir: 1 | -1, readonly name = "you") {
     this.body.anchor.set(0.5, 1);
     this.root.addChild(new Graphics().ellipse(0, 0, 18, 4).fill({ color: 0, alpha: 0.4 }), this.arm, this.body);
     this.root.addChild(this.arm);
@@ -34,6 +34,10 @@ export class Someone {
       this.arm.anchor.set(f.grip[0] / f.weapon.w, f.grip[1] / f.weapon.h);
       this.arm.position.set(f.hand[0] - f.body.w / 2, f.hand[1] - f.body.h);
     } else this.arm.texture = Texture.EMPTY;
+  }
+  /** At their feet, with the whole room in view, in hundredths of it: where a name goes, here and in a fight. */
+  get tag() {
+    return { name: this.name, x: (this.x / VIEW_W) * 100, y: ((this.y + 3) / VIEW_H) * 100 };
   }
   tint(c: number) {
     this.body.tint = this.arm.tint = c;
@@ -93,7 +97,7 @@ export class Kitchen implements Scene {
     table.position.set(214, 158);
     this.world.addChild(this.outside, room, front, this.flames);
     for (const [who, x, y, dir, front] of home ? HOME : FARM) {
-      const s = new Someone(x, y, dir);
+      const s = new Someone(x, y, dir, who.name);
       // Nobody brings a knife to your table.
       s.wear(`${who.name}${home}`, (home ? unarmed : adventurerFigure)(who));
       s.front = !!front;
@@ -122,6 +126,9 @@ export class Kitchen implements Scene {
     this.root.addChild(this.world, this.dark);
     this.dark.alpha = this.shade = 1;
     this.show(view);
+  }
+  tags() {
+    return [this.you, ...this.people].map((p) => p.tag);
   }
   show(v: KitchenView) {
     this.view = v;

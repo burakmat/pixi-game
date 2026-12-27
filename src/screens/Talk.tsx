@@ -70,7 +70,7 @@ function Person({ g, a }: { g: Game; a: Adventurer }) {
         if (getState().game!.pending.length) return close();
         // The first evening it is about her, the second about themselves. After that you know each other.
         const k = (["aeris", "fear"] as const)[getState().game!.flags[`sat:${a.id}`] - 1];
-        return k ? `${k === "aeris" ? `${t("chat.ofAeris")} ` : ""}${own?.[k] ?? t(`chat.stranger.${k}`)}` : any("chat.sat");
+        return k ? `${k === "aeris" ? `${t("chat.ofAeris")} ` : own ? `${t("chat.ofFear")} ` : ""}${own?.[k] ?? t(`chat.stranger.${k}`)}` : any("chat.sat");
       },
     },
     ...(isOpen(g, "book") ? [{ label: t("chat.ask.book"), go: () => { play("page"); set({ panel: "book", focus: a.id }); } }] : []),

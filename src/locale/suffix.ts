@@ -5,7 +5,7 @@
  */
 const BACK = "aıou", ROUND = "oöuü", VOWELS = "aeıioöuüâîû", HARD = "fstkçşhpx";
 /** Names that are not said the way they are written. */
-const SAID: Record<string, string> = { vane: "veyn", vale: "veyl", roe: "ro", maud: "mod", sabine: "sabin", nimue: "nimue", bruce: "brus" };
+const SAID: Record<string, string> = { vane: "veyn", vale: "veyl", roe: "ro", maud: "mod", sabine: "sabin", nimue: "nimue", bruce: "brus", ulric: "ulrik", osric: "osrik" };
 const DIGIT = ["", "bir", "iki", "üç", "dört", "beş", "altı", "yedi", "sekiz", "dokuz"];
 const TEN = ["", "on", "yirmi", "otuz", "kırk", "elli", "altmış", "yetmiş", "seksen", "doksan"];
 

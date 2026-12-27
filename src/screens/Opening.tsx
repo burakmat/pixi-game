@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { fire, music, play } from "../audio/audio";
 import { CAST } from "../content/cast";
+import { COMPANY } from "../content/company";
 import { NAMES, RACE } from "../content/people";
 import { act } from "../game/store";
 import { fill, t } from "../locale";
@@ -12,14 +13,14 @@ import { Den, type DenView } from "../scenes/den";
 import { Inn } from "../scenes/inn";
 import { Kitchen, type KitchenView } from "../scenes/kitchen";
 import { stage } from "../scenes/stage";
-import { Bout } from "./Fight";
+import { Bout, schooled } from "./Fight";
 import { useVigil } from "./Tale";
 import { Button, giftOf, Kit, modLines, Portrait, useKeys } from "./ui";
 
 /** In order. What happens in the den is not up to you, and neither is the fight before it. */
-type Beat = "night" | "ask" | "mirror" | "fight" | "after" | "den" | "road" | "later";
+type Beat = "night" | "friends" | "ask" | "mirror" | "fight" | "after" | "den" | "road" | "later";
 type AtFarm = Exclude<Beat, "fight" | "den" | "road" | "later">;
-const VIEW: Record<AtFarm, KitchenView> = { night: "wolves", ask: "who", mirror: "who", after: "after" };
+const VIEW: Record<AtFarm, KitchenView> = { night: "wolves", friends: "wolves", ask: "who", mirror: "who", after: "after" };
 const pick = <T,>(of: readonly T[]) => of[Math.floor(Math.random() * of.length)];
 /** The twenty-four have first claim on their own names. */
 const taken = new Set(Object.values(CAST).map((c) => c.name.split(" ")[0]));
@@ -40,7 +41,7 @@ export function Opening() {
   }, [beat]);
   const name = who.name.trim() || t("opening.unnamed");
   if (beat === "fight") {
-    return <Bout setup={firstNight({ ...you, name })} name={t("opening.title")} where={t("opening.fight")} wait={3000}
+    return <Bout setup={firstNight({ ...you, name }, !schooled())} name={t("opening.title")} where={t("opening.fight")} wait={3000}
       done={(b: Battle) => { setWon(b.over === "win"); setBeat("after"); }} />;
   }
   if (beat === "den") return <Dark you={you} name={name} done={() => setBeat("road")} />;
@@ -48,6 +49,12 @@ export function Opening() {
   if (beat === "later") return <Later you={you} name={name} done={() => act((g) => { setKeeper(g, { ...who, name }); g.pending.shift(); return true; })} />;
   return <Indoors beat={beat} go={setBeat} won={won} who={who} setWho={setWho} you={you} />;
 }
+
+type Tag = ReturnType<Kitchen["tags"]>[number];
+/** The three who go up there with you, as they stand in the room. */
+const FRIENDS = ["braneth", "solira", "kirel"] as const;
+/** Who is who, at their feet. */
+const Names = ({ of, who }: { of: Tag[]; who: string[] }) => <>{of.filter((x) => who.includes(x.name)).map((x) => <b key={x.name} className={`nametag ${x.name === "you" ? "you" : ""}`} style={{ left: `${x.x}%`, top: `${x.y}%` }}>{x.name === "you" ? t("opening.you") : x.name}</b>)}</>;
 
 interface Inside {
   beat: AtFarm;
@@ -60,12 +67,14 @@ interface Inside {
 function Indoors({ beat, go, won, who, setWho, you }: Inside) {
   const scene = useRef<Kitchen>(undefined);
   const [told, setTold] = useState(false);
+  const [tags, setTags] = useState<Tag[]>([]);
   // You are a shape by the fire until you answer.
-  const known = beat !== "night" && (beat !== "ask" || told);
+  const known = beat !== "night" && beat !== "friends" && (beat !== "ask" || told);
   useEffect(() => {
     const s = (scene.current = new Kitchen(VIEW[beat]));
     if (known) s.wear(you, beat !== "ask");
     stage.show(s);
+    setTags(s.tags());
     return () => { if (stage.is(s)) stage.show(undefined); };
   }, []);
   useEffect(() => scene.current?.show(VIEW[beat]), [beat]);
@@ -73,8 +82,11 @@ function Indoors({ beat, go, won, who, setWho, you }: Inside) {
   useEffect(() => { if (beat === "night") play("wind"); }, [beat]);
   const fight = () => { play("boom"); go("fight"); };
 
-  const next: Partial<Record<Beat, Beat>> = { night: "ask", after: "den" };
-  const on = () => { play("page"); go(next[beat]!); };
+  const next: Partial<Record<Beat, Beat>> = { night: "friends", friends: "ask", after: "den" };
+  // The same button stands there on the next page: a second press that was meant for this one must not turn that one as well.
+  const since = useRef(0);
+  useEffect(() => void (since.current = performance.now()), [beat]);
+  const on = () => { if (performance.now() - since.current < 450) return; play("page"); go(next[beat]!); };
   useKeys({ " ": on, Enter: on, ArrowRight: on }, !!next[beat]);
 
   if (beat === "ask" || beat === "mirror") {
@@ -107,13 +119,18 @@ function Indoors({ beat, go, won, who, setWho, you }: Inside) {
   }
   const text = t(`opening.${beat === "after" ? (won ? "held" : "broke") : beat}`);
   return (
-    <div className="vigil inside" role="dialog" aria-modal="true" aria-label={t("opening.title")} onClick={on}>
-      <div key={beat} className="prose telling-line" aria-live="polite">{text.split("\n\n").map((p) => <p key={p}>{p}</p>)}</div>
-      <div className="vigil-foot">
-        <span />
-        <Button sound={null} autoFocus onClick={(e) => { e.stopPropagation(); on(); }}>{t("story.next")}</Button>
+    <>
+      <Names of={tags} who={beat === "night" ? ["you"] : ["you", ...FRIENDS.map((k) => COMPANY[k].name)]} />
+      <div className="vigil inside" role="dialog" aria-modal="true" aria-label={t("opening.title")} onClick={on}>
+        <div key={beat} className="prose telling-line" aria-live="polite">{text.split("\n\n").map((p) => <p key={p}>{p}</p>)}
+          {beat === "friends" && <ul className="bonds-now">{FRIENDS.map((k) => <li key={k}><Portrait a={COMPANY[k]} size={4.4} /><div><b>{COMPANY[k].name}</b><span>{t(`opening.bond.${k}`)}</span></div></li>)}</ul>}
+        </div>
+        <div className="vigil-foot">
+          <span />
+          <Button sound={null} autoFocus onClick={(e) => { e.stopPropagation(); on(); }}>{t("story.next")}</Button>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
 
@@ -229,14 +246,16 @@ function InnRoom({ you }: { you: ReturnType<typeof makeKeeper> }) {
   return null;
 }
 function HomeRoom({ you }: { you: ReturnType<typeof makeKeeper> }) {
+  const [tags, setTags] = useState<Tag[]>([]);
   useEffect(() => {
     const s = new Kitchen("supper", true);
     s.wear(you, true);
     stage.show(s);
     fire(true);
+    setTags(s.tags());
     return () => { if (stage.is(s)) stage.show(undefined); };
   }, []);
-  return null;
+  return <Names of={tags} who={["you", COMPANY.aeris.name, COMPANY.kirel.name]} />;
 }
 /** The Vale under its lights, on the road down. */
 function Sky() {
