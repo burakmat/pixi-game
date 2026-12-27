@@ -105,7 +105,7 @@ export const rogues: Record<string, CastText> = {
     late: ["Bu gece ölemezsiniz, hancı. Kabalık sayarım.", "Sizde önce benim hakkım var. O sırasını beklesin."],
     battle: ["İyi akşamlar. Başlayalım mı?", "Müşterimin selamıyla.", "Anlaşmada bu yoktu."],
     fear: "Sylvar gecikmenin sebebini soracaklar, doğrusunu söyleyeceğim diye korkuyor.",
-    epilogue: "Sylvar bir meyve bahçesi aldı, nazik bir komşuymuş. Her kış ondan bir mektup geliyor, sağlığını soruyor. Mektup hep aynı mektup, yanında da hep bir elma.",
+    epilogue: "Sylvar bir meyve bahçesi aldı, nazik bir komşuymuş. Her kış eve bir mektubu geliyor, hancının sağlığını soruyor. Mektup hep aynı mektup, yanında da hep bir elma.",
     lost: "Sylvar'ın ceketinden çok düzgün bir elyazısıyla yazılmış bir kâğıt çıktı. Odana nerelerden girilebileceğinin listesiydi. Birer birer çizmişti üstlerini, sonuncusunu o hafta.",
   },
   norri: {

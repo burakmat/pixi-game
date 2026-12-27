@@ -196,7 +196,7 @@ export const EVENTS: Record<string, EventDef> = {
   bannerSecond: { at: "tavern", from: 13, opens: ["banners"], weight: 3, choices: [{ gold: 60, win: [{ k: "banner" }] }, { win: [{ k: "gold", n: 40 }] }] },
   cat: { at: "tavern", from: 2, choices: [
     { win: [{ k: "loyalty", who: "all", n: 6 }, { k: "flag", flag: "cat" }] },
-    { win: [] },
+    { win: [{ k: "embers", n: 1 }] },
   ] },
   // ---- On the road ----
   bridge: { at: "road", choices: [
@@ -342,7 +342,7 @@ export const EVENTS: Record<string, EventDef> = {
     { win: [{ k: "rep", n: 30 }, { k: "loyalty", who: "all", n: 10 }] },
     { win: [{ k: "gold", n: 220 }, { k: "loyalty", who: "all", n: -6 }] },
   ] },
-  kingsCrown: { at: "story", choices: [
+  kingsCrown: { at: "story", clues: ["kept"], choices: [
     { win: [{ k: "embers", n: 3 }, { k: "threat", n: -40, region: "barrows" }] },
     { win: [{ k: "item", rarity: "rare" }, { k: "corruption", who: "all", n: 12 }] },
   ] },
@@ -360,8 +360,8 @@ export const EVENTS: Record<string, EventDef> = {
   /** The guild has a name now, and a name is something to spend. */
   secondRank: { at: "story", speaker: "kirel", opens: ["tree"], choices: [{ win: [{ k: "rep", n: 6 }] }, { win: [{ k: "loyalty", who: "all", n: 4 }] }] },
   agentCaught: { at: "story", speaker: "kirel", choices: [{ gold: 60, win: [{ k: "loyalty", who: "all", n: 5 }] }, { win: [{ k: "loyalty", who: "all", n: -5 }] }] },
-  agentSpoiled: { at: "story", speaker: "kirel", choices: [{ win: [] }, { win: [{ k: "gold", n: 12 }] }] },
-  agentLooked: { at: "story", speaker: "kirel", choices: [{ win: [] }, { win: [{ k: "xp", who: "all", n: 8 }] }] },
+  agentSpoiled: { at: "story", speaker: "kirel", choices: [{ win: [{ k: "rep", n: 4 }] }, { win: [{ k: "gold", n: 12 }] }] },
+  agentLooked: { at: "story", speaker: "kirel", choices: [{ win: [{ k: "rep", n: 4 }] }, { win: [{ k: "xp", who: "all", n: 8 }] }] },
   oldWage: { at: "story", speaker: "kirel", choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "loyalty", who: "all", n: 5 }] }] },
   towerLog: { at: "story", icon: "tower", opens: ["room-tower"], clues: ["fire"], choices: [{ win: [{ k: "threat", n: -8, region: "wood" }] }, { win: [{ k: "loyalty", who: "all", n: 4 }] }] },
   // ---- One: what is wrong with the house ----
@@ -515,7 +515,7 @@ export const EVENTS: Record<string, EventDef> = {
   grandmother: { at: "story", icon: "charm", choices: [
     { gold: 70, win: [{ k: "loyalty", who: "all", n: 8 }] },
     { check: { stat: "cha", dc: 11 }, win: [{ k: "embers", n: 1 }, { k: "loyalty", who: "all", n: 4 }], lose: [{ k: "mood", id: "curse" }] },
-    { win: [{ k: "mood", id: "curse" }] },
+    { win: [{ k: "mood", id: "curse" }, { k: "loyalty", who: "all", n: 12 }] },
   ] },
   greatSmith: { at: "tavern", from: 10, needs: "here:mavren", speaker: "mavren", weight: 2, when: (g) => g.stash.filter((i) => i.rarity !== "legendary" && !i.named).length >= 3, choices: [
     { win: [{ k: "forge" }] },
@@ -533,7 +533,7 @@ export const EVENTS: Record<string, EventDef> = {
   talkBlood: { at: "tavern", hero: "any", two: true, from: 6, weight: 1.5, when: (g) => new Set(g.roster.map((a) => a.race)).size > 1, choices: [
     { check: { stat: "cha", dc: 10 }, win: [{ k: "bond", who: "all", n: 6 }], lose: [{ k: "mood", id: "quarrel" }] },
     { gold: 30, win: [{ k: "loyalty", who: "all", n: 3 }] },
-    { win: [{ k: "mood", id: "quarrel" }] },
+    { win: [{ k: "mood", id: "quarrel" }, { k: "gold", n: 40 }] },
   ] },
   // Things you say you will do.
   houseTalk: { at: "tavern", needs: "open:world", from: 7, to: 59, weight: 2, speaker: "aeris", when: (g) => room(g) >= 2, choices: [{ win: [{ k: "promise", id: "beds" }] }, { win: [{ k: "loyalty", who: "all", n: -4 }] }] },

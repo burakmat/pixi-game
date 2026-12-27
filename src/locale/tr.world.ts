@@ -70,7 +70,7 @@ export const world = {
       grukthak: "Kemikyiyen Gruk'thak'ın sonu", redLedger: "Kızıl Defter'i kapat", barrowKing: "Höyük Kralı uyusun", digger: "Diken Ormanı'nda kazan", lampwright: "Aziz Orrin'in altında", daykeeper: "Sayan kule",
       chosen: "Biri seni soruyor", oldBearer: "Vadi'nin dibi", lucan: "Ülkenin en iyi ikincisi", fourFaces: "Dördünüz dışarıda", choir: "Son kıta", her: "Onu eve getir",
     },
-    hollow: "{name}: ona ne oldu", reclaim: "Geri al: {region}", siege: "Uzun Gece",
+    hollow: "{name'e} ne oldu", reclaim: "Geri al: {region}", siege: "Uzun Gece",
     tale: "", owed: "{name'i} öldüren", raid: "Konağa geldiler", house: "Çiftliktekiler",
   },
   questKindText: {
@@ -111,6 +111,13 @@ export const world = {
     grief: ["O sandalye {dead'in}.", "Hâlâ {dead'e} de bardak koyuyorum.", "Bunu eskiden {dead} söylerdi.", "Sence {dead} dışarıda mı?"],
     late: ["Geceler uzuyor.", "Kaç gün kaldı?", "Geldiğinde kapıya kim bakacak?", "Ne gelirse gelsin, bir ateş vardı ya.", "Ekmeğimi bitirmeden karardı."],
     cat: ["Şu boz kedi içeri girdiğinde üstünde hiç kar yoktu.", "Kedi gözünü kuzey duvarından ayırmadı.", "Kedi uyumuyor. Kuzey duvarına bakıyor."],
+    shelf: ["Raftaki bardaklardan kimse içmiyor.", "O bardak kimindi, biliyorum. Bırak orada kalsın."],
+    boss: ["{boss} öldü. Ben yine de kapıya bakıyorum.", "{boss} öldü. Bugün yolda araba vardı."],
+    lost: ["{region} tarafından gelen giden yok.", "{region} tarafında teyzem var. Belki de vardı demem lazım."],
+    reclaimed: ["Bu sabah {region} tarafında duman vardı. Baca dumanı."],
+    sits: ["Merdiven penceresinden {name'in} ateşi görünüyor."],
+    named: ["{name} onu artık nasıl bırakıyor, baksana. İki eliyle."],
+    freed: ["{name} toprağın altında. Gidip baktım."],
   },
   news: {
     beacons: "Tepelerde {n} ateş yanıyor.", sits: "{name} tepede, ateşin başında kaldı.", grew: "Loncanın seçtiği: {node}.",

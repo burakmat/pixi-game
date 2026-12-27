@@ -58,7 +58,7 @@ const Elsewhere = () => (
 function Game() {
   const s = useStore();
   const g = s.game!;
-  const p = g.pending[0];
+  const p = s.hush ? undefined : g.pending[0];
   const fighting = !s.night && !s.result && p?.t === "battle" ? p.questId : undefined;
   const opening = p?.t === "opening";
   const page = opening ? -1 : !s.night && !s.result && p?.t === "chapter" ? p.n : undefined;

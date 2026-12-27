@@ -14,6 +14,8 @@ export interface CastDef {
   tale: { region: RegionId; enemies: string[] };
 }
 
+/** What nobody would go on saying once their own story is over, by its place among their barks. The late ones are counted on from the six. */
+export const SPENT: Record<string, number[]> = { tamsin: [0, 1, 2, 3, 6], edmund: [0, 2], ulric: [1], orsik: [4], joss: [3, 5], shautha: [5], halla: [1, 4], nimue: [1], sylvar: [7], vaelis: [6] };
 /** Who they are is in docs/story.md, what they say is in locale/cast. */
 export const CAST: Record<string, CastDef> = {
   // ---- warriors ----

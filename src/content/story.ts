@@ -77,11 +77,11 @@ export const OLD_CAPTAIN_DAY = 13;
 export const DOORS = ["bar", "board", "book", "question", "hall", "room-beds", "room-hearth", "room-bar", "room-forge", "room-yard", "room-shrine", "room-tower", "cleanse", "again", "delve", "banners", "company", "world", "tree", "agents", "lantern", "left"] as const;
 export type Door = (typeof DOORS)[number];
 
-export const CLUES = ["flee", "faces", "fire", "home", "song", "captain", "grave", "lamp", "days", "list", "word", "carried"] as const;
+export const CLUES = ["flee", "faces", "fire", "home", "kept", "song", "captain", "grave", "lamp", "days", "list", "word", "carried"] as const;
 /** The other page: who sent you there. Nobody asks you to answer it, and it opens when somebody first does the sum. */
 export const TRAIL = ["fee", "noon", "boys", "name", "lamps"] as const;
 export const ANSWERS = ["beast", "sorcerer", "dead", "faces", "alive", "god"] as const;
 /** Fewer than this and there is nothing to write but a guess. */
-export const CLUES_NEEDED = 9;
+export const CLUES_NEEDED = 10;
 export type Answer = (typeof ANSWERS)[number];
 export const RIGHT_ANSWER: Answer = "god";

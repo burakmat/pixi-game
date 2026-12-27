@@ -66,6 +66,8 @@ export interface Adventurer {
   stats: Stats;
   xp: number;
   points: number;
+  /** Where you put the last five of them. It is what they go on doing if they are left to it. */
+  way?: StatKey[];
   /** Where the points of this level went so far. No more than three may go to one thing. */
   put?: Partial<Stats>;
   skills: string[];

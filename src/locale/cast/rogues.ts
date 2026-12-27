@@ -105,7 +105,7 @@ export const rogues: Record<string, CastText> = {
     late: ["You may not die tonight, landlord. I should take it ill.", "I have a prior claim on you. It can wait its turn."],
     battle: ["Good evening. Shall we?", "With my client's regards.", "That was never agreed."],
     fear: "Sylvar is afraid that somebody will ask him to explain the delay, and that he will tell them the truth.",
-    epilogue: "Sylvar bought an orchard, and is said to be a courteous neighbour. Every winter you have a letter from him asking after your health. It is always the same letter, and there is always an apple with it.",
+    epilogue: "Sylvar bought an orchard, and is said to be a courteous neighbour. Every winter a letter comes to the house, asking after the landlord's health. It is always the same letter, and there is always an apple with it.",
     lost: "There was a paper in Sylvar's coat, in a very neat hand. It was a list of the ways into your room. He had crossed them out, one after another, and the last of them that week.",
   },
   norri: {

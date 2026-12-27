@@ -18,6 +18,8 @@ export interface State {
   focus?: string;
   /** What an event came to. It has already left game.pending, so the screen keeps it here. */
   result?: EventResult;
+  /** Whatever is waiting to be told waits a little longer: somebody is still speaking. */
+  hush?: boolean;
   night: boolean;
   dawn?: DayReport;
   /** What is said into the dark tonight, if anything is. */
@@ -170,6 +172,8 @@ export function concludeBattle(questId: string, b: Battle) {
 /** Scenes in which nobody would want a tune. */
 const HUSHED = new Set(["towerLog", "aerisSong", "whoFollows", "supperForTwo", "twelfth", "oneTable", "wishQuiet", "wishRaise", "wishLighten", "whatYouKilled", "lastVerse", "aerisAsks", "aerisFinds", "bringHerHome", "sheWalksHome", "lastEvening"]);
 
+/** Where she has the end of it. */
+const WHOLE = new Set(["lastVerse", "bringHerHome"]);
 /** And in these not even that. The hearth burns by itself. */
 const SILENT = new Set(["theGrave", "atTheDoor", "starsOut", "emptyPlace", "reckoning"]);
 
@@ -195,7 +199,7 @@ export function score(s: State) {
   if (s.night) return s.murmur ? music(undefined) : undefined;
   const scene = s.result?.event ?? (p?.t === "event" ? p.event : undefined);
   if (scene && SILENT.has(scene)) return music(undefined);
-  if (scene && HUSHED.has(scene)) return music("verse");
+  if (scene && HUSHED.has(scene)) return music(WHOLE.has(scene) ? "whole" : "verse");
   if (p?.t === "delve" || p?.t === "omen") return music("dark");
   music(g.seen.includes("theGrave") ? "tavernLate" : "tavern");
 }

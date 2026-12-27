@@ -3,7 +3,7 @@ import { EVENTS, type EventDef } from "../src/content/events";
 import { CLUES, CLUES_NEEDED, DOORS, OLD_CAPTAIN_DAY } from "../src/content/story";
 import { KITS, moreOf, MOVES, ORIGIN_KIT } from "../src/content/moves";
 import { at, dist, TILES, xOf } from "../src/rules/field";
-import { alive, autoTurn, bandage, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, plan, preview, reach, ready, recall, set, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, worth, type Battle } from "../src/rules/battle";
+import { alive, autoTurn, bandage, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, plan, preview, reach, ready, recall, set, settled, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, worth, type Battle } from "../src/rules/battle";
 import { ORIGINS, unpackFace } from "../src/pixel/face";
 import { anyKeeper, canSit, handOn, heirloom, firstNight, keeperOf, learnFrom, lessonOf, makeKeeper, mayGo, originOf, others, setKeeper } from "../src/rules/keeper";
 import { LEVEL_XP, KEEPER } from "../src/rules/people";
@@ -12,20 +12,20 @@ import { guess, promote, seek, staffCost } from "../src/rules/company";
 import { handing, handOver, please, powersCall, ringQuest, ringTeam, yourPlace } from "../src/rules/outside";
 import { chilled, cold, drawIn, lapse, nextDrawn, tended, wouldGo } from "../src/rules/drawn";
 import { turn } from "../src/rules/rooms";
-import { PRIZES } from "../src/content/powers";
+import { prizeFor } from "../src/content/powers";
 import { fame, heardOf } from "../src/rules/heard";
 import { PLEA_IDS, PLEA, pleaEvent, type PleaId } from "../src/content/pleas";
 import { petition } from "../src/rules/pleas";
 import { became } from "../src/rules/became";
 import { grown, withThem } from "../src/rules/passed";
 import { STAFF_IDS, TAPROOM } from "../src/content/staff";
-import { BEACONS, night, REP_LEVELS, TRAINING, TROPHY } from "../src/content/guild";
+import { BEACONS, monthOf, night, REP_LEVELS, TRAINING, TROPHY } from "../src/content/guild";
 import { agentBack, atFire, beacons, bright, callDown, DOWN, drill, grow, hillOf, hillsCall, kindle, mount, nightsOf, places, spy, stayBy, train, treePoints } from "../src/rules/lodge";
 import { promise, settle } from "../src/rules/promises";
 import { answer, isOpen, light } from "../src/rules/story";
 import { canEndDay, endDay, finishBattle, newGame, payroll, send, sitWith, threatPerDay } from "../src/rules/days";
 import { askCost, asks, castEvent, choiceOpen, opener, partyOf, resolveEvent } from "../src/rules/events";
-import { askingPrice, build, canTemper, cleanse, saleValue, shopPrice, dismiss, equip, hire, turnHollow, unequip } from "../src/rules/guild";
+import { askingPrice, build, canTemper, cleanse, saleValue, shopPrice, dismiss, equip, hire, spendPoint, tidy, turnHollow, unequip } from "../src/rules/guild";
 import { makeAdventurer, BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, ownMods, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
 import { bossQuest, boxOf, insideEmbers, makeItem, makeQuest, partyLimit, raiseHills, refillBoard, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
@@ -740,6 +740,25 @@ describe("battle", () => {
   });
 });
 
+describe("a fight that is won", () => {
+  it("is only called that when it is, and then goes the way it was said", () => {
+    let said = 0;
+    for (let seed = 1; seed < 40; seed++) {
+      const g = fresh(seed);
+      for (const a of g.roster) giveXp(a, LEVEL_XP[seed % 6]);
+      const b = startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1 + (seed % 5) }), g.roster));
+      const n = settled(b);
+      if (n === undefined) continue;
+      said++;
+      finish(b);
+      expect([b.over, b.spent, b.drunk, heroes(b).filter((u) => u.hp <= 0).length]).toEqual(["win", 0, 0, 0]);
+      expect(heroes(b).reduce((x, u) => x + (u.hp - bandage(u)) / u.maxHp, 0) / heroes(b).length).toBeCloseTo(n);
+    }
+    expect(said).toBeGreaterThan(3);
+    expect(said).toBeLessThan(39);
+  });
+});
+
 describe("what they carry", () => {
   const won = (kills = 0) => {
     const g = fresh();
@@ -1178,6 +1197,20 @@ describe("guild", () => {
   });
 });
 
+describe("letting them see to it", () => {
+  it("goes on with what they were last told to work on", () => {
+    const g = fresh();
+    const [a, b] = others(g);
+    for (const x of [a, b]) giveXp(x, LEVEL_XP[1]);
+    const to = STATS.filter((s) => knacksFor(a.cls, s))[0];
+    for (const s of [to, to, "con", "con", to] as const) expect(spendPoint(g, a.id, s)).toBe(true);
+    const was = { ...a.stats };
+    for (const x of [a, b]) giveXp(x, LEVEL_XP[2] - LEVEL_XP[1]);
+    expect(tidy(g)).toBe(true);
+    expect([a.stats[to] - was[to], a.stats.con - was.con, a.points, b.points]).toEqual([3, 2, 0, 0]);
+  });
+});
+
 describe("the rules of the house", () => {
   it("lets three of a level's five points go into one thing, and no more", () => {
     const g = fresh();
@@ -1610,7 +1643,8 @@ describe("the old party", () => {
     const [thing, face] = [makeItem(g, "rare"), g.candidates[0]];
     const before = [shopPrice(g, thing), -saleValue(g, thing), askingPrice(g, face)];
     for (const id of STAFF_IDS) while (staffCost(g, id) !== undefined) expect(promote(g, id)).toBe(true);
-    expect(STAFF_IDS.map((id) => g.staff[id])).toEqual([5, 5, 5, 5, 5]);
+    // Two of them can be the best at it, and which two is the question.
+    expect(STAFF_IDS.map((id) => g.staff[id])).toEqual([5, 5, 3, 3, 3]);
     [shopPrice(g, thing), -saleValue(g, thing), askingPrice(g, face)].forEach((n, i) => expect(n).toBeLessThan(before[i]));
   });
   it("sees strangers more clearly the better the scout is, and is never wrong about where the number is", () => {
@@ -1660,7 +1694,7 @@ describe("outside the door", () => {
     g.pending = [];
     endDay(g);
     expect(yourPlace(g)).toBe(1);
-    expect(g.report!.prize).toEqual({ place: 1, n: PRIZES[0] });
+    expect(g.report!.prize).toEqual({ place: 1, n: prizeFor(1, monthOf(g.day)) });
   });
   it("puts nobody in the ground in the ring, and moves the name from one house to the other", () => {
     for (let s = 1; s < 25; s++) {

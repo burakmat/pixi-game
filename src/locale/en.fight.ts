@@ -72,7 +72,7 @@ export const area: Record<string, string> = {
 };
 export const fightUi = {
   reach: "Reach {lo} to {hi}", close: "Up close", cd: "Every {n} rounds", once: "Once a fight", free: "Does not use their turn", key: "Key {key}", used: "Used", low: "Only once it is below half",
-  end: "End the round", undo: "Step back", auto: "Let them", autoTip: "They fight on their own, and well enough. Press again to take over.", skip: "Skip to the end", retreat: "Fall back", stay: "Stay after all",
+  end: "End the round", undo: "Take it back", auto: "Let them", autoTip: "They fight on their own, and well enough. They leave your embers alone, but not the bottles. Press again to take over.", skip: "Skip to the end", won: "Won. End it", wonTip: "They have it from here. Nobody goes down, nothing of yours is spent, and at the end of it they have {n}% of their health between them. The way home is another matter.", retreat: "Fall back", stay: "Stay after all",
   retreatTip: "They take one more round of blows, and then everyone still standing goes home. The job is lost.",
   tollTip: "Everyone gets away at once, except one. You will have to say who.", tollTitle: "Somebody has to be the last one on the road", tollText: "The rest will be over the hill before anybody is past them. Whoever you say will not be coming home.", tollNo: "Nobody. We stand", mark: "Only one of them has to fall: {name}", dark: "No star here. Stay in the light",
   mend: ["Mend", "Spend an ember: one of yours heals 40% and is rid of whatever ails them."], again: ["Again", "Spend an ember: someone who has had their turn gets another one."],
@@ -93,18 +93,18 @@ export const fightUi = {
   lastOfThese: "That is the last of these. There are more behind them.",
   flanked: "from two sides", with: "with {name}", who: "Whose turn?", where: "{move}: choose where", onSelf: "{move}: press the lit square", whoMend: "Who needs it?", whoAgain: "Who goes again?", whoDrink: "Who drinks it?", doneAll: "Everyone has had their turn", noTarget: "Nobody in reach",
   class: { warrior: "Nobody walks past a warrior.", mage: "A mage who has not moved hits 25% harder.", cleric: "Whoever stands beside a cleric mends a little every round.", rogue: "A rogue may walk again after striking, and a kill gives them their legs back." },
-  stillTurn: "{n} can still act. End?", begin: "To it",
+  stillTurn: "{n} can still act. End?", willFall: "{name} falls. End?", begin: "To it",
 };
 /** One at a time, the first time each of them matters. */
 export const coach: Record<string, string> = {
   walk: "Choose someone, then a blue tile. Everyone walks once and acts once a round, in any order you like.",
   strike: "Choose a move below, or click an enemy to walk up and strike. The number is exactly what it will do. Nothing here is left to luck.",
-  intent: "The red lines show whom they are after, and the red numbers what it will cost. They always tell the truth.",
+  intent: "The red lines show whom they are after, and the red numbers what it will cost. Point at a blue tile and they change, before you have taken a step.",
   dark: "Where there is no light, everyone of yours loses a little at the end of every round. Fires and lamps are light.",
   marked: "Red ground is where a heavy blow will land. Step off it. Or shove whoever is winding up, and it never comes.",
   great: "This one is for all of you at once. It strikes everyone of yours who is not standing in a ring when it lands, and there are never rings enough. Hurt it badly enough before that, the pale part of its bar, and it never comes. Or decide who can bear it.",
   bandage: "What is tied up out here holds until they are home. Half of it has to heal again there: the pale end of the bar. An ember or a bottle mends for good.",
-  steps: "You can hear somebody before you see them. They come in where the snow is moving, at the end of this round. Stand there, and it holds them back once, for the price of a blow. Or leave them something to step on.",
+  steps: "Footsteps. The number is how many rounds until somebody comes in there. Stand on it and you hold them back once, for the price of a blow. Or leave them something to step on.",
   left: "Somebody was here before you, and what they had with them is still lying there. Leave one of yours standing on it until the round is over, doing nothing else, and it is yours. It costs you what they would have done.",
   lantern: "Whoever cannot get to one of yours goes for the lantern. Three blows put it out, and your embers are in it. Get out of the way, or stand in it.",
   end: "Everyone has had their turn. End the round, and it goes the way it says.",
@@ -112,7 +112,7 @@ export const coach: Record<string, string> = {
   flank: "Two of yours beside the same enemy hit it 25% harder.",
   set: "Whoever has not taken a step this round strikes back at the first one to hit them up close. The brackets at their feet say who. Stand and pay for it, or step away and stay silent.",
   own: "A gold number is what they are about to do to each other. A heavy blow lands where it was aimed, whoever is standing there by then.",
-  ember: "Someone is going to fall. An ember can mend them, or give somebody a second turn.",
+  ember: "A skull is somebody who falls if you end the round now. Walk them away, stop whoever is after them, or spend an ember to mend them.",
 };
 export const mod: Record<string, string> = {
   str: "{n} Strength", dex: "{n} Dexterity", con: "{n} Constitution", int: "{n} Intellect", fai: "{n} Faith", cha: "{n} Charisma",
@@ -168,9 +168,9 @@ export const turn: Record<string, [string, string]> = {
 export const entry = {
   ask: "How do you go in?", shut: "Nobody here has {n} {stat} of their own.",
   walk: ["Walk in", "As you are. It costs nothing."],
-  quiet: ["{hero} goes round first", "The two at the back lose their first turn. {hero} starts behind them, alone and Marked."],
-  break: ["{hero} goes straight at them", "Their front goes back a step, and yours are Roused for a round. {hero} is Loud and Marked."],
+  quiet: ["{hero} goes round first", "The two at the back lose their first turn. {hero} starts behind them, alone, and takes 35% more in the first round."],
+  break: ["{hero} goes straight at them", "Their front goes back a step, and yours deal 30% more for a round. Everyone within four steps of {hero} comes for them, and they take 35% more."],
   read: ["{hero} reads the ground", "Two snares where they mean to step. Nobody of yours walks in the first round."],
   pray: ["{hero} prays first", "A ward on your two weakest. {hero} can neither walk nor strike in the first round."],
-  talk: ["{hero} talks to one of them", "One goes home: {foe}. The rest are Roused for two rounds."],
+  talk: ["{hero} talks to one of them", "One goes home: {foe}. The rest deal 30% more for two rounds."],
 };

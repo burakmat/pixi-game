@@ -170,7 +170,9 @@ function InTheYard({ g, r }: Told) {
 /** One paragraph at a time, with everybody's head back. */
 function Star({ g, r, id, n }: Told & { id: "starsOut" | "twelfth"; n: 1 | 12 }) {
   const parts = (raw(`events.${id}`) as Words).text.split("\n\n");
-  parts.push([parts.pop()!, ...echoes(g, id)].join("\n\n"));
+  // There is little room under a sky. What the others say has a page of its own, before the one with the choice.
+  const said = echoes(g, id).slice(-2);
+  if (said.length) parts.splice(-1, 0, said.join("\n\n"));
   const [at, setAt] = useState(r ? parts.length - 1 : 0);
   const scene = useVigil({ k: "star", n, hills: beacons(g) });
   useEffect(() => { scene.current?.fall(n); }, []);

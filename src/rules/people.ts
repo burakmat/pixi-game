@@ -252,12 +252,15 @@ export function newcomer(g: Game, opts: Wanted = {}): Adventurer {
   return Object.assign(a, { name: def.name, race: def.race, cast, look: -1 - Object.keys(CAST).indexOf(cast), traits: [...def.traits] });
 }
 
+const KNOWN = new Set(Object.values(CAST).map((c) => c.name.split(" ")[0]));
 export function makeAdventurer(g: Game, opts: Wanted = {}): Adventurer {
   const cls = opts.cls ?? pick(g, CLASSES);
   const race = opts.race ?? weighted(g, RACES, (r) => (r === "human" ? 5 : 2));
   const taken = new Set([...g.roster, ...g.candidates, ...g.hollows, ...g.fallen.map((f) => f.who), ...(g.passed ?? []).map((p) => p.who), ...(g.legacy ? [g.legacy.who] : [])].map((a) => a.name.split(" ")[0]));
-  const free = NAMES[race].filter((n) => !taken.has(n));
-  const first = pick(g, free.length ? free : NAMES[race]);
+  // Nobody has the name of somebody who has a past, and may still be on the road.
+  const names = NAMES[race].filter((n) => !KNOWN.has(n));
+  const free = names.filter((n) => !taken.has(n));
+  const first = pick(g, free.length ? free : names);
   const a: Adventurer = {
     id: `a${g.nextId++}`,
     name: first,

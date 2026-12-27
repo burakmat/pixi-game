@@ -120,11 +120,11 @@ export const BOSSES: Record<string, BossDef> = {
   lampwright: { region: "barrows", day: 28, level: 10, guard: ["cultist", "ghoul", "bandit"], after: "thirteenthLamp", legendary: "lastcandle", banner: "justice", gold: 620 },
   daykeeper: { region: "pass", day: 34, level: 12, guard: ["iceWolf", "raider", "frostWitch"], after: "dayCount", gold: 680 },
   chosen: { region: "road", day: 40, level: 14, guard: ["brute", "crossbow", "crossbow"], after: "candidate", legendary: "oathplate", banner: "oath", gold: 760 },
-  oldBearer: { region: "deep", day: 46, level: 15, guard: ["ghoul", "wraith", "hollow"], after: "oneWord", gold: 800 },
-  lucan: { region: "road", day: 53, level: 17, guard: ["brute", "crossbow"], after: "lucanKneels", legendary: "wolfmantle", gold: 900 },
+  oldBearer: { region: "deep", day: 46, level: 18, guard: ["ghoul", "wraith", "hollow"], after: "oneWord", gold: 800 },
+  lucan: { region: "road", day: 53, level: 20, guard: ["brute", "crossbow"], after: "lucanKneels", legendary: "wolfmantle", gold: 900 },
   fourFaces: { region: "wood", day: 58, level: 18, guard: [], after: "fourFacesAfter", legendary: "lonesoul", gold: 900 },
   choir: { region: "deep", day: 64, level: 20, guard: ["hollow", "cultist"], after: "lastVerse", gold: 950 },
-  her: { region: "wood", day: 70, level: 22, guard: ["hollow", "gazer"], after: "bringHerHome", gold: 950 },
+  her: { region: "wood", day: 70, level: 23, guard: ["hollow", "gazer"], after: "bringHerHome", gold: 950 },
 };
 /** What comes to the door on the last night. */
 export const LAST = "fear";

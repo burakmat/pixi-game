@@ -1,6 +1,7 @@
 import { MOVES, type Effect } from "../content/moves";
 import { became } from "../rules/became";
-import { cap, low, raw, t } from "../locale";
+import { SPENT } from "../content/cast";
+import { cap, list, low, raw, t } from "../locale";
 import { sheIsBack, sheIsOut } from "../rules/company";
 import { isRaised } from "../rules/story";
 import type { Adventurer, Game, Mods } from "../rules/types";
@@ -83,6 +84,14 @@ export const holds = (g: Game, when: string): boolean => when.split(" ").every((
   const [, who, end] = /^cast:(\w+)(?:\.(\d))?$/.exec(k) ?? [];
   return who ? g.roster.some((a) => a.cast === who && !a.questId && a.corruption < 100 && !isRaised(a)) && (!end || g.flags[`end:${who}`] === +end) : !!g.flags[k];
 });
+/** What somebody from the cast would say by themselves: like who they are, and, once their own story is over, half of the time like who they have become. */
+export function muses(a: Adventurer, late = false): string {
+  const from = late ? 6 : 0;
+  const after = a.ended && (raw(`after.${a.cast}`) as string[])[a.ended - 1];
+  const spent = a.ended ? SPENT[a.cast!] : undefined;
+  const lines = list(`cast.${a.cast}.${late ? "late" : "barks"}`).filter((_, i) => !spent?.includes(from + i));
+  return after && Math.random() < 0.5 ? after : lines[Math.floor(Math.random() * lines.length)];
+}
 /** What a scene adds for somebody who has done a certain thing before it. */
 export const echoes = (g: Game, id: string): string[] =>
   Object.entries((raw(`story.echo.${id}`) as Record<string, string> | undefined) ?? {}).filter(([k]) => holds(g, k)).map(([, line]) => line);

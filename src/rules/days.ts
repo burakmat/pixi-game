@@ -5,7 +5,7 @@ import { CAST, FIRST_CLERIC, FIRST_WARRIOR } from "../content/cast";
 import { EVENTS } from "../content/events";
 import { CHAPTER_DAYS, GRAND_MONTHS, OLD_CAPTAIN_DAY, RAID_DAYS } from "../content/story";
 import { BOSSES, LAST, LONG_NIGHT, REGIONS, REGION_IDS, ROOM_IDS } from "../content/world";
-import { bandage, certain, finish, heroes, startBattle, type Battle } from "./battle";
+import { bandage, certain, finish, heroes, settled as decided, startBattle, startLate, type Battle } from "./battle";
 import { castEvent, delveRoom, partyOf, rollEvent, worstRegion } from "./events";
 import { canWear, emberMax, hollowsStir, log, refreshShop, turnHollow } from "./guild";
 import { LANTERN } from "../content/lantern";
@@ -221,11 +221,14 @@ export function endDay(g: Game): boolean {
   // Everybody has a story of their own, and the house has some too. Left to themselves the people would talk every night.
   // When they get to the one the month was about, that is the evening, and nobody has anything to add to it.
   const big = g.day < LONG_NIGHT - 2 && g.active.some((q) => q.boss && g.day >= q.arrives!);
+  // A stair takes the whole evening by itself. Small things wait for the next one.
+  const full = big || g.active.some((q) => q.kind === "delve" && g.day >= q.arrives!);
+  const due = g.active.filter((q) => g.day >= q.arrives!).length;
   const evening = () => g.day >= (g.flags.house ?? 0) + 4 && !g.pending.length && !before.length && house(g);
-  const told = raided || (!big && (tellStory(g) || powersCall(g) || evening() || (before.length < 2 && confide(g))));
+  const told = raided || (!big && (tellStory(g) || (!full && ((before.length + due < 3 && powersCall(g)) || evening() || (before.length < 2 && confide(g))))));
   const tale = g.pending;
   g.pending = before;
-  travel(g, !told && !before.length && !big);
+  travel(g, !told && !before.length && !full);
   for (const key of Object.keys(g.flags)) {
     if (!key.startsWith("follow:") || g.flags[key] !== g.day) continue;
     delete g.flags[key];
@@ -235,7 +238,7 @@ export function endDay(g: Game): boolean {
   }
   if (!big) emptyPlace(g);
   g.pending.push(...tale);
-  if (g.day > 2 && !big && !g.pending.length && chance(g, 42)) house(g);
+  if (g.day > 2 && !full && !g.pending.length && chance(g, 42)) house(g);
 
   if (g.debt && g.debt.day <= g.day && ![...g.board, ...g.active].some((q) => q.owed) && !g.regions[g.debt.region].lost && g.day < LONG_NIGHT - 2) {
     g.board.unshift(owedQuest(g, g.debt));
@@ -244,11 +247,12 @@ export function endDay(g: Game): boolean {
   }
   refillBoard(g);
   if (g.day % 4 === 0) refreshCandidates(g);
-  const back = big ? undefined : agentBack(g);
+  // They can keep until a quieter morning.
+  const back = full || g.pending.length > 2 ? undefined : agentBack(g);
   if (back) {
     if (back.event === "agentCaught") please(g, "crown", -4);
-    // The first time he tells you how it was done. After that he only nods.
-    if (back.event !== "agentCaught" && g.seen.includes(back.event)) report.spied = back;
+    // The first time he tells you how it was done. After that he only nods, or shakes his head.
+    if (g.seen.includes(back.event)) report.spied = back;
     else {
       g.seen.push(back.event);
       g.pending.push({ t: "event", ...back });
@@ -264,7 +268,7 @@ function emptyPlace(g: Game) {
   delete g.flags.heir;
   if (g.pending.length > 1) return;
   const friend = (a: Adventurer) => others(g).filter((b) => !b.questId && bondOf(g, a.id, b.id) >= BOND_FRIEND).sort((x, y) => bondOf(g, a.id, y.id) - bondOf(g, a.id, x.id))[0];
-  // One a night. The first of them has been told already, over the grave.
+  // One a night.
   const f = g.fallen.filter((x) => x.cause === "battle" && x.who.cast && g.day - x.day <= 2 && !g.flags[`told:${x.who.id}`] && !g.pending.some((p) => p.t === "event" && p.hero === x.who.id)).sort((x, y) => (friend(y.who) ? 1 : 0) - (friend(x.who) ? 1 : 0))[0];
   if (!f) return;
   g.flags[`told:${f.who.id}`] = 1;
@@ -445,8 +449,13 @@ function settled(g: Game, q: Quest): boolean {
   const known = !q.own && plain(g, q, party);
   g.flags[`been:${q.region}`] = 1;
   if (!known) return false;
-  const b = finish(startBattle(alone(g, q, party)));
-  if (b.over !== "win" || heroes(b).some((u) => u.hp <= 0)) { q.late = true; return false; }
+  let b = finish(startBattle(alone(g, q, party)));
+  if (b.over !== "win" || heroes(b).some((u) => u.hp <= 0)) {
+    b = startLate(setupFor(g, q, party));
+    // You being there was all that it took.
+    if (decided(b) === undefined) { q.late = true; return false; }
+    finish(b);
+  }
   g.pending.unshift({ t: "battle", questId: q.id });
   finishBattle(g, q.id, b);
   const p = g.pending.shift();
@@ -743,7 +752,6 @@ function conclude(g: Game, q: Quest, r: Result) {
   const buried = dead.find((a) => g.fallen.some((f) => f.who.id === a.id && f.cause === "battle"));
   if (buried && !g.seen.includes("firstGrave")) {
     g.seen.push("firstGrave");
-    g.flags[`told:${buried.id}`] = 1;
     // It is not told in the same breath as somebody else's news. He digs, and it waits for the morning.
     if (g.pending.some((p, i) => i > 0 && p.t === "event" && EVENTS[p.event].at === "story")) g.flags["follow:firstGrave"] = g.day + 1;
     else g.pending.push({ t: "event", event: "firstGrave", hero: buried.id });

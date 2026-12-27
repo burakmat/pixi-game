@@ -5,7 +5,7 @@ import { act, set, useStore } from "../game/store";
 import { raw, t } from "../locale";
 import { COMPANY } from "../content/company";
 import { RANKS, STAFF_IDS } from "../content/staff";
-import { promote, rankOf, staffCost } from "../rules/company";
+import { crowded, promote, rankOf, staffCost } from "../rules/company";
 import { turn, turnCost } from "../rules/rooms";
 import { bannerSlots, build, buy, canTemper, hang, roomCost, shopPrice, temper, temperCost } from "../rules/guild";
 import { BRANCH_IDS, REP_LEVELS, TREE, TROPHY, type TrophyId } from "../content/guild";
@@ -96,7 +96,7 @@ function Friends({ g }: { g: Game }) {
                 <p>{does[n]}</p>
                 {cost !== undefined && <p className="next">{t("ui.next")} {does[n + 1]}</p>}
               </div>
-              {cost !== undefined ? <Button look="ember" sound={null} disabled={g.gold < cost} onClick={() => act((x) => promote(x, id)) && play("level")}>{t("staff.raise", { rank: rank[n + 1], n: cost })}<Icon kind="gold" size={1.1} /></Button> : <span className="done">{t("staff.top")}</span>}
+              {cost !== undefined ? <Button look="ember" sound={null} disabled={g.gold < cost} onClick={() => act((x) => promote(x, id)) && play("level")}>{t("staff.raise", { rank: rank[n + 1], n: cost })}<Icon kind="gold" size={1.1} /></Button> : <span className="done">{t(crowded(g, id) ? "staff.crowded" : "staff.top")}</span>}
             </li>
           );
         })}

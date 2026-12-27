@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { play } from "../audio/audio";
 import { lastNightAgain, mayAgain, toTitle, useStore } from "../game/store";
 import { raw, t } from "../locale";
+import { ORRIN } from "../content/cast";
 import { COMPANY } from "../content/company";
 import { STAFF_IDS } from "../content/staff";
 import { rankOf } from "../rules/company";
@@ -13,6 +14,7 @@ import { useVigil } from "./Tale";
 import { pastGuilds } from "../rules/save";
 import { Grave } from "../scenes/reveal";
 import { stage } from "../scenes/stage";
+import { became } from "../rules/became";
 import { cameBack } from "../rules/pleas";
 import { becameOf, echoes } from "./say";
 import { Button, first, Portrait, useKeys } from "./ui";
@@ -25,20 +27,26 @@ const fate = (g: Game, a: Adventurer, alive: boolean, i = 0) => {
   if (g.over!.reason === "ruin" && g.roster.includes(a)) return (raw("story.fate.left") as string[])[i % 6];
   if (g.hollows.some((h) => h.id === a.id)) return t("story.fate.walks");
   if (a.cast) return t(`cast.${a.cast}.${alive ? "epilogue" : "lost"}`);
+  if (alive && a.look === ORRIN) return t("story.fate.orrin");
   return t(alive ? "story.fate.lived" : "story.fate.died");
 };
 
 /** And what of it was your doing. Of a night that was lost there is nobody left to tell that about the living. */
 function Fate({ g, a, alive, dead, i }: { g: Game; a: Adventurer; alive: boolean; dead?: boolean; i?: number }) {
   const made = isKeeper(a) ? (g.over!.win ? t(`became.house.${originOf(g)}`) : "") : dead || g.over!.win ? becameOf(g, a, !dead) : "";
-  const own = !!a.cast || isKeeper(a) || g.over!.reason === "ruin" || g.hollows.some((h) => h.id === a.id);
+  // How their own story went, in their words, where there is room for it. Of one of the four nobody remembers anything.
+  const how = alive && a.cast && a.ended && g.over!.win && g.over!.ending !== "risen" && became(g, a, true).length < 2 ? (raw(`after.${a.cast}`) as string[])[a.ended - 1] : undefined;
+  const own = !!a.cast || a.look === ORRIN || isKeeper(a) || g.over!.reason === "ruin" || g.hollows.some((h) => h.id === a.id);
   return (
     <li className={dead ? "dead" : undefined}>
       <Portrait a={a} turned={!!dead && g.hollows.some((h) => h.id === a.id)} size={5} />
-      <div><b>{a.name}</b>{(own || !made) && <p className="prose">{fate(g, a, alive, i)}</p>}{made && <p className={`prose ${own ? "made" : ""}`}>{made}</p>}</div>
+      <div><b>{a.name}</b>{(own || !made) && <p className="prose">{fate(g, a, alive, i)}</p>}{made && <p className={`prose ${own ? "made" : ""}`}>{made}</p>}{how && <p className="prose made">"{how}"</p>}</div>
     </li>
   );
 }
+
+/** So that the arrows turn it as well as the wheel. */
+const hold = (e: HTMLElement | null) => e?.focus();
 
 /** The Vale again, as the last night left it. Then the people, one by one. */
 export function End() {
@@ -77,7 +85,7 @@ export function End() {
   );
   return (
     <div className="vigil aftermath" role="dialog" aria-modal="true" aria-label={t("story.epilogue")}>
-      <div className="letter scroll" tabIndex={0} key={page}>
+      <div className="letter scroll" tabIndex={0} key={page} ref={hold}>
         <h2>{page === "after" ? t("story.epilogue") : t("ui.tab.chronicle")}</h2>
         {page === "chronicle" ? <Chronicle g={g} /> : (
           <ul className="fates">

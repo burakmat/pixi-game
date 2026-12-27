@@ -70,7 +70,7 @@ export const warriors: Record<string, CastText> = {
     battle: ["Soft ground. Good.", "In you go.", "I will see to you after."],
     fear: "Torga is afraid that she will be the last again, and that nobody will be left who can dig.",
     epilogue: "Torga went back to Dunmere and mended the graveyard wall. There are nine houses there again, on the dry side, and smoke from most of them. She has shown them where not to put the well.",
-    lost: "The earth was like iron, and nobody at the guild had ever dug in frost. It took them two days, with her spade. They made sure to get the corners square.",
+    lost: "It was done with her own spade. Somebody went back at the end, to get the corners square.",
   },
   krusk: {
     story: "\"I ran with Gruk'thak,\" says Krusk, before you have asked him anything. \"I say it first. Then you do not hear it from somebody else.\" He has scrubbed the warband's paint off his arms, and some of the skin has gone with it. The place he has picked is the furthest in the room from the fire.",
@@ -141,7 +141,7 @@ export const warriors: Record<string, CastText> = {
     late: ["I should like to be in front, if nobody minds.", "If I step back, would you be so good as to shout?"],
     battle: ["Good day. I must insist.", "Still here. Do look.", "I did not run. I was here."],
     fear: "Edmund is afraid that somebody will shout for Edmund, and that he will run before he has remembered who that is.",
-    epilogue: "There is a bench at the crossroads below Vane Hall, and a lantern. After dark a man in well-fitting armour will walk you as far as the next village, and apologise for the state of the road. He gives his name as Piers.",
+    epilogue: "There is a bench at the crossroads below Vane Hall, and a lantern. After dark a man in well-fitting armour will walk you as far as the next village, and apologise for the state of the road. He still has to think for a moment before he gives his name.",
     lost: "He had not moved his feet. The guild wrote to Vane Hall to say that Edmund was dead, and how well he had stood. The answer was courteous and short. It thanked them, and asked which son they meant.",
   },
   vaelis: {

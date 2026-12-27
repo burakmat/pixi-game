@@ -11,7 +11,7 @@ import { rankOf } from "./company";
 import { openDeep, openStill } from "./kit";
 import { log } from "./log";
 import { standsBy } from "./outside";
-import { autoSpend, cleanest, hireCost, isKeeper, openPath, openSkillTier, raise } from "./people";
+import { autoSpend, cleanest, hireCost, isKeeper, openPath, openSkillTier, POINTS_PER_LEVEL, raise } from "./people";
 import { hollowQuest, makeItem, priceOf, SCARCE, sellPrice } from "./quests";
 import { third } from "./rooms";
 import { chance } from "./rng";
@@ -128,7 +128,9 @@ export function temper(g: Game, uid: string): boolean {
 
 export function spendPoint(g: Game, id: string, stat: StatKey): boolean {
   const a = find(g, id);
-  return !!a && raise(a, stat);
+  if (!a || !raise(a, stat)) return false;
+  a.way = [...(a.way ?? []), stat].slice(-POINTS_PER_LEVEL);
+  return true;
 }
 export function learn(g: Game, id: string, skill: string): boolean {
   const a = find(g, id);
@@ -168,11 +170,16 @@ const better = (a: Adventurer, i: Item): Slot | undefined => {
 };
 /** Whether there is anything lying about that somebody could be using. */
 export const untidy = (g: Game) => g.roster.some((a) => a.points > 0 || g.stash.some((i) => better(a, i)));
-/** They see to themselves: every point where their trade needs it, and the best of what is in the chest. */
+/** As you last did it for them, if you have ever given them a whole level by hand. What their calling does not live by is only ever reached like that. */
+function goOn(a: Adventurer) {
+  if (a.way?.length === POINTS_PER_LEVEL) while (a.points > 0 && raise(a, a.way[(POINTS_PER_LEVEL - (a.points % POINTS_PER_LEVEL)) % POINTS_PER_LEVEL]));
+  autoSpend(a);
+}
+/** They see to themselves: every point where their trade needs it, or where you last told them, and the best of what is in the chest. */
 export function tidy(g: Game): boolean {
   if (!untidy(g)) return false;
   const all = [...g.roster].sort((a, b) => b.xp - a.xp);
-  for (const a of all) autoSpend(a);
+  for (const a of all) goOn(a);
   // What one of them puts down, somebody else picks up.
   for (let n = 0; n < 4; n++) for (const a of all) for (const i of [...g.stash].sort((x, y) => priceOf(y) - priceOf(x))) {
     const slot = better(a, i);

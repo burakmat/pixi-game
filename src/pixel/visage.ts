@@ -156,7 +156,7 @@ function marks(d: Pen, on: (c: Rgb | number, ...pts: P[]) => void) {
     if (l.race === "elf") on(ink, [near - 1, cy + 4], [near - 1, cy + 5], [near - 1, cy + 6], [near - 1, cy + 8], [far, cy + 4], [far, cy + 5], [far, cy + 7]);
     else for (let i = 0; i < 3; i++) on(ink, [near - 4 + i * 2, nose], [near - 4 + i * 2, nose + 1], [near - 4 + i * 2, nose + 2]);
   }
-  if (l.mark === 6 && !l.fem && l.who !== "krusk") {
+  if (l.mark === 6 && (l.eye || (!l.fem && l.who !== "krusk"))) {
     const patch: Rgb = [34, 24, 32];
     for (let y = -3; y <= 3; y++) for (let x = -4 + Math.abs(y) / 2; x <= 4 - Math.abs(y) / 2; x++) on(y === 3 ? [70, 50, 52] : patch, [near + x, cy + y]);
     for (let x = -Math.round(w); x <= w; x++) on(patch, [cx + x, cy - 4 - Math.round((x - (near - cx)) * 0.22)]);

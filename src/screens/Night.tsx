@@ -26,7 +26,7 @@ export function murmur(g: Game): string | undefined {
   if (LONG_NIGHT - g.day < 18) add("late", 4);
   if (g.seen.includes("whatYouKilled")) add("known", 4);
   else if (flame(g)) add("flame", 3);
-  const mine = g.roster.filter((a) => a.cast && !a.questId);
+  const mine = g.roster.filter((a) => a.cast && !a.ended && !a.questId);
   if (mine.length) lines.push({ text: t(`cast.${pick(mine).cast}.fear`), w: 6 });
   let roll = Math.random() * lines.reduce((s, l) => s + l.w, 0);
   return lines.find((l) => (roll -= l.w) < 0)?.text;

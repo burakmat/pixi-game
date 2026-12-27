@@ -252,7 +252,7 @@ function unitFromHollow(h: Adventurer, level: number, id: number, watched = fals
   const u = unitFromAdventurer({ ...h, wounds: 0 }, partyMods(h, [h], { hung: [], bonds: {} }), id, 1);
   u.hp = u.maxHp = Math.round(u.maxHp * (as === "rival" || as === "face" ? 2.4 + lvl * 0.22 : as === "shade" ? 1 : kin ? 0.9 + lvl * 0.03 : 1.5 + lvl * 0.07));
   // They have one action a turn where yours have two, so each has to count for more.
-  if (as === "rival" || as === "face") u.atk = Math.round(u.atk * (watched ? 1.9 : 2.2));
+  if (as === "rival" || as === "face") u.atk = Math.round(u.atk * (as === "face" ? 3.3 : watched ? 1.9 : 2.2));
   u.boss = !kin;
   u.faction = as === "rival" || as === "sworn" ? "human" : "dark";
   u.phases = kin ? [] : HOLLOW_PHASES;
@@ -1833,6 +1833,22 @@ export function finish(b: Battle, careful = false, keep = 0, heedless = false): 
     endTurn(b);
   }
   return b;
+}
+/** Nothing is left to decide: they win it on their own from here, nobody goes down and nothing of yours is spent, and it would be the same in fights like it. The share of their health they would have at the end of it. The first of these is what `finish` then does. */
+export function settled(b: Battle): number | undefined {
+  // What was left there is still a question.
+  if (b.over || b.flame !== undefined || (b.left && !b.left.got && b.left.till >= b.round)) return undefined;
+  const up = heroes(b).filter((u) => u.hp > 0).map((u) => u.id);
+  let left: number | undefined;
+  for (let i = 0; i < 4; i++) {
+    const c = structuredClone(b);
+    c.rng += i * 7919;
+    // Somebody who falls and is got up again has fallen.
+    while (!c.over) if ([...autoTurn(c), ...endTurn(c)].some((e) => e.k === "down" && up.includes(e.id))) return undefined;
+    if (c.over !== "win" || (c.out && !b.out)) return undefined;
+    left ??= heroes(c).reduce((n, u) => n + Math.max(0, u.hp - bandage(u)) / u.maxHp, 0) / heroes(c).length;
+  }
+  return left;
 }
 /** The same fight, from the last moment at which nobody is lost yet. */
 export function startLate(s: BattleSetup): Battle {

@@ -203,6 +203,8 @@ export function resolveEvent(g: Game, index: number): EventResult | undefined {
     if (!c.win.some((e) => e.k === "redeem")) result.hero = p.hero = who.id;
   }
   const effects = result.win ? c.win : (c.lose ?? []);
+  // Somebody may remember which it was: "did:ledgerBook.1". Read by `story.echo` in the locale.
+  g.flags[`did:${p.event}.${index + 1}`] = g.day;
   if (p.t === "event") g.pending.shift();
   // Whatever they asked of you, it is on them from now on, wherever they go with it.
   const plea = pleaOf(p.event);

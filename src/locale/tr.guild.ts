@@ -24,10 +24,10 @@ export const way = {
   home: ["Eve getirir", "Düşen orada bırakılmaz. Dörtte bir az altın: ağır ne varsa atarlar."],
   on: ["Durmaz", "Üçte bir fazla altın. Herkes daha kötü hâlde döner."],
   alone: ["Önden yürür", "Arada bir fazladan bir şey çıkar. Kimse kimseye ısınmaz."],
-  unknown: "{name'in} başa geçtiğini daha görmedin.",
+  unknown: "{name'in} başa geçtiğini daha görmedin. Hepsinin eve nasıl döneceği ona bağlı.",
 };
 export const led = {
-  home: { win: "{name} iş biter bitmez hepsini geri çevirmiş. Herkes burada. Altının bir kısmı değil.", loss: "{name} kimseyi bırakmamış. Bütün gece sürmüş." },
+  home: { win: "{name} iş biter bitmez hepsini geri çevirmiş. Herkes burada. Altının bir kısmı orada kalmış.", loss: "{name} kimseyi bırakmamış. Bütün gece sürmüş." },
   on: { win: "{name} iş bitince durmamış. Hepsi topallıyor, kese ağır.", loss: "{name} devam demiş, sonra bir daha demiş." },
   alone: { found: "{name} öbür kapıdan girmiş, elinde kimsenin sormadığı bir şeyle.", quiet: "{name} bütün yol yüz adım önden yürümüş. Konuşan olmamış." },
 };
@@ -44,7 +44,7 @@ export const ui = {
   standingTip: ["Senin için dışarı çıkmaz, %15 de fazla ister.", "Konuşulandan %15 fazla ister.", "Ne konuşulduysa ona çalışır.", "Konuşulandan %10 az ister."],
   enough: "Her seviyenin beş puanından en çok üçü tek bir şeye gidebilir.",
   yard: "Avlu", yardPlaces: "{n} yer boş", yardFull: "Seviye atlayana kadar avluda öğreneceği bir şey kalmadı.", yardTip: "Evde geçen her {nights} gece için +{n}. Talim yapan ayrıca daha çok öğrenir. Yaralıyken ve yoldayken olmaz.",
-  short: { str: "Güç", dex: "Çev", con: "Day", int: "Akl", fai: "İnç", cha: "Kar" },
+  short: { str: "Güç", dex: "Çev", con: "Day", int: "Akl", fai: "İnç", cha: "Krz" },
   month: "{n}. ay", monthDay: "6 gecenin {n}. gecesi",
   potionTip: "Braneth'in şişeleri. Dövüşte biri, canının %{n} kadarını geri verir, kimse sırasını kaybetmez. Dört günde bir tane yapar, rafta üç tanelik yer var.",
   drilled: "{who}: +{n} {stat}, avludan.",
@@ -52,7 +52,7 @@ export const ui = {
   stained: "{who'in} eline karanlık bulaşmış, oysa evden hiç çıkmadı.",
   kirelPays: "İşe al. Parası ödendi",
   loyalTip: "Sıfırda toplanıp gider. Zafer, seninle geçen akşamlar ve iyi bir tezgâh artırır. Boş geçen geceler eksiltir.",
-  restless: "{n} gecedir evde", lantern: "Fener kimde?", tidy: "Kendileri halletsin", tidyTip: "Herkes işine ne lazımsa ona çalışır, sandıktaki en iyisini alır. Yetenekleri ve yolları yine sen seçersin.", sellRest: "Mavren kimsenin takmayacağı {count} parçayı satsın, {n}", orrin: "Bir ay olsun diye büyütmüşler. Her sabah battaniyesini dört köşe katlıyor, kime geri vereceğini soruyor.",
+  restless: "{n} gecedir evde", lantern: "Önden kim gidecek?", tidy: "Kendileri halletsin", tidyTip: "Herkes en son neye çalıştırdıysan ona, yoksa işine ne lazımsa ona çalışır, sandıktaki en iyisini alır. Yetenekleri ve yolları yine sen seçersin.", sellRest: "Mavren kimsenin takmayacağı {count} parçayı satsın, {n}", orrin: "Bir ay olsun diye büyütmüşler. Her sabah battaniyesini dört köşe katlıyor, kime geri vereceğini soruyor.",
   taintTip: "Her 10 karanlık, en iyi olduğu şeye 2 ekler, Dayanıklılığından 1 alır. Bir şey yapılmazsa günde bir artar. 40'tan sonra bazen dosta vurur, 50'den sonra Aziz Orrin bunu hoş görmez. 100 olunca karanlığa yürür, başka bir şey olup döner.",
 };
 export const outcome = {
@@ -67,7 +67,7 @@ export const beacons = {
   ask: "Ateş tutunca gidenlerden biri başında kalabilir.",
   sitTitle: "Başında biri kalmalı",
   sitText: "Ateş tuttu. Kendi hâline bırakılırsa yıl bitmeden köz olur. Başında kalan artık başka yere gitmez, son gece kapıda da olmaz. Bunun için yevmiye almaz. Yatağı onundur.",
-  warms: "Burada biri oturduğu sürece {region} tarafına gidenlerden soğuk hiçbir şey almaz.", warm: "Başında biri oturan ateş hangi diyardaysa, oraya gidenlerden soğuk hiçbir şey almaz.", road: "Seninkilerden biri orada, bir ateşin başında. Yolu artık soğuk değil.",
+  warms: "Burada biri oturduğu sürece {region} tarafına gidenlere soğuk dokunmaz.", warm: "Başında biri oturan ateş hangi diyardaysa, oraya gidenlere soğuk dokunmaz.", road: "Seninkilerden biri orada, bir ateşin başında. Yolu artık soğuk değil.",
   more: "+%{n}", left: "Hâlâ bir yere gidebilecek {n} kişisiniz.", nobody: "Kimse kalmasın. Hepsi lazım",
   worth: "Ateşler son gece ne gelecekse onu %{n} zayıflatıyor.", worthTip: "Bir ateş, başında oturanın seviyesi kadar eder. Başında kimse yoksa 3. seviye sayılır.",
   call: "Aşağı çağır", callSure: "Emin misin? Bir daha kimse çıkmaz", callTip: "Yarına evde olur. Ateş kendi hâline kalır, bir daha başına kimse çıkmaz.",
@@ -80,7 +80,7 @@ export const guildEvents: Record<string, Scene> = {
   theBoard: { title: "Yapılacak iş", text: "Kirel duvardaki tahtaya tebeşirle tek bir satır yazıyor. Harfleri ufacık. \"Bataklık, buradan bir günlük yol,\" diyor. \"Vadi'den goblinler inmiş. Yol açık kalsın diye köy para veriyor.\" Satıra üç kere vuruyor. \"Ne kadar uzak. Ne kadar zor. Kaç para. Önce bunlara bakarsın, sonra kimin ayakta olduğuna. Ben yalnızca işi bulurum.\"\n\nBacağına bakıyor. \"Ateşin başında otur istersen,\" diyor. \"İndiğimiz gece Solira bizim ateşte yolu görmüş, yolda yürüyenleri. Seni yatağa taşıyınca silinmiş.\"", c: [
     ["İçine bak", "İçinde bir yol var, yolda yürüyen insanlar, ufacık. Ne kadar sıcak diye elini uzatıyorsun, içlerinden biri durup yukarı bakıyor. \"Biri düşecek gibi olursa,\" diyor Kirel, \"işte onu yap.\""],
     ["Tebeşiri al", "Eline en son ne zaman tebeşir verdiler, hatırlamıyorsun. Kirel yer açmak için tahtadan çekiliyor. Gözünü elinden ayırmıyor, başka bir şey yazacakmışsın gibi."]] },
-  kirelBook: { title: "Onları yaz", text: "Kirel önüne bir defter koyuyor. Çizgilerini kendisi çekmiş. \"Herkes buraya yazılır,\" diyor. \"Neyi iyi yaptığı. Dışarıda bir şey öğrenince bundan sonra neye çalışacağını sen söylersin. Biz bunun için varız.\" Sayfayı çeviriyor. \"Bir de bizi seviyorlar mı. Seven daha azına razı olur. Sevmeyen dışarı çıkmaz olur, bir sabah da bir bardak fazla gelir.\"\n\nDefterin arkası kendiliğinden açılmış. Orada küçük harflerle yazılmış bir soru var.\n\nNeyi öldürdük?", c: [
+  kirelBook: { title: "Onları yaz", text: "Kirel önüne bir defter koyuyor. Çizgilerini kendisi çekmiş. \"Herkes buraya yazılır,\" diyor. \"Neyi iyi yaptığı. Dışarıda bir şey öğrenince bundan sonra neye çalışacağını sen söylersin. Biz bunun için varız.\" Sayfayı çeviriyor. \"Bir de bizi seviyorlar mı. Seven daha azına razı olur. Sevmeyen dışarı çıkmaz olur, bir sabah da bakarsın masada bir bardak sahipsiz kalmış.\"\n\nDefterin arkası kendiliğinden açılmış. Orada küçük harflerle yazılmış bir soru var.\n\nNeyi öldürdük?", c: [
     ["\"Bu senin yazın.\"", "\"Uyuyamıyorum,\" diyor Kirel. \"Türküde dişleri var. İçeriye tek başına girdin, bana bir kere olsun dişleri vardı demedin.\" Mutfaktan Aeris ekmeğin ucunu isteyen var mı diye soruyor. Kirel defteri kapatıyor."],
     ["Kalemi al", "Epey bir süre sayfanın üstünde tutuyorsun. Sonra yazıyorsun: küçüktü. Üstünü çiziyorsun, altına yazıyorsun: kendi biçimi yoktu, bizimkini aldı. Kirel ikisini de tersinden okuyor, devamını bekliyor gibi."]] },
   secondRank: { title: "Çıkmayan mürekkep", text: "Kirel duvara yeni bir kâğıt getirmiş. Islanmasın diye koynunda taşımış, biraz bükülmüş. \"Bizi listeye almışlar,\" diyor. \"Asıl mürekkeple. Artık loncayız, bir evde oturan birkaç kişi değil.\" Masaya üç şey koyuyor: bir nal, bir kaşık, bir de boyalı tahta parçası. \"Öyleyse bir şeyi iyi yapalım. Her şeyi değil. Her şeyi iyi yapmak isteyen evler gördüm.\"\n\nNalı elinde çeviriyor. \"Lucan Verros çoktan okumuştur. Başkaları kim ölmüş diye okur, o bu listeyi okur. Bence gelip sana bakacak.\"", c: [
@@ -192,7 +192,7 @@ export const became = {
   alone: ["Yaşayan {other} olacaktı. {name} neden öyle olmadığını kimseye sormadı.", "İkisi de döner denmişti. {name} bunun lafını açmadı."],
   both: ["İlk kar düşünce {name} ile {other} aynı masada oluyor. Geliyorum diye yazan hiç olmadı.", "{name'i} sorana {other'in} kapısını gösteriyorlar.", "{name} ile {other} yan yana iki ev tuttu. Birinin ocağı hiç yanmadı."],
   left: "{name'in} bir yanına kimse oturmuyor. Oturan da anlayıp kalkıyor.",
-  fire: "{Hill}: o gece orada oturdu, önünden geçtiğini gördü, ateşe odun attı.",
+  fire: ["{Hill}: o gece orada oturdu, önünden geçtiğini gördü, ateşe odun attı.", "{Hill}: orada öyle bir ateş yaktı ki gelen yoldan çıkıp uzağından dolandı.", "{Hill}: sabah oradan indi, dirseklerine kadar is içinde, başka kim ayakta diye sordu."],
   raised: "Bir kere kalktı. Orada yatmak nasıldı, bunu hiç anlatamadı.",
   unsettled: "{name'in} o kış kapatmak istediği bir hesap vardı. Yanında giden olmadı.",
   handed: "Dövüşte başka kimsenin yapmadığı bir şey yapıyor. Kim öğretti diye sorulunca {name} düşünmek zorunda kalıyor.",
@@ -220,6 +220,7 @@ export const became = {
     beside0: "Geriye {other} kaldı. Öyle konuşulmuştu.",
     beside1: "İkisi de döner denmişti.",
     home1: "{name'in} eşyasını koyacak çanta yoktu. Yakılmıştı.",
+    unsettled: "{name'in} o kış kapatmak istediği bir hesap vardı. Hâlâ dışarıda, açık duruyor.",
   },
   walks: {
     cold0: "{name} içinde kalsın istemişti. Sen de söz vermiştin.",

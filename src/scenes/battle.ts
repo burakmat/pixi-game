@@ -49,7 +49,7 @@ const topOf = (p: Px) => {
 };
 
 /** One of yours going down, a boss turning, somebody's one great move: never hurried past. */
-const weighty = (e: BattleEvent, b: Battle) => ["phase", "despair", "awaken", "lost", "given", "save", "rise", "over", "leaderless", "winds"].includes(e.k) || (e.k === "spawn" && e.why === "faces") || (e.k === "down" && unit(b, e.id).side === 0) || (e.k === "use" && (!!MOVES[e.move].once || unit(b, e.id).boss));
+const weighty = (e: BattleEvent, b: Battle) => ["phase", "despair", "awaken", "lost", "given", "save", "rise", "leaderless", "winds"].includes(e.k) || (e.k === "spawn" && e.why === "faces") || (e.k === "down" && unit(b, e.id).side === 0) || (e.k === "use" && (!!MOVES[e.move].once || unit(b, e.id).boss));
 /** Someone on the board. It shows what has been played so far, which may be a little behind the rules. */
 class Body {
   readonly root = new Container();
@@ -1393,6 +1393,8 @@ export class BattleScene implements Scene {
     while (this.queue.length && this.busyFor <= 0 && guard++ < 40) {
       const { e, b } = this.queue.shift()!;
       this.grave = weighty(e, b);
+      // What was hurried was the enemy's turn. How it ended is seen, unless it is pressed again.
+      if (e.k === "over") this.hurried = false;
       this.busyFor = this.show(e, b);
       // They do not wait for each other to arrive.
       const next = this.queue[0]?.e;

@@ -1,4 +1,4 @@
-import { FAVOR, POWER_IDS, POWERS, PRIZE_EVERY, PRIZES, RING, RIVAL_IDS, RIVALS, type PowerId, type RivalId, gainOn } from "../content/powers";
+import { FAVOR, POWER_IDS, POWERS, PRIZE_EVERY, prizeFor, RING, RIVAL_IDS, RIVALS, type PowerId, type RivalId, gainOn } from "../content/powers";
 import { monthOf } from "../content/guild";
 import { LONG_NIGHT } from "../content/world";
 import { grown, takeIn, withThem } from "./passed";
@@ -45,7 +45,7 @@ export function rivalsWork(g: Game, report: DayReport) {
   for (const id of RIVAL_IDS) g.rivals[id] += gainOn(id, g.day) * (0.5 + next(g));
   if (g.day % PRIZE_EVERY || !isOpen(g, "world") || g.day >= LONG_NIGHT) return;
   const place = yourPlace(g);
-  const n = PRIZES[place - 1];
+  const n = prizeFor(place, monthOf(g.day));
   g.gold += n;
   report.prize = { place, n };
   log(g, "prize", { place });

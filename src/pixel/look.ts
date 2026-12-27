@@ -14,6 +14,8 @@ export interface Look {
   garb: [Ramp, Ramp, Ramp];
   hairStyle: number;
   beard: number;
+  /** One of them is gone, and it was here that they lost it. */
+  eye?: boolean;
   brow: number;
   eyes: string;
   mark: number;
@@ -33,7 +35,7 @@ export const pronouns = (a?: { cast?: string }) =>
 const CAST_IDS = Object.keys(CAST);
 
 /** The cast are drawn as they were written, the keeper as they were chosen. Strangers come out of their seed. */
-export function lookOf(a: { look: number; race: RaceId; cls: ClassId }): Look {
+export function lookOf(a: { look: number; race: RaceId; cls: ClassId; traits?: string[] }): Look {
   const friend = companyOf(a.look);
   if (friend) {
     const { skin, hair, ...f } = COMPANY[friend].face;
@@ -54,6 +56,6 @@ export function lookOf(a: { look: number; race: RaceId; cls: ClassId }): Look {
   const [hairStyle, beard, brow, eyes, mark] = known?.slice(4) ?? [take(6), fem ? 0 : a.race === "dwarf" ? 1 + take(3) : a.race === "elf" ? 0 : take(4), take(3), take(EYES.length), take(7)];
   return {
     race: a.race, cls: a.cls, skin: ramp(skins[skin % skins.length]), hair: ramp(hairs[hair % hairs.length], 0.4), garb: garbs[garb % garbs.length].map((c) => ramp(c, 0.45)) as Look["garb"], fem: !!fem,
-    hairStyle, beard, brow, eyes: EYES[eyes % EYES.length], mark, who, origin: keeper?.origin, cut: take(4), hat: take(3),
+    hairStyle, beard, brow, eyes: EYES[eyes % EYES.length], mark: a.traits?.includes("oneEye") ? 6 : mark, eye: a.traits?.includes("oneEye"), who, origin: keeper?.origin, cut: take(4), hat: take(3),
   };
 }
