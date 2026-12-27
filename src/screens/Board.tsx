@@ -19,6 +19,7 @@ import { bondOf, BOND_FRIEND, isKeeper, levelOf, maxHp, paired } from "../rules/
 import { heardOf } from "../rules/heard";
 import { grown, withThem } from "../rules/passed";
 import { cameBack } from "../rules/pleas";
+import { pairsOf } from "../rules/pairs";
 import { suits } from "../rules/suits";
 import { waysIn } from "../rules/entry";
 import { ENTRY, ENTRY_KINDS } from "../content/entries";
@@ -211,6 +212,8 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
     if (!people.length || !ENTRY_KINDS.includes(q.kind)) return [];
     return waysIn(startBattle(setupFor(g, q, people)), q, people, still(g, "listen") ? LISTEN : 0).filter((w) => w.open);
   }, [g, q, party.join()]);
+  // What some of them begin and others end.
+  const between = pairsOf(people);
   // Nobody has met the great ones before. Only when it looks bad is there anything to say about it.
   const danger = chance === undefined ? undefined : q.boss && chance >= 0.72 ? "unknown" : chance >= 0.93 ? "sure" : chance >= 0.72 ? "good" : chance >= 0.42 ? "even" : chance >= 0.15 ? "bad" : "doom";
   const late = !canSend(g, q);
@@ -276,6 +279,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
       </div>
       {people.some(hurt) && <p className="warn">{t("ui.spent", { name: people.filter(hurt).map((a) => first(a.name)).join(", ") })}</p>}
       {!people.length && <p className="hint">{t("ui.pickParty", { n: partyLimit(g, q) })} <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></p>}
+      {q.kind !== "delve" && between.length > 0 && <p className="hint"><Icon kind="m:again" size={1.2} />{" "}{t("ends.board")} {between.map(({ k, a, b }) => t(`ends.${k}.who`, { a: first(a.name), b: first(b.name) })).join(". ")}.</p>}
       {ways.map((w) => <p key={w.k} className="hint"><Icon kind={ENTRY[w.k].icon} size={1.2} />{" "}{t("ui.suits.way", { way: t(`entry.${w.k}.0`, { hero: first(w.who.name), foe: "" }) })}</p>)}
       {danger && !news && <p className={`danger d-${danger}`}><b>{t(`danger.${danger}`)}</b></p>}
       {news && <button type="button" className={`danger own ${own ? "on" : ""} ${news === "won" ? "d-even" : ""}`} aria-pressed={own} onClick={() => { play("click"); setOwn(!own); }}><b>{t(own ? "ui.own.1" : "ui.own.0")}</b><span>{t(own ? "ui.owned.1" : news === "won" ? "ui.risky" : "ui.owned.0")}</span></button>}

@@ -412,6 +412,7 @@ em.hot { background: var(--ember); color: #35110a; }
 .skills button { padding: .3rem .5rem .4rem; background: #c8a86c70; text-align: center; }
 .skills .has { background: var(--oxblood); color: #fff0dc; }
 .skills .passed { opacity: .4; text-decoration: line-through; }
+.skills .turnable { opacity: .8; text-decoration: none; cursor: pointer; box-shadow: inset 0 -.14rem #8a4a20; }
 .skills .open button { background: var(--ember); animation: beat 2.4s infinite; cursor: pointer; }
 .skills .shut { opacity: .62; }
 .bonds { display: flex; flex-wrap: wrap; gap: .5rem; }
@@ -679,6 +680,7 @@ kbd { font: 700 .92rem/1.5rem var(--ui); min-width: 1.5rem; padding: 0 .35rem; t
 .chip.find { color: #ffe6a0; font-size: 1.05rem; line-height: 1.3rem; } .chip.find.mine { color: #2a1c08; background: #e8c468; box-shadow: 0 0 0 .12rem #6a4a14; }
 .chip.amiss { color: #2a1c08; background: #e8c468; box-shadow: 0 0 0 .12rem #6a4a14; }
 .chip .own { font-style: normal; display: inline-flex; align-items: center; margin-left: .25rem; padding: 0 .25rem; color: #2a1c08; background: #e8c468; } .chip.means:has(.own), .chip.amiss:has(.own) { opacity: 1; padding-right: 0; }
+.chip .ripe { display: inline-flex; margin: 0 .2rem 0 -.3rem; padding: .1rem .15rem; background: #5a4a20; } .chip .ripe.mine { background: #e8c468; } .chip:has(.ripe) { opacity: 1; }
 .chip.dealt small { font-size: .8em; margin: 0 .15rem; }
 .chip.idle { color: #b8a8d8; }
 .chip.hurt { color: #ff8068; background: none; box-shadow: none; text-shadow: 0 0 .3rem #000, .1rem .1rem #000, -.08rem -.08rem #000; font-size: 1.5rem; }

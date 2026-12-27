@@ -259,7 +259,7 @@ const WORN = 1.05;
 export const dimmed = (g: Game, level: number = BEACONS.alone) => (glow(g) + level - BEACONS.alone) * BEACONS.weakens * 100;
 
 /** How much more there is of whatever comes on the last night than of its kind anywhere else. */
-const LONG = 1.2;
+const LONG = 1.23;
 
 export const DIFFICULTY = {
   gentle: { tougher: 0.89, death: 18, gold: 1.15 },

@@ -15,7 +15,9 @@ import { bannerPx, icon } from "../pixel/icons";
 import { portrait } from "../pixel/portrait";
 import type { Px } from "../pixel/px";
 import { set } from "../game/store";
+import { END, ENDS } from "../content/ends";
 import { MASTER_LEVEL, PATH, type PathId } from "../content/paths";
+import { enderOf } from "../rules/pairs";
 import { kitOf } from "../rules/kit";
 import { addMods, derive, isKeeper, itemMods, levelOf, maxHp, ownMods } from "../rules/people";
 import type { Adventurer, Item, StatKey } from "../rules/types";
@@ -166,14 +168,15 @@ export const Trait = ({ k }: { k: string }) => (
 /** With somebody to give it to, also what it would come to for them: the more of it they have, the less another one does. */
 export const SkillText = ({ k, a }: { k: string; a?: Adventurer }) => {
   const [now, then] = a ? [derive(a), derive(a, addMods({ ...ownMods(a) }, SKILLS[k]))] : [];
-  return <><b>{t(`skill.${k}`)}</b><Lines of={modLines(SKILLS[k])} />{now && then && (["armor", "dodge"] as const).filter((x) => SKILLS[k][x]).map((x) => <small key={x}>{t("ui.forThem", { what: t(`fightUi.${x}`, { n: `${now[x]}` }), n: then[x] })}</small>)}</>;
+  const left = (["burn", "poison", "slow"] as const).find((s) => SKILLS[k][s]);
+  return <><b>{t(`skill.${k}`)}</b><Lines of={modLines(SKILLS[k])} />{left && <small>{t("ends.then", { path: t(`path.${enderOf(left)}.0`) })}</small>}{now && then && (["armor", "dodge"] as const).filter((x) => SKILLS[k][x]).map((x) => <small key={x}>{t("ui.forThem", { what: t(`fightUi.${x}`, { n: `${now[x]}` }), n: then[x] })}</small>)}</>;
 };
 /** What more of it would be good for, for somebody who does not live by it. */
 export const KnackText = ({ a, stat }: { a: Adventurer; stat: StatKey }) => {
   const own = knacksFor(a.cls, stat);
   return own ? <>{KNACK_AT.map((n, i) => <span key={n} className={`knack ${a.stats[stat] >= n ? "on" : ""}`}><b>{t(`knack.${stat}.${i}.0`)}</b><small>{t("ui.knackAt", { n })}</small><em>{t(`knack.${stat}.${i}.1`)}</em><Lines of={modLines(own[i])} /></span>)}<small>{t("ui.knackNow", { n: a.stats[stat] })}</small></> : null;
 };
-export const PathText = ({ k, atk }: { k: PathId; atk: number }) => <><b>{t(`path.${k}.0`)}</b><small>{t(`path.${k}.1`)}</small><MoveText k={PATH[k].move} atk={atk} /><Lines of={modLines(PATH[k].mods)} /><small>{t("ui.master", { n: MASTER_LEVEL, what: modLines(PATH[k].master).join(". ") })}</small></>;
+export const PathText = ({ k, atk }: { k: PathId; atk: number }) => <><b>{t(`path.${k}.0`)}</b><small>{t(`path.${k}.1`)}</small><MoveText k={PATH[k].move} atk={atk} />{ENDS[k] && <><span className="line ends">{t(`ends.${ENDS[k].k}.what`, { n: Math.round(END.spare * 100) })}</span><small>{t("ends.once")}</small></>}<Lines of={modLines(PATH[k].mods)} /><small>{t("ui.master", { n: MASTER_LEVEL, what: modLines(PATH[k].master).join(". ") })}</small></>;
 export const BannerText = ({ k }: { k: string }) => <><b>{t(`banner.${k}`)}</b><small>{t(`bannerWhen.${BANNERS[k].cond}`)}</small><Lines of={modLines(BANNERS[k].mods)} /></>;
 export const MoveText = ({ k, atk, extra }: { k: string; atk: number; extra?: string }) => <span className="move-text"><b>{moveName(k)}</b>{moveTurn(k) && <em>{moveTurn(k)![0]}. {moveTurn(k)![1]}</em>}<span className="line">{moveDoes(k, atk)}</span><small>{[...moveFacts(k), extra].filter(Boolean).join(". ")}</small></span>;
 /** How somebody fights, move by move. */

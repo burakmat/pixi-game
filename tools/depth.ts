@@ -1,9 +1,9 @@
 /**
- * Is there anything to think about? The same fights, out of real games, played by four people of four kinds:
+ * Is there anything to think about? The same fights, out of real games, played by five people of five kinds:
  *   plain    walks up to whoever is nearest and hits them with the first button;
  *   buttons  presses whatever does the most damage, wherever it leaves them standing;
- *   auto     what the A key does, embers and bottles and all;
- *   dry      the same without them, and without a look at what is lying about;
+ *   button   what "Let them" does;
+ *   auto     the same with embers and bottles, and a look at what is lying about;
  *   thinker  tries every step, move and target, in any order, looks at what the round would come to, and takes the best.
  * If plain does as well as thinker, there is no game here. `npx vite-node tools/depth.ts -- 6` (games to take fights from)
  */
@@ -159,7 +159,9 @@ function thinker(b: Battle, seen: (u: Unit, a: Act, e: BattleEvent[]) => void) {
   }
 }
 
-const PLAYERS = { plain, buttons, dry: (b: Battle, _seen: unknown, count: (e: BattleEvent[]) => void) => count(autoTurn(b, false)), auto: (b: Battle, _seen: unknown, count: (e: BattleEvent[]) => void) => count(autoTurn(b, true, 1)), thinker };
+const PLAYERS = { plain, buttons, button: (b: Battle, _seen: unknown, count: (e: BattleEvent[]) => void) => count(autoTurn(b, false)), auto: (b: Battle, _seen: unknown, count: (e: BattleEvent[]) => void) => count(autoTurn(b, true, 1)), thinker };
+/** `HARD=1.4`: the same fights against stronger ones, where there is more to be seen. */
+const HARD = +(process.env.HARD ?? 1);
 const MOST = +(process.env.MOST ?? 80);
 const KIND = process.env.KIND;
 const every = samples().filter((s) => !KIND || s.kind === KIND);
@@ -191,7 +193,7 @@ if (process.env.PAIRS) {
   process.exit();
 }
 const all = every.filter((_, i) => every.length <= MOST || Math.floor((i * MOST) / every.length) !== Math.floor(((i - 1) * MOST) / every.length));
-const line = (name: string, r: { win: number; left: number; down: number; rounds: number; wicks?: number; got?: boolean; soft?: number }[]) => { const a = (f: (x: (typeof r)[number]) => number) => r.reduce((s, x) => s + f(x), 0) / Math.max(1, r.length); const lit = r.filter((x) => x.wicks !== undefined); const lay = r.filter((x) => x.got !== undefined); return `${name.padEnd(9)} won ${`${Math.round(a((x) => x.win) * 100)}%`.padStart(4)}  health left ${`${Math.round(a((x) => x.left) * 100)}%`.padStart(4)}  of it bandage ${Math.round(a((x) => x.soft ?? 0) * 100)}%  down ${a((x) => x.down).toFixed(2)}  rounds ${a((x) => x.rounds).toFixed(1)}${lit.length ? `  lantern out ${Math.round((lit.filter((x) => !x.wicks).length / lit.length) * 100)}%, wicks lost ${(lit.reduce((n, x) => n + 3 - x.wicks!, 0) / lit.length).toFixed(1)}` : ""}${lay.length ? `  taken ${Math.round((lay.filter((x) => x.got).length / lay.length) * 100)}%` : ""}`; };
+const line = (name: string, r: { win: number; left: number; down: number; rounds: number; wicks?: number; got?: boolean; soft?: number }[]) => { const a = (f: (x: (typeof r)[number]) => number) => r.reduce((s, x) => s + f(x), 0) / Math.max(1, r.length); const lit = r.filter((x) => x.wicks !== undefined); const lay = r.filter((x) => x.got !== undefined); return `${name.padEnd(9)} won ${`${Math.round(a((x) => x.win) * 100)}%`.padStart(4)}  health left ${`${Math.round(a((x) => x.left) * 100)}%`.padStart(4)}  of it bandage ${Math.round(a((x) => x.soft ?? 0) * 100)}%  down ${a((x) => x.down).toFixed(2)}  nobody down ${`${Math.round(a((x) => +!x.down) * 100)}%`.padStart(4)}  rounds ${a((x) => x.rounds).toFixed(1)}${lit.length ? `  lantern out ${Math.round((lit.filter((x) => !x.wicks).length / lit.length) * 100)}%, wicks lost ${(lit.reduce((n, x) => n + 3 - x.wicks!, 0) / lit.length).toFixed(1)}` : ""}${lay.length ? `  taken ${Math.round((lay.filter((x) => x.got).length / lay.length) * 100)}%` : ""}`; };
 console.log(`${all.length} fights`);
 for (const name of Object.keys(PLAYERS) as (keyof typeof PLAYERS)[]) {
   if (ONLY && !ONLY.includes(name)) continue;
@@ -199,9 +201,10 @@ for (const name of Object.keys(PLAYERS) as (keyof typeof PLAYERS)[]) {
   const moves = new Map<string, number>();
   const cause = new Map<string, number>();
   const great = { begun: 0, stopped: 0, late: 0, landed: 0 };
+  const ended = new Map<string, number>();
   const res = all.map(({ setup, day, kind, late }) => {
-    const b = (late ? startLate : startBattle)(structuredClone(setup));
-    const count = (e: BattleEvent[]) => { for (const x of e) if (x.k === "winds") great.begun++; else if (x.k === "broken") great[x.late ? "late" : "stopped"]++; else if (x.k === "use" && MOVES[x.move].area === "rest") great.landed++; else if (x.k === "hit" && unit(b, x.to).side === 1) { const c = x.cause === "blow" && x.from !== undefined && unit(b, x.from).side === 1 ? "each other" : x.cause; cause.set(c, (cause.get(c) ?? 0) + x.n / unit(b, x.to).maxHp); } };
+    const b = (late ? startLate : startBattle)({ ...structuredClone(setup), tougher: (setup.tougher ?? 1) * HARD });
+    const count = (e: BattleEvent[]) => { for (const x of e) if (x.k === "winds") great.begun++; else if (x.k === "ended") ended.set(x.how, (ended.get(x.how) ?? 0) + 1); else if (x.k === "broken") great[x.late ? "late" : "stopped"]++; else if (x.k === "use" && MOVES[x.move].area === "rest") great.landed++; else if (x.k === "hit" && unit(b, x.to).side === 1) { const c = x.cause === "blow" && x.from !== undefined && unit(b, x.from).side === 1 ? "each other" : x.cause; cause.set(c, (cause.get(c) ?? 0) + x.n / unit(b, x.to).maxHp); } };
     const seen = (_u: Unit, a: Act, e: BattleEvent[]) => { if (a.id) moves.set(a.id.split("~")[0], (moves.get(a.id.split("~")[0]) ?? 0) + 1); count(e); };
     for (let i = 0; i < 40 && !b.over; i++) {
       PLAYERS[name](b, seen, count);
@@ -217,6 +220,7 @@ for (const name of Object.keys(PLAYERS) as (keyof typeof PLAYERS)[]) {
   }
   const sum = [...cause.values()].reduce((x, y) => x + y, 0);
   console.log("    what hurt them:", [...cause].sort((x, y) => y[1] - x[1]).map(([k, n]) => `${k} ${Math.round((n / sum) * 100)}%`).join(", "));
+  if (ended.size) console.log("    ended for each other:", [...ended].map(([k, n]) => `${k} ${(n / all.length).toFixed(2)}`).join(", "), "a fight");
   if (great.begun) console.log("    great blows:", JSON.stringify(great));
   if (moves.size) { const m = [...moves.values()].reduce((x, y) => x + y, 0); console.log("    pressed:", [...moves].sort((x, y) => y[1] - x[1]).slice(0, 16).map(([k, n]) => `${k} ${Math.round((n / m) * 100)}%`).join(", ")); }
 }

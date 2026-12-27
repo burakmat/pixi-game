@@ -1,4 +1,5 @@
 import { BANNERS, ITEMS } from "../content/items";
+import { PATHS } from "../content/paths";
 import { SKILL_TREE } from "../content/people";
 import { ROOMS } from "../content/world";
 import { AGENT, NODE, REP_LEVELS } from "../content/guild";
@@ -8,10 +9,10 @@ import { gave, keptBy } from "./pleas";
 import { guildLevel, has } from "./lodge";
 import { SCOUT, TEACHER, TRADER } from "../content/staff";
 import { rankOf } from "./company";
-import { openDeep, openStill } from "./kit";
+import { openDeep, openStill, turnsOf } from "./kit";
 import { log } from "./log";
 import { standsBy } from "./outside";
-import { autoSpend, cleanest, hireCost, isKeeper, openPath, openSkillTier, POINTS_PER_LEVEL, raise } from "./people";
+import { autoSpend, cleanest, hireCost, isKeeper, levelOf, maxHp, openPath, openSkillTier, POINTS_PER_LEVEL, raise } from "./people";
 import { hollowQuest, makeItem, priceOf, SCARCE, sellPrice } from "./quests";
 import { third } from "./rooms";
 import { chance } from "./rng";
@@ -151,6 +152,34 @@ export function deepen(g: Game, id: string, move: string): boolean {
   const a = find(g, id);
   if (!a || !openDeep(a)?.includes(move)) return false;
   (a.deep ??= []).push(move);
+  return true;
+}
+/** From here on there is nothing new to take, and what was taken can be tried the other way: one thing a night in the whole house, for nothing. */
+export const TURN_LEVEL = 10;
+/** Which of their choices that would be, and what it would put in its place. */
+function otherWay(a: Adventurer, to: string): { what: string; put(): void } | undefined {
+  const skill = SKILL_TREE[a.cls].findIndex((two, i) => a.skills[i] && a.skills[i] !== to && two.includes(to));
+  if (skill >= 0) return { what: `skill${skill}`, put: () => { a.skills[skill] = to; } };
+  const path = a.path && a.path !== to && PATHS[a.cls].find((p) => p === to);
+  if (path) return { what: "path", put: () => { a.path = path; } };
+  const deep = (a.deep ?? []).findIndex((d, i) => d !== to && turnsOf(a, i).includes(to));
+  return deep >= 0 ? { what: `deep${deep}`, put: () => { a.deep![deep] = to; } } : undefined;
+}
+/** Whoever did it tonight. The same choice can still be turned back until morning. */
+export const turnedTonight = (g: Pick<Game, "roster" | "day">) => g.roster.find((a) => a.turned?.day === g.day);
+export function mayTurn(g: Game, a: Adventurer, to: string): boolean {
+  const way = levelOf(a) >= TURN_LEVEL && !a.questId ? otherWay(a, to) : undefined;
+  const done = turnedTonight(g);
+  return !!way && (!done || (done === a && a.turned!.what === way.what));
+}
+export function turnRound(g: Game, id: string, to: string): boolean {
+  const a = find(g, id);
+  if (!a || !mayTurn(g, a, to)) return false;
+  const way = otherWay(a, to)!;
+  way.put();
+  a.turned = { what: way.what, day: g.day };
+  // Some of it was health they do not have any more.
+  a.wounds = Math.min(a.wounds, maxHp(a) - 1);
   return true;
 }
 export function remember(g: Game, k: KeepId): boolean {

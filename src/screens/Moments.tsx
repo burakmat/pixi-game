@@ -9,7 +9,8 @@ import { act, set, useStore } from "../game/store";
 import { amid, fill, low, raw, t } from "../locale";
 import { keeperOf, others } from "../rules/keeper";
 import { delveDeeper, delveLeave } from "../rules/days";
-import { takeSpoil } from "../rules/guild";
+import { cold, freezes } from "../rules/drawn";
+import { takeSpoil, TURN_LEVEL } from "../rules/guild";
 import { atFire, beacons, seenTo, stayBy } from "../rules/lodge";
 import { undecided } from "../rules/kit";
 import { levelOf } from "../rules/people";
@@ -327,7 +328,7 @@ function Outcome({ g }: { g: Game }) {
   return (
     <div className="veil">
       <section className={`letter outcome ${o.win ? "won" : "lost"} ${o.grade ?? ""}`} role="dialog" aria-modal="true" aria-label={title}>
-        <h2>{o.grade ? <Tip content={t(`outcome.${o.grade}Why`)}><span tabIndex={0}>{title}</span></Tip> : title}</h2>
+        <h2>{o.grade ? <Tip content={`${t(`outcome.${o.grade}Why`)}${o.grade === "great" && cold(g.day) && freezes(o) ? ` ${t("outcome.greatCold")}` : ""}`}><span tabIndex={0}>{title}</span></Tip> : title}</h2>
         <p className="meta">{questName(g, o)}</p>
         {o.win && (o.kind === "hunt" || o.kind === "delve") && <p className="prose">{t(`jobs.${o.kind === "delve" ? "delve" : o.region}.${o.title}.1`)}</p>}
         {o.win && o.kind === "hill" && <p className="prose">{t(`hills.${o.region}.${o.title}.2`)}</p>}
@@ -358,7 +359,7 @@ function Outcome({ g }: { g: Game }) {
                 <span><b>{x.name}</b><small>{x.stayed ? t("outcome.stayed") : x.died ? t("outcome.died") : state === "down" ? t("outcome.down") : state === "hurt" ? t("outcome.hurt", { n: x.wounds }) : t("outcome.fine")}</small></span>
                 <small>{x.dealt > 0 && <>{t("outcome.dealt", { n: x.dealt })}<br /></>}{x.healed > 0 && t("outcome.healed", { n: x.healed })}</small>
                 {x.corruption > 0 && !x.died && <Tip content={t("ui.taintTip")}><small className="cold" tabIndex={0}>{t("outcome.corrupt", { n: x.corruption })}</small></Tip>}
-                {x.levels > 0 && a && <em>{t(undecided(a) ? "outcome.levelPick" : "outcome.level", { n: levelOf(a) })}</em>}
+                {x.levels > 0 && a && <em>{t(undecided(a) ? "outcome.levelPick" : levelOf(a) >= TURN_LEVEL && levelOf(a) - x.levels < TURN_LEVEL ? "outcome.levelTurn" : "outcome.level", { n: levelOf(a) })}</em>}
               </li>
             );
           })}

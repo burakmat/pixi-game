@@ -3,7 +3,7 @@ import { EVENTS, type EventDef } from "../src/content/events";
 import { CLUES, CLUES_NEEDED, DOORS, OLD_CAPTAIN_DAY } from "../src/content/story";
 import { KITS, moreOf, MOVES, ORIGIN_KIT } from "../src/content/moves";
 import { at, dist, TILES, xOf } from "../src/rules/field";
-import { alive, autoTurn, bandage, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, plan, preview, reach, ready, recall, set, settled, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, worth, type Battle } from "../src/rules/battle";
+import { afflict, alive, autoTurn, bandage, begun, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, odds, ordersLeft, plan, preview, reach, ready, recall, set, settled, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, worth, type Battle } from "../src/rules/battle";
 import { ORIGINS, unpackFace } from "../src/pixel/face";
 import { anyKeeper, canSit, handOn, heirloom, firstNight, keeperOf, learnFrom, lessonOf, makeKeeper, mayGo, originOf, others, setKeeper } from "../src/rules/keeper";
 import { LEVEL_XP, KEEPER } from "../src/rules/people";
@@ -29,7 +29,10 @@ import { askingPrice, build, canTemper, cleanse, saleValue, shopPrice, dismiss, 
 import { makeAdventurer, BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, ownMods, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
 import { bossQuest, boxOf, insideEmbers, makeItem, makeQuest, partyLimit, raiseHills, refillBoard, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
-import { deepen, remember } from "../src/rules/guild";
+import { deepen, learn, remember, takePath, turnRound, TURN_LEVEL } from "../src/rules/guild";
+import { ENDS, type EndId } from "../src/content/ends";
+import { pairsOf } from "../src/rules/pairs";
+import type { PathId } from "../src/content/paths";
 import { KEEPS } from "../src/content/keeper";
 import { growing, kitOf, openDeep, openStill, turnsOf } from "../src/rules/kit";
 import { DEEP_LEVELS, PLAIN } from "../src/content/deep";
@@ -82,6 +85,86 @@ describe("one of them leads", () => {
   it("and until then they all go for whoever it goes for", () => {
     const b = led("hunt");
     expect(new Set(alive(b, 1).filter((u) => u.intent && !u.intent.tiles).map((u) => u.intent!.to)).size).toBe(1);
+  });
+});
+describe("what one begins and another ends", () => {
+  /** Two of yours beside one of theirs, with another of theirs behind it. The second of yours went the way that ends it. */
+  const two = (path: PathId, id: string, by = 0) => {
+    const g = fresh();
+    const b = startBattle({ ...setupFor(g, makeQuest(g, "marsh", "hunt", { level: 9, title: 0, enemies: ["brute", "brute"] }), g.roster), lantern: undefined });
+    b.tiles.forEach((t) => Object.assign(t, { k: "open", trap: undefined, fire: undefined }));
+    const [one, u, ...rest] = heroes(b);
+    const [v, w] = alive(b, 1);
+    for (const x of rest) { x.hp = 0; x.tile = -1; }
+    [one.tile, u.tile, v.tile, w.tile] = [at(3, 2), at(4, 3), at(4, 2), at(5, 2)];
+    Object.assign(u, { path, kit: ["strike"], acted: false, sworn: [], mods: {} });
+    const s = ENDS[path]!.of[0];
+    v.st[s] = 2;
+    v.whose = { [s]: by ? u.id : one.id };
+    plan(b);
+    return { b, one, u, v, w, s, out: preview(b, u.id, id, v.tile), e: use(b, u.id, id, v.tile) };
+  };
+  it("happens as it was shown, once on each of them, and takes off what was there", () => {
+    for (const path of Object.keys(ENDS) as PathId[]) {
+      const { b, u, v, s, out, e } = two(path, "strike");
+      expect(e.some((x) => x.k === "ended" && x.how === ENDS[path]!.k)).toBe(true);
+      expect(out.get(v.id)).toMatchObject({ ended: ENDS[path]!.k, hp: v.hp });
+      expect(v.st[s]).toBeFalsy();
+      v.st[s] = 2;
+      u.acted = false;
+      expect(use(b, u.id, "strike", v.tile).some((x) => x.k === "ended")).toBe(false);
+    }
+  });
+  it("costs the one a turn, or reaches the one beside it", () => {
+    const fell = two("berserker", "strike");
+    expect(fell.v.intent).toBeUndefined();
+    expect(forecast(fell.b).by.has(fell.v.id)).toBe(false);
+    const fan = two("trickster", "strike");
+    expect(fan.w.hp).toBeLessThan(fan.w.maxHp);
+    const burst = two("stormcaller", "strike");
+    expect(burst.w.hp).toBe(burst.w.maxHp);
+  });
+  it("needs somebody else to have begun it", () => {
+    expect(two("berserker", "strike", 1).e.some((x) => x.k === "ended")).toBe(false);
+    // A great one is only slowed by what holds the others, and it is still the same one's work.
+    const { b, u, v } = two("berserker", "strike", 1);
+    [v.boss, v.used, v.st] = [true, [], {}];
+    afflict(b, v, "root", 1, [], u);
+    expect([v.st.slow, begun(b, u)]).toEqual([1, []]);
+  });
+  it("is said on the board for whoever goes, and only if both of them do", () => {
+    const g = fresh();
+    const [a, b] = ["mage", "warrior"].map((cls) => makeAdventurer(g, { cls: cls as "mage", level: 5 }));
+    a.skills = ["frost"];
+    a.path = "firebrand";
+    b.path = "berserker";
+    expect(pairsOf([a, b]).map((x) => [x.k, x.a.id, x.b.id])).toEqual([["fell" satisfies EndId, a.id, b.id]]);
+    expect(pairsOf([b])).toEqual([]);
+    b.path = "warden";
+    expect(pairsOf([a, b])).toEqual([]);
+  });
+});
+describe("the other way, from level ten", () => {
+  it("is one choice a night in the whole house, can be turned back, and is not for whoever is away", () => {
+    const g = fresh();
+    const [a, c] = [makeAdventurer(g, { cls: "warrior", level: TURN_LEVEL }), makeAdventurer(g, { cls: "warrior", level: TURN_LEVEL - 1 })];
+    g.roster.push(a, c);
+    for (const x of [a, c]) { x.skills = ["shieldbreak", "rage", "laststand"]; expect(takePath(g, x.id, "warden")).toBe(true); }
+    expect(turnRound(g, c.id, "berserker")).toBe(false);
+    a.wounds = maxHp(a) - 1;
+    expect(turnRound(g, a.id, "cleave")).toBe(true);
+    expect(a.skills).toEqual(["shieldbreak", "rage", "cleave"]);
+    expect(a.wounds).toBeLessThan(maxHp(a));
+    expect(turnRound(g, a.id, "berserker")).toBe(false);
+    expect(turnRound(g, a.id, "laststand")).toBe(true);
+    g.day++;
+    a.questId = "q";
+    expect(turnRound(g, a.id, "berserker")).toBe(false);
+    a.questId = undefined;
+    expect(turnRound(g, a.id, "berserker")).toBe(true);
+    expect(a.path).toBe("berserker");
+    expect(turnRound(g, a.id, "stormcaller")).toBe(false);
+    expect(learn(g, a.id, "bulwark")).toBe(false);
   });
 });
 describe("the lantern", () => {
@@ -238,9 +321,9 @@ describe("whom nobody goes to", () => {
     g.gold = 0;
     expect([handOver(g, b.id), handOver(g, g.board[0].id)]).toEqual([false, false]);
   });
-  it("and from the fourth month the road takes its share of everybody", () => {
+  it("and from the fourth month the road takes its share of everybody, unless it was done beautifully", () => {
     expect([cold(night(3, 6)), cold(night(4, 1)), cold(night(13, 1))].map((n) => Math.round(n * 100))).toEqual([0, 4, 22]);
-    const home = (day: number) => {
+    const home = (day: number, left = 1) => {
       const g = fresh();
       g.day = day;
       const q = makeQuest(g, "marsh", "hunt", { level: 1, title: 0, days: 0 });
@@ -249,12 +332,14 @@ describe("whom nobody goes to", () => {
       g.pending = [{ t: "battle", questId: q.id }];
       const b = startBattle(setupFor(g, q, partyOf(g, q)));
       for (const u of alive(b, 1)) u.hp = 0;
+      for (const u of heroes(b)) u.hp = u.maxHp * left;
       b.over = "win";
       finishBattle(g, q.id, b);
       return g.roster.map((a) => a.wounds / maxHp(a));
     };
     expect(Math.max(...home(night(3, 2)))).toBe(0);
-    for (const w of home(night(9, 2))) expect(w).toBeCloseTo(0.14, 1);
+    for (const w of home(night(9, 2), 0.6)) expect(w).toBeCloseTo(0.54, 1);
+    expect(Math.max(...home(night(9, 2)))).toBe(0);
   });
 });
 describe("what somebody left there", () => {

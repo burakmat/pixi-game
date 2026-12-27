@@ -508,6 +508,8 @@ interface Result {
   people: { a: Adventurer; hp: number; /** So much of that is bandages, and does not come home. */ soft?: number; dealt: number; healed: number; kills: number; down: boolean; /** What put them down, if it is still on its feet. */ by?: string; seen?: Seen }[];
 }
 
+/** So much of their health left between them, with nobody down, and it was done beautifully. */
+export const FINE = 0.72;
 /** Called once, when the fight on screen (or skipped) is over. */
 export function finishBattle(g: Game, questId: string, b: Battle): boolean {
   const q = g.active.find((x) => x.id === questId);
@@ -574,7 +576,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   }
   // Nobody down and hardly a scratch is worth a good deal. Everybody down is talked about for as long.
   const fought = q.kind !== "delve" && q.kind !== "siege";
-  const grade: Outcome["grade"] = !fought ? undefined : r.win ? (!r.dim && r.people.every((p) => !p.down) && r.people.reduce((n, p) => n + p.hp, 0) / r.people.length >= 0.72 ? "great" : undefined) : r.people.every((p) => p.down) ? "ruin" : undefined;
+  const grade: Outcome["grade"] = !fought ? undefined : r.win ? (!r.dim && r.people.every((p) => !p.down) && r.people.reduce((n, p) => n + p.hp, 0) / r.people.length >= FINE ? "great" : undefined) : r.people.every((p) => p.down) ? "ruin" : undefined;
   const rep = Math.round((r.win ? q.rep * (grade === "great" ? 1.4 : 1) : grade === "ruin" ? -q.rep / 2 : 0) * (r.win && has(g, "crest") ? 1 + NODE.crest / 100 : 1));
   if (grade === "great") {
     r.gold = Math.round(r.gold * 1.15);
@@ -604,7 +606,9 @@ function conclude(g: Game, q: Quest, r: Result) {
   // In the ring the edges are blunt, and somebody is counting.
   const ring = q.kind === "tourney";
   const mentor = people.some(isKeeper) || still(g, "tell");
-  const chill = freezes(q) ? chilled(g, g.day, q.region) : 0;
+  const cold = freezes(q) ? chilled(g, g.day, q.region) : 0;
+  // Whoever is hardly hurt does not lie down in the snow.
+  const chill = grade === "great" ? 0 : cold;
   for (const p of r.people) {
     const a = p.a;
     a.questId = undefined;
@@ -616,7 +620,7 @@ function conclude(g: Game, q: Quest, r: Result) {
     const stayed = r.stays === a.id;
     const died = stayed || (lost && !isKeeper(a));
     if (lost && !died) carried = true;
-    a.wounds = Math.min(max - 1, Math.round((1 - Math.min(1, (p.down || ring ? p.hp : Math.max(0.05, p.hp - (p.soft ?? 0))) + (chill ? -chill : r.win && !p.down && q.kind !== "delve" ? 0.12 : 0) - (way ? LANTERN[way].spent : 0))) * max * (ring ? 0.4 : 1)));
+    a.wounds = Math.min(max - 1, Math.round((1 - Math.min(1, (p.down || ring ? p.hp : Math.max(0.05, p.hp - (p.soft ?? 0))) + (cold ? -chill : r.win && !p.down && q.kind !== "delve" ? 0.12 : 0) - (way ? LANTERN[way].spent : 0))) * max * (ring ? 0.4 : 1)));
     delete a.rested;
     const corruption = Math.round(foul * (third(g, "shrine", 1) ? 0.5 : 1) * (0.7 + next(g) * 0.6) * Math.max(0.1, 1 + (partyMods(a, people, g).corruptPct ?? 0) / 100) * (r.win ? 1 : 1.5)) + (r.rose ? SEEN_HER : 0);
     taint(a, a.corruption + corruption);

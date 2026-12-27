@@ -72,7 +72,7 @@ export const area: Record<string, string> = {
 };
 export const fightUi = {
   reach: "Menzil {lo} ile {hi} arası", close: "Yakından", cd: "{n} turda bir", once: "Dövüşte bir kez", free: "Hamlesini harcamaz", key: "{key} tuşu", used: "Kullanıldı", low: "Ancak canı yarının altına inince",
-  end: "Turu bitir", undo: "Geri al", auto: "Onlara bırak", autoTip: "Kendileri dövüşür, fena da dövüşmezler. Korlarına dokunmazlar, şişeleri içerler. Yeniden basarsan yönetimi sen alırsın.", skip: "Sona geç", won: "Kazandık, bitir", wonTip: "Gerisi onların işi. Kimse düşmez, senden bir şey harcanmaz, dövüş bitince toplam canlarının %{n} kadarı kalır. Eve dönüş yolu ayrı.", retreat: "Geri çekil", stay: "Yok, kal",
+  end: "Turu bitir", undo: "Geri al", auto: "Onlara bırak", autoTip: "Kendi başlarına dövüşürler, her biri kendi hesabına. Korların, şişelerin ve yerde yatan şey seni bekler, kimin kimin yanında durduğunu da kimse düşünmez. Böyle kazanılacak olanı kazanırlar ama eve daha çok yara getirirler. Yeniden basarsan yönetimi sen alırsın.", skip: "Sona geç", won: "Kazandık, bitir", wonTip: "Gerisi onların işi. Kimse düşmez, senden bir şey harcanmaz, dövüş bitince toplam canlarının %{n} kadarı kalır. Eve dönüş yolu ayrı.", retreat: "Geri çekil", stay: "Yok, kal",
   retreatTip: "Bir tur daha darbe yerler, sonra ayakta kalan herkes eve döner. İş kaybedilir.",
   tollTip: "Biri dışında herkes hemen kurtulur. Kim olduğunu senin söylemen gerekecek.", tollTitle: "Yolda en son birinin kalması lazım", tollText: "Kimse onu geçemeden ötekiler tepeyi aşmış olur. Kimi söylersen eve dönmeyecek.", tollNo: "Hiç kimse. Duruyoruz", mark: "Yalnız biri düşmeli: {name}", dark: "Burada yıldız yok. Işıkta kal",
   mend: ["Onar", "Bir kor harca: seninkilerden biri %40 iyileşir, üstündeki dertlerden kurtulur."], again: ["Bir daha", "Bir kor harca: hamlesini yapmış biri bir hamle daha yapar."],
@@ -93,7 +93,7 @@ export const fightUi = {
   lastOfThese: "Bunların sonuncusu bu. Arkalarında dahası var.",
   flanked: "iki yandan", with: "{name'le}", who: "Sıra kimde?", where: "{move}: yerini seç", onSelf: "{move}: ışıklı kareye bas", whoMend: "Kimin ihtiyacı var?", whoAgain: "Kim bir daha oynasın?", whoDrink: "Kim içsin?", doneAll: "Herkes hamlesini yaptı", noTarget: "Menzilde kimse yok",
   class: { warrior: "Bir savaşçının yanından kimse yürüyüp geçemez.", mage: "Yerinden kıpırdamamış büyücü %25 daha sert vurur.", cleric: "Rahibin yanında duran her tur biraz iyileşir.", rogue: "Düzenbaz vurduktan sonra yine yürüyebilir. Birini öldürürse adımları tazelenir." },
-  stillTurn: "{n} kişinin hamlesi var. Bitsin mi?", willFall: "{name} düşecek. Bitsin mi?", begin: "Başla",
+  clean: "Şimdilik tertemiz", stillTurn: "{n} kişinin hamlesi var. Bitsin mi?", willFall: "{name} düşecek. Bitsin mi?", begin: "Başla",
 };
 /** One at a time, the first time each of them matters. */
 export const coach: Record<string, string> = {
@@ -112,6 +112,7 @@ export const coach: Record<string, string> = {
   flank: "Aynı düşmanın yanında seninkilerden ikisi varsa %25 daha sert vururlar.",
   set: "Bu tur yerinden kıpırdamayan, kendisine yakından ilk vurana karşılığını verir. Kim olduğunu ayaklarının iki yanındaki işaret söyler. Ya durup bedelini ödersin, ya çekilip susarsın.",
   own: "Altın sayı, birbirlerine yapacakları. Ağır darbe nişan aldığı yere iner, o sırada orada kim durursa dursun.",
+  ends: "Şunun başındaki işaret: biri orada bir şey başlattı, {name} bitirebilir. İmleci üstüne getir, ne olacağını gör.",
   ember: "Kuru kafa, turu şimdi bitirirsen düşecek olandır. Oradan yürüt, peşindekini durdur, ya da bir kor harcayıp onar.",
 };
 export const mod: Record<string, string> = {
@@ -128,6 +129,14 @@ export const mod: Record<string, string> = {
   pack: "Hedefin yanındaki her dost için %{n} hasar", guards: "Yanında duran %{u} az hasar alır", ghost: "Her şeyin içinden geçer", rises: "Başında düşman durmuyorsa ve onu düşüren ateş değilse, yeniden kalkar",
   nimble: "Turu başladığı yerden başka bir yerde bitirirse her darbeden %{u} az hasar alır", quick: "Yerde yatan şey, üstüne bastığı anda onundur, hamlesi de durur", firm: "Dövüşte onardığı yara eve de onarılmış gelir", partyShield: "Bütün ekip dövüşe canının %{u} kadarı değerinde kalkanla başlar",
   goldPct: "%{n} iş kazancı", xpPct: "%{n} tecrübe", wagePct: "%{n} yevmiye", check: "Zar atışlarına {n}", corruptPct: "%{n} alınan karanlık", loyaltyDay: "Günde {n} sadakat",
+};
+/** What one of yours begins and another ends: see content/ends.ts. */
+export const ends = {
+  fell: { who: "{a} tutar, {b} devirir", said: "Devrildi", what: "Bir başkasının mıhladığı ya da ağırlaştırdığı düşmana vurunca onu yere serer: canı yanar, sersemletilebiliyorsa sıradaki turunu da kaçırır." },
+  fan: { who: "{a} tutuşturur, {b} yayar", said: "Ateş yayıldı", what: "Bir başkasının tutuşturduğu düşmana vurunca ateş, onun yanındaki herkese sıçrar." },
+  burst: { who: "{a} zehirler, {b} patlatır", said: "Zehir patladı", what: "Bir başkasının zehirlediği düşmana vurunca zehrin hepsi birden patlar." },
+  spare: { who: "{a} açığı bulur, {b} kullanır", said: "Bir nefes", what: "Bir başkasının işaretlediği ya da güçsüz bıraktığı düşmana vurunca, seninkilerden en kötü durumda olanın canı %{n} iyileşir." },
+  once: "Her düşmanda bir kez. O durum da üstünden kalkar.", then: "Bunun başlattığını şu yoldan giden bitirir: {path}.", can: "Bunu {name} bitirebilir.", board: "Aralarında:",
 };
 /** What a move of theirs has grown into: see content/deep.ts. */
 export const turn: Record<string, [string, string]> = {

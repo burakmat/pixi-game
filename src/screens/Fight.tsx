@@ -2,20 +2,24 @@ import { useEffect, useMemo, useReducer, useRef, useState, type CSSProperties } 
 import { heat, music, play, playing } from "../audio/audio";
 import { CAST } from "../content/cast";
 import { goalKey } from "../content/goals";
+import { ENDS } from "../content/ends";
 import { MOVES } from "../content/moves";
+import { PATH } from "../content/paths";
 import { ENEMIES, PHASES } from "../content/world";
 import { LISTEN } from "../content/keeper";
 import { still as keeps } from "../rules/keeper";
 import { concludeBattle, getState, useStore } from "../game/store";
 import { low, fill, raw, t } from "../locale";
 import type { CastText } from "../locale/cast/types";
-import { alive, autoTurn, bandage, callUp, canStand, caught, cooldown, bottlesLeft, drink, ember, endTurn, finish, forecast, greatly, heroes, hush, impatient, known, leave, lying, mayWalk, ordersLeft, preview, reach, ready, recall, set as planted, settled, spentMove, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Seen, type Unit } from "../rules/battle";
+import { alive, autoTurn, bandage, begun as opened, callUp, canStand, caught, cooldown, bottlesLeft, drink, ember, endTurn, finish, forecast, greatly, heroes, hush, impatient, known, leave, lying, mayWalk, ordersLeft, preview, reach, ready, recall, set as planted, settled, spentMove, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, type Battle, type BattleEvent, type BattleSetup, type Seen, type Unit } from "../rules/battle";
 import { partyOf } from "../rules/events";
 import { COLS, dist, TILES, xOf, yOf } from "../rules/field";
 import { beacons } from "../rules/lodge";
 import { keepFight, keptFight } from "../rules/save";
 import { ENTRY, type EntryId } from "../content/entries";
 import { enterBy, talkedTo, waysIn } from "../rules/entry";
+import { FINE } from "../rules/days";
+import { cold, freezes } from "../rules/drawn";
 import { setupFor } from "../rules/quests";
 import { isOpen } from "../rules/story";
 import type { Adventurer, Mods, Quest } from "../rules/types";
@@ -30,10 +34,8 @@ import { Button, first, Foe, Icon, modLines, moveName, MoveText, Portrait, Tip, 
 const keep = (key: string, value: string) => { try { localStorage.setItem(key, value); } catch { /* fine */ } };
 const kept = (key: string) => { try { return localStorage.getItem(key); } catch { return null; } };
 const SPEED = "thirteenth-flame.speed";
-/** On their own they leave this many embers alone, which is all of them: those are for you to spend. */
-const MINE = 99;
 const LEARNED = "thirteenth-flame.learned";
-type Lesson = "walk" | "strike" | "intent" | "marked" | "end" | "shove" | "flank" | "ember" | "dark" | "own" | "lantern" | "set" | "left" | "steps" | "bandage" | "great";
+type Lesson = "walk" | "strike" | "intent" | "marked" | "end" | "shove" | "flank" | "ember" | "dark" | "own" | "lantern" | "set" | "left" | "steps" | "bandage" | "great" | "ends";
 type Order = "mend" | "again" | "drink";
 
 const foes = (b: Battle) => alive(b, 1);
@@ -144,13 +146,11 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
     keep(LEARNED, JSON.stringify(all));
     return all;
   });
-  const conclude = (spend = true) => {
+  const conclude = () => {
     if (done.current) return;
     done.current = true;
-    // It was said that nothing would be spent, and how it would end.
-    if (!spend) return tell(finish(at.current!));
-    // As well as they would have done it with you watching.
-    tell(finish(at.current!, true, MINE));
+    // On their own they spend nothing of yours, and pick nothing up.
+    tell(finish(at.current!));
   };
   const person = (id: number) => people.find((a) => a.id === at.current!.units.find((u) => u.id === id)?.who);
   const words = (a?: Adventurer) => (a?.cast ? (raw(`cast.${a.cast}`) as CastText) : undefined);
@@ -427,7 +427,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
       setOrder(undefined);
       setSel(undefined);
       past.current = [];
-      const out = autoTurn(b, true, MINE);
+      const out = autoTurn(b);
       if (!b.over) out.push(...endTurn(b));
       setTheirs(true);
       show(out);
@@ -471,7 +471,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
     1: () => (moment ? press(true) : !begun ? read() && go() : kit[0] && arm(kit[0])), 2: () => (moment ? press(false) : !begun ? doorway(0) : kit[1] && arm(kit[1])),
     " ": () => (moment ? (wake(), lieDown()) : theirs || busy ? hasten() : begun ? finishRound() : read() && go()), Enter: () => (moment ? (wake(), lieDown()) : begun ? undefined : read() && go()),
     ...Object.fromEntries([3, 4, 5, 6, 7].map((n) => [String(n), () => !begun ? n === 3 && doorway(1) : kit[n - 1] && arm(kit[n - 1])])),
-    Tab: next, q: () => bid("mend"), w: () => bid("again"), e: () => b.potions > 0 && bid("drink"), z: undo, r: retreat, a: () => setAuto(!auto), f: swift, s: () => theirsNow !== undefined && conclude(false),
+    Tab: next, q: () => bid("mend"), w: () => bid("again"), e: () => b.potions > 0 && bid("drink"), z: undo, r: retreat, a: () => setAuto(!auto), f: swift, s: () => theirsNow !== undefined && conclude(),
     Escape: () => (moment === "toll" ? stay() : move || order ? (setMove(undefined), setOrder(undefined)) : setSel(undefined)),
   }, true, 0);
 
@@ -480,6 +480,12 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
   const great = winder?.great;
   // Where the fight changes, it lets go of it as well.
   const stops = winder && great ? Math.min(great.left, winder.hp - Math.round(winder.maxHp * (winder.phases[0]?.at ?? 0))) : 0;
+  /** What somebody has begun on one of theirs, and who can still end it this round: whoever is chosen, before anybody else. */
+  const ripe = useMemo(() => {
+    const out = new Map<number, Unit>();
+    if (mine && !busy) for (const u of [...heroes(b)].sort((x, y) => +(y.id === sel) - +(x.id === sel))) if (u.hp > 0 && !u.acted) for (const { v } of opened(b, u)) if (!out.has(v.id)) out.set(v.id, u);
+    return out;
+  }, [version, sel, mine, busy]);
   const spent = useMemo(() => new Set(mine ? heroes(b).filter((u) => doneFor(b, u)).map((u) => u.id) : []), [version, mine]);
   useEffect(() => {
     const s = scene.current;
@@ -508,6 +514,9 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
   const chief = b.order && alive(b, 1).find((u) => u.lead);
   const left = ordersLeft(b);
   const us = heroes(b);
+  const fine = (all: typeof us) => all.every((u) => u.hp > 0) && all.reduce((n, u) => n + u.hp / u.maxHp, 0) / all.length >= FINE;
+  /** Nobody down, and hardly a scratch: worth more at home, for as long as it lasts. */
+  const clean = !!quest && quest.kind !== "siege" && !b.out && b.round > 1 && fine(us.filter((u) => !u.guest));
   const dying = soon && us.filter((u) => u.hp > 0 && (soon.hp.get(u.id) ?? 1) <= 0);
   const last = boss && !boss.phases.some((p) => boss.hp / boss.maxHp > p.at);
   const standing = us.filter((u) => u.hp > 0).length;
@@ -530,6 +539,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
     : b.coming?.some((c) => c.at <= b.round) && !learned.includes("steps") ? "steps"
     : b.left && !b.left.got && !learned.includes("left") ? "left"
     : !!day && us.some((u) => bandage(u) > 0) && !learned.includes("bandage") ? "bandage"
+    : ripe.size && !learned.includes("ends") ? "ends"
     : answers ? "set"
     : theirOwn ? "own"
     : beside && !learned.includes("flank") ? "flank"
@@ -549,7 +559,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
             onClick={(e) => tap(i, (e.nativeEvent as PointerEvent).pointerType === "touch")} />
         ))}
       </div>
-      {begun && !busy && !b.over && !line?.long && <div className="chips" aria-hidden="true">{later.units.filter((u) => u.hp > 0 || (plan?.seen?.has(u.id) && unit(b, u.id).hp > 0)).map((u) => <Chip key={u.id} b={later} u={u} soon={soon} head={scene.current?.headOf(u.id)} seen={plan?.seen?.get(u.id)} moved={b.units.find((x) => x.id === u.id)?.tile !== u.tile} />)}{alive(later, 1).filter((u) => u.who?.startsWith("shade:")).map((u) => { const r = tileBox(u.tile); return <b key={`n${u.id}`} className="whose" style={{ left: pct(r.left + r.width / 2), top: pct(r.top + r.height) }}>{first(u.name)}</b>; })}{later.coming?.map((c) => { const r = tileBox(c.tile); const on = unitAt(later, c.tile); const n = soon?.met.get(c.u.id); return <span key={`c${c.u.id}`} className={`chip steps ${c.at <= b.round ? "now" : ""}`} style={{ left: pct(r.left + r.width * 0.2), top: pct(r.top + r.height * 1.02) }}><Icon kind={c.at <= b.round && on?.side === 0 && !on.door && !c.held ? "ward" : "boots"} size={1.1} />{c.at - b.round + 1}{!!n && <em className="own">−{n}</em>}</span>; })}{later.left && !later.left.got && (() => { const r = tileBox(later.left.tile); return <span className={`chip find ${soon?.taken ? "mine" : ""}`} style={{ left: pct(r.left + r.width * 0.82), top: pct(r.top + r.height * 1.02) }}><Icon kind={{ chest: "gold", bottle: "bottle", ember: "ember" }[later.left.what]} size={1.1} />{later.left.till - b.round + 1}</span>; })()}</div>}
+      {begun && !busy && !b.over && !line?.long && <div className="chips" aria-hidden="true">{later.units.filter((u) => u.hp > 0 || (plan?.seen?.has(u.id) && unit(b, u.id).hp > 0)).map((u) => <Chip key={u.id} b={later} u={u} soon={soon} head={scene.current?.headOf(u.id)} seen={plan?.seen?.get(u.id)} ripe={ripe.get(u.id)} mine={ripe.get(u.id)?.id === sel} moved={b.units.find((x) => x.id === u.id)?.tile !== u.tile} />)}{alive(later, 1).filter((u) => u.who?.startsWith("shade:")).map((u) => { const r = tileBox(u.tile); return <b key={`n${u.id}`} className="whose" style={{ left: pct(r.left + r.width / 2), top: pct(r.top + r.height) }}>{first(u.name)}</b>; })}{later.coming?.map((c) => { const r = tileBox(c.tile); const on = unitAt(later, c.tile); const n = soon?.met.get(c.u.id); return <span key={`c${c.u.id}`} className={`chip steps ${c.at <= b.round ? "now" : ""}`} style={{ left: pct(r.left + r.width * 0.2), top: pct(r.top + r.height * 1.02) }}><Icon kind={c.at <= b.round && on?.side === 0 && !on.door && !c.held ? "ward" : "boots"} size={1.1} />{c.at - b.round + 1}{!!n && <em className="own">−{n}</em>}</span>; })}{later.left && !later.left.got && (() => { const r = tileBox(later.left.tile); return <span className={`chip find ${soon?.taken ? "mine" : ""}`} style={{ left: pct(r.left + r.width * 0.82), top: pct(r.top + r.height * 1.02) }}><Icon kind={{ chest: "gold", bottle: "bottle", ember: "ember" }[later.left.what]} size={1.1} />{later.left.till - b.round + 1}</span>; })()}</div>}
 
       <div className="fight-top">
         <div className="fight-name"><b>{name}</b>
@@ -559,6 +569,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
           {begun && lamp && <span className={b.out || (soon?.hp.get(lamp.id) ?? lamp.hp) < lamp.hp ? "warn" : ""}> {b.out ? t("fightUi.lanternOut") : t("fightUi.lantern", { n: lamp.hp })}</span>}
           {begun && b.units.some((u) => u.door && !u.lantern) && <span className="warn"> {t(goal?.k === "keep" ? `aim.${about}.2` : b.awake ? "fightUi.doorStill" : "fightUi.door")}</span>}
           {begun && b.left && !b.left.got && <span className={b.round >= b.left.till ? "warn" : ""}> {t(b.round >= b.left.till ? "fightUi.leftLast" : "fightUi.left", { n: b.left.till - b.round + 1 })}</span>}
+          {begun && clean && <Tip content={`${t("outcome.greatWhy")}${cold(day ?? 0) && freezes(quest!) ? ` ${t("outcome.greatCold")}` : ""}`}><span className="clean" tabIndex={0}> {t("fightUi.clean")}.</span></Tip>}
           {begun && impatient(b) && <span className="warn"> {t("fightUi.impatient")}</span>}
           {begun && b.dark && !b.out && <span className="unlit"> {t("fightUi.dark")}</span>}
         </div>
@@ -566,8 +577,8 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
         <div className="row">
           <Tip content={t("fightUi.autoTip")}><Button onClick={() => setAuto(!auto)} title="A" aria-pressed={auto} className={auto ? "on" : ""}>{t("fightUi.auto")}</Button></Tip>
           <Button onClick={swift} title="F" aria-label={`${t("ui.speed")} ${speed}×`}>{speed}×</Button>
-          {b.flame === undefined && !fresh && (theirsNow === undefined ? <Button onClick={() => conclude()}>{t("fightUi.skip")}</Button>
-            : <Tip content={t("fightUi.wonTip", { n: Math.round(theirsNow * 100) })}><Button look="ember" title="S" onClick={() => conclude(false)}>{t("fightUi.won")}</Button></Tip>)}
+          {b.flame === undefined && !fresh && (theirsNow === undefined ? <Button onClick={conclude}>{t("fightUi.skip")}</Button>
+            : <Tip content={t("fightUi.wonTip", { n: Math.round(theirsNow * 100) })}><Button look="ember" title="S" onClick={conclude}>{t("fightUi.won")}</Button></Tip>)}
         </div>
       </div>
       {!begun && intro && (
@@ -578,8 +589,8 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
       )}
       {!begun && !intro && <div className={`face-off ${doors.length ? "asked" : ""}`}><h2>{name}</h2><p>{where}</p>{!!doors.length && <Doors b={b} of={doors} walk={go} by={goBy} />}</div>}
       {banner && !cut && !line && begun && <p key={banner.key} className={`round-banner s${banner.side}`}>{banner.text}</p>}
-      {lesson && !line ? <p className={`coach ${boss ? "low" : ""}`} key={lesson}>{t(`coach.${lesson}`)}</p> : hint && <p className="aim-text">{hint}</p>}
-      {mine && !busy && <Plate b={b} tile={hover} name={nameOf} soon={soon} falls={under && later.units.find((u) => u.id === under.id)!.hp <= 0} />}
+      {lesson && !line ? <p className={`coach ${boss ? "low" : ""}`} key={lesson}>{t(`coach.${lesson}`, { name: nameOf([...ripe.values()][0] ?? us[0]) })}</p> : hint && <p className="aim-text">{hint}</p>}
+      {mine && !busy && <Plate b={b} tile={hover} name={nameOf} soon={soon} ender={under && ripe.get(under.id)} falls={under && later.units.find((u) => u.id === under.id)!.hp <= 0} />}
       {cry && !cut && <p key={cry.key} className="bubble cry" style={{ left: `${cry.x}%`, top: `${cry.y}%` }}>{cry.text}</p>}
       {line && <div key={line.key} className={`boss-line ${line.long ? "long" : ""} ${line.low ? "low" : ""}`}><p className="prose">{line.text}</p></div>}
       {cut && (
@@ -667,10 +678,10 @@ function merge(seen: ReturnType<typeof preview> | undefined, end: Map<number, nu
 }
 
 /** Over their heads: what they mean to do, or what is about to be done to them. */
-function Chip({ b, u, soon, head, seen, moved }: { b: Battle; u: Unit; soon?: ReturnType<typeof forecast>; head?: { x: number; y: number }; seen?: Seen; moved: boolean }) {
+function Chip({ b, u, soon, head, seen, moved, ripe, mine }: { b: Battle; u: Unit; soon?: ReturnType<typeof forecast>; head?: { x: number; y: number }; seen?: Seen; moved: boolean; /** Who can end what is on it, and whether that is whoever is chosen. */ ripe?: Unit; mine: boolean }) {
   if (!head) return null;
   const at = { left: `${head.x}%`, top: `${head.y}%` };
-  if (seen && (seen.n || seen.heal)) return <span className={`chip dealt ${seen.hp <= 0 ? "kills" : ""}`} style={at}>{seen.n ? `−${seen.n}` : `+${seen.heal}`}{seen.with ? <small>{t("fightUi.with", { name: seen.with.split(" ")[0] })}</small> : seen.flank && <small>{t("fightUi.flanked")}</small>}{seen.hp <= 0 && <Icon kind="skull" size={1.3} />}</span>;
+  if (seen && (seen.n || seen.heal)) return <span className={`chip dealt ${seen.hp <= 0 ? "kills" : ""}`} style={at}>{seen.n ? `−${seen.n}` : `+${seen.heal}`}{seen.ended ? <small>{t(`ends.${seen.ended}.said`)}</small> : seen.with ? <small>{t("fightUi.with", { name: seen.with.split(" ")[0] })}</small> : seen.flank && <small>{t("fightUi.flanked")}</small>}{seen.hp <= 0 && <Icon kind="skull" size={1.3} />}</span>;
   if (u.side === 0) {
     const lost = soon?.lost.get(u.id) ?? 0;
     if (!lost || moved) return moved && lost ? <span className="chip hurt" style={at}>−{lost}</span> : null;
@@ -679,17 +690,18 @@ function Chip({ b, u, soon, head, seen, moved }: { b: Battle; u: Unit; soon?: Re
   // One of theirs is about to do this to another, or one of yours is going to give it back.
   const lost = (soon && b.units.some((x) => x.id !== u.id && soon.by.get(x.id)?.some((h) => h.to === u.id)) && soon.lost.get(u.id)) || 0;
   const own = lost ? <em className="own">−{lost}{(soon!.hp.get(u.id) ?? 1) <= 0 && <Icon kind="skull" size={1.2} />}</em> : null;
-  if (!u.intent) return <span className={`chip ${own ? "means" : "idle"}`} style={at}>{own ?? "z"}</span>;
+  const open = ripe?.path && <i className={`ripe ${mine ? "mine" : ""}`}><Icon kind={`m:${MOVES[PATH[ripe.path].move].icon}`} size={1.2} /></i>;
+  if (!u.intent) return <span className={`chip ${own ? "means" : "idle"}`} style={at}>{open}{own ?? "z"}</span>;
   const all = soon?.by.get(u.id) ?? [];
   const sum = (side: number) => all.filter((x) => unit(b, x.to).side === side).reduce((s, x) => s + x.n, 0);
   const n = sum(0);
   const amiss = n ? 0 : sum(1);
-  if (amiss) return <span className="chip amiss" style={at}><Icon kind={`m:${MOVES[u.intent.move].icon}`} size={1.3} />{amiss}{own}</span>;
-  return <span className={`chip means ${n ? "" : "far"} ${u.intent.tiles ? "big" : ""}`} style={at}><Icon kind={`m:${MOVES[u.intent.move].icon}`} size={1.3} />{n || ""}{own}</span>;
+  if (amiss) return <span className="chip amiss" style={at}>{open}<Icon kind={`m:${MOVES[u.intent.move].icon}`} size={1.3} />{amiss}{own}</span>;
+  return <span className={`chip means ${n ? "" : "far"} ${u.intent.tiles ? "big" : ""}`} style={at}>{open}<Icon kind={`m:${MOVES[u.intent.move].icon}`} size={1.3} />{n || ""}{own}</span>;
 }
 
 /** Everything there is to know about whoever, or whatever, is under the pointer. */
-function Plate({ b, tile, name, soon, falls }: { b: Battle; tile?: number; name(u: Unit): string; soon?: ReturnType<typeof forecast>; falls?: boolean }) {
+function Plate({ b, tile, name, soon, falls, ender }: { ender?: Unit; b: Battle; tile?: number; name(u: Unit): string; soon?: ReturnType<typeof forecast>; falls?: boolean }) {
   if (tile === undefined) return null;
   const u = unitAt(b, tile);
   const g = b.tiles[tile];
@@ -719,7 +731,7 @@ function Plate({ b, tile, name, soon, falls }: { b: Battle; tile?: number; name(
       {u.side === 0 && u.cls && getState().game!.day <= 6 && <p>{t(`fightUi.class.${u.cls}`)}</p>}
       {(u.armor > 0 || u.dodge > 0) && <p>{[u.armor > 0 && t("fightUi.armor", { n: u.armor }), u.dodge > 0 && t("fightUi.dodge", { n: u.dodge })].filter(Boolean).join(", ")}</p>}
       {u.side === 1 && modLines({ ...quirks, dodge: 0 }).map((l) => <p key={l}>{l}</p>)}
-      {(Object.keys(u.st) as (keyof Unit["st"])[]).filter((s) => u.st[s]).map((s) => <p key={s} className={`st ${s}`}><b>{t(`status.${s}.0`)}.</b> {t(`status.${s}.1`)}</p>)}
+      {(Object.keys(u.st) as (keyof Unit["st"])[]).filter((s) => u.st[s]).map((s) => <p key={s} className={`st ${s}`}><b>{t(`status.${s}.0`)}.</b> {t(`status.${s}.1`)}{ender?.path && ENDS[ender.path]!.of.includes(s) && <> {t("ends.can", { name: name(ender) })}</>}</p>)}
       {safe}
       {steps}
       {left}
