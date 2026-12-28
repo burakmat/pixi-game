@@ -32,7 +32,7 @@ export const warriors: Record<string, CastText> = {
     barks: ["Bar tested at dusk. Holding.", "I will stand, thank you.", "Second bell. All quiet. Write that down.", "Who has the door? Say it out loud.", "One key. No gate. I still count it.", "Snowing. Keep away from the window."],
     late: ["If they look like children, fetch me.", "My post is the door. That is not a request."],
     battle: ["Close up. Shields. Hold.", "This one stays shut.", "One down. Close the gap."],
-    fear: "Halla Dorn is afraid that it will snow, and there will be somebody at the gate again, and she will go down. She is more afraid that she will not.",
+    fear: "Halla Dorn is afraid that it will snow, and there will be somebody at the gate again, and she will go down and open it. She is more afraid that she will not.",
     epilogue: "Halla Dorn keeps the night book at a hall with a stout door. Beside each date she puts the hour, the weather, and who was let in. The last column is the long one.",
     lost: "The key to Harrow Keep hangs beside the door now. Whoever has the night watch carries it, though there is nothing left that it opens. It is signed for, with the hour.",
   },
@@ -194,7 +194,7 @@ export const warriors: Record<string, CastText> = {
     },
     ask: {
       title: "Two knocks",
-      text: "\"Hut,\" says Hodur. \"In Thornwood. Mine.\" He has been getting ready to say it since supper. \"Longest night. A knock. It asked me what I was afraid of. I said nothing, ma'am, sorry. It went.\" His knuckles touch the table, very lightly. \"Then a knock. I said nothing, ma'am, sorry.\" He touches the table again, and this time it is lower down, and there is no strength in it. \"Wolves there now,\" says Hodur.",
+      text: "\"Hut,\" says Hodur. \"In Thornwood. Mine.\" He has been getting ready to say it since supper. \"Longest night. A knock. It asked me what I was afraid of. I said, nothing, ma'am, sorry. It went.\" His knuckles touch the table, very lightly. \"Then a knock. I said, nothing, ma'am, sorry.\" He touches the table again, and this time it is lower down, and there is no strength in it. \"Wolves there now,\" says Hodur.",
       c: [
         ["Go with him to the hut", "He ties the stool on his back, and a spade across it. \"Going out, ma'am,\" he tells the door. \"Yes. The landlord too.\""],
         ["Not now", "\"No hurry,\" says Hodur. He had hold of your sleeve. He lets go of it."],
@@ -212,7 +212,7 @@ export const warriors: Record<string, CastText> = {
     barks: ["No, ma'am. They are asleep.", "Still here. Yes. Go on.", "Was that one knock, or two?", "Bitter, yes. It must be, out there.", "Not that one, ma'am. Talk to me.", "I have not, ma'am. I am sorry."],
     late: ["The lady has stopped asking. She is walking.", "Go to bed. I will talk to the lady."],
     battle: ["Excuse me a moment, ma'am.", "You listen to her, then.", "No, ma'am. Not them. Please."],
-    fear: "Hodur is not afraid. It is very quiet where he is. Then, close by, and to you: \"No, sir. Not tonight. Go to sleep.\"",
+    fear: "Hodur is not afraid. It is very quiet where he is. Then you hear him close by, and he is talking to you: \"No, sir. Not tonight. Go to sleep.\"",
     epilogue: "Hodur went home to Thornwood. He owns two stools now. Pedlars say that he will not talk your ear off, and that the door is open before you have got your hand up to knock.",
     lost: "The stool came home on somebody else's back. That night the ones who slept nearest the north door all heard a voice outside it, asking very politely whether Hodur was in.",
   },
