@@ -8,35 +8,35 @@ export const tree = {
   branch: { house: "Ev", road: "Yol", name: "Ad" },
   table: ["Uzun bir masa", "Ücretler %12 azalır. Birlikte yiyorlar, ekmeği sayan yok."],
   coals: ["İkinci bir ateş", "Ocak bir kor fazla tutar."],
-  rest: ["Sessiz oda", "Bir yatak fazla, evde herkes daha çabuk iyileşir."],
-  maps: ["İyi haritalar", "Tahtada bir ilan fazla, işler %10 fazla altın verir."],
+  rest: ["Sessiz oda", "Bir yatak daha. Evde herkes daha çabuk iyileşir."],
+  maps: ["İyi haritalar", "Tahtada bir ilan daha. İşler %10 fazla altın verir."],
   horses: ["Kendi atların", "Her iş en fazla bir günlük yolda."],
   five: ["Beşinci yer", "Bir işe dört değil, beş kişi gidebilir."],
   crest: ["Bir arma", "Her iş %20 fazla ün getirir."],
-  word: ["Dilden dile", "Tezgâha bir aday fazla gelir, hem de daha iyileri."],
-  glory: ["Eski şan", "Ateşin üstünde asılı olanlar iki kat etki eder."],
+  word: ["Dilden dile", "Tezgâha bir aday daha gelir, gelenler de daha iyi olur."],
+  glory: ["Eski şan", "Ateşin üstünde asılı olanlar iki kat sayılır."],
 };
 export const trophy = {
   grukthak: "Gruk'thak'ın çene kemiği", redLedger: "Kızıl Defter'in terazisi", barrowKing: "Höyük Kralı'nın tacı",
   salt: "Tuz Yolu kupası", bell: "Dokuzuncu Çan kupası", wolf: "Boyalı kalkan", widow: "Dulun kupası",
 };
 export const way = {
-  home: ["Eve getirir", "Düşenler ölmez, hepsini eve taşırlar. Altın dörtte bir azalır: ağır ne varsa atarlar."],
+  home: ["Eve getirir", "Düşen ölmez, eve taşınır. Altın dörtte bir azalır: ağır ne varsa yolda bırakırlar."],
   on: ["Durmaz", "Altın üçte bir artar. Herkes eve daha yaralı döner."],
   alone: ["Önden yürür", "Bazen fazladan bir şey bulur. Kimse kimseyle yakınlaşmaz."],
-  unknown: "{name'in} önden gittiğini henüz görmedin. Önden giden, ekibin eve nasıl döneceğini belirler.",
+  unknown: "{name'in} bir ekibin önünde yürüdüğünü henüz görmedin. Önden giden, ekibin eve nasıl döneceğini belirler.",
 };
 export const led = {
-  home: { win: "{name} iş biter bitmez hepsini geri çevirmiş. Herkes burada. Altının bir kısmı orada kalmış.", loss: "{name} kimseyi bırakmamış. Dönüş bütün gece sürmüş." },
+  home: { win: "{name} iş biter bitmez hepsini eve döndürmüş. Herkes burada. Altının bir kısmı orada kalmış.", loss: "{name} kimseyi bırakmamış. Dönüş bütün gece sürmüş." },
   on: { win: "{name} iş bitince durmamış. Hepsi topallıyor, kese ağır.", loss: "{name} devam demiş, sonra bir daha demiş." },
   alone: { found: "{name} arka kapıdan girmiş, elinde kimsenin sormadığı bir şeyle.", quiet: "{name} bütün yol yüz adım önden yürümüş. Konuşan olmamış." },
 };
 export const agent = {
-  look: ["Gözetlet", "İyi giderse Harl turnuvasında karşılarına daha hazırlıklı çıkarsın. Kirel gümüş olduktan sonra o loncadan biri sana katılmak da isteyebilir. Gitmezse ün kaybedersin, Taht'ın da kulağına gider."],
-  spoil: ["İşlerini bozdur", "İyi giderse onlar ün kaybeder. Gitmezse sen kaybedersin, Taht'ın da kulağına gider."],
+  look: ["Gözetlet", "İyi giderse Harl turnuvasında karşılarına daha hazırlıklı çıkarsın. Kirel gümüş rütbeye çıktıktan sonra o loncadan biri sana katılmak da isteyebilir. İyi gitmezse ün kaybedersin, Taht da duyar."],
+  spoil: ["İşlerini bozdur", "İyi giderse onlar ün kaybeder. İyi gitmezse sen kaybedersin, Taht da duyar."],
   odds: "Başarı şansı %{n}. Bedeli {cost} altın.", wait: "Kirel'in adamları {n} gün daha meşgul.",
-  hint: "Kirel'in tanıdıkları var. Başka bir loncayı senin için gözetler ya da işlerini bozarlar.", out: "Adam yola çıktı. Sabaha haber gelir.",
-  over: "Geçen haftaya kadar {rival} renklerini taşıyordu. Armayı mutfak bıçağıyla sökmüş, yeri hâlâ belli. \"Bana bir şey sorulmasın isterim,\" diyor, \"bir de yarın başlamak isterim.\"",
+  hint: "Kirel'in tanıdıkları var. Senin için başka bir loncayı gözetlerler ya da işlerini bozarlar.", out: "Kirel birini yolladı. Haberi sabah alırsın.",
+  over: "Geçen haftaya kadar {rival'in} renklerini taşıyordu. Armayı mutfak bıçağıyla sökmüş, yeri hâlâ belli. \"Bana bir şey sorulmasın isterim,\" diyor, \"bir de yarın başlamak isterim.\"",
 };
 export const ui = {
   doing: { idle: "Evde", out: "Yolda", rest: "İyileşiyor", train: "Avluda", fire: "Tepede, ateşin başında", down: "Tepeden iniyor" },
@@ -56,51 +56,51 @@ export const ui = {
   taintTip: "Her 10 karanlık, en güçlü özelliğine 2 ekler, Dayanıklılığından 1 düşürür. Önlem alınmazsa her gün 1 artar. 40'tan sonra bazen dostuna vurur, 50'den sonra Aziz Orrin Tarikatı bunu hoş görmez. 100 olunca karanlığa yürür, başka bir şey olarak döner.",
 };
 export const outcome = {
-  great: "Tertemiz iş", greatWhy: "Kimse düşmedi, neredeyse çizik bile yok. Bu dilden dile dolaşır: daha çok ün, daha çok altın.", greatCold: "Dönüş yolunda soğuk da onlara zarar veremez.",
+  great: "Tertemiz iş", greatWhy: "Kimse düşmedi, neredeyse çizik bile yok. Bu dilden dile dolaşır: daha çok ün, daha çok altın.", greatCold: "Dönüş yolunda soğuk da onlara işlemiyor.",
   ruin: "Felaket", ruinWhy: "Hepsi düştü. Bu da konuşulacak.",
 };
 export const drink = ["Şişe", "Seninkilerden birine canının %{n} kadarını geri verir, zehri de alır. Turda bir tane. Kor da hamle de harcanmaz."];
 export const door = ["Loncanın kendisi", "Handa, R tuşu. Her seviyede bir seçim yaparsın. Kazandıkların ateşin üstünde asılı durur."];
 export const beacons = {
   title: "Tepelerdeki ateşler", lit: "On iki tepeden {n} tanesi yanıyor",
-  tip: "Vadi'yle Harl arasında on iki tepe var, her diyarda iki tane. Ateş yakmaları için tepeye adam gönder. İki ateş de yanınca o diyara yeni bir şey sızamaz, orada dövüşürken etraf yine görünür. Son gece ne gelecekse önce bütün ateşlerin ve başlarında oturanların yanından geçmek zorunda.",
+  tip: "Vadi'yle Harl arasında on iki tepe var, her diyarda iki tane. Bir tepeye adam gönder, ateş tutuşana kadar orada kalsınlar. İki ateş de yanınca o diyara yeni bir şey sızamaz, orada dövüşürken etraf yine görünür. Son gece ne gelecekse önce bütün ateşlerin ve başlarında oturanların yanından geçmek zorunda.",
   ask: "Ateş tutuşunca gidenlerden biri başında kalabilir.",
   sitTitle: "Ateşe bekçi gerek",
   sitText: "Ateş tutuştu. Kendi hâline bırakılırsa yıl bitmeden küle döner. Başında kalan artık hiçbir yere gitmez, son gece kapıda da olmaz. Bunun için ücret almaz. Yatağı onu bekler.",
   warms: "Burada biri oturduğu sürece {region} tarafına gidenleri soğuk etkilemez.", warm: "Başında biri oturan ateşin diyarına gidenleri soğuk etkilemez.", road: "Seninkilerden biri orada, bir ateşin başında. Yolu artık soğuk değil.",
   more: "+%{n}", left: "Hâlâ yola çıkabilecek {n} kişi var.", nobody: "Kimse kalmasın. Hepsi lazım",
   worth: "Ateşler, son gece gelecek olanı %{n} zayıflatıyor.", worthTip: "Bir ateş, başında oturanın seviyesi kadar güç verir. Başında kimse yoksa 3. seviye sayılır.",
-  call: "Aşağı çağır", callSure: "Emin misin? Bir daha çıkılmaz", callTip: "Yarına evde olur. Ateş kendi hâline kalır, bir daha başına kimse çıkmaz.",
+  call: "Aşağı çağır", callSure: "Emin misin? Bir daha kimse çıkmaz", callTip: "Yarın evde olurlar. Ateş kendi hâline kalır, bir daha başına kimse çıkmaz.",
 };
 
 export const guildEvents: Record<string, Scene> = {
-  firstFire: { title: "Tutuşuyor", text: "Koru ızgaraya koyup oduna bakınıyorsun. Başını geri çevirdiğinde ateş yanmış bile. Oda karanlığın içinden parça parça çıkıyor: bir tezgâh, uzun bir masa, bir merdiven, epeyce toz. Aeris çoktan bir bez bulmuş. \"Ev birini bekliyormuş,\" diyor.\n\nKirel duvara tek eliyle bir kâğıt çiviliyor. Üstünde dört loncanın adı yazıyor. \"Başkalarının yapmadığını yapan sıralamada yükselir,\" diyor. \"Biz en alttakinin de altından başlıyoruz.\" Başıyla uzun masayı gösteriyor. \"{first} ile {second} peşimizden geldi. Tezgâhta üç kişi daha var, birinin ücretini ben ödedim.\" Bir sandalye çekiyor, çeviriyor, yüzü odaya gelsin diye.", c: [
+  firstFire: { title: "Tutuşuyor", text: "Koru ızgaraya koyuyorsun, odun bulmak için etrafına bakınıyorsun. Dönüp baktığında ateş çoktan yanmış. Oda karanlığın içinden parça parça çıkıyor: bir tezgâh, uzun bir masa, bir merdiven, epeyce toz. Aeris çoktan bir bez bulmuş. \"Ev birini bekliyormuş,\" diyor.\n\nKirel duvara tek eliyle bir kâğıt çiviliyor. Üstünde dört loncanın adı yazıyor. \"Başkalarının yapmadığını yapan sıralamada yükselir,\" diyor. \"Biz en alttakinin de altından başlıyoruz.\" Başıyla uzun masayı gösteriyor. \"{first} ile {second} peşimizden geldi. Tezgâhta üç kişi daha var, birinin ücretini ben ödedim.\" Bir sandalye çekiyor, çeviriyor, yüzü odaya gelsin diye.", c: [
     ["\"Sen olsan hangisini alırdın?\"", "\"Konuşurken yüzüne bakanı,\" diyor Kirel. Bunu söylerken sana bakmıyor. Aeris'e bakıyor. Aeris tezgâhı silerken bir türkü söylüyor, sonunu getirmiyor."],
     ["Ellerini ısıt", "İyi bir ateş. Biraz sana eğiliyor, alçak sesle bir şey söylemişsin gibi. Odun hâlâ kapının yanında istifli, dört yıl önce bırakıldığı gibi. Dokunan olmamış."]] },
   theBoard: { title: "Yapılacak iş", text: "Kirel duvardaki tahtaya tebeşirle tek bir satır yazıyor. Harfleri ufacık. \"Bataklık, buradan bir günlük yol,\" diyor. \"Vadi'den goblinler inmiş. Yol açık kalsın diye köy para veriyor.\" Satıra üç kere vuruyor. \"Ne kadar uzak. Ne kadar zor. Kaç para. Önce bunlara bakarsın, sonra kimin ayakta olduğuna. Ben yalnızca işi bulurum.\"\n\nBacağına bakıyor. \"Ateşin başında otur istersen,\" diyor. \"Vadi'den indiğimiz gece Solira ateşimizin içinde yolu ve yolda yürüyenleri görmüş. Seni yatağa taşıyınca görüntü silinmiş.\"", c: [
     ["İçine bak", "Ateşin içinde bir yol, yolda da ufacık insanlar var. Ne kadar sıcak diye elini uzatıyorsun, içlerinden biri durup yukarı bakıyor. \"Biri düşecek gibi olursa,\" diyor Kirel, \"işte onu yap.\""],
     ["Tebeşiri al", "Biri eline en son ne zaman tebeşir vermişti, hatırlamıyorsun. Kirel yer açmak için tahtadan çekiliyor. Gözünü elinden ayırmıyor, başka bir şey yazacakmışsın gibi."]] },
   kirelBook: { title: "Onları yaz", text: "Kirel önüne bir defter koyuyor. Çizgilerini kendisi çekmiş. \"Herkesi buraya yazacağız,\" diyor. \"Neyi iyi yaptığını. Dışarıda bir şey öğrenince bundan sonra neye çalışacağını sen söylersin. Biz bunun için varız.\" Sayfayı çeviriyor. \"Bir de bizi seviyorlar mı. Seven daha azına razı olur. Sevmeyen dışarı çıkmaz olur, bir sabah da bakarsın masada bir bardak sahipsiz kalmış.\"\n\nDefterin arkası kendiliğinden açılmış. Orada küçük harflerle yazılmış bir soru var.\n\nNeyi öldürdük?", c: [
-    ["\"Bu senin yazın.\"", "\"Uyuyamıyorum,\" diyor Kirel. \"Türküye göre öldürdüğümüz şeyin dişleri varmış. İçeri tek başına girdin, bana bir kere olsun dişleri vardı demedin.\" Mutfaktan Aeris ekmeğin ucunu isteyen var mı diye soruyor. Kirel defteri kapatıyor."],
-    ["Kalemi al", "Epey bir süre sayfanın üstünde tutuyorsun. Sonra yazıyorsun: küçüktü. Üstünü çiziyorsun, altına yazıyorsun: kendi biçimi yoktu, bizimkini aldı. Kirel ikisini de tersinden okuyor, devamını bekliyor gibi."]] },
-  secondRank: { title: "Çıkmayan mürekkep", text: "Kirel duvara yeni bir kâğıt getirmiş. Islanmasın diye koynunda taşımış, biraz bükülmüş. \"Bizi listeye almışlar,\" diyor. \"Asıl mürekkeple. Artık loncayız, bir evde oturan birkaç kişi değil.\" Masaya üç şey koyuyor: bir nal, bir kaşık, bir de boyalı tahta parçası. \"Öyleyse bir şeyi iyi yapalım. Her şeyi değil. Her şeyi iyi yapmak isteyen loncalar gördüm.\"\n\nNalı elinde çeviriyor. \"Lucan Verros çoktan okumuştur. Millet ölüm ilanını nasıl okursa o bunu öyle okur. Bence gelip sana bakacak.\"", c: [
+    ["\"Bu senin el yazın.\"", "\"Uyuyamıyorum,\" diyor Kirel. \"Türküye göre öldürdüğümüz şeyin dişleri varmış. İçeri tek başına girdin, bana bir kere olsun dişleri vardı demedin.\" Mutfaktan Aeris ekmeğin ucunu isteyen var mı diye soruyor. Kirel defteri kapatıyor."],
+    ["Kalemi al", "Kalemi epey bir süre sayfanın üstünde tutuyorsun. Sonra yazıyorsun: küçüktü. Üstünü çiziyorsun, altına yazıyorsun: kendi biçimi yoktu, bizimkini aldı. Kirel ikisini de tersinden okuyor, devamını bekliyor gibi."]] },
+  secondRank: { title: "Çıkmayan mürekkep", text: "Kirel duvara yeni bir kâğıt getirmiş. Islanmasın diye koynunda taşımış, biraz bükülmüş. \"Bizi listeye almışlar,\" diyor. \"Kalıcı mürekkeple. Artık loncayız, bir evde oturan birkaç kişi değil.\" Masaya üç şey koyuyor: bir nal, bir kaşık, bir de boyalı tahta parçası. \"Öyleyse bir şeyi iyi yapalım. Her şeyi değil. Her şeyi iyi yapmak isteyen loncalar gördüm.\"\n\nNalı elinde çeviriyor. \"Lucan Verros çoktan okumuştur. Millet ölüm ilanını nasıl okursa o bunu öyle okur. Bence gelip seni bir süzecek.\"", c: [
     ["Kâğıdı as", "Eskisinin üstüne geliyor. Mumu yandan tutunca altındaki öteki adlar hâlâ okunuyor. Bütün akşam önünde birileri duruyor, elleri arkalarında."],
     ["\"Biz neyi iyi yapardık?\"", "Ciddi ciddi düşünüyor. \"Geri dönmeyi,\" diyor Kirel. Masada herkes yemeyi bırakmış. Bunu görüyor, kaşığı alıyor, çorba isteyen var mı diye soruyor."]] },
-  pleaScar: { title: "Geriye kalan", text: "{hero} bir süredir aşağıya geç, salon boşaldıktan sonra iniyor. Bu gece merdivendeydin. Basamakları inmesinin artık ne kadar sürdüğünü gördün, gördüğünü o da gördü. \"Onlara söyle,\" diyor {hero}. \"Sofrada, hepsini. Artık yapamadığım şeye kimse güvenmesin. İki kere kendim söylemeye kalktım. Ya da bir şey görmedim de, ben de böyle devam edeyim.\"", c: [
+  pleaScar: { title: "Geriye kalan", text: "{hero} bir süredir aşağıya geç, salon boşaldıktan sonra iniyor. Bu gece merdivendeydin. Basamakları inmesinin artık ne kadar sürdüğünü gördün, gördüğünü o da gördü. \"Onlara söyle,\" diyor {hero}. \"Sofrada, hepsini. Artık yapamadığım şeye kimse güvenmesin. İki kere kendim söylemeye kalktım. Ya da hiçbir şey görmediğini söyle, ben de böyle devam edeyim.\"", c: [
     ["Sofrada söyle", "Yemekte, çorbadan sonra söylüyorsun. Kimse başını kaldırmıyor. Bir dahaki çıkışta biri {hero'in} zayıf yanında duruyor. {hero} ona teşekkür etmiyor."],
     ["\"Bir şey görmedim.\"", "{hero} başını sallıyor, merdiveni bir daha çıkıp iniyor, bu sefer daha hızlı. Dönemeçte soluğunun kesildiğini duyuyorsun. Salonda başka kimse başını kaldırmıyor."]] },
-  pleaSong: { title: "Yanlış dörtlük", text: "Harl'da {hero} için yakılmış bir türkü dolaşıyor. Güzel de türkü. Olan her şey içinde, yalnız türküde diğerleri kaçıyor. \"Kaçmadılar,\" diyor {hero}. \"Karşımda oturup bunun mırıldanıldığını duyuyorlar. Türkü insana ne yapar, sen bilirsin. Türkücüye para ver, sussun.\"", c: [
-    ["Parasını ver, sussun", "Türkücü üzülüyor, işleri iyi gidiyormuş. Bir sonraki pazara kadar Harl'da {hero'in} ne yaptığını bilen kalmıyor. {hero} bir kere soruyor, bitti mi diye. Sonra uyuyor."],
-    ["Bırak, söylensin", "\"O zaman söylensin,\" diyor {hero}. Türküdeki hangisiymiş diye görmeye gelenler oluyor. Diğerleri sırada onun yanına oturmaz oldu. {hero} o boşluğun ortasında oturuyor."]] },
+  pleaSong: { title: "Yanlış dörtlük", text: "Harl'da {hero} için yakılmış bir türkü dolaşıyor. Güzel bir türkü de. Olan her şey içinde var, yalnız türküde ötekiler kaçıyor. \"Kaçmadılar,\" diyor {hero}. \"Karşımda oturup türküyü mırıldananları dinliyorlar. Türkü insana ne yapar, sen bilirsin. Türkücüye para ver, sussun.\"", c: [
+    ["Parasını ver, sussun", "Türkücü üzülüyor, türkü tutmuştu. Bir sonraki pazara kadar Harl'da {hero'in} ne yaptığını bilen kalmıyor. {hero} bir kere soruyor, bitti mi diye. Sonra uyuyor."],
+    ["Bırak, söylensin", "\"O zaman söylensin,\" diyor {hero}. Türküdeki hangisiymiş diye görmeye gelenler oluyor. Ötekiler sırada bir kişilik yer boş bırakır oldu. {hero} oraya oturuyor."]] },
   pleaCold: { title: "İçimde kalsın", text: "{hero} yatağını kuzey duvarına, kırağının dibine çekmiş. \"Dışarıda artık korkmuyorum,\" diyor. \"İçimdekinin ne olduğunu biliyorum. Nereye gittiğini de.\" İki elini masaya koyuyor, tırnaklarını göresin diye. \"İçimdeki karanlığı yakıp çıkarmak isteyeceksin. Yapma. Bu hafta da yapma, sonra da.\"", c: [
     ["Söz ver", "{hero} teşekkür ediyor, ederken ağzından buhar çıkmıyor. Yanındaki yatağı biri çoktan başka yere çekmiş."],
-    ["Bu gece yak, çıkar", "Tutmak için iki kişi gerekiyor. {hero} baştan sona lütfen diyor, çok alçak sesle, kendi sesiyle de değil. Sabaha ısınmış oluyor. Senin oturduğun yere oturmuyor."]] },
+    ["Bu gece yakıp çıkar", "Tutmak için iki kişi gerekiyor. {hero} baştan sona lütfen diyor, çok alçak sesle, kendi sesiyle de değil. Sabah eli ayağı ısınmış. Senin oturduğun yere oturmuyor."]] },
   pleaBeside: { title: "İkimizden biri", text: "{hero}, {other} uyuyana kadar beklemiş. \"Konuştuk, ikimiz de bunu senden istemeyecektik,\" diyor. \"Bir gece gelecek, ikimizden birini eve getirebileceksin, ikimizi değil. O gece {other'i} getir. Ben ne düşünüyorum diye dönüp bakma.\" Yukarıda bir tahta gıcırdıyor. Ses kesilene kadar ikiniz de bekliyorsunuz.", c: [
     ["\"{other'i} getiririm.\"", "{hero} elini sıkıyor, bir pazarlık bitmiş gibi. O günden sonra hep yarım adım önde duruyor. {other} fark etmiş, nedenini söyleyen olmamış."],
     ["\"İkinizi de getiririm.\"", "\"Bu cevap değil,\" diyor {hero}. \"Herkes öyle der.\" Sabah tek söz etmeden iki tas yiyor, bütün yük ona kalmış gibi."]] },
-  pleaStone: { title: "Gözüm görürken", text: "{hero} taşçıya gitmiş, fiyat alıp dönmüş. \"Doksan, adım da dahil,\" diyor. \"Benim doğduğum yerde insan altına girmeden önce kendi taşını görür. O zaman mezar henüz gitmediğin bir yer olur, o kadar. Taşı olmayan ölü yürür.\" Avluda, duvar dibinde istiyor. Orada başkalarına da yer var.", c: [
+  pleaStone: { title: "Gözüm görürken", text: "{hero} taşçıya gitmiş, fiyat alıp dönmüş. \"Doksan altın, adımı kazımak da içinde,\" diyor. \"Benim doğduğum yerde insan altına girmeden önce kendi taşını görür. O zaman mezar henüz gitmediğin bir yer olur, o kadar. Taşı olmayan ölü yürür.\" Avluda, duvar dibinde istiyor. Orada başkalarına da yer var.", c: [
     ["Taşın parasını ver", "Taş duvar dibinde duruyor, üstü kar. {hero} çıkıp okuyor, sonra girip yemeğini yiyor. Ötekiler artık kapıdan dolanıyor."],
-    ["Bu avluda olmaz", "\"Peki,\" diyor {hero}. \"Bakacağın yeterince taşın var zaten.\" Üstünde fiyat yazan kâğıdı katlayıp saklıyor. Ondan sonra, yatacak yeri olmayan biri gibi dövüşüyor."]] },
+    ["Bu avluda olmaz", "\"Doğru,\" diyor {hero}. \"Bakacağın yeterince taş var zaten.\" Üstünde fiyat yazan kâğıdı katlayıp saklıyor. Ondan sonra, yatacak yeri olmayan biri gibi dövüşüyor."]] },
   pleaHearth: { title: "Çevrilen sıra", text: "{hero} akşam duasını her gece, öğretildiği gibi, Aziz Orrin'e dönüp okuyor. Dün gece biri sırayı çevirmiş, o da ocağa doğru okumuş. \"Sabaha kadar ellerim sıcaktı,\" diyor {hero}. \"Neyle konuştuğumu bilmiyorum. Yine yapmak istiyorum. Senin de olur demeni istiyorum.\"", c: [
     ["\"Nereye istersen oraya oku.\"", "O akşam {hero} sırayı kendi çeviriyor. Alevler biraz eğiliyor, sen içeri girince eğildikleri gibi."],
     ["\"Bu ateşe olmaz.\"", "{hero} sırayı yerine koyuyor, neden bu kadar çabuk söyledin diye soruyor. Cevabın yok. Duasını duvara okuyor. Elleri yine soğuk, yine temiz."]] },
@@ -112,23 +112,23 @@ export const guildEvents: Record<string, Scene> = {
     ["\"Buna söz veremem.\"", "\"Veremezsin,\" diyor {hero}. \"Versen de inanmazdım herhâlde.\" Küreği odunluğa geri götürüyor. Ondan sonra, arkasında kimse yokmuş gibi dövüşüyor."]] },
   pleaBlade: { title: "Kime kalacak", text: "{hero'in} silahının artık bir adı var. \"Önce silaha bakıyorlar, sonra bana,\" diyor {hero}. \"Ne kadar kaldığını hesaplıyorlar.\" Silahı aranıza, masaya koymuş. \"Ben ölünce yanıma göm. Bu silah ondan kaldı dedikleri kişi olmak istemiyorum.\"", c: [
     ["\"Sen nereye, o oraya.\"", "{hero} onu yeniden eline alıyor. Elinde başka türlü duruyor artık, emanet olmaktan çıkmış gibi. Ötekilerden biri Mavren'e kaça gider diye çoktan sormuştu."],
-    ["\"O bize lazım olacak.\"", "\"Ben de lazımım,\" diyor {hero}. \"Beni tutacağınızı söyleyen de olmadı.\" Geceleri silahı duvar tarafına alıp uyuyor."]] },
-  pleaHome: { title: "Geliş sebebi bitti", text: "Sıranın üstünde küçük bir çanta var, {hero'in}. \"Buraya ne için geldiysem bitti,\" diyor. \"Uyanıyorum, ölmeden önce yapmam gereken bir şey yok. İnsanlar böyle yaşıyormuş, unutmuşum.\" Salona bakıyor, masa masa. \"Bırak gideyim. Ya da kal de, kalırım. Ama kal diyen sen olursun.\"", c: [
+    ["\"O bize lazım olacak.\"", "\"Ben de lazımım,\" diyor {hero}. \"Ama beni sağ tutacağınızı söyleyen olmadı.\" Geceleri silahı duvar tarafına alıp uyuyor."]] },
+  pleaHome: { title: "Geldiği iş", text: "Sıranın üstünde küçük bir çanta var, {hero'in}. \"Buraya ne için geldiysem bitti,\" diyor. \"Uyanıyorum, ölmeden önce yapmam gereken bir şey yok. İnsanlar böyle yaşıyormuş, unutmuşum.\" Salona bakıyor, masa masa. \"Bırak gideyim. Ya da kal de, kalırım. Ama kal diyen sen olursun.\"", c: [
     ["Bırak, gitsin", "Hepsi kapıya kadar çıkıyor. {hero'e} ekmek veriyorlar, bir kere dönüp bakıyor. Silahı da donanımı da silinmiş, yatağın üstünde. \"İşler dedikleri kadar kötüye giderse,\" diyor {hero}, \"oradan görürüm.\""],
     ["\"Sen burada lazımsın.\"", "\"Peki,\" diyor {hero}. O akşam çantasını boşaltıyor, her şeyi tek tek, çantayı da ateşe atıyor. Bir süre sana günaydın demiyor."]] },
   agentCaught: { title: "Bir şapka geri geldi", text: "Kirel'in {rival} loncasına yolladığı adam dönmedi. Şapkası döndü. İçine bir not iğnelemişler, pek kibar yazılmış, bir örneği de Taht'a gitmiş. \"Merdiveni kullanma demiştim,\" diyor Kirel. Şapkayı sağlam elinde çeviriyor. \"Adamı geri vermek için altmış altın istiyorlar. Çok yiyor diyorlar.\"", c: [
-    ["Parayı ver", "Akşama evde, yürüyerek gelmiş, çizmeleri yok. \"Çok iyi davrandılar,\" diyor. Sarsılmış görünüyor. Ötekiler sırada ona yer açıyor."],
-    ["\"Ben o şapkayı hiç görmedim.\"", "\"Yok,\" diyor Kirel bir süre sonra. \"Ben de görmedim.\" Yine de kapının yanındaki çiviye asıyor. Dışarı çıkan herkes önünden geçmek zorunda."]] },
-  agentSpoiled: { title: "Bir işleri ters gitmiş", text: "\"Duydum ki şansları yaver gitmemiş,\" diyor Kirel. Kimden söz ettiği belli: {rival}. Tek elle elma soyuyor, seyretmeye değer. \"Taht'a bir iş yapacaklarmış. Doğru gün yola çıkmışlar, yanlış köprüye gitmişler. İş onlara yazılı gelmiş. Yazısı da güzelmiş.\"", c: [
+    ["Parayı ver", "Akşama eve dönüyor, yürüyerek, ayağında çizme yok. \"Çok iyi davrandılar,\" diyor. Sarsılmış görünüyor. Ötekiler sırada ona yer açıyor."],
+    ["\"Ben o şapkayı hiç görmedim.\"", "\"Görmedin tabii,\" diyor Kirel bir süre sonra. \"Ben de görmedim.\" Yine de kapının yanındaki çiviye asıyor. Dışarı çıkan herkes önünden geçmek zorunda."]] },
+  agentSpoiled: { title: "Bir işleri ters gitmiş", text: "\"Duyduğuma göre {rival'in} şansı biraz yaver gitmemiş,\" diyor Kirel. Tek elle elma soyuyor, seyretmeye değer. \"Taht'a bir iş yapacaklarmış. Doğru gün yola çıkmışlar, yanlış köprüye gitmişler. İş onlara yazılı gelmiş. Yazısı da güzelmiş.\"", c: [
     ["\"Bilen var mı?\"", "\"Her zaman bir bilen vardır,\" diyor Kirel. \"Ama anlatırsa, onların mektubunu nasıl okuduğunu da anlatması gerekir.\" Elmanın yarısını sana veriyor."],
     ["\"Cebindeki ne?\"", "Köprüde verecekleri geçiş parası. Kirel sormazsın diye ummuş, bir yandan da sorarsın diye. Kasaya koyuyor."]] },
   agentLooked: { title: "Mutfaktan girmiş", text: "\"Yolladığım kadın onlara yumurta götürdü,\" diyor Kirel. \"Yumurta getirene kimse bakmaz.\" Masada küçük çarpılarla dolu bir kâğıt var. Üstünde {rival} yazıyor: kim nerede durur, kim önce davranır, kim davranmadan önce kime bakar. Bir köşeye köpek çizilmiş, bir ok, yanında da bir sözcük: uyuyor.", c: [
     ["Ezberle", "Akşama kadar salonlarında karanlıkta yürüyecek hâle geliyorsun. Bir dahaki sefere hangi ayakla başlayacaklarını bileceksin."],
-    ["Avluya tebeşirle çiz", "Seninkiler sırayla öteki takım oluyor. Fena da değiller. Birinin köpek olması gerekiyor."]] },
+    ["Avluya tebeşirle çiz", "Seninkiler sırayla onların yerine geçiyor. Fena da değiller. Birinin köpek olması gerekiyor."]] },
 };
 /** Büyüklerin beşinci aydan sonra duydukları, bir de kimin hakkında duydukları. */
 export const heard = {
-  board: { after: "{foe}, {who'in} adını duymuş: önce onun üstüne gider, ilk tur {who} Yüreklenmiş olur.", round: "{foe}, {who'in} adını duymuş: onu sona bırakır, ilk tur {who} Yüreklenmiş olur.", hollow: "{foe}, {who'i} unutmamış: önce onun üstüne gider, ilk tur {who} Yüreklenmiş olur." },
+  board: { after: "{foe}, {who'in} adını duymuş: önce onun üstüne gider, {who} dövüşe Yüreklenmiş başlar.", round: "{foe}, {who'in} adını duymuş: onu sona bırakır, {who} dövüşe Yüreklenmiş başlar.", hollow: "{foe}, {who'i} unutmamış: önce onun üstüne gider, {who} dövüşe Yüreklenmiş başlar." },
   smart: { after: "{who'in} üstüne gider", round: "{who'i} sona bırakır" },
   line: {
     lampwright: "\"{who}. Sana lambanın yanında bir yer ayırdım.\"",
@@ -160,7 +160,7 @@ export const plea = {
     road: ["Ölürse karanlık onu ele geçiremez."],
     blade: ["Silahını başkası kullanamaz. Ölürse silahı onunla gömülür."],
     hearth: ["Bu, Aziz Orrin Tarikatı'nın kulağına gider. Oradaki itibarın azalır."],
-    home: ["Bu gece gider. Son geceyi uzaktan görür, gelir."],
+    home: ["Bu gece gider. Son gece olunca uzaktan görür, gelir."],
   } as Record<string, string[]>,
   mark: {
     scar: ["\"Hepsi biliyor. Elimden düşecek şeyi kimse bana uzatmıyor.\"", "\"Hiçbir şey görmedin. Ben öyle sayıyorum.\""],
@@ -210,7 +210,7 @@ export const became = {
     cough: "Öksürüğü her kış geri geliyor. Şimdiye kadar her seferinde geçti.",
   },
   grave: {
-    scar1: "Sofrada biri, bu kadar kötülediğini bilen var mıydı diye sordu. Başını kaldırmadın.",
+    scar1: "Sofrada biri, durumunun bu kadar kötüye gittiğini bilen var mıydı diye sordu. Başını kaldırmadın.",
     stone0: "Duvar dibindeki taş hazırdı. Bir tek yılı eksikti.",
     stone1: "Taşçının fiyat yazdığı kâğıt hâlâ cebindeydi, küçücük katlanmış.",
     road0: "İki adamla bir katır aynı gece yola çıktı. {name} eve yürümek zorunda kalmadı.",
@@ -228,7 +228,7 @@ export const became = {
   },
   house: {
     sellsword: "Tezgâhta, birinin ücret pazarlığı yaptığı yerde bir çentik var. Rendeleyen olmadı.",
-    deserter: "Kapının yanındaki paltolar hâlâ bir kolu dışarıda asılıyor, koşarken giyilsin diye.",
+    deserter: "Kapının yanındaki paltolar hâlâ bir kolları boşta asılı duruyor, koşarken giyilebilsin diye.",
     sexton: "Duvar dibindeki mezarlar dümdüz, köşeleri dik. Ondan sonra kimse bu kadar iyisini kazmadı.",
     poacher: "Kirişlerde hâlâ bir tuzak asılı. İndiren yok.",
     witch: "Arka basamağın yanında kimsenin ekmediği bir şey büyüyor. Keçi ona dokunmuyor.",

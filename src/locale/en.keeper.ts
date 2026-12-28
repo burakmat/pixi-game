@@ -45,7 +45,7 @@ export const still = {
 };
 export const chat = {
   you: "You", ask: { mood: "How are you holding up?", aeris: "What do you make of Aeris?", teach: "Show me how you do that", hand: "Let me show you something", sit: "Stay a while", book: "Look them up in the book" },
-  sitTip: "In the evening. They trust you more for it, and the first blow of their next fight does not land.",
+  sitTip: "In the evening. They trust you more for it, and in their next fight the first blow against them does not land.",
   sitTell: "After a few evenings they may tell you why they came.",
   sitDone: "You have sat up with somebody tonight already.", handTip: "They learn {move}, and keep it. You can do this once.", handed: "They have it on the third try. It took you nine. You do not say so.", teachTip: "{move}. You can keep one of these at a time.", teachHave: "You can do this now: {move}.", teachWait: "They would have to trust you more. Loyalty {n} of {of}.",
   bye: "Leave them to it",

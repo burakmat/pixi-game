@@ -36,7 +36,7 @@ export const agent = {
   spoil: ["Have something go wrong", "If it goes well they lose renown. If it does not, you do, and the Crown hears about it."],
   odds: "{n}% that it goes well. Costs {cost} gold.", wait: "Kirel's people are busy for {n} more {n|day|days}.",
   hint: "Kirel knows people who will look into another house for you, or do it some harm.", out: "Somebody is on the way there. You will hear in the morning.",
-  over: "Has worn the colours of {rival} until last week, and has cut the badge off with a kitchen knife. You can see where it was. \"I would like to be asked nothing about it,\" they say, \"and to start tomorrow.\"",
+  over: "Wore the colours of {rival} until last week, and has cut the badge off with a kitchen knife. You can see where it was. \"I would like to be asked nothing about it,\" they say, \"and to start tomorrow.\"",
 };
 export const ui = {
   doing: { idle: "At home", out: "Away", rest: "Mending", train: "In the yard", fire: "On a hill, by the fire", down: "On the way down from the hill" },

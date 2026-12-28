@@ -65,10 +65,10 @@ export const does = {
   heal: "heals {n}% of health", healSelf: "the user heals {n}% of their own health", shield: "a shield worth {n}% of health", shieldAll: "a shield for everyone on your side, worth {n}% of their health", shieldSelf: "a shield for the user, worth {n}% of their health", raise: "brings your fallen back with {n}% health",
   ward: "a ward that stops the next blow completely", wardSelf: "a ward for the user that stops the next blow completely", again: "the user may act once more", againOther: "lets a friend act once more", againAll: "everyone on your side except the user may act once more", clear: "removes every harmful condition", clearAll: "removes every harmful condition from everyone on your side", fleet: "may walk again", fleetSelf: "the user may walk again", fleetAll: "everyone on your side may walk again",
   fire: "leaves fire for {n} {n|round|rounds}", lay: { pit: "opens a pit", wall: "puts up a barricade for {n} rounds", stone: "puts up a headstone for {n} rounds", trap: "leaves a snare", thorn: "leaves thorns for {n} rounds", lamp: "leaves a lamp for {n} rounds" },
-  leap: "jumps to the tile you choose", swap: "changes places with whoever you choose", ember: "gives one ember back", pay: "costs the user {n}% of their own health", cool: "makes the other moves of everyone on your side ready {n} rounds sooner", call: "calls {n} more into the fight", given: "you give your life, and it dies with you. The night is over",
+  leap: "jumps to the chosen tile", swap: "changes places with whoever you choose", ember: "gives one ember back", pay: "costs the user {n}% of their own health", cool: "makes the other moves of everyone on your side ready {n} rounds sooner", call: "calls {n} more into the fight", given: "you give your life, and it dies with you. The night is over",
 };
 export const area: Record<string, string> = {
-  cross: "The tile you choose and the four beside it", square: "Three tiles by three", ring: "Every enemy around the user", disc: "Every enemy within two steps", line: "{n} tiles in a line", path: "Every enemy on the way", bolt: "The first one in line", row: "The whole row",
+  cross: "The chosen tile and the four beside it", square: "Three tiles by three", ring: "Every enemy around the user", disc: "Every enemy within two steps", line: "{n} tiles in a line", path: "Every enemy on the way", bolt: "The first one in line", row: "The whole row",
   arc: "Three tiles in front", foes: "Every enemy", few: "The {n} enemies with the least health", party: "Everyone on your side", dark: "Every tile without light", rest: "Everywhere outside the rings",
 };
 export const fightUi = {
@@ -190,12 +190,12 @@ export const turn: Record<string, [string, string]> = {
   ward: ["And a ward", "The next blow does nothing."],
   them: ["One of theirs", "An enemy can be swapped with, too."],
   row: ["The whole line", "Every enemy standing in the line is hit."],
-  stay: ["Stay there", "Where they are dropped, they cannot move."],
+  stay: ["Stay there", "Where they are dragged to, they cannot move."],
   push: ["Farther back", "Farther back, perhaps into a pit."],
   heal: ["Mend as well", "It closes more of the wound."],
   bold: ["Put heart in them", "Your friend hits harder and walks further."],
   heavy: ["Thicker", "The shield is harder to break."],
-  warm: ["Still warm", "The light from the coat closes wounds too."],
+  warm: ["Still warm", "The light closes wounds as well."],
   cheap: ["For less", "It takes very little blood now."],
   theirs: ["For the others", "Everyone on your side gets a shield too."],
   alone: ["All of it", "A stronger move, paid for in health."],

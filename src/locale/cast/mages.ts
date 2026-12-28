@@ -95,7 +95,7 @@ export const mages: Record<string, CastText> = {
     quest: "A bench in the Old Barrows",
     end: {
       title: "The last page",
-      text: "The benches in the side chamber are full. Orsik asks you to keep the lantern low. In the front row there is one gap, as wide as a dwarf, with a page lying in it. He holds it to the stub, and the edges meet. It is a table: thirty-eight households, the number of souls in each, and then a column of thirty-eight noughts, with its heading scratched out. Below that is the last line. \"I am not cold any more.\"",
+      text: "The benches in the side chamber are full of the dead, sitting. Orsik asks you to keep the lantern low. In the front row there is one gap, as wide as a dwarf, with a page lying in it. He holds it to the stub, and the edges meet. It is a table: thirty-eight households, the number of souls in each, and then a column of thirty-eight noughts, with its heading scratched out. Below that is the last line. \"I am not cold any more.\"",
       c: [
         ["Walk him out into the daylight", "On the grass he uncorks his ink and writes under the last line, \"I withdraw that.\" His hand shakes so much that he has to sign it twice. He asks you to witness it, and you do."],
         ["Tell him to put the page back in", "He sews it in that night with black thread, and reads it every morning with his thumb over the end. \"Something down there was kind to me,\" says Orsik. \"I intend to establish what.\""],
