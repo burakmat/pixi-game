@@ -29,7 +29,7 @@ await shoot(async (page, snap) => {
           const best = await page.locator(".stats.grow > .has-tip > div").evaluateAll((all) => { const v = all.map((e) => (e.querySelector("button:not([disabled])") ? +e.querySelector("dd")!.textContent! : -1)); return v.indexOf(Math.max(...v)); });
           await page.locator(".stats.grow button").nth(best).click();
         }
-        if (await has(".drill button:not([disabled]):not(.on)") && !(await has(".drill .on"))) { await page.locator(".drill button:not([disabled])").nth(2).click(); await once("yard"); }
+        if (await has(".yard .link") && !(await page.evaluate((n) => (window as any).hearth.getState().game.roster[n].train, who))) { await page.click(".yard .link"); await page.locator(".drill button").nth(2).click(); await once("yard"); }
         if (await has(".skills .open button")) await page.locator(".skills .open button").first().click();
         for (let n = 0; n < 3 && (await has(".gear-slot:not([disabled]):has(.hot)")); n++) { await page.locator(".gear-slot:not([disabled]):has(.hot)").first().click(); await page.locator(".picker button[aria-label]").first().click(); }
       }
@@ -132,10 +132,10 @@ await shoot(async (page, snap) => {
           if (!(await has(".detail"))) await page.locator(".quest-list:not(.out) button").nth(n).click();
           if (await has(".hint .link")) await page.click(".hint .link");
           const danger = (await has(".danger")) ? await page.locator(".danger").getAttribute("class") : "";
-          const siege = !(await has(".notice > .link"));
-          const go = page.locator(".detail > .btn");
+          const siege = !(await has(".back-to"));
+          const go = page.locator(".send > .btn");
           if ((siege || !danger || /sure|good|own/.test(danger)) && (await go.isEnabled())) { await go.click(); if (siege) return; n = -1; }
-          else await page.click(".notice > .link");
+          else await page.click(".back-to");
         }
         await page.keyboard.press("Escape");
         if (await has(".panel")) await page.keyboard.press("Escape");

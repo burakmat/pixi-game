@@ -39,7 +39,7 @@ await shoot(async (page, snap) => {
   await page.keyboard.press("Escape"); await page.waitForTimeout(400);
   await key("q", "board");
   await page.click(".quest-list button >> nth=0"); await page.waitForTimeout(500);
-  await page.click(".detail .link >> nth=1"); await page.waitForTimeout(700); await snap("board-ring");
+  await page.click(".detail .hint .link"); await page.waitForTimeout(700); await snap("board-ring");
   await page.keyboard.press("Escape"); await page.keyboard.press("Escape"); await page.waitForTimeout(600);
   const people: { id: string; x: number; y: number }[] = await page.evaluate(() => (window as any).hall.people());
   const box = (await page.locator(".scene canvas").boundingBox())!;

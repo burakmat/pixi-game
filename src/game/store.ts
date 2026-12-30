@@ -52,6 +52,12 @@ export function act<T>(rule: (g: Game) => T): T {
   return out;
 }
 
+/** Everything as it was a moment ago. Only for something that was sold by a slip of the hand. */
+export function takeBack(before: Game) {
+  save(before);
+  set({ game: before });
+}
+
 export function begin(guild: string, difficulty: Difficulty) {
   wipe();
   const g = newGame(Math.floor(Math.random() * 2 ** 30), guild, difficulty, lastKeeper());

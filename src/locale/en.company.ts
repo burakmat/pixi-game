@@ -54,7 +54,7 @@ export const companyEvents: Record<string, Scene> = {
 
 export const staff = {
   title: "Old friends", intro: "They followed you up here, and they do not want paying. What they need is something to work with. Two of them can go past gold, and no more than two.",
-  rank: ["", "Bronze", "Silver", "Gold", "Diamond", "Platinum"], raise: "{rank}, {n}", top: "There is nobody better", crowded: "Two of them are past gold. There is no room up there for a third.", away: "Not here yet",
+  rank: ["", "Bronze", "Silver", "Gold", "Diamond", "Platinum"], raise: "{rank}, {n}", top: "There is nobody better", crowded: "Two of them are past gold. There is no room up there for a third.", away: "Not here yet", past: "Past gold: {n} of {of}", noRoom: "No room up there",
   job: { kirel: "Scout", aeris: "Taproom", braneth: "Healer", mavren: "Merchant", solira: "Teacher" },
   who: {
     kirel: "He finds people, and has a look at them before they have a look at you.",

@@ -62,7 +62,10 @@ const SHOW: Partial<Record<keyof Mods, (n: number) => number | undefined>> = {
   stunResist: (n) => (n >= 60 ? n : undefined),
   slow: (n) => (n >= 25 ? n : undefined),
 };
-export function modLines(mods: Mods): string[] {
+export function modLines(all: Mods): string[] {
+  // Both of them are the same thing to whoever is hit, so it is said once.
+  const { critDmg, ...rest } = all;
+  const mods: Mods = critDmg && rest.crit ? { ...rest, crit: rest.crit + critDmg / 1.5 } : all;
   return Object.entries(mods).flatMap(([k, v]) => {
     const text = raw(`mod.${k}`);
     const n = v ? (SHOW[k as keyof Mods] ?? ((x: number) => x))(v) : undefined;

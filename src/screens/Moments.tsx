@@ -22,7 +22,7 @@ import { COMPANY, type CompanyId } from "../content/company";
 import { pronouns } from "../pixel/doll";
 import { calm } from "../scenes/stage";
 import { questName } from "./Board";
-import { BannerCloth, Bar, Button, face, first, Foe, Icon, ItemIcon, itemName, ItemText, Portrait, Tip, useKeys } from "./ui";
+import { BannerCloth, Bar, Button, face, first, Foe, Icon, ItemDoes, ItemIcon, itemName, ItemText, Portrait, Tip, useKeys } from "./ui";
 import { PLEAS, pleaOf, type PleaId } from "../content/pleas";
 import { becameOf, echoes, modLines, moveName } from "./say";
 import { KITS, moreOf } from "../content/moves";
@@ -364,7 +364,7 @@ function Outcome({ g }: { g: Game }) {
             );
           })}
         </ul>
-        {o.offer && <div className="three"><p className="meta">{t("outcome.takeOne")}</p>{o.offer.map((i) => <Tip key={i.uid} content={<ItemText i={i} />}><button type="button" onClick={() => take(i)}><ItemIcon i={i} size={3.4} /><b className={`r-${i.rarity}`}>{itemName(i)}</b></button></Tip>)}</div>}
+        {o.offer && <div className="three"><p className="meta">{t("outcome.takeOne")}</p>{o.offer.map((i, n) => <Tip key={i.uid} twice content={<ItemText i={i} />}><button type="button" onClick={() => take(i)}><kbd>{n + 1}</kbd><ItemIcon i={i} size={3.4} /><b className={`r-${i.rarity}`}>{itemName(i)}</b><ItemDoes i={i} /></button></Tip>)}</div>}
         {!o.offer && <Button look="ember" sound={null} onClick={go}>{t("ui.continueBtn")}</Button>}
       </section>
     </div>

@@ -52,7 +52,7 @@ export const companyEvents: typeof en = {
 
 export const staff = {
   title: "Eski yoldaşlar", intro: "Peşinden buraya kadar geldiler, para da istemiyorlar. Tek istedikleri, işlerini görecek imkân. En fazla ikisi altın rütbenin üstüne çıkabilir.",
-  rank: ["", "Bronz", "Gümüş", "Altın", "Elmas", "Platin"], raise: "{rank}, {n}", top: "Daha iyisi yok", crowded: "İki yoldaş altın rütbeyi geçti. Üçüncüye yer yok.", away: "Henüz gelmedi",
+  rank: ["", "Bronz", "Gümüş", "Altın", "Elmas", "Platin"], raise: "{rank}, {n}", top: "Daha iyisi yok", crowded: "İki yoldaş altın rütbeyi geçti. Üçüncüye yer yok.", away: "Henüz gelmedi", past: "Altının üstünde: {n}/{of}", noRoom: "Yukarıda yer yok",
   job: { kirel: "İzci", aeris: "Meyhane", braneth: "Şifacı", mavren: "Tüccar", solira: "Hoca" },
   who: {
     kirel: "Adam bulur. Onlar sana bakmadan o onları çoktan süzmüş olur.",

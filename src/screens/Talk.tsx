@@ -62,7 +62,7 @@ function Person({ g, a }: { g: Game; a: Adventurer }) {
       go: () => { if (!act((x) => handOn(x, a.id))) return; play("learn"); return t("chat.handed"); },
     }] : []),
     {
-      label: t("chat.ask.sit"), icon: "ember", shut: !canSit(g, a), note: canSit(g, a) ? `${t("chat.sitTip")}${a.cast && !g.seen.includes(`${a.cast}Confide`) ? ` ${t("chat.sitTell")}` : ""}` : t("chat.sitDone"),
+      label: t("chat.ask.sit"), shut: !canSit(g, a), note: canSit(g, a) ? `${t("chat.sitTip")}${a.cast && !g.seen.includes(`${a.cast}Confide`) ? ` ${t("chat.sitTell")}` : ""}` : t("chat.sitDone"),
       go: () => {
         if (!act((x) => sitWith(x, a.id))) return;
         play("heal");
@@ -90,7 +90,7 @@ function Friend({ g, id }: { g: Game; id: StaffId }) {
   const n = rankOf(g, id);
   const asks: Ask[] = [
     // The guild was Kirel's idea, and so is most of what happens in it.
-    ...(id === "kirel" ? [{ label: t("chat.friend.goal"), icon: "ember", go: () => goalText(g) }] : []),
+    ...(id === "kirel" ? [{ label: t("chat.friend.goal"), go: () => goalText(g) }] : []),
     { label: t("chat.friend.work"), note: t(`staff.who.${id}`), go: () => t(`staff.does.${id}.${n}`) },
     { label: words.own[0], go: () => now("own") ?? words.own[1] },
     ...(words.paid && hasClue(g, "fee") ? [{ label: words.paid[0], go: () => words.paid![hasClue(g, "lamps") ? 2 : 1] }] : []),

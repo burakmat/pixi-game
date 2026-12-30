@@ -114,7 +114,7 @@ function Room() {
   useEffect(() => { if (tavern.current) tavern.current.awake = free; }, [free]);
   const at = (p: { x: number; y: number }) => ({ left: `${(p.x / 1024) * 100}%`, top: `${(p.y / 576) * 100}%` });
   return (
-    <div className="over-room" aria-hidden="true">
+    <div className="over-room" data-by={free ? name?.place : undefined} aria-hidden="true">
       {bubble && !s.panel && !s.night && !s.result && !s.game!.pending.length && <p key={bubble.id} className={`bubble ${bubble.x > 840 ? "left" : ""}`} style={at(bubble)}>{bubble.text}</p>}
       {name && !s.panel && !s.game!.pending.length && <span className="name-tag" style={at(name)}>{name.key && <kbd>E</kbd>}{name.text}</span>}
     </div>

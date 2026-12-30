@@ -84,6 +84,13 @@ export function icon(kind: string, tier = 2, glow = false): Px {
     case "eye": p.paint(poly(m(), [1, 12], [8, 6], [16, 6], [23, 12], [16, 18], [8, 18]), ramp("#2c2440"), { depth: 2 }).paint(ellipse(m(), 12, 12, 4.4, 4.4), R.cold, { rim: false }).paint(ellipse(m(), 12, 12, 1, 3), ramp("#120c1a"), { rim: false, depth: 0 }); break;
     case "die": p.paint(poly(m(), [12, 1], [22, 7], [22, 17], [12, 23], [2, 17], [2, 7]), ramp("#a83a34"), { depth: 2 }).paint(poly(m(), [12, 6], [18, 16], [6, 16]), ramp("#c85a4c"), { rim: true }); break;
     case "point": p.paint(poly(poly(m(), [12, 3], [20, 12], [4, 12]), [9, 12], [15, 12], [15, 21], [9, 21]), R.gold, { depth: 2 }); break;
+    case "chest": p.paint(rect(m(), 2, 5, 20, 6), R.wood, { depth: 2 }).paint(rect(m(), 2, 11, 20, 11), R.wood, { depth: 2 }).paint(rect(rect(m(), 4, 5, 3, 17), 17, 5, 3, 17), R.iron, { depth: 1 }).paint(rect(m(), 10, 9, 5, 6), R.gold, { depth: 1 }); break;
+    case "cog": {
+      const teeth = m();
+      for (const [x, y] of [[10, 1], [10, 18], [1, 10], [18, 10], [3, 3], [16, 3], [3, 16], [16, 16]]) rect(teeth, x, y, 5, 5);
+      p.paint(ellipse(teeth, 12, 12, 8, 8), R.iron, { depth: 2 }).paint(ellipse(m(), 12, 12, 3, 3), R.dark, { rim: false });
+      break;
+    }
     case "lost": p.paint(ellipse(m(), 12, 12, 9, 9), ramp("#33284c"), { depth: 2 }); p.dots(R.cold[3], [8, 10], [9, 10], [15, 10], [16, 10]); break;
   }
   return p.outline();
