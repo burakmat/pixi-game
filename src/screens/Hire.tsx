@@ -11,7 +11,7 @@ import { unpackFace } from "../pixel/face";
 import { others } from "../rules/keeper";
 import { derive, isKeeper, levelOf, wageOf } from "../rules/people";
 import { isOpen } from "../rules/story";
-import { Button, first, Gifts, Icon, Panel, Portrait, Tip, Trait, useKeys, what } from "./ui";
+import { first, Gifts, Panel, Pay, Portrait, Tip, Trait, useKeys, what } from "./ui";
 
 export const story = (a: Adventurer) => (isKeeper(a) ? t(`origin.${unpackFace(a.look).origin}.was`) : a.cast ? t(`cast.${a.cast}.story`) : a.look === ORRIN ? t("ui.orrin") : t(`ui.stranger.${Math.abs(a.look) % 4}`));
 
@@ -62,16 +62,18 @@ export function Hire() {
             ))}
           </ul>
           <article key={a.id} className="person vellum">
-            <figure className="stand"><Portrait a={a} size={17} /></figure>
+            <figure className="stand"><Portrait a={a} size={15.5} /></figure>
             <div className="tells">
               <h3>{a.name}</h3>
               <p className="meta"><Tip content={t(`clsText.${a.cls}`)}><span tabIndex={0}>{t("ui.whoIs", { race: t(`race.${a.race}`), cls: low(t(`cls.${a.cls}`)), n: levelOf(a) })}, {t("ui.fightLine", { hp: about("hp", d.hp), atk: about("atk", d.atk), move: d.move })}</span></Tip>{rankOf(g, "kirel") < 4 && isOpen(g, "board") && <em className="kirel">{t("staff.guess")}</em>}</p>
+              <div className="tale">
               <p className="prose">{a.back ? `${t("passed.back", { who: first(a.name) })} ${story(a)}` : a.from ? t("agent.over", { rival: t(`outside.rival.${a.from}.0`) }) : story(a)}</p>
               <Gifts a={a} />
+              </div>
               <div className="row spread-out">
                 <div className="traits">{a.traits.filter(known).map((x) => <Trait key={x} k={x} />)}{a.traits.some((x) => !known(x)) && <Tip content={t("staff.hidden")}><span className="trait unknown" tabIndex={0}>?</span></Tip>}</div>
-                <span className="meta">{t("ui.aNight", { n: wageOf(a) })}</span>
-                <Button look="ember" sound={null} disabled={full || s.hush || g.gold < cost} onClick={() => take(a)}>{cost ? <>{t("ui.hireFor", { n: cost })}<Icon kind="gold" size={1.2} /></> : t("ui.kirelPays")}</Button>
+                <span className="ask">{t("ui.aNight", { n: wageOf(a) })}{full && <small className="warn">{t("ui.full")}</small>}</span>
+                <Pay look="ember" n={cost} have={g.gold} disabled={full || s.hush || g.gold < cost} onClick={() => take(a)}>{cost ? t("ui.hireFor", { n: cost }) : t("ui.kirelPays")}</Pay>
               </div>
             </div>
           </article>
@@ -83,7 +85,7 @@ export function Hire() {
           {CLASSES.map((c) => <button key={c} type="button" className={wanted === c ? "on" : ""} aria-pressed={wanted === c} onClick={() => act((x) => seek(x, c)) && play("click")}>{t(`cls.${c}`)}</button>)}
         </div>
       )}
-      {(said || full || !vouches(g)) && <p className={`foot ${said ? "prose" : ""}`}>{said ?? (full ? t("ui.full") : t("ui.newFaces", { n: 4 - (g.day % 4) }))}</p>}
+      {(said || !vouches(g)) && <p className={`foot ${said ? "prose" : ""}`}>{said ?? t("ui.newFaces", { n: 4 - (g.day % 4) })}</p>}
     </Panel>
   );
 }

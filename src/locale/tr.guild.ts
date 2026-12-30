@@ -32,6 +32,7 @@ export const led = {
   alone: { found: "{name} arka kapıdan girmiş, elinde kimsenin sormadığı bir şeyle.", quiet: "{name} bütün yol yüz adım önden yürümüş. Konuşan olmamış." },
 };
 export const agent = {
+  short: { look: "Gözetlet", spoil: "Bozdur" },
   look: ["Gözetlet", "İyi giderse Harl turnuvasında karşılarına daha hazırlıklı çıkarsın. Kirel gümüş rütbeye çıktıktan sonra o loncadan biri sana katılmak da isteyebilir. İyi gitmezse ün kaybedersin, Taht da duyar."],
   spoil: ["İşlerini bozdur", "İyi giderse onlar ün kaybeder. İyi gitmezse sen kaybedersin, Taht da duyar."],
   odds: "Başarı şansı %{n}. Bedeli {cost} altın.", wait: "Kirel'in adamları {n} gün daha meşgul.",
@@ -46,6 +47,11 @@ export const ui = {
   yard: "Avlu", yardPlaces: "{n} yer boş", yardFull: "Seviye atlayana kadar avluda öğreneceği bir şey kalmadı.", yardTip: "Evde geçen her {nights} gece için +{n}. Talim yapan ayrıca daha çok tecrübe kazanır. Yaralıyken ve yoldayken olmaz.",
   short: { str: "Güç", dex: "Çev", con: "Day", int: "Akl", fai: "İnç", cha: "Krz" },
   month: "{n}. ay", monthDay: "6 gecenin {n}. gecesi",
+  goldShort: "{n} altın eksik", nightly: "−{n} gecelik", bookShort: "Defter", twice: "Seçmek için bir kez daha dokun.",
+  undo: "Geri al", soldOne: "{n} altına satıldı: {item}.", soldMany: "{count} parça {n} altına satıldı.", spare: "Kimse takmaz",
+  lastStep: "Son adım", lastTurn: "Değiştir",
+  yardNow: "{stat} talimi, {n}/{of} gece", yardSend: "Avluya yolla", yardChange: "Değiştir ya da bırak", yardBusy: "Avluda boş yer yok.",
+  tonightTag: "Bu gece", sendAnyway: "Yine de yola çıkar", sideAll: "Yan yana: {pairs}", pairOf: "{a} ile {b}",
   potionTip: "Braneth'in şişeleri. Dövüşte bir şişe, birine canının %{n} kadarını geri verir, hamle harcanmaz. Dört günde bir tane yapar, rafa üç tane sığar.",
   drilled: "{who}: talimden +{n} {stat}.",
   owed: "{name'in} katili görülmüş.",

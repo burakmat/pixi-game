@@ -90,6 +90,11 @@ export function Button({ look = "timber", sound = "click", onClick, className = 
   );
 }
 
+/** Something with a price on it. When the purse will not reach that far, it says by how much. */
+export const Pay = ({ n, have, children, ...rest }: ButtonProps & { n: number; have: number }) => (
+  <span className="pay"><Button sound={null} disabled={have < n} {...rest}>{children}{n > 0 && <Icon kind="gold" size={1.1} />}</Button>{have < n && <small className="lack">{t("ui.goldShort", { n: n - have })}</small>}</span>
+);
+
 export function Bar({ n, of = 100, kind, label }: { n: number; of?: number; kind: "hp" | "xp" | "loyal" | "taint" | "threat"; label?: string }) {
   const pct = Math.max(0, Math.min(100, (n / of) * 100));
   return (
@@ -102,15 +107,26 @@ export function Bar({ n, of = 100, kind, label }: { n: number; of?: number; kind
 // ---- tooltips ----
 interface Told { content: ReactNode; box: DOMRect; of: HTMLElement }
 let showTip: ((tip: Told | undefined) => void) | undefined;
-export function Tip({ content, children, className = "" }: { content: ReactNode; children: ReactNode; className?: string }) {
+/** What a finger has read, and may now choose. */
+let read: HTMLElement | undefined;
+/** `twice`: pressing it is for good, so a finger, which cannot hover, reads what it does with the first touch and chooses it with the second. */
+export function Tip({ content, children, className = "", twice }: { content: ReactNode; children: ReactNode; className?: string; twice?: boolean }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const on = () => showTip?.({ content, of: ref.current!, box: (ref.current!.firstElementChild ?? ref.current!).getBoundingClientRect() });
+  const finger = useRef(false);
+  const on = () => showTip?.({ content: read === ref.current ? <>{content}<span className="line again">{t("ui.twice")}</span></> : content, of: ref.current!, box: (ref.current!.firstElementChild ?? ref.current!).getBoundingClientRect() });
   const off = () => showTip?.(undefined);
-  // A finger that has been lifted is still pointing at it, unless it was a button.
-  const lifted = (e: PointerEvent | MouseEvent) => (e.nativeEvent as globalThis.PointerEvent).pointerType === "touch" && !ref.current!.querySelector("button");
+  // A finger that has been lifted is still pointing at it, unless it was a button that does something.
+  const lifted = (e: PointerEvent | MouseEvent) => (e.nativeEvent as globalThis.PointerEvent).pointerType === "touch" && !ref.current!.querySelector("button:not(:disabled, [aria-disabled=true])");
+  const first = (e: MouseEvent) => {
+    if (!twice || !finger.current || !e.detail) return;
+    if (read === ref.current) return void (read = undefined);
+    e.stopPropagation();
+    read = ref.current!;
+    on();
+  };
   useEffect(() => off, []);
   return (
-    <span ref={ref} className={`has-tip ${className}`} onPointerEnter={on} onPointerLeave={(e) => lifted(e) || off()} onFocus={on} onBlur={off} onClick={(e) => lifted(e) || off()}>
+    <span ref={ref} className={`has-tip ${className}`} onPointerDownCapture={(e) => void (finger.current = e.pointerType === "touch")} onClickCapture={first} onPointerEnter={on} onPointerLeave={(e) => lifted(e) || off()} onFocus={on} onBlur={off} onClick={(e) => lifted(e) || off()}>
       {children}
     </span>
   );
@@ -122,7 +138,11 @@ export function TipLayer() {
   useEffect(() => void (showTip = set), []);
   useEffect(() => {
     if (!tip) return;
-    const elsewhere = (e: globalThis.PointerEvent) => e.pointerType === "touch" && !tip.of.contains(e.target as Node) && set(undefined);
+    const elsewhere = (e: globalThis.PointerEvent) => {
+      if (e.pointerType !== "touch" || tip.of.contains(e.target as Node)) return;
+      read = undefined;
+      set(undefined);
+    };
     addEventListener("pointerdown", elsewhere);
     return () => removeEventListener("pointerdown", elsewhere);
   }, [tip]);
@@ -161,6 +181,8 @@ export function ItemText({ i, vs }: { i: Item; vs?: Item }) {
 export const ItemIcon = ({ i, size = 3 }: { i: Item; size?: number }) => (
   <span className={`item r-${i.rarity}`} style={{ width: `${size}rem`, height: `${size}rem` }}><Icon kind={ITEMS[i.base].icon} tier={i.tier} glow={i.rarity === "legendary"} size={size * 0.78} /></span>
 );
+/** What it does, in a line under its name. The rest of it is in the tip. */
+export const ItemDoes = ({ i }: { i: Item }) => <small className="does">{modLines(itemMods(i)).map((l, n) => (n ? low(l) : l)).join(", ")}</small>;
 export const Lines = ({ of }: { of: string[] }) => <>{of.map((l) => <span className="line" key={l}>{l}</span>)}</>;
 export const Trait = ({ k }: { k: string }) => (
   <Tip content={<><b>{t(`trait.${k}`)}</b><Lines of={modLines(TRAITS[k].mods)} /></>}><span className={`trait t-${k} ${TRAITS[k].earned ?? ""}`} tabIndex={0}>{t(`trait.${k}`)}</span></Tip>

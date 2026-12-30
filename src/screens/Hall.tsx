@@ -1,18 +1,18 @@
-import { Fragment, useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { play } from "../audio/audio";
 import { ROOM_IDS } from "../content/world";
 import { act, set, useStore } from "../game/store";
 import { raw, t } from "../locale";
 import { COMPANY } from "../content/company";
-import { RANKS, STAFF_IDS } from "../content/staff";
+import { FIRST_RATE, RANKS, STAFF_IDS } from "../content/staff";
 import { crowded, promote, rankOf, staffCost } from "../rules/company";
 import { turn, turnCost } from "../rules/rooms";
 import { bannerSlots, build, buy, canTemper, hang, roomCost, shopPrice, temper, temperCost } from "../rules/guild";
 import { BRANCH_IDS, REP_LEVELS, TREE, TROPHY, type TrophyId } from "../content/guild";
 import { grow, guildLevel, has, nextNodes, treePoints, trophies } from "../rules/lodge";
 import { isOpen } from "../rules/story";
-import type { Game } from "../rules/types";
-import { BannerCloth, BannerText, Button, first, Icon, ItemIcon, itemName, ItemText, Panel, Lines, modLines, Portrait, Tip, useKeys } from "./ui";
+import { SLOTS, type Game, type Item, type RoomId } from "../rules/types";
+import { BannerCloth, BannerText, Button, face, first, Icon, ItemDoes, ItemIcon, itemName, ItemText, Panel, Pay, Lines, modLines, Portrait, Tip, useKeys } from "./ui";
 
 type Tab = "rooms" | "company" | "tree" | "smith" | "banners";
 export function Hall() {
@@ -37,6 +37,8 @@ export function Hall() {
 }
 
 function Rooms({ g }: { g: Game }) {
+  // The last step is a choice, and it is asked in one room at a time.
+  const [asked, ask] = useState<RoomId>();
   return (
     <ul className="rooms">
       {ROOM_IDS.filter((r) => isOpen(g, `room-${r}`)).map((r) => {
@@ -44,31 +46,34 @@ function Rooms({ g }: { g: Game }) {
         const level = g.rooms[r];
         const thirds = raw(`third.${r}`) as [string, string][];
         const cost = roomCost(g, r);
+        const last = cost ?? turnCost(g, r) ?? 0;
+        const chosen = level > 2 && g.third?.[r] !== undefined;
         return (
-          <li key={r} className={`vellum ${level > 1 ? "two" : ""}`}>
+          <li key={r} className="vellum">
             <Icon kind={r === "hearth" ? "ember" : r} size={3.2} />
             <div>
               <h3>{name}<span className="pips" aria-label={t("ui.ofThree", { n: level })}>{[0, 1, 2].map((i) => <i key={i} className={i < level ? "on" : ""} />)}</span></h3>
-              <p>{steps[level]}{level > 2 && g.third?.[r] !== undefined && <> <b>{thirds[g.third[r]!][0]}.</b> {thirds[g.third[r]!][1]}</>}</p>
+              <p>{steps[level]}{chosen && <> <b>{thirds[g.third![r]!][0]}.</b> {thirds[g.third![r]!][1]}</>}</p>
               {cost !== undefined && <p className="next">{t("ui.next")} {steps[level + 1]}</p>}
-              {level > 1 && (
-                <div className={`ways n${level}`}>
+            </div>
+              {level < 2 && cost !== undefined && <Pay look="ember" n={cost} have={g.gold} onClick={() => act((x) => build(x, r)) && play("build")}>{t(level ? "ui.improve" : "ui.build", { n: cost })}</Pay>}
+              {level > 1 && <span className="pay"><Button look={chosen ? "plain" : "timber"} aria-expanded={asked === r} onClick={() => ask(asked === r ? undefined : r)}>{t(chosen ? "ui.lastTurn" : "ui.lastStep")}{last > 0 && <>, {last}<Icon kind="gold" size={1.1} /></>}</Button>{g.gold < last && <small className="lack">{t("ui.goldShort", { n: last - g.gold })}</small>}</span>}
+              {level > 1 && asked === r && (
+                <div className="ways" ref={(e) => e?.scrollIntoView({ block: "nearest" })}>
                   {([0, 1] as const).filter((w) => g.third?.[r] !== w || level < 3).map((w, i) => {
                     const n = cost ?? turnCost(g, r)!;
                     return (
                       <Fragment key={w}>
                         {i > 0 && <i>{t("ui.or")}</i>}
-                        <button type="button" disabled={g.gold < n} onClick={() => act((x) => (level < 3 ? build(x, r, w) : turn(x, r, w))) && play("build")}>
+                        <button type="button" disabled={g.gold < n} onClick={() => { if (act((x) => (level < 3 ? build(x, r, w) : turn(x, r, w)))) { play("build"); ask(undefined); } }}>
                           <b>{thirds[w][0]}</b><span>{thirds[w][1]}</span>
-                          <em>{level < 3 ? n : n ? t("ui.turnRound", { n }) : t("ui.turnFree")}{n > 0 && <Icon kind="gold" size={1} />}</em>
+                          {level > 2 && <em>{n ? t("ui.turnRound", { n }) : t("ui.turnFree")}{n > 0 && <Icon kind="gold" size={1} />}</em>}
                         </button>
                       </Fragment>
                     );
                   })}
                 </div>
               )}
-            </div>
-            {level < 2 && cost !== undefined && <Button look="ember" sound={null} disabled={g.gold < cost} onClick={() => act((x) => build(x, r)) && play("build")}>{t(level ? "ui.improve" : "ui.build", { n: cost })}<Icon kind="gold" size={1.1} /></Button>}
           </li>
         );
       })}
@@ -78,9 +83,10 @@ function Rooms({ g }: { g: Game }) {
 
 /** The old party. They cost nothing, and everything they work with does. */
 function Friends({ g }: { g: Game }) {
+  const past = STAFF_IDS.filter((x) => rankOf(g, x) > FIRST_RATE.from).length;
   return (
     <>
-      <p className="meta over">{t("staff.intro")}</p>
+      <p className="meta over">{past < FIRST_RATE.most ? t("staff.intro") : t("staff.crowded")} <b>{t("staff.past", { n: past, of: FIRST_RATE.most })}</b></p>
       <ul className="rooms friends">
         {STAFF_IDS.map((id) => {
           const n = rankOf(g, id);
@@ -96,7 +102,7 @@ function Friends({ g }: { g: Game }) {
                 <p>{does[n]}</p>
                 {cost !== undefined && <p className="next">{t("ui.next")} {does[n + 1]}</p>}
               </div>
-              {cost !== undefined ? <Button look="ember" sound={null} disabled={g.gold < cost} onClick={() => act((x) => promote(x, id)) && play("level")}>{t("staff.raise", { rank: rank[n + 1], n: cost })}<Icon kind="gold" size={1.1} /></Button> : <span className="done">{t(crowded(g, id) ? "staff.crowded" : "staff.top")}</span>}
+              {cost !== undefined ? <Pay look="ember" n={cost} have={g.gold} onClick={() => act((x) => promote(x, id)) && play("level")}>{t("staff.raise", { rank: rank[n + 1], n: cost })}</Pay> : <span className="done">{t(crowded(g, id) ? "staff.noRoom" : "staff.top")}</span>}
             </li>
           );
         })}
@@ -147,36 +153,31 @@ function Lodge({ g }: { g: Game }) {
 }
 
 function Smith({ g }: { g: Game }) {
+  const mine = [...g.roster.map((a) => ({ id: a.id, a, items: SLOTS.map((k) => a.gear[k]).filter((i): i is Item => !!i) })), { id: "", a: undefined, items: g.stash }]
+    .map((x) => ({ ...x, items: x.items.filter((i) => i.rarity !== "legendary").sort((i, j) => +canTemper(g, j) - +canTemper(g, i)) }))
+    .filter((x) => x.items.length);
+  const [whose, setWhose] = useState(() => (mine.find((x) => x.items.some((i) => canTemper(g, i))) ?? mine[0])?.id);
   if (!g.rooms.forge) return <p className="empty vellum">{t("ui.noSmith")}</p>;
-  const owned = [...g.roster.flatMap((a) => Object.values(a.gear).filter((i) => !!i).map((i) => ({ i, by: a.name }))), ...g.stash.map((i) => ({ i, by: "" }))].filter(({ i }) => i.rarity !== "legendary");
+  const now = mine.find((x) => x.id === whose) ?? mine[0];
+  const row = (i: Item, at: ReactNode) => (
+    <li key={i.uid}>
+      <Tip content={<ItemText i={i} />}><span tabIndex={0}><ItemIcon i={i} size={3.4} /></span></Tip>
+      <span><b className={`r-${i.rarity}`}>{itemName(i)}</b><ItemDoes i={i} /></span>
+      {at}
+    </li>
+  );
   return (
     <div className="smith">
       <section className="vellum">
         <h3>{t("ui.forSale")}</h3>
-        <ul className="stash">
-          {g.shop.map((i) => (
-            <li key={i.uid}>
-              <Tip content={<ItemText i={i} />}><span tabIndex={0}><ItemIcon i={i} size={3.4} /></span></Tip>
-              <span><b className={`r-${i.rarity}`}>{itemName(i)}</b></span>
-              <Button sound={null} disabled={g.gold < shopPrice(g, i)} onClick={() => act((x) => buy(x, i.uid)) && play("coin")}>{t("ui.buyFor", { n: shopPrice(g, i) })}</Button>
-            </li>
-          ))}
-        </ul>
-        {!g.shop.length && <p className="meta">{t("ui.shopEmpty")}</p>}
-        <p className="meta">{t("ui.shopNext", { n: 4 - (g.day % 4) })}</p>
+        <p className="meta">{!g.shop.length && `${t("ui.shopEmpty")} `}{t("ui.shopNext", { n: 4 - (g.day % 4) })}</p>
+        <ul className="stash">{g.shop.map((i) => row(i, <Pay n={shopPrice(g, i)} have={g.gold} onClick={() => act((x) => buy(x, i.uid)) && play("coin")}>{t("ui.buyFor", { n: shopPrice(g, i) })}</Pay>))}</ul>
       </section>
       <section className="vellum">
         <h3>{t("ui.temper")}</h3>
-        <ul className="stash">
-          {owned.map(({ i, by }) => (
-            <li key={i.uid}>
-              <Tip content={<ItemText i={i} />}><span tabIndex={0}><ItemIcon i={i} size={3.4} /></span></Tip>
-              <span><b className={`r-${i.rarity}`}>{itemName(i)}</b>{by && <small>{first(by)}</small>}</span>
-              {canTemper(g, i) ? <Button sound={null} disabled={g.gold < temperCost(i)} onClick={() => act((x) => temper(x, i.uid)) && play("build")}>{t("ui.temperFor", { tier: (raw("tier") as string[])[i.tier + 1], n: temperCost(i) })}</Button> : <small>{t("ui.temperMax")}</small>}
-            </li>
-          ))}
-        </ul>
-        {!owned.length && <p className="meta">{t("ui.nothingToTemper")}</p>}
+        {mine.length > 1 && <div className="owners" role="tablist">{mine.map((x) => <button key={x.id} type="button" role="tab" aria-selected={x === now} className={x === now ? "on" : ""} onClick={() => { play("click"); setWhose(x.id); }}>{x.a ? <Portrait a={face(x.a)} size={1.9} /> : <Icon kind="chest" size={1.8} />}<span>{x.a ? first(x.a.name) : t("ui.tab.stash")}</span></button>)}</div>}
+        <ul className="stash">{now?.items.map((i) => row(i, canTemper(g, i) ? <Pay n={temperCost(i)} have={g.gold} onClick={() => act((x) => temper(x, i.uid)) && play("build")}>{t("ui.temperFor", { tier: (raw("tier") as string[])[i.tier + 1], n: temperCost(i) })}</Pay> : <small className="done">{t("ui.temperMax")}</small>))}</ul>
+        {!now && <p className="meta">{t("ui.nothingToTemper")}</p>}
       </section>
     </div>
   );
@@ -193,7 +194,7 @@ function Banners({ g }: { g: Game }) {
           const up = g.hung.includes(b);
           return (
             <li key={b} className={up ? "up" : ""}>
-              <BannerCloth k={b} size={8} dim={!up} />
+              <BannerCloth k={b} size={6} dim={!up} />
               <div className="cloth-text"><BannerText k={b} /></div>
               <Button look={up ? "plain" : "timber"} disabled={!up && g.hung.length >= slots} onClick={() => act((x) => hang(x, b))}>{up ? t("ui.takeDown") : t("ui.hang")}</Button>
             </li>

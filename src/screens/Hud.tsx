@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { play } from "../audio/audio";
 import { BOSSES, LONG_NIGHT } from "../content/world";
 import { kindle, set, sleep, useStore, type Panel as PanelId } from "../game/store";
@@ -16,7 +16,7 @@ import { progress } from "../rules/promises";
 import { undecided } from "../rules/kit";
 import { levelOf, maxHp, wageOf } from "../rules/people";
 import { hasClue, isOpen } from "../rules/story";
-import type { Game } from "../rules/types";
+import type { DayReport, Game } from "../rules/types";
 import { ledText } from "./Moments";
 import { murmur } from "./Night";
 import { questName } from "./Board";
@@ -73,7 +73,7 @@ function Candle({ g }: { g: Game }) {
           </Tip>
         );
       })}
-      <Tip className="notch" content={t("ui.longNight", { day: LONG_NIGHT })}><span className="last" style={{ left: "100%" }}><Icon kind="moon" size={2.1} /></span></Tip>
+      <Tip className="notch" content={t("ui.longNight", { day: LONG_NIGHT })}><span className="moon" style={{ left: "100%" }}><Icon kind="moon" size={2.1} /></span></Tip>
     </div>
   );
 }
@@ -84,6 +84,8 @@ export function Hud({ busy }: { busy: boolean }) {
   const [sure, setSure] = useState(false);
   const wages = payroll(g);
   const short = wages - g.gold;
+  // It stays until it has been read: nobody reads as fast as a clock.
+  const told = dawn && !busy && !night ? newsOf(g, dawn) : [];
   const siege = g.board.some((q) => q.kind === "siege");
   const level = guildLevel(g);
   const can = { board: isOpen(g, "board"), bar: isOpen(g, "bar"), book: isOpen(g, "book"), hall: isOpen(g, "hall"), world: isOpen(g, "world"), settings: true, talk: false };
@@ -99,7 +101,7 @@ export function Hud({ busy }: { busy: boolean }) {
     setSure(false);
     sleep(g.day === 2 || Math.random() < 0.55 ? murmur(g) : undefined);
   };
-  useKeys({ " ": end, q: () => open("board"), h: () => open("bar"), b: () => open("book"), r: () => open("hall"), g: () => open("world"), Escape: () => open("settings") }, !busy && !night, 900);
+  useKeys({ " ": end, q: () => open("board"), h: () => open("bar"), b: () => open("book"), r: () => open("hall"), g: () => open("world"), Escape: () => (told.length ? hush() : open("settings")) }, !busy && !night, 900);
   const tip = errand(g);
   const news = g.roster.some((a) => a.points > 0 || undecided(a));
   const nextTithe = TITHE_EVERY - (g.day % TITHE_EVERY);
@@ -111,7 +113,7 @@ export function Hud({ busy }: { busy: boolean }) {
         <Candle g={g} />
         <div className="purse">
           <Tip content={<>{t("ui.wagesTip", { n: wages })}<br />{t("ui.tithe", { n: nextTithe })}</>}>
-            <span className={`coin ${short > 0 ? "short" : ""}`} tabIndex={0}><Icon kind="gold" /><b key={g.gold}>{g.gold}</b><small>−{wages}</small></span>
+            <span className={`coin ${short > 0 ? "short" : g.gold < wages * 3 ? "low" : ""}`} tabIndex={0}><Icon kind="gold" /><b key={g.gold}>{g.gold}</b><small>{t("ui.nightly", { n: wages })}</small></span>
           </Tip>
           <Tip content={t("ui.emberTip")}>
             <span className="embers" tabIndex={0} aria-label={`${t("ui.embers")}: ${g.embers} / ${emberMax(g)}`}>{Array.from({ length: emberMax(g) }, (_, i) => <Icon key={i} kind={i < g.embers ? "ember" : "emberOut"} size={1.35} />)}</span>
@@ -125,21 +127,21 @@ export function Hud({ busy }: { busy: boolean }) {
         </div>
       </div>
 
-      <Word g={g} />
-      {dawn && !busy && <Dawn />}
-      {can.board && <button type="button" className={`spot spot-board ${dawn && !busy ? "hushed" : ""}`} onClick={() => open("board")}><span>{t("ui.board")}</span></button>}
+      {told.length > 0 && <Dawn day={g.day} told={told} news={!!dawn!.back} />}
+      {can.board && <button type="button" className={`spot spot-board ${told.length ? "hushed" : ""}`} onClick={() => open("board")}><span>{t("ui.board")}</span></button>}
       {can.bar && <button type="button" className="spot spot-bar" onClick={() => open("bar")}><span>{t("ui.bar")}</span></button>}
       {can.book && <button type="button" className="spot spot-book" onClick={() => open("book")}><span>{t("ui.book")}</span></button>}
       {can.hall && <button type="button" className="spot spot-fire" onClick={() => open("hall")}><span>{t("ui.hall")}</span></button>}
 
       <div className="bottom">
+        <Word g={g} />
         <nav>
           {can.board && <Button onClick={() => open("board")} title="Q"><Icon kind="board" /><span>{t("ui.board")}</span>{g.board.length > 0 && <em>{g.board.length}</em>}</Button>}
           {can.bar && <Button onClick={() => open("bar")} title="H" className={can.board && !shorthanded(g) ? "" : "call"}><Icon kind="bar" /><span>{t("ui.bar")}</span>{g.candidates.length > 0 && others(g).length < rosterCap(g) && <em>{g.candidates.length}</em>}</Button>}
-          {can.book && <Button sound="page" onClick={() => open("book")} title="B"><Icon kind="book" /><span>{t("ui.book")}</span>{news && <em className="hot">!</em>}</Button>}
+          {can.book && <Button sound="page" onClick={() => open("book")} title="B"><Icon kind="book" /><span className="whole">{t("ui.book")}</span><span className="brief">{t("ui.bookShort")}</span>{news && <em className="hot">!</em>}</Button>}
           {can.hall && <Button onClick={() => open("hall")} title="R"><Icon kind="hall" /><span>{t("ui.hall")}</span>{isOpen(g, "tree") && treePoints(g) > 0 && <em className="hot">!</em>}</Button>}
           {can.world && <Button onClick={() => open("world")} title="G"><Icon kind="world" /><span>{t("ui.world")}</span></Button>}
-          <Button onClick={() => open("settings")} title="Esc" className="cog" aria-label={t("ui.settings")}><span>{t("ui.settings")}</span></Button>
+          <Button onClick={() => open("settings")} title="Esc" aria-label={t("ui.settings")}><Icon kind="cog" /><span>{t("ui.settings")}</span></Button>
         </nav>
         <div className="note" aria-live="polite">
           {!safe ? <p className="warn">{t("ui.unsafe")}</p> : short > 0 && !siege ? <p className="warn">{t("ui.cantPay", { n: short, left: UNPAID_LIMIT - g.unpaid })}</p> : tip ? <p className="errand">{tip}</p> : null}
@@ -175,34 +177,40 @@ function Dark({ busy }: { busy: boolean }) {
   );
 }
 
-function Dawn() {
-  const { game, dawn } = useStore();
-  const g = game!;
-  const d = dawn!;
+const hush = () => { play("click"); set({ dawn: undefined }); };
+/** What there is to say about the night, a line for each thing. On most mornings that is nothing. */
+function newsOf(g: Game, d: DayReport): ReactNode[] {
+  const line = (text: string, tone = "") => <span className={tone}>{text}</span>;
+  return [
+    // The purse says what an ordinary night has cost, once you know to look at it.
+    (d.lent || d.unpaid || g.day <= 6) && line(d.lent ? t("ui.lent") : d.unpaid ? t("ui.unpaid", { left: UNPAID_LIMIT - g.unpaid }) : t("ui.paid", { n: d.wages }), d.unpaid ? "bad" : ""),
+    d.tithe > 0 && line(t("ui.tithed", { n: d.tithe }), "good"),
+    d.prize && line(t("ui.prize", d.prize), "good"),
+    ...(d.drawn ?? []).map((x) => line(t(x.to ? "ui.joined" : "ui.waits", { foe: low(t(`enemy.${x.enemy}`)), boss: x.to ? amid(t(`enemy.${x.to}`)) : "" }), "bad")),
+    cold(g.day) > 0 && !cold(d.day) && line(t("ui.coldCame"), "bad"),
+    d.spied && line(t(`ui.${d.spied.event}`, { rival: t(`outside.rival.${d.spied.rival}.0`) }), d.spied.event === "agentCaught" ? "bad" : "good"),
+    ...(d.drilled ?? []).map((x) => line(t("ui.drilled", { who: first(x.name), stat: low(t(`stat.${x.stat}`)), n: x.n }), "good")),
+    d.beside && line(t("ui.beside", { a: first(d.beside[0]), b: first(d.beside[1]) }), "good"),
+    d.healed.length > 0 && line(t("ui.healed", { names: d.healed.map(first).join(", ") }), "good"),
+    d.owed && line(t("ui.owed", { name: first(d.owed) }), "bad"),
+    d.stained && line(t("ui.stained", { who: first(d.stained) }), "bad"),
+    ...(d.asks ?? []).map((r) => line(t("ui.starGone", { region: t(`region.${r}`) }), "bad")),
+    ...d.lost.map((r) => line(t("news.lost", { region: t(`region.${r}`) }), "bad")),
+    ...(d.back ?? []).map((o) => (
+      <div className="back">
+        <span className="who">{o.people.map((p) => { const a = g.roster.find((x) => x.id === p.id); return a && <Portrait key={p.id} a={face(a)} size={2.5} />; })}</span>
+        <span><b>{questName(g, o)}</b>{o.kind === "hill" ? t(`hills.${o.region}.${o.title}.2`) : o.led ? ledText(o) : t(o.people.every((p) => p.wounds < 25) ? "ui.cameWell" : "ui.cameBack")}{o.mark && ` ${t("outcome.deed", { name: first(o.mark.who), trait: t(`trait.${o.mark.trait}`) })}`}{o.people.some((p) => p.wounds >= 60) && <><br />{t("ui.badlyHurt", { who: o.people.filter((p) => p.wounds >= 60).map((p) => first(p.name)).join(", ") })}</>}{o.people.some((p) => p.levels > 0) && <><br />{t("ui.grew", { who: o.people.flatMap((p) => { const a = p.levels > 0 && g.roster.find((x) => x.id === p.id); return a ? [`${first(a.name)} (${low(t("ui.lv", { n: levelOf(a) }))})`] : []; }).join(", ") })}</>}</span>
+        <i>+{o.gold}<Icon kind="gold" size={1.1} />{o.item && <ItemIcon i={o.item} size={1.6} />}</i>
+      </div>
+    )),
+  ].filter((x) => !!x);
+}
+function Dawn({ day, told, news }: { day: number; told: ReactNode[]; news: boolean }) {
   return (
-    <aside className={`dawn ${d.back ? "news" : ""}`} key={d.day} onAnimationEnd={(e) => e.animationName === "dawn-out" && set({ dawn: undefined })}>
-      <b>{t("ui.day", { day: g.day })}</b>
-      {/* The purse says what an ordinary night has cost, once you know to look at it. */}
-      {(d.lent || d.unpaid || g.day <= 6) && <span className={d.unpaid ? "bad" : ""}>{d.lent ? t("ui.lent") : d.unpaid ? t("ui.unpaid", { left: UNPAID_LIMIT - g.unpaid }) : t("ui.paid", { n: d.wages })}</span>}
-      {d.tithe > 0 && <span className="good">{t("ui.tithed", { n: d.tithe })}</span>}
-      {d.prize && <span className="good">{t("ui.prize", d.prize)}</span>}
-      {d.drawn?.map((x, i) => <span key={i} className="bad">{t(x.to ? "ui.joined" : "ui.waits", { foe: low(t(`enemy.${x.enemy}`)), boss: x.to ? amid(t(`enemy.${x.to}`)) : "" })}</span>)}
-      {cold(g.day) > 0 && !cold(d.day) && <span className="bad">{t("ui.coldCame")}</span>}
-      {d.spied && <span className={d.spied.event === "agentCaught" ? "bad" : "good"}>{t(`ui.${d.spied.event}`, { rival: t(`outside.rival.${d.spied.rival}.0`) })}</span>}
-      {d.drilled?.map((x) => <span key={x.name} className="good">{t("ui.drilled", { who: first(x.name), stat: low(t(`stat.${x.stat}`)), n: x.n })}</span>)}
-      {d.beside && <span className="good">{t("ui.beside", { a: first(d.beside[0]), b: first(d.beside[1]) })}</span>}
-      {d.healed.length > 0 && <span className="good">{t("ui.healed", { names: d.healed.map(first).join(", ") })}</span>}
-      {d.owed && <span className="bad">{t("ui.owed", { name: first(d.owed) })}</span>}
-      {d.stained && <span className="bad">{t("ui.stained", { who: first(d.stained) })}</span>}
-      {d.asks?.map((r) => <span key={r} className="bad">{t("ui.starGone", { region: t(`region.${r}`) })}</span>)}
-      {d.lost.map((r) => <span key={r} className="bad">{t("news.lost", { region: t(`region.${r}`) })}</span>)}
-      {d.back?.map((o) => (
-        <div key={o.questId} className="back">
-          <span className="who">{o.people.map((p) => { const a = g.roster.find((x) => x.id === p.id); return a && <Portrait key={p.id} a={face(a)} size={2.5} />; })}</span>
-          <span><b>{questName(g, o)}</b>{o.kind === "hill" ? t(`hills.${o.region}.${o.title}.2`) : o.led ? ledText(o) : t(o.people.every((p) => p.wounds < 25) ? "ui.cameWell" : "ui.cameBack")}{o.mark && ` ${t("outcome.deed", { name: first(o.mark.who), trait: t(`trait.${o.mark.trait}`) })}`}{o.people.some((p) => p.wounds >= 60) && <><br />{t("ui.badlyHurt", { who: o.people.filter((p) => p.wounds >= 60).map((p) => first(p.name)).join(", ") })}</>}{o.people.some((p) => p.levels > 0) && <><br />{t("ui.grew", { who: o.people.flatMap((p) => { const a = p.levels > 0 && g.roster.find((x) => x.id === p.id); return a ? [`${first(a.name)} (${low(t("ui.lv", { n: levelOf(a) }))})`] : []; }).join(", ") })}</>}</span>
-          <i>+{o.gold}<Icon kind="gold" size={1.1} />{o.item && <ItemIcon i={o.item} size={1.6} />}</i>
-        </div>
-      ))}
+    <aside className={`dawn ${news ? "news" : ""}`} key={day}>
+      <b>{t("ui.day", { day })}</b>
+      <button type="button" className="close" aria-label={t("ui.close")} onClick={hush}>×</button>
+      {told.map((x, i) => <Fragment key={i}>{x}</Fragment>)}
     </aside>
   );
 }

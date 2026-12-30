@@ -179,6 +179,8 @@ export interface Tag {
   text: string;
   /** Close enough to speak to without the mouse. */
   key?: boolean;
+  /** It is a place, and not a person, and there is a sign over it as well. */
+  place?: string;
 }
 export interface Bubble {
   x: number;
@@ -319,7 +321,7 @@ export class Tavern implements Scene {
     if (best === this.nearest) return;
     this.nearest = best;
     const w = best ? this.whois(best) : undefined;
-    this.on.name(w ? { x: w.root.x, y: w.root.y - w.tall - 4, text: w.who.name, key: true } : best ? { x: STANDS[best][0], y: STANDS[best][1] - you.tall - 6, text: t(`ui.${best}`), key: true } : undefined);
+    this.on.name(w ? { x: w.root.x, y: w.root.y - w.tall - 4, text: w.who.name, key: true } : best ? { x: STANDS[best][0], y: STANDS[best][1] - you.tall - 6, text: t(`ui.${best}`), key: true, place: best } : undefined);
   }
   /** Close in on somebody while you talk to them. */
   attend(panel: string | undefined, id?: string) {

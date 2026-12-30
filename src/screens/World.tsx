@@ -38,9 +38,12 @@ function Hills({ g }: { g: Game }) {
   return (
     <div className="relight">
       <Tip content={<><b>{t("beacons.title")}</b><span className="line">{t("beacons.tip")}</span></>}>
-        <span className="hills" tabIndex={0} role="img" aria-label={t("beacons.lit", { n: lit })}>{Array.from({ length: BEACONS.all }, (_, i) => <i key={i} className={i < lit ? "on" : ""} />)}<small>{t("beacons.lit", { n: lit })}</small></span>
+        <span className="hills" tabIndex={0} role="img" aria-label={t("beacons.lit", { n: lit })}>{Array.from({ length: BEACONS.all }, (_, i) => <i key={i} className={i < lit ? "on" : ""} />)}</span>
       </Tip>
-      {lit > 0 && <Tip content={<>{t("beacons.worthTip")} {t("beacons.warm")}{sat.map((a) => { const { region, hill } = hillOf(a); return <span key={a.id} className="line"><b>{a.name}</b>, {low(t("ui.lv", { n: levelOf(a) }))}: {low(t(`hills.${region}.${hill}.0`))}</span>; })}</>}><span tabIndex={0}>{t("beacons.worth", { n: Math.round(dimmed(g)) })}</span></Tip>}
+      <div>
+      <p>{t("beacons.lit", { n: lit })}</p>
+      {lit > 0 && <Tip content={<>{t("beacons.worthTip")} {t("beacons.warm")}{sat.map((a) => { const { region, hill } = hillOf(a); return <span key={a.id} className="line"><b>{a.name}</b>, {low(t("ui.lv", { n: levelOf(a) }))}: {low(t(`hills.${region}.${hill}.0`))}</span>; })}</>}><p tabIndex={0}>{t("beacons.worth", { n: Math.round(dimmed(g)) })}</p></Tip>}
+      </div>
     </div>
   );
 }
@@ -93,14 +96,14 @@ function Ladder({ g }: { g: Game }) {
             <span><strong>{r.id === "you" ? g.guild : t(`outside.rival.${r.id}.0`)}</strong><small>{r.id === "you" ? t("outside.you") : t(`outside.rival.${r.id}.1`)}</small></span>
             <span className="agent">{r.id !== "you" && isOpen(g, "agents") && (["look", "spoil"] as const).filter((how) => how === "spoil" || (nextRing(g)?.rival === r.id && RIVALS[r.id as RivalId].team.length > 0)).map((how) => (
               <Tip key={how} content={<><b>{t(`agent.${how}.0`)}</b><span className="line">{t(`agent.${how}.1`)}</span><small>{busy ? t("agent.wait", { n: busy }) : t("agent.odds", { n: AGENT.chance(rankOf(g, "kirel")), cost })}</small></>}>
-                <button type="button" aria-label={t(`agent.${how}.0`)} disabled={busy > 0 || g.gold < cost || (how === "look" && known(g, r.id as RivalId))} onClick={() => act((x) => spy(x, r.id as RivalId, how)) && play("send")}><Icon kind={how === "look" ? "eye" : "m:dagger"} size={1.7} /></button>
+                <button type="button" aria-label={t(`agent.${how}.0`)} disabled={busy > 0 || g.gold < cost || (how === "look" && known(g, r.id as RivalId))} onClick={() => act((x) => spy(x, r.id as RivalId, how)) && play("send")}><Icon kind={how === "look" ? "eye" : "m:dagger"} size={1.7} /><span>{t(`agent.short.${how}`)}</span><small>{cost}<Icon kind="gold" size={0.9} /></small></button>
               </Tip>))}</span>
             <i><Icon kind="rep" size={1.2} />{r.rep}</i>
           </li>
         ))}
       </ol>
       {g.day + prizeIn(g) < LONG_NIGHT && <p className="hint">{t("outside.prize", { n: prizeIn(g), list: [1, 2, 3, 4].map((p) => prizeFor(p, monthOf(g.day + prizeIn(g)))).join(", ") })}</p>}
-      {isOpen(g, "agents") && (!!g.flags.spy || !g.flags.agent) && <p className="hint">{t(g.flags.spy ? "agent.out" : "agent.hint")}</p>}
+      {isOpen(g, "agents") && (!!busy || !g.flags.agent) && <p className="hint">{g.flags.spy ? t("agent.out") : busy ? t("agent.wait", { n: busy }) : t("agent.hint")}</p>}
       <p className="hint ring">{open ? t("outside.ringNow") : next && next.day > g.day ? t("outside.ring", { n: next.day - g.day, rival: t(`outside.rival.${next.rival}.0`) }) : g.day > RING.at(-1)!.day ? t("outside.ringDone") : ""}</p>
     </section>
   );

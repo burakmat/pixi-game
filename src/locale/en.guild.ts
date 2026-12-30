@@ -32,6 +32,7 @@ export const led = {
   alone: { found: "{name} came in by the other door, with something that nobody had asked about.", quiet: "{name} walked a hundred steps ahead the whole way. Nobody talked." },
 };
 export const agent = {
+  short: { look: "Look in", spoil: "Do harm" },
   look: ["Have somebody look", "If it goes well you meet them better prepared in the ring at Harl, and once Kirel is silver, somebody of theirs may be willing to change houses. If it does not, you lose renown, and the Crown hears about it."],
   spoil: ["Have something go wrong", "If it goes well they lose renown. If it does not, you do, and the Crown hears about it."],
   odds: "{n}% that it goes well. Costs {cost} gold.", wait: "Kirel's people are busy for {n} more {n|day|days}.",
@@ -46,6 +47,11 @@ export const ui = {
   yard: "The yard", yardPlaces: "{n} {n|place|places} free", yardFull: "The yard has nothing more for them until they go up a level.", yardTip: "+{n} for every {nights} nights at home. Whoever trains also learns more. Not while they are hurt or away.",
   short: { str: "Str", dex: "Dex", con: "Con", int: "Int", fai: "Fai", cha: "Cha" },
   month: "Month {n}", monthDay: "night {n} of 6",
+  goldShort: "{n} gold short", nightly: "−{n} a night", bookShort: "Book", twice: "Tap again to choose.",
+  undo: "Take it back", soldOne: "Sold for {n} gold: {item}.", soldMany: "Sold {count} for {n} gold.", spare: "Nobody would wear it",
+  lastStep: "Last step", lastTurn: "Change it",
+  yardNow: "{stat}, {n} of {of} nights", yardSend: "Send to the yard", yardChange: "Change or stop", yardBusy: "There is no room in the yard.",
+  tonightTag: "Tonight", sendAnyway: "Send them anyway", sideAll: "Side by side: {pairs}", pairOf: "{a} and {b}",
   potionTip: "Braneth's bottles. In a fight one gives somebody back {n}% of their health, and nobody loses a turn. He makes one every fourth day, and there is room for three.",
   drilled: "{who}: +{n} {stat}, out of the yard.",
   owed: "What killed {name} has been seen.",

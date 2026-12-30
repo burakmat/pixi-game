@@ -41,14 +41,14 @@ export function Settings() {
   return (
     <Panel title={t("ui.settings")} onClose={close} className="wood settings">
       <div className="vellum">
-        {(["music", "sounds"] as const).map((k) => (
+        <div className="dials">{(["music", "sounds"] as const).map((k) => (
           <label key={k}><span>{t(`ui.${k}`)}</span><input type="range" min={0} max={1} step={0.05} value={v[k]} onChange={(e) => change(k, Number(e.target.value))} onPointerUp={() => k === "sounds" && play("coin")} /></label>
-        ))}
+        ))}</div>
+        <div className="speaks"><b>{t("ui.language")}</b><Tongue /></div>
         <label className="check"><input type="checkbox" checked={quiet} onChange={(e) => { play("click"); setQuiet(still(e.target.checked)); }} /><span>{t("ui.still")}</span></label>
-        <Tongue />
-        {document.fullscreenEnabled && <Button onClick={full}>{t("ui.fullscreen")}</Button>}
-        {view === "game" && <div className="row"><Button onClick={toTitle}>{t("ui.quit")}</Button><Button look="plain" onClick={() => (sure ? heard && abandon() : setSure(true))}><span className={sure && heard ? "bad" : ""}>{sure ? t("ui.abandonSure") : t("ui.abandon")}</span></Button></div>}
         <div className="row">
+          {view === "game" && <Button onClick={toTitle}>{t("ui.quit")}</Button>}
+          {document.fullscreenEnabled && <Button onClick={full}>{t("ui.fullscreen")}</Button>}
           {view === "game" && game && !night && <Tip content={t("ui.takeText")}><Button onClick={takeBook}>{t("ui.take")}</Button></Tip>}
           <Button onClick={() => file.current!.click()}>{t("ui.open")}</Button>
           <input ref={file} type="file" accept=".json,application/json" hidden onChange={(e) => { void open(e.target.files?.[0]); e.target.value = ""; }} />
@@ -57,6 +57,7 @@ export function Settings() {
         {bad && <p className="warn">{t("ui.unreadable")}</p>}
         <h3>{t("ui.keys")}</h3>
         <ul className="keys">{list("ui.keyList").map((l) => { const [k, ...x] = l.split(": "); return <li key={l}><kbd>{k}</kbd>{x.join(": ")}</li>; })}</ul>
+        {view === "game" && <div className="row leave"><Button look="plain" onClick={() => (sure ? heard && abandon() : setSure(true))}><span className={sure && heard ? "bad" : ""}>{sure ? t("ui.abandonSure") : t("ui.abandon")}</span></Button></div>}
       </div>
     </Panel>
   );
