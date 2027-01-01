@@ -10,7 +10,7 @@ import { isKeeperLook, unpackFace } from "../pixel/face";
 import { around, at, beside, COLS, dist, inside, lit, makeField, ROWS, solid, TILES, xOf, yOf, type Tile } from "./field";
 import { kitOf } from "./kit";
 import { HEARD } from "../content/heard";
-import { addMods, derive, KEEPER, levelOf, paired, partyMods } from "./people";
+import { addMods, derive, levelOf, paired, partyMods } from "./people";
 import { int } from "./rng";
 import { third } from "./rooms";
 import type { Adventurer, ClassId, Game, Mods, RegionId } from "./types";
@@ -163,6 +163,8 @@ export interface Battle {
   /** The round it first got up again, and the round you did. */
   despair?: number;
   awake?: number;
+  /** You, inside, until then. */
+  you?: Unit;
   /** Everybody you ever lost, once they have got up too: each of them will stand in front of one blow. */
   lost?: { id: string; name: string }[];
   /** You gave yourself for it. */
@@ -297,6 +299,8 @@ export interface BattleSetup {
   toll?: true;
   /** One of the party who is not one of yours. */
   guest?: string;
+  /** You, on the last night. Not on the board, and nobody says so, until there is nothing else left. */
+  you?: Adventurer;
   reserve?: Adventurer[];
   /** Somebody has had a look at them first, and yours know what is coming. */
   watched?: boolean;
@@ -387,6 +391,7 @@ export function startBattle(s: BattleSetup): Battle {
   }
   b.waves = (s.later ?? []).map(wave);
   b.reserve = (s.reserve ?? []).map((a) => unitFromAdventurer(a, partyMods(a, s.party, s.guild, boss), b.nextId++, 0));
+  if (s.you) b.you = unitFromAdventurer(s.you, partyMods(s.you, s.party, s.guild, boss), b.nextId++, 0);
   const isFront = (a: Adventurer, u: Unit) => isKeeperLook(a.look) ? !!ORIGIN_KIT[unpackFace(a.look).origin].row : a.cls === "warrior" || (a.cls === "rogue" && !u.kit.some((k) => k.startsWith("shot"))) || (a.cls === "cleric" && !!u.mods.holds);
   const ours = b.units.filter((u) => !u.door).map((u, i) => [u, isFront(s.party[i], u)] as const);
   // A line with gaps in it: nobody hides anybody, and one blow does not reach two.
@@ -430,15 +435,7 @@ export function startBattle(s: BattleSetup): Battle {
       to.st.roused = Math.max(to.st.roused ?? 0, HEARD.roused);
     }
   }
-  if (s.party.some((a) => a.still?.includes("now"))) { const u = b.units.find((x) => x.who === KEEPER)!; u.cds[u.kit.at(-1)!] = 1; }
   begin(b);
-  if (s.party.some((a) => a.still?.includes("seen"))) {
-    const all = alive(b, 1).sort((x, y) => y.atk - x.atk);
-    const v = all.find((x) => x.enemy && !x.boss && !x.who && (x.mods.stunResist ?? 0) < 60);
-    // The great ones do not freeze for anybody.
-    if (v) afflict(b, v, "stun", 1, []);
-    else if (all[0]) afflict(b, all[0], "weak", 1, []);
-  }
   plan(b);
   return b;
 }
@@ -1283,8 +1280,8 @@ export function drink(b: Battle, id: number): BattleEvent[] {
   delete u.st.poison;
   return out;
 }
-/** Whoever has just gone down, if you are still standing to see it, and it is that night. */
-export const lying = (b: Battle): Unit | undefined => (b.voice && !b.over && heroes(b).some((u) => u.who === KEEPER && u.hp > 0) ? heroes(b).find((u) => u.hp <= 0 && u.bones === undefined && u.who !== KEEPER && !u.guest) : undefined);
+/** Whoever has just gone down, if it is that night. You see it in the fire, or in the lamp. */
+export const lying = (b: Battle): Unit | undefined => (b.voice && !b.over ? heroes(b).find((u) => u.hp <= 0 && u.bones === undefined && !u.guest) : undefined);
 /** Two words, in that voice. It works once, and nobody plays it for you: the odds do not know about it. */
 export function callUp(b: Battle, id: number): BattleEvent[] {
   const u = lying(b);
@@ -1311,7 +1308,7 @@ export function recall(b: Battle): boolean {
 /** Once the roads are bad, somebody has to be the last one on them. Whoever could be, if there is anybody to do it for. */
 export const stayers = (b: Battle): Unit[] => {
   const up = heroes(b).filter((u) => u.hp > 0 && !u.guest);
-  return b.toll && !b.noRecall && !b.over && up.length > 1 ? up.filter((u) => u.who !== KEEPER) : [];
+  return b.toll && !b.noRecall && !b.over && up.length > 1 ? up : [];
 };
 /** The rest are gone at once. */
 export function leave(b: Battle, id: number): BattleEvent[] {
@@ -1612,14 +1609,17 @@ const NIGHT = 0.05;
 const HOPELESS = 2;
 /**
  * The worst moment of the last night. You say to all of them what you said once to one of them, and this time you know what you are saying.
- * Everybody gets up. So do you, and what is standing at the other end of the yard can bleed now, because there are two of you.
+ * Everybody gets up. You come out to them, and what is standing at the other end of the yard can bleed now, because there are two of you.
  */
 function awaken(b: Battle, out: Out): boolean {
-  const you = b.units.find((u) => u.who === KEEPER && u.side === 0);
+  const you = b.you;
   const it = alive(b, 1).find((u) => u.enemy === LAST || u.enemy === "you");
   if (b.awake || b.blind || b.flame === undefined || !you || !it) return false;
   b.awake = b.clock = b.round;
   b.leaving = false;
+  delete b.you;
+  you.tile = standing(b, 1, 2);
+  b.units.push(you);
   out.push({ k: "awaken", id: you.id, foe: it.id });
   out.push({ k: "lost", ids: (b.lost ?? []).map((x) => x.id) });
   const power = Math.min(6, b.flame);

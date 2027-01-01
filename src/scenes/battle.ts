@@ -30,6 +30,8 @@ const tileAt = ([x, y]: [number, number]) => Math.max(0, Math.min(ROWS - 1, Math
 /** A box around a tile, as shares of the picture. The menus lay their buttons over it. */
 export const tileBox = (tile: number) => ({ left: ((BOARD_X + xOf(tile) * TW) / ARENA_W) * 100, top: ((BOARD_Y + yOf(tile) * TH) / ARENA_H) * 100, width: (TW / ARENA_W) * 100, height: (TH / ARENA_H) * 100 });
 
+/** A lantern on the way they came. */
+const FAR_LIGHT: [number, number] = [8, 73];
 /** The hills behind the yard, on the last night. */
 const HILL = (i: number): [number, number] => [62 + i * 38, 53 - ((i * 7) % 5) * 2];
 const first = (name: string) => name.split(" ")[0];
@@ -109,6 +111,10 @@ class Body {
   soft = 0;
   /** It is a lantern, and these are its flames. */
   wicks?: Graphics;
+  /** Your own front door, shut, with somebody behind it. */
+  readonly sill: boolean;
+  /** What comes out from under it, on the snow. */
+  under?: Sprite;
   /** Stands where nothing shines. */
   unseen = false;
   /** Stands in front of somebody who is being looked at. */
@@ -121,6 +127,7 @@ class Body {
 
   constructor(readonly id: number, readonly side: 0 | 1, readonly faction: string | undefined, readonly boss: boolean, u: Unit, private look: Look) {
     const f = (this.figure = look.make());
+    this.sill = !!u.door && !u.kept && !u.lantern;
     this.dir = side === 0 ? 1 : -1;
     this.pos = foot(u.tile);
     [this.hp, this.maxHp, this.shield, this.ward, this.st] = [u.hp, u.maxHp, u.shield, u.ward, { ...u.st }];
@@ -154,6 +161,14 @@ class Body {
     if (u.mark || u.kept || u.lead) this.shadow.ellipse(0, 0, 23 * look.size, 8.5 * look.size).stroke({ color: u.kept ? 0xffd070 : 0xff5a3c, width: 2, alpha: 0.9 });
     this.root.addChild(this.shadow, this.lean, this.bubble, this.marks);
     if (u.lantern) this.root.addChild((this.wicks = new Graphics()));
+    if (this.sill) {
+      const s = new Sprite(glow());
+      s.anchor.set(0.5);
+      s.position.set(3, 1);
+      s.scale.set(0.32, 0.07);
+      Object.assign(s, { tint: 0xffa840, blendMode: "add" });
+      this.root.addChild((this.under = s));
+    }
     this.shown = this.hurtAt = this.hp / this.maxHp;
     for (let i = 0; i < 3; i++) {
       const s = new Sprite(Texture.WHITE);
@@ -470,7 +485,7 @@ export class BattleScene implements Scene {
   private grave = false;
   private region: Battle["region"];
 
-  constructor(public battle: Battle, private people: Adventurer[], private on: SceneWatcher, private about?: string, private day = 1, fires = 0) {
+  constructor(public battle: Battle, private people: Adventurer[], private on: SceneWatcher, private about?: string, private day = 1, fires = 0, behind = false) {
     this.region = battle.region;
     this.unlit = !!battle.dark;
     this.root.scale.set(SCALE);
@@ -496,6 +511,16 @@ export class BattleScene implements Scene {
       s.scale.set(0.12);
       Object.assign(s, { tint: 0xff8a34, blendMode: "add", alpha: 0.9 });
       hills.addChild(s, new Graphics().rect(x - 1, y - 1, 2, 2).fill(0xffd890));
+    }
+    // Somebody is coming after them, a long way back. That is all that can be seen of it.
+    if (behind) {
+      const s = new Sprite(glow());
+      s.anchor.set(0.5);
+      s.position.set(...FAR_LIGHT);
+      s.scale.set(0.09);
+      Object.assign(s, { tint: 0xffb060, blendMode: "add", alpha: 0.8 });
+      hills.addChild(s, new Graphics().rect(FAR_LIGHT[0] - 1, FAR_LIGHT[1] - 1, 2, 2).fill(0xffe0a0));
+      this.follower = s;
     }
     this.laid(battle);
     this.lay(battle);
@@ -1153,13 +1178,15 @@ export class BattleScene implements Scene {
         // Every lamp in the house has gone out, and that is the last anybody sees of its windows.
         this.windows = new Graphics();
         for (const y of [84, 196]) this.windows.rect(10, y, 7, 9).rect(19, y, 7, 9).rect(10, y + 11, 7, 9).rect(19, y + 11, 7, 9);
+        for (const v of this.bodies.values()) if (v.under) v.under.visible = false;
         this.world.addChildAt(this.windows.fill(0x16141f), this.world.getChildIndex(this.scorch));
         this.wait(40, () => {
           const [you, it] = [b.units.find((v) => v.id === e.id)!, b.units.find((v) => v.id === e.foe)!];
           play("ignite");
           this.crown(this.become(it), 0x7a4a2c);
-          const old = this.bodies.get(e.id)!;
-          const at = [...old.pos] as [number, number];
+          // Nobody has seen you out here until now.
+          if (!this.bodies.has(e.id)) this.enter(you, 0);
+          const at = [...this.bodies.get(e.id)!.pos] as [number, number];
           const x = this.become(you, { ...this.look(you), size: 1 });
           x.pos = at;
           this.crown(x, 0xffc060);
@@ -1341,6 +1368,8 @@ export class BattleScene implements Scene {
     for (const [i, p] of this.pieces) if (p.light) this.shine.lamp(`p${i}`, p.light.x, p.light.y, 0xffa450, 1.25, (0.92 + flick(i) * 3) * this.shine.left);
     (this.burning ?? this.battle).tiles.forEach((tile, i) => { if (tile.fire) this.shine.lamp(`t${i}`, foot(i)[0], foot(i)[1] - 8, 0xff8030, 0.6, (0.5 + flick(i) * 3) * this.shine.left); });
     // The windows of the house, and the fires that are always kept in its yard.
+    if (this.follower) this.follower.alpha = (0.75 + flick(7) * 5) * this.shine.left;
+    for (const b of this.bodies.values()) if (b.sill && !b.dead && !this.windows) this.shine.lamp(`sill${b.id}`, b.root.x + 6, b.root.y + 2, 0xffb050, 0.75, 0.85 + flick(b.id) * 3);
     if (this.region === "siege" && !this.windows) for (const y of [94, 206]) this.shine.lamp(`w${y}`, 26, y, 0xffb060, 0.8, 0.7 * this.shine.left);
     if (this.pyre) {
       this.caught += real;
@@ -1363,6 +1392,7 @@ export class BattleScene implements Scene {
     this.shine.update(real);
   }
   private burning?: Battle;
+  private follower?: Sprite;
   private windows?: Graphics;
   /** The wood on the hill, once it has caught, and how long ago that was. */
   private pyre?: [number, number];

@@ -1,7 +1,7 @@
 import { HEARD, HEARD_BY, STANDS } from "../content/heard";
 import { TRAITS } from "../content/people";
 import { RING } from "../content/powers";
-import { bondOf, BOND_FRIEND, isKeeper } from "./people";
+import { bondOf, BOND_FRIEND } from "./people";
 import { gave } from "./pleas";
 import type { Adventurer, Game, Quest } from "./types";
 
@@ -12,8 +12,7 @@ const told = (a: Adventurer) =>
 export interface Heard { who: string; how: "after" | "round"; /** Who has heard, for the words. */ line: string }
 /** Which of them the one in charge over there knows by name, and what it means to do about it. */
 export function heardOf(g: Pick<Game, "bonds">, q: Quest, party: Adventurer[]): Heard | undefined {
-  const all = party.filter((a) => !isKeeper(a));
-  const best = (f: (a: Adventurer) => number, least: number) => all.filter((a) => f(a) >= least).sort((x, y) => f(y) - f(x) || y.xp - x.xp || (x.id < y.id ? -1 : 1))[0];
+  const best = (f: (a: Adventurer) => number, least: number) => party.filter((a) => f(a) >= least).sort((x, y) => f(y) - f(x) || y.xp - x.xp || (x.id < y.id ? -1 : 1))[0];
   if (q.hollowId) {
     const a = best((x) => bondOf(g, x.id, q.hollowId!), BOND_FRIEND);
     return a && { who: a.id, how: "after", line: "hollow" };

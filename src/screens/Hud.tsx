@@ -39,11 +39,11 @@ export function goalText(g: Game): string {
   return say(g.seen.includes("whatYouKilled") ? "main3" : g.seen.includes("theGrave") ? (hasClue(g, "fee") ? "paid" : "main2") : "main");
 }
 /** Hardly anybody can stand, there is a bed, and there is somebody at the bar who would take it. */
-const shorthanded = (g: Game) => isOpen(g, "bar") && g.day > 1 && g.candidates.length > 0 && g.gold > 150 && others(g).length < rosterCap(g) && g.roster.filter((a) => !a.questId && a.wounds < maxHp(a) / 2).length < 3 && !g.active.length;
+const shorthanded = (g: Game) => isOpen(g, "bar") && g.day > 1 && g.candidates.length > 0 && g.gold > 150 && others(g).length < rosterCap(g) && others(g).filter((a) => !a.questId && a.wounds < maxHp(a) / 2).length < 3 && !g.active.length;
 /** Something small that is worth doing now. */
 function errand(g: Game): string | undefined {
   if (g.day === 1) return isOpen(g, "board") ? undefined : t("goal.walk");
-  const home = g.roster.filter((a) => !a.questId);
+  const home = others(g).filter((a) => !a.questId);
   if (g.board.some((q) => q.kind === "tourney")) return t("ui.ringSoon");
   // The one thing that will not mend by waiting.
   if (shorthanded(g)) return t("goal.hands");
@@ -103,7 +103,7 @@ export function Hud({ busy }: { busy: boolean }) {
   };
   useKeys({ " ": end, q: () => open("board"), h: () => open("bar"), b: () => open("book"), r: () => open("hall"), g: () => open("world"), Escape: () => (told.length ? hush() : open("settings")) }, !busy && !night, 900);
   const tip = errand(g);
-  const news = g.roster.some((a) => a.points > 0 || undecided(a));
+  const news = others(g).some((a) => a.points > 0 || undecided(a));
   const nextTithe = TITHE_EVERY - (g.day % TITHE_EVERY);
   if (!g.flags.lit) return <Dark busy={busy} />;
   return (
@@ -192,6 +192,7 @@ function newsOf(g: Game, d: DayReport): ReactNode[] {
     ...(d.drilled ?? []).map((x) => line(t("ui.drilled", { who: first(x.name), stat: low(t(`stat.${x.stat}`)), n: x.n }), "good")),
     d.beside && line(t("ui.beside", { a: first(d.beside[0]), b: first(d.beside[1]) }), "good"),
     d.healed.length > 0 && line(t("ui.healed", { names: d.healed.map(first).join(", ") }), "good"),
+    d.robbed !== undefined && line(t("ui.robbed", { n: d.robbed }), "bad"),
     d.owed && line(t("ui.owed", { name: first(d.owed) }), "bad"),
     d.stained && line(t("ui.stained", { who: first(d.stained) }), "bad"),
     ...(d.asks ?? []).map((r) => line(t("ui.starGone", { region: t(`region.${r}`) }), "bad")),

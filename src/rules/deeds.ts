@@ -1,6 +1,5 @@
 import { TRAITS } from "../content/people";
 import type { Battle } from "./battle";
-import { isKeeper } from "./people";
 import { chance, pick } from "./rng";
 import type { Adventurer, Game } from "./types";
 
@@ -26,7 +25,7 @@ const REST = 3;
 /** One thing a fight, at most, and not every night: what everybody is known for, nobody is known for. */
 export function known(g: Game, all: { a: Adventurer; down: boolean; seen?: Seen }[], win: boolean): { who: string; trait: string } | undefined {
   for (const { a, down } of all) {
-    if (!down || isKeeper(a) || have(a, "scar") || !chance(g, SCAR)) continue;
+    if (!down || have(a, "scar") || !chance(g, SCAR)) continue;
     const trait = pick(g, ["badHand", "cough", ...(a.cast === "elowen" ? [] : ["oneEye"]), ...(a.race === "dwarf" || a.traits.includes("slow") ? [] : ["limp"])]);
     a.traits.push(trait);
     return { who: a.name, trait };

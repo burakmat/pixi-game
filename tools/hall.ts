@@ -30,15 +30,14 @@ await shoot(async (page, snap) => {
   await tap(seated[0]);
   await page.waitForSelector(".talk"); await page.waitForTimeout(900);
   await snap("talk");
-  await page.click(".asks li:nth-child(4) button"); await page.waitForTimeout(500);
-  await snap("talk-teach");
   await page.click(".speech .btn.plain"); await page.waitForTimeout(900);
   await tap(seated.find((p: any) => p.id === "aeris"));
   await page.waitForSelector(".talk"); await page.waitForTimeout(900);
   await page.click(".asks li:nth-child(3) button"); await page.waitForTimeout(600);
   await snap("talk-aeris");
   await page.keyboard.press("Escape"); await page.waitForTimeout(700);
-  await page.keyboard.press("b"); await page.waitForTimeout(700); await snap("book-you");
+  await page.keyboard.press("b"); await page.waitForTimeout(700); await snap("book");
+  await page.click(".roll button >> nth=0"); await page.waitForTimeout(400); await snap("book-you");
   await page.keyboard.press("Escape"); await page.waitForTimeout(500);
   await page.keyboard.press("q"); await page.waitForTimeout(700);
   await page.click(".quest-list button >> nth=0"); await page.waitForTimeout(400); await snap("board");

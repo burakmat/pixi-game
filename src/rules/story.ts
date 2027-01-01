@@ -1,5 +1,5 @@
 import { BEATS, CLUES, CLUES_NEEDED, RIGHT_ANSWER, type Answer, type Door } from "../content/story";
-import { isKeeper, KEEPER, taint } from "./people";
+import { isKeeper, KEEPER } from "./people";
 import { pick } from "./rng";
 import { TRAITS } from "../content/people";
 import { please } from "./outside";
@@ -37,7 +37,11 @@ export function tellStory(g: Game): boolean {
 /** Those who died and stayed dead. */
 export const lendable = (g: Game): Adventurer[] => g.fallen.filter((f) => f.cause === "battle" && f.day > 0).map((f) => f.who);
 
-/** From this night on, if one of yours falls and you are there, you will find that you know what to say. */
+/** The black in your leg, as far as anybody can see it: to the knee, over it, and to the hip. */
+const LEG = { over: 44, hip: 5 };
+export const legOf = (g: Pick<Game, "day" | "flags">): 0 | 1 | 2 => (flame(g) >= LEG.hip ? 2 : g.day >= LEG.over ? 1 : 0);
+
+/** From this night on, if one of yours falls, you will find that you know what to say, wherever you are. */
 const VOICE_FROM = 15;
 export const mayCall = (g: Game) => g.day >= VOICE_FROM && !g.flags.calledUp
   // Asked already, or Aeris is not at home to open the door to you afterwards.
@@ -61,8 +65,8 @@ export type WishId = "quiet" | "raise" | "lighten";
 export function wish(g: Game, id: WishId, hero?: string) {
   spoken(g);
   if (id === "lighten") {
-    // It has to go somewhere.
-    for (const a of g.roster) taint(a, isKeeper(a) ? a.corruption + 35 : 0);
+    // It has to go somewhere, and there is only one leg in the house that has room for it.
+    for (const a of g.roster) a.corruption = 0;
   } else if (id === "raise") {
     const f = g.fallen.findLast((x) => x.who.id === hero);
     if (!f) return;

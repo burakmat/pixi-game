@@ -1,5 +1,4 @@
 import type { Left } from "./battle";
-import type { KeepId } from "../content/keeper";
 import type { PleaId } from "../content/pleas";
 import type { Way } from "../content/lantern";
 import type { PowerId, RivalId } from "../content/powers";
@@ -105,8 +104,6 @@ export interface Adventurer {
   joined: number;
   quests: number;
   kills: number;
-  /** What the keeper has found that they still have. Nobody else has any of it. */
-  still?: KeepId[];
   /** Whoever they walk beside, and it is only ever the one. */
   beside?: string;
   /** What they asked of you, and whether you gave it. */
@@ -136,8 +133,6 @@ export interface Quest {
   title: number;
   level: number;
   days: number;
-  /** So many it would have been, without somebody who knows a shorter way. */
-  far?: number;
   enemies: string[];
   gold: number;
   xp: number;
@@ -163,7 +158,7 @@ export interface Quest {
   own?: boolean;
   /** Whom it killed, what it was, and what it took off them. */
   owed?: Debt;
-  /** Who carries the lantern, when it is not you. */
+  /** Who carries the lantern. */
   lead?: string;
   /** Aeris has asked to come. */
   guest?: true;
@@ -275,6 +270,8 @@ export interface DayReport {
   spied?: { event: string; rival: RivalId };
   /** Two who came in together last night. */
   beside?: [string, string];
+  /** What was taken, because there was nobody to send out of the door. */
+  robbed?: number;
   /** What killed this one has been seen. */
   owed?: string;
   /** Where they would like a fire on the hill tonight, because another star has gone. */

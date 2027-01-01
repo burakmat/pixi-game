@@ -5,9 +5,9 @@ import type { BattleSetup, Left } from "./battle";
 import { goalOf, HOLD, LEADS, type Lead } from "../content/goals";
 import { BEACONS, monthOf, night, NODE, POTION } from "../content/guild";
 import { emberMax } from "./guild";
-import { companion, household, keeperOf, seasoned } from "./keeper";
+import { comesOut, companion, household, keeperOf, others, seasoned } from "./keeper";
 import { atFire, beacons, bright, glow, has, hillsLit, known } from "./lodge";
-import { bondOf, BOND_FRIEND, isKeeper, KEEPER, levelOf } from "./people";
+import { bondOf, BOND_FRIEND, levelOf } from "./people";
 import { heardOf } from "./heard";
 import { grown, takeIn, withThem } from "./passed";
 import { chance, int, next, pick, weighted } from "./rng";
@@ -181,8 +181,8 @@ export function refillBoard(g: Game) {
   if ((g.day <= 7 || !plain().length) && !plain().some((q) => q.level <= dayLevel(g.day)) && open.length)
     g.board.push(makeQuest(g, open[0], "hunt", { level: Math.max(1, Math.floor(dayLevel(g.day)) - 1) }));
   // The notices go by the time of year. For a house that has fallen behind it Kirel finds something smaller, one at a time, or nobody there would go out again.
-  const best = g.roster.map(levelOf).sort((a, b) => b - a).slice(0, 4);
-  const reach = best.reduce((n, l) => n + l, 0) / best.length;
+  const best = others(g).map(levelOf).sort((a, b) => b - a).slice(0, 4);
+  const reach = best.length ? best.reduce((n, l) => n + l, 0) / best.length : 1;
   if (g.day > 7 && open.length && dayLevel(g.day) - reach >= BEHIND && !g.board.some((q) => q.kind === "hunt" && q.level <= reach + 1)) g.board.push(makeQuest(g, open[0], "hunt", { level: Math.round(reach), days: 1 }));
 }
 /** From the fourth month on: how often a bad night comes, how many notices there are on it, and how many nights they keep. */
@@ -196,9 +196,7 @@ export function bossQuest(g: Game, boss: string): Quest {
 }
 /** Yours again, and the three who were with you, a good deal stronger than they were that night. */
 export const fourFaces = (g: Game, level: number): Adventurer[] => {
-  const k = keeperOf(g);
-  const you = seasoned({ ...structuredClone(k), stats: { ...k.stats }, skills: [], gear: {}, wounds: 0, corruption: 0 }, level);
-  return [you, ...(["braneth", "kirel", "solira"] as const).map((c) => companion(c, level))].map((a) => ({ ...a, id: `face:${a.id}` }));
+  return [seasoned(structuredClone(keeperOf(g)), level), ...(["braneth", "kirel", "solira"] as const).map((c) => companion(c, level))].map((a) => ({ ...a, id: `face:${a.id}` }));
 };
 
 export function hollowQuest(g: Game, who: Adventurer, region: RegionId): Quest {
@@ -245,7 +243,7 @@ export function houseQuest(g: Game, party: string[]): Quest {
 
 export const LAST_LEVEL = 23;
 export function siegeQuest(g: Game): Quest {
-  return makeQuest(g, "deep", "siege", { hero: KEEPER, level: LAST_LEVEL, enemies: ["hollow", "cultist", "hollow", "ghoul", "cultist"], days: 0, gold: 0, xp: 0, rep: 0, expires: 999 });
+  return makeQuest(g, "deep", "siege", { level: LAST_LEVEL, enemies: ["hollow", "cultist", "hollow", "ghoul", "cultist"], days: 0, gold: 0, xp: 0, rep: 0, expires: 999 });
 }
 
 export const lostRegions = (g: Game) => REGION_IDS.filter((r) => g.regions[r].lost);
@@ -259,12 +257,12 @@ const WORN = 1.05;
 export const dimmed = (g: Game, level: number = BEACONS.alone) => (glow(g) + level - BEACONS.alone) * BEACONS.weakens * 100;
 
 /** How much more there is of whatever comes on the last night than of its kind anywhere else. */
-const LONG = 1.23;
+const LONG = 1.29;
 
 export const DIFFICULTY = {
-  gentle: { tougher: 0.89, death: 18, gold: 1.15 },
-  true: { tougher: 1.05, death: 35, gold: 1.08 },
-  grim: { tougher: 1.23, death: 55, gold: 0.92 },
+  gentle: { tougher: 0.85, death: 18, gold: 1.15 },
+  true: { tougher: 1, death: 35, gold: 1.08 },
+  grim: { tougher: 1.17, death: 55, gold: 0.92 },
 } as const;
 
 /** How many of the dead there is room for along the fence. */
@@ -273,7 +271,7 @@ const GHOSTS = 8;
 const DOOR = { raid: 45, siege: 190 };
 
 /** Whoever stays inside on the last night keeps the fire up: one more ember for every two of them. */
-export const insideEmbers = (g: Game, out: number) => Math.floor(Math.max(0, g.roster.filter((a) => !atFire(a)).length - out) / 2);
+export const insideEmbers = (g: Game, out: number) => Math.floor(Math.max(0, others(g).filter((a) => !atFire(a)).length - out) / 2);
 
 /** From this month on, whoever runs leaves somebody behind to hold the road. */
 const TOLL = 3;
@@ -337,23 +335,27 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
     base.guest = "aeris";
     base.party = [...party, { ...companion("aeris", q.level), id: "aeris" }];
   }
-  if (mayCall(g) && field && party.some(isKeeper)) base.voice = true;
+  if (mayCall(g) && field) base.voice = true;
   if (q.kind === "siege") {
     base.tougher = DIFFICULTY[g.difficulty].tougher * siegeStrength(g) * LONG;
     base.noRecall = true;
     base.door = Math.round(DOOR.siege + g.rooms.tower * 20);
     base.guild = { ...g, embers: g.embers + insideEmbers(g, party.length) };
     // The old party comes out first. It is what they are for. And then whoever saw it from where they went.
-    const best = Math.max(1, ...g.roster.map(levelOf));
-    base.reserve = [...veterans(g), ...cameBack(g).map((a) => grown(a, best, "home")), ...g.roster.filter((a) => !party.includes(a) && !atFire(a))];
+    // If there is nobody left to send, they are the ones in the door.
+    const old = veterans(g);
+    if (!party.length) base.party = old;
+    const best = Math.max(1, ...others(g).map(levelOf));
+    base.reserve = [...(party.length ? old : []), ...cameBack(g).map((a) => grown(a, best, "home")), ...others(g).filter((a) => !party.includes(a) && !atFire(a))];
     // Whoever you lost and never laid to rest comes with it.
     base.hollows = g.hollows.slice(0, 1);
     base.later = [
       { enemies: ["raider", "yeti", "frostWitch", "boneArcher", ...(g.drawn ?? [])], hollows: g.hollows.slice(1, 2) },
       { enemies: [LAST, "gazer", "hollow"], hollows: g.hollows.slice(2, 3) },
     ];
-    // And then there is you.
+    // And then there is you, and you are inside.
     base.flame = 1 + flame(g);
+    base.you = comesOut(g);
     const about = [...g.roster, ...g.hollows, ...base.reserve].map((a) => a.id);
     base.lost = g.fallen.filter((f) => f.cause !== "left" && f.day > 0 && !about.includes(f.who.id)).slice(-GHOSTS).map((f) => f.who);
   }

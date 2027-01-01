@@ -17,6 +17,8 @@ Object.assign(g.favor, { crown: 64, temple: 14, college: 83 });
 g.rep = 160;
 g.board.unshift(ringQuest(g, 2));
 for (const q of g.board) q.sponsor ??= sponsorFor(g, q);
+// Nobody has sat with them for days, and the ring wants people who will go.
+for (const a of g.roster) a.loyalty = 70;
 const hero = g.roster[1].id;
 const wh = size?.split("x").map(Number);
 await shoot(async (page, snap) => {
@@ -57,7 +59,7 @@ await shoot(async (page, snap) => {
     if (["theLine", "theGrave", "oneTable", "wishQuiet", "wishRaise"].includes(event)) { await page.keyboard.press("1"); await page.waitForTimeout(700); await snap(`e-${event}-after`); }
   }
   const ring = g.board[0].id;
-  send(g, ring, g.roster.slice(0, 4).map((a) => a.id));
+  send(g, ring, g.roster.slice(1, 5).map((a) => a.id));
   await load([{ t: "battle", questId: ring }]);
   await snap("ring-1");
   await page.keyboard.press("Enter"); await page.waitForTimeout(3500); await snap("ring-2");

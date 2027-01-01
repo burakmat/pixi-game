@@ -284,7 +284,7 @@ function Stay({ g, p }: { g: Game; p: Extract<Pending, { t: "fire" }> }) {
         <p className="prose">{t("beacons.sitText")}</p>
         {!seenTo(g, p.region) && <p className="prose">{t("beacons.warms", { region: amid(t(`region.${p.region}`)) })}</p>}
         <div className="party-line">{who.map((a, i) => <button key={a.id} type="button" className="last" onClick={() => stay(a)}><kbd>{i + 1}</kbd><Portrait a={face(a)} size={5} /><b>{first(a.name)}</b><small>{t("ui.lv", { n: levelOf(a) })}</small><i>{t("beacons.more", { n: (dimmed(g, levelOf(a)) - dimmed(g)).toFixed(1).replace(".", raw("ui.point") as string) })}</i></button>)}</div>
-        <p className="meta">{t("beacons.worth", { n: Math.round(dimmed(g)) })} {t("beacons.left", { n: g.roster.filter((a) => !atFire(a)).length })}</p>
+        <p className="meta">{t("beacons.worth", { n: Math.round(dimmed(g)) })} {t("beacons.left", { n: others(g).filter((a) => !atFire(a)).length })}</p>
         <div className="row"><Button look="timber" sound={null} onClick={() => stay()} ><kbd>{who.length + 1}</kbd> {t("beacons.nobody")}</Button></div>
       </section>
     </div>

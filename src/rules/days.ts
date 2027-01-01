@@ -7,18 +7,18 @@ import { CHAPTER_DAYS, GRAND_MONTHS, OLD_CAPTAIN_DAY, RAID_DAYS } from "../conte
 import { BOSSES, LAST, LONG_NIGHT, REGIONS, REGION_IDS, ROOM_IDS } from "../content/world";
 import { bandage, certain, finish, heroes, settled as decided, startBattle, startLate, type Battle } from "./battle";
 import { castEvent, delveRoom, partyOf, rollEvent, worstRegion } from "./events";
-import { canWear, emberMax, hollowsStir, log, refreshShop, turnHollow } from "./guild";
+import { canWear, emberMax, hollowsStir, log, refreshShop, robbed, turnHollow } from "./guild";
 import { LANTERN } from "../content/lantern";
 import { carrier, wayOf } from "./lantern";
-import { anyKeeper, daysWith, mayGo, others, setKeeper, sit, still, type KeeperChoice } from "./keeper";
-import { ORIGIN } from "../content/keeper";
+import { anyKeeper, mayGo, others, roadTaken, setKeeper, sit, walksBehind, type KeeperChoice } from "./keeper";
+import { PAST } from "../content/keeper";
 import { ITEMS, NAMED, WORK } from "../content/items";
 import { FAVOR, newFavor, newRivals, POWER_IDS, POWERS } from "../content/powers";
 import { HEALER, SCOUT, TAPROOM, TEACHER } from "../content/staff";
 import { here, rankOf, seeking, sheIsOut } from "./company";
 import { isCold, please, powersCall, ringQuest, ringToday, rivalsWork, standsBy } from "./outside";
 import { chilled, drawIn, freezes, lapse, tended } from "./drawn";
-import { addBond, bondOf, BOND_FRIEND, BOND_SWORN, cleanest, giveXp, isKeeper, KEEPER, levelOf, makeAdventurer, maxHp, newcomer, ownMods, paired, partyMods, taint, wageOf, warm } from "./people";
+import { addBond, bondOf, BOND_FRIEND, BOND_SWORN, giveXp, levelOf, makeAdventurer, maxHp, newcomer, ownMods, paired, partyMods, taint, wageOf, warm } from "./people";
 import { bossQuest, boxOf, owedQuest, canSend, DIFFICULTY, HEAVY, makeItem, newBanner, openRegions, paidKey, partyLimit, reclaimQuest, refillBoard, SCARCE, setupFor, siegeQuest, titleKey } from "./quests";
 import { FAME_PAY, monthOf, NODE, POTION, TROPHY, type TrophyId } from "../content/guild";
 import { agentBack, atFire, bright, DOWN, drill, has, kindle, mount, trophies } from "./lodge";
@@ -30,8 +30,8 @@ import { calledUp, hands, HANDS, isOpen, isRaised, tellStory } from "./story";
 import { CLASSES, type Adventurer, type DayReport, type Difficulty, type Game, type Item, type Legacy, type Outcome, type Pending, type Quest, type RegionId, type RoomId } from "./types";
 
 export const UNPAID_LIMIT = 3;
-/** What the others learn when you are there to be watched. */
-export const MENTOR = 1.25;
+/** What the house teaches on top of what the road does. Whoever comes home to you is asked how it went, and told how it might have. */
+const TAUGHT_AT_HOME = 1.25;
 export const TITHE_EVERY = 6;
 
 export function newGame(seed: number, guild: string, difficulty: Difficulty = "true", legacy?: Legacy, keeper: KeeperChoice = anyKeeper(seed)): Game {
@@ -48,7 +48,8 @@ export function newGame(seed: number, guild: string, difficulty: Difficulty = "t
   g.roster.push(newcomer(g, { among: FIRST_WARRIOR, quality: 1 }), newcomer(g, { among: FIRST_CLERIC, quality: 1 }));
   addBond(g, g.roster[0].id, g.roster[1].id, 20);
   setKeeper(g, keeper);
-  g.stash.push(makeItem(g, "common", { base: ORIGIN[keeper.origin].gear, tier: 1 }));
+  // For the one who came up the road with an empty scabbard. Yours is not lent.
+  g.stash.push(makeItem(g, "common", { base: "sword", tier: 1 }));
   for (const cls of ["mage", "rogue", "mage"] as const) g.candidates.push(newcomer(g, { cls }));
   refillBoard(g);
   log(g, "founded", { guild });
@@ -61,7 +62,7 @@ function refreshCandidates(g: Game) {
   g.candidates = g.candidates.filter((a) => a.from && g.day - a.joined < 4);
   const better = SCOUT.quality[rankOf(g, "kirel")] + (has(g, "word") ? NODE.word.quality : 0);
   // With the door on the latch, word goes round of who is sitting inside.
-  const fifth = third(g, "bar", 0) ? g.roster.map(levelOf).sort((x, y) => y - x)[4] ?? 1 : 1;
+  const fifth = third(g, "bar", 0) ? others(g).map(levelOf).sort((x, y) => y - x)[4] ?? 1 : 1;
   const level = Math.max(1, Math.round(g.day / 8.5 + (g.rooms.bar + better) * 0.5));
   // One of each calling before any calling twice, so there is always a choice worth making.
   const kinds = shuffle(g, CLASSES);
@@ -72,17 +73,16 @@ function refreshCandidates(g: Game) {
   for (let i = 0; i < 3 + Math.min(1, g.rooms.bar) + SCOUT.strangers[rankOf(g, "kirel")] + (has(g, "word") ? NODE.word.strangers : 0); i++) g.candidates.push(newcomer(g, { cls: kinds[i % 4], level: Math.max(fifth, level - (chance(g, 40) ? 1 : 0)), quality: g.rooms.bar + better }));
 }
 /** Nobody by a fire on a hill asks to be paid. There is nothing up there to spend it on. */
-export const payroll = (g: Game) => Math.round(g.roster.reduce((sum, a) => sum + (atFire(a) ? 0 : wageOf(a)), 0) * (has(g, "table") ? 1 - NODE.table / 100 : 1) * (1 + FAME_PAY * Math.max(0, monthOf(g.day) - 4)));
+export const payroll = (g: Game) => Math.round(others(g).reduce((sum, a) => sum + (atFire(a) ? 0 : wageOf(a)), 0) * (g.flags["origin:sellsword"] ? 1 - PAST.sellsword.wages / 100 : 1) * (has(g, "table") ? 1 - NODE.table / 100 : 1) * (1 + FAME_PAY * Math.max(0, monthOf(g.day) - 4)));
 
 export function send(g: Game, questId: string, party: string[], own = false, lead?: string): boolean {
   const q = g.board.find((x) => x.id === questId);
   const people = party.map((id) => g.roster.find((a) => a.id === id));
-  if (!q || !isOpen(g, "board") || !party.length || party.length > partyLimit(g, q) || !canSend(g, q) || people.some((a) => !a || !mayGo(a, q)) || (q.hero && !party.includes(q.hero))) return false;
+  // On the last night it can be begun with nobody, if nobody is what there is.
+  const crew = party.length || (q?.kind === "siege" && !others(g).some((a) => mayGo(a, q)));
+  if (!q || !isOpen(g, "board") || !crew || party.length > partyLimit(g, q) || !canSend(g, q) || roadTaken(g, q) || people.some((a) => !a || !mayGo(a, q)) || (q.hero && !party.includes(q.hero))) return false;
   g.board = g.board.filter((x) => x !== q);
   q.party = [...party];
-  const near = daysWith(q, people as Adventurer[]);
-  if (near < q.days) q.far = q.days;
-  q.days = near;
   q.own = own;
   q.lead = lead;
   q.started = g.day;
@@ -136,7 +136,7 @@ export function endDay(g: Game): boolean {
     report.wages = g.gold;
     g.gold = 0;
     g.unpaid++;
-    for (const a of g.roster) if (!atFire(a)) a.loyalty = Math.max(0, a.loyalty - 12);
+    for (const a of others(g)) if (!atFire(a)) a.loyalty = Math.max(0, a.loyalty - 12);
     please(g, "crown", -4);
     log(g, "unpaid", { left: UNPAID_LIMIT - g.unpaid });
     if (g.unpaid >= UNPAID_LIMIT) return end(g, false, "ruin");
@@ -147,7 +147,7 @@ export function endDay(g: Game): boolean {
   }
   g.day++;
 
-  for (const a of g.roster) overnight(g, a, report);
+  for (const a of others(g)) overnight(g, a, report);
   for (const a of g.roster) if (a.questId === DOWN) a.questId = undefined;
   for (const a of others(g)) if (a.loyalty <= 0 && !a.questId) walkOut(g, a);
   if (here(g).includes("aeris")) {
@@ -217,7 +217,7 @@ export function endDay(g: Game): boolean {
   // What the story has to say comes first, though it is told last: small things keep out of its way.
   const before = g.pending;
   g.pending = [];
-  const raided = RAID_DAYS.includes(g.day) && raid(g);
+  const raided = (RAID_DAYS.includes(g.day) || !!g.flags.raidWaits) && raid(g);
   // Everybody has a story of their own, and the house has some too. Left to themselves the people would talk every night.
   // When they get to the one the month was about, that is the evening, and nobody has anything to add to it.
   const big = g.day < LONG_NIGHT - 2 && g.active.some((q) => q.boss && g.day >= q.arrives!);
@@ -289,24 +289,29 @@ function house(g: Game): boolean {
 /** Nights that belong to something else. */
 const SPOKEN_FOR = [23, 27, 36, 43, 52, 56, 62, 68, 74];
 function raid(g: Game): boolean {
-  const last = g.day === RAID_DAYS.at(-1);
+  const last = g.day >= RAID_DAYS.at(-1)!;
+  delete g.flags.raidWaits;
   // Safe roads let nothing through, and that is worth knowing. The last time they have not come for the silver.
   if (!last && g.regions[worstRegion(g)].threat < 32) return false;
-  const e = castEvent(g, last ? "household" : g.seen.includes("raid") ? "raidAgain" : "raid", g.roster.filter((a) => !a.questId));
+  // This morning you are on the road behind somebody, and there is no light in your window. It is your door they want, with you behind it.
+  if (g.active.some((q) => walksBehind(q) && g.day >= q.arrives!)) {
+    g.flags.raidWaits = 1;
+    return false;
+  }
+  const e = castEvent(g, last ? "household" : g.seen.includes("raid") ? "raidAgain" : "raid", others(g).filter((a) => !a.questId));
   if (e) {
     g.seen.push(e.event);
     return !!g.pending.push(e);
   }
   if (last) return false;
-  g.gold = Math.round(g.gold * 0.75);
-  log(g, "robbed");
+  g.report!.robbed = robbed(g);
   return true;
 }
 /** Someone who trusts you tells you what happened to them, and later asks you to help them end it. One thing at a time. */
 function confide(g: Game, back?: Adventurer[], sure = false): boolean {
   if (g.day < 4 || g.day > LONG_NIGHT - 3 || g.flags.talked === g.day || (!sure && (g.pending.length > 1 || SPOKEN_FOR.includes(g.day))) || (!sure && !chance(g, back ? 75 : 45))) return false;
   const busy = [...g.board, ...g.active].filter((q) => q.tale).length > 1 || g.day > LONG_NIGHT - 5;
-  const ready: string[][] = (back ?? g.roster).flatMap((a) => {
+  const ready: string[][] = (back ?? others(g)).flatMap((a) => {
     if (!g.roster.includes(a) || a.questId || !a.cast || isRaised(a) || a.corruption >= 100) return [];
     const said = g.seen.includes(`${a.cast}Confide`);
     const where = CAST[a.cast].tale.region;
@@ -363,17 +368,15 @@ function overnight(g: Game, a: Adventurer, report: DayReport) {
   // Up by a fire nothing gets at them, and nothing mends.
   if (atFire(a)) return;
   const away = !!a.questId;
-  warm(a, (mods.loyaltyDay ?? 0) + (away ? 0 : g.rooms.bar * 0.5) + (g.flags.cat && !away ? 0.25 : 0) + (g.flags["origin:fiddler"] ? 0.7 : 0) + (away ? 0 : TAPROOM.loyalty[rankOf(g, "aeris")])
+  warm(a, (mods.loyaltyDay ?? 0) + (away ? 0 : g.rooms.bar * 0.5) + (g.flags.cat && !away ? 0.25 : 0) + (g.flags["origin:fiddler"] ? PAST.fiddler.loyalty : 0) + (away ? 0 : TAPROOM.loyalty[rankOf(g, "aeris")])
     - (POWER_IDS.some((p) => POWERS[p].sends === a.cls && isCold(g, p)) ? 1 : 0));
-  if (!isKeeper(a)) {
-    a.idle = away || a.train || a.wounds > 0 || g.flags.beacons ? 0 : (a.idle ?? 0) + 1;
-    a.loyalty = clamp(a.loyalty - Math.max(0, a.loyalty - 50) * COOLS - Math.min(RESTLESS.most, Math.max(0, a.idle - RESTLESS.after)));
-  }
+  a.idle = away || a.train || a.wounds > 0 || g.flags.beacons ? 0 : (a.idle ?? 0) + 1;
+  a.loyalty = clamp(a.loyalty - Math.max(0, a.loyalty - 50) * COOLS - Math.min(RESTLESS.most, Math.max(0, a.idle - RESTLESS.after)));
   // Once it is in, it grows by one a day. Somewhere to kneel is what turns it round.
-  if (a.corruption > cleanest(a) && a.corruption < 100) taint(a, a.corruption + 1 - (away ? 0 : gave(a, "cold") ? Math.min(1, g.rooms.shrine) : g.rooms.shrine * 3));
+  if (a.corruption > 0 && a.corruption < 100) taint(a, a.corruption + 1 - (away ? 0 : gave(a, "cold") ? Math.min(1, g.rooms.shrine) : g.rooms.shrine * 3));
   if (away) return;
   // It gets into people who never leave the house. The nearer they live to her, and the better she looks after them, the sooner.
-  if (!isKeeper(a) && a.corruption < 100 && chance(g, TAPROOM.dark[rankOf(g, "aeris")] * 100)) {
+  if (a.corruption < 100 && chance(g, TAPROOM.dark[rankOf(g, "aeris")] * 100)) {
     taint(a, a.corruption + 1);
     if (a.corruption === 6 && !a.quests) report.stained = a.name;
   }
@@ -528,7 +531,7 @@ export function finishBattle(g: Game, questId: string, b: Battle): boolean {
   const items: Item[] = [];
   let offer: Item[] | undefined;
   if (win) {
-    const bonus = party.reduce((sum, a) => sum + (ownMods(a).goldPct ?? 0), 0) + (g.hung.includes("coin") ? 15 : 0) + trophies(g).reduce((n, t) => n + ((TROPHY[t].mods as { goldPct?: number }).goldPct ?? 0), 0) * (has(g, "glory") ? NODE.glory : 1);
+    const bonus = party.reduce((sum, a) => sum + (ownMods(a).goldPct ?? 0), 0) + (g.flags["origin:poacher"] ? PAST.poacher.gold : 0) + (g.hung.includes("coin") ? 15 : 0) + trophies(g).reduce((n, t) => n + ((TROPHY[t].mods as { goldPct?: number }).goldPct ?? 0), 0) * (has(g, "glory") ? NODE.glory : 1);
     gold = Math.round(q.gold * DIFFICULTY[g.difficulty].gold * (1 + bonus / 100));
     if (q.boss) offer = threeThings(g, q.boss);
     else if (q.owed?.item) items.push(q.owed.item);
@@ -554,7 +557,7 @@ function threeThings(g: Game, boss: string): Item[] {
   const own = BOSSES[boss].legendary;
   const out = own ? [makeItem(g, "legendary", { base: own })] : [];
   const tier = Math.min(4, 2 + Math.floor(g.day / 24));
-  const worn = (k: string) => g.roster.some((a) => !ITEMS[k].classes || ITEMS[k].classes!.includes(a.cls));
+  const worn = (k: string) => others(g).some((a) => !ITEMS[k].classes || ITEMS[k].classes!.includes(a.cls));
   const pool = Object.keys(ITEMS).filter((k) => !ITEMS[k].legendary);
   while (out.length < 3) {
     const left = pool.filter((k) => !out.some((i) => ITEMS[i.base].slot === ITEMS[k].slot));
@@ -598,14 +601,13 @@ function conclude(g: Game, q: Quest, r: Result) {
   g.stash.push(...r.items);
   const foul = q.kind === "siege" || q.kind === "raid" ? 0 : REGIONS[q.region].corrupt * (g.flags.answered ? 0.75 : 1) * (q.kind === "delve" ? 0.6 : 1) + (q.kind === "hollow" ? 8 : 0);
 
-  let carried = false;
+  let saved = false;
   const dead: Adventurer[] = [];
   const people = r.people.map((p) => p.a);
   // The first job is for learning on. They come home from it, whatever it did to them.
   const first = !g.totals.quests && !g.totals.lost;
   // In the ring the edges are blunt, and somebody is counting.
   const ring = q.kind === "tourney";
-  const mentor = people.some(isKeeper) || still(g, "tell");
   const cold = freezes(q) ? chilled(g, g.day, q.region) : 0;
   // Whoever is hardly hurt does not lie down in the snow.
   const chill = grade === "great" ? 0 : cold;
@@ -616,10 +618,13 @@ function conclude(g: Game, q: Quest, r: Result) {
     a.kills += p.kills;
     g.totals.kills += p.kills;
     const max = maxHp(a);
-    const lost = p.down && way !== "home" && q.kind !== "siege" && !first && !ring && chance(g, DIFFICULTY[g.difficulty].death * (r.win ? 0.3 : 1) * (1 - HEALER.saves[rankOf(g, "braneth")]));
     const stayed = r.stays === a.id;
-    const died = stayed || (lost && !isKeeper(a));
-    if (lost && !died) carried = true;
+    let died = stayed || (p.down && q.kind !== "siege" && !first && !ring && chance(g, DIFFICULTY[g.difficulty].death * (r.win ? 0.3 : 1) * (1 - HEALER.saves[rankOf(g, "braneth")])));
+    // Whoever brings them home has two arms, and gets one of them there.
+    if (died && !stayed && way === "home" && !saved) {
+      saved = true;
+      died = false;
+    }
     a.wounds = Math.min(max - 1, Math.round((1 - Math.min(1, (p.down || ring ? p.hp : Math.max(0.05, p.hp - (p.soft ?? 0))) + (cold ? -chill : r.win && !p.down && q.kind !== "delve" ? 0.12 : 0) - (way ? LANTERN[way].spent : 0))) * max * (ring ? 0.4 : 1)));
     delete a.rested;
     const corruption = Math.round(foul * (third(g, "shrine", 1) ? 0.5 : 1) * (0.7 + next(g) * 0.6) * Math.max(0.1, 1 + (partyMods(a, people, g).corruptPct ?? 0) / 100) * (r.win ? 1 : 1.5)) + (r.rose ? SEEN_HER : 0);
@@ -627,11 +632,10 @@ function conclude(g: Game, q: Quest, r: Result) {
     warm(a, r.win ? 5 : grade === "ruin" ? -8 : -5);
     delete a.sat;
     // The order can see it on them, and does not like who is sending them out.
-    if (r.win && a.corruption >= 50 && !isKeeper(a)) please(g, "temple", -1);
-    // Watching you do it is worth a good deal more than being told.
+    if (r.win && a.corruption >= 50) please(g, "temple", -1);
     // What is over the fire, and what the house is in the mood for, teaches as well.
     const house = 1 + ((partyMods(a, people, g).xpPct ?? 0) - (ownMods(a).xpPct ?? 0)) / 100;
-    const levels = died ? 0 : giveXp(a, Math.round(r.xp * house * (mentor && !isKeeper(a) ? MENTOR : 1)));
+    const levels = died ? 0 : giveXp(a, Math.round(r.xp * house * TAUGHT_AT_HOME));
     if (died) dead.push(a);
     out.people.push({ id: a.id, name: a.name, dealt: p.dealt, healed: p.healed, wounds: Math.round((a.wounds / max) * 100), died, down: p.down, levels, corruption, ...(stayed && { stayed }) });
   }
@@ -685,7 +689,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   } else if (q.kind !== "delve") {
     g.totals.lost++;
     region.threat = Math.min(99, region.threat + 6);
-    if (q.kind === "boss" || q.kind === "reclaim" || q.kind === "owed" || (q.kind === "tale" && g.roster.some((a) => a.id === q.hero))) g.board.unshift({ ...q, days: q.far ?? q.days, far: undefined, party: [], started: undefined, arrives: undefined, roadDone: false, seed: q.seed + 1 });
+    if (q.kind === "boss" || q.kind === "reclaim" || q.kind === "owed" || (q.kind === "tale" && g.roster.some((a) => a.id === q.hero))) g.board.unshift({ ...q, party: [], started: undefined, arrives: undefined, roadDone: false, seed: q.seed + 1 });
   }
   if (q.kind === "hunt" || q.kind === "delve") log(g, r.win ? "quest" : "failed", { region: q.region, kind: q.kind, title: q.title, name: r.people[0].a.name });
   // After the last night nobody counts the takings.
@@ -699,9 +703,12 @@ function conclude(g: Game, q: Quest, r: Result) {
     return void g.pending.unshift({ t: "event", event: "reckoning" });
   }
   g.pending.unshift({ t: "outcome", outcome: out });
-  // You do not die out there. Somebody always brings you home, and it is never one of yours.
   if (ring && q.rival === "wolf") g.pending.splice(1, 0, { t: "event", event: r.win ? "lucanBeaten" : "lucanWins" });
-  if (carried) g.pending.splice(1, 0, { t: "event", event: "carriedHome", hero: KEEPER });
+  // The first time, one of them gets past everybody and through the door, and you were behind it. Once it is known what you are, it would be no question any more.
+  if (q.kind === "raid" && g.day < KNOWN && !g.seen.includes("carriedHome")) {
+    g.seen.push("carriedHome");
+    g.pending.splice(1, 0, { t: "event", event: "carriedHome" });
+  }
 
   if (r.win && q.boss) {
     const { after, banner } = BOSSES[q.boss];
@@ -722,7 +729,7 @@ function conclude(g: Game, q: Quest, r: Result) {
   }
   // Before anything else that is waiting to be told: they have all just heard you.
   const up = r.called && g.roster.find((a) => a.id === r.called);
-  if (up) g.pending.splice(1, 0, { t: "event", event: "gotUp", hero: up.id });
+  if (up) g.pending.splice(1, 0, { t: "event", event: walksBehind(q) ? "gotUp" : "gotUpFire", hero: up.id });
   if (r.win && q.hollowId) {
     const h = g.hollows.find((a) => a.id === q.hollowId);
     g.hollows = g.hollows.filter((a) => a.id !== q.hollowId);
@@ -763,10 +770,12 @@ function conclude(g: Game, q: Quest, r: Result) {
   // The road loosens tongues, and the good ones are never at home for long. The night they come back is the night they talk.
   if (r.win && !dead.length && ["hunt", "delve", "reclaim"].includes(q.kind)) confide(g, people);
   // One of those who lit it may stay up there with it.
-  const who = r.win && q.kind === "hill" ? people.filter((a) => !isKeeper(a) && g.roster.includes(a) && a.corruption < 100 && a.id !== r.called).map((a) => a.id) : [];
+  const who = r.win && q.kind === "hill" ? people.filter((a) => g.roster.includes(a) && a.corruption < 100 && a.id !== r.called).map((a) => a.id) : [];
   if (who.length) g.pending.splice(1, 0, { t: "fire", region: q.region, hill: q.title, who });
 }
 
+/** The night on which it is said what you are. */
+const KNOWN = 52;
 /** What it does to people, to see her get up. */
 const SEEN_HER = 4;
 function mourn(g: Game, a: Adventurer, q: Quest, foul: number) {
@@ -786,7 +795,7 @@ function mourn(g: Game, a: Adventurer, q: Quest, foul: number) {
     g.seen.push("grandmother");
     g.flags["follow:grandmother"] = g.day + 2;
   }
-  for (const b of g.roster) {
+  for (const b of others(g)) {
     const bond = bondOf(g, a.id, b.id);
     if (paired(a, b)) log(g, "unbeside", { name: b.name });
     if (bond < BOND_FRIEND) continue;

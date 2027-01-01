@@ -51,6 +51,7 @@ not part of the ballad at all: it is plain.
 You are, unless you say otherwise, **Kael**: a hired sword of forty with a red beard, who led four people nobody could beat.
 
 - You struck the last blow. The thirteenth flame has been in you for four years. You do not know.
+- You do not fight any more. Your hand has not closed on a sword since the Vale, and what the hand knows is told on 22 and 27: it is the sword that killed Aeris. Between the farm and the last night you are never in a fight, and no line may say that you were, or that you will be.
 - Your left leg is black to the knee and does not heal. That is not a wound. It is what is growing.
 - What you say, in that voice, happens. You have said four things so. The first was "Get up."
 - The fire you lit in the guild house burns without wood. The embers are splinters of your flame.
@@ -106,7 +107,7 @@ the Crown's list: each has a piece, and in the ninth month they are on one table
 | Night | Beat | Opens |
 |---|---|---|
 | Before | The farm in the Vale. Tobias asks who you are. Wolves that do not stop for you. Four shapes with your four faces. A fifth, late, with hers. "You remember kneeling." Thirteen lights in the sky, and then twelve. An inn at Harl, Aeris at your sleeve, supper with Kirel, the house. | who you are |
-| 1 | You light the fire. There is no wood in it. Kirel: the bar, the board. | bar, board |
+| 1 | You light the fire. There is no wood in it. Kirel: the bar, the board. He has unwrapped your sword, and your hand will not close on it. He hangs it over the fire. They go, and you stay. It is not spoken of again. | bar, board |
 | 2 | Deer, wolves and hares go by together in the dark, out of the Vale, and do not look at each other. | |
 | 3 | Kirel and the book. The page at the back. | book, question |
 | 4, 5, 6 | Braneth and the goat. Mavren and the smith. Oswald and the licence. **Gruk'thak** (month 1): even he ran from something. | beds, hearth, taproom, forge, yard, world, tree |
@@ -120,7 +121,7 @@ the Crown's list: each has a piece, and in the ninth month they are on one table
 | 15 | Someone who has not left the house in a month has black under the nails. | |
 | 16 | **The Barrow King** (month 3): the dead cannot sleep. "There was one who kept it for us." | |
 | 17 | Aeris sings. She cannot find the last verse. | |
-| 15 on | **"Get up", in a fight**, the first time one of yours goes down in front of you. They do. You may also say nothing. It is asked once. | |
+| 15 on | **"Get up", in a fight**, the first time one of yours goes down. You see it, on the road behind them or in the fire at home, and they hear you either way. They do. You may also say nothing. It is asked once. | |
 | 26 to 45 | **Second wish**, if you have not said it by then. "Get up." One of the dead does. | |
 | 19, 21 | Kirel goes out with a spade. Somebody follows him, and it is you. | |
 | 22 | **The Digger** (month 4): Kirel's fear, with earth to the elbows. Then the stone, in a place of its own: at first there is only the name. **Tells:** she is buried here. | |
@@ -163,7 +164,7 @@ The sun does not come up on the last day. What comes to the door first is everyt
 you helped is out there on the road, holding some part of it. Then the thing behind them stands up: **the World's Fear**, all of it, with no one to hold it.
 It cannot be beaten. It gets up when it is cut down, whole, and everyone at the door sees that. Somebody asks how you kill it, and nobody answers.
 Its last shape is yours: Kael, as a god.
-Then you say "Get up", in that voice, and everybody does, and you walk out to it. You had meant the ones in the yard. The ones you buried get up too, and stand along the fence.
+You have been behind the door until now. Then you say "Get up", in that voice, and everybody does, and you walk out to it. You had meant the ones in the yard. The ones you buried get up too, and stand along the fence.
 
 **The endings**
 - **Given.** In the fight, once it is weak enough, you give yourself. The flame goes into it, and both are gone. No one holds the fears and nothing makes them walk; people

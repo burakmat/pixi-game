@@ -21,7 +21,7 @@ export const trophy = {
   salt: "The Salt Road cup", bell: "The Ninth Bell cup", wolf: "The painted shield", widow: "The Widow's cup",
 };
 export const way = {
-  home: ["Brings them home", "Whoever goes down does not die, but is carried home. A quarter less gold: they drop what is heavy."],
+  home: ["Brings them home", "The first who would have died is carried home instead. A quarter less gold: they drop what is heavy."],
   on: ["Does not stop", "A third more gold. Everybody comes back the worse for it."],
   alone: ["Walks ahead", "Now and then there is something extra. Nobody gets to know anybody."],
   unknown: "You have not seen {name} lead anybody yet. Whoever goes in front decides how they all come home.",
@@ -44,7 +44,7 @@ export const ui = {
   standing: ["Has had enough", "Restless", "Content", "Devoted"],
   standingTip: ["Will not go out for you, and asks for 15% more.", "Asks for 15% more than was agreed.", "Works for what was agreed.", "Asks for 10% less than was agreed."],
   enough: "No more than three of each level's five may go into one thing.",
-  yard: "The yard", yardPlaces: "{n} {n|place|places} free", yardFull: "The yard has nothing more for them until they go up a level.", yardTip: "+{n} for every {nights} nights at home. Whoever trains also learns more. Not while they are hurt or away.",
+  yard: "The yard", yardPlaces: "{n} {n|place|places} free", yardFull: "The yard has nothing more for them until they go up a level.", yardTip: "+{n} for every {nights} {nights|night|nights} at home. Whoever trains also learns more. Not while they are hurt or away.",
   short: { str: "Str", dex: "Dex", con: "Con", int: "Int", fai: "Fai", cha: "Cha" },
   month: "Month {n}", monthDay: "night {n} of 6",
   goldShort: "{n} gold short", nightly: "−{n} a night", bookShort: "Book", twice: "Tap again to choose.",
@@ -55,6 +55,7 @@ export const ui = {
   potionTip: "Braneth's bottles. In a fight one gives somebody back {n}% of their health, and nobody loses a turn. He makes one every fourth day, and there is room for three.",
   drilled: "{who}: +{n} {stat}, out of the yard.",
   owed: "What killed {name} has been seen.",
+  robbed: "They came to the door last night, and there was nobody to send out to them. {n} gold is gone.",
   stained: "{who} has the dark in their hands, and has not once left the house.",
   kirelPays: "Hire. It is paid for",
   loyalTip: "At zero they pack and leave. Wins, evenings with you and a good bar raise it. Nights with nothing to do wear it away.",
@@ -69,7 +70,7 @@ export const drink = ["Bottle", "Gives one of yours {n}% of their health back an
 export const door = ["The guild itself", "In the hall, press R. Every level gives you something to choose, and what you have won hangs over the fire."];
 export const beacons = {
   title: "Fires on the hills", lit: "{n} of twelve lit",
-  tip: "Twelve hills from the Vale down to Harl, two to a country. Send people to stand on one until the fire has caught. When both are lit, nothing more creeps into that country, and it can be seen again when you fight there. Whatever comes on the last night has to come past every one of them first, and past whoever is sitting there.",
+  tip: "Twelve hills from the Vale down to Harl, two to a country. Send people to stand on one until the fire has caught. When both are lit, nothing more creeps into that country, and there is light to fight by there again. Whatever comes on the last night has to come past every one of them first, and past whoever is sitting there.",
   ask: "Once it has caught, one of those who went can stay with it.",
   sitTitle: "Somebody has to sit with it",
   sitText: "It has caught. Left to itself it will be down to embers before the year is out. Whoever stays beside it goes nowhere else from now on, and will not be at the door on the last night. They will not take any pay for it. Their bed is kept.",
@@ -83,9 +84,9 @@ export const guildEvents: Record<string, Scene> = {
   firstFire: { title: "It takes", text: "You put the ember down in the grate and look round for the wood. By the time that you have looked back, the fire is up. The room comes out of the dark a piece at a time: a bar, a long table, a stair, a good deal of dust. Aeris has already found a cloth. \"The house has been waiting for somebody,\" she says.\n\nKirel nails a sheet of paper to the wall, one-handed. There are four guilds on it. \"You go up by doing what others will not,\" he says. \"We start under the bottom.\" He nods at the long table. \"{first} and {second} came up behind us. There are three more at the bar, and I have paid for one.\" He pulls out a chair, and turns it, so that it faces the room.", c: [
     ["\"Which would you take?\"", "\"The one who looks at you when they talk,\" says Kirel. He is not looking at you when he says it. He is looking at Aeris, who is wiping down the bar and singing something, not quite to the end."],
     ["Warm your hands", "It is a good fire. It leans towards you a little, as if you had said something quietly. The wood is still stacked by the door, where it was left four years ago. Nobody has touched it."]] },
-  theBoard: { title: "What there is to do", text: "Kirel chalks one line on the board by the wall. His letters are very small. \"The marsh, a day from here,\" he says. \"Goblins have come down out of the Vale. The village pays to have the road clear.\" He taps the line three times. \"How far it is. How hard it is. What it pays. You look at those, and then at who is fit to go. I only find the work.\"\n\nHe looks at your leg. \"You could sit by the fire,\" he says. \"The night we came down, Solira saw the road in our fire, and the people on it. It was gone when we carried you to bed.\"", c: [
-    ["Look into it", "There is a road in it, and people going along the road, very small. You put your hand out, to feel how hot it is, and one of them stops and looks up. \"If one of them is going under,\" says Kirel, \"do that.\""],
-    ["Take the chalk", "It is a long time since anybody handed you one. Kirel steps back from the board to make room, and watches your hand, as if it might write something else."]] },
+  theBoard: { title: "What there is to do", text: "Kirel chalks one line on the board by the wall. \"The marsh, a day from here,\" he says. \"Goblins have come down out of the Vale, and the village pays to have the road clear. How far it is. How hard it is. What it pays. You look at those, and then at who is fit to go. I only find the work.\"\n\nThen he unwraps your sword. You have not seen it since the Vale. He holds it out to you, and your hand will not close on it. You both look at the hand. Kirel hangs the sword over the fire, as if that was what he had brought it for. \"They go,\" he says. \"You stay, and you send them.\"\n\nThere is a road in the fire, and people going along the road, very small. You put your hand out, to feel how hot it is, and one of them stops, and looks up.", c: [
+    ["\"Has it always done that?\"", "\"Solira saw it the night we came down,\" says Kirel. \"The road, and the people on it. It was gone when we carried you to bed.\" He is watching the one who looked up. \"If one of them is going under,\" he says, \"do that.\""],
+    ["Take the chalk", "It is a long time since anybody handed you one. Your hand closes on it without any trouble. Kirel steps back from the board to make room, and watches the hand, as if it might write something else."]] },
   kirelBook: { title: "Write them down", text: "Kirel puts a book in front of you. He has ruled the lines himself. \"Everybody goes in here,\" he says. \"What they are good at. When they have learned something out there, you tell them what to work on next. That is what we are for.\" He turns the page. \"And whether they like us. The ones who do will ask for less. The ones who do not will stop going out, and one morning you will be a cup over.\"\n\nThe book has fallen open at the back. There is a question there already, in small letters.\n\nWhat did we kill?", c: [
     ["\"That is your hand.\"", "\"I cannot sleep,\" says Kirel. \"The song has given the thing teeth. You went in there alone, and you have never once told me that it had teeth.\" From the kitchen Aeris asks whether anybody wants the end of the loaf. He shuts the book."],
     ["Pick up the pen", "You hold it over the page for a good while. You write: small. Then you cross it out, and write that it had no shape of its own, and took ours. Kirel reads both of them upside down, and seems to be waiting for you to go on."]] },

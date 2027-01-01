@@ -6,14 +6,14 @@ import type { StaffId } from "../content/staff";
 import { fill, list, raw, t } from "../locale";
 import { rankOf } from "../rules/company";
 import { sitWith } from "../rules/days";
-import { canSit, handOn, heirloom, keeperOf, learnFrom, lessonOf, mayHand, TEACH_AT } from "../rules/keeper";
-import { derive, maxHp } from "../rules/people";
+import { canSit } from "../rules/keeper";
+import { maxHp } from "../rules/people";
 import { hasClue, isOpen } from "../rules/story";
 import type { Adventurer, Game } from "../rules/types";
 import { goalText } from "./Hud";
 import { story } from "./Hire";
 import { holds, mourned, muses, wordOf } from "./say";
-import { Bar, Button, face, first, Icon, MoveText, moveName, Portrait, Tip, useKeys, what } from "./ui";
+import { Bar, Button, face, first, Icon, Portrait, Tip, useKeys, what } from "./ui";
 
 interface Ask {
   label: string;
@@ -45,22 +45,10 @@ const mood = (g: Game, a: Adventurer) => {
 function Person({ g, a }: { g: Game; a: Adventurer }) {
   const [said, say] = useState(() => (a.word && g.day - a.word.day <= 8 && (g.day + a.quests) % 2 ? wordOf(a) : a.cast ? `"${a.ended ? (raw(`after.${a.cast}`) as string[])[a.ended - 1] : muses(a)}"` : story(a)));
   const [asked, setAsked] = useState<string[]>([]);
-  const own = a.cast ? (raw(`talk.${a.cast}`) as { aeris: string; fear: string; teach: string }) : undefined;
-  const move = lessonOf(g, a);
-  const has = keeperOf(g).learned === move;
+  const own = a.cast ? (raw(`talk.${a.cast}`) as { aeris: string; fear: string }) : undefined;
   const once = (k: string, text: () => string) => () => { setAsked([...asked, k]); return text(); };
   const asks: Ask[] = [
     { label: t("chat.ask.mood"), go: once("mood", () => any(`chat.mood.${mood(g, a)}`)) },
-    ...(move ? [{
-      label: t("chat.ask.teach"), icon: "book", shut: has || a.loyalty < TEACH_AT,
-      note: has ? t("chat.teachHave", { move: moveName(move) }) : a.loyalty < TEACH_AT ? t("chat.teachWait", { n: Math.round(a.loyalty), of: TEACH_AT }) : <Tip content={<MoveText k={move} atk={derive(keeperOf(g)).atk} />}>{t("chat.teachTip", { move: moveName(move) })}</Tip>,
-      go: () => { if (!act((x) => learnFrom(x, a.id))) return; play("learn"); return own?.teach; },
-    }] : []),
-    ...(mayHand(g, a) ? [{
-      label: t("chat.ask.hand"), icon: "book", shut: a.loyalty < TEACH_AT,
-      note: a.loyalty < TEACH_AT ? t("chat.teachWait", { n: Math.round(a.loyalty), of: TEACH_AT }) : <Tip content={<MoveText k={heirloom(g)} atk={derive(a).atk} />}>{t("chat.handTip", { move: moveName(heirloom(g)) })}</Tip>,
-      go: () => { if (!act((x) => handOn(x, a.id))) return; play("learn"); return t("chat.handed"); },
-    }] : []),
     {
       label: t("chat.ask.sit"), shut: !canSit(g, a), note: canSit(g, a) ? `${t("chat.sitTip")}${a.cast && !g.seen.includes(`${a.cast}Confide`) ? ` ${t("chat.sitTell")}` : ""}` : t("chat.sitDone"),
       go: () => {

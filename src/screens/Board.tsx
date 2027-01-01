@@ -10,12 +10,12 @@ import { odds, startBattle } from "../rules/battle";
 import { plain, send, threatPerDay } from "../rules/days";
 import { checkBonus } from "../rules/events";
 import { carrier, seenLead, wayOf } from "../rules/lantern";
-import { daysWith, mayGo, still, wontGo, WONT_GO } from "../rules/keeper";
+import { mayGo, others, roadTaken, walksBehind, WONT_GO, wontGo } from "../rules/keeper";
 import { POWERS } from "../content/powers";
 import { atFire, beacons, hillsLit, seenTo } from "../rules/lodge";
 import { HAND_OVER, handing, handOver, ringTeam, standsBy } from "../rules/outside";
 import { chilled, DRAWN, freezes, nextDrawn, tended, wouldGo } from "../rules/drawn";
-import { bondOf, BOND_FRIEND, isKeeper, levelOf, maxHp, paired } from "../rules/people";
+import { bondOf, BOND_FRIEND, levelOf, maxHp, paired } from "../rules/people";
 import { heardOf } from "../rules/heard";
 import { grown, withThem } from "../rules/passed";
 import { cameBack } from "../rules/pleas";
@@ -23,7 +23,6 @@ import { pairsOf } from "../rules/pairs";
 import { suits } from "../rules/suits";
 import { waysIn } from "../rules/entry";
 import { ENTRY, ENTRY_KINDS } from "../content/entries";
-import { LISTEN } from "../content/keeper";
 import { canSend, dimmed, leadOf, lostRegions, paidKey, partyLimit, setupFor, without } from "../rules/quests";
 import { STATS, type Adventurer, type Debt, type Game, type Quest, type RegionId } from "../rules/types";
 import { Bar, Button, face, first, Foe, hpLeft, Icon, ItemIcon, itemName, Lines, Panel, Pix, Portrait, Tip, useKeys, what } from "./ui";
@@ -55,7 +54,9 @@ function muster(g: Game): string[] {
 }
 /** When they get there, how far it is, and how long it stays up. None of it in noughts. */
 const eta = (g: Game, x: Quest) => (x.arrives! > g.day ? t("ui.arrives", { n: x.arrives! - g.day }) : t("ui.arrivesNow"));
-const far = (x: Quest, days = x.days) => t(days > 0 ? "ui.questLine" : "ui.questNear", { level: x.level, days });
+const far = (x: Quest) => t(x.days > 0 ? "ui.questLine" : "ui.questNear", { level: x.level, days: x.days });
+/** Where you are while they are out. You are never with them. */
+const whereAt = (g: Game, q: Quest) => (q.kind === "siege" ? "siege" : roadTaken(g, q) ? "taken" : walksBehind(q) ? "behind" : "home");
 const hurt = (a: Adventurer) => hpLeft(a) < maxHp(a) / 2;
 const WAY_ICON = { home: "recall", on: "sword", alone: "eye" } as const;
 const HEARTH = { x: 0.5, y: 0.52 };
@@ -71,14 +72,14 @@ export function Board() {
   const g = useStore().game!;
   const [pickedId, pick] = useState<string | undefined>(() => (g.day === 1 ? g.board[0] : g.board.find((q) => q.kind === "siege"))?.id);
   // The first time there is one thing to do, and everybody does it.
-  const [party, setParty] = useState<string[]>(() => (g.day === 1 && g.board[0] ? g.roster.filter((a) => mayGo(a, g.board[0])).slice(0, partyLimit(g, g.board[0])).map((a) => a.id) : []));
+  const [party, setParty] = useState<string[]>(() => (g.day === 1 && g.board[0] ? others(g).filter((a) => mayGo(a, g.board[0])).slice(0, partyLimit(g, g.board[0])).map((a) => a.id) : []));
   /** You want to see to it yourself, sure thing or not. */
   const [own, setOwn] = useState(false);
-  /** Who goes in front, when it is not you. */
+  /** Who goes in front. */
   const [lead, setLead] = useState<string>();
   const q = g.board.find((x) => x.id === pickedId);
   const close = () => set({ panel: undefined });
-  const home = g.roster.filter((a) => (q ? mayGo(a, q) : !a.questId));
+  const home = others(g).filter((a) => (q ? mayGo(a, q) : !a.questId));
   /** A tale is somebody's own business: they come, whoever else does. */
   const choose = (x: Quest) => {
     play("click");
@@ -113,7 +114,7 @@ export function Board() {
     if (!q || !act((x) => send(x, q.id, party, own, lead))) return;
     play("send");
     const now = getState().game!;
-    if (q.kind === "siege" || !now.board.length || now.roster.every((a) => a.questId)) return close();
+    if (q.kind === "siege" || !now.board.length || others(now).every((a) => a.questId)) return close();
     pick(undefined);
     setParty([]);
   };
@@ -164,15 +165,15 @@ export function Board() {
         </div>}
       </div>
 
-      <div className={`roster-row ${g.roster.length > 10 ? "many" : ""}`} aria-label={t("ui.partyLabel")}>
-        {g.roster.map((a) => {
+      <div className={`roster-row ${others(g).length > 10 ? "many" : ""}`} aria-label={t("ui.partyLabel")}>
+        {others(g).map((a) => {
           const n = party.indexOf(a.id);
-          const others = party.filter((p) => p !== a.id);
+          const along = party.filter((p) => p !== a.id);
           const stays = !!q && !a.questId && !mayGo(a, q);
           const fit = q && !a.questId ? suits(g, q, a) : [];
           return (
-            <Tip key={a.id} content={<><b>{a.name}</b><br />{what(a)}<br />{t("ui.hpLine", { n: Math.round(hpLeft(a)), of: maxHp(a) })}{!!a.idle && a.idle > 3 && <><br />{t("ui.restless", { n: a.idle })}</>}{stays && <><br />{wontGo(a, q) ? t("ui.wontGo", { n: WONT_GO }) : t("ui.keeperStays")}</>}{a.corruption >= 40 && <><br />{t("ui.taintLine", { n: Math.round(a.corruption) })}</>}{fit.map((x) => <span key={x.k}><br />{t(`ui.suits.${x.k}`, { n: Math.round(x.n ?? 0) })}</span>)}{others.filter((o) => bondOf(g, a.id, o) >= BOND_FRIEND).map((o) => <span key={o}><br />{paired(a, g.roster.find((x) => x.id === o)!) ? t("ui.sideBySide", { a: first(a.name), b: first(g.roster.find((x) => x.id === o)!.name) }) : t("ui.friendsWith", { name: first(g.roster.find((x) => x.id === o)!.name) })}</span>)}</>}>
-              <button type="button" className={`mini ${n >= 0 ? "on" : ""} ${isKeeper(a) ? "you" : ""} ${a.questId || stays ? "gone" : ""}`} disabled={!!a.questId || !q || stays} aria-pressed={n >= 0} onClick={() => toggle(a.id)}>
+            <Tip key={a.id} content={<><b>{a.name}</b><br />{what(a)}<br />{t("ui.hpLine", { n: Math.round(hpLeft(a)), of: maxHp(a) })}{!!a.idle && a.idle > 3 && <><br />{t("ui.restless", { n: a.idle })}</>}{stays && wontGo(a, q) && <><br />{t("ui.wontGo", { n: WONT_GO })}</>}{a.corruption >= 40 && <><br />{t("ui.taintLine", { n: Math.round(a.corruption) })}</>}{fit.map((x) => <span key={x.k}><br />{t(`ui.suits.${x.k}`, { n: Math.round(x.n ?? 0) })}</span>)}{along.filter((o) => bondOf(g, a.id, o) >= BOND_FRIEND).map((o) => <span key={o}><br />{paired(a, g.roster.find((x) => x.id === o)!) ? t("ui.sideBySide", { a: first(a.name), b: first(g.roster.find((x) => x.id === o)!.name) }) : t("ui.friendsWith", { name: first(g.roster.find((x) => x.id === o)!.name) })}</span>)}</>}>
+              <button type="button" className={`mini ${n >= 0 ? "on" : ""} ${a.questId || stays ? "gone" : ""}`} disabled={!!a.questId || !q || stays} aria-pressed={n >= 0} onClick={() => toggle(a.id)}>
                 <Portrait a={face(a)} size={4} />
                 <span>{first(a.name)}</span>
                 <Bar kind="hp" n={hpLeft(a)} of={maxHp(a)} />
@@ -222,13 +223,16 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
   // Who could go in first, and how. It is only said once somebody here can.
   const ways = useMemo(() => {
     if (!people.length || !ENTRY_KINDS.includes(q.kind)) return [];
-    return waysIn(startBattle(setupFor(g, q, people)), q, people, still(g, "listen") ? LISTEN : 0).filter((w) => w.open);
+    return waysIn(startBattle(setupFor(g, q, people)), q, people).filter((w) => w.open);
   }, [g, q, party.join()]);
   // Nobody has met the great ones before. Only when it looks bad is there anything to say about it.
   const danger = chance === undefined ? undefined : q.boss && chance >= 0.72 ? "unknown" : chance >= 0.93 ? "sure" : chance >= 0.72 ? "good" : chance >= 0.42 ? "even" : chance >= 0.15 ? "bad" : "doom";
   const late = !canSend(g, q);
+  const at = whereAt(g, q);
+  /** On the last night the door is held, even if there is nobody left to hold it. */
+  const alone = q.kind === "siege" && !others(g).some((a) => mayGo(a, q));
   // It is as cold as it will be when they get there.
-  const chill = freezes(q) ? Math.round(chilled(g, g.day + daysWith(q, people), q.region) * 100) : 0;
+  const chill = freezes(q) ? Math.round(chilled(g, g.day + q.days, q.region) * 100) : 0;
   const [goes, next, deal] = [wouldGo(g, q), nextDrawn(g, q), handing(g, q)];
   const front = carrier({ kind: q.kind, lead }, people);
   const hero = q.hero ? g.roster.find((a) => a.id === q.hero) : undefined;
@@ -244,7 +248,9 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
     <div className="detail">
       <div className="notice">
       <h3>{questName(g, q)}</h3>
-      {q.kind !== "siege" && <p className="meta">{t(`region.${q.region}`)}, {low(far(q, daysWith(q, people)))}{q.expires < 900 && `, ${q.expires > g.day ? t("ui.expires", { n: q.expires - g.day }) : t("ui.expiresNow")}`}</p>}
+      {q.kind !== "siege" && <p className="meta">{t(`region.${q.region}`)}, {low(far(q))}{q.expires < 900 && `, ${q.expires > g.day ? t("ui.expires", { n: q.expires - g.day }) : t("ui.expiresNow")}`}</p>}
+      {/* Where you are is the same for everybody who goes. If you sleep through it, the button says so. */}
+      {(!news || own) && <p className={`meta where ${at === "taken" ? "warn" : ""}`}>{t(`ui.where.${at}`)}</p>}
       {q.kind !== "siege" && <div className="stakes">
         <div className="reward">
           {q.gold > 0 && <span><Icon kind="gold" size={1.3} />{q.gold}</span>}
@@ -254,7 +260,6 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
           {q.owed?.item && <span className="keeps"><ItemIcon i={q.owed.item} size={1.7} />{itemName(q.owed.item)}</span>}
           {q.kind === "boss" && <span className="r-rare">{t("ui.oneOfThree")}</span>}
           {q.loot && q.kind !== "boss" && <span className={`r-${q.loot}`}>{t("ui.lootOf", { r: low(t(`rarity.${q.loot}`)) })}</span>}
-          {(still(g, "tell") ? people.some((a) => !isKeeper(a)) : people.length > 1 && people.some(isKeeper)) && <Tip content={t(people.some(isKeeper) ? "ui.mentor" : "still.tell.1")}><span tabIndex={0}>{t("ui.mentorBy")}</span></Tip>}
         </div>
         {q.kind !== "delve" && <div className="foes">
           {hollow && <Tip content={hollow.name}><span className="face-foe"><Portrait a={hollow} turned size={3.6} /></span></Tip>}
@@ -283,10 +288,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
       {q.sponsor && <p className="hint sealed"><Icon kind={POWERS[q.sponsor].icon} size={1.3} />{t("outside.sponsor", { power: t(`outside.power.${q.sponsor}.0`) })}</p>}
       </div>
       <div className="terms">
-      {people.some(hurt) && <p className="warn">{t("ui.spent", { name: people.filter(hurt).map((a) => first(a.name)).join(", ") })}</p>}
-      {ways.map((w) => <p key={w.k} className="hint"><Icon kind={ENTRY[w.k].icon} size={1.2} />{" "}{t("ui.suits.way", { way: t(`entry.${w.k}.0`, { hero: first(w.who.name), foe: "" }) })}</p>)}
-      {q.kind === "delve" && people.length > 0 && <p className="hint">{t("ui.delveBest")} {STATS.map((s) => [s, Math.max(...people.map((a) => checkBonus(a, s)))] as const).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s, n]) => `${t(`stat.${s}`)} +${n}`).join(", ")}</p>}
-      {front && <div className="lantern" role="radiogroup" aria-label={t("ui.lantern")}>
+      {front && g.totals.quests + g.totals.lost > 0 && <div className="lantern" role="radiogroup" aria-label={t("ui.lantern")}>
         <span>{t("ui.lantern")}</span>
         {people.map((a) => {
           const way = seenLead(g, a) ? wayOf(a) : undefined;
@@ -294,15 +296,18 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
         })}
         <small>{seenLead(g, front) ? t(`way.${wayOf(front)}.1`) : t("way.unknown", { name: first(front.name) })}</small>
       </div>}
+      {people.some(hurt) && <p className="warn">{t("ui.spent", { name: people.filter(hurt).map((a) => first(a.name)).join(", ") })}</p>}
+      {ways.map((w) => <p key={w.k} className="hint"><Icon kind={ENTRY[w.k].icon} size={1.2} />{" "}{t("ui.suits.way", { way: t(`entry.${w.k}.0`, { hero: first(w.who.name), foe: "" }) })}</p>)}
+      {q.kind === "delve" && people.length > 0 && <p className="hint">{t("ui.delveBest")} {STATS.map((s) => [s, Math.max(...people.map((a) => checkBonus(a, s)))] as const).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s, n]) => `${t(`stat.${s}`)} +${n}`).join(", ")}</p>}
       </div>
       {/* How it looks, why it cannot be done yet, and the button, one over the other and never out of sight. */}
       <div className="send">
-      {!people.length && <p className="hint">{t("ui.pickParty", { n: partyLimit(g, q) })} <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></p>}
-      {hero && <p className={party.includes(hero.id) ? "hint" : "warn"}>{isKeeper(hero) ? t("ui.siegeYou") : t(party.includes(hero.id) ? "ui.taleTheirs" : "ui.taleNeeds", { name: first(hero.name) })}{people.length === 1 && party.includes(hero.id) && <> <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></>}</p>}
+      {!people.length && !alone && <p className="hint">{t("ui.pickParty", { n: partyLimit(g, q) })} <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></p>}
+      {hero && <p className={party.includes(hero.id) ? "hint" : "warn"}>{t(party.includes(hero.id) ? "ui.taleTheirs" : "ui.taleNeeds", { name: first(hero.name) })}{people.length === 1 && party.includes(hero.id) && <> <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></>}</p>}
       {late && <p className="warn">{t("ui.tooLate", { day: LONG_NIGHT })}</p>}
       {danger && !news && <p className={`danger d-${danger}`}><b>{t(`danger.${danger}`)}</b></p>}
       {news && <button type="button" className={`danger own ${own ? "on" : ""} ${news === "won" ? "d-even" : ""}`} aria-pressed={own} onClick={() => { play("click"); setOwn(!own); }}><b>{t(own ? "ui.own.1" : "ui.own.0")}</b><span>{t(own ? "ui.owned.1" : news === "won" ? "ui.risky" : "ui.owned.0")}</span></button>}
-      <Button look="ember" sound={null} disabled={!people.length || late || (!!hero && !party.includes(hero.id))} onClick={onGo}>{q.kind === "siege" ? t("ui.stand") : <>{t(danger === "doom" && !news ? "ui.sendAnyway" : "ui.sendThem")}{people.length > 0 && <small>{people.length}/{partyLimit(g, q)}</small>}</>}</Button>
+      <Button look="ember" sound={null} disabled={(!people.length && !alone) || late || at === "taken" || (!!hero && !party.includes(hero.id))} onClick={onGo}>{q.kind === "siege" ? t("ui.stand") : <>{t(danger === "doom" && !news ? "ui.sendAnyway" : "ui.sendThem")}{people.length > 0 && <small>{people.length}/{partyLimit(g, q)}</small>}</>}</Button>
       </div>
     </div>
   );

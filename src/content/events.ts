@@ -65,7 +65,7 @@ export interface Choice {
   cls?: ClassId;
   /** Only for those who found something out. */
   needs?: string;
-  /** Something only a keeper with this past would think of. They have to be there. */
+  /** Something only a keeper with this past would think of. It is never on the road: they are not there. */
   origin?: OriginId;
   /** Flags that close it for good. */
   unless?: string[];
@@ -106,7 +106,7 @@ export interface EventDef {
 }
 
 /** Beds with nobody in them. The same sum as rosterCap, which cannot be asked from here. */
-const room = (g: Game) => 4 + Math.min(6, REP_LEVELS.filter((r) => g.rep >= r).length) - g.roster.filter((a) => a.id !== "keeper").length;
+const room = (g: Game) => 5 + Math.min(6, REP_LEVELS.filter((r) => g.rep >= r).length) - g.roster.filter((a) => a.id !== "keeper").length;
 
 /** Everyone's own story runs on the same three scenes. What is said in them is in locale/cast. */
 function personal(id: string): Record<string, EventDef> {
@@ -422,11 +422,13 @@ export const EVENTS: Record<string, EventDef> = {
   wishQuiet: { at: "story", icon: "ember", choices: [{ win: [{ k: "wish", id: "quiet" }] }, { win: [{ k: "embers", n: 1 }] }] },
   wishRaise: { at: "story", icon: "ember", hero: "any", choices: [{ win: [{ k: "wish", id: "raise" }] }, { win: [{ k: "loyalty", who: "all", n: 8 }] }] },
   gotUp: { at: "story", speaker: "aeris", hero: "any", choices: [{ win: [{ k: "loyalty", who: "all", n: 6 }] }, { win: [{ k: "xp", who: "all", n: 20 }] }] },
+  /** The same, on the nights you were at home and said it to the fire. */
+  gotUpFire: { at: "story", speaker: "aeris", hero: "any", choices: [{ win: [{ k: "loyalty", who: "all", n: 6 }] }, { win: [{ k: "xp", who: "all", n: 20 }] }] },
   wishLighten: { at: "story", icon: "ember", choices: [{ win: [{ k: "wish", id: "lighten" }] }, { win: [{ k: "loyalty", who: "all", n: 5 }] }] },
   answerRight: { at: "story", icon: "book", choices: [{ win: [{ k: "embers", n: 2 }] }, { win: [{ k: "loyalty", who: "all", n: 10 }] }] },
   answerWrong: { at: "story", icon: "book", repeat: true, choices: [{ win: [] }, { win: [] }] },
-  /** You ought to be dead. */
-  carriedHome: { at: "story", icon: "heart", repeat: true, choices: [{ win: [{ k: "corruption", who: "hero", n: 15 }, { k: "flame" }] }, { embers: 1, win: [{ k: "corruption", who: "hero", n: 5 }, { k: "flame" }] }] },
+  /** You ought to be dead. It closes by itself, or you let an ember do it. */
+  carriedHome: { at: "story", icon: "heart", choices: [{ win: [{ k: "flame" }] }, { embers: 1, win: [] }] },
 
   // ---- What comes to the door in daylight ----
   kirelsPeople: { at: "story", speaker: "kirel", opens: ["agents"], clues: ["fee"], choices: [{ win: [] }, { win: [] }] },
@@ -508,7 +510,7 @@ export const EVENTS: Record<string, EventDef> = {
     { check: { stat: "int", dc: 11 }, win: [{ k: "level" }], lose: [{ k: "corruption", who: "hero", n: 24 }, { k: "wound", who: "hero", n: 25 }] },
     { win: [{ k: "embers", n: 1 }] },
   ] },
-  coldSpring: { at: "tavern", from: 11, needs: "here:solira", speaker: "solira", weight: 1.5, when: (g) => g.roster.some((a) => a.cls === "mage"), choices: [
+  coldSpring: { at: "tavern", from: 11, needs: "here:solira", speaker: "solira", weight: 1.5, when: (g) => g.roster.some((a) => a.cls === "mage" && a.id !== "keeper"), choices: [
     { gold: 100, check: { stat: "int", dc: 11 }, win: [{ k: "level", cls: "mage" }, { k: "favor", who: "college", n: 6 }], lose: [{ k: "item", rarity: "uncommon" }] },
     { win: [] },
   ] },
@@ -569,15 +571,7 @@ const ORIGIN_CHOICES: Record<string, [OriginId, Effect[]][]> = {
   laidToRest: [["sexton", [{ k: "embers", n: 2 }, { k: "loyalty", who: "all", n: 8 }, { k: "corruption", who: "all", n: -10 }]]],
   raid: [["deserter", [{ k: "xp", who: "all", n: 15 }, { k: "raid" }]], ["poacher", [{ k: "embers", n: 1 }, { k: "raid" }]]],
   darkHand: [["witch", [{ k: "corruption", who: "hero", n: -30 }, { k: "embers", n: 1 }]]],
-  toll: [["deserter", [{ k: "gold", n: 45 }, { k: "rep", n: 5 }]], ["sellsword", [{ k: "gold", n: 55 }]]],
   raise: [["sellsword", [{ k: "loyalty", who: "hero", n: 24 }]]],
   wolfsLetter: [["sellsword", [{ k: "loyalty", who: "hero", n: 24 }, { k: "rep", n: 3 }]]],
-  bridge: [["sellsword", [{ k: "xp", who: "party", n: 14 }]]],
-  campfire: [["fiddler", [{ k: "bond", who: "party", n: 16 }]]],
-  shrine: [["lamplighter", [{ k: "corruption", who: "party", n: -16 }, { k: "embers", n: 1 }]]],
-  mushrooms: [["witch", [{ k: "wound", who: "party", n: -40 }]]],
-  dTrap: [["poacher", [{ k: "gold", n: 40 }]]],
-  dRunes: [["lamplighter", [{ k: "xp", who: "party", n: 25 }, { k: "gold", n: 18 }]]],
-  dGhost: [["sexton", [{ k: "gold", n: 40 }, { k: "corruption", who: "party", n: -5 }]]],
 };
 for (const [id, extra] of Object.entries(ORIGIN_CHOICES)) for (const [origin, win] of extra) EVENTS[id].choices.push({ needs: `origin:${origin}`, origin, win });

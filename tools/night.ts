@@ -4,7 +4,8 @@ import { REGION_IDS } from "../src/content/world";
 import { kindle } from "../src/rules/lodge";
 import { playGame } from "../src/rules/bot";
 import { send } from "../src/rules/days";
-import { isKeeper, levelOf, makeAdventurer } from "../src/rules/people";
+import { levelOf, makeAdventurer } from "../src/rules/people";
+import { mayGo } from "../src/rules/keeper";
 import { shoot } from "./shoot";
 /** The last night, by itself, and every way it can end. `npx vite-node tools/night.ts -- <dir> [WxH] [fight|give|ends|months]` */
 const ENDINGS: Ending[] = ["given", "risen", "shared", "loosed"];
@@ -31,7 +32,7 @@ await shoot(async (page, snap) => {
     if (ending === "shared") { await page.click(".vigil-foot .btn"); await page.waitForTimeout(700); await snap("end-after"); }
   }
   if (only && only !== "fight" && only !== "give") return;
-  const party = [...g.roster].sort((a, b) => Number(isKeeper(b)) - Number(isKeeper(a)) || levelOf(b) - levelOf(a)).slice(0, 6).map((a) => a.id);
+  const party = g.roster.filter((a) => mayGo(a, quest)).sort((a, b) => levelOf(b) - levelOf(a)).slice(0, 6).map((a) => a.id);
   // A year in which somebody lit the hills, and not everybody came home.
   if (process.env.DEAD) g.fallen.push(...Array.from({ length: +process.env.DEAD }, (_, i) => ({ who: makeAdventurer(g), day: 9 + i, cause: "battle" as const })));
   if (process.env.HILLS) for (let i = 0; i < +process.env.HILLS; i++) kindle(g, REGION_IDS[i >> 1]);

@@ -6,7 +6,7 @@ import { at, dist, TILES, xOf } from "../src/rules/field";
 import { afflict, alive, autoTurn, bandage, begun, bottlesLeft, callUp, canStand, drink, ember, endTurn, finish, forecast, heroes, leave, lying, mayWalk as mayStep, odds, ordersLeft, plan, preview, reach, ready, recall, set, settled, startBattle, startLate, stayers, targets, unit, unitAt, use, walk, worth, type Battle } from "../src/rules/battle";
 import { noAim, noStrike, noWalk, prey, rush, scope } from "../src/rules/can";
 import { ORIGINS, unpackFace } from "../src/pixel/face";
-import { anyKeeper, canSit, handOn, heirloom, firstNight, keeperOf, learnFrom, lessonOf, makeKeeper, mayGo, originOf, others, setKeeper } from "../src/rules/keeper";
+import { anyKeeper, canSit, firstNight, friendsIn, keeperOf, makeKeeper, mayGo, originOf, others, roadTaken, setKeeper, walksBehind } from "../src/rules/keeper";
 import { LEVEL_XP, KEEPER } from "../src/rules/people";
 import { playDay, playGame } from "../src/rules/bot";
 import { guess, promote, seek, staffCost } from "../src/rules/company";
@@ -23,19 +23,18 @@ import { STAFF_IDS, TAPROOM } from "../src/content/staff";
 import { BEACONS, monthOf, night, REP_LEVELS, TRAINING, TROPHY } from "../src/content/guild";
 import { agentBack, atFire, beacons, bright, callDown, DOWN, drill, grow, hillOf, hillsCall, kindle, mount, nightsOf, places, spy, stayBy, train, treePoints } from "../src/rules/lodge";
 import { promise, settle } from "../src/rules/promises";
-import { answer, isOpen, light } from "../src/rules/story";
+import { answer, isOpen, legOf, light } from "../src/rules/story";
 import { canEndDay, endDay, finishBattle, newGame, payroll, send, sitWith, threatPerDay } from "../src/rules/days";
 import { askCost, asks, castEvent, choiceOpen, opener, partyOf, resolveEvent } from "../src/rules/events";
-import { askingPrice, build, canTemper, cleanse, saleValue, shopPrice, dismiss, equip, hire, spendPoint, tidy, turnHollow, unequip } from "../src/rules/guild";
-import { makeAdventurer, BLACK_LEG, derive, giveXp, hireCost, levelOf, maxHp, ownMods, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
+import { askingPrice, build, canTemper, cleanse, cleanseBy, emberMax, saleValue, shopPrice, dismiss, equip, hire, spendPoint, tidy, turnHollow, unequip } from "../src/rules/guild";
+import { addBond, makeAdventurer, derive, giveXp, hireCost, levelOf, maxHp, ownMods, partyMods, POINTS_IN_ONE, POINTS_PER_LEVEL, raise, wageOf } from "../src/rules/people";
 import { bossQuest, boxOf, insideEmbers, makeItem, makeQuest, partyLimit, raiseHills, refillBoard, setupFor, siegeQuest, siegeStrength } from "../src/rules/quests";
 import { decode, encode } from "../src/rules/save";
-import { deepen, learn, remember, takePath, turnRound, TURN_LEVEL } from "../src/rules/guild";
+import { deepen, learn, takePath, turnRound, TURN_LEVEL } from "../src/rules/guild";
 import { ENDS, type EndId } from "../src/content/ends";
 import { pairsOf } from "../src/rules/pairs";
 import type { PathId } from "../src/content/paths";
-import { KEEPS } from "../src/content/keeper";
-import { growing, kitOf, openDeep, openStill, turnsOf } from "../src/rules/kit";
+import { growing, kitOf, openDeep, turnsOf } from "../src/rules/kit";
 import { DEEP_LEVELS, PLAIN } from "../src/content/deep";
 import { KNACK_AT, knacksFor, knacksIn } from "../src/content/knacks";
 import { WORK } from "../src/content/items";
@@ -62,10 +61,10 @@ const fresh = (seed = 7) => {
   g.roster.push(g.candidates.pop()!);
   return g;
 };
-const fight = (g: Game, level = 1) => startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { level }), g.roster));
+const fight = (g: Game, level = 1) => startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { level }), others(g)));
 
 describe("one of them leads", () => {
-  const led = (lead: "hunt" | "close" | "blood") => startBattle({ ...setupFor(fresh(), makeQuest(fresh(), "marsh", "hunt", { level: 3, title: 0, enemies: ["goblin", "goblin", "goblinShield", "slinger"] }), fresh().roster), lead });
+  const led = (lead: "hunt" | "close" | "blood") => startBattle({ ...setupFor(fresh(), makeQuest(fresh(), "marsh", "hunt", { level: 3, title: 0, enemies: ["goblin", "goblin", "goblinShield", "slinger"] }), others(fresh())), lead });
   it("and when it falls the others do nothing for a round", () => {
     const b = led("hunt");
     const lead = alive(b, 1).find((u) => u.lead)!;
@@ -92,7 +91,7 @@ describe("what one begins and another ends", () => {
   /** Two of yours beside one of theirs, with another of theirs behind it. The second of yours went the way that ends it. */
   const two = (path: PathId, id: string, by = 0) => {
     const g = fresh();
-    const b = startBattle({ ...setupFor(g, makeQuest(g, "marsh", "hunt", { level: 9, title: 0, enemies: ["brute", "brute"] }), g.roster), lantern: undefined });
+    const b = startBattle({ ...setupFor(g, makeQuest(g, "marsh", "hunt", { level: 9, title: 0, enemies: ["brute", "brute"] }), others(g)), lantern: undefined });
     b.tiles.forEach((t) => Object.assign(t, { k: "open", trap: undefined, fire: undefined }));
     const [one, u, ...rest] = heroes(b);
     const [v, w] = alive(b, 1);
@@ -171,11 +170,12 @@ describe("the other way, from level ten", () => {
 describe("the lantern", () => {
   const with1 = (kit: string[], me: number, foe: number) => {
     const g = fresh();
-    const b = startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1, title: 0, enemies: ["goblin"] }), g.roster));
+    const b = startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1, title: 0, enemies: ["goblin"] }), others(g)));
     b.tiles.forEach((t) => { t.k = "open"; });
     const [a, e, l] = [heroes(b)[0], alive(b, 1)[0], b.units.find((u) => u.lantern)!];
     for (const u of heroes(b)) if (u !== a) { u.hp = 0; u.tile = -1; }
     [a.tile, e.tile, l.tile] = [me, foe, at(3, 2)];
+    a.shield = 0;
     e.kit = kit;
     plan(b);
     return { b, a, e, l };
@@ -202,7 +202,7 @@ describe("the lantern", () => {
     g.embers = 2;
     const q = g.board[0] ?? makeQuest(g, "marsh", "hunt", { level: 1, title: 0 });
     g.board = [q];
-    send(g, q.id, g.roster.map((x) => x.id));
+    send(g, q.id, others(g).map((x) => x.id));
     g.pending = [{ t: "battle", questId: q.id }];
     const c = startBattle(setupFor(g, q, partyOf(g, q)));
     for (const u of alive(c, 1)) u.hp = 0;
@@ -214,7 +214,7 @@ describe("the lantern", () => {
   });
   it("is not brought where there is a door, a ring, or somebody else to look after", () => {
     const g = fresh();
-    const has = (q: Parameters<typeof setupFor>[1]) => startBattle(setupFor(g, q, g.roster)).units.some((u) => u.lantern);
+    const has = (q: Parameters<typeof setupFor>[1]) => startBattle(setupFor(g, q, others(g))).units.some((u) => u.lantern);
     expect([has(makeQuest(g, "marsh", "hunt", { title: 0 })), has(makeQuest(g, "wood", "hunt", { title: 1 })), has(siegeQuest(g))]).toEqual([true, false, false]);
     delete g.flags["open:lantern"];
     expect(has(makeQuest(g, "marsh", "hunt", { title: 0 }))).toBe(false);
@@ -223,7 +223,7 @@ describe("the lantern", () => {
 describe("whoever has not taken a step", () => {
   const field = (kits: string[][], foes: number[], me = at(4, 2)) => {
     const g = fresh();
-    const b = startBattle({ ...setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1, title: 0, enemies: kits.map(() => "goblin") }), g.roster), lantern: undefined });
+    const b = startBattle({ ...setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1, title: 0, enemies: kits.map(() => "goblin") }), others(g)), lantern: undefined });
     b.tiles.forEach((t) => { t.k = "open"; delete t.fire; });
     const a = heroes(b)[0];
     for (const u of heroes(b)) if (u !== a) { u.hp = 0; u.tile = -1; }
@@ -262,7 +262,7 @@ describe("whoever has not taken a step", () => {
   it("finds the light as it was brought, if they come late", () => {
     const g = fresh();
     for (let seed = 1; seed < 12; seed++) {
-      const b = startLate({ ...setupFor(g, makeQuest(g, "marsh", "hunt", { level: 3, title: 0 }), g.roster), seed });
+      const b = startLate({ ...setupFor(g, makeQuest(g, "marsh", "hunt", { level: 3, title: 0 }), others(g)), seed });
       if (b.over) continue;
       expect([b.units.find((u) => u.lantern)!.hp, b.out, b.dark]).toEqual([3, undefined, undefined]);
     }
@@ -329,14 +329,14 @@ describe("whom nobody goes to", () => {
       g.day = day;
       const q = makeQuest(g, "marsh", "hunt", { level: 1, title: 0, days: 0 });
       g.board = [q];
-      send(g, q.id, g.roster.map((x) => x.id));
+      send(g, q.id, others(g).map((x) => x.id));
       g.pending = [{ t: "battle", questId: q.id }];
       const b = startBattle(setupFor(g, q, partyOf(g, q)));
       for (const u of alive(b, 1)) u.hp = 0;
       for (const u of heroes(b)) u.hp = u.maxHp * left;
       b.over = "win";
       finishBattle(g, q.id, b);
-      return g.roster.map((a) => a.wounds / maxHp(a));
+      return others(g).map((a) => a.wounds / maxHp(a));
     };
     expect(Math.max(...home(night(3, 2)))).toBe(0);
     for (const w of home(night(9, 2), 0.6)) expect(w).toBeCloseTo(0.54, 1);
@@ -348,7 +348,7 @@ describe("what somebody left there", () => {
     const g = fresh();
     g.bosses = ["grukthak"];
     const q = makeQuest(g, "marsh", "hunt", { level: 1, title: 0, days: 1, seed: 4, enemies: ["goblin"] });
-    const b = startBattle(setupFor(g, q, g.roster));
+    const b = startBattle(setupFor(g, q, others(g)));
     b.tiles.forEach((t) => { t.k = "open"; delete t.fire; delete t.trap; });
     const [a, e] = [heroes(b)[0], alive(b, 1)[0]];
     e.hp = e.maxHp = 500;
@@ -360,7 +360,7 @@ describe("what somebody left there", () => {
   it("is there from the start, behind them, on open ground", () => {
     for (let seed = 1; seed < 30; seed++) {
       const g = fresh();
-      const b = startBattle(setupFor(g, makeQuest(g, "barrows", "hunt", { level: 4, title: 0, seed: seed * 2 }), g.roster));
+      const b = startBattle(setupFor(g, makeQuest(g, "barrows", "hunt", { level: 4, title: 0, seed: seed * 2 }), others(g)));
       expect([6, 7]).toContain(b.left!.tile % 9);
       expect(b.tiles[b.left!.tile].k).toBe("open");
       expect(unitAt(b, b.left!.tile)).toBeUndefined();
@@ -391,7 +391,7 @@ describe("what somebody left there", () => {
     for (const [over, more] of [["win", true], ["recalled", false]] as const) {
       const { g, q, b } = field();
       g.board = [q];
-      send(g, q.id, g.roster.map((x) => x.id));
+      send(g, q.id, others(g).map((x) => x.id));
       g.pending = [{ t: "battle", questId: q.id }];
       Object.assign(b, { over, left: { ...b.left!, what: "chest", got: true } });
       const had = g.gold;
@@ -406,13 +406,13 @@ describe("whoever is heard first", () => {
   const field = (foe = at(8, 0), mark = at(5, 2)) => {
     const g = fresh();
     g.day = 15;
-    const b = startBattle({ ...setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1, title: 0, days: 1, seed: 5, enemies: ["goblin", "goblin", "goblin"] }), g.roster), lantern: undefined, left: undefined });
+    const b = startBattle({ ...setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1, title: 0, days: 1, seed: 5, enemies: ["goblin", "goblin", "goblin"] }), others(g)), lantern: undefined, left: undefined });
     b.tiles.forEach((t) => { t.k = "open"; delete t.fire; delete t.trap; });
     const [a] = heroes(b);
     for (const u of heroes(b)) if (u !== a) { u.hp = 0; u.tile = -1; }
     const [e, ...rest] = alive(b, 1);
     for (const x of rest) { x.hp = 0; x.tile = -1; }
-    Object.assign(a, { hp: 300, maxHp: 300, tile: at(0, 4), mods: {}, dodge: 0 });
+    Object.assign(a, { hp: 300, maxHp: 300, tile: at(0, 4), mods: {}, dodge: 0, shield: 0 });
     Object.assign(e, { hp: 400, maxHp: 400, tile: foe, mods: {}, move: 0 });
     const [c] = b.coming!;
     c.tile = mark;
@@ -465,7 +465,7 @@ describe("whoever is heard first", () => {
   it("does not come to somebody who has gone down", () => {
     const g = fresh();
     g.day = 16;
-    const b = startBattle(setupFor(g, bossQuest(g, "barrowKing"), g.roster));
+    const b = startBattle(setupFor(g, bossQuest(g, "barrowKing"), others(g)));
     expect(b.coming).toEqual([]);
     const king = alive(b, 1).find((u) => u.boss)!;
     for (const u of alive(b, 1)) if (u !== king) { u.hp = 0; u.bones = undefined; }
@@ -485,7 +485,7 @@ describe("what is tied up out there", () => {
       const q = makeQuest(g, "marsh", "hunt", { level: 1, title: 0, days: 1, seed: 4 });
       g.board = [q];
       g.day = night(4, 1);
-      send(g, q.id, g.roster.map((x) => x.id));
+      send(g, q.id, others(g).map((x) => x.id));
       g.pending = [{ t: "battle", questId: q.id }];
       const b = startBattle(setupFor(g, q, partyOf(g, q)));
       b.embers = 3;
@@ -523,12 +523,12 @@ describe("one thing more to think of", () => {
     g.staff.braneth = 1;
     const kinds = new Set<string>();
     for (let seed = 1; seed < 60; seed++) {
-      const s = setupFor(g, makeQuest(g, "barrows", "hunt", { level: 5, title: 0, seed, enemies: ["skeleton", "wraith", "ghoul"] }), g.roster);
+      const s = setupFor(g, makeQuest(g, "barrows", "hunt", { level: 5, title: 0, seed, enemies: ["skeleton", "wraith", "ghoul"] }), others(g));
       expect(!!s.more && !!s.left).toBe(false);
       kinds.add(s.more ? "more" : s.left ?? "none");
     }
     expect([...kinds].sort()).toEqual(["bottle", "chest", "ember", "more"]);
-    const goal = setupFor(g, makeQuest(g, "wood", "hunt", { title: 0 }), g.roster);
+    const goal = setupFor(g, makeQuest(g, "wood", "hunt", { title: 0 }), others(g));
     expect([goal.more, goal.left]).toEqual([undefined, undefined]);
   });
 });
@@ -536,7 +536,7 @@ describe("what a great one does to everybody", () => {
   const wound = () => {
     const g = fresh();
     g.day = 20;
-    const b = startBattle(setupFor(g, bossQuest(g, "barrowKing"), g.roster));
+    const b = startBattle(setupFor(g, bossQuest(g, "barrowKing"), others(g)));
     b.tiles.forEach((t) => { t.k = "open"; delete t.fire; });
     const e = alive(b, 1).find((u) => u.boss)!;
     for (const u of alive(b, 1)) if (u !== e) { u.hp = 0; u.tile = -1; }
@@ -599,7 +599,7 @@ describe("what somebody can choose to become", () => {
   });
   it("does in a fight what it says", () => {
     const g = fresh();
-    const b = startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1, title: 0, enemies: ["goblin"] }), g.roster));
+    const b = startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1, title: 0, enemies: ["goblin"] }), others(g)));
     b.tiles.forEach((t) => { t.k = "open"; delete t.fire; });
     const [a, e] = [heroes(b)[0], alive(b, 1)[0]];
     [a.tile, e.tile] = [at(2, 0), at(8, 4)];
@@ -617,6 +617,8 @@ describe("the last step of a room", () => {
   const house = (day = 40) => {
     const g = fresh();
     for (const d of DOORS) g.flags[`open:${d}`] = 1;
+    // Somebody whose past changes nothing about a room.
+    setKeeper(g, { ...anyKeeper(1), origin: "sexton" });
     Object.assign(g, { day, gold: 20000 });
     for (const r of ROOM_IDS) g.rooms[r] = 2;
     return g;
@@ -637,7 +639,7 @@ describe("the last step of a room", () => {
     const had = g.gold;
     expect(turn(g, "hearth", 1)).toBe(true);
     expect(g.gold).toBe(had);
-    const b = startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { title: 0 }), g.roster));
+    const b = startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { title: 0 }), others(g)));
     expect(ordersLeft(b)).toBe(g.embers + 1);
   });
   it("does what it says in every room", () => {
@@ -649,7 +651,7 @@ describe("the last step of a room", () => {
     turn(g, "yard", 1);
     turn(g, "forge", 1);
     expect([places(g), nightsOf(g), canTemper(g, item)]).toEqual([3, 2, false]);
-    expect((partyMods(g.roster[0], g.roster, g).armor ?? 0) - (partyMods(g.roster[0], g.roster, { ...g, third: {} }).armor ?? 0)).toBe(6);
+    expect((partyMods(others(g)[0], others(g), g).armor ?? 0) - (partyMods(others(g)[0], others(g), { ...g, third: {} }).armor ?? 0)).toBe(6);
     build(g, "bar", 1);
     const three = others(g).slice(0, 3);
     while (three.length < 3) { const a = makeAdventurer(g, { level: 3 }); g.roster.push(a); three.push(a); }
@@ -749,7 +751,7 @@ describe("battle", () => {
   it("hurts people who are pushed into a wall", () => {
     const g = fresh();
     setKeeper(g, { ...anyKeeper(1), origin: "deserter" });
-    const b = startBattle({ ...setupFor(g, makeQuest(g, "road", "hunt", { level: 1, enemies: ["boar"] }), g.roster) });
+    const b = startBattle({ ...setupFor(g, makeQuest(g, "road", "hunt", { level: 1, enemies: ["boar"] }), others(g)) });
     const [me, foe] = [heroes(b)[0], alive(b, 1)[0]];
     b.tiles.forEach((k) => (k.k = "open"));
     for (const u of heroes(b).slice(1)) u.tile = at(0, 4);
@@ -779,7 +781,7 @@ describe("battle", () => {
   });
   it("is over when the one you came for falls, or when the one you came to keep does", () => {
     const g = fresh();
-    const about = (region: "marsh" | "wood", title: number) => startBattle(setupFor(g, makeQuest(g, region, "hunt", { level: 1, title }), g.roster));
+    const about = (region: "marsh" | "wood", title: number) => startBattle(setupFor(g, makeQuest(g, region, "hunt", { level: 1, title }), others(g)));
     const named = about("marsh", 1);
     const one = named.units.find((u) => u.mark)!;
     one.hp = 0;
@@ -813,14 +815,14 @@ describe("battle", () => {
   });
   it("gets harder with level", () => {
     const g = fresh();
-    const at = (level: number) => odds(setupFor(g, makeQuest(g, "wood", "hunt", { level }), g.roster));
+    const at = (level: number) => odds(setupFor(g, makeQuest(g, "wood", "hunt", { level }), others(g)));
     expect(at(1)).toBeGreaterThan(at(14));
   });
   it("brings the lost back with their own gear in the last siege", () => {
     const g = fresh();
     const lost = others(g)[0];
     turnHollow(g, lost);
-    const b = startBattle(setupFor(g, makeQuest(g, "deep", "siege", { enemies: ["hollow"] }), g.roster));
+    const b = startBattle(setupFor(g, makeQuest(g, "deep", "siege", { enemies: ["hollow"] }), others(g)));
     expect(b.units.some((u) => u.side === 1 && u.who === lost.id)).toBe(true);
     expect(b.waves.length).toBe(2);
   });
@@ -832,7 +834,7 @@ describe("a fight that is won", () => {
     for (let seed = 1; seed < 40; seed++) {
       const g = fresh(seed);
       for (const a of g.roster) giveXp(a, LEVEL_XP[seed % 6]);
-      const b = startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1 + (seed % 5) }), g.roster));
+      const b = startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1 + (seed % 5) }), others(g)));
       const n = settled(b);
       if (n === undefined) continue;
       said++;
@@ -849,14 +851,14 @@ describe("what they carry", () => {
   const won = (kills = 0) => {
     const g = fresh();
     const q = bossQuest(g, "grukthak");
-    g.active.push(q); q.party = g.roster.map((a) => a.id);
-    for (const a of g.roster) { a.questId = q.id; a.gear.weapon = makeItem(g, "common", { base: "sword", tier: 1 }); }
+    g.active.push(q); q.party = others(g).map((a) => a.id);
+    for (const a of others(g)) { a.questId = q.id; a.gear.weapon = makeItem(g, "common", { base: "sword", tier: 1 }); }
     g.pending = [{ t: "battle", questId: q.id }];
-    const b = startBattle(setupFor(g, q, g.roster));
+    const b = startBattle(setupFor(g, q, others(g)));
     heroes(b)[0].kills = kills;
     b.over = "win";
     finishBattle(g, q.id, b);
-    return { g, a: g.roster[0], o: (g.pending.find((p) => p.t === "outcome") as { outcome: Outcome }).outcome };
+    return { g, a: others(g)[0], o: (g.pending.find((p) => p.t === "outcome") as { outcome: Outcome }).outcome };
   };
   it("is one of three, and the other two are sold", () => {
     const { g, o } = won();
@@ -900,7 +902,7 @@ describe("what they are known for", () => {
     g.roster.push(makeAdventurer(g), makeAdventurer(g));
     const b = fight(g, 3);
     Object.assign(heroes(b)[1], over);
-    return { g, b, id: g.roster[1].id };
+    return { g, b, id: others(g)[1].id };
   };
   it("is what was seen of them", () => {
     const at = (over: Parameters<typeof seen>[0]) => { const { b, id } = seen(over); return seenOf(b, id); };
@@ -925,10 +927,10 @@ describe("what they are known for", () => {
     g.day += 3;
     expect(say("notAMark")).toBeUndefined();
   });
-  it("leaves one scar, now and then, and none on you", () => {
+  it("leaves one scar, now and then", () => {
     const { g } = seen();
-    for (let i = 0; i < 200; i++) known(g, g.roster.map((a) => ({ a, down: true })), false);
-    for (const a of g.roster) expect(a.traits.filter((t) => TRAITS[t].earned === "scar").length).toBe(a.id === KEEPER ? 0 : 1);
+    for (let i = 0; i < 200; i++) known(g, others(g).map((a) => ({ a, down: true })), false);
+    for (const a of others(g)) expect(a.traits.filter((t) => TRAITS[t].earned === "scar").length).toBe(1);
   });
   it("is never what somebody comes through the door with", () => {
     for (const t of [...ROLLED_GOOD, ...ROLLED_BAD]) expect(TRAITS[t].earned, t).toBeUndefined();
@@ -940,18 +942,18 @@ describe("the way in", () => {
     const g = fresh();
     for (const a of g.roster) for (const s of STATS) a.stats[s] = Math.max(a.stats[s], 10);
     const q = makeQuest(g, region, kind, { level: 4, title: 0, enemies: ["goblin", "goblinShield", "slinger", "goblin"] });
-    return { g, q, b: startBattle(setupFor(g, q, g.roster)) };
+    return { g, q, b: startBattle(setupFor(g, q, others(g))) };
   };
   it("is one of two that the country has, and is shut to those who have not enough", () => {
     const { g, q, b } = at8("marsh");
-    expect(waysIn(b, q, g.roster).map((w) => [w.k, w.open])).toEqual([["talk", true], ["break", true]]);
+    expect(waysIn(b, q, others(g)).map((w) => [w.k, w.open])).toEqual([["talk", true], ["break", true]]);
     for (const a of g.roster) a.stats.cha = 3;
-    expect(waysIn(b, q, g.roster)[0].open).toBe(false);
-    expect(waysIn(b, { ...q, kind: "hunt" }, g.roster)).toEqual([]);
-    expect(waysIn(b, { ...q, kind: "siege" }, g.roster)).toEqual([]);
+    expect(waysIn(b, q, others(g))[0].open).toBe(false);
+    expect(waysIn(b, { ...q, kind: "hunt" }, others(g))).toEqual([]);
+    expect(waysIn(b, { ...q, kind: "siege" }, others(g))).toEqual([]);
   });
   it("does what it says, before the first round, and takes what it says", () => {
-    const go = (region: Parameters<typeof at8>[0], k: EntryId) => { const { g, b } = at8(region); const who = g.roster[0].id; const was = structuredClone(b); const out = enterBy(b, k, who); expect(out.length, k).toBeGreaterThan(0); expect([b.round, b.over], k).toEqual([1, undefined]); return { b, was, you: heroes(b).find((u) => u.who === who)! }; };
+    const go = (region: Parameters<typeof at8>[0], k: EntryId) => { const { g, b } = at8(region); const who = others(g)[0].id; const was = structuredClone(b); const out = enterBy(b, k, who); expect(out.length, k).toBeGreaterThan(0); expect([b.round, b.over], k).toEqual([1, undefined]); return { b, was, you: heroes(b).find((u) => u.who === who)! }; };
     const talk = go("marsh", "talk");
     expect(alive(talk.b, 1).length).toBe(3);
     expect(alive(talk.b, 1).every((u) => u.st.roused === 3)).toBe(true);
@@ -971,7 +973,7 @@ describe("the way in", () => {
   it("sends nobody home whom the fight is about", () => {
     const { g, q, b } = at8("marsh");
     for (const u of alive(b, 1)) u.mark = true;
-    expect(waysIn(b, q, g.roster).map((w) => w.k)).toEqual(["break"]);
+    expect(waysIn(b, q, others(g)).map((w) => w.k)).toEqual(["break"]);
   });
 });
 describe("the first fight, for somebody who has never played", () => {
@@ -1039,13 +1041,6 @@ describe("the keeper", () => {
       expect(ORIGIN_KIT[origin].kit.every((m) => MOVES[m]), origin).toBe(true);
     }
   });
-  it("is never sent further than a night away", () => {
-    const g = fresh();
-    const q = makeQuest(g, "marsh", "hunt", { level: 1 });
-    expect([mayGo(keeperOf(g), { ...q, days: 1 }), mayGo(keeperOf(g), { ...q, days: 2 })]).toEqual([true, false]);
-    g.board.push({ ...q, id: "far", days: 2 });
-    expect(send(g, "far", [KEEPER])).toBe(false);
-  });
   it("writes the first night down", () => {
     const g = fresh();
     const n = g.roster.length;
@@ -1053,23 +1048,34 @@ describe("the keeper", () => {
     expect([g.roster.length, keeperOf(g).name, originOf(g), g.flags["origin:witch"]]).toEqual([n, "Ash", "witch", 1]);
     expect(payroll(g)).toBe(others(g).reduce((s, a) => s + wageOf(a), 0));
   });
-  it("sits with one of them a night, and learns one thing at a time", () => {
+  it("sits with one of them a night", () => {
     const g = fresh();
-    const a = others(g).find((x) => x.cast && lessonOf(g, x))!;
+    const [a, b] = others(g);
     const before = a.loyalty;
     expect(sitWith(g, a.id)).toBe(true);
     expect(a.loyalty).toBeGreaterThan(before);
-    expect(canSit(g, a)).toBe(false);
-    a.loyalty = 40;
-    expect(learnFrom(g, a.id)).toBe(false);
-    a.loyalty = 90;
-    expect(learnFrom(g, a.id)).toBe(true);
-    expect(KITS[a.cast!]).toContain(keeperOf(g).learned);
-    expect(learnFrom(g, a.id)).toBe(false);
+    expect([canSit(g, a), canSit(g, b)]).toEqual([false, false]);
   });
-  it("comes home whatever happens", () => {
-    for (let s = 0; s < 4; s++) expect(playGame(s * 31 + 5, "grim", 0).roster.some((a) => a.id === KEEPER), `seed ${s}`).toBe(true);
-  }, 60_000);
+  it("is worth something to the house, whatever they were", () => {
+    const as = (origin: (typeof ORIGINS)[number]) => { const g = fresh(); setKeeper(g, { ...anyKeeper(2), origin }); return g; };
+    const [none, sword, runs, songs, digs, hunts, herbs] = (["sexton", "sellsword", "deserter", "lamplighter", "sexton", "poacher", "witch"] as const).map(as);
+    expect(payroll(sword)).toBe(Math.round(payroll(none) * 0.9));
+    expect([nightsOf(none), nightsOf(runs)]).toEqual([4, 3]);
+    expect(emberMax(songs)).toBe(emberMax(none) + 1);
+    expect(digs.flags["origin:sexton"]).toBe(1);
+    expect(cleanseBy(herbs)).toBeGreaterThan(cleanseBy(none) * 1.3);
+    const purse = (g: Game) => {
+      const q = makeQuest(g, "marsh", "hunt", { id: "x", level: 1, gold: 1000, enemies: ["goblin"], party: others(g).map((a) => a.id) });
+      Object.assign(g, { active: [q], pending: [{ t: "battle", questId: "x" }] });
+      for (const a of others(g)) a.traits = [];
+      const f = startBattle(setupFor(g, q, partyOf(g, q)));
+      f.over = "win";
+      finishBattle(g, "x", f);
+      const p = g.pending[0];
+      return p.t === "outcome" ? p.outcome.gold : 0;
+    };
+    expect(purse(hunts) / purse(none)).toBeCloseTo(1.1, 1);
+  });
 });
 
 describe("story", () => {
@@ -1084,7 +1090,7 @@ describe("story", () => {
     expect(g.gold).toBe(had);
     expect(isOpen(g, "board")).toBe(false);
     resolveEvent(g, 0);
-    expect(send(g, g.board[0].id, g.roster.map((a) => a.id))).toBe(true);
+    expect(send(g, g.board[0].id, others(g).map((a) => a.id))).toBe(true);
     expect(canEndDay(g)).toBe(true);
   });
   it("opens every door by the day the last of them is due", () => {
@@ -1175,8 +1181,8 @@ describe("days", () => {
     const q = g.board.find((x) => x.kind === "hunt")!;
     q.enemies = ["goblin"];
     q.gold = 100;
-    expect(send(g, q.id, g.roster.map((a) => a.id))).toBe(true);
-    expect(send(g, q.id, [g.roster[0].id])).toBe(false);
+    expect(send(g, q.id, others(g).map((a) => a.id))).toBe(true);
+    expect(send(g, q.id, [others(g)[0].id])).toBe(false);
     for (let i = 0; i < 6 && g.pending[0]?.t !== "battle"; i++) {
       while (g.pending[0]?.t === "event") resolveEvent(g, EVENTS[g.pending[0].event].choices.length - 1);
       if (!g.pending.length) endDay(g);
@@ -1200,7 +1206,7 @@ describe("days", () => {
       const q = makeQuest(g, "marsh", "hunt", { level: 1 });
       q.days = 1;
       g.board = [q];
-      expect(send(g, q.id, g.roster.map((a) => a.id), own)).toBe(true);
+      expect(send(g, q.id, others(g).map((a) => a.id), own)).toBe(true);
       endDay(g);
       return g;
     };
@@ -1214,10 +1220,10 @@ describe("days", () => {
     const g = fresh(5);
     g.day = 20;
     const q = makeQuest(g, "marsh", "hunt", { level: 1 });
-    q.party = g.roster.map((a) => a.id);
+    q.party = others(g).map((a) => a.id);
     g.active = [q];
     g.pending = [{ t: "battle", questId: q.id }];
-    const b = startBattle(setupFor(g, q, g.roster));
+    const b = startBattle(setupFor(g, q, others(g)));
     const friend = heroes(b).find((u) => u.who !== KEEPER)!;
     expect(lying(b)).toBeUndefined();
     friend.hp = 0;
@@ -1230,7 +1236,7 @@ describe("days", () => {
     for (const u of b.units) if (u.side) u.hp = 1;
     finishBattle(g, q.id, finish(b));
     expect(g.roster.find((a) => a.id === friend.who)?.traits).toContain("raised");
-    expect(setupFor(g, q, g.roster).voice).toBeUndefined();
+    expect(setupFor(g, q, others(g)).voice).toBeUndefined();
   });
   it("survives a save in the middle of anything", () => {
     const a = fresh(31);
@@ -1247,7 +1253,7 @@ describe("days", () => {
   it("goes on with the last night from the middle of it", () => {
     const g = playGame(1077, "true", 1, 78);
     const q = g.board.find((x) => x.kind === "siege")!;
-    const a = startBattle(setupFor(g, q, g.roster.slice(0, 6)));
+    const a = startBattle(setupFor(g, q, others(g).slice(0, 6)));
     for (let i = 0; i < 30 && !a.over; i++) {
       const b = JSON.parse(JSON.stringify(a)) as Battle;
       for (const x of [a, b]) { autoTurn(x); if (!x.over) endTurn(x); }
@@ -1281,9 +1287,11 @@ describe("guild", () => {
   });
   it("cleansing costs an ember", () => {
     const g = fresh();
-    g.roster[0].corruption = 50;
-    expect(cleanse(g, g.roster[0].id)).toBe(true);
-    expect([g.embers, g.roster[0].corruption]).toEqual([2, 28]);
+    const a = others(g)[0];
+    a.corruption = 50;
+    expect(cleanse(g, a.id)).toBe(true);
+    expect([g.embers, a.corruption]).toEqual([2, 28]);
+    expect(cleanse(g, KEEPER)).toBe(false);
   });
   it("lets two of their moves grow into something, once each, and in the same place", () => {
     const g = fresh();
@@ -1402,7 +1410,7 @@ describe("the rules of the house", () => {
     const g = fresh();
     g.staff.braneth = 1;
     g.potions = 2;
-    const b = startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1 }), g.roster));
+    const b = startBattle(setupFor(g, makeQuest(g, "marsh", "hunt", { level: 1 }), others(g)));
     const u = heroes(b)[0];
     u.hp = 1;
     expect(drink(b, u.id).length).toBeGreaterThan(0);
@@ -1476,12 +1484,12 @@ describe("the rules of the house", () => {
     g.flags.beacons = 1;
     const before = siegeStrength(g);
     const hill = g.board.find((q) => q.kind === "hill" && q.region === "wood")!;
-    expect(setupFor(g, hill, g.roster)).toMatchObject({ dark: true, hold: HOLD.rounds });
+    expect(setupFor(g, hill, others(g))).toMatchObject({ dark: true, hold: HOLD.rounds });
     kindle(g, "wood");
     expect([threatPerDay(g, "wood") > 0, bright(g, "wood")]).toEqual([true, false]);
     kindle(g, "wood");
     kindle(g, "wood");
-    expect([threatPerDay(g, "wood"), bright(g, "wood"), beacons(g), setupFor(g, hill, g.roster).dark]).toEqual([0, true, BEACONS.each, undefined]);
+    expect([threatPerDay(g, "wood"), bright(g, "wood"), beacons(g), setupFor(g, hill, others(g)).dark]).toEqual([0, true, BEACONS.each, undefined]);
     // Every fire on a hill is something that does not get as far as your door.
     expect(siegeStrength(g)).toBeLessThan(before);
     for (const r of REGION_IDS) for (let i = 0; i < 3; i++) kindle(g, r);
@@ -1567,7 +1575,7 @@ describe("the last night", () => {
     for (const a of g.roster) giveXp(a, 6000);
     const q = siegeQuest(g);
     g.board = [q];
-    expect(send(g, q.id, g.roster.map((a) => a.id))).toBe(true);
+    expect(send(g, q.id, others(g).map((a) => a.id))).toBe(true);
     const b = startBattle(setupFor(g, q, partyOf(g, q)));
     while (b.waves.length) {
       for (const u of alive(b, 1)) Object.assign(u, { hp: 0, bones: undefined });
@@ -1692,7 +1700,7 @@ describe("events", () => {
         while (g.candidates.length) g.roster.push(g.candidates.pop()!);
         const hero = g.roster.find((a) => a.cls === def.hero) ?? g.roster[0];
         const q = g.board[0];
-        q.party = g.roster.slice(0, 4).map((a) => a.id);
+        q.party = others(g).slice(0, 4).map((a) => a.id);
         q.started = 1;
         q.arrives = 2;
         if (def.at === "road" || def.at === "delve") {
@@ -1722,7 +1730,7 @@ describe("events", () => {
       });
     }
   });
-  it("asks for somebody in particular only when they are there, never for you, and never for nothing", () => {
+  it("asks for somebody in particular only when they are there, and never for nothing", () => {
     let n = 0;
     for (const [id, def] of Object.entries(EVENTS)) def.choices.forEach((c, i) => {
       if (!asks(c)) return;
@@ -1732,13 +1740,12 @@ describe("events", () => {
       const g = fresh(3);
       const q = g.board[0];
       g.active = [q];
-      q.party = [KEEPER, others(g)[0].id, others(g)[1].id];
-      const [you, a, b] = partyOf(g, q);
-      for (const x of [you, a, b]) Object.assign(x, { race: "human", traits: [], stats: { ...x.stats, con: 1, fai: 1, dex: 1 } });
+      q.party = others(g).slice(0, 2).map((a) => a.id);
+      const [a, b] = partyOf(g, q);
+      for (const x of [a, b]) Object.assign(x, { race: "human", traits: [], stats: { ...x.stats, con: 1, fai: 1, dex: 1 } });
       Object.assign(q, { started: 1, arrives: 2 });
       const p = (g.pending[0] = def.at === "delve" ? { t: "delve", questId: q.id, depth: 1, gold: 0, xp: 0, items: [], event: id, hero: a.id, seen: [] } : { t: "event", event: id, hero: a.id, questId: q.id });
       const fit = (x: typeof a) => { if (c.race) x.race = c.race; if (c.trait) x.traits.push(c.trait[0]); if (c.deed) x.traits.push(c.deed === "deed" ? "held" : "limp"); if (c.stat) x.stats[c.stat[0]] = c.stat[1]; };
-      fit(you);
       expect([choiceOpen(g, p, c), resolveEvent(g, i)], id).toEqual([false, undefined]);
       fit(b);
       expect(opener(g, p, c)!.who.id).toBe(b.id);
@@ -1770,7 +1777,7 @@ describe("events", () => {
     for (const id in KITS) { const k = KITS[id].at(-1)!; expect(pow(`${k}~theirs`), k).toBeCloseTo(pow(k) + 0.1); expect(pow(`${k}~alone`), k).toBeCloseTo(pow(k) * (1 + (moreOf(k) ?? 0) / 100)); }
   });
   it("finds nobody to be about when nobody fits", () => {
-    expect(castEvent(fresh(), "wedding", fresh().roster)).toBeUndefined();
+    expect(castEvent(fresh(), "wedding", others(fresh()))).toBeUndefined();
   });
 });
 
@@ -1816,15 +1823,6 @@ describe("the old party", () => {
     expect(s.reserve!.slice(0, 3).map((a) => a.id)).toEqual(["braneth", "kirel", "solira"]);
     expect(finish(startBattle(s)).over).toBeTruthy();
   });
-  it("cannot get the black out of your leg", () => {
-    const g = fresh();
-    const k = keeperOf(g);
-    expect(k.corruption).toBe(BLACK_LEG);
-    k.corruption = 30;
-    cleanse(g, k.id);
-    expect(k.corruption).toBe(BLACK_LEG);
-    expect(cleanse(g, k.id)).toBe(false);
-  });
 });
 
 describe("outside the door", () => {
@@ -1843,12 +1841,12 @@ describe("outside the door", () => {
       g.flags.lucan = 1;
       const q = ringQuest(g, s % 3);
       g.board.unshift(q);
-      const [party, rep, theirs] = [g.roster.map((a) => a.id), g.rep, g.rivals[q.rival!]];
+      const [party, rep, theirs] = [others(g).map((a) => a.id), g.rep, g.rivals[q.rival!]];
       expect(send(g, q.id, party)).toBe(true);
       g.pending = [{ t: "battle", questId: q.id }];
       const b = finish(startBattle(setupFor(g, q, partyOf(g, q))));
       finishBattle(g, q.id, b);
-      expect(g.roster.map((a) => a.id)).toEqual(party);
+      expect(others(g).map((a) => a.id)).toEqual(party);
       if (b.over === "win") expect([g.rep > rep, g.rivals[q.rival!] < theirs]).toEqual([true, true]);
       else expect(g.rivals[q.rival!]).toBeGreaterThan(theirs);
     }
@@ -1915,7 +1913,7 @@ describe("who has heard of them, and who was turned away", () => {
   it("keeps a few of those who were left at the bar, and one of them turns up in the ring and asks again", () => {
     const g = fresh(9);
     for (const d of DOORS) g.flags[`open:${d}`] = 1;
-    while (g.day < 25 && !g.over) { g.gold = 9999; g.pending = []; g.board = g.board.filter((x) => x.kind !== "siege"); endDay(g); }
+    while (g.day < 25 && !g.over) { g.gold = 9999; for (const a of g.roster) a.loyalty = 90; g.pending = []; g.board = g.board.filter((x) => x.kind !== "siege"); endDay(g); }
     expect(g.passed!.length).toBeGreaterThan(0);
     expect(g.passed!.length).toBeLessThanOrEqual(4);
     const here = new Set([...g.candidates, ...g.roster].map((a) => a.id));
@@ -1932,7 +1930,7 @@ describe("who has heard of them, and who was turned away", () => {
     g.board.unshift(q);
     g.pending = [];
     for (const a of g.roster) Object.assign(a, { questId: undefined, loyalty: 90 });
-    expect(send(g, q.id, g.roster.slice(0, 3).map((a) => a.id))).toBe(true);
+    expect(send(g, q.id, others(g).slice(0, 3).map((a) => a.id))).toBe(true);
     const b = startBattle(setupFor(g, q, partyOf(g, q)));
     b.over = "win";
     g.pending = [{ t: "battle", questId: q.id }];
@@ -1942,46 +1940,6 @@ describe("who has heard of them, and who was turned away", () => {
     expect(g.passed!.some((p) => p.who.id === them.id)).toBe(false);
     delete g.passed;
     expect(decode(encode(g))).toBeDefined();
-  });
-});
-
-describe("what the keeper still has", () => {
-  const at12 = () => {
-    const g = fresh(6);
-    giveXp(keeperOf(g), 1e6);
-    return { g, you: keeperOf(g), them: others(g)[0] };
-  };
-  it("is three things out of six, in order, and only the keeper is asked", () => {
-    const { g, you, them } = at12();
-    giveXp(them, 1e6);
-    expect([openStill(them), openStill(you)]).toEqual([undefined, KEEPS[0]]);
-    expect([remember(g, "seen"), remember(g, "way"), remember(g, "tell"), remember(g, "listen"), remember(g, "hand")]).toEqual([false, true, false, true, true]);
-    expect([you.still, openStill(you)]).toEqual([["way", "listen", "hand"], undefined]);
-  });
-  it("knows a shorter way, and shows somebody how it is done, once", () => {
-    const { g, you, them } = at12();
-    const q = { ...makeQuest(g, "marsh", "hunt"), days: 2, expires: 99 };
-    expect(mayGo(you, q)).toBe(false);
-    you.still = ["way", "listen", "hand"];
-    expect(mayGo(you, q)).toBe(true);
-    g.board.push(q);
-    expect([send(g, q.id, [them.id, you.id]), g.active.at(-1)!.days]).toEqual([true, 1]);
-    delete them.questId;
-    them.loyalty = 60;
-    expect(handOn(g, them.id)).toBe(false);
-    them.loyalty = 80;
-    expect([handOn(g, them.id), kitOf(them).includes(heirloom(g)), handOn(g, them.id)]).toEqual([true, true, false]);
-  });
-  it("has seen this before, and does not wait", () => {
-    const { g, you, them } = at12();
-    const go = (still: typeof you.still, enemies: string[]) => { you.still = still; return startBattle({ party: [you, them], enemies, level: 4, region: "barrows", seed: 4, guild: g } as never); };
-    const stunned = (b: Battle) => alive(b, 1).filter((u) => u.st.stun);
-    expect(stunned(go([], ["wolf", "boar"])).length).toBe(0);
-    const b = go(["way", "seen"], ["wolf", "boar"]);
-    expect(stunned(b).map((u) => u.atk)).toEqual([Math.max(...alive(b, 1).map((u) => u.atk))]);
-    expect(stunned(b)[0].intent).toBeUndefined();
-    const last = (x: Battle) => { const u = x.units.find((v) => v.who === KEEPER)!; return u.cds[u.kit.at(-1)!]; };
-    expect([last(b), last(go(["way", "seen", "now"], ["wolf"]))]).toEqual([2, 0]);
   });
 });
 
@@ -2073,7 +2031,7 @@ describe("what your people ask of you", () => {
     expect(fame(song.a)).toBeGreaterThan(3);
     const home = yes("home");
     expect(home.g.roster.includes(home.a)).toBe(false);
-    const later = setupFor(home.g, siegeQuest(home.g), home.g.roster.slice(0, 3)).reserve!;
+    const later = setupFor(home.g, siegeQuest(home.g), others(home.g).slice(0, 3)).reserve!;
     expect(later.map((x) => x.id)).toContain(`home:${home.a.id}`);
     for (const [k, seed] of [["road", 1], ["blade", 2]] as const) {
       const { g, a } = yes(k);
@@ -2174,8 +2132,229 @@ describe("across guilds", () => {
   it("gives the siege an ember for every two who stay inside", () => {
     const g = fresh();
     const q = siegeQuest(g);
-    const all = startBattle(setupFor(g, q, g.roster));
-    const one = startBattle(setupFor(g, q, g.roster.slice(0, 1)));
+    const all = startBattle(setupFor(g, q, others(g)));
+    const one = startBattle(setupFor(g, q, others(g).slice(0, 1)));
     expect(ordersLeft(one) - ordersLeft(all)).toBe(1);
+  });
+});
+
+describe("he stays", () => {
+  /** A house on a quiet evening, with nothing waiting. */
+  const at = (day: number, seed = 7) => {
+    const g = fresh(seed);
+    g.day = day;
+    g.board = [];
+    return g;
+  };
+  const post = (g: Game, kind: "hunt" | "boss" | "tale" | "hollow" | "owed" | "hill", id: string, over = {}) => {
+    const q = makeQuest(g, "marsh", kind, { id, level: 1, days: 1, expires: 999, enemies: ["goblin"], ...over });
+    g.board.push(q);
+    return q;
+  };
+  it("is never in a party, whatever it is", () => {
+    const g = at(20);
+    for (const kind of ["hunt", "boss", "tale", "hollow", "owed", "hill"] as const) {
+      const q = post(g, kind, kind);
+      expect(mayGo(keeperOf(g), q), kind).toBe(false);
+      expect(send(g, q.id, [KEEPER]), kind).toBe(false);
+      expect(send(g, q.id, [others(g)[0].id, KEEPER]), kind).toBe(false);
+    }
+    expect(mayGo(others(g)[0], g.board[0])).toBe(true);
+  });
+  it("has nothing of a fighter about him, however long the year has been", () => {
+    const k = keeperOf(playGame(1077, "true", 1, 40));
+    expect([k.xp, k.points, k.wounds, k.corruption, k.quests, k.kills, k.gear, k.skills, k.questId]).toEqual([0, 0, 0, 0, 0, 0, {}, [], undefined]);
+  }, 60_000);
+  it("comes out as strong as the best of them, with nothing on, and only when it is over", () => {
+    const g = at(78);
+    giveXp(others(g)[1], 6000);
+    g.board = [siegeQuest(g)];
+    const q = g.board[0];
+    expect(q.hero).toBeUndefined();
+    expect(send(g, q.id, others(g).map((a) => a.id))).toBe(true);
+    const s = setupFor(g, q, partyOf(g, q));
+    expect([...s.party, ...s.reserve!].some((a) => a.id === KEEPER)).toBe(false);
+    expect([s.you!.xp, s.you!.gear, s.you!.corruption]).toEqual([LEVEL_XP[levelOf(others(g)[1]) - 1], {}, 0]);
+    const b = startBattle(s);
+    const you = () => b.units.filter((u) => u.who === KEEPER);
+    for (let i = 0; i < 60 && !b.over && !b.awake; i++) {
+      expect(you(), `round ${b.round}`).toEqual([]);
+      for (const u of heroes(b)) if (u.hp > 0) u.hp = 9999;
+      b.units.find((u) => u.door)!.hp = 9999;
+      for (const u of alive(b, 1)) u.hp = u.deathless ? u.hp : 1;
+      autoTurn(b);
+      if (!b.over) endTurn(b);
+    }
+    expect(b.awake).toBeTruthy();
+    expect(you().map((u) => [u.divine, u.side, u.hp > 0])).toEqual([[true, 0, true]]);
+    expect(new Set(b.units.filter((u) => u.hp > 0).map((u) => u.tile)).size).toBe(b.units.filter((u) => u.hp > 0).length);
+  });
+  it("has the old friends in the door, if there is nobody left to send", () => {
+    const g = at(78);
+    g.roster = [keeperOf(g)];
+    g.board = [siegeQuest(g)];
+    const q = g.board[0];
+    expect(send(g, q.id, [])).toBe(true);
+    const s = setupFor(g, q, partyOf(g, q));
+    expect(s.party.map((a) => a.id)).toEqual(["kirel"]);
+    const b = finish(startBattle(s));
+    expect(b.over).toBeTruthy();
+    expect(finishBattle(g, q.id, b)).toBe(true);
+    // Nor can anything else be begun with nobody.
+    const h = at(20);
+    expect(send(h, post(h, "hunt", "x").id, [])).toBe(false);
+  });
+  it("walks behind one of them at a time, and a hunt can still go", () => {
+    const g = at(20);
+    while (g.roster.length < 7) g.roster.push(makeAdventurer(g));
+    const [a, b, c] = others(g);
+    expect(([["hunt"], ["hill"], ["owed"], ["delve"], ["reclaim"], ["raid"], ["siege"], ["boss"], ["tale"], ["hollow"], ["tourney"], ["hunt", true]] as const).map(([kind, guest]) => walksBehind({ kind, guest }))).toEqual([false, false, false, false, false, false, false, true, true, true, true, true]);
+    post(g, "boss", "one", { boss: "grukthak" });
+    post(g, "hollow", "two");
+    post(g, "hunt", "three");
+    expect(roadTaken(g, g.board[1])).toBe(false);
+    expect(send(g, "one", [a.id])).toBe(true);
+    expect([roadTaken(g, g.board[0]), send(g, "two", [b.id]), send(g, "three", [c.id])]).toEqual([true, false, true]);
+    // And the evening is his as always.
+    expect(keeperOf(g).questId).toBeUndefined();
+    expect(canSit(g, b)).toBe(true);
+  });
+  it("has nobody at home to open the door: they take what they came for", () => {
+    const g = at(12);
+    for (const r of REGION_IDS) g.regions[r].threat = 80;
+    const q = post(g, "hunt", "far", { days: 5 });
+    expect(send(g, q.id, others(g).map((a) => a.id))).toBe(true);
+    g.gold = 1000;
+    endDay(g);
+    expect(g.day).toBe(13);
+    expect(g.gold).toBeLessThan(800);
+    expect(g.chronicle.some((c) => c.k === "robbed")).toBe(true);
+    // And in the morning it says so, and how much.
+    expect(g.report!.robbed).toBeGreaterThan(200);
+    expect(g.active.some((x) => x.kind === "raid")).toBe(false);
+  });
+  it("is not one of the friends they talk about, and swears to avenge nobody", () => {
+    const g = at(30);
+    const [a, b] = others(g);
+    for (const x of [KEEPER, b.id]) addBond(g, a.id, x, 70);
+    expect(friendsIn(g, a).map((x) => x.id)).toEqual([b.id]);
+    const q = post(g, "hunt", "bad");
+    Object.assign(q, { party: [a.id], arrives: g.day });
+    g.board = [];
+    g.active = [q];
+    g.pending = [{ t: "battle", questId: q.id }];
+    g.flags["origin:sexton"] = 1;
+    const lost = startBattle(setupFor(g, q, [a]));
+    Object.assign(lost, { over: "loss", stays: a.id });
+    for (const u of heroes(lost)) u.hp = 0;
+    expect(finishBattle(g, q.id, lost)).toBe(true);
+    expect(g.fallen.some((f) => f.who.id === a.id)).toBe(true);
+    expect(b.traits).toContain("vengeful");
+    expect(keeperOf(g).traits).toEqual([]);
+  });
+  it("is not the mage that the cold spring is for", () => {
+    const g = newGame(5, "Test", "true", undefined, { ...anyKeeper(5), origin: "witch" });
+    for (const a of others(g)) a.cls = "warrior";
+    expect(keeperOf(g).cls).toBe("mage");
+    expect(EVENTS.coldSpring.when!(g)).toBe(false);
+    others(g)[0].cls = "mage";
+    expect(EVENTS.coldSpring.when!(g)).toBe(true);
+  });
+  it("is not raided on the morning he is behind them on the road, but on the next", () => {
+    const g = at(12);
+    while (g.roster.length < 7) g.roster.push(makeAdventurer(g));
+    const raids = () => g.pending.filter((p) => p.t === "event" && p.event === "raid").length;
+    const calm = () => { for (const r of REGION_IDS) g.regions[r].threat = 80; g.gold = 1000; };
+    post(g, "hollow", "one");
+    expect(send(g, "one", [others(g)[0].id])).toBe(true);
+    calm();
+    endDay(g);
+    expect([g.day, raids()]).toEqual([13, 0]);
+    g.pending = [];
+    g.active = [];
+    for (const a of g.roster) delete a.questId;
+    calm();
+    endDay(g);
+    expect([g.day, raids()]).toEqual([14, 1]);
+    g.pending = [];
+    calm();
+    endDay(g);
+    expect([g.day, raids()]).toEqual([15, 0]);
+  });
+  it("puts others in the door when they come, and never himself", () => {
+    const g = at(13);
+    g.pending = [castEvent(g, "raid", g.roster)!];
+    expect(resolveEvent(g, 0)).toBeTruthy();
+    const q = g.active.find((x) => x.kind === "raid")!;
+    expect(q.party.length).toBe(3);
+    expect(q.party).not.toContain(KEEPER);
+  });
+  it("gets the first of them home, whoever goes in front, and not the second", () => {
+    let one = 0;
+    for (let s = 1; s <= 300; s++) {
+      const g = at(20, s);
+      const [a, b, c] = others(g);
+      Object.assign(a, { cast: "halla" });
+      g.totals.quests = 5;
+      const q = post(g, "hunt", "x");
+      expect(send(g, "x", [a.id, b.id, c.id], false, a.id)).toBe(true);
+      const f = startBattle(setupFor(g, q, partyOf(g, q)));
+      for (const u of heroes(f)) if (u.who !== a.id) u.hp = 0;
+      f.over = "loss";
+      g.pending = [{ t: "battle", questId: "x" }];
+      finishBattle(g, "x", f);
+      const p = g.pending[0];
+      const dead = p.t === "outcome" ? p.outcome.people.filter((x) => x.died).length : 9;
+      expect(dead).toBeLessThan(2);
+      one += dead;
+    }
+    expect(one).toBeGreaterThan(5);
+  });
+  it("looks at what is under his own shirt once, after they came to the door, and never after a job", () => {
+    const night = (day: number, kind: "raid" | "hunt", win: boolean) => {
+      const g = at(day);
+      g.totals.quests = 5;
+      const q = makeQuest(g, "marsh", kind, { id: "x", level: 1, enemies: ["goblin"], party: others(g).map((a) => a.id) });
+      g.active = [q];
+      g.pending = [{ t: "battle", questId: "x" }];
+      const b = startBattle(setupFor(g, q, partyOf(g, q)));
+      if (!win) for (const u of heroes(b)) u.hp = 0;
+      b.over = win ? "win" : "loss";
+      finishBattle(g, "x", b);
+      return g;
+    };
+    const told = (g: Game) => g.pending.filter((p) => p.t === "event" && p.event === "carriedHome").length;
+    expect([night(13, "raid", true), night(13, "raid", false), night(52, "raid", true), night(20, "hunt", false)].map(told)).toEqual([1, 1, 0, 0]);
+    const g = night(13, "raid", true);
+    expect(g.seen).toContain("carriedHome");
+  });
+  it("has a leg that says how late in the year it is", () => {
+    const g = at(3);
+    const said = [legOf(g)];
+    g.day = 44;
+    said.push(legOf(g));
+    g.flags.flame = 5;
+    said.push(legOf(g));
+    expect(said).toEqual([0, 1, 2]);
+  });
+  it("comes home from a game that was saved while he still went out", () => {
+    const g = at(20);
+    const [a, b] = others(g);
+    const k = keeperOf(g);
+    const sword = { uid: "his", base: "sword", rarity: "rare", tier: 2 } as Item;
+    Object.assign(k, { xp: 5000, points: 5, wounds: 9, corruption: 40, quests: 12, kills: 8, skills: ["x"], gear: { weapon: sword }, still: ["way", "tell"], deep: ["strike~on"], learned: "bolt", path: "berserker", train: { stat: "str", nights: 1 }, questId: "alone" });
+    const quest = (id: string, party: string[]) => ({ ...makeQuest(g, "marsh", "hunt", { level: 1 }), id, party, started: 19, arrives: 21, days: 2 });
+    g.active = [quest("alone", [KEEPER]), quest("three", [KEEPER, a.id, b.id])];
+    a.questId = b.questId = "three";
+    g.pending = [{ t: "battle", questId: "alone" }];
+    const h = decode(encode(g))!;
+    const now = keeperOf(h);
+    expect(h.stash.map((i) => i.uid)).toContain("his");
+    expect(now).toEqual({ ...makeKeeper({ name: k.name, race: k.race, origin: originOf(g), face: unpackFace(k.look).bits }), loyalty: now.loyalty, joined: now.joined });
+    expect(h.active.map((q) => [q.id, q.party])).toEqual([["three", [a.id, b.id]]]);
+    expect(h.board.find((q) => q.id === "alone")).toMatchObject({ party: [] });
+    expect(h.board.find((q) => q.id === "alone")!.arrives).toBeUndefined();
+    expect(h.pending).toEqual([]);
+    expect(decode(encode(h))).toEqual(h);
   });
 });

@@ -3,16 +3,16 @@ import { PATHS } from "../content/paths";
 import { SKILL_TREE } from "../content/people";
 import { ROOMS } from "../content/world";
 import { AGENT, NODE, REP_LEVELS } from "../content/guild";
-import type { KeepId } from "../content/keeper";
-import { keeperOf, originOf, others } from "./keeper";
+import { PAST } from "../content/keeper";
+import { originOf, others } from "./keeper";
 import { gave, keptBy } from "./pleas";
 import { guildLevel, has } from "./lodge";
 import { SCOUT, TEACHER, TRADER } from "../content/staff";
 import { rankOf } from "./company";
-import { openDeep, openStill, turnsOf } from "./kit";
+import { openDeep, turnsOf } from "./kit";
 import { log } from "./log";
 import { standsBy } from "./outside";
-import { autoSpend, cleanest, hireCost, isKeeper, levelOf, maxHp, openPath, openSkillTier, POINTS_PER_LEVEL, raise } from "./people";
+import { autoSpend, hireCost, levelOf, maxHp, openPath, openSkillTier, POINTS_PER_LEVEL, raise } from "./people";
 import { hollowQuest, makeItem, priceOf, SCARCE, sellPrice } from "./quests";
 import { third } from "./rooms";
 import { chance } from "./rng";
@@ -21,10 +21,11 @@ import { kindOf, type Adventurer, type Game, type Item, type RegionId, type Room
 
 export { REP_LEVELS };
 export { guildLevel };
-export const rosterCap = (g: Pick<Game, "rep" | "tree">) => 4 + Math.min(6, guildLevel(g)) + (has(g, "rest") ? NODE.rest.beds : 0);
+/** Beds, for everybody but you. The same sum is in content/events.ts, under `room`. */
+export const rosterCap = (g: Pick<Game, "rep" | "tree">) => 5 + Math.min(6, guildLevel(g)) + (has(g, "rest") ? NODE.rest.beds : 0);
 export const bannerSlots = (g: Game) => 1 + Math.floor(Math.min(6, guildLevel(g)) / 2);
 export { log };
-export const emberMax = (g: Pick<Game, "rooms" | "flags" | "favor" | "tree">) => 3 + g.rooms.hearth + (has(g, "coals") ? NODE.coals : 0) + (standsBy(g, "college") ? 1 : 0) + (g.flags["origin:lamplighter"] ? 1 : 0);
+export const emberMax = (g: Pick<Game, "rooms" | "flags" | "favor" | "tree">) => 3 + g.rooms.hearth + (has(g, "coals") ? NODE.coals : 0) + (standsBy(g, "college") ? 1 : 0) + (g.flags["origin:lamplighter"] ? PAST.lamplighter.embers : 0);
 
 export function turnHollow(g: Game, a: Adventurer, region: RegionId = "deep") {
   g.roster = g.roster.filter((x) => x !== a);
@@ -42,7 +43,8 @@ export function hollowsStir(g: Game) {
   }
 }
 
-const find = (g: Game, id: string) => g.roster.find((a) => a.id === id);
+/** Whoever this is about. Never you: there is nothing about you to be fitted out, taught or mended. */
+const find = (g: Game, id: string) => others(g).find((a) => a.id === id);
 
 /** Aeris stands the first one a drink. After that Kirel does the talking. */
 export const askingPrice = (g: Game, a: Adventurer) => (isOpen(g, "board") && !g.flags.freeBed ? Math.round(hireCost(a) * (a.from ? AGENT.fee : 1) * (1 - SCOUT.haggle[rankOf(g, "kirel")] / 100)) : 0);
@@ -68,9 +70,17 @@ export function hire(g: Game, id: string): boolean {
   return true;
 }
 
+/** They came to the door, and there was nobody in front of it. */
+export function robbed(g: Game): number {
+  const taken = Math.round(g.gold * 0.25);
+  g.gold -= taken;
+  log(g, "robbed");
+  return taken;
+}
+
 export function dismiss(g: Game, id: string): boolean {
   const a = find(g, id);
-  if (!a || a.questId || isKeeper(a)) return false;
+  if (!a || a.questId) return false;
   // Whatever was agreed on, it was agreed on with one of yours.
   for (const i of Object.values(a.gear)) if (i) g.stash.push(i);
   g.roster = g.roster.filter((x) => x !== a);
@@ -182,12 +192,6 @@ export function turnRound(g: Game, id: string, to: string): boolean {
   a.wounds = Math.min(a.wounds, maxHp(a) - 1);
   return true;
 }
-export function remember(g: Game, k: KeepId): boolean {
-  const a = keeperOf(g);
-  if (!openStill(a)?.includes(k)) return false;
-  (a.still ??= []).push(k);
-  return true;
-}
 /** Worth more than what they have on. That is all anybody asks who has to choose for ten others. */
 const better = (a: Adventurer, i: Item): Slot | undefined => {
   const kind = ITEMS[i.base].slot;
@@ -198,7 +202,7 @@ const better = (a: Adventurer, i: Item): Slot | undefined => {
   return !a.gear[slot] || priceOf(i) > priceOf(a.gear[slot]!) ? slot : undefined;
 };
 /** Whether there is anything lying about that somebody could be using. */
-export const untidy = (g: Game) => g.roster.some((a) => a.points > 0 || g.stash.some((i) => better(a, i)));
+export const untidy = (g: Game) => others(g).some((a) => a.points > 0 || g.stash.some((i) => better(a, i)));
 /** As you last did it for them, if you have ever given them a whole level by hand. What their calling does not live by is only ever reached like that. */
 function goOn(a: Adventurer) {
   if (a.way?.length === POINTS_PER_LEVEL) while (a.points > 0 && raise(a, a.way[(POINTS_PER_LEVEL - (a.points % POINTS_PER_LEVEL)) % POINTS_PER_LEVEL]));
@@ -207,7 +211,7 @@ function goOn(a: Adventurer) {
 /** They see to themselves: every point where their trade needs it, or where you last told them, and the best of what is in the chest. */
 export function tidy(g: Game): boolean {
   if (!untidy(g)) return false;
-  const all = [...g.roster].sort((a, b) => b.xp - a.xp);
+  const all = others(g).sort((a, b) => b.xp - a.xp);
   for (const a of all) goOn(a);
   // What one of them puts down, somebody else picks up.
   for (let n = 0; n < 4; n++) for (const a of all) for (const i of [...g.stash].sort((x, y) => priceOf(y) - priceOf(x))) {
@@ -229,19 +233,19 @@ export function takeSpoil(g: Game, uid: string): boolean {
   return true;
 }
 /** What nobody in the house would put on. */
-export const spare = (g: Game) => g.stash.filter((i) => i.rarity !== "legendary" && !i.named && !ITEMS[i.base].keep && !g.roster.some((a) => better({ ...a, questId: undefined }, i)));
+export const spare = (g: Game) => g.stash.filter((i) => i.rarity !== "legendary" && !i.named && !ITEMS[i.base].keep && !others(g).some((a) => better({ ...a, questId: undefined }, i)));
 export function sellSpare(g: Game): boolean {
   const all = spare(g);
   for (const i of all) sell(g, i.uid);
   return all.length > 0;
 }
-export const cleanseBy = (g: Game) => (originOf(g) === "witch" ? 34 : 22) + TEACHER.cleanse[rankOf(g, "solira")] + (standsBy(g, "temple") ? 10 : 0);
+export const cleanseBy = (g: Game) => 22 + (originOf(g) === "witch" ? PAST.witch.cleanse : 0) + TEACHER.cleanse[rankOf(g, "solira")] + (standsBy(g, "temple") ? 10 : 0);
 /** An ember burned over someone eats into what the dark has of them. */
 export function cleanse(g: Game, id: string): boolean {
   const a = find(g, id);
-  if (!a || gave(a, "cold") || !isOpen(g, "cleanse") || a.questId || g.embers < 1 || a.corruption <= cleanest(a)) return false;
+  if (!a || gave(a, "cold") || !isOpen(g, "cleanse") || a.questId || g.embers < 1 || !a.corruption) return false;
   g.embers--;
-  a.corruption = Math.max(cleanest(a), a.corruption - cleanseBy(g));
+  a.corruption = Math.max(0, a.corruption - cleanseBy(g));
   return true;
 }
 
