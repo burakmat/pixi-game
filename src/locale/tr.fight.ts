@@ -27,7 +27,7 @@ export const move: Record<string, string> = {
   // What the great ones wind up for
   lieDown: "\"Yatın.\"", oneEach: "Herkese Bir Tane", littleMore: "Biraz Daha", endOfDay: "Günün Sonu", lastQuestion: "Son Soru", putDown: "Yere Bırakıyor", first: "Birinci", wholeVerse: "Türkünün Tamamı", lookAtMe: "Yüzüme Bak",
   // You, on the last night
-  flameStrike: "Alev", letThereBe: "Işık Olsun", getUp: "Kalkın", giveMeYourFear: "Korkunu Bana Ver", giveYourself: "Feda",
+  oneBlow: "Vur", flameStrike: "Alev", letThereBe: "Işık Olsun", getUp: "Kalkın", giveMeYourFear: "Korkunu Bana Ver", giveYourself: "Feda",
 };
 /** Name, and what it means. */
 export const status: Record<string, [string, string]> = {
@@ -79,7 +79,7 @@ export const fightUi = {
   doneTip: "Onlara bu iş yapılacak dedin. Kimse geri dönmez.",
   tollTip: "Bir kişi dışında herkes hemen kaçar. Geride kimin kalacağını sen seçersin. O kişi eve dönmez.", tollTitle: "Birinin geride kalması gerek", tollText: "Ötekiler kaçarken birinin yolu tutması gerek. Kimi seçersen eve dönmeyecek.", tollNo: "Kimse kalmasın. Dövüşe devam", mark: "{name} düşerse ötekiler kaçar", dark: "Karanlık: ışığın dışında kalan can kaybeder",
   mend: ["İyileştir", "Bir kor harcar. Ekipten biri canının %40 kadarını geri kazanır ve üstündeki bütün zararlı durumlar kalkar."], again: ["Bir hamle daha", "Bir kor harcar. Bu tur hamlesini yapmış biri bir hamle daha yapabilir."],
-  shade: "Sahte {name}", round: "{n}. tur", theirs: "Sıra düşmanda", hold: "{n} tur daha dayan", holdLast: "Son tur. Dayan", door: "Kapıyı yıktırma", doorStill: "Kapı yıkılırsa yine kaybedersin", impatient: "Dövüş çok uzadı: düşmanlar her tur %15 daha sert vuruyor", waves: "{n} düşman dalgası daha gelecek",
+  shade: "Sahte {name}", round: "{n}. tur", theirs: "Sıra düşmanda", hold: "{n} tur daha dayan", holdLast: "Son tur. Dayan", door: "Kapıyı yıktırma", onlyYou: "Artık yalnız sen önemlisin. Düşersen her şey biter", carried: "Bu canın {n} puanı başkaları için taşıdığın yük. İyileşmez.", grown: "Sen çıktığından beri %{n} daha sert, gittikçe artıyor", light: ["Sersemletme, sabitleme ve yavaşlatma ona işlemez. Işık Olsun onu bir kere durdurabilir.", "Sersemletme, sabitleme ve yavaşlatma ona işlemez. Artık hiçbir şey onu durduramaz."], impatient: "Dövüş çok uzadı: düşmanlar her tur %15 daha sert vuruyor", waves: "{n} düşman dalgası daha gelecek",
   goal: "Amaç", goalAll: "Bütün düşmanları yen",
   hp: "{n}/{of} can", onWhom: "Yapacağı: {move}. Hedefi: {who}", onGround: "Yapacağı: {move}, kırmızı zemine", nothing: "Bu tur bir şey yapamaz", tooFar: "Bu tur kimseye zarar veremez", lantern: "Fener: 3 fitilden {n} tanesi yanıyor", lanternOut: "Fener söndü. Burada kor kullanamazsın",
   bandage: "Bu canın {n} puanı yalnızca sargı: eve dönünce yeniden yara olur",
@@ -100,9 +100,9 @@ export const fightUi = {
   clean: "Şimdilik ağır yaralı yok", stillTurn: "{n} kişi daha hamle yapabilir. Tur bitsin mi?", willFall: "{name} yere serilecek. Tur bitsin mi?", begin: "Başla",
   you: "Sen", fresh: "Yeni", walked: "Hâlâ yürüyebilir", acts: "Hâlâ hamle yapabilir", noWalk: "Bu tur artık yürüyemez", noAct: "Bu tur artık hamle yapamaz", wait: "{n} tur sonra hazır", guide: "Nasıl oynanır", close2: "Kapat",
   /** On whoever is about to be hurt: what by, in one or two words. */
-  by: { back: "karşılık", own: "kendi tarafı", fire: "ateş", poison: "zehir", thorn: "diken", trap: "tuzak", fall: "düşme", crash: "çarpma", dark: "karanlık", blow: "darbe" },
+  by: { back: "karşılık", own: "kendi tarafı", fire: "ateş", poison: "zehir", thorn: "diken", trap: "tuzak", fall: "düşme", crash: "çarpma", dark: "karanlık", blow: "darbe", carried: "taşınan" },
   loses: "Bu turun sonunda {n} hasar alacak:",
-  because: { back: "{n}: {name} karşılık verecek", foe: "{n}: {name} saldıracak", own: "{n}: kendi tarafından {name} ona da vuracak", fire: "{n}: ateş", poison: "{n}: zehir", thorn: "{n}: diken", trap: "{n}: tuzak", fall: "{n}: düşme", crash: "{n}: bir şeye çarpma", dark: "{n}: karanlık", blow: "{n}: bir darbe" },
+  because: { back: "{n}: {name} karşılık verecek", foe: "{n}: {name} saldıracak", own: "{n}: kendi tarafından {name} ona da vuracak", fire: "{n}: ateş", poison: "{n}: zehir", thorn: "{n}: diken", trap: "{n}: tuzak", fall: "{n}: düşme", crash: "{n}: bir şeye çarpma", dark: "{n}: karanlık", blow: "{n}: bir darbe", carried: "{n}: seninkilerden biri için taşıyorsun" },
 };
 /** Why something cannot be done. It stands on the tile that was pointed at. */
 export const why: Record<string, string> = {
@@ -111,7 +111,7 @@ export const why: Record<string, string> = {
   tooFar: "Çok uzak: {n} adım gerekiyor, {name} {of} adım atabilir", foeFar: "Vurmak için çok uzak: {n} adım gerekiyor, {name} {of} adım atabilir", still: "Menzil dışında ve {name} bu tur artık yürüyemez", diagonal: "Köşeden vurulmaz: {name} hedefin tam yanında durmalı",
   range: "Menzil dışında: {n} kare uzakta, bu hamle {of} kareye yetişir", close: "Çok yakın: bu hamle için hedef en az {of} kare uzakta olmalı", line: "Bu hamle yalnız düz bir çizgide gider", sight: "Arada bir engel var",
   hidden: "Gizlenmiş, hedef alınamaz", needFoe: "Bu hamle bir düşmana yapılır", needFriend: "Bu hamle ekipten birine yapılır", needOther: "Bu hamle ekipten bir başkasına yapılır", needSomebody: "O karede birinin durması gerek", needEmpty: "Bu hamle boş bir kareye yapılır",
-  whole: "{who'in} canı tam", fresh: "{who} bu tur henüz hamle yapmadı",
+  whole: "{who'in} canı tam", fresh: "{who} bu tur henüz hamle yapmadı", rising: "{name} hâlâ ayağa kalkıyor",
 };
 /** What the colours on the board mean, for whoever asks. */
 export const guide = {
@@ -170,6 +170,8 @@ export const ends = {
 };
 /** What a move of theirs has grown into: see content/deep.ts. */
 export const turn: Record<string, [string, string]> = {
+  faint: ["Zayıf", "Olabileceğinden zayıf: yılın bu yanı cılız geçti."],
+  steady: ["Orta", "Epey güçlü, ama olabileceği kadar değil."],
   through: ["Delip geç", "Arkadaki düşmana da vurur."],
   drive: ["Geri it", "Bir adım geride ateş de olabilir, çukur da."],
   open: ["Savunmasını aç", "Bu darbe hafiftir, sonrakiler daha çok acıtır."],

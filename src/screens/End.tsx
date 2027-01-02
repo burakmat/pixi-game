@@ -14,10 +14,12 @@ import { useVigil } from "./Tale";
 import { pastGuilds } from "../rules/save";
 import { Grave } from "../scenes/reveal";
 import { stage } from "../scenes/stage";
+import { GIFTS, giftMove } from "../content/gifts";
+import { MOVES } from "../content/moves";
 import { became } from "../rules/became";
 import { cameBack } from "../rules/pleas";
-import { becameOf, echoes } from "./say";
-import { Button, first, Portrait, useKeys } from "./ui";
+import { becameOf, echoes, moveName } from "./say";
+import { Button, first, Icon, Portrait, useKeys } from "./ui";
 
 const ENDINGS = ["given", "risen", "shared", "loosed"] as const;
 /** What became of them, in a line or two each. */
@@ -45,6 +47,24 @@ function Fate({ g, a, alive, dead, i }: { g: Game; a: Adventurer; alive: boolean
   );
 }
 
+/** What the year had been counted for. Nobody has said so until now, and now it is said in full, whoever won. */
+function Came({ of: { gifts, harder, into } }: { of: NonNullable<Game["came"]> }) {
+  return (
+    <section className="came">
+      <h3>{t("end.came.title")}</h3>
+      <ul>{gifts.map((x) => (
+        <li key={x.k} className={`s${x.s}`}>
+          <Icon kind={`m:${MOVES[giftMove(x)].icon}`} size={2} />
+          <div><b>{moveName(giftMove(x))}</b><p>{t(`end.came.${x.k}`)}</p></div>
+          <span><b>{t(`end.came.strength.${x.s}`)}</b><small>{x.s === 2 ? x.n : t("end.came.of", { n: x.n, full: GIFTS[x.k].full })}</small></span>
+        </li>))}
+      </ul>
+      {harder > 0 && <p>{t("end.came.other", { n: harder })}</p>}
+      {!!into && <p>{t("end.came.into", { n: into })}</p>}
+    </section>
+  );
+}
+
 /** So that the arrows turn it as well as the wheel. */
 const hold = (e: HTMLElement | null) => e?.focus();
 
@@ -67,7 +87,7 @@ export function End() {
     return () => { if (stage.is(s)) stage.show(undefined); };
   }, [stone]);
   const [head, ...rest] = text.split("\n\n");
-  const parts = [...(over.door ? [t("end.siegeDoor")] : []), [head, ...(ending ? echoes(g, ending) : [])].join(" "), ...rest];
+  const parts = [[head, ...(ending ? echoes(g, ending) : [])].join(" "), ...rest];
   const after = () => { play("page"); if (ending === "given" && !stone) setStone(true); else setPage("after"); };
   const unseen = useMemo(() => { const seen = pastGuilds().map((p) => p.ending); return over.win ? ENDINGS.filter((k) => k !== ending && !seen.includes(k)) : []; }, []);
   useKeys({ " ": () => page === "tell" && after(), Enter: () => page === "tell" && after() }, page === "tell");
@@ -97,6 +117,7 @@ export function End() {
             <Fate g={g} a={keeperOf(g)} alive={over.win} />
           </ul>
         )}
+        {page === "after" && g.came && <Came of={g.came} />}
         {page === "after" && unseen.length > 0 && <div className="unseen">{unseen.map((k) => <p key={k} className="prose">{t(`story.unseen.${k}`)}</p>)}</div>}
         <p className="meta">{t("ui.day", { day: over.day })}. {t("end.stats", { ...g.totals })}</p>
       </div>

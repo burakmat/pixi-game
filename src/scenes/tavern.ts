@@ -6,14 +6,13 @@ import { Container, Graphics, Sprite, Texture } from "pixi.js";
 import { LONG_NIGHT } from "../content/world";
 import { amid, fill, list, t } from "../locale";
 import { TROPHY } from "../content/guild";
-import { adventurerFigure, DOLL_H, DOLL_W } from "../pixel/doll";
+import { adventurerFigure, DOLL_H, DOLL_W, overTheFire, type Figure } from "../pixel/doll";
 import { cat, plainTable, plainTavern, roundTable } from "../pixel/furniture";
 import { Px } from "../pixel/px";
 import { fire } from "../pixel/scenery";
 import { bannerPx, icon } from "../pixel/icons";
 import { frost } from "../pixel/scenery";
 import { weaponPx } from "../pixel/weapons";
-import { C, R } from "../pixel/palette";
 import { flame, isOpen } from "../rules/story";
 import { emberMax } from "../rules/guild";
 import { friendsIn } from "../rules/keeper";
@@ -25,15 +24,15 @@ import { artTexture, glow, tex } from "./pix";
 import { calm, H, rand, W, type Scene } from "./stage";
 import { Ways, type P } from "./ways";
 
-const FIRE: P = [530, 132];
-const DOOR: P = [741, 168];
+export const FIRE: P = [530, 132];
+export const DOOR: P = [741, 168];
 const COLUMNS = [520, 690, 858];
 const ROWS = [246, 372];
 /** Two behind each table, so the table hides their legs and they read as sitting. */
 const SEATS = ROWS.flatMap((y) => COLUMNS.flatMap((x) => [{ x: x + 27, y: y + 13, row: y }, { x: x + 71, y: y + 13, row: y }]));
 const SEAT_ORDER = [2, 3, 0, 1, 4, 5, 8, 9, 6, 7, 10, 11];
 /** A shelf under the banners, for the cups of those who will not be wanting them. */
-const SHELF = { x: 270, y: 142, w: 154, holds: 9 };
+export const SHELF = { x: 270, y: 142, w: 154, holds: 9 };
 /** Nailed up on both sides of the chimney. */
 const NAILS: P[] = [[446, 76], [614, 76], [470, 76], [592, 76], [446, 102], [614, 102], [470, 102], [592, 102]];
 /** What each step of a room adds to what can be seen from the fire. */
@@ -55,7 +54,7 @@ const TRAIL: P[] = [[738, 184], [722, 194], [704, 200], [688, 208], [668, 209], 
 const STRANGERS: P[] = [[262, 322], [334, 322], [262, 398], [334, 398]];
 
 /** Nobody walks through a table. */
-const WAYS = new Ways([52, 176, 972, 452], [
+export const WAYS = new Ways([52, 176, 972, 452], [
   ...ROWS.flatMap((y) => COLUMNS.map((x): [number, number, number, number] => [x - 4, y + 4, x + 102, y + 64])),
   ...STRANGERS.map(([x, y]): [number, number, number, number] => [x - 27, y - 14, x + 27, y + 14]),
   [0, 330, 214, 440],
@@ -74,7 +73,7 @@ const heights = new Map<string, number>();
 /** Dead a week or more. */
 const shelved = (g: Game) => g.fallen.filter((f) => f.cause !== "left" && f.day > 0 && g.day - f.day >= 7);
 
-class Walker {
+export class Walker {
   readonly tall: number;
   readonly root = new Container();
   private body: Sprite;
@@ -110,6 +109,25 @@ class Walker {
   private stepping: Texture;
   face(dir: 1 | -1) {
     this.body.scale.x = dir * SIZE;
+    this.carry();
+  }
+  /** Nobody has anything in their hands in here. This is for the one time that somebody does. */
+  private arm?: { s: Sprite; at: P };
+  hold(f: Figure, key: string) {
+    const s = new Sprite(tex(`w:${key}`, () => f.weapon!));
+    s.anchor.set(f.grip[0] / f.weapon!.w, f.grip[1] / f.weapon!.h);
+    this.arm = { s, at: [(f.hand[0] - f.body.w / 2) * SIZE, (f.hand[1] - f.body.h) * SIZE] };
+    this.still = tex(`doll:${key}`, () => f.body);
+    this.stepping = tex(`dollstep:${key}`, () => f.step);
+    this.root.addChild(s);
+    this.carry();
+  }
+  private carry() {
+    if (!this.arm) return;
+    const { s, at } = this.arm;
+    const dir = Math.sign(this.body.scale.x);
+    s.scale.set(dir * SIZE, SIZE);
+    s.position.set(dir * at[0], at[1] + this.body.y);
   }
   /** Under somebody's own hand, a step at a time. */
   drive(dx: number, dy: number, dt: number) {
@@ -144,6 +162,7 @@ class Walker {
       this.breath += dt / 1000;
       this.body.y = Math.round(Math.sin(this.breath * 1.8) * 0.6);
       this.body.texture = this.still;
+      this.carry();
       return;
     }
     const dx = next[0] - this.root.x;
@@ -170,6 +189,7 @@ class Walker {
     const up = Math.floor(this.stride / (10400 / this.pace)) % 2;
     this.body.texture = up ? this.stepping : this.still;
     this.body.y = up ? -2 : 0;
+    this.carry();
   }
   get busy() {
     return this.path.length > 0;
@@ -195,41 +215,42 @@ export interface Bubble {
 /** The hall. It is always there behind the menus, and it shows who is home, who left and how late it is. */
 export class Tavern implements Scene {
   readonly root = new Container();
-  private room = new Container();
-  private floor = new Container();
-  private lights = new Container();
-  private motes = new Motes(140);
+  protected room = new Container();
+  protected floor = new Container();
+  protected lights = new Container();
+  protected motes = new Motes(140);
   private people = new Map<string, Walker>();
   private strangers = new Map<string, Walker>();
-  private fireGlow: Sprite;
-  private gloom: Graphics;
+  protected fireGlow: Sprite;
+  protected gloom: Graphics;
   private kindled = 0;
-  private friends = new Map<string, Walker>();
-  private prints = new Container();
-  private rime: Sprite;
+  protected friends = new Map<string, Walker>();
+  protected prints = new Container();
+  protected rime: Sprite;
   private cold: Sprite;
-  private shade: Graphics;
-  private dark: Graphics;
+  protected shade: Graphics;
+  protected dark: Graphics;
   private sleeping = 0;
   private wantSleep = 0;
-  private mantle = new Container();
+  protected mantle = new Container();
+  protected sword?: Sprite;
   /** The one the player is. */
-  private you?: Walker;
-  private held = new Set<string>();
-  private nearest?: string;
+  protected you?: Walker;
+  protected held = new Set<string>();
+  protected nearest?: string;
   private view = { x: W / 2, y: H / 2, z: 1 };
   private wantView = { x: W / 2, y: H / 2, z: 1 };
   private catSprite?: Sprite;
-  private game?: Game;
-  private clock = 0;
+  protected game?: Game;
+  protected clock = 0;
   private nextBark = 3500;
   private nextStroll = 9000;
   private seats = new Map<string, number>();
-  private cups: Sprite[] = [];
+  protected cups: Sprite[] = [];
   private banners = new Container();
-  private shelf = new Container();
-  private get quiet() { return calm(); }
-  private ended = false;
+  protected shelf = new Container();
+  protected get quiet() { return calm(); }
+  protected ended = false;
 
   constructor(private on: { light(): void; pick(id: string): void; stranger(id: string): void; bubble(b: Bubble | undefined): void; open(panel: string): void; name(n: Tag | undefined): void }) {
     this.floor.sortableChildren = true;
@@ -267,7 +288,7 @@ export class Tavern implements Scene {
   }
   /** The room listens to keys only while nothing else is open. */
   awake = false;
-  private press = (e: KeyboardEvent) => {
+  protected press = (e: KeyboardEvent) => {
     if (e.metaKey || e.ctrlKey || e.altKey || !this.awake || e.target instanceof HTMLInputElement) return;
     const k = KEYS[e.key.toLowerCase()];
     if (k) { this.held.add(k); e.preventDefault(); }
@@ -305,7 +326,7 @@ export class Tavern implements Scene {
     // At a table you come round to their end of it.
     return w.seated && seat !== undefined ? [w.root.x + (seat % 2 ? 42 : -40), w.root.y + 6] : [w.root.x - 34, w.root.y + 4];
   }
-  private watch(dt: number) {
+  protected watch(dt: number): void {
     const you = this.you;
     if (!you || you.gone) return;
     if (!this.awake) this.held.clear();
@@ -333,7 +354,7 @@ export class Tavern implements Scene {
     if (panel && panel in STANDS && this.you && !this.you.gone) this.you.walk(WAYS.path([this.you.root.x, this.you.root.y], STANDS[panel]), () => this.you?.face(panel === "board" || panel === "bar" ? -1 : 1));
   }
 
-  private light(x: number, y: number, color: number, scale: number, alpha: number) {
+  protected light(x: number, y: number, color: number, scale: number, alpha: number) {
     const s = new Sprite(glow());
     s.anchor.set(0.5);
     s.position.set(x, y);
@@ -490,11 +511,12 @@ export class Tavern implements Scene {
     }
     // Kirel hung it there on the first day. It is a thing on a wall: nothing to press, and it has no name to read.
     if (isOpen(g, "board")) {
-      const s = new Sprite(tex("your-sword", () => weaponPx({ kind: "greatsword", metal: C.tin, trim: R.iron }).px));
+      const s = new Sprite(tex("your-sword", () => weaponPx(overTheFire).px));
       s.anchor.set(26 / 64, 53 / 116);
       s.rotation = Math.PI / 2;
       s.scale.set(1.5);
       s.position.set(FIRE[0], 71);
+      this.sword = s;
       const nails = new Graphics();
       for (const x of [-26, 20]) nails.rect(FIRE[0] + x, 74, 3, 4).fill(0x1a1416).rect(FIRE[0] + x, 74, 3, 1).fill(0x6a5a50);
       this.mantle.addChild(s, nails);

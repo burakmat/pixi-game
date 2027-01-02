@@ -288,10 +288,21 @@ Up to six fight. Every two who stay inside give one more ember, so a big guild m
 
 It is meant to feel lost. Two waves come first, and then the World's Fear, which cannot be killed: it gets up whole every round it is cut
 down, and the people at the door say so out loud. The forecast tells the truth as far as anybody there knows it, so the numbers say that you are going to lose.
-When two rounds of that have gone by, or when everybody is down, or the door is, the player says "Get up", once, with a button of its own
-(`awaken` in `src/rules/battle.ts`). Everybody gets up. The keeper was behind the door until then, and comes out of it as strong as the best of the house (`comesOut`): a god, with four moves nobody has seen before, and the thing takes the keeper's own shape and can bleed.
-From then on the others can fall and be got up, but if the keeper falls, or the door, it is over, and this half can be lost. The screen says so about the door.
-The dead get up as well. Everybody the house ever lost comes to the fence, by name (`b.lost`, eight at most), and each of them takes one killing blow for somebody and goes out.
+The keeper is behind the door, by the fire, and the sheet for that night says so. Nothing before it may hint that it will be otherwise (`docs/the-one-who-stays.md`, 9).
+
+When two rounds of that have gone by, everything stops, and the player is in the hall, which is empty (`src/scenes/hall.ts`). There is no button: the sword, and then the door, on foot. If the house is about to fall before that, or nobody is standing, or there was nobody to send,
+the keeper goes out early: whatever was still loose goes into the one thing and makes it stronger, and it stands up there and then (`early` in `src/rules/battle.ts`). So nobody loses the Long Night without having seen this.
+
+Then, in this order (`awaken`, `rising`, `giveBack`):
+
+- The door opens, and everybody on the board turns round. "Get up", once, with a button of its own. Everybody gets up, the dead as well: whoever the house lost comes to the fence, by name (`b.lost`, eight at most).
+- One blow, which is the keeper's alone, and the word on the button is the one from the opening. It is the first thing all night that leaves a mark.
+- **The year gives itself back**, one thing a round for four rounds (`src/content/gifts.ts`): the hills, the evenings, the word at the gate, the leg. Each brings a move nobody has seen before, faint, steady or in full, and nothing is ever nothing. He grows with each of them, on the board as well, up to four times as strong.
+- From the second of them on he **carries** it: three quarters of every blow meant for one of his lands on him instead, and that cannot be mended. The forecast says so, with a reason of its own.
+- The thing goes for him, nothing holds it but his light, once, and it gains a quarter of its strength every round. He has to outgrow it with what the year was.
+- The door no longer counts. If he falls, it is over. The dead at the fence each take one killing blow for somebody and go out, and for him they take away all that he has carried as well.
+
+What came back, how strong, and what it came from is told once it is over, won or lost (`Came` in `src/screens/End.tsx`), and nowhere before.
 
 What was done in the year is on the sheet for that night as things that can be seen (`muster` in `src/screens/Board.tsx`): fires on the hills, pikes at the bridge, bells, Lucan at the gate.
 

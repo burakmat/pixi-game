@@ -1,17 +1,17 @@
 import { Fragment, useState, type ReactNode } from "react";
 import { play } from "../audio/audio";
 import { BOSSES, LONG_NIGHT } from "../content/world";
-import { kindle, set, sleep, useStore, type Panel as PanelId } from "../game/store";
+import { act, kindle, set, sleep, useStore, type Panel as PanelId } from "../game/store";
 import { amid, low, t } from "../locale";
 import { cold } from "../rules/drawn";
-import { canEndDay, payroll, TITHE_EVERY, UNPAID_LIMIT } from "../rules/days";
+import { canEndDay, payroll, send, TITHE_EVERY, UNPAID_LIMIT } from "../rules/days";
 import { emberMax, guildLevel, REP_LEVELS, rosterCap } from "../rules/guild";
 import { dayOfMonth, monthOf, POTION } from "../content/guild";
 import { safe } from "../rules/save";
 import { hillsCall, treePoints } from "../rules/lodge";
 import { rankOf } from "../rules/company";
 import { PROMISES } from "../content/promises";
-import { canSit, others } from "../rules/keeper";
+import { canSit, mayGo, others } from "../rules/keeper";
 import { progress } from "../rules/promises";
 import { undecided } from "../rules/kit";
 import { levelOf, maxHp, wageOf } from "../rules/people";
@@ -87,7 +87,9 @@ export function Hud({ busy }: { busy: boolean }) {
   const short = wages - g.gold;
   // It stays until it has been read: nobody reads as fast as a clock.
   const told = dawn && !busy && !night ? newsOf(g, dawn) : [];
-  const siege = g.board.some((q) => q.kind === "siege");
+  const siege = g.board.find((q) => q.kind === "siege");
+  /** There is nobody left to choose from, and so there is nothing to choose. */
+  const alone = siege && !others(g).some((a) => mayGo(a, siege));
   const level = guildLevel(g);
   const can = { board: isOpen(g, "board"), bar: isOpen(g, "bar"), book: isOpen(g, "book"), hall: isOpen(g, "hall"), world: isOpen(g, "world"), settings: true, talk: false };
   const open = (panel: PanelId) => {
@@ -96,7 +98,8 @@ export function Hud({ busy }: { busy: boolean }) {
     set({ panel, focus: undefined, dawn: undefined });
   };
   const end = () => {
-    if (siege) return open("board");
+    if (siege && !alone) return open("board");
+    if (siege) return void (act((x) => send(x, siege.id, [])) && play("send"));
     if (!canEndDay(g) || night) return play("no");
     if (short > 0 && !sure) { play("no"); return setSure(true); }
     setSure(false);
@@ -148,7 +151,7 @@ export function Hud({ busy }: { busy: boolean }) {
           {!safe ? <p className="warn">{t("ui.unsafe")}</p> : short > 0 && !siege ? <p className="warn">{t("ui.cantPay", { n: short, left: UNPAID_LIMIT - g.unpaid })}</p> : tip ? <p className="errand">{tip}</p> : null}
           <p className="goal" key={goalText(g)}>{goalText(g)}</p>
         </div>
-        {can.board && <Button look="ember" className={`end ${g.day === 1 && g.active.length ? "call" : ""}`} sound={null} onClick={end}>{siege ? t("ui.choose") : sure && short > 0 ? t("ui.endAnyway") : t("ui.endDay")}</Button>}
+        {can.board && <Button look="ember" className={`end ${g.day === 1 && g.active.length ? "call" : ""}`} sound={null} onClick={end}>{siege ? t(alone ? "ui.stand" : "ui.choose") : sure && short > 0 ? t("ui.endAnyway") : t("ui.endDay")}</Button>}
       </div>
       <span className="sr" aria-live="polite">{t("ui.day", { day: g.day })}</span>
     </div>

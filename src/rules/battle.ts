@@ -1,6 +1,7 @@
 import { COMPANY } from "../content/company";
 import { END, ENDS, type EndId } from "../content/ends";
-import { GOD_KIT, MOVES, ORIGIN_KIT, type Effect, type Move, type Status } from "../content/moves";
+import { COMES_OUT, fed, giftMove, SHARE, type Gift } from "../content/gifts";
+import { MOVES, ORIGIN_KIT, type Effect, type Move, type Status } from "../content/moves";
 import type { Kept, Lead } from "../content/goals";
 import { GREAT, GREATLY } from "../content/great";
 import { POTION } from "../content/guild";
@@ -96,6 +97,8 @@ export interface Unit {
   next?: number;
   /** So much of their health is somebody's work in the middle of a fight. */
   patched?: number;
+  /** You: so much of yours has gone on what was meant for somebody else, and is not to be had back. */
+  carried?: number;
   dealt: number;
   healed: number;
   kills: number;
@@ -165,6 +168,24 @@ export interface Battle {
   awake?: number;
   /** You, inside, until then. */
   you?: Unit;
+  /** What the year gives back to you, one a round, and how many of them have come. */
+  gifts?: Gift[];
+  back?: number;
+  /** The door is about to go, with you behind it. */
+  going?: true;
+  /** Where it was. It stands open from then on. */
+  sill?: number;
+  /** You have struck once. Until then everybody waits for it. */
+  struck?: true;
+  /** You, before any of it came back, and how much of it has. */
+  man?: { hp: number; atk: number; kit: string[]; got: number };
+  /** How much stronger it gets with every round, once you are out, and what it was when you came. */
+  gains?: number;
+  met?: number;
+  /** How many of them were still loose when you had to come out, and went into it. */
+  into?: number;
+  /** What the blow that is falling just now has laid on you, of what it was for the others. */
+  laid?: number;
   /** Everybody you ever lost, once they have got up too: each of them will stand in front of one blow. */
   lost?: { id: string; name: string }[];
   /** You gave yourself for it. */
@@ -182,7 +203,8 @@ export interface Battle {
   noRecall?: boolean;
   over?: "win" | "loss" | "recalled";
 }
-export type Cause = "blow" | "dark" | "fire" | "poison" | "fall" | "crash" | "thorn" | "trap";
+/** `carried`: a blow that was meant for somebody else. */
+export type Cause = "blow" | "carried" | "dark" | "fire" | "poison" | "fall" | "crash" | "thorn" | "trap";
 export type BattleEvent =
   | { k: "round"; n: number }
   | { k: "turn"; side: 0 | 1 }
@@ -225,7 +247,14 @@ export type BattleEvent =
   | { k: "phase"; id: number; left: number; as?: string }
   /** It is whole again. `n` counts the rounds of it. */
   | { k: "despair"; id: number; n: number }
+  /** Everything that was loose goes into it, on the board or not here yet. `hp`: what it could take before. */
+  | { k: "into"; id: number; ids: number[]; hp: number }
   | { k: "awaken"; id: number; foe: number }
+  /** There is a mark on it, and it stays. */
+  | { k: "mark"; to: number }
+  /** Something has come back to you. */
+  | { k: "gift"; id: number; of: Gift["k"]; s: Gift["s"]; move: string }
+  | { k: "grows"; id: number; n: number }
   /** They get up. All of them. You had only meant the ones in the yard. */
   | { k: "lost"; ids: string[] }
   | { k: "given"; id: number }
@@ -305,6 +334,7 @@ export interface BattleSetup {
   guest?: string;
   /** You, on the last night. Not on the board, and nobody says so, until there is nothing else left. */
   you?: Adventurer;
+  gifts?: Gift[];
   reserve?: Adventurer[];
   /** Somebody has had a look at them first, and yours know what is coming. */
   watched?: boolean;
@@ -340,7 +370,7 @@ export function startBattle(s: BattleSetup): Battle {
   const b: Battle = {
     rng: s.seed, round: 1, region: s.region, tiles: [], units: [], nextId: 0, embers: s.guild.embers, freeOrders: (third(s.guild, "hearth", 1) ? 1 : 0) + (s.through ? 1 : 0), spent: 0,
     potions: s.guild.potions ?? 0, drunk: 0, brew: POTION.heals[s.guild.staff?.braneth ?? 0],
-    sting: Math.round(4 + s.level * 0.9), hold: s.hold, waves: [], reserve: [], noRecall: s.noRecall, clock: 1, flame: s.flame, voice: s.voice,
+    sting: Math.round(4 + s.level * 0.9), hold: s.hold, waves: [], reserve: [], noRecall: s.noRecall, clock: 1, flame: s.flame, gifts: s.gifts, voice: s.voice,
     dark: s.dark, toll: s.toll, school: s.school, lost: s.lost?.map((a) => ({ id: a.id, name: a.name })),
   };
   b.tiles = makeField(b, s.region, s.dark);
@@ -527,7 +557,7 @@ export function reach(b: Battle, u: Unit, steps = u.steps, wary = false): Map<nu
   const out = new Map<number, Reach>([[u.tile, { tile: u.tile, cost: 0, from: -1 }]]);
   if (is(u, "root") || is(u, "stun")) return out;
   const ghost = !!u.mods.ghost;
-  const holders = ghost ? [] : alive(b, u.side === 0 ? 1 : 0).filter((v) => v.mods.holds && !is(v, "stun"));
+  const holders = ghost || after(b, u) ? [] : alive(b, u.side === 0 ? 1 : 0).filter((v) => v.mods.holds && !is(v, "stun"));
   const todo = [out.get(u.tile)!];
   while (todo.length) {
     todo.sort((p, q) => p.cost - q.cost);
@@ -644,8 +674,18 @@ export const SCHOOL = [1, 1, 2, 2, 3];
 export const SCHOOL_EMBER = 4;
 export const taught = (b: Battle, u: Unit, id: string) => !b.school || u.side === 1 || u.kit.indexOf(id) < (SCHOOL[b.round - 1] ?? 99);
 export function ready(b: Battle, u: Unit, id: string): boolean {
-  return !b.over && taught(b, u, id) && u.hp > 0 && !is(u, "stun") && u.kit.includes(id) && !cooldown(u, id) && !spentMove(u, id) && (!u.acted || !!MOVES[id].free) && (!MOVES[id].low || alive(b, u.side === 0 ? 1 : 0).some((v) => v.boss && !v.deathless && v.hp < v.maxHp / 2));
+  return !b.over && !(rising(b) && !u.divine) && taught(b, u, id) && u.hp > 0 && !is(u, "stun") && u.kit.includes(id) && !cooldown(u, id) && !spentMove(u, id) && (!u.acted || !!MOVES[id].free) && (!MOVES[id].low || ending(b, u.side));
 }
+/** One of the great ones on the other side is under half. */
+export const ending = (b: Battle, side: 0 | 1) => alive(b, side === 0 ? 1 : 0).some((v) => v.boss && !v.deathless && v.hp < v.maxHp / 2);
+
+/** You are out, and the first blow is yours alone. */
+export const rising = (b: Battle) => !!b.awake && !b.struck;
+/** What is at the other end of the yard, once you are out. */
+const great = (b: Battle) => b.units.find((u) => u.enemy === "you" && u.side === 1);
+/** You, from the moment you have asked them for it: most of any blow meant for one of yours is yours. */
+export const carrier = (b: Battle) => ((b.back ?? 0) > CARRY && b.units.find((u) => u.divine && u.hp > 0)) || undefined;
+const CARRY = 1;
 
 /** None of theirs within two steps. */
 const lonely = (b: Battle, u: Unit, from = u.tile) => !alive(b, u.side).some((x) => x !== u && !x.door && dist(x.tile, from) <= 2);
@@ -709,9 +749,12 @@ const HOLDS = 0.5;
 export const bandage = (u: Unit) => Math.max(0, Math.min(u.hp - 1, Math.round((u.patched ?? 0) * (1 - HOLDS))));
 const BUFFS: Status[] = ["hidden", "taunt", "brace", "roused"];
 /** `by`: whose work it is. If two of them have a hand in it, or nobody, it is not only the one's. */
-export function afflict(_b: Battle, v: Unit, s: Status, n: number, out: Out, by?: Unit) {
+export function afflict(b: Battle, v: Unit, s: Status, n: number, out: Out, by?: Unit) {
   if (v.hp <= 0 || v.door) return;
-  if (s === "stun") {
+  // Nothing holds it but the light, and that once.
+  const held = !!b.awake && v === great(b) && (s === "stun" || s === "root" || s === "slow");
+  if (held && (s !== "stun" || !by?.divine || v.used.includes("dazzled"))) return;
+  if (held) { v.used.push("dazzled"); interrupt(v, out); } else if (s === "stun") {
     // The big ones get their breath back between one stun and the next.
     if (v.used.includes("dazed") || (v.mods.stunResist ?? 0) >= 60) s = "slow";
     else if (v.boss) v.used.push("dazed");
@@ -752,9 +795,26 @@ function hurt(b: Battle, u: Unit | undefined, v: Unit, n: number, cause: Cause, 
     out.push({ k: "down", id: v.id }, { k: "snuffed", id: v.id });
     return;
   }
-  const soak = Math.min(v.shield, n);
+  const he = cause === "blow" && v.side === 0 && !v.door && !v.divine ? carrier(b) : undefined;
+  const kept = he ? Math.min(n - 1, Math.round(n * COMES_OUT.carries)) : 0;
+  // One blow is one blow, however many of them stand in it: he has the heaviest of it, and not the sum. And never more than they had to lose.
+  const borne = Math.max(0, Math.min(kept, Math.round((v.hp + v.shield) * COMES_OUT.carries)) - (b.laid ?? 0));
+  n -= kept;
+  if (b.laid !== undefined) b.laid += borne;
+  const soak = cause === "carried" ? 0 : Math.min(v.shield, n);
   v.shield -= soak;
   v.hp -= n - soak;
+  // It is about to go, and that is enough: somebody is behind it.
+  if (v.hp <= 0 && v.door && !v.kept && b.you && !b.blind) {
+    v.hp = 1;
+    b.going = true;
+  }
+  if (cause === "carried") {
+    // No more than there is of him to lose, or whoever takes it off him would give back more than it was.
+    const off = Math.min(n, v.maxHp - 1);
+    v.carried = (v.carried ?? 0) + off;
+    v.maxHp -= off;
+  }
   if (u) u.dealt += n;
   // The bandage comes off with the rest of it.
   if (v.patched) v.patched = Math.min(v.patched, Math.max(0, v.hp));
@@ -765,6 +825,7 @@ function hurt(b: Battle, u: Unit | undefined, v: Unit, n: number, cause: Cause, 
   // It bleeds. It does not mind.
   if (v.deathless) v.hp = Math.max(v.hp, Math.ceil(v.maxHp * 0.3));
   out.push({ k: "hit", to: v.id, from: u?.id, n, hp: Math.max(0, v.hp), shield: v.shield, cause, flank, big: n >= v.maxHp * 0.3 });
+  if (borne) hurt(b, undefined, he!, Math.max(1, Math.round(borne * COMES_OUT.feels[b.gifts?.find((g) => g.k === "told")?.s ?? 0])), "carried", out);
   if (line !== undefined && v.hp <= line) return turnPhase(b, v, out);
   if (v.hp > 0) return;
 
@@ -800,9 +861,12 @@ function hurt(b: Battle, u: Unit | undefined, v: Unit, n: number, cause: Cause, 
     return;
   }
   // Somebody has already done this once, and does not mind.
-  if (b.awake && !b.blind && b.lost?.length && v.side === 0 && v.who && !v.divine && !v.guest) {
+  if (b.awake && !b.blind && b.lost?.length && v.side === 0 && v.who && !v.guest) {
     const ghost = b.lost.shift()!;
-    v.hp = Math.round(v.maxHp * 0.25);
+    // From you they take all that you have carried, and it is gone with them.
+    v.maxHp += v.carried ?? 0;
+    delete v.carried;
+    v.hp = Math.round(v.maxHp * (v.divine ? COMES_OUT.stands : 0.25));
     out.push({ k: "save", to: v.id, how: "dead", ghost: ghost.id });
     return;
   }
@@ -880,21 +944,24 @@ function turnPhase(b: Battle, u: Unit, out: Out) {
   }
   if (p.dread) for (const v of heroes(b)) afflict(b, v, "weak", 1, out);
   if (p.rally) {
-    // The old party, if they are in the house, and then room for one more.
-    const old = b.reserve.some((v) => v.who! in COMPANY);
-    const come = b.reserve.splice(0, (old ? 4 : 3) + b.reserve.filter((v) => v.who!.startsWith("home:")).length);
-    for (const v of come) {
-      v.tile = standing(b, 1, 2);
-      v.steps = v.move;
-      b.units.push(v);
-    }
-    b.reserve = [];
-    if (come.length) out.push({ k: "spawn", ids: come.map((v) => v.id), why: "rally", old });
+    comeRound(b, out);
     for (const v of heroes(b).filter((x) => x.hp > 0)) {
       v.used = v.used.filter((x) => !MOVES[x]?.once);
       out.push({ k: "again", id: v.id });
     }
   }
+}
+/** Whoever was still in the house. The old party first, and then there is room for one more. They come round by the woodshed: nobody opens the door. */
+function comeRound(b: Battle, out: Out) {
+  const old = b.reserve.some((v) => v.who! in COMPANY);
+  const come = b.reserve.splice(0, (old ? 4 : 3) + b.reserve.filter((v) => v.who!.startsWith("home:")).length);
+  b.reserve = [];
+  for (const v of come) {
+    v.tile = standing(b, 1, 2);
+    v.steps = v.move;
+    b.units.push(v);
+  }
+  if (come.length) out.push({ k: "spawn", ids: come.map((v) => v.id), why: "rally", old });
 }
 function spawn(b: Battle, by: Unit, keys: string[], why: "adds" | "wave", out: Out) {
   const ids: number[] = [];
@@ -981,6 +1048,7 @@ function walkPath(b: Battle, u: Unit, path: number[], out: Out) {
 
 function perform(b: Battle, u: Unit, id: string, to: number, tiles: number[], out: Out) {
   const m = MOVES[id];
+  if (carrier(b)) b.laid = 0;
   out.push({ k: "use", id: u.id, move: id, at: to, tiles });
   const from = u.tile;
   const target = unitAt(b, to);
@@ -1192,6 +1260,7 @@ export function use(b: Battle, id: number, move: string, to: number): BattleEven
   const u = unit(b, id);
   const out: Out = [];
   if (!ready(b, u, move) || !targets(b, u, move).includes(to)) return out;
+  const first = rising(b);
   const m = MOVES[move];
   if (!m.free) {
     u.acted = true;
@@ -1199,7 +1268,7 @@ export function use(b: Battle, id: number, move: string, to: number): BattleEven
     if (!u.mods.light) u.used = u.used.filter((x) => x !== `fleet${b.round}`);
   }
   if (m.once) u.used.push(move);
-  if (u.divine && !m.free && !u.used.includes(`god${b.round}`)) {
+  if (u.divine && !m.free && !first && !u.used.includes(`god${b.round}`)) {
     u.used.push(`god${b.round}`);
     u.acted = false;
     u.steps = u.move;
@@ -1208,7 +1277,10 @@ export function use(b: Battle, id: number, move: string, to: number): BattleEven
   // What takes no turn can still be done only once in one.
   if (m.cd || m.free) u.cds[move] = Math.max(1, (m.cd ?? 0) + 1 - ((u.mods.mana ?? 0) >= 30 ? 1 : 0));
   const open = begun(b, u);
+  // Nothing turns that one aside.
+  if (first) for (const v of alive(b, 1)) v.ward = false;
   perform(b, u, move, to, caught(b, u, move, to), out);
+  if (first) { b.struck = true; out.push({ k: "mark", to: great(b)!.id }); }
   finishes(b, u, open, out);
   together(b, u, out);
   settle(b, out);
@@ -1257,7 +1329,7 @@ export const ordersLeft = (b: Battle) => b.out || (b.school && b.round < SCHOOL_
 export function ember(b: Battle, order: "mend" | "again", id: number): BattleEvent[] {
   const u = unit(b, id);
   const out: Out = [];
-  if (b.over || ordersLeft(b) <= 0 || !u || u.side !== 0 || u.door || u.hp <= 0) return out;
+  if (b.over || rising(b) || ordersLeft(b) <= 0 || !u || u.side !== 0 || u.door || u.hp <= 0) return out;
   if (order === "again" ? !u.acted : u.hp === u.maxHp) return out;
   if (b.freeOrders > 0) b.freeOrders--;
   else b.spent++;
@@ -1277,7 +1349,7 @@ export const bottlesLeft = (b: Battle) => b.potions - b.drunk;
 export function drink(b: Battle, id: number): BattleEvent[] {
   const u = unit(b, id);
   const out: Out = [];
-  if (b.over || bottlesLeft(b) <= 0 || !b.brew || b.sip === b.round || !u || u.side !== 0 || u.door || u.hp <= 0 || u.hp === u.maxHp) return out;
+  if (b.over || rising(b) || bottlesLeft(b) <= 0 || !b.brew || b.sip === b.round || !u || u.side !== 0 || u.door || u.hp <= 0 || u.hp === u.maxHp) return out;
   b.drunk++;
   b.sip = b.round;
   out.push({ k: "drink", to: id });
@@ -1344,7 +1416,7 @@ function begin(b: Battle, out: Out = []) {
   }
 }
 /** A fight that drags on without anybody new coming into it gets worse with every round. */
-export const impatient = (b: Battle) => b.round - b.clock > 8;
+export const impatient = (b: Battle) => !b.awake && b.round - b.clock > 8;
 /** Poison, burns, and what wears off. */
 function wear(b: Battle, side: 0 | 1, out: Out) {
   for (const u of alive(b, side)) {
@@ -1357,6 +1429,8 @@ function wear(b: Battle, side: 0 | 1, out: Out) {
 // ---- theirs ----
 /** Whom one of them would go for now. Loud people come first, and nobody goes for someone they cannot see. */
 function quarry(b: Battle, e: Unit): Unit | undefined {
+  const you = after(b, e);
+  if (you) return you;
   let all = alive(b, 0).filter((u) => !is(u, "hidden") && !u.lantern);
   // They take one of yours for one of theirs.
   if ((e.faction === "undead" || e.faction === "dark") && all.some((u) => !u.door && !u.mods.deadkin)) all = all.filter((u) => !u.mods.deadkin || (b.heard?.by === e.id && b.heard.to === u.id));
@@ -1385,12 +1459,16 @@ function quarry(b: Battle, e: Unit): Unit | undefined {
   if (smart === "alone") return by((u) => people.filter((v) => v !== u && dist(u.tile, v.tile) === 1).length);
   return near(people, e);
 }
+/** Once you are out it goes for you, whoever shouts. */
+const after = (b: Battle, e: Unit) => (b.awake && e === great(b) ? alive(b, 0).find((u) => u.divine) : undefined);
 const near = (list: Unit[], e: Unit) => list.reduce((x, y) => (dist(y.tile, e.tile) < dist(x.tile, e.tile) || (dist(y.tile, e.tile) === dist(x.tile, e.tile) && y.hp < x.hp) ? y : x));
 
 /** After everyone has moved, each of them decides, and says so. */
 export function plan(b: Battle, out: Out = []) {
   for (const e of alive(b, 1)) {
     e.intent = undefined;
+    // They are looking at you.
+    if (rising(b)) continue;
     if (b.flame === undefined && e.boss && e.enemy && GREAT[e.enemy] && !e.great && b.round >= (e.next ?? GREATLY.from)) {
       const of = Math.round(e.maxHp * GREATLY.stops);
       e.great = { move: GREAT[e.enemy].move, safe: rings(b, e), at: b.round + 1, left: of, of };
@@ -1437,6 +1515,8 @@ export function aimOf(b: Battle, e: Unit): Unit | undefined {
   const m = MOVES[e.intent.move];
   const to = e.intent.to === undefined ? undefined : unit(b, e.intent.to);
   if (m.aim !== "foe") return to?.hp ? to : undefined;
+  const you = after(b, e);
+  if (you) return you;
   const loud = alive(b, 0).filter((u) => is(u, "taunt") && dist(u.tile, e.tile) <= 4);
   if (loud.length) return near(loud, e);
   return to && to.hp > 0 && !is(to, "hidden") ? to : quarry(b, e);
@@ -1531,13 +1611,19 @@ function distances(b: Battle, e: Unit, to: number): number[] {
 export function endTurn(b: Battle): BattleEvent[] {
   const out: Out = [];
   if (b.over) return out;
+  const was = b.awake;
+  // When you come out everything stops where it is, and the round is yours.
+  const stops = () => {
+    settle(b, out);
+    if (b.awake !== was) out.push({ k: "turn", side: 0 });
+    return !!b.over || b.awake !== was;
+  };
   wear(b, 0, out);
-  settle(b, out);
-  if (b.over) return out;
+  if (stops()) return out;
   out.push({ k: "turn", side: 1 });
   for (const e of [...alive(b, 1)]) {
     if (e.hp > 0) theirTurn(b, e, out);
-    if (!alive(b, 0).some((u) => !u.door)) break;
+    if (b.going || !alive(b, 0).some((u) => !u.door)) break;
   }
   wear(b, 1, out);
   for (const u of b.units) u.used = u.used.filter((x) => x !== "dazed" || u.st.slow);
@@ -1549,16 +1635,14 @@ export function endTurn(b: Battle): BattleEvent[] {
     }
     return out;
   }
-  settle(b, out);
-  if (b.over) return out;
+  if (stops()) return out;
   if (b.left && !b.left.got) {
     const who = holding(b);
     if (who) { b.left.got = true; out.push({ k: "taken", tile: b.left.tile, id: who.id }); }
     else if (b.round >= b.left.till) { out.push({ k: "sunk", tile: b.left.tile }); delete b.left; }
   }
   arrive(b, out);
-  settle(b, out);
-  if (b.over) return out;
+  if (stops()) return out;
   // The ground
   const changed: number[] = [];
   b.tiles.forEach((t, i) => {
@@ -1598,6 +1682,8 @@ export function endTurn(b: Battle): BattleEvent[] {
   // The dark gets impatient.
   if (impatient(b)) for (const e of alive(b, 1)) e.atk = Math.ceil(e.atk * 1.15);
   begin(b, out);
+  if (rising(b)) wait(b);
+  else if (b.awake) giveBack(b, out);
   const it = b.awake ? undefined : alive(b, 1).find((u) => u.deathless);
   if (it) {
     heal(undefined, it, it.maxHp, out);
@@ -1612,46 +1698,119 @@ export function endTurn(b: Battle): BattleEvent[] {
 const NIGHT = 0.05;
 /** Rounds of cutting it down and watching it get up. */
 const HOPELESS = 2;
+/** Nobody has their feet under them yet, and you are not going anywhere. There is one thing to do. */
+function wait(b: Battle) {
+  for (const u of heroes(b)) Object.assign(u, { steps: 0, acted: !u.divine });
+}
 /**
- * The worst moment of the last night. You say to all of them what you said once to one of them, and this time you know what you are saying.
- * Everybody gets up. You come out to them, and what is standing at the other end of the yard can bleed now, because there are two of you.
+ * The house is about to fall, and this does not wait for the end of it. Everything that is loose goes into the one thing, and it stands up.
+ * Whoever can still hit it does, and there is not a mark on it. Without that, the first mark would be the answer to nothing.
  */
-function awaken(b: Battle, out: Out): boolean {
+function early(b: Battle, out: Out): number {
+  const waiting = b.waves.flat();
+  const it = [...b.units, ...waiting].find((u) => u.side === 1 && (u.enemy === LAST || u.enemy === "you"))!;
+  const here = alive(b, 1).filter((u) => u !== it);
+  const unmet = waiting.filter((u) => u !== it).length;
+  // What they had already done to it was for nothing, and so was what they had not.
+  const whole = b.units.includes(it) && !it.deathless ? it.hp / it.maxHp : 0;
+  b.into = unmet + here.length;
+  b.waves = [];
+  b.units = b.units.filter((u) => u === it || u.side === 0);
+  if (!b.units.includes(it)) { it.tile = standing(b, COLS - 3, ROWS >> 1); b.units.push(it); }
+  out.push({ k: "into", id: it.id, ids: here.map((u) => u.id), hp: it.maxHp });
+  comeRound(b, out);
+  if (!it.deathless) {
+    for (const p of it.phases) if (p.dmg) it.atk = Math.round(it.atk * (1 + p.dmg / 100));
+    Object.assign(it, { deathless: true, atk: Math.round(it.atk * 1.25) });
+  }
+  Object.assign(it, { st: {}, shield: 0, ward: false, intent: undefined, phases: [] });
+  for (const u of heroes(b)) {
+    const plain = u.kit[0];
+    if (u.hp <= 0 || is(u, "stun") || !MOVES[plain].does.some((e) => e.e === "hit")) continue;
+    if (melee(plain) && dist(u.tile, it.tile) > 1) {
+      const spot = beside(it.tile).filter((k) => free(b, k) && b.tiles[k].k !== "pit")[0];
+      if (spot === undefined) continue;
+      u.tile = spot;
+      out.push({ k: "leap", id: u.id, tile: spot });
+    }
+    out.push({ k: "use", id: u.id, move: plain, at: it.tile, tiles: [it.tile] });
+    hurt(b, u, it, worth(b, u, it, plain, plainPow(plain)).n, "blow", out);
+  }
+  it.enemy = "you";
+  b.despair ??= b.round;
+  heal(undefined, it, it.maxHp, out);
+  out.push({ k: "despair", id: it.id, n: 0 });
+  return 1 + COMES_OUT.each * (unmet + here.reduce((n, u) => n + u.hp / u.maxHp, 0) + whole * 2);
+}
+/**
+ * The worst moment of the last night. You open your own door, and say to all of them what you said once to one of them, and this time you know what you are saying.
+ * Everybody gets up. What is standing at the other end of the yard can bleed now, because there are two of you.
+ */
+function awaken(b: Battle, out: Out, lost = false): boolean {
   const you = b.you;
-  const it = alive(b, 1).find((u) => u.enemy === LAST || u.enemy === "you");
-  if (b.awake || b.blind || b.flame === undefined || !you || !it) return false;
+  if (b.awake || b.blind || b.flame === undefined || !you) return false;
+  const more = lost ? early(b, out) : 1;
+  const it = great(b)!;
   b.awake = b.clock = b.round;
   b.leaving = false;
   delete b.you;
-  you.tile = standing(b, 1, 2);
+  delete b.going;
+  // Nobody has to hold it any more.
+  const door = b.units.find((u) => u.door);
+  b.units = b.units.filter((u) => u !== door);
+  you.tile = door && free(b, door.tile) ? door.tile : standing(b, 0, ROWS >> 1);
+  b.sill = door?.tile ?? you.tile;
   b.units.push(you);
   out.push({ k: "awaken", id: you.id, foe: it.id });
   out.push({ k: "lost", ids: (b.lost ?? []).map((x) => x.id) });
-  const power = Math.min(6, b.flame);
   for (const u of heroes(b)) {
     if (u.hp <= 0) {
       u.tile = free(b, u.tile) ? u.tile : standing(b, 1, 2);
       u.hp = Math.round(u.maxHp * 0.6);
       out.push({ k: "rise", id: u.id, hp: u.hp });
     } else heal(undefined, u, u.maxHp * 0.6, out);
-    Object.assign(u, { st: {}, steps: u.move, acted: false, bones: undefined });
+    Object.assign(u, { st: {}, bones: undefined });
   }
-  Object.assign(you, { divine: true, maxHp: Math.round(you.maxHp * (2.4 + power * 0.12)), atk: Math.round(you.atk * (1.6 + power * 0.08)), move: you.move + 1, kit: GOD_KIT, cds: {}, ward: true });
+  const man = (b.man = { hp: you.maxHp, atk: you.atk, kit: you.kit.slice(0, 2), got: 0 });
+  Object.assign(you, { divine: true, maxHp: Math.round(man.hp * COMES_OUT.hp[0]), atk: Math.round(man.atk * COMES_OUT.atk[0]), move: you.move + 1, kit: ["oneBlow"], cds: {}, used: [], shield: 0, ward: false });
   you.hp = you.maxHp;
-  you.steps = you.move;
   you.mods = { ...you.mods, frenzy: 0, stunResist: 100 };
-  const door = b.units.find((u) => u.door);
-  if (door) {
-    door.hp = Math.max(door.hp, Math.round(door.maxHp * 0.6));
-    out.push({ k: "heal", to: door.id, n: 0, hp: door.hp });
-  }
   // Those who came to watch are only what they were afraid of, and somebody has just turned round.
   const s = enemyScale(it.level);
-  Object.assign(it, { enemy: "you", deathless: undefined, kit: ENEMIES.you.kit, cds: {}, st: {}, shield: 0, intent: undefined, phases: PHASES.you, maxHp: Math.round(ENEMIES.you.hp * s.hp * (1 + power * 0.04)) });
-  it.hp = it.maxHp;
+  const hp = Math.round(ENEMIES.you.hp * s.hp * fed(b.flame) * COMES_OUT.it.hp * more);
+  Object.assign(it, { deathless: undefined, kit: ENEMIES.you.kit, cds: {}, st: {}, shield: 0, phases: PHASES.you, hp, maxHp: hp, atk: Math.round(ENEMIES.you.atk * s.atk * COMES_OUT.it.atk) });
+  b.met = it.atk;
+  b.gains = Math.round(it.atk * COMES_OUT.it.gains);
   out.push({ k: "heal", to: it.id, n: 0, hp: it.hp });
+  wait(b);
   plan(b);
   return true;
+}
+/** One thing a round. And what is at the other end of the yard is not waiting for you either. */
+function giveBack(b: Battle, out: Out) {
+  const you = b.units.find((u) => u.divine && u.hp > 0);
+  const it = great(b);
+  if (!you || !b.man) return;
+  const n = (b.back = (b.back ?? 0) + 1);
+  if (n > 1 && it && it.hp > 0) {
+    it.atk += b.gains!;
+    out.push({ k: "grows", id: it.id, n: b.gains! });
+  }
+  const gift = b.gifts?.[n - 1];
+  if (!gift) return;
+  const { man } = b;
+  const before = man.got;
+  man.got += SHARE[gift.s] / b.gifts!.length;
+  const [low, high] = COMES_OUT.hp;
+  const more = Math.round(man.hp * (high - low) * man.got) - Math.round(man.hp * (high - low) * before);
+  you.maxHp += more;
+  you.hp += more;
+  you.atk = Math.round(man.atk * (COMES_OUT.atk[0] + (COMES_OUT.atk[1] - COMES_OUT.atk[0]) * man.got));
+  const move = giftMove(gift);
+  const gifts = b.gifts!.slice(0, n);
+  const own = gifts.some((g) => g.k === "leg") ? [giftMove(gift), man.kit[1]] : man.kit;
+  you.kit = [...own, ...gifts.filter((g) => g.k !== "leg").map(giftMove), "giveYourself"];
+  out.push({ k: "gift", id: you.id, of: gift.k, s: gift.s, move });
 }
 /** The next lot. */
 function come(b: Battle, out: Out) {
@@ -1678,8 +1837,8 @@ function settle(b: Battle, out: Out) {
   const door = b.units.find((u) => u.door && !u.lantern);
   // Once it is you, it is only you.
   const gone = !!b.awake && !b.units.some((u) => u.divine && u.hp > 0);
-  if (!heroes(b).some((u) => u.hp > 0 && !u.guest) || (door && door.hp <= 0) || gone || b.round - b.clock > 29) {
-    if (awaken(b, out)) return;
+  if (!heroes(b).some((u) => u.hp > 0 && !u.guest) || (door && door.hp <= 0) || b.going || gone || b.round - b.clock > (b.awake ? 99 : 29)) {
+    if (awaken(b, out, true)) return;
     b.over = "loss";
     return void out.push({ k: "over", result: "loss" });
   }
@@ -1720,9 +1879,10 @@ export interface Forecast {
   /** What is waiting for those who come in at the end of it, by who they are. */
   met: Map<number, number>;
 }
+/** A board to try something on. Whatever nobody can know beforehand does not happen on it. */
+export const guess = (b: Battle): Battle => Object.assign(structuredClone(b), { blind: true as const });
 export function forecast(b: Battle): Forecast {
-  const c = structuredClone(b);
-  c.blind = true;
+  const c = guess(b);
   // Some of those who are hit may only have come up in the middle of it. Nobody can be shown what happens to them.
   const here = new Set(b.units.map((u) => u.id));
   const coming = new Set(b.coming?.map((x) => x.u.id));
@@ -1763,8 +1923,7 @@ export function known(after: Battle, now: Battle): Battle {
 export interface Seen { n: number; hp: number; heal: number; broken?: boolean; flank?: boolean; with?: string; ended?: EndId }
 /** The same for one move, before it is made. */
 export function preview(b: Battle, id: number, move: string, to: number): Map<number, Seen> {
-  const c = structuredClone(b);
-  c.blind = true;
+  const c = guess(b);
   const seen = new Map<number, Seen>();
   const on = (x: number) => { if (!seen.has(x)) seen.set(x, { n: 0, hp: unit(b, x).hp, heal: 0 }); return seen.get(x)!; };
   const here = new Set(b.units.map((u) => u.id));

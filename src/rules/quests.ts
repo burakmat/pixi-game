@@ -4,6 +4,8 @@ import { BOSSES, ENEMIES, LAST, LONG_NIGHT, REGIONS, REGION_IDS } from "../conte
 import type { BattleSetup, Left } from "./battle";
 import { goalOf, HOLD, LEADS, type Lead } from "../content/goals";
 import { BEACONS, monthOf, night, NODE, POTION } from "../content/guild";
+import { fed } from "../content/gifts";
+import { giftsOf } from "./gifts";
 import { emberMax } from "./guild";
 import { WORD } from "../content/keeper";
 import { believed, comesOut, companion, household, keeperOf, others, seasoned } from "./keeper";
@@ -14,7 +16,8 @@ import { grown, takeIn, withThem } from "./passed";
 import { chance, int, next, pick, weighted } from "./rng";
 import { third } from "./rooms";
 import { flame, isOpen, mayCall } from "./story";
-import { veterans } from "./company";
+import { OLD, veterans } from "./company";
+import { VETERAN } from "../content/staff";
 import { cameBack } from "./pleas";
 import { gathered } from "./drawn";
 import { ringTeam, sponsorFor, standsBy } from "./outside";
@@ -254,11 +257,11 @@ export const siegeStrength = (g: Game) => {
   return (year > WORN ? WORN + (year - WORN) * 0.3 : year) * (1 - dimmed(g) / 100);
 };
 const WORN = 1.05;
+/** By how much what is in the leg makes the other side stronger on the last night, in every hundred. Told when it is over. */
+export const harder = (g: Game) => Math.round(((fed(1 + flame(g)) * siegeStrength(g)) / (fed(1) * siegeStrength({ ...g, flags: { ...g.flags, flame: 0, byHand: 0 } })) - 1) * 100);
 /** How much of whatever comes the fires hold off, in every hundred, and how much it would be with `level` beside one that has nobody. */
 export const dimmed = (g: Game, level: number = BEACONS.alone) => (glow(g) + level - BEACONS.alone) * BEACONS.weakens * 100;
 
-/** How much more there is of whatever comes on the last night than of its kind anywhere else. */
-const LONG = 1.29;
 
 export const DIFFICULTY = {
   gentle: { tougher: 0.85, death: 18, gold: 1.15 },
@@ -269,7 +272,7 @@ export const DIFFICULTY = {
 /** How many of the dead there is room for along the fence. */
 const GHOSTS = 8;
 /** What the door can take. */
-const DOOR = { raid: 45, siege: 190 };
+const DOOR = { raid: 45, siege: 330 };
 
 /** Whoever stays inside on the last night keeps the fire up: one more ember for every two of them. */
 export const insideEmbers = (g: Game, out: number) => Math.floor(Math.max(0, others(g).filter((a) => !atFire(a)).length - out) / 2);
@@ -345,16 +348,14 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   }
   if (mayCall(g) && field) base.voice = true;
   if (q.kind === "siege") {
-    base.tougher = DIFFICULTY[g.difficulty].tougher * siegeStrength(g) * LONG;
+    base.tougher = DIFFICULTY[g.difficulty].tougher * siegeStrength(g);
     base.noRecall = true;
     base.door = Math.round(DOOR.siege + g.rooms.tower * 20);
     base.guild = { ...g, embers: g.embers + insideEmbers(g, party.length) };
-    // The old party comes out first. It is what they are for. And then whoever saw it from where they went.
-    // If there is nobody left to send, they are the ones in the door.
+    // The old party is there first. It is what they are for. And then whoever saw it from where they went.
     const old = veterans(g);
-    if (!party.length) base.party = old;
     const best = Math.max(1, ...others(g).map(levelOf));
-    base.reserve = [...(party.length ? old : []), ...cameBack(g).map((a) => grown(a, best, "home")), ...others(g).filter((a) => !party.includes(a) && !atFire(a))];
+    base.reserve = [...(old.length ? old : OLD.map((id) => companion(id, VETERAN[1]))), ...cameBack(g).map((a) => grown(a, best, "home")), ...others(g).filter((a) => !party.includes(a) && !atFire(a))];
     // Whoever you lost and never laid to rest comes with it.
     base.hollows = g.hollows.slice(0, 1);
     base.later = [
@@ -364,6 +365,7 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
     // And then there is you, and you are inside.
     base.flame = 1 + flame(g);
     base.you = comesOut(g);
+    base.gifts = giftsOf(g);
     const about = [...g.roster, ...g.hollows, ...base.reserve].map((a) => a.id);
     base.lost = g.fallen.filter((f) => f.cause !== "left" && f.day > 0 && !about.includes(f.who.id)).slice(-GHOSTS).map((f) => f.who);
   }

@@ -147,8 +147,18 @@ export const world = {
   },
   end: {
     winTitle: "Morning", winText: "The longest night is over. Grey light comes in under the shutters.",
-    siegeDoor: "You are still standing. The door is not.", siegeTitle: "There is no morning", siegeText: "They held for as long as anybody could. Then the fire went out, and there was nothing left anywhere to light it from.\n\nNobody is afraid. It is quite dark, and quiet, and everyone is walking the same way.",
+    siegeTitle: "There is no morning", siegeText: "You held, all of you, for as long as anybody could. Then the fire went out, and there was nothing left anywhere to light it from.\n\nNobody is afraid. It is quite dark, and quiet, and everyone is walking the same way.",
     ruinTitle: "The guild broke up", ruinText: "Three nights without wages. They left one at a time, and each of them looked back at the smoke. The last one banked the fire and shut the door. It was cold by evening.",
+    /** After the last night, won or lost: the first time anybody says that the year was being counted. */
+    came: {
+      title: "What came back to you", strength: ["Faint", "Steady", "Full"], of: "{n} of {full}",
+      hills: "From whoever was sitting by a fire on the hills that night.",
+      told: "From the evenings you gave to one of them at a time.",
+      word: "From how often what you said at the gate came true. Each one that did not took more away than a true one gave.",
+      leg: "From what you used of what is in the leg: every \"Get up\", every wish, every ember you took out by hand.",
+      other: "What is in the leg made the other side {n}% stronger as well.",
+      into: "{n} {n|thing|things} still loose, in the yard or on the road, went into it when you came out. It was stronger for every one.",
+    },
     again: "Light another fire", story: "Read the chronicle", stats: "{quests} quests done, {lost} lost, {kills} foes put down, {gold} gold earned.",
   },
 };

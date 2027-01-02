@@ -27,7 +27,7 @@ export const move: Record<string, string> = {
   // What the great ones wind up for
   lieDown: "\"Lie down.\"", oneEach: "One for Everybody", littleMore: "A Little More", endOfDay: "The End of the Day", lastQuestion: "The Last Question", putDown: "He Puts It Down", first: "First", wholeVerse: "The Whole Verse", lookAtMe: "Look at My Face",
   // You, on the last night
-  flameStrike: "The Flame", letThereBe: "Let There Be Light", getUp: "Get Up", giveMeYourFear: "Give Me Your Fear", giveYourself: "Sacrifice",
+  oneBlow: "Strike", flameStrike: "The Flame", letThereBe: "Let There Be Light", getUp: "Get Up", giveMeYourFear: "Give Me Your Fear", giveYourself: "Sacrifice",
 };
 /** Name, and what it means. */
 export const status: Record<string, [string, string]> = {
@@ -79,7 +79,7 @@ export const fightUi = {
   doneTip: "You told them that it has to be done. Nobody turns back.",
   tollTip: "Everyone escapes at once, except one person. You choose who stays behind, and they do not come home.", tollTitle: "Somebody has to stay behind", tollText: "One of them has to hold the road while the others get away. Whoever you choose will not come home.", tollNo: "Nobody. We fight on", mark: "Bring down {name}. The rest will run", dark: "Dark: whoever stands outside the light loses health",
   mend: ["Heal", "Costs one ember. One of yours heals 40% of their health and loses every harmful condition."], again: ["Act again", "Costs one ember. Someone who has already acted this round may act once more."],
-  shade: "False {name}", round: "Round {n}", theirs: "The enemy's turn", hold: "Hold out for {n} more {n|round|rounds}", holdLast: "Last round. Hold out", door: "Do not let the door fall", doorStill: "If the door falls, you still lose", impatient: "The fight has gone on too long: enemies hit 15% harder every round", waves: "{n} more {n|wave|waves} of enemies to come",
+  shade: "False {name}", round: "Round {n}", theirs: "The enemy's turn", hold: "Hold out for {n} more {n|round|rounds}", holdLast: "Last round. Hold out", door: "Do not let the door fall", onlyYou: "Only you matter now. If you fall, it is over", carried: "{n} of this health is what you carry for the others. It cannot be healed.", grown: "{n}% harder since you came out, and growing", light: ["Stun, root and slow do nothing to it. Let There Be Light can stop it, once.", "Stun, root and slow do nothing to it. Nothing stops it any more."], impatient: "The fight has gone on too long: enemies hit 15% harder every round", waves: "{n} more {n|wave|waves} of enemies to come",
   goal: "Goal", goalAll: "Defeat every enemy",
   hp: "{n} of {of} health", onWhom: "Next: {move}. Target: {who}", onGround: "Next: {move}, on the red ground", nothing: "Can do nothing this round", tooFar: "Will not hurt anybody this round", lantern: "Lantern: {n} of 3 wicks burning", lanternOut: "The lantern is out. You cannot use embers here",
   bandage: "{n} of this health is only bandaged: it will be a wound again at home",
@@ -100,9 +100,9 @@ export const fightUi = {
   clean: "Nobody badly hurt so far", stillTurn: "{n} can still act. End?", willFall: "{name} will fall. End?", begin: "Begin",
   you: "You", fresh: "New", walked: "Can still walk", acts: "Can still act", noWalk: "Cannot walk any more this round", noAct: "Cannot act any more this round", wait: "Ready in {n} {n|round|rounds}", guide: "How to play", close2: "Close",
   /** On whoever is about to be hurt: what by, in one or two words. */
-  by: { back: "strikes back", own: "own side", fire: "fire", poison: "poison", thorn: "thorns", trap: "snare", fall: "fall", crash: "crash", dark: "dark", blow: "blow" },
+  by: { back: "strikes back", own: "own side", fire: "fire", poison: "poison", thorn: "thorns", trap: "snare", fall: "fall", crash: "crash", dark: "dark", blow: "blow", carried: "carried" },
   loses: "Takes {n} damage at the end of this round:",
-  because: { back: "{n}: {name} strikes back", foe: "{n}: {name} attacks", own: "{n}: {name}, from its own side, hits it as well", fire: "{n}: fire", poison: "{n}: poison", thorn: "{n}: thorns", trap: "{n}: a snare", fall: "{n}: a fall", crash: "{n}: thrown into something", dark: "{n}: the dark", blow: "{n}: a blow" },
+  because: { back: "{n}: {name} strikes back", foe: "{n}: {name} attacks", own: "{n}: {name}, from its own side, hits it as well", fire: "{n}: fire", poison: "{n}: poison", thorn: "{n}: thorns", trap: "{n}: a snare", fall: "{n}: a fall", crash: "{n}: thrown into something", dark: "{n}: the dark", blow: "{n}: a blow", carried: "{n}: you carry it for one of yours" },
 };
 /** Why something cannot be done. It stands on the tile that was pointed at. */
 export const why: Record<string, string> = {
@@ -111,7 +111,7 @@ export const why: Record<string, string> = {
   tooFar: "Too far: {n} steps away, {name} has {of}", foeFar: "Too far to strike: {n} steps away, {name} has {of}", still: "Out of reach, and {name} cannot walk any more this round", diagonal: "Not from a corner: {name} has to stand right beside it",
   range: "Out of range: {n} tiles away, this reaches {of}", close: "Too close: the target must be at least {of} {of|tile|tiles} away", line: "This only goes in a straight line", sight: "Something is in the way",
   hidden: "It is Hidden and cannot be chosen", needFoe: "This is for an enemy", needFriend: "This is for one of yours", needOther: "This is for somebody else on your side", needSomebody: "Somebody has to be standing there", needEmpty: "This needs an empty tile",
-  whole: "{who} is at full health", fresh: "{who} has not acted yet this round",
+  whole: "{who} is at full health", fresh: "{who} has not acted yet this round", rising: "{name} is still getting to their feet",
 };
 /** What the colours on the board mean, for whoever asks. */
 export const guide = {
@@ -170,6 +170,8 @@ export const ends = {
 };
 /** What a move of theirs has grown into: see content/deep.ts. */
 export const turn: Record<string, [string, string]> = {
+  faint: ["Faint", "Weaker than it could be: this part of the year was thin."],
+  steady: ["Steady", "Fairly strong, but not as strong as it could be."],
   through: ["Through", "It also hits the enemy behind."],
   drive: ["Drive them back", "One step back may mean fire, or a pit."],
   open: ["Leave them open", "A lighter blow, but the next ones bite deeper."],

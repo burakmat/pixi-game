@@ -1,7 +1,8 @@
 import { shoot } from "./shoot";
 
-/** Plays a whole game through the real buttons, to catch anything that only breaks on screen. */
-const dir = process.argv[2] ?? ".";
+/** Plays a whole game through the real buttons, to catch anything that only breaks on screen. `npm run play -- <dir> [WxH]`, `TONGUE=tr` in front of it for the other language. */
+const [dir = ".", size = "1280x720"] = process.argv.slice(2).filter((x) => x !== "--");
+const [width, height] = size.split("x").map(Number);
 const BY_HAND = Number(process.env.HAND ?? 4);
 await shoot(async (page, snap) => {
   await page.click(".title-menu .btn >> nth=-2");
@@ -70,7 +71,12 @@ await shoot(async (page, snap) => {
       if (await has(".fight")) {
         // Nobody can skip the last one, and it goes on for a while.
         if (await page.evaluate(() => (window as any).fight?.b().flame !== undefined)) {
-          if (!seen.has("last-1")) { await once("last-1"); await page.keyboard.press("a"); await page.keyboard.press("f"); }
+          // Through your own house on foot, and then the one thing that is yours to do. The rest they fight out again.
+          if (await has(".hall-over")) { await once("hall"); await page.keyboard.press("Enter"); return page.waitForTimeout(400); }
+          if (await has(".lone .btn")) { await once("rising"); await page.click(".lone .btn"); return page.waitForTimeout(3000); }
+          if (await has(".fight.away, .fight-bottom.lone")) return page.waitForTimeout(400);
+          if (!seen.has("last-1")) { await once("last-1"); await page.keyboard.press("f"); }
+          if (!(await has(".fight-top .btn.on"))) await page.keyboard.press("a");
           await once(`last-${await page.evaluate(() => Math.floor((window as any).fight.b().round / 5) * 5)}`);
           return page.waitForTimeout(1500);
         }
@@ -191,4 +197,4 @@ await shoot(async (page, snap) => {
   }
   await snap("play-stuck");
   console.log("did not finish", day);
-}, dir);
+}, dir, { width, height });

@@ -15,9 +15,17 @@ import { hollowed } from "./tints";
  */
 export { DOLL_H, DOLL_W } from "./rig";
 export { lookOf, pronouns, type Look } from "./look";
-export { enemyFigure } from "./foes";
+export { door, enemyFigure } from "./foes";
 export { gilded, hollowed, shaded } from "./tints";
 export type { Figure } from "./dress";
+
+/** The one that has hung over the fire since the first day. It is not what any of you used to carry, and it is yours. */
+export const overTheFire = { kind: "greatsword", metal: C.tin, trim: R.iron };
+/** You, with that in your hand. */
+export function withSword(a: Parameters<typeof adventurerFigure>[0]): Figure {
+  const l = lookOf(a);
+  return dress(l, { ...outfitOf(l), arms: overTheFire });
+}
 
 /** What somebody has on. The same clothes for the figure and for the portrait. */
 export const outfitOf = (l: Look): Outfit => (l.origin ? KEEPER_DRESS[l.origin](l) : l.who ? (CAST_DRESS[l.who] ?? COMPANY_DRESS[l.who])(l) : stranger(l));

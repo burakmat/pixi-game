@@ -411,20 +411,28 @@ export function enemyFigure(key: string): Figure {
 }
 const still = (p: Px): Figure => ({ body: p, step: p, hand: [36, 48], grip: [0, 0] });
 
-/** Our own front door, seen from the side they come from. */
-function door(): Px {
+/** Our own front door, seen from the side they come from. On the last night it opens: then the wall with the hall behind it is one picture, and what hangs in it another, on its hinge at the left. */
+export function door(part?: "wall" | "leaf"): Px {
   const p = new Px(DOLL_W, DOLL_H);
   const d = new Pen(p, rigOf("human", false), look("#808080"));
   const [stone, plank, iron] = [ramp("#5c5860", 0.35), ramp("#5c3e2c", 0.35), ramp("#5c646c", 0.45)];
-  d.box(ramp("#3c2a22"), 6, 12, 60, 70);
-  for (const x of [6, 60]) for (let i = 0; i < 7; i++) d.box(stone, x - (i % 2), 13 + i * 10, 7 + (i % 2), 9, { round: undefined, depth: 2, grain: 0.15, seed: i + x });
-  d.poly(stone, [[3, 18], [5, 9], [67, 9], [69, 18]], { round: undefined, depth: 2, grain: 0.12 }); for (const x of [18, 31, 41, 54]) d.seam(stone[0], [x, 10], [x, 17]);
-  d.box(R.fire, 13, 19, 46, 63, mark); // The hall behind it, through every crack.
+  if (part !== "leaf") {
+    d.box(ramp("#3c2a22"), 6, 12, 60, 70);
+    for (const x of [6, 60]) for (let i = 0; i < 7; i++) d.box(stone, x - (i % 2), 13 + i * 10, 7 + (i % 2), 9, { round: undefined, depth: 2, grain: 0.15, seed: i + x });
+    d.poly(stone, [[3, 18], [5, 9], [67, 9], [69, 18]], { round: undefined, depth: 2, grain: 0.12 }); for (const x of [18, 31, 41, 54]) d.seam(stone[0], [x, 10], [x, 17]);
+    d.box(R.fire, 13, 19, 46, 63, mark); // The hall behind it, through every crack.
+  }
+  if (part === "wall") {
+    // Nothing of the room can be seen. It is only light in there, whiter towards the middle of it.
+    for (const [x, y, w, h, c] of [[16, 22, 40, 60, "#ffb850"], [20, 27, 32, 55, "#ffd890"], [26, 35, 20, 47, "#fff2d0"]] as [number, number, number, number, string][]) d.box(ramp(c, 0.02), x, y, w, h, flat);
+    return p.outline();
+  }
   for (let i = 0; i < 6; i++) { const m = rect(d.mask(), 13 + i * 8 - (i > 2 ? 1 : 0), 20, i % 2 ? 7 : 6.6, 60); for (let y = 20; y < 80; y++) if (noise(i, y >> 1, 3) > 0.86) m.set(13 + i * 8 - (i > 2 ? 1 : 0), y, 0); d.fill(m, plank, { round: undefined, depth: 1, grain: 0.22, seed: i, rim: false, edge: false }); }
   for (const y of [26, 70]) { d.box(iron, 13, y, 45, 5, flat); for (const x of [17, 27, 37, 47, 55]) d.dots(iron[4], [x, y + 2]).dots(iron[0], [x + 1, y + 3]); }
-  d.poly(ramp("#7c5a3c", 0.4), [[8, 45], [64, 43], [64, 52], [8, 54]], { round: 1, grain: 0.15 }); for (const x of [14, 53]) d.poly(iron, [[x, 40], [x + 5, 40], [x + 5, 57], [x, 57]], { round: 2 });
+  // Somebody has taken the bar off.
+  if (!part) { d.poly(ramp("#7c5a3c", 0.4), [[8, 45], [64, 43], [64, 52], [8, 54]], { round: 1, grain: 0.15 }); for (const x of [14, 53]) d.poly(iron, [[x, 40], [x + 5, 40], [x + 5, 57], [x, 57]], { round: 2 }); }
   d.poly(R.fire, [[33, 32], [39, 32], [39, 37], [33, 37]], flat); d.line(iron, 36, 32, 36, 37, 1); // The grating
   for (const [x, y] of [[21, 60], [22, 61], [23, 63], [24, 64], [44, 34], [43, 35], [42, 37]] as P[]) d.dots(plank[0], [x, y]).dots(R.fire[2], [x, y + 1]);
-  p.shine(36, 82, 26, R.fire[2], 0.5);
+  if (!part) p.shine(36, 82, 26, R.fire[2], 0.5);
   return p.outline();
 }
