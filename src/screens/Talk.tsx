@@ -12,7 +12,7 @@ import { hasClue, isOpen } from "../rules/story";
 import type { Adventurer, Game } from "../rules/types";
 import { goalText } from "./Hud";
 import { story } from "./Hire";
-import { holds, mourned, muses, wordOf } from "./say";
+import { holds, mourned, muses, sitNote, wordOf } from "./say";
 import { Bar, Button, face, first, Icon, Portrait, Tip, useKeys, what } from "./ui";
 
 interface Ask {
@@ -50,7 +50,7 @@ function Person({ g, a }: { g: Game; a: Adventurer }) {
   const asks: Ask[] = [
     { label: t("chat.ask.mood"), go: once("mood", () => any(`chat.mood.${mood(g, a)}`)) },
     {
-      label: t("chat.ask.sit"), shut: !canSit(g, a), note: canSit(g, a) ? `${t("chat.sitTip")}${a.cast && !g.seen.includes(`${a.cast}Confide`) ? ` ${t("chat.sitTell")}` : ""}` : t("chat.sitDone"),
+      label: t("chat.ask.sit"), shut: !canSit(g, a), note: `${sitNote(g, a)}${canSit(g, a) && a.cast && !g.seen.includes(`${a.cast}Confide`) ? ` ${t("chat.sitTell")}` : ""}`,
       go: () => {
         if (!act((x) => sitWith(x, a.id))) return;
         play("heal");

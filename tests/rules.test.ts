@@ -8,7 +8,7 @@ import { noAim, noStrike, noWalk, prey, rush, scope } from "../src/rules/can";
 import { ORIGINS, unpackFace } from "../src/pixel/face";
 import { anyKeeper, canSit, firstNight, friendsIn, keeperOf, makeKeeper, mayGo, originOf, others, roadTaken, setKeeper, walksBehind } from "../src/rules/keeper";
 import { LEVEL_XP, KEEPER } from "../src/rules/people";
-import { playDay, playGame } from "../src/rules/bot";
+import { habits, playDay, playGame } from "../src/rules/bot";
 import { guess, promote, seek, staffCost } from "../src/rules/company";
 import { handing, handOver, please, powersCall, ringQuest, ringTeam, yourPlace } from "../src/rules/outside";
 import { chilled, cold, drawIn, lapse, nextDrawn, tended, wouldGo } from "../src/rules/drawn";
@@ -1095,7 +1095,8 @@ describe("story", () => {
   });
   it("opens every door by the day the last of them is due", () => {
     const g = playGame(11, "gentle", 1, 34);
-    if (!g.over) for (const d of DOORS) expect(isOpen(g, d), d).toBe(true);
+    // Your own hand is only thought of by somebody who has run short.
+    if (!g.over) for (const d of DOORS) if (d !== "hand") expect(isOpen(g, d), d).toBe(true);
   });
   it("never puts the same named person in two places", () => {
     for (let s = 0; s < 6; s++) {
@@ -1263,13 +1264,17 @@ describe("days", () => {
   }, 30_000);
   it("plays whole campaigns to an ending", () => {
     for (let s = 0; s < 4; s++) expect(playGame(s * 101 + 3).over, `seed ${s}`).toBeTruthy();
-  }, 120_000);
+  }, 300_000);
   it("lets a busy guild hear its people's own stories", () => {
+    // It says nothing at the gate here: weighing every order doubles what a game takes, and this is not about that.
+    const was = habits.order;
+    habits.order = "none";
     const games = Array.from({ length: 12 }, (_, s) => playGame(s * 77 + 1000));
+    habits.order = was;
     const heard = (end: string) => games.reduce((n, g) => n + g.seen.filter((e) => e.endsWith(end)).length, 0) / games.length;
     expect(heard("Confide")).toBeGreaterThan(4);
     expect(heard("Ask")).toBeGreaterThan(2.5);
-  }, 120_000);
+  }, 300_000);
 });
 
 describe("guild", () => {

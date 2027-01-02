@@ -16,6 +16,7 @@ import { undecided } from "../rules/kit";
 import { levelOf } from "../rules/people";
 import { dimmed } from "../rules/quests";
 import { isOpen } from "../rules/story";
+import { ASKED } from "../rules/work";
 import { askCost, asks, bonusFor, checkDc, checker, checkOdds, choiceOpen, opener, resolveEvent, type Change, type EventResult } from "../rules/events";
 import type { Adventurer, Game, Item, Outcome as OutcomeOf, Pending } from "../rules/types";
 import { COMPANY, type CompanyId } from "../content/company";
@@ -24,7 +25,7 @@ import { calm } from "../scenes/stage";
 import { questName } from "./Board";
 import { BannerCloth, Bar, Button, face, first, Foe, Icon, ItemDoes, ItemIcon, itemName, ItemText, Portrait, Tip, useKeys } from "./ui";
 import { PLEAS, pleaOf, type PleaId } from "../content/pleas";
-import { becameOf, echoes, modLines, moveName } from "./say";
+import { becameOf, echoes, ledText, modLines, moveName } from "./say";
 import { KITS, moreOf } from "../content/moves";
 
 /** Whoever is always in the story, whatever it is about. The hand is held out by the one who would hold it out first. */
@@ -63,7 +64,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
   const names = { hero: first(hero?.name ?? ""), other: first(other?.name ?? "") };
   const who = pronouns(hero);
   // A scene that never names them is not about them, so it does not show their face. Their own stories say the name outright.
-  const named = id === "emptyPlace" || /(Confide|Ask|End)$/.test(id) || /\{hero['}]/.test(JSON.stringify(words)) || !!r?.roll || (!!r && asks(EVENTS[id].choices[r.choice]));
+  const named = id === "emptyPlace" || ASKED.includes(id) || /(Confide|Ask|End)$/.test(id) || /\{hero['}]/.test(JSON.stringify(words)) || !!r?.roll || (!!r && asks(EVENTS[id].choices[r.choice]));
   const say = (text: string) => fill(text, { ...told(g), ...names, who: names.hero, their: who.their, them: who.them, rival: rival ? t(`outside.rival.${rival}.0`) : "" });
   const [rolled, setRolled] = useState(!r?.roll);
   const delve = p?.t === "delve" ? p : g.pending[0]?.t === "delve" ? (g.pending[0] as DelveP) : undefined;
@@ -97,6 +98,8 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
     // Whoever has a morning of their own to come is told then.
     (id === "emptyPlace" || (id === "firstGrave" && !hero?.cast)) && hero && becameOf(g, hero, false),
     id === "emptyPlace" && other && say(words.text),
+    // The question is theirs, if they have one of their own.
+    ASKED.includes(id) && say((hero?.cast && (raw(`cast.${hero.cast}.knew`) as string)) || (raw("story.knew") as string)),
     id === "lastEvening" && g.flags.knewHer && t(`story.two.evening.${g.flags.knewHer > 0 ? "knew" : "wrong"}`),
     id === "lastEvening" && (g.flags.ate || g.flags.leftIt) && t(`story.supper.${g.flags.ate ? "ate" : "leftIt"}`),
     // The longer the scene, the fewer: the last answer has to stay on the page.
@@ -110,7 +113,7 @@ function Story({ g, p, r }: { g: Game; p?: EventP | DelveP; r?: EventResult }) {
           {faces.map((k) => <figure key={k}><Portrait a={COMPANY[k]} size={faces.length > 1 ? 6 : 8} /><figcaption>{COMPANY[k].name}</figcaption></figure>)}
           {id === "oneTable" && <div className="pair">{(["kirel", "braneth", "mavren"] as const).map((k) => <Portrait key={k} a={COMPANY[k]} size={2.65} />)}</div>}
           {hero && named && (!speaker || speaker === "lucan" || EVENTS[id].hero) && <figure><Portrait a={face(hero)} turned={g.hollows.some((h) => h.id === hero.id)} size={8} /><figcaption>{first(hero.name)}</figcaption></figure>}
-          {other && EVENTS[id].two && <figure><Portrait a={face(other)} size={8} /><figcaption>{first(other.name)}</figcaption></figure>}
+          {other && EVENTS[id].two && <figure><Portrait a={face(other)} turned={g.hollows.some((h) => h.id === other.id)} size={8} /><figcaption>{first(other.name)}</figcaption></figure>}
           {!(hero && named) && !speaker && <Icon kind={EVENTS[id].icon ?? (delve ? "delve" : "ember")} size={7} />}
         </div>
         <div className="telling">
@@ -220,7 +223,7 @@ export function Changes({ list }: { list: Change[] }) {
         const p = { who, n: Math.abs(c.n ?? 0), region: c.k === "threat" || c.k === "quiet" ? t(`region.${c.id}`) : "", trait: c.k === "trait" ? t(`trait.${c.id}`) : "", item: c.item ? itemName(c.item) : "", banner: c.k === "banner" ? t(`banner.${c.id}`) : "", power: c.k === "favor" ? t(`outside.power.${c.id}.0`) : "", stat: c.k === "stat" ? low(t(`stat.${c.id}`)) : "", thing: c.k === "lost" ? t(`item.${c.id}`) : c.k === "promise" ? t(`vow.${c.id}.0`) : c.k === "mood" ? t(`mood.${c.id}.0`) : "" };
         const signed = ["gold", "pot", "embers", "rep", "days", "threat", "loyalty", "corruption", "xp", "favor", "stat"].includes(c.k) && c.n;
         const up = (c.n ?? 1) > 0;
-        const tone = c.k === "left" || c.k === "turned" || c.k === "poached" || c.k === "died" || c.k === "lost" || (c.k === "mood" && c.id !== "pride") ? "bad" : c.n === undefined || c.k === "bond" ? "good" : up !== bad.has(c.k) ? "good" : "bad";
+        const tone = c.k === "left" || c.k === "turned" || c.k === "poached" || c.k === "died" || c.k === "lost" || c.k === "abed" || c.k === "refuses" || c.k === "unheard" || (c.k === "mood" && c.id !== "pride") ? "bad" : c.n === undefined || c.k === "bond" ? "good" : up !== bad.has(c.k) ? "good" : "bad";
         if (c.k === "flame" || c.k === "lightened" || c.k === "raised" || c.k === "quiet") return <li key={i} className="flame">{t(`change.${c.k}`, p)}</li>;
         return <li key={i} className={tone}>{signed ? `${up ? "+" : "−"}${Math.abs(c.n!)} ` : ""}{t(`change.${healed ? "heal" : c.k}`, p)}{c.item && <Tip content={<ItemText i={c.item} />}><span tabIndex={0}><ItemIcon i={c.item} size={2} /></span></Tip>}</li>;
       })}
@@ -311,7 +314,8 @@ function Omen({ boss }: { boss: string }) {
 }
 
 /** How it went under whoever carried the lantern. */
-export const ledText = (o: OutcomeOf) => (o.led ? t(`led.${o.led.way}.${o.led.way === "alone" ? (o.led.found ? "found" : "quiet") : o.win ? "win" : "loss"}`, { name: first(o.led.name) }) : "");
+/** Whether what you said at the gate was so. */
+export const wordText = (o: OutcomeOf) => (o.word ? t(`outcome.word.${o.word.k}.${o.word.kept ? 0 : o.word.kept === false ? 1 : 2}`) : "");
 function Outcome({ g }: { g: Game }) {
   const p = g.pending[0];
   if (p?.t !== "outcome") return null;
@@ -333,6 +337,7 @@ function Outcome({ g }: { g: Game }) {
         {o.win && (o.kind === "hunt" || o.kind === "delve") && <p className="prose">{t(`jobs.${o.kind === "delve" ? "delve" : o.region}.${o.title}.1`)}</p>}
         {o.win && o.kind === "hill" && <p className="prose">{t(`hills.${o.region}.${o.title}.2`)}</p>}
         {o.led && <p className="prose">{ledText(o)}</p>}
+        {o.word && <p className={o.word.kept === false ? "warn" : "prose"}>{wordText(o)}</p>}
         {o.asks && <p className="prose">{t("passed.asks", { who: first(o.asks) })}</p>}
         {!!o.fee && <p className="warn">{t("outcome.fee", { n: o.fee })}</p>}
         {o.out && <p className="warn">{t("outcome.out")}</p>}

@@ -99,6 +99,8 @@ export interface Adventurer {
   idle?: number;
   /** You sat up with them. The first thing that comes at them does not get there. */
   sat?: true;
+  /** You went through this one with them. Only as they are in the fight: see setupFor. */
+  through?: true;
   /** The last evening you sat with them. */
   evening?: number;
   joined: number;
@@ -106,6 +108,8 @@ export interface Adventurer {
   kills: number;
   /** Whoever they walk beside, and it is only ever the one. */
   beside?: string;
+  /** They asked whether you had known, and you said yes. They do not go out on "It has to be done" again. */
+  refuses?: true;
   /** What they asked of you, and whether you gave it. */
   word?: { k: PleaId; yes: boolean; day: number };
 }
@@ -125,6 +129,8 @@ export interface Region {
   lost: boolean;
 }
 
+/** What you told them at the gate: that they are to come home, or that it has to be done. */
+export type Order = "home" | "done";
 export type QuestKind = "hunt" | "delve" | "boss" | "hollow" | "reclaim" | "siege" | "raid" | "tale" | "tourney" | "owed" | "hill";
 export interface Quest {
   id: string;
@@ -160,6 +166,10 @@ export interface Quest {
   owed?: Debt;
   /** Who carries the lantern. */
   lead?: string;
+  /** What you told them at the gate, if you told them anything. */
+  order?: Order;
+  /** You went through it with them, the evening before. */
+  through?: true;
   /** Aeris has asked to come. */
   guest?: true;
   /** It was going to be news, and then it was not. You come in where it goes wrong. */
@@ -217,6 +227,8 @@ export interface Outcome {
   asks?: string;
   banner?: string;
   trophy?: TrophyId;
+  /** What you had told them, and whether it was so. Turning round at once is neither. */
+  word?: { k: Order; kept?: boolean };
   /** Who went in front, and whether they came back with something. */
   led?: { name: string; way: Way; found?: true };
   people: { id: string; name: string; dealt: number; healed: number; wounds: number; died: boolean; down: boolean; levels: number; corruption: number; /** Held the road for the rest. */ stayed?: true }[];
@@ -339,6 +351,8 @@ export interface Game {
   /** On Braneth's shelf. */
   potions?: number;
   debt?: Debt;
+  /** Those who died on your word, and nobody has asked you about them yet. */
+  unasked?: { who: string; day: number }[];
   /** They have nobody to go to yet. */
   drawn?: string[];
   pending: Pending[];

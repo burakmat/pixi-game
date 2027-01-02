@@ -1,16 +1,17 @@
 import { Fragment, useState, type ReactNode } from "react";
 import { play } from "../audio/audio";
-import { ROOM_IDS } from "../content/world";
+import { LONG_NIGHT, ROOM_IDS } from "../content/world";
 import { act, set, useStore } from "../game/store";
 import { raw, t } from "../locale";
 import { COMPANY } from "../content/company";
 import { FIRST_RATE, RANKS, STAFF_IDS } from "../content/staff";
 import { crowded, promote, rankOf, staffCost } from "../rules/company";
 import { turn, turnCost } from "../rules/rooms";
-import { bannerSlots, build, buy, canTemper, hang, roomCost, shopPrice, temper, temperCost } from "../rules/guild";
+import { bannerSlots, build, buy, canTemper, emberMax, hang, roomCost, shopPrice, temper, temperCost } from "../rules/guild";
 import { BRANCH_IDS, REP_LEVELS, TREE, TROPHY, type TrophyId } from "../content/guild";
 import { grow, guildLevel, has, nextNodes, treePoints, trophies } from "../rules/lodge";
 import { others } from "../rules/keeper";
+import { handIn, mayHandIn } from "../rules/work";
 import { isOpen } from "../rules/story";
 import { SLOTS, type Game, type Item, type RoomId } from "../rules/types";
 import { BannerCloth, BannerText, Button, face, first, Icon, ItemDoes, ItemIcon, itemName, ItemText, Panel, Pay, Lines, modLines, Portrait, Tip, useKeys } from "./ui";
@@ -42,6 +43,7 @@ function Rooms({ g }: { g: Game }) {
   const [asked, ask] = useState<RoomId>();
   return (
     <ul className="rooms">
+      {isOpen(g, "hand") && g.day < LONG_NIGHT - 1 && <Hand g={g} />}
       {ROOM_IDS.filter((r) => isOpen(g, `room-${r}`)).map((r) => {
         const [name, steps] = raw(`room.${r}`) as [string, string[]];
         const level = g.rooms[r];
@@ -79,6 +81,21 @@ function Rooms({ g }: { g: Game }) {
         );
       })}
     </ul>
+  );
+}
+
+/** The one thing in the house that is paid for with you. */
+function Hand({ g }: { g: Game }) {
+  const why = mayHandIn(g) ? undefined : g.flags.abed === g.day ? "abed" : g.embers >= emberMax(g) ? "full" : "spent";
+  return (
+    <li className="vellum by-hand">
+      <Icon kind="ember" size={3.2} />
+      <div>
+        <h3>{t("ui.hand.title")}</h3>
+        <p>{t("ui.hand.does")}</p>
+      </div>
+      <span className="pay"><span className="stock" role="img" aria-label={`${t("ui.embers")}: ${g.embers}`}>{Array.from({ length: emberMax(g) }, (_, i) => <Icon key={i} kind={i < g.embers ? "ember" : "emberOut"} size={1.2} />)}</span><Button look="ember" sound={null} disabled={!!why} onClick={() => act((x) => handIn(x)) && play("ignite")}>{t("ui.hand.go")}</Button>{why && <small className="lack">{t(`ui.hand.${why}`)}</small>}</span>
+    </li>
   );
 }
 

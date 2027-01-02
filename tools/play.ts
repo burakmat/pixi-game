@@ -17,6 +17,7 @@ await shoot(async (page, snap) => {
   let lost = 0;
   let stays = 0;
   let idle = 0;
+  let told = 0;
   const purse = async () => page.evaluate(() => { const g = (window as any).hearth.getState().game; return { gold: g.gold as number, people: (g.roster.length - 1) as number }; });
   /** Points, skills, gear and rooms, the way anybody would after a good night. */
   const grow = async () => {
@@ -127,11 +128,15 @@ await shoot(async (page, snap) => {
           await page.keyboard.press("h"); await page.waitForSelector(".hire");
           return page.locator(".person .btn:not([disabled])").first().click();
         }
-        if (!(await has(".panel"))) await page.keyboard.press("q");
+        // For a moment after the night no key does anything.
+        for (let n = 0; n < 6 && !(await has(".panel")); n++) { await page.keyboard.press("q"); await page.waitForTimeout(300); }
         await page.waitForSelector(".board");
         for (let n = 0; n < (await page.locator(".quest-list:not(.out) button").count()) || (await has(".detail")); n++) {
           if (!(await has(".detail"))) await page.locator(".quest-list:not(.out) button").nth(n).click();
           if (await has(".hint .link")) await page.click(".hint .link");
+          // What is said at the gate, one after the other, and every third time the evening with them.
+          if (await has(".gate button:not([disabled])")) { const k = told++ % 3; const say = page.locator(".gate button").nth(k); if (await say.isEnabled()) { await say.click(); await once(`gate-${k}`); } }
+          if (told % 3 === 1 && (await has(".evening:not([disabled])"))) { await page.click(".evening"); await once("through"); }
           const danger = (await has(".danger")) ? await page.locator(".danger").getAttribute("class") : "";
           const siege = !(await has(".back-to"));
           const go = page.locator(".send > .btn");
@@ -144,6 +149,12 @@ await shoot(async (page, snap) => {
         const hire = page.locator(".person .btn:not([disabled])").first();
         if ((await hire.count()) && (await purse()).people < 7 && (await purse()).gold > 350) await hire.click();
         await page.keyboard.press("Escape");
+        // His own hand, when there is room for what it takes out.
+        if ((await has(".spot-fire:not(.kindle)")) && parseInt(day.replace(/\D/g, "")) % 7 === 0) {
+          await page.keyboard.press("r"); await page.waitForSelector(".tabs");
+          if (await has(".by-hand .btn:not([disabled])")) { await page.click(".by-hand .btn"); await once("by-hand"); }
+          await page.keyboard.press("Escape");
+        }
         return grow();
       }
       // An evening with whoever is nearest.

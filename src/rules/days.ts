@@ -10,8 +10,9 @@ import { castEvent, delveRoom, partyOf, rollEvent, worstRegion } from "./events"
 import { canWear, emberMax, hollowsStir, log, refreshShop, robbed, turnHollow } from "./guild";
 import { LANTERN } from "../content/lantern";
 import { carrier, wayOf } from "./lantern";
-import { anyKeeper, mayGo, others, roadTaken, setKeeper, sit, walksBehind, type KeeperChoice } from "./keeper";
-import { PAST } from "../content/keeper";
+import { anyKeeper, eveningLeft, mayGo, others, roadTaken, setKeeper, sit, spendEvening, walksBehind, type KeeperChoice } from "./keeper";
+import { owe, theyAsk } from "./work";
+import { LYING, PAST, WORD } from "../content/keeper";
 import { ITEMS, NAMED, WORK } from "../content/items";
 import { FAVOR, newFavor, newRivals, POWER_IDS, POWERS } from "../content/powers";
 import { HEALER, SCOUT, TAPROOM, TEACHER } from "../content/staff";
@@ -19,7 +20,7 @@ import { here, rankOf, seeking, sheIsOut } from "./company";
 import { isCold, please, powersCall, ringQuest, ringToday, rivalsWork, standsBy } from "./outside";
 import { chilled, drawIn, freezes, lapse, tended } from "./drawn";
 import { addBond, bondOf, BOND_FRIEND, BOND_SWORN, giveXp, levelOf, makeAdventurer, maxHp, newcomer, ownMods, paired, partyMods, taint, wageOf, warm } from "./people";
-import { bossQuest, boxOf, owedQuest, canSend, DIFFICULTY, HEAVY, makeItem, newBanner, openRegions, paidKey, partyLimit, reclaimQuest, refillBoard, SCARCE, setupFor, siegeQuest, titleKey } from "./quests";
+import { bossQuest, boxOf, owedQuest, canSend, DIFFICULTY, HEAVY, makeItem, newBanner, openRegions, paidKey, partyLimit, reclaimQuest, refillBoard, SCARCE, setupFor, shut, siegeQuest, titleKey, tolls } from "./quests";
 import { FAME_PAY, monthOf, NODE, POTION, TROPHY, type TrophyId } from "../content/guild";
 import { agentBack, atFire, bright, DOWN, drill, has, kindle, mount, trophies } from "./lodge";
 import { settle, watched } from "./promises";
@@ -27,7 +28,7 @@ import { known, seenOf, type Seen } from "./deeds";
 import { chance, int, next, pick, shuffle } from "./rng";
 import { third } from "./rooms";
 import { calledUp, hands, HANDS, isOpen, isRaised, tellStory } from "./story";
-import { CLASSES, type Adventurer, type DayReport, type Difficulty, type Game, type Item, type Legacy, type Outcome, type Pending, type Quest, type RegionId, type RoomId } from "./types";
+import { CLASSES, type Adventurer, type DayReport, type Difficulty, type Game, type Item, type Legacy, type Order, type Outcome, type Pending, type Quest, type RegionId, type RoomId } from "./types";
 
 export const UNPAID_LIMIT = 3;
 /** What the house teaches on top of what the road does. Whoever comes home to you is asked how it went, and told how it might have. */
@@ -75,12 +76,17 @@ function refreshCandidates(g: Game) {
 /** Nobody by a fire on a hill asks to be paid. There is nothing up there to spend it on. */
 export const payroll = (g: Game) => Math.round(others(g).reduce((sum, a) => sum + (atFire(a) ? 0 : wageOf(a)), 0) * (g.flags["origin:sellsword"] ? 1 - PAST.sellsword.wages / 100 : 1) * (has(g, "table") ? 1 - NODE.table / 100 : 1) * (1 + FAME_PAY * Math.max(0, monthOf(g.day) - 4)));
 
-export function send(g: Game, questId: string, party: string[], own = false, lead?: string): boolean {
+/** `say` is what it costs you: a word at the gate, and the evening before it. */
+export function send(g: Game, questId: string, party: string[], own = false, lead?: string, say: { order?: Order; through?: boolean } = {}): boolean {
   const q = g.board.find((x) => x.id === questId);
   const people = party.map((id) => g.roster.find((a) => a.id === id));
   // On the last night it can be begun with nobody, if nobody is what there is.
   const crew = party.length || (q?.kind === "siege" && !others(g).some((a) => mayGo(a, q)));
   if (!q || !isOpen(g, "board") || !crew || party.length > partyLimit(g, q) || !canSend(g, q) || roadTaken(g, q) || people.some((a) => !a || !mayGo(a, q)) || (q.hero && !party.includes(q.hero))) return false;
+  const going = people as Adventurer[];
+  if ((say.order && !mayTell(g, q, going, say.order)) || (say.through && !mayGoThrough(g, q, going, own))) return false;
+  if (say.order) q.order = say.order;
+  if (say.through && spendEvening(g)) q.through = true;
   g.board = g.board.filter((x) => x !== q);
   q.party = [...party];
   q.own = own;
@@ -237,6 +243,7 @@ export function endDay(g: Game): boolean {
     if (dead || event !== "firstGrave") g.pending.push({ t: "event", event, hero: dead });
   }
   if (!big) emptyPlace(g);
+  if (!full) theyAsk(g, tale.length);
   g.pending.push(...tale);
   if (g.day > 2 && !full && !g.pending.length && chance(g, 42)) house(g);
 
@@ -382,7 +389,8 @@ function overnight(g: Game, a: Adventurer, report: DayReport) {
   }
   a.rested = !a.wounds && a.questId === undefined ? HEALER.rested[rankOf(g, "braneth")] || undefined : undefined;
   if (a.wounds > 0) {
-    a.wounds = Math.max(0, a.wounds - Math.ceil(maxHp(a) * mending(g)));
+    // You sat up with them. Somebody who is not alone with it mends twice.
+    a.wounds = Math.max(0, a.wounds - Math.ceil(maxHp(a) * mending(g)) * (a.evening === g.day - 1 ? 2 : 1));
     if (!a.wounds) report.healed.push(a.name);
   }
   // The three in the yard get most of it. The rest watch.
@@ -445,11 +453,21 @@ const TAUGHT = 4;
 /** They do not spend what is yours. */
 const alone = (g: Game, q: Quest, party: Adventurer[]) => { const s = setupFor(g, q, party); return { ...s, lantern: undefined, left: undefined, guild: { ...s.guild, embers: 0, potions: 0 } }; };
 /** Would they manage this without you, every time? The quest sheet says so, and whether they would all be back, and then nobody has to watch it. */
-export const plain = (g: Game, q: Quest, party: Adventurer[]) => (q.kind === "hunt" || q.kind === "hill") && !q.guest && g.totals.quests + g.totals.lost >= TAUGHT && !!g.flags[`been:${q.region}`] ? certain(alone(g, q, party), 8) : undefined;
+export const plain = (g: Game, q: Quest, party: Adventurer[]) => {
+  const sure = (q.kind === "hunt" || q.kind === "hill") && !q.guest && g.totals.quests + g.totals.lost >= TAUGHT && !!g.flags[`been:${q.region}`] ? certain(alone(g, q, party), 8) : undefined;
+  // Told to come home from a job that is won, they do, whoever goes down in it.
+  return sure && q.order === "home" ? "home" : sure;
+};
+/** Whether there is anything to tell them at the gate: from the third month on, where not all of them may come home, whatever is said. A great one is always that. */
+export const mayOrder = (g: Game, q: Quest, party: Adventurer[]) => isOpen(g, "gate") && tolls(g, q) && party.length > 0 && (!!q.boss || certain(alone(g, { ...q, order: undefined }, party), 8) !== "home");
+/** Whoever has asked whether you knew, and been told, does not go out on that word again. */
+export const mayTell = (g: Game, q: Quest, party: Adventurer[], order: Order, told = mayOrder(g, q, party)) => told && !(order === "done" && party.some((a) => a.refuses));
+/** An evening with all of them, over the thing itself. Nobody goes through what will be news at breakfast. */
+export const mayGoThrough = (g: Game, q: Quest, party: Adventurer[], own = false, sure: ReturnType<typeof plain> | false = plain(g, q, party)) => isOpen(g, "through") && eveningLeft(g) && !["siege", "raid", "delve"].includes(q.kind) && party.length > 0 && (own || !sure);
 /** A plain job comes home as news. If somebody would not have come home from it, you get there while there is still something to be done. */
 function settled(g: Game, q: Quest): boolean {
   const party = partyOf(g, q);
-  const known = !q.own && plain(g, q, party);
+  const known = !q.own && !q.through && plain(g, q, party);
   g.flags[`been:${q.region}`] = 1;
   if (!known) return false;
   let b = finish(startBattle(alone(g, q, party)));
@@ -502,6 +520,8 @@ interface Result {
   called?: string;
   /** Held the road, so that the rest could get away. */
   stays?: string;
+  /** How long they were at it. */
+  rounds?: number;
   /** She got up. They all saw it. */
   rose?: number;
   /** The lantern went out. And there was an ember at home to go with it. */
@@ -542,7 +562,7 @@ export function finishBattle(g: Game, questId: string, b: Battle): boolean {
   if (what === "ember") g.embers = Math.min(emberMax(g), g.embers + 1);
   const left = what && { what, n: what === "chest" ? boxOf(q) : 1 };
   conclude(g, q, {
-    win, left, fee: b.fee, given: !!b.given, called: b.called, stays: b.stays, rose: b.rose, out: b.out && had > 0 ? b.out : undefined, dim: b.out, recalled: b.over === "recalled", gold, xp: win ? q.xp : Math.round(q.xp * 0.3), items, offer,
+    win, left, fee: b.fee, given: !!b.given, called: b.called, stays: b.stays, rounds: b.round, rose: b.rose, out: b.out && had > 0 ? b.out : undefined, dim: b.out, recalled: b.over === "recalled", gold, xp: win ? q.xp : Math.round(q.xp * 0.3), items, offer,
     people: party.map((a) => {
       const u = b.units.find((x) => x.who === a.id && x.side === 0)!;
       return { a, hp: Math.max(0, u.hp / u.maxHp), soft: bandage(u) / u.maxHp, seen: seenOf(b, a.id), dealt: Math.round(u.dealt), healed: Math.round(u.healed), kills: u.kills, down: u.hp <= 0 && (b.over === "loss" || u.bones === undefined), by: u.by && b.units.some((x) => x.enemy === u.by && x.hp > 0 && !x.boss) ? u.by : undefined };
@@ -579,8 +599,8 @@ function conclude(g: Game, q: Quest, r: Result) {
   }
   // Nobody down and hardly a scratch is worth a good deal. Everybody down is talked about for as long.
   const fought = q.kind !== "delve" && q.kind !== "siege";
-  const grade: Outcome["grade"] = !fought ? undefined : r.win ? (!r.dim && r.people.every((p) => !p.down) && r.people.reduce((n, p) => n + p.hp, 0) / r.people.length >= FINE ? "great" : undefined) : r.people.every((p) => p.down) ? "ruin" : undefined;
-  const rep = Math.round((r.win ? q.rep * (grade === "great" ? 1.4 : 1) : grade === "ruin" ? -q.rep / 2 : 0) * (r.win && has(g, "crest") ? 1 + NODE.crest / 100 : 1));
+  const grade: Outcome["grade"] = !fought ? undefined : r.win ? (!r.dim && q.order !== "home" && r.people.every((p) => !p.down) && r.people.reduce((n, p) => n + p.hp, 0) / r.people.length >= FINE ? "great" : undefined) : r.people.every((p) => p.down) ? "ruin" : undefined;
+  const rep = Math.round((r.win ? q.rep * (grade === "great" ? 1.4 : 1) * (q.order === "done" ? WORD.rep : 1) : grade === "ruin" ? -q.rep / 2 : 0) * (r.win && has(g, "crest") ? 1 + NODE.crest / 100 : 1));
   if (grade === "great") {
     r.gold = Math.round(r.gold * 1.15);
     if (!r.offer && !r.items.length && chance(g, g.day > SCARCE ? 15 : 30)) r.items.push(makeItem(g, g.day > SCARCE ? "uncommon" : "common"));
@@ -619,9 +639,9 @@ function conclude(g: Game, q: Quest, r: Result) {
     g.totals.kills += p.kills;
     const max = maxHp(a);
     const stayed = r.stays === a.id;
-    let died = stayed || (p.down && q.kind !== "siege" && !first && !ring && chance(g, DIFFICULTY[g.difficulty].death * (r.win ? 0.3 : 1) * (1 - HEALER.saves[rankOf(g, "braneth")])));
+    let died = stayed || (p.down && q.kind !== "siege" && !first && !ring && chance(g, DIFFICULTY[g.difficulty].death * (r.win ? LYING[q.order ?? "nothing"] : 1) * (1 - HEALER.saves[rankOf(g, "braneth")])));
     // Whoever brings them home has two arms, and gets one of them there.
-    if (died && !stayed && way === "home" && !saved) {
+    if (died && !stayed && way === "home" && !saved && q.order !== "done") {
       saved = true;
       died = false;
     }
@@ -656,6 +676,16 @@ function conclude(g: Game, q: Quest, r: Result) {
     }
   }
   if (fought && !ring && !first) { const mark = known(g, r.people.filter((p) => !dead.includes(p.a)), r.win); if (mark) out.mark = mark; for (const { a } of r.people) a.wounds = Math.min(a.wounds, maxHp(a) - 1); }
+  if (q.order) {
+    // Turning round as soon as it could be seen is nobody's word kept, and nobody's broken.
+    const kept = q.order === "done" ? r.win : dead.length ? false : !r.recalled || r.people.some((p) => p.down) || (r.rounds ?? 0) >= WORD.held || undefined;
+    out.word = { k: q.order, ...(kept !== undefined && { kept }) };
+    if (kept !== undefined) g.flags.word = (g.flags.word ?? 0) + (!kept ? -WORD.untrue : q.through ? 2 : 1);
+    if (q.order === "done" && dead.length) owe(g, dead);
+  }
+  // Whoever was to bring them home, and did not come home themselves, brought nobody.
+  if (way === "home" && dead.includes(lead!)) delete out.led;
+  const fled = q.order === "home" && r.recalled;
   for (const a of dead) mourn(g, a, q, r.stays === a.id ? 99 : foul);
   // Whatever did it took what was in their hand. In a few nights somebody will have seen it.
   const by = r.win || ["raid", "siege", "tourney"].includes(q.kind) || g.debt || g.board.some((x) => x.owed) ? undefined : r.people.find((p) => p.by && p.by !== q.owed?.enemy && g.fallen.some((f) => f.who.id === p.a.id && f.cause === "battle"));
@@ -688,8 +718,9 @@ function conclude(g: Game, q: Quest, r: Result) {
     }
   } else if (q.kind !== "delve") {
     g.totals.lost++;
-    region.threat = Math.min(99, region.threat + 6);
-    if (q.kind === "boss" || q.kind === "reclaim" || q.kind === "owed" || (q.kind === "tale" && g.roster.some((a) => a.id === q.hero))) g.board.unshift({ ...q, party: [], started: undefined, arrives: undefined, roadDone: false, seed: q.seed + 1 });
+    region.threat = Math.min(99, region.threat + LOST * (fled ? WORD.worse : 1));
+    if (fled) shut(g, q);
+    if (q.kind === "boss" || q.kind === "reclaim" || q.kind === "owed" || (q.kind === "tale" && g.roster.some((a) => a.id === q.hero))) g.board.unshift({ ...q, party: [], started: undefined, arrives: undefined, roadDone: false, order: undefined, through: undefined, expires: q.expires + (fled ? WORD.shut : 0), seed: q.seed + 1 });
   }
   if (q.kind === "hunt" || q.kind === "delve") log(g, r.win ? "quest" : "failed", { region: q.region, kind: q.kind, title: q.title, name: r.people[0].a.name });
   // After the last night nobody counts the takings.
@@ -776,6 +807,8 @@ function conclude(g: Game, q: Quest, r: Result) {
 
 /** The night on which it is said what you are. */
 const KNOWN = 52;
+/** How much worse a country is for a job that was lost in it. */
+export const LOST = 6;
 /** What it does to people, to see her get up. */
 const SEEN_HER = 4;
 function mourn(g: Game, a: Adventurer, q: Quest, foul: number) {

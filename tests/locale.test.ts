@@ -110,6 +110,17 @@ describe("text", () => {
     Object.keys(PATH).forEach((k) => has(`path.${k}`));
     Object.values(BANNERS).forEach((b) => has(`bannerWhen.${b.cond}`));
   });
+  it("says what his word does, and his evening, and his hand", () => {
+    ["title", "sure", "refuses", "noHome", "firedUp", "shut", "shutTag"].forEach((k) => has(`ui.gate.${k}`));
+    ["none", "home", "done"].forEach((k) => expect(list(`ui.gate.${k}`).length, k).toBe(3));
+    expect([list("ui.gate.how").length, list("ui.through").length, list("outcome.word.home").length, list("outcome.word.done").length]).toEqual([3, 3, 3, 2]);
+    ["title", "does", "go", "full", "spent", "abed"].forEach((k) => has(`ui.hand.${k}`));
+    ["ui.told", "ui.wontAgain", "chat.sitDone", "chat.sitAbed", "chat.sitHurt", "chat.sitYard", "change.abed", "change.refuses", "change.unheard", "fightUi.homeTip", "fightUi.doneTip", "beacons.sits", "story.knew"].forEach(has);
+    // Whoever asks it in a way of their own asks it in both languages, and it is a question.
+    const theirs = (x: typeof en | typeof tr) => Object.entries(x.cast as Record<string, CastText>).filter(([, c]) => c.knew).map(([k]) => k);
+    expect(theirs(tr)).toEqual(theirs(en));
+    for (const x of [en, tr]) for (const k of theirs(x)) expect((x.cast as Record<string, CastText>)[k].knew, k).toMatch(/\?/);
+  });
   it("leaves nothing in a story that nobody would fill in", () => {
     const known = ["who", "hero", "other", "you", "their", "them", "first", "second", "hand", "guild", "before", "rival"];
     for (const table of [en, tr]) {

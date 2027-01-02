@@ -72,6 +72,16 @@ at it, the more the house darkens, and the reason is the story.
 there when it is over, which is what the scenes at the end of those need, and he can only walk one road at a time. When the house is raided, behind the door. He is never a figure on a board between the farm and the last night. In a fight he is a point of light at the edge of the picture, or the light under a door.
 His sword hangs over the hearth from the first day. Nothing in the hall says what it is, and it cannot be pressed.
 
+**What the keeper does** (`src/rules/work.ts`, `WORD` in `src/content/keeper.ts`). Three things are his, and each of them costs him something.
+
+- **A word at the gate**, from the third month, where not everybody may come home. "Come home.": nobody who goes down in a job that is done is lost, and everybody still standing can get away; but nothing is added for a job done beautifully, and turning back costs the country three times as much and shuts the job for three nights.
+  "It has to be done.": they go in fired up, and it is half as much renown again; but nobody turns back, and nobody stops for whoever goes down. Or nothing, which is as it was.
+  How long the fire they go in with lasts, and how they look at him, goes by how often what he said has been so. It takes most of a year to be believed without a question, and no number for it is ever shown.
+- **An answer.** Whoever was closest to somebody who died on "It has to be done" asks whether he knew. "Yes" costs the house some warmth, and that one never goes out on those words again. "Nobody could have known" costs what his word is worth.
+- **His evening**, one a night. To somebody (loyalty, a first blow that misses, wounds that mend twice, a night in the yard that counts double), to a party that is leaving (one ember in that fight costs nothing, and another way in asks three points less), or to the fire: he takes an ember out with his own hand, now, and the evening after is gone as well.
+
+Whether that is something to decide is measured: `npx vite-node tools/orders.ts` fights the same fights under each of the three, for every party that could have been told something.
+
 ## The guild
 
 Taken from the first design file and its board, so that the house is a guild and not only a roof (`src/content/guild.ts`, `src/rules/lodge.ts`):
@@ -86,9 +96,9 @@ Taken from the first design file and its board, so that the house is a guild and
 - **How they stand with you.** Four steps of loyalty. Over 75 they ask for a tenth less, under 50 for more, under 26 they stay in, at 0 they leave.
   It is easy to win over and hard to keep (`warm` in `src/rules/people.ts`): the higher it is, the less a good night adds, and a tenth of what is over fifty goes again
   every night. After three nights at home with nothing to do it wears away faster. Mending and the yard are something to do. There is no pay to set: whom you take, and whom you sit up with, is the pay.
-- **Who carries the lantern** (`src/content/lantern.ts`). When you are not with them somebody else leads, and everybody has one of three ways of doing it: they bring them home (nobody dies, a quarter less gold),
+- **Who carries the lantern** (`src/content/lantern.ts`). Somebody has to lead, and everybody has one of three ways of doing it: they bring them home (the first who would have died does not, a quarter less gold),
   they do not stop (a third more gold, and everybody hurt), or they walk ahead (sometimes a find, and no friendships). You see which after they have led once, or after they have told you who they are.
-- **An evening with one of them**: once a night. The first is about Aeris, the second about what they are afraid of, and after that they may tell you the rest. The first blow of their next fight does not land.
+- **An evening with one of them**. The first is about Aeris, the second about what they are afraid of, and after that they may tell you the rest. The first blow of their next fight does not land.
 - **Nobody goes on as if it had not happened.** Once somebody's own story is over, how it ended is what they say (`after` in `src/locale/cast`), what they have settled is not said again (`SPENT` in `src/content/cast.ts`), and the book has the last you know of them in place of the first.
   They also step into other people's scenes, and the main ones, by `story.echo`: a line for somebody who is there, or who did a certain thing (`did:<event>.<choice>`). Three at most in a letter, and two under a sky, where they have a page of their own: the choice must stay on the screen.
 - **The hall is the first thing that changes.** Every step of a room is something more to see in it (`ROOMS` in `src/scenes/tavern.ts`), trophies are nailed up by the chimney, and those who walk beside each other sit beside each other.

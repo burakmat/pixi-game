@@ -16,6 +16,7 @@ import { buryWith } from "./pleas";
 import { MOODS } from "../content/promises";
 import { CLASS, TRAITS } from "../content/people";
 import { RARITY } from "../content/items";
+import { answered, ASKED, takeEmber } from "./work";
 import { emberMax, equip, log, robbed, rosterCap, turnHollow } from "./guild";
 
 type EventPending = Extract<Pending, { t: "event" }>;
@@ -235,6 +236,7 @@ export function resolveEvent(g: Game, index: number): EventResult | undefined {
     const a = g.roster.find((x) => x.id === p.hero);
     if (a) a.ended = index ? 2 : 1;
   }
+  if (ASKED.includes(p.event)) answered(g);
   // "Not now" is not "no". They will find another evening.
   if (p.event.endsWith("Ask") && index === 1) {
     g.seen = g.seen.filter((x) => x !== p.event);
@@ -252,7 +254,7 @@ export function resolveEvent(g: Game, index: number): EventResult | undefined {
 /** A road event can add a day, so a fight queued behind it may not be due any more. Nor is a scene about someone who has just left. */
 function dropEarlyArrivals(g: Game) {
   g.pending = g.pending.filter((p) => {
-    if (p.t === "event" && p.hero && EVENTS[p.event].at === "tavern") return g.roster.some((a) => a.id === p.hero);
+    if (p.t === "event" && p.hero && (EVENTS[p.event].at === "tavern" || ASKED.includes(p.event))) return g.roster.some((a) => a.id === p.hero);
     if (p.t !== "battle" && !(p.t === "delve" && p.event)) return true;
     const q = g.active.find((x) => x.id === p.questId);
     return !q || q.kind === "siege" || g.day >= q.arrives!;
@@ -515,6 +517,18 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       wish(g, e.id, p.hero);
       r.changes.push({ k: "flame" });
       log(g, "wish");
+      break;
+    // It was late last night. What it costs is this evening.
+    case "hand": r.changes.push({ k: "embers", n: 1 }, { k: "flame" }, { k: "abed" }); takeEmber(g, g.day); break;
+    case "refuses":
+      for (const a of people(g, p, "hero")) {
+        a.refuses = true;
+        r.changes.push({ k: "refuses", who: a.name });
+      }
+      break;
+    case "unheard":
+      g.flags.word = (g.flags.word ?? 0) - e.n;
+      r.changes.push({ k: "unheard" });
       break;
     case "flame":
       g.flags.flame = (g.flags.flame ?? 0) + 1;

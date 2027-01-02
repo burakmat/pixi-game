@@ -290,6 +290,10 @@ export interface BattleSetup {
   lead?: Lead;
   /** Those of yours who have been waiting for this. */
   roused?: string[];
+  /** It has to be done: for so many rounds all of them are fired up. */
+  fired?: number;
+  /** You went through it with them. One ember is theirs already. */
+  through?: true;
   keep?: Kept;
   lantern?: true;
   left?: Left;
@@ -334,7 +338,7 @@ const LINE: Record<number, number[]> = { 1: [2], 2: [1, 3], 3: [2, 0, 4] };
 export function startBattle(s: BattleSetup): Battle {
   const boss = !!s.hollows?.length || [s, ...(s.later ?? [])].some((w) => w.enemies.some((e) => ENEMIES[e].boss));
   const b: Battle = {
-    rng: s.seed, round: 1, region: s.region, tiles: [], units: [], nextId: 0, embers: s.guild.embers, freeOrders: third(s.guild, "hearth", 1) ? 1 : 0, spent: 0,
+    rng: s.seed, round: 1, region: s.region, tiles: [], units: [], nextId: 0, embers: s.guild.embers, freeOrders: (third(s.guild, "hearth", 1) ? 1 : 0) + (s.through ? 1 : 0), spent: 0,
     potions: s.guild.potions ?? 0, drunk: 0, brew: POTION.heals[s.guild.staff?.braneth ?? 0],
     sting: Math.round(4 + s.level * 0.9), hold: s.hold, waves: [], reserve: [], noRecall: s.noRecall, clock: 1, flame: s.flame, voice: s.voice,
     dark: s.dark, toll: s.toll, school: s.school, lost: s.lost?.map((a) => ({ id: a.id, name: a.name })),
@@ -423,7 +427,8 @@ export function startBattle(s: BattleSetup): Battle {
     const least = first.filter((u) => u.enemy && !u.boss && !u.mark).map((u) => u.enemy!).sort((x, y) => ENEMIES[x].cost - ENEMIES[y].cost)[0];
     if (s.more && least) hear(b, enter(b, unitFromEnemy(least, s.level, b.nextId++, s.tougher)), MORE_AT);
   }
-  for (const u of heroes(b)) if (s.roused?.includes(u.who!)) u.st.roused = 3;
+  // One of these is counted down before they have moved.
+  for (const u of heroes(b)) { const n = Math.max(s.roused?.includes(u.who!) ? 3 : 0, s.fired ? s.fired + 1 : 0); if (n) u.st.roused = n; }
   // What somebody is known for takes a moment to come to.
   for (const u of b.units) if (u.kit.length && MOVES[u.kit.at(-1)!].once) u.cds[u.kit.at(-1)!] = 3;
   if (s.heard) {

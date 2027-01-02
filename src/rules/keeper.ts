@@ -1,5 +1,5 @@
 import { COMPANY, type CompanyId } from "../content/company";
-import { HOUSEHOLD } from "../content/keeper";
+import { HOUSEHOLD, WORD } from "../content/keeper";
 import { ORIGIN_KIT } from "../content/moves";
 import { CLASS, SKILL_TREE } from "../content/people";
 import { ORIGINS, packFace, unpackFace, type FaceBits, type OriginId } from "../pixel/face";
@@ -99,12 +99,20 @@ export function firstNight(keeper: Adventurer, school = false): BattleSetup {
 // ---- the evenings ----
 /** Who is in the house tonight that somebody would call a friend, out loud. What they say of a friend is about going out with them, so it is never you. */
 export const friendsIn = (g: Game, a: Adventurer) => others(g).filter((b) => b.id !== a.id && !b.questId && bondOf(g, a.id, b.id) >= BOND_FRIEND);
-export const canSit = (g: Game, a: Adventurer) => !isKeeper(a) && !a.questId && (g.flags.sat !== g.day || (third(g, "bar", 1) && g.flags.sat2 !== g.day && a.evening !== g.day));
-/** One evening, one person. With a second chair, two. */
+/** One a night, and two with a second chair. None at all on the night after your hand has been in the fire. */
+export const eveningLeft = (g: Game) => g.flags.abed !== g.day && (g.flags.sat !== g.day || (third(g, "bar", 1) && g.flags.sat2 !== g.day));
+/** To somebody, to a party that is leaving, or to the fire. */
+export function spendEvening(g: Game): boolean {
+  if (!eveningLeft(g)) return false;
+  g.flags[g.flags.sat === g.day ? "sat2" : "sat"] = g.day;
+  return true;
+}
+export const canSit = (g: Game, a: Adventurer) => !isKeeper(a) && !a.questId && eveningLeft(g) && (g.flags.sat !== g.day || a.evening !== g.day);
+/** One evening, one person. */
 export function sit(g: Game, id: string): boolean {
   const a = g.roster.find((x) => x.id === id);
-  if (!a || !canSit(g, a)) return false;
-  g.flags[g.flags.sat === g.day ? "sat2" : "sat"] = g.day;
+  if (!a || !canSit(g, a) || !spendEvening(g)) return false;
+  g.flags.evenings = (g.flags.evenings ?? 0) + 1;
   a.evening = g.day;
   warm(a, 12);
   a.sat = true;
@@ -112,3 +120,7 @@ export function sit(g: Game, id: string): boolean {
   addBond(g, KEEPER, id, 12);
   return true;
 }
+
+// ---- your word ----
+/** How they take what you say at the gate: they look at each other, they nod, or they are out of the door. Nobody says it in numbers. */
+export const believed = (g: Pick<Game, "flags">): 0 | 1 | 2 => { const n = g.flags.word ?? 0; return n >= WORD.full ? 2 : n >= WORD.steady ? 1 : 0; };

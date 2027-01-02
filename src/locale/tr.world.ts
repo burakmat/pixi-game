@@ -53,7 +53,7 @@ export const world = {
     kin: "Soydaşlık Sancağı", oath: "Yemin Sancağı",
     ragged: "Lime Lime Sancak", coin: "Dolu Kesenin Sancağı", flame: "Alev Taşıyıcıları'nın Sancağı",
   },
-  bannerWhen: { always: "Her zaman", solo: "Biri tek başına gönderildiğinde", duo: "İki kişi gittiğinde", twoClerics: "İki ya da daha çok rahiple", allClasses: "Her meslekten biri varken", kin: "Hepsi aynı soydansa", wounded: "Yola yaralı çıkan varsa", bonded: "Ekipte iki dost varken", boss: "Büyük düşmanlara karşı", keeper: "Ekipten biri son dövüşünden bu yana seninle oturduysa" },
+  bannerWhen: { always: "Her zaman", solo: "Biri tek başına gönderildiğinde", duo: "İki kişi gittiğinde", twoClerics: "İki ya da daha çok rahiple", allClasses: "Her meslekten biri varken", kin: "Hepsi aynı soydansa", wounded: "Yola yaralı çıkan varsa", bonded: "Ekipte iki dost varken", boss: "Büyük düşmanlara karşı", keeper: "Ekipten biriyle son dövüşünden bu yana bir akşam oturduysan ya da işi hepsiyle gözden geçirdiysen" },
   regionText: {
     marsh: "Goblinler, kara su, bir de çamuru dinleyen bir şaman.", wood: "Burada her şeyin dişi var. Patikalar bıraktığın yerde durmuyor.", road: "Bu yoldan artık pek geçen yok. Geçenlerin çoğu da yol kenarında ötekileri bekliyor.",
     barrows: "Krallar buraya yatırıldı. Kapıların bazıları açık.", pass: "Kurtları öldürecek kadar soğuk. Öldürmemiş.", deep: "Çiftlikler hâlâ ayakta. Sofralardakini yiyen olmamış.",

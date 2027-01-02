@@ -3,8 +3,9 @@ import { became } from "../rules/became";
 import { SPENT } from "../content/cast";
 import { cap, list, low, raw, t } from "../locale";
 import { sheIsBack, sheIsOut } from "../rules/company";
+import { canSit } from "../rules/keeper";
 import { isRaised } from "../rules/story";
-import type { Adventurer, Game, Mods } from "../rules/types";
+import type { Adventurer, Game, Mods, Outcome } from "../rules/types";
 
 /** Words written from numbers, so that no text can promise what the rules do not keep. */
 export const moveName = (id: string) => t(`move.${id.split("~")[0]}`);
@@ -108,3 +109,7 @@ export const wordOf = (a: Adventurer): string => (a.word ? t(`plea.mark.${a.word
 export const becameOf = (g: Game, a: Adventurer, alive: boolean): string =>
   became(g, a, alive).map((x) => t(`became.${x.k}`, { name: short(a.name), other: short(x.other ?? ""), who: short(x.who ?? ""), thing: x.boss ? t(`named.${x.boss}`) : "", hill: x.hill ? low(t(`hills.${x.hill[0]}.${x.hill[1]}.0`)) : "" })).join(" ");
 const short = (name: string) => name.split(" ")[0];
+/** How whoever went in front brought them home, and that it was not all of them, if it was not. */
+export const ledText = (o: Pick<Outcome, "led" | "win" | "people">) => (o.led ? t(`led.${o.led.way}.${o.led.way === "alone" ? (o.led.found ? "found" : "quiet") : o.led.way === "home" && o.people.some((p) => p.died) ? (o.win ? "price" : "lost") : o.win ? "win" : "loss"}`, { name: short(o.led.name) }) : "");
+/** What this evening would do for this one, or why there is none. */
+export const sitNote = (g: Game, a: Adventurer) => (!canSit(g, a) ? t(g.flags.abed === g.day ? "chat.sitAbed" : "chat.sitDone") : [t("chat.sitTip"), a.wounds > 0 && t("chat.sitHurt"), a.train && !a.wounds && g.rooms.yard > 0 && t("chat.sitYard")].filter(Boolean).join(" "));

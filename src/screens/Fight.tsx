@@ -546,7 +546,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
   const us = heroes(b);
   const fine = (all: typeof us) => all.every((u) => u.hp > 0) && all.reduce((n, u) => n + u.hp / u.maxHp, 0) / all.length >= FINE;
   /** Nobody down, and hardly a scratch: worth more at home, for as long as it lasts. */
-  const clean = !!quest && quest.kind !== "siege" && !b.out && b.round > 1 && fine(us.filter((u) => !u.guest));
+  const clean = !!quest && quest.kind !== "siege" && quest.order !== "home" && !b.out && b.round > 1 && fine(us.filter((u) => !u.guest));
   const dying = soon && us.filter((u) => u.hp > 0 && (soon.hp.get(u.id) ?? 1) <= 0);
   const last = boss && !boss.phases.some((p) => boss.hp / boss.maxHp > p.at);
   const standing = us.filter((u) => u.hp > 0).length;
@@ -718,7 +718,8 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
           <Button look="ember" sound={null} className={`end-round ${mine && !idle.length ? "now" : ""}`} disabled={!mine || busy || auto} onClick={finishRound}>{sure ?? t("fightUi.end")}</Button>
           <div className="row">
             <button type="button" className="link" disabled={!mine || !past.current.length} onClick={undo} title="Z">{t("fightUi.undo")}</button>
-            {!b.noRecall && <Tip content={t(b.toll ? "fightUi.tollTip" : "fightUi.retreatTip")}><button type="button" className={`link ${b.leaving ? "warn" : ""}`} disabled={!mine} onClick={retreat}>{t(b.leaving ? "fightUi.stay" : "fightUi.retreat")}</button></Tip>}
+            {quest?.order === "done" && <small className="stays">{t("fightUi.doneTip")}</small>}
+            {!b.noRecall && <Tip content={t(b.toll ? "fightUi.tollTip" : quest?.order === "home" ? "fightUi.homeTip" : "fightUi.retreatTip")}><button type="button" className={`link ${b.leaving ? "warn" : ""}`} disabled={!mine} onClick={retreat}>{t(b.leaving ? "fightUi.stay" : "fightUi.retreat")}</button></Tip>}
           </div>
         </div>
       </div>

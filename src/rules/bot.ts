@@ -2,17 +2,17 @@ import { EVENTS } from "../content/events";
 import { KNACK_AT, knacksFor } from "../content/knacks";
 import { SKILL_TREE } from "../content/people";
 import { ANSWERS, RIGHT_ANSWER } from "../content/story";
-import { finish, heroes, odds, startBattle, startLate, type BattleSetup } from "./battle";
+import { autoTurn, endTurn, finish, heroes, odds, recall, startBattle, startLate, type Battle, type BattleSetup } from "./battle";
 import { enterBy, waysIn } from "./entry";
 import type { EntryId } from "../content/entries";
-import { canEndDay, delveDeeper, delveLeave, endDay, finishBattle, newGame, payroll, send, sitWith } from "./days";
+import { canEndDay, delveDeeper, delveLeave, endDay, FINE, finishBattle, LOST, mayGoThrough, mayOrder, mayTell, newGame, payroll, send, sitWith } from "./days";
 import { checkBonus, checkDc, checker, checkOdds, choiceOpen, partyOf, resolveEvent } from "./events";
 import { askingPrice, bannerSlots, build, buy, canTemper, cleanse, deepen, hang, hire, learn, roomCost, sellSpare, takePath, takeSpoil, temper, temperCost, tidy, rosterCap, shopPrice } from "./guild";
 import { BEACONS } from "../content/guild";
 import { openDeep } from "./kit";
 import { mayGo, others, roadTaken } from "./keeper";
 import { levelOf, maxHp, openPath, openSkillTier, POINTS_PER_LEVEL, raise } from "./people";
-import { canSend, partyLimit, setupFor } from "./quests";
+import { canSend, DIFFICULTY, partyLimit, setupFor } from "./quests";
 import { agentCost, agentIn, atFire, grow, inYard, places, nextNodes, spy, stayBy, train, treePoints } from "./lodge";
 import { CLASS } from "../content/people";
 import { here, promote, staffCost } from "./company";
@@ -20,7 +20,12 @@ import { pick } from "./rng";
 import { answer, isOpen, light } from "./story";
 import { wouldGo } from "./drawn";
 import { handing, handOver } from "./outside";
-import { STATS, type Adventurer, type Difficulty, type Game, type Quest, type RoomId } from "./types";
+import { LYING, WORD } from "../content/keeper";
+import { ASKED, handIn, mayHandIn } from "./work";
+import { STATS, type Adventurer, type Difficulty, type Game, type Order, type Quest, type RoomId } from "./types";
+
+/** What kind of landlord the careful one is: whom the evening goes to, what is said at the gate, and what is said when somebody asks. */
+export const habits: { evening: "mix" | "people" | "party" | "fire"; order: "best" | "none" | Order; answer: "mix" | "yes" | "no" } = { evening: "mix", order: "best", answer: "mix" };
 
 /** A sensible but unremarkable player, used to measure balance and to prove a run can be finished. At skill 0 it uses neither embers nor bottles nor the yard nor the smith, leaves what nobody wants in the chest, does not look, one turn in three, at where the enemy has said that it will strike, never answers the question in the book, and sends people out on an even chance. Below that it says anything to anyone, to see what breaks. */
 export function playDay(g: Game, skill = 1) {
@@ -57,9 +62,11 @@ export function playDay(g: Game, skill = 1) {
     }
   }
   tidy(g);
-  if (skill > 0) {
-    for (const low of others(g).filter((a) => !a.questId).sort((x, y) => x.loyalty - y.loyalty).slice(0, 2)) if (sitWith(g, low.id) && g.pending.length) return playDay(g, skill);
-  }
+  // The evening. To the fire if there is nothing in it, to a great one if there is one to go to, and otherwise to whoever likes it here least.
+  const over = skill > 0 && (habits.evening === "party" || (habits.evening === "mix" && g.board.some((q) => GREAT.includes(q.kind))));
+  const sitting = () => others(g).filter((a) => !a.questId).sort((x, y) => x.loyalty - y.loyalty).slice(0, 2).some((low) => sitWith(g, low.id) && g.pending.length);
+  if (skill > 0 && (habits.evening === "fire" || (habits.evening === "mix" && g.embers < 1)) && mayHandIn(g)) handIn(g);
+  if (skill > 0 && !over && sitting()) return playDay(g, skill);
   while (isOpen(g, "banners") && g.hung.length < bannerSlots(g) && g.banners.some((b) => !g.hung.includes(b))) hang(g, g.banners.find((b) => !g.hung.includes(b))!);
 
   const reserve = payroll(g) * 3;
@@ -101,10 +108,55 @@ export function playDay(g: Game, skill = 1) {
     if (q.hero && !party.some((a) => a.id === q.hero)) continue;
     if (party.length < 3 || !canSend(g, q) || roadTaken(g, q)) continue;
     const risk = q.kind === "delve" ? 1 : odds(setupFor(g, q, party), 4);
-    if (risk >= (q.kind === "boss" ? 0.45 : skill > 0 ? 0.75 : 0.5)) send(g, q.id, party.map((a) => a.id));
+    if (risk < (q.kind === "boss" ? 0.45 : skill > 0 ? 0.75 : 0.5)) continue;
+    const through = over && (habits.evening === "party" || GREAT.includes(q.kind)) && mayGoThrough(g, q, party);
+    send(g, q.id, party.map((a) => a.id), false, undefined, { through, order: skill > 0 ? atTheGate(g, q, party, through) : undefined });
   }
+  // Nobody went who was worth it.
+  if (over && sitting()) return playDay(g, skill);
   // What nobody here can go to tonight goes to somebody else, if that is cheaper than meeting it later.
   if (skill > 0) for (const q of g.board.filter((x) => x.expires <= g.day && wouldGo(g, x))) if (g.gold - (handing(g, q)?.n ?? Infinity) > payroll(g) * 4) handOver(g, q.id);
+}
+
+/** What is worth an evening with everybody who goes. */
+const GREAT: Quest["kind"][] = ["boss", "tale", "hollow", "reclaim"];
+/** What the careful one thinks a thing is worth, in gold. Nobody can say what somebody is worth, and he has to. */
+export const PRICE = { rep: 6, threat: 5, level: 80, nights: 60, word: 15 };
+/** What a fight came to, by those. */
+export function worth(g: Game, q: Quest, b: Battle, price = PRICE): number {
+  const us = heroes(b).filter((u) => !u.guest);
+  const down = us.filter((u) => u.hp <= 0);
+  const win = b.over === "win";
+  const fled = b.over === "recalled";
+  const great = win && q.order !== "home" && !b.out && !down.length && us.reduce((n, u) => n + u.hp / u.maxHp, 0) / us.length >= FINE;
+  const rep = win ? q.rep * (great ? 1.4 : 1) * (q.order === "done" ? WORD.rep : 1) : down.length === us.length ? -q.rep / 2 : 0;
+  const dead = (DIFFICULTY[g.difficulty].death / 100) * (win ? LYING[q.order ?? "nothing"] : 1) * down.reduce((n, u) => n + levelOf(g.roster.find((a) => a.id === u.who)!) * price.level, 0);
+  const country = win ? 0 : LOST * (fled ? WORD.worse : 1) * price.threat + (fled && q.kind !== "hunt" ? price.nights : 0);
+  const kept = !q.order || (fled && !down.length) ? 0 : (q.order === "done" ? win : !down.length || fled || win) ? price.word : -price.word * WORD.untrue;
+  return (win ? q.gold * (great ? 1.15 : 1) : 0) + rep * price.rep - dead - country + kept;
+}
+/** To its end, by somebody who does what was said at the gate. Told to come home, they turn round once one of them is down and it would be lost two times in three from there. */
+export function asTold(b: Battle, q: Quest, careful = false, keep = 0, heedless = false): Battle {
+  while (q.order === "home" && !b.over) {
+    autoTurn(b, careful, keep, heedless);
+    if (!b.over && !b.leaving && heroes(b).some((u) => u.hp <= 0) && [1, 2, 3].filter((i) => { const c = structuredClone(b); c.rng += i * 7919; endTurn(c); return finish(c, careful, keep).over !== "win"; }).length > 1) recall(b);
+    endTurn(b);
+  }
+  return finish(b, careful, keep, heedless);
+}
+/** What each of the three would come to, for this party, over so many fights like it. Only those that can be said. */
+export function weigh(g: Game, q: Quest, party: Adventurer[], runs: number, through = false): { order?: Order; fights: Battle[]; job: Quest }[] {
+  return ([undefined, "home", "done"] as const).filter((order) => !order || mayTell(g, q, party, order, true)).map((order) => {
+    const job = { ...q, order, through: through || undefined, party: party.map((a) => a.id) };
+    const s = setupFor(g, job, party);
+    return { order, job, fights: Array.from({ length: runs }, (_, i) => asTold(startBattle({ ...s, seed: s.seed + 7919 * (i + 1) }), job, true, q.kind === "boss" ? 0 : 1)) };
+  });
+}
+function atTheGate(g: Game, q: Quest, party: Adventurer[], through: boolean): Order | undefined {
+  if (habits.order === "none" || !mayOrder(g, q, party)) return undefined;
+  watching.gate?.(g, q, party);
+  if (habits.order !== "best") return mayTell(g, q, party, habits.order, true) ? habits.order : undefined;
+  return weigh(g, q, party, 3, through).map(({ order, job, fights }) => ({ order, n: fights.reduce((n, b) => n + worth(g, job, b), 0) })).sort((x, y) => y.n - x.n)[0].order;
 }
 
 /** The best who can still stand up straight. */
@@ -124,7 +176,7 @@ function pickParty(g: Game, q: Quest): Adventurer[] {
 /** How many of its people it leaves on the hills. */
 const SITTERS = 6;
 /** Somebody who would like to see every fight that is shown on a screen, before it is fought. */
-export const watching: { fight?(g: Game, q: Quest, setup: BattleSetup): void } = {};
+export const watching: { fight?(g: Game, q: Quest, setup: BattleSetup): void; /** And every party that can be told something on its way out. */ gate?(g: Game, q: Quest, party: Adventurer[]): void } = {};
 function resolve(g: Game, skill: number) {
   const p = g.pending[0];
   if (p.t === "outcome" && p.outcome.offer) takeSpoil(g, p.outcome.offer[0].uid);
@@ -151,7 +203,7 @@ function resolve(g: Game, skill: number) {
     const ways = skill > 0 ? waysIn(first, q, partyOf(g, q)).filter((w) => w.open) : [];
     const way = ways.length ? ways.map((w) => ({ w, n: like(w.k, w.who.id) })).sort((x, y) => y.n - x.n)[0] : undefined;
     if (way && way.n > like()) enterBy(first, way.w.k, way.w.who.id);
-    const b = finish(first, skill > 0, last ? 0 : 1, skill === 0);
+    const b = asTold(first, q, skill > 0, last ? 0 : 1, skill === 0);
     return void finishBattle(g, q.id, b);
   }
   if (p.t === "delve" && !p.event) {
@@ -165,6 +217,8 @@ function resolve(g: Game, skill: number) {
     if (!open.length || !resolveEvent(g, pick(g, open))) throw new Error(`stuck on event ${p.event}`);
     return;
   }
+  // Neither answer is the better one, so it goes by who asks.
+  if (ASKED.includes(p.event)) return void resolveEvent(g, habits.answer === "mix" ? g.day % 2 : habits.answer === "yes" ? 0 : 1);
   let best = -1;
   let score = -Infinity;
   def.choices.forEach((c, i) => {

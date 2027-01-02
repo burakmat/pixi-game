@@ -50,7 +50,7 @@ const TOLD = ["boss", "lost", "reclaimed", "sits", "named", "freed"];
 const UNSAID = ["lucan", "chosen", "fourFaces", "choir", "her", "fear", "you"];
 /** Where the old friends stand. Kirel has his back to a wall, and can see the door. */
 const POSTS: Record<StaffId, P> = { aeris: [150, 318], kirel: [812, 194], braneth: [598, 196], mavren: [398, 198], solira: [330, 244] };
-/** From the fire to the door and out: where you have trodden, since the leg. One more length of it for every time you said it. */
+/** From the fire to the door and out: where you have trodden, since the leg. One more print for every ember out of the fire, and three for every time you said it. */
 const TRAIL: P[] = [[738, 184], [722, 194], [704, 200], [688, 208], [668, 209], [650, 212], [630, 211], [612, 208], [596, 204], [580, 200], [566, 194], [554, 187]];
 const STRANGERS: P[] = [[262, 322], [334, 322], [262, 398], [334, 398]];
 
@@ -576,7 +576,7 @@ export class Tavern implements Scene {
       this.floor.addChild(w.root);
     }
     this.prints.removeChildren();
-    TRAIL.slice(0, flame(g) * 3).forEach(([x, y], i) => {
+    TRAIL.slice(0, Math.round(flame(g) * 3)).forEach(([x, y], i) => {
       const n = new Graphics().ellipse(0, 0, 4.5, 2.2).fill({ color: 0x0c080c, alpha: 0.8 }).ellipse(-5.5, 0, 1.8, 1.4).fill({ color: 0x0c080c, alpha: 0.8 }).ellipse(0.5, -0.4, 2, 0.7).fill({ color: 0xff9a44, alpha: 0.5 });
       n.position.set(x, y + (i % 2 ? 4 : -3));
       n.rotation = 0.15;

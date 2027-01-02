@@ -114,9 +114,10 @@ the Crown's list: each has a piece, and in the ninth month they are on one table
 | 7 | Somebody stands at the fire with a black hand, and is not burned. | shrine, burning it out |
 | 8, 9 | Lucan, and the ladder. Kirel's line. | rings, front and back |
 | 9 | **First wish.** "I want one road quiet." In the morning it is. | wishes |
-| 10 | **The Red Ledger** (month 2): she sells the names of the tainted. To whom? | |
+| 10 | **The Red Ledger** (month 2): she sells the names of the tainted. To whom? Kirel puts the cups out on the table, hills, and the spoons, people: it is how it was done the night before, when it was you who went. | going through it with them |
 | 11 | Solira, and the stair behind the cellar shelves. | delves |
-| 13 | The landlord before you is seen walking, and he hums. | laying to rest |
+| from 12 | On a night when the hearth is low your hand goes in, and there is an ember in it. It does not burn. The evening after that you do not get up. | your hand in the fire |
+| 13 | The landlord before you is seen walking, and he hums. The roads have gone bad: whoever runs leaves somebody behind. "They look back at you when they go out." | laying to rest, a word at the gate |
 | 14 | The old watch book in the tower. Nine days before the end he has written: no noon today. | tower |
 | 15 | Someone who has not left the house in a month has black under the nails. | |
 | 16 | **The Barrow King** (month 3): the dead cannot sleep. "There was one who kept it for us." | |
@@ -154,6 +155,8 @@ the Crown's list: each has a piece, and in the ninth month they are on one table
 | 78 | The Long Night. | |
 
 A scene can end on one more line for somebody who has done a certain thing before it (`echo` in the locale): it is how having told her, or not, goes on being felt between 23 and 68. `cast:<id>` is somebody who is in the house, and `cast:<id>.1` or `.2` how their own story ended. The old friends answer by the same keys (`later` in `companyTalk`): the last one that is true is what they say, so nobody goes on making small talk after an enormous night. Kirel thinks that she ought to be told, Braneth does not, and that is never settled.
+
+When somebody dies because you had said that it has to be done, whoever was closest to them waits one evening until the others have gone up, and asks whether you knew (`didYouKnow`, and `didYouKnowUp` if the dead one walks). Eleven of the twenty-four ask it in a way of their own (`knew` in the cast). Neither answer is the good one, and no scene may say that it was.
 
 A month's quest stays on the board until it is done. The story does not wait for it. What only a beaten boss could tell (the paper of the Candidate, the one word,
 the last verse, the count of the days, bringing her home) is told on the night that boss falls, and every other scene has to make sense if it never did.
