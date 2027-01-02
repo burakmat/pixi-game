@@ -9,6 +9,7 @@ import type { PowerId } from "./powers";
 import type { StaffId } from "./staff";
 import type { MoodId, PromiseId } from "./promises";
 import { PLEA_EVENTS } from "./pleas";
+import { WORD } from "./keeper";
 import type { Game } from "../rules/types";
 
 /** `who`: hero is the one the event is about; party is everyone on the quest; all is the roster. */
@@ -50,6 +51,11 @@ export type Effect =
   | { k: "raid"; house?: true; /** Men, for once, and after one thing. */ band?: true }
   /** It grows. */
   | { k: "flame" }
+  /** Out of the fire, with your own hand. */
+  | { k: "hand" }
+  /** They will not go out on that word again. What you say is worth so much less. */
+  | { k: "refuses" }
+  | { k: "unheard"; n: number }
   | { k: "tale"; tale: string }
   /** Aeris would like to see what it is like. */
   | { k: "walk" }
@@ -356,6 +362,12 @@ export const EVENTS: Record<string, EventDef> = {
   mavrenComes: { at: "story", speaker: "mavren", brings: ["mavren"], opens: ["room-forge", "room-yard", "lantern"], choices: [{ win: [{ k: "item", rarity: "common" }] }, { win: [{ k: "loan", n: 40 }] }] },
   darkHand: { at: "story", hero: "any", opens: ["cleanse", "room-shrine"], choices: [{ win: [{ k: "embers", n: 1 }] }, { win: [{ k: "corruption", who: "all", n: -8 }] }] },
   theLine: { at: "story", speaker: "kirel", opens: ["again"], choices: [{ win: [{ k: "xp", who: "all", n: 12 }] }, { win: [{ k: "bond", who: "all", n: 6 }] }] },
+  overTheTable: { at: "story", speaker: "kirel", opens: ["through"], choices: [{ win: [{ k: "xp", who: "all", n: 12 }] }, { win: [{ k: "loyalty", who: "all", n: 4 }] }] },
+  atTheGate: { at: "story", speaker: "kirel", opens: ["gate"], choices: [{ win: [{ k: "loyalty", who: "all", n: 4 }] }, { win: [{ k: "xp", who: "all", n: 12 }] }] },
+  handInFire: { at: "story", icon: "ember", opens: ["hand"], choices: [{ win: [{ k: "hand" }] }, { win: [] }] },
+  // Cast by `theyAsk`: whoever was closest to them, and the one who died because it had to be done.
+  didYouKnow: { at: "story", hero: "any", two: true, choices: [{ win: [{ k: "loyalty", who: "all", n: -6 }, { k: "refuses" }] }, { win: [{ k: "loyalty", who: "hero", n: 8 }, { k: "unheard", n: WORD.unsaid }] }] },
+  didYouKnowUp: { at: "story", hero: "any", two: true, choices: [{ win: [{ k: "loyalty", who: "all", n: -6 }, { k: "refuses" }] }, { win: [{ k: "loyalty", who: "hero", n: 8 }, { k: "unheard", n: WORD.unsaid }] }] },
   theStair: { at: "story", speaker: "solira", brings: ["solira"], opens: ["delve"], choices: [{ win: [] }, { win: [] }] },
   /** The guild has a name now, and a name is something to spend. */
   secondRank: { at: "story", speaker: "kirel", opens: ["tree"], choices: [{ win: [{ k: "rep", n: 6 }] }, { win: [{ k: "loyalty", who: "all", n: 4 }] }] },

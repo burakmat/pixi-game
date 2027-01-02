@@ -29,6 +29,8 @@ export interface CastText {
   battle: [string, string, string];
   /** What they are afraid of at night. You lie awake and hear it. */
   fear: string;
+  /** Only for some: how they ask "Did you know?" when somebody died on "It has to be done". In place of story.knew, with {other} for the dead. Two or three short sentences. */
+  knew?: string;
   /** After the last night, if they lived. */
   epilogue: string;
   /** If they did not. */

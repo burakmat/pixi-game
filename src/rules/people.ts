@@ -112,8 +112,8 @@ export function bannerActive(cond: BannerCond, party: Adventurer[], bonds: Recor
     case "wounded": return party.some((a) => a.wounds > 0);
     case "bonded": return party.some((a) => party.some((b) => a.id < b.id && (bonds[bondKey(a.id, b.id)] ?? 0) >= BOND_FRIEND));
     case "boss": return boss;
-    // You are not with them. But you were up with one of them last night.
-    case "keeper": return party.some((a) => a.sat);
+    // You are not with them. But you were up with one of them last night, or with all of them.
+    case "keeper": return party.some((a) => a.sat || a.through);
   }
 }
 

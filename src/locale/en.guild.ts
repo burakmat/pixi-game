@@ -27,7 +27,9 @@ export const way = {
   unknown: "You have not seen {name} lead anybody yet. Whoever goes in front decides how they all come home.",
 };
 export const led = {
-  home: { win: "{name} turned them round as soon as it was done. Everybody is here. Some of the gold is not.", loss: "{name} would not leave anybody. It took all night." },
+  home: { win: "{name} turned them round as soon as it was done. Everybody is here. Some of the gold is not.", loss: "{name} would not leave anybody. It took all night.",
+    price: "{name} turned them round as soon as it was done, and left a quarter of the gold on the road to be quicker. It was not quick enough for all of them.",
+    lost: "{name} went back for each of them, all night. Not every one of them could be brought home." },
   on: { win: "{name} did not stop when it was done. They are all limping, and the purse is heavy.", loss: "{name} gave the word to go on, and then gave it again." },
   alone: { found: "{name} came in by the other door, with something that nobody had asked about.", quiet: "{name} walked a hundred steps ahead the whole way. Nobody talked." },
 };
@@ -53,6 +55,27 @@ export const ui = {
   yardNow: "{stat}, {n} of {of} nights", yardSend: "Send to the yard", yardChange: "Change or stop", yardBusy: "There is no room in the yard.",
   tonightTag: "Tonight", sendAnyway: "Send them anyway", sideAll: "Side by side: {pairs}", pairOf: "{a} and {b}",
   potionTip: "Braneth's bottles. In a fight one gives somebody back {n}% of their health, and nobody loses a turn. He makes one every fourth day, and there is room for three.",
+  /** What he tells a party at the gate. The count behind "how" is never shown as a number. */
+  gate: {
+    title: "What do you tell them at the gate?",
+    none: ["Nothing", "As always: if they have to run, one of them stays behind and does not come home.", "Nothing changes. If they have to run, one of them stays behind to hold the road while the others get away, and does not come home. When the job is done, most of those who went down are got up again."],
+    home: ["\"Come home.\"", "If it is done, nobody who falls is lost. If they turn back, none stays behind, for triple the threat.", "If it is done, all who went down come home. If they turn back, those standing get away and none stays behind; whoever is down may be lost. No reward for doing it beautifully. Turning back raises threat there three times as much as a lost job. A plain job is gone, a greater one shut for three nights."],
+    done: ["\"It has to be done.\"", "Half as much renown again. No turning back, and nobody stops for whoever goes down.", "They go in fired up, and it brings half as much renown again. There is no turning back, and no leader can bring anybody home from it. Nobody stops for whoever goes down: done or lost, they are as likely to die."],
+    firedUp: "Fired up for {n} {n|round|rounds}.",
+    how: ["They look at each other before they look at you.", "They nod, one after another, and go.", "They were lacing their boots before you had finished."],
+    refuses: "{name} will not go out on that word again.",
+    noHome: "On that word, {name} cannot bring anybody home.",
+    shut: "They turned back from this. Nobody can try it again for {n} {n|night|nights}.",
+    shutTag: "shut for {n} {n|night|nights}",
+    sure: "They will all come home from this whatever you say. There is nothing to tell them.",
+  },
+  through: ["Go through it with them", "One ember in this fight costs nothing, and every way in needs three points less.", "Your evening is already spent."],
+  hand: {
+    title: "Your hand in the fire",
+    does: "Take one ember out of the hearth with your own hand, now. It costs this evening and the next: tomorrow you do not get up. The black in your leg comes up a little.",
+    go: "Put your hand in", full: "The hearth is full. There is no room for another.", spent: "This evening is already spent.", abed: "Your hand was in the fire last night. Tonight you do not get up.",
+  },
+  told: "One evening they told you:", wontAgain: "Will not go out again on \"It has to be done.\"",
   drilled: "{who}: +{n} {stat}, out of the yard.",
   owed: "What killed {name} has been seen.",
   robbed: "They came to the door last night, and there was nobody to send out to them. {n} gold is gone.",
@@ -65,6 +88,11 @@ export const ui = {
 export const outcome = {
   great: "Beautifully done", greatWhy: "Nobody went down, and there is hardly a scratch on them. People will talk: more renown, and more gold.", greatCold: "The cold takes nothing from them on the way home.",
   ruin: "A disaster", ruinWhy: "Every one of them went down. People will talk about that as well.",
+  /** Under the result of a job he gave a word to. */
+  word: {
+    home: ["You told them to come home, and they all did.", "You told them to come home, and not all of them did.", "They turned round at once. That proves nothing either way."],
+    done: ["You said that it had to be done, and it was.", "You said that it had to be done, and it was not."],
+  },
 };
 export const drink = ["Bottle", "Gives one of yours {n}% of their health back and clears poison. One a round. Costs no ember and no turn."];
 export const door = ["The guild itself", "In the hall, press R. Every level gives you something to choose, and what you have won hangs over the fire."];
@@ -77,6 +105,7 @@ export const beacons = {
   warms: "And for as long as somebody is up here, the cold takes nothing from anyone who goes to {region}.", warm: "Where somebody is sitting, the cold takes nothing from anyone who goes to that country.", road: "One of yours is by a fire there. The road to it is not cold.",
   more: "+{n}%", left: "{n} of you can still go anywhere.", nobody: "Nobody. We need them all",
   worth: "The fires take {n}% off whatever comes on the last night.", worthTip: "A fire counts for as much as the level of whoever sits by it. With nobody there it counts as level 3.",
+  sits: "By a fire on a hill here: {names}.",
   call: "Call them down", callSure: "Sure? Nobody goes up again", callTip: "They are home by tomorrow. The fire is left to itself, and nobody goes up to it again.",
 };
 

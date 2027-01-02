@@ -8,7 +8,9 @@ import type { Adventurer, Game, Pending } from "./types";
 export const isOpen = (g: Pick<Game, "flags">, door: Door) => !!g.flags[`open:${door}`];
 export const hasClue = (g: Pick<Game, "flags">, clue: string) => !!g.flags[`clue:${clue}`];
 /** How much of the thirteenth flame you have used. It grows with use, in you and in what is coming. */
-export const flame = (g: Pick<Game, "flags">) => g.flags.flame ?? 0;
+export const flame = (g: Pick<Game, "flags">) => (g.flags.flame ?? 0) + (g.flags.byHand ?? 0) / HANDFULS;
+/** So many embers out of the fire with your own hand come to one thing said in that voice. */
+const HANDFULS = 3;
 
 /** The first thing anyone does. Until then there is a dark room, and nothing else to press. */
 export function light(g: Game): boolean {
@@ -48,7 +50,7 @@ export const mayCall = (g: Game) => g.day >= VOICE_FROM && !g.flags.calledUp
   && !["wishRaise", "aerisAsks", "aerisFinds"].some((e) => g.seen.includes(e));
 /** What it costs, each time. */
 function spoken(g: Game) {
-  g.flags.flame = flame(g) + 1;
+  g.flags.flame = (g.flags.flame ?? 0) + 1;
   // The order feels it in its lamps. The College measures it.
   please(g, "temple", -8);
   please(g, "college", 6);

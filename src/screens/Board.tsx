@@ -7,12 +7,13 @@ import { act, getState, set, useStore } from "../game/store";
 import { amid, low, raw, t } from "../locale";
 import { worldMap } from "../pixel/scenery";
 import { odds, startBattle } from "../rules/battle";
-import { plain, send, threatPerDay } from "../rules/days";
+import { mayGoThrough, mayOrder, mayTell, plain, send, threatPerDay } from "../rules/days";
 import { checkBonus } from "../rules/events";
 import { carrier, seenLead, wayOf } from "../rules/lantern";
-import { mayGo, others, roadTaken, walksBehind, WONT_GO, wontGo } from "../rules/keeper";
+import { believed, mayGo, others, roadTaken, walksBehind, WONT_GO, wontGo } from "../rules/keeper";
 import { POWERS } from "../content/powers";
-import { atFire, beacons, hillsLit, seenTo } from "../rules/lodge";
+import { atFire, beacons, hillOf, hillsLit, seenTo } from "../rules/lodge";
+import { isOpen } from "../rules/story";
 import { HAND_OVER, handing, handOver, ringTeam, standsBy } from "../rules/outside";
 import { chilled, DRAWN, freezes, nextDrawn, tended, wouldGo } from "../rules/drawn";
 import { bondOf, BOND_FRIEND, levelOf, maxHp, paired } from "../rules/people";
@@ -23,8 +24,8 @@ import { pairsOf } from "../rules/pairs";
 import { suits } from "../rules/suits";
 import { waysIn } from "../rules/entry";
 import { ENTRY, ENTRY_KINDS } from "../content/entries";
-import { canSend, dimmed, leadOf, lostRegions, paidKey, partyLimit, setupFor, without } from "../rules/quests";
-import { STATS, type Adventurer, type Debt, type Game, type Quest, type RegionId } from "../rules/types";
+import { canSend, dimmed, leadOf, lostRegions, paidKey, partyLimit, setupFor, shutFor, tolls, without } from "../rules/quests";
+import { STATS, type Adventurer, type Debt, type Game, type Order, type Quest, type RegionId } from "../rules/types";
 import { Bar, Button, face, first, Foe, hpLeft, Icon, ItemIcon, itemName, Lines, Panel, Pix, Portrait, Tip, useKeys, what } from "./ui";
 
 export const questName = (g: Game, q: Quest | { kind: Quest["kind"]; region: RegionId; title: number; boss?: string; hollowId?: string; tale?: string; owed?: Debt }): string => {
@@ -52,6 +53,8 @@ function muster(g: Game): string[] {
     ...cameBack(g).map((a) => t("plea.mark.home.0", { name: first(a.name) })),
   ].filter((x): x is string => !!x);
 }
+/** Who is up there, by a fire, for as long as it burns. */
+const sitters = (g: Game, r: RegionId) => g.roster.filter((a) => atFire(a) && hillOf(a).region === r).map((a) => first(a.name)).join(", ");
 /** When they get there, how far it is, and how long it stays up. None of it in noughts. */
 const eta = (g: Game, x: Quest) => (x.arrives! > g.day ? t("ui.arrives", { n: x.arrives! - g.day }) : t("ui.arrivesNow"));
 const far = (x: Quest) => t(x.days > 0 ? "ui.questLine" : "ui.questNear", { level: x.level, days: x.days });
@@ -77,6 +80,9 @@ export function Board() {
   const [own, setOwn] = useState(false);
   /** Who goes in front. */
   const [lead, setLead] = useState<string>();
+  /** What you say to them at the gate, and whether you sit over it with them tonight. */
+  const [word, setWord] = useState<Order>();
+  const [over, setOver] = useState(false);
   const q = g.board.find((x) => x.id === pickedId);
   const close = () => set({ panel: undefined });
   const home = others(g).filter((a) => (q ? mayGo(a, q) : !a.questId));
@@ -85,6 +91,8 @@ export function Board() {
     play("click");
     pick(x.id);
     setOwn(false);
+    setWord(undefined);
+    setOver(false);
     setParty(x.hero && g.roster.some((a) => a.id === x.hero && mayGo(a, x)) ? [x.hero] : []);
   };
   const back = () => { play("click"); pick(undefined); setParty([]); };
@@ -111,14 +119,22 @@ export function Board() {
     setParty(chosen);
   };
   const go = () => {
-    if (!q || !act((x) => send(x, q.id, party, own, lead))) return;
+    if (!q || !act((x) => send(x, q.id, party, own, lead, { order, through }))) return;
     play("send");
     const now = getState().game!;
     if (q.kind === "siege" || !now.board.length || others(now).every((a) => a.questId)) return close();
     pick(undefined);
     setParty([]);
+    setWord(undefined);
+    setOver(false);
   };
   const going = party.map((id) => g.roster.find((a) => a.id === id)!).filter(Boolean);
+  // What can no longer be said to whoever is going now is not said.
+  const sure = useMemo(() => q && plain(g, q, going), [g, q, party.join()]);
+  const told = useMemo(() => !!q && mayOrder(g, q, going), [g, q, party.join()]);
+  const order = q && word && mayTell(g, q, going, word, told) ? word : undefined;
+  const sits = !!q && mayGoThrough(g, q, going, own, sure ?? false);
+  const through = over && sits;
   // What some of them begin and others end, and who has stood beside whom.
   const together = q && q.kind !== "delve" ? pairsOf(going).map(({ k, a, b }) => t(`ends.${k}.who`, { a: first(a.name), b: first(b.name) })) : [];
   const beside = going.flatMap((a) => going.filter((b) => a.id < b.id && paired(a, b)).map((b) => t("ui.pairOf", { a: first(a.name), b: first(b.name) })));
@@ -142,7 +158,7 @@ export function Board() {
                 ))}
               </div>
               {known && (
-                <Tip content={<><b>{t(`region.${r}`)}</b><br />{t(`regionText.${r}`)}<br />{reg.lost ? t("ui.lostText") : r === "deep" ? t("ui.deepText") : t("ui.threatText", { n: Math.round(reg.threat), d: threatPerDay(g, r).toFixed(1).replace(".", t("ui.point")), gold: def.tithe })}{seenTo(g, r) && <><br />{t("beacons.road")}</>}</>}>
+                <Tip content={<><b>{t(`region.${r}`)}</b><br />{t(`regionText.${r}`)}<br />{reg.lost ? t("ui.lostText") : r === "deep" ? t("ui.deepText") : t("ui.threatText", { n: Math.round(reg.threat), d: threatPerDay(g, r).toFixed(1).replace(".", t("ui.point")), gold: def.tithe })}{seenTo(g, r) && <><br />{t("beacons.sits", { names: sitters(g, r) })}<br />{t("beacons.road")}</>}</>}>
                   <span className="region-name" tabIndex={0}>{t(`region.${r}`)}{!!g.flags.beacons && <span className="fires">{Array.from({ length: BEACONS.each }, (_, i) => <Icon key={i} kind="pyre" size={1.3} className={i < hillsLit(g, r) ? "on" : ""} />)}</span>}{r !== "deep" && <Bar kind="threat" n={reg.threat} label={t("ui.threatLabel", { n: Math.round(reg.threat) })} />}</span>
                 </Tip>
               )}
@@ -187,7 +203,7 @@ export function Board() {
       </div>
 
       <div className="side vellum">
-        {q ? <Detail g={g} q={q} party={party} own={own} setOwn={setOwn} lead={lead} setLead={setLead} onBack={q.kind === "siege" ? undefined : back} onBest={best} onGo={go} /> : (
+        {q ? <Detail g={g} q={q} party={party} own={own} setOwn={setOwn} lead={lead} setLead={setLead} sure={sure} told={told} order={order} setOrder={setWord} sits={sits} through={through} setThrough={setOver} onBack={q.kind === "siege" ? undefined : back} onBest={best} onGo={go} /> : (
           <>
             <h3>{t("ui.posted")}</h3>
             {g.day > 4 && <p className="hint">{t(`ui.asking.${monthOf(g.day) - 1}`)}</p>}
@@ -196,7 +212,7 @@ export function Board() {
               {g.board.map((x) => (
                 <li key={x.id}><button type="button" onClick={() => choose(x)}>
                   <Icon kind={pinIcon(x)} size={2} />
-                  <span><b>{questName(g, x)}</b><small>{t(`region.${x.region}`)}, {low(far(x))}{x.expires <= g.day && <>, <span className="warn">{t("ui.expiresNow")}</span></>}</small>{x.sponsor && <small className="sealed"><Icon kind={POWERS[x.sponsor].icon} size={1.1} />{t(`outside.power.${x.sponsor}.0`)}</small>}</span>
+                  <span><b>{questName(g, x)}</b><small>{t(`region.${x.region}`)}, {low(far(x))}{shutFor(g, x) > 0 ? <>, <span className="warn">{t("ui.gate.shutTag", { n: shutFor(g, x) })}</span></> : x.expires <= g.day && <>, <span className="warn">{t("ui.expiresNow")}</span></>}</small>{x.sponsor && <small className="sealed"><Icon kind={POWERS[x.sponsor].icon} size={1.1} />{t(`outside.power.${x.sponsor}.0`)}</small>}</span>
                   {x.gold > 0 ? <i>{x.gold}<Icon kind="gold" size={1.1} /></i> : x.kind === "delve" ? <i>?<Icon kind="gold" size={1.1} /></i> : null}
                 </button></li>
               ))}
@@ -213,8 +229,10 @@ export function Board() {
 /** These are fought or won in their own way, and that is a rule and not a story. */
 const RULED = ["delve", "tourney", "raid"];
 
-function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo }: { g: Game; q: Quest; party: string[]; own: boolean; setOwn(v: boolean): void; lead?: string; setLead(id: string): void; onBack?: () => void; onBest(): void; onGo(): void }) {
+function Detail({ g, q: job, party, own, setOwn, lead, setLead, sure, told, order, setOrder, sits, through, setThrough, onBack, onBest, onGo }: { g: Game; q: Quest; party: string[]; own: boolean; setOwn(v: boolean): void; lead?: string; setLead(id: string): void; sure?: "home" | "won"; told: boolean; order?: Order; setOrder(o?: Order): void; sits: boolean; through: boolean; setThrough(v: boolean): void; onBack?: () => void; onBest(): void; onGo(): void }) {
   const people = party.map((id) => g.roster.find((a) => a.id === id)!).filter(Boolean);
+  // Everything on the sheet is so for the job as it would be sent.
+  const q = useMemo<Quest>(() => ({ ...job, order, through: through || undefined }), [job, order, through]);
   const chance = useMemo(() => {
     if (!people.length || q.kind === "delve") return undefined;
     // The fight's own seed is never one of the samples, so this is an estimate and not a spoiler.
@@ -227,6 +245,7 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
   }, [g, q, party.join()]);
   // Nobody has met the great ones before. Only when it looks bad is there anything to say about it.
   const danger = chance === undefined ? undefined : q.boss && chance >= 0.72 ? "unknown" : chance >= 0.93 ? "sure" : chance >= 0.72 ? "good" : chance >= 0.42 ? "even" : chance >= 0.15 ? "bad" : "doom";
+  const shut = shutFor(g, q);
   const late = !canSend(g, q);
   const at = whereAt(g, q);
   /** On the last night the door is held, even if there is nobody left to hold it. */
@@ -237,7 +256,9 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
   const front = carrier({ kind: q.kind, lead }, people);
   const hero = q.hero ? g.roster.find((a) => a.id === q.hero) : undefined;
   // They would win it every time, and this one is not news until you say so.
-  const news = useMemo(() => plain(g, q, people), [g, q, party.join()]);
+  const news = useMemo(() => (q.through ? undefined : q.order ? plain(g, q, people) : sure), [g, q, sure, party.join()]);
+  // From the third month there is something to be said at the gate, if there is anything that saying it would change.
+  const gate = people.length > 0 && isOpen(g, "gate") && tolls(g, q);
   const dark = useMemo(() => !!setupFor(g, q, people).dark, [g, q]);
   const team = useMemo(() => (q.kind === "tourney" ? ringTeam(g, q) : q.kind === "boss" && withThem(g, q) ? [grown(withThem(g, q)!, q.level, "sworn")] : []), [q]);
   const theirs = withThem(g, q);
@@ -249,8 +270,6 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
       <div className="notice">
       <h3>{questName(g, q)}</h3>
       {q.kind !== "siege" && <p className="meta">{t(`region.${q.region}`)}, {low(far(q))}{q.expires < 900 && `, ${q.expires > g.day ? t("ui.expires", { n: q.expires - g.day }) : t("ui.expiresNow")}`}</p>}
-      {/* Where you are is the same for everybody who goes. If you sleep through it, the button says so. */}
-      {(!news || own) && <p className={`meta where ${at === "taken" ? "warn" : ""}`}>{t(`ui.where.${at}`)}</p>}
       {q.kind !== "siege" && <div className="stakes">
         <div className="reward">
           {q.gold > 0 && <span><Icon kind="gold" size={1.3} />{q.gold}</span>}
@@ -267,6 +286,8 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
           {counts.map(([e, n]) => <Tip key={e} content={t(`enemy.${e}`)}><span className="foe" tabIndex={0}><Foe k={e} scale={0.056} />{n > 1 && <b>×{n}</b>}</span></Tip>)}
         </div>}
       </div>}
+      {/* Where you are is the same for everybody who goes. If you sleep through it, the button says so. */}
+      {(!news || own) && <p className={`meta where ${at === "taken" ? "warn" : ""}`}>{t(`ui.where.${at}`)}</p>}
       {!!q.drawn?.length && <p className="left">{t("ui.drawn.here", { foes: q.drawn.map((e) => low(t(`enemy.${e}`))).join(", ") })}</p>}
       {/* What is asked first, then what it costs to say no, then what is known, and only then the story of it. */}
       {RULED.includes(q.kind) && <p className="goal">{t(`questKindText.${q.kind}`)}</p>}
@@ -296,6 +317,8 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
         })}
         <small>{seenLead(g, front) ? t(`way.${wayOf(front)}.1`) : t("way.unknown", { name: first(front.name) })}</small>
       </div>}
+      {people.length > 0 && isOpen(g, "through") && (!sure || own) && !["siege", "raid", "delve"].includes(q.kind) && <button type="button" className={`evening ${through ? "on" : ""}`} aria-pressed={through} disabled={!sits} onClick={() => { play("page"); setThrough(!through); }}><i aria-hidden="true" /><span><b>{t("ui.through.0")}</b><small>{t(sits ? "ui.through.1" : g.flags.abed === g.day ? "ui.hand.abed" : "ui.through.2")}</small></span></button>}
+      {gate && (told || !sure || own) && <Gate g={g} people={people} front={front} told={told} order={order} setOrder={setOrder} />}
       {people.some(hurt) && <p className="warn">{t("ui.spent", { name: people.filter(hurt).map((a) => first(a.name)).join(", ") })}</p>}
       {ways.map((w) => <p key={w.k} className="hint"><Icon kind={ENTRY[w.k].icon} size={1.2} />{" "}{t("ui.suits.way", { way: t(`entry.${w.k}.0`, { hero: first(w.who.name), foe: "" }) })}</p>)}
       {q.kind === "delve" && people.length > 0 && <p className="hint">{t("ui.delveBest")} {STATS.map((s) => [s, Math.max(...people.map((a) => checkBonus(a, s)))] as const).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([s, n]) => `${t(`stat.${s}`)} +${n}`).join(", ")}</p>}
@@ -304,11 +327,36 @@ function Detail({ g, q, party, own, setOwn, lead, setLead, onBack, onBest, onGo 
       <div className="send">
       {!people.length && !alone && <p className="hint">{t("ui.pickParty", { n: partyLimit(g, q) })} <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></p>}
       {hero && <p className={party.includes(hero.id) ? "hint" : "warn"}>{t(party.includes(hero.id) ? "ui.taleTheirs" : "ui.taleNeeds", { name: first(hero.name) })}{people.length === 1 && party.includes(hero.id) && <> <button type="button" className="link" onClick={onBest}>{t("ui.pickForMe")}</button></>}</p>}
-      {late && <p className="warn">{t("ui.tooLate", { day: LONG_NIGHT })}</p>}
+      {late && <p className="warn">{shut ? t("ui.gate.shut", { n: shut }) : t("ui.tooLate", { day: LONG_NIGHT })}</p>}
       {danger && !news && <p className={`danger d-${danger}`}><b>{t(`danger.${danger}`)}</b></p>}
       {news && <button type="button" className={`danger own ${own ? "on" : ""} ${news === "won" ? "d-even" : ""}`} aria-pressed={own} onClick={() => { play("click"); setOwn(!own); }}><b>{t(own ? "ui.own.1" : "ui.own.0")}</b><span>{t(own ? "ui.owned.1" : news === "won" ? "ui.risky" : "ui.owned.0")}</span></button>}
       <Button look="ember" sound={null} disabled={(!people.length && !alone) || late || at === "taken" || (!!hero && !party.includes(hero.id))} onClick={onGo}>{q.kind === "siege" ? t("ui.stand") : <>{t(danger === "doom" && !news ? "ui.sendAnyway" : "ui.sendThem")}{people.length > 0 && <small>{people.length}/{partyLimit(g, q)}</small>}</>}</Button>
       </div>
+    </div>
+  );
+}
+
+/** What is said to them as they go out. Once said it holds for all of them, and it is said before anybody knows. */
+function Gate({ g, people, front, told, order, setOrder }: { g: Game; people: Adventurer[]; front?: Adventurer; told: boolean; order?: Order; setOrder(o?: Order): void }) {
+  const wont = people.filter((a) => a.refuses);
+  const how = believed(g);
+  // Somebody who brings people home cannot, where it has been said that it has to be done.
+  const bringer = order === "done" && front && seenLead(g, front) && wayOf(front) === "home" ? front : undefined;
+  return (
+    <div className="gate" role="radiogroup" aria-label={t("ui.gate.title")}>
+      <span>{t("ui.gate.title")}</span>
+      {!told ? <small>{t("ui.gate.sure")}</small> : <>
+        <div>
+          {([undefined, "home", "done"] as const).map((k) => {
+            const no = k === "done" && wont.length > 0;
+            return <Tip key={k ?? "none"} content={no ? t("ui.gate.refuses", { name: wont.map((a) => first(a.name)).join(", ") }) : t(`ui.gate.${k ?? "none"}.2`)}><button type="button" role="radio" aria-checked={order === k} className={order === k ? "on" : ""} disabled={no} onClick={() => { play(k ? "horn" : "click"); setOrder(k); }}>{t(`ui.gate.${k ?? "none"}.0`)}</button></Tip>;
+          })}
+        </div>
+        <small>{order === "done" && <>{t("ui.gate.firedUp", { n: how + 1 })} </>}{t(`ui.gate.${order ?? "none"}.1`)}</small>
+        {order && <small className="taken">{t(`ui.gate.how.${how}`)}</small>}
+        {bringer && <small className="warn">{t("ui.gate.noHome", { name: first(bringer.name) })}</small>}
+        {wont.length > 0 && <small className="warn">{t("ui.gate.refuses", { name: wont.map((a) => first(a.name)).join(", ") })}</small>}
+      </>}
     </div>
   );
 }

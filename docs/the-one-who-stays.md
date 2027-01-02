@@ -55,6 +55,20 @@ The numbers are the simulated player of `tools/balance.ts`, on *true*, in a scra
 
 What the first two months needed was not more to begin with. He was one strong fighter in every party who was paid nothing, and what gives that back is the same two things all year. The careful player is above the 85% in 12, by as much as before. The last night is made again in step 3, and that is where it has to come down.
 
+**Step 2 is built and measured** (2 January 2027): his word at the gate, the question afterwards, and his evening in three places. 160 games to a row. Each kind of landlord is the careful player with one rule about where the evening goes.
+
+| | wins |
+|---|---|
+| Careful, and gives the evening to whatever is worth most that night | 92% (90% before the last corrections; the rows below are from then) |
+| ... always to people | 86% |
+| ... always to the party that is leaving | 87% |
+| ... always to the fire, whenever there is room in the hearth | 86% |
+| ... always answers "Yes" | 89% |
+| ... always answers "Nobody could have known" | 93% |
+| Careless | 29%, before and after them; 53% of the defeats by ruin |
+
+The order at the gate was measured on 1090 sheets out of 20 games (`tools/orders.ts`), each fought again under all three. First "It has to be done" was the right one on 84 of 100 and "Come home" on 8, which is no decision. With one more rule (who is left lying, see 4) it is 63, 25, and 12 for saying nothing; and of the two orders, "Come home" is the better one on 35 of 100, on nearly nine of ten where the odds are worse than one in three.
+
 ## The idea in five lines
 
 1. **He stays by the fire, and sees them in it.** Every fight in the year is seen from there. That is why the player can command a fight that the keeper is not in.
@@ -114,8 +128,8 @@ Every one of these uses something that is in the game already. What is new is th
 
 | | What it does | What it costs | It was true, if |
 |---|---|---|---|
-| "Come home." | If it goes badly they can all get away, and nobody has to hold the road. | There is no bonus for how well it went. If they turn back, that country gets worse at once, three times as much as for a job that is lost today, a plain notice is gone, and anything that would wait cannot be tried again for three nights. | all of them came home. If they turned back, only when it had gone badly first: somebody down, or three rounds held. Turning round at the gate is not keeping a word, and counts neither way |
-| "It has to be done." | They go in fired up, and it is worth half as much renown again. | There is no turning back, and no leader brings anybody home from it. If somebody dies, it was your word. | it was done |
+| "Come home." | If it goes badly, everybody still standing can get away, and nobody has to hold the road. Nobody who goes down in a job that is done is left lying. | There is no bonus for how well it went. If they turn back, that country gets worse at once, three times as much as for a job that is lost today, a plain notice is gone, and anything that would wait cannot be tried again for three nights. | all of them came home. If they turned back, only when it had gone badly first: somebody down, or three rounds held. Turning round at the gate is not keeping a word, and counts neither way |
+| "It has to be done." | They go in fired up, and it is worth half as much renown again. | There is no turning back, and no leader brings anybody home from it. Nobody stops for whoever goes down: they die of it as they would in a job that is lost. If somebody dies, it was your word. | it was done |
 | Nothing | As today: they can get away, and one of them stays behind. | | |
 
 **What he says is worth as much as it has been true.** It shows there and then, at the gate: in how they take it, in one line (they look at each other; they nod; they are already lacing their boots), and in how long the fire that they go in with lasts, one round, two or three. No number is shown.

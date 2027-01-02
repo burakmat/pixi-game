@@ -27,7 +27,9 @@ export const way = {
   unknown: "{name'in} bir ekibin önünde yürüdüğünü henüz görmedin. Önden giden, ekibin eve nasıl döneceğini belirler.",
 };
 export const led = {
-  home: { win: "{name} iş biter bitmez hepsini eve döndürmüş. Herkes burada. Altının bir kısmı orada kalmış.", loss: "{name} kimseyi bırakmamış. Dönüş bütün gece sürmüş." },
+  home: { win: "{name} iş biter bitmez hepsini eve döndürmüş. Herkes burada. Altının bir kısmı orada kalmış.", loss: "{name} kimseyi bırakmamış. Dönüş bütün gece sürmüş.",
+    price: "{name} iş biter bitmez hepsini döndürmüş, daha çabuk dönsünler diye altının dörtte birini yolda bırakmış. Yine de herkes için yeterince çabuk olmamış.",
+    lost: "{name} bütün gece her biri için geri dönmüş. Hepsi eve getirilememiş." },
   on: { win: "{name} iş bitince durmamış. Hepsi topallıyor, kese ağır.", loss: "{name} devam demiş, sonra bir daha demiş." },
   alone: { found: "{name} arka kapıdan girmiş, elinde kimsenin sormadığı bir şeyle.", quiet: "{name} bütün yol yüz adım önden yürümüş. Konuşan olmamış." },
 };
@@ -53,6 +55,27 @@ export const ui = {
   yardNow: "{stat} talimi, {n}/{of} gece", yardSend: "Avluya yolla", yardChange: "Değiştir ya da bırak", yardBusy: "Avluda boş yer yok.",
   tonightTag: "Bu gece", sendAnyway: "Yine de yola çıkar", sideAll: "Yan yana: {pairs}", pairOf: "{a} ile {b}",
   potionTip: "Braneth'in şişeleri. Dövüşte bir şişe, birine canının %{n} kadarını geri verir, hamle harcanmaz. Dört günde bir tane yapar, rafa üç tane sığar.",
+  /** What he tells a party at the gate. The count behind "how" is never shown as a number. */
+  gate: {
+    title: "Kapıda onlara ne diyorsun?",
+    none: ["Hiçbir şey", "Her zamanki gibi: kaçmak zorunda kalırlarsa biri geride kalır ve eve dönmez.", "Hiçbir şey değişmez. Kaçmak zorunda kalırlarsa biri, ötekiler kurtulana kadar yolu tutmak için geride kalır ve eve dönmez. İş yapılırsa düşenlerin çoğu yeniden ayağa kaldırılır."],
+    home: ["\"Eve dönün.\"", "İş yapılırsa düşen kimse kaybedilmez. Geri dönerlerse kimse geride kalmaz, tehdit üç kat artar.", "İş yapılırsa düşen herkes eve getirilir. Geri dönerlerse ayakta kalan herkes kurtulur, kimse geride kalmaz, ama yerde olan kaybedilebilir. Tertemiz işin ödülü yoktur. Geri dönmek oradaki tehdidi, kaybedilen bir işe göre üç kat artırır. Sıradan bir ilan kalkar, daha büyük bir iş üç gece kapanır."],
+    done: ["\"Bu iş yapılacak.\"", "Ün yarısı kadar fazla gelir. Geri dönüş olmaz, düşen için kimse durmaz.", "Yüreklenmiş girerler, iş de yarısı kadar fazla ün getirir. Geri dönüş olmaz, önden giden kimseyi eve getiremez. Düşen için kimse durmaz: iş yapılsa da yapılmasa da ölme olasılıkları aynıdır."],
+    firedUp: "{n} tur boyunca yüreklenmiş.",
+    how: ["Sana bakmadan önce birbirlerine bakıyorlar.", "Teker teker başlarını sallayıp çıkıyorlar.", "Sen daha sözünü bitirmeden çizmelerini bağlıyorlar."],
+    refuses: "{name} bu sözle bir daha yola çıkmaz.",
+    noHome: "Bu sözle {name} kimseyi eve getiremez.",
+    shut: "Buradan geri döndüler. {n} gece kimse yeniden deneyemez.",
+    shutTag: "{n} gece kapalı",
+    sure: "Ne dersen de bundan hepsi eve döner. Söyleyecek bir şey yok.",
+  },
+  through: ["İşi onlarla gözden geçir", "Bu dövüşte bir kor bedava, dövüşe girmenin her yolu da üç puan daha az ister.", "Bu akşamın zaten harcandı."],
+  hand: {
+    title: "Elini ateşe sokmak",
+    does: "Kendi elinle ocaktan bir kor çıkarırsın, hemen. Bu akşamına da yarın akşamına da mal olur: yarın kalkmazsın. Bacağındaki kara biraz yukarı çıkar.",
+    go: "Elini ateşe sok", full: "Ocak dolu. Bir kora daha yer yok.", spent: "Bu akşamın zaten harcandı.", abed: "Dün gece elin ateşteydi. Bu akşam kalkmıyorsun.",
+  },
+  told: "Bir akşam sana anlattı:", wontAgain: "\"Bu iş yapılacak.\" sözüyle bir daha yola çıkmaz.",
   drilled: "{who}: talimden +{n} {stat}.",
   owed: "{name'in} katili görülmüş.",
   robbed: "Dün gece kapıya geldiler, karşılarına çıkaracak kimse yoktu. {n} altın gitti.",
@@ -65,6 +88,11 @@ export const ui = {
 export const outcome = {
   great: "Tertemiz iş", greatWhy: "Kimse düşmedi, neredeyse çizik bile yok. Bu dilden dile dolaşır: daha çok ün, daha çok altın.", greatCold: "Dönüş yolunda soğuk da onlara işlemiyor.",
   ruin: "Felaket", ruinWhy: "Hepsi düştü. Bu da konuşulacak.",
+  /** Under the result of a job he gave a word to. */
+  word: {
+    home: ["\"Eve dönün\" demiştin. Hepsi döndü.", "\"Eve dönün\" demiştin. Hepsi dönmedi.", "Hemen geri döndüler. Bu ne sözünü doğrular ne yalanlar."],
+    done: ["\"Bu iş yapılacak\" demiştin. Yapıldı.", "\"Bu iş yapılacak\" demiştin. Yapılmadı."],
+  },
 };
 export const drink = ["Şişe", "Seninkilerden birine canının %{n} kadarını geri verir, zehri de alır. Turda bir tane. Kor da hamle de harcanmaz."];
 export const door = ["Loncanın kendisi", "Handa, R tuşu. Her seviyede bir seçim yaparsın. Kazandıkların ateşin üstünde asılı durur."];
@@ -77,6 +105,7 @@ export const beacons = {
   warms: "Burada biri oturduğu sürece {region} tarafına gidenleri soğuk etkilemez.", warm: "Başında biri oturan ateşin diyarına gidenleri soğuk etkilemez.", road: "Seninkilerden biri orada, bir ateşin başında. Yolu artık soğuk değil.",
   more: "+%{n}", left: "Hâlâ yola çıkabilecek {n} kişi var.", nobody: "Kimse kalmasın. Hepsi lazım",
   worth: "Ateşler, son gece gelecek olanı %{n} zayıflatıyor.", worthTip: "Bir ateş, başında oturanın seviyesi kadar güç verir. Başında kimse yoksa 3. seviye sayılır.",
+  sits: "Burada bir tepede, ateşin başında: {names}.",
   call: "Aşağı çağır", callSure: "Emin misin? Bir daha kimse çıkmaz", callTip: "Yarın evde olurlar. Ateş kendi hâline kalır, bir daha başına kimse çıkmaz.",
 };
 

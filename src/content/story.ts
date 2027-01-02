@@ -30,7 +30,13 @@ export const BEATS: Beat[] = [
   { event: "lucanComes", day: 8, when: (g) => g.day >= 9 || g.seen.includes("secondRank") },
   { event: "theLine", day: 8 },
   { event: "wishQuiet", day: 9, until: 24, when: (g) => bad(g) >= 30 },
+  // A great one is at the crossing since this morning, and somebody has to go.
+  { event: "overTheTable", day: 10, until: night(12, 1) },
   { event: "theStair", day: 11 },
+  // When there is next to nothing left to send out with them. Or later, when there is not much, and room for more.
+  { event: "handInFire", day: 12, until: night(12, 1), when: (g) => g.embers < 2 || (g.day >= night(6, 1) && g.embers < Math.min(4, 3 + g.rooms.hearth)) },
+  // From now on somebody has to be the last on the road.
+  { event: "atTheGate", day: night(3, 1), until: night(12, 1) },
   { event: "towerLog", day: 14 },
   // Only when you have kept a house before this one.
   { event: "oldWage", day: 14, when: (g) => !!g.legacy?.who.cast },
@@ -74,7 +80,7 @@ export const GRAND_MONTHS = [5, 10, 13];
 export const OLD_CAPTAIN_DAY = 13;
 
 /** Parts of the game that stay shut until the story opens them. */
-export const DOORS = ["bar", "board", "book", "question", "hall", "room-beds", "room-hearth", "room-bar", "room-forge", "room-yard", "room-shrine", "room-tower", "cleanse", "again", "delve", "banners", "company", "world", "tree", "agents", "lantern", "left"] as const;
+export const DOORS = ["bar", "board", "book", "question", "hall", "room-beds", "room-hearth", "room-bar", "room-forge", "room-yard", "room-shrine", "room-tower", "cleanse", "again", "delve", "banners", "company", "world", "tree", "agents", "lantern", "left", "through", "gate", "hand"] as const;
 export type Door = (typeof DOORS)[number];
 
 export const CLUES = ["flee", "faces", "fire", "home", "kept", "song", "captain", "grave", "lamp", "days", "list", "word", "carried"] as const;

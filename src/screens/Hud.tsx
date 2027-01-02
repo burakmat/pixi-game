@@ -17,9 +17,10 @@ import { undecided } from "../rules/kit";
 import { levelOf, maxHp, wageOf } from "../rules/people";
 import { hasClue, isOpen } from "../rules/story";
 import type { DayReport, Game } from "../rules/types";
-import { ledText } from "./Moments";
+import { wordText } from "./Moments";
 import { murmur } from "./Night";
 import { questName } from "./Board";
+import { ledText } from "./say";
 import { Button, face, first, Icon, ItemIcon, Portrait, Tip, useKeys } from "./ui";
 
 /** The next step, and why. There is always one. */
@@ -200,7 +201,7 @@ function newsOf(g: Game, d: DayReport): ReactNode[] {
     ...(d.back ?? []).map((o) => (
       <div className="back">
         <span className="who">{o.people.map((p) => { const a = g.roster.find((x) => x.id === p.id); return a && <Portrait key={p.id} a={face(a)} size={2.5} />; })}</span>
-        <span><b>{questName(g, o)}</b>{o.kind === "hill" ? t(`hills.${o.region}.${o.title}.2`) : o.led ? ledText(o) : t(o.people.every((p) => p.wounds < 25) ? "ui.cameWell" : "ui.cameBack")}{o.mark && ` ${t("outcome.deed", { name: first(o.mark.who), trait: t(`trait.${o.mark.trait}`) })}`}{o.people.some((p) => p.wounds >= 60) && <><br />{t("ui.badlyHurt", { who: o.people.filter((p) => p.wounds >= 60).map((p) => first(p.name)).join(", ") })}</>}{o.people.some((p) => p.levels > 0) && <><br />{t("ui.grew", { who: o.people.flatMap((p) => { const a = p.levels > 0 && g.roster.find((x) => x.id === p.id); return a ? [`${first(a.name)} (${low(t("ui.lv", { n: levelOf(a) }))})`] : []; }).join(", ") })}</>}</span>
+        <span><b>{questName(g, o)}</b>{o.kind === "hill" ? t(`hills.${o.region}.${o.title}.2`) : o.led ? ledText(o) : t(o.people.every((p) => p.wounds < 25) ? "ui.cameWell" : "ui.cameBack")}{o.word && ` ${wordText(o)}`}{o.mark && ` ${t("outcome.deed", { name: first(o.mark.who), trait: t(`trait.${o.mark.trait}`) })}`}{o.people.some((p) => p.wounds >= 60) && <><br />{t("ui.badlyHurt", { who: o.people.filter((p) => p.wounds >= 60).map((p) => first(p.name)).join(", ") })}</>}{o.people.some((p) => p.levels > 0) && <><br />{t("ui.grew", { who: o.people.flatMap((p) => { const a = p.levels > 0 && g.roster.find((x) => x.id === p.id); return a ? [`${first(a.name)} (${low(t("ui.lv", { n: levelOf(a) }))})`] : []; }).join(", ") })}</>}</span>
         <i>+{o.gold}<Icon kind="gold" size={1.1} />{o.item && <ItemIcon i={o.item} size={1.6} />}</i>
       </div>
     )),

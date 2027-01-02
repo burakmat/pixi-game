@@ -23,7 +23,7 @@ import { story } from "./Hire";
 import { Bar, Button, Doll, face, first, Gifts, hpLeft, Icon, ItemDoes, ItemIcon, itemName, ItemText, KnackText, MoveText, Panel, PathText, Portrait, SkillText, Tip, trade, Trait, useKeys, what } from "./ui";
 import { PLEAS } from "../content/pleas";
 import { gave, keptBy } from "../rules/pleas";
-import { modLines, moveName, moveTurn, wordOf } from "./say";
+import { modLines, moveName, moveTurn, sitNote, wordOf } from "./say";
 
 type Side = "who" | "kit";
 type Tab = "people" | "stash" | "fallen" | "chronicle" | "question";
@@ -133,6 +133,8 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
           {/* The last you know of them: from the bar, from the night they told you, or from how it ended. */}
           <p className="prose">{a.cast && a.ended ? t(`cast.${a.cast}.end.c.${a.ended - 1}.1`) : a.cast && g.seen.includes(`${a.cast}Confide`) ? t(`cast.${a.cast}.confide.text`) : story(a)}</p>
           {a.word && <Tip content={modLines(PLEAS[a.word.k][a.word.yes ? 0 : 1]).join(", ")}><p className="prose asked" tabIndex={0}>{wordOf(a)}</p></Tip>}
+          {a.cast && (g.flags[`sat:${a.id}`] ?? 0) > 1 && <p className="prose told"><b>{t("ui.told")}</b> {t(`cast.${a.cast}.fear`)}</p>}
+          {a.refuses && <p className="wont">{t("ui.wontAgain")}</p>}
           <Gifts a={a} />
           <div className="gauges two">
             <Tip content={<>{!atFire(a) && <>{t("ui.aNight", { n: wageOf(a) })}. {t(`ui.standingTip.${standing(a)}`)}<br /></>}{t("ui.loyalTip")}</>}><span tabIndex={0}><b>{t("ui.loyalty")}</b><Bar kind="loyal" n={a.loyalty} /><i>{Math.round(a.loyalty)}</i><em>{t(`ui.standing.${standing(a)}`)}</em></span></Tip>
@@ -147,7 +149,7 @@ function Person({ g, a, side, onSide }: { g: Game; a: Adventurer; side: Side; on
           <div className="row">
             {a.corruption > 0 && !gave(a, "cold") && isOpen(g, "cleanse") && <Tip content={t("ui.cleanseTip", { n: cleanseBy(g) })}><Button sound={null} disabled={away || g.embers < 1} onClick={() => act((x) => cleanse(x, a.id)) && play("ember")}><Icon kind="ember" size={1.2} />{t("ui.cleanse")}</Button></Tip>}
             {atFire(a) && g.day < LONG_NIGHT && <Tip content={t("beacons.callTip")}><Button look="plain" onClick={() => (sure ? act((x) => callDown(x, a.id)) && setSure(false) : setSure(true))}>{t(sure ? "beacons.callSure" : "beacons.call")}</Button></Tip>}
-            {canSit(g, a) && <Tip content={t("chat.sitTip")}><Button onClick={() => set({ panel: "talk", focus: a.id })}>{t("ui.sitWith")}</Button></Tip>}
+            {canSit(g, a) && <Tip content={sitNote(g, a)}><Button onClick={() => set({ panel: "talk", focus: a.id })}>{t("ui.sitWith")}</Button></Tip>}
             {!atFire(a) && <Button look="plain" disabled={away} onClick={() => (sure ? act((x) => dismiss(x, a.id)) : setSure(true))}>{sure ? t("ui.dismissSure") : t("ui.dismiss")}</Button>}
           </div>
             </section>

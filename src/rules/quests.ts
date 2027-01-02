@@ -5,7 +5,8 @@ import type { BattleSetup, Left } from "./battle";
 import { goalOf, HOLD, LEADS, type Lead } from "../content/goals";
 import { BEACONS, monthOf, night, NODE, POTION } from "../content/guild";
 import { emberMax } from "./guild";
-import { comesOut, companion, household, keeperOf, others, seasoned } from "./keeper";
+import { WORD } from "../content/keeper";
+import { believed, comesOut, companion, household, keeperOf, others, seasoned } from "./keeper";
 import { atFire, beacons, bright, glow, has, hillsLit, known } from "./lodge";
 import { bondOf, BOND_FRIEND, levelOf } from "./people";
 import { heardOf } from "./heard";
@@ -294,8 +295,12 @@ function leftAt(g: Game, q: Quest): Left {
 }
 /** What there is in the box. */
 export const boxOf = (q: Pick<Quest, "gold">) => Math.max(30, Math.round(q.gold / 15) * 5);
+/** Out there, and not at your own door, in a ring, or under the cellar. */
+export const inField = (q: Pick<Quest, "kind">) => !["siege", "raid", "tourney", "delve"].includes(q.kind);
+export const tolls = (g: Pick<Game, "day">, q: Pick<Quest, "kind">) => inField(q) && monthOf(g.day) >= TOLL;
 /** The same setup feeds the real fight and the odds shown before you commit. */
 export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
+  if (q.through) party = party.map((a) => ({ ...a, through: true }));
   const base: BattleSetup = {
     seed: q.seed, level: q.level, region: q.kind === "siege" || q.kind === "raid" ? "siege" : q.region, enemies: q.enemies, party, guild: g,
     tougher: DIFFICULTY[g.difficulty].tougher * (q.boss ? 0.92 : g.totals.quests + g.totals.lost === 0 ? 0.8 : 1),
@@ -312,7 +317,7 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   if (q.kind === "tourney") Object.assign(base, { hollows: ringTeam(g, q), watched: known(g, q.rival!) });
   if (q.kind === "raid" && q.region === "deep") base.hollows = household(q.level);
   if (q.kind === "raid") Object.assign(base, { noRecall: true, door: DOOR.raid + q.level * 5 });
-  const field = !["siege", "raid", "tourney", "delve"].includes(q.kind);
+  const field = inField(q);
   const goal = goalOf(q);
   if (goal?.k === "hold") {
     const now = Math.ceil(q.enemies.length * 0.6);
@@ -329,7 +334,10 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   }
   base.lead = leadOf(g, q);
   if (q.owed) base.roused = party.filter((a) => bondOf(g, a.id, q.owed!.who) >= BOND_FRIEND).map((a) => a.id);
-  if (field && monthOf(g.day) >= TOLL) base.toll = true;
+  // You have told them to come home, and nobody is left behind for that. Or it has to be done, and then nobody turns back.
+  if (tolls(g, q) && !q.order) base.toll = true;
+  if (q.order === "done") Object.assign(base, { noRecall: true, fired: believed(g) + 1 });
+  if (q.through) base.through = true;
   if (field && g.day >= STARLESS && !bright(g, q.region)) base.dark = true;
   if (q.guest) {
     base.guest = "aeris";
@@ -362,4 +370,9 @@ export function setupFor(g: Game, q: Quest, party: Adventurer[]): BattleSetup {
   return base;
 }
 
-export const canSend = (g: Game, q: Quest) => q.kind === "siege" || g.day + q.days < LONG_NIGHT;
+/** What a job is about, whoever posts it, and however often. Nothing, if it is a notice like any other. */
+const aboutOf = (q: Quest) => q.boss ?? q.tale ?? q.hollowId ?? (q.owed ? `owed:${q.owed.who}` : q.kind === "reclaim" || q.kind === "hill" ? `${q.kind}:${q.region}` : undefined);
+/** They turned back from it on your word. For so many nights nobody goes there again. */
+export const shutFor = (g: Pick<Game, "flags" | "day">, q: Quest) => { const k = aboutOf(q); return k ? Math.max(0, (g.flags[`shut:${k}`] ?? 0) - g.day) : 0; };
+export const shut = (g: Game, q: Quest) => { const k = aboutOf(q); if (k) g.flags[`shut:${k}`] = g.day + WORD.shut; };
+export const canSend = (g: Game, q: Quest) => q.kind === "siege" || (g.day + q.days < LONG_NIGHT && !shutFor(g, q));

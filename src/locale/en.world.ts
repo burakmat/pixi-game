@@ -53,7 +53,7 @@ export const world = {
     kin: "Banner of Kin", oath: "Banner of Oaths",
     ragged: "The Ragged Standard", coin: "Banner of the Full Purse", flame: "The Flamebearers' Banner",
   },
-  bannerWhen: { always: "Always", solo: "When someone is sent alone", duo: "When two go", twoClerics: "With two clerics or more", allClasses: "With one of every trade", kin: "When all of them are one people", wounded: "When anyone sets out wounded", bonded: "With two friends in the party", boss: "Against bosses", keeper: "When one of them has sat up with you since their last fight" },
+  bannerWhen: { always: "Always", solo: "When someone is sent alone", duo: "When two go", twoClerics: "With two clerics or more", allClasses: "With one of every trade", kin: "When all of them are one people", wounded: "When anyone sets out wounded", bonded: "With two friends in the party", boss: "Against bosses", keeper: "When one of them has had an evening with you since their last fight, or you went through the job with them all" },
   regionText: {
     marsh: "Goblins, black water, and a shaman who listens to the mud.", wood: "Everything here has teeth. The paths are not where they were.", road: "Few travel it now. Most of those who do are waiting for the rest.",
     barrows: "Kings were laid here. Some of the doors are open.", pass: "Cold enough to kill the wolves. It has not.", deep: "The farms are still standing. Nobody has eaten what was on the tables.",
