@@ -7,13 +7,15 @@
  * In `dawn` it does so quietly, and the F is sharp: the only place in the game where the home chord is major.
  */
 export type Voice = "gut" | "bow" | "dig" | "gurdy" | "flute" | "voice" | "choir" | "horn" | "bell" | "breath" | "drum";
+/** On the last night it goes on past what a fight can come to: one more for everything that comes back. */
+export type Heat = 0 | 1 | 2 | 3 | 4;
 export interface Song {
   /** Steps a second. */
   rate: number;
   gain: number;
   /** `far` tracks are heard from another room, or from outside. */
   /** `heat` is how badly a fight has to be going before this is heard: see `heat` in audio.ts. With none, it is always there. */
-  tracks: { voice: Voice; gain: number; far?: boolean; heat?: 0 | 1 | 2; play: string }[];
+  tracks: { voice: Voice; gain: number; far?: boolean; heat?: Heat; play: string }[];
 }
 
 const x = (n: number, bar: string) => Array(n).fill(bar).join(" | ");
@@ -170,11 +172,11 @@ export const SONGS: Record<string, Song> = {
       { voice: "drum", gain: 0.8, play: `B*16 B*16 | ${x(6, "B*6 B*6 B*4 | B*6 B*6 B*2 B*2")} | B*8 B*8 B*4 B*4 B*4 B*4` },
       { voice: "drum", gain: 0.5, play: `${x(3, "D . . D . . D . t . D . . t D . | D . t D . t D . t . D t D t t t")} | ${x(5, "D . t D . t D t t . D t D t D t | D . t D . t D t D D t t D t t t")}` },
       { voice: "dig", gain: 0.4, play: `${ride("D2", "A2")} | ${ride("A#1", "F2")} | ${ride("F2", "C3")} | ${ride("C2", "G2")} | ${ride("D2", "A2")} | ${ride("G1", "D2")} | ${ride("A#1", "F2")} | ${ride("A1", "E2")}` },
-      { voice: "choir", gain: 0.36, play: "D3+A3+D4*30 .*2 | A#2+F3+D4*30 .*2 | F3+C4+F4*30 .*2 | C3+G3+E4*30 .*2 | D3+A3+F4*30 .*2 | G2+D3+B3*30 .*2 | A#2+F3+D4*30 .*2 | A2+E3+C#4*28 .*4" },
-      { voice: "horn", gain: 0.2, play: "D3*4 E3*4 F3*8 A3*16 | .*32 | A3*8 F3*8 C4*16 | .*32 | D3*4 E3*4 F3*8 A3*16 | B3*30 .*2 | D4*24 C4*8 | A3*16 C#4*14 .*2" },
-      { voice: "voice", gain: 0.5, play: ".*32 | D4*8 F4*8 A4*14 .*2 | C5*8 A4*8 F4*14 .*2 | E4*8 G4*8 C5*14 .*2 | D4*4 E4*4 F4*8 A4*16 | B4*30 .*2 | D5*30 .*2 | C#5*16 A4*14 .*2" },
-      { voice: "bow", gain: 0.13, play: ".*128 | A4*32 | G4*16 B4*16 | A#4*16 F4*16 | E4*16 G4*14 .*2" },
-      { voice: "bell", gain: 0.45, play: "D3*64 | F3*64 | D3*32 G2*32 | A#2*32 A2*32" },
+      { voice: "choir", gain: 0.36, heat: 1, play: "D3+A3+D4*30 .*2 | A#2+F3+D4*30 .*2 | F3+C4+F4*30 .*2 | C3+G3+E4*30 .*2 | D3+A3+F4*30 .*2 | G2+D3+B3*30 .*2 | A#2+F3+D4*30 .*2 | A2+E3+C#4*28 .*4" },
+      { voice: "horn", gain: 0.2, heat: 2, play: "D3*4 E3*4 F3*8 A3*16 | .*32 | A3*8 F3*8 C4*16 | .*32 | D3*4 E3*4 F3*8 A3*16 | B3*30 .*2 | D4*24 C4*8 | A3*16 C#4*14 .*2" },
+      { voice: "voice", gain: 0.5, heat: 3, play: ".*32 | D4*8 F4*8 A4*14 .*2 | C5*8 A4*8 F4*14 .*2 | E4*8 G4*8 C5*14 .*2 | D4*4 E4*4 F4*8 A4*16 | B4*30 .*2 | D5*30 .*2 | C#5*16 A4*14 .*2" },
+      { voice: "bow", gain: 0.13, heat: 4, play: ".*128 | A4*32 | G4*16 B4*16 | A#4*16 F4*16 | E4*16 G4*14 .*2" },
+      { voice: "bell", gain: 0.45, heat: 4, play: "D3*64 | F3*64 | D3*32 G2*32 | A#2*32 A2*32" },
     ],
   },
 

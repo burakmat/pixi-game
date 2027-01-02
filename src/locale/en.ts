@@ -92,7 +92,7 @@ export const en = {
     blood: ["One of them leads, and the rest hit harder for every one that falls.", "{name} leads. Every fall makes the rest hit harder"],
     fell: "Nobody is telling them what to do.",
   },
-  fight: { heldBack: "Held", taken: "Found", sunk: "Snow", paid: "Paid", own: "Their own", laststand: "Last stand", notyet: "Not yet", together: "Together", sworn: "{name} takes the blow", dead: "{name}: not this one", wave: "More of them", recall: "Fall back", broken: "Stopped!", late: "It waits", rise: "Not tonight", bones: "Up again", crash: "Crash", fall: "Down", warded: "Turned aside", up: "It gets up", stand: "Get up" },
+  fight: { heldBack: "Held", taken: "Found", sunk: "Snow", paid: "Paid", own: "Their own", laststand: "Last stand", notyet: "Not yet", together: "Together", sworn: "{name} takes the blow", dead: "{name}: not this one", deadYou: "{name} takes the blow, and all you carried.", wave: "More of them", recall: "Fall back", broken: "Stopped!", late: "It waits", rise: "Not tonight", bones: "Up again", crash: "Crash", fall: "Down", warded: "Turned aside", up: "It gets up", stand: "Get up" },
   move, turn, ends, entry, status, ground, does, area, fightUi: { ...fightUi, drink }, coach, guide, why, mod,
   difficulty: { gentle: "Gentle", true: "True", grim: "Grim" },
   difficultyText: { gentle: "Weaker foes, better pay. The fallen usually get back up.", true: "The way it was meant to be told. When a fight is lost, one in three of the fallen stays down.", grim: "Stronger foes, and half your fallen stay down." },

@@ -43,8 +43,10 @@ export function seek(g: Game, cls?: ClassId): boolean {
   return true;
 }
 
+/** Three who never left. */
+export const OLD = ["braneth", "kirel", "solira"] as const;
 /** Those of the old party who are in the house, as they fight on the last night. */
 export const veterans = (g: Pick<Game, "staff" | "flags">): Adventurer[] => [
-  ...(["braneth", "kirel", "solira"] as const).filter((id) => rankOf(g, id)).map((id) => companion(id, VETERAN[rankOf(g, id)])),
+  ...OLD.filter((id) => rankOf(g, id)).map((id) => companion(id, VETERAN[rankOf(g, id)])),
   ...(g.flags.wolfsWord ? [companion("lucan", 6)] : []),
 ];

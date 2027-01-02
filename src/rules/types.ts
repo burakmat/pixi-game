@@ -1,3 +1,4 @@
+import type { Gift } from "../content/gifts";
 import type { Left } from "./battle";
 import type { PleaId } from "../content/pleas";
 import type { Way } from "../content/lantern";
@@ -358,6 +359,8 @@ export interface Game {
   pending: Pending[];
   chronicle: ChronicleEntry[];
   report?: DayReport;
-  over?: { win: boolean; reason: "siege" | "ruin"; day: number; ending?: Ending; /** The keeper was on their feet, and it came in all the same. */ door?: true };
+  over?: { win: boolean; reason: "siege" | "ruin"; day: number; ending?: Ending };
+  /** What came back to him on the last night, how much harder the leg made the other side in every hundred, and how many were still loose when he came out. */
+  came?: { gifts: Gift[]; harder: number; into?: number };
   totals: { quests: number; lost: number; gold: number; kills: number };
 }

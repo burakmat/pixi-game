@@ -1,6 +1,6 @@
 # The one who stays: a redesign around the keeper
 
-Status: proposal, not built. Changed on 31 December 2026 by the owner's two answers: section 9 has a new first part, and 1, 6, 7 and 8 follow from it. When it is built, this file is folded into `design.md` and `story.md` and deleted.
+Status: approved by the owner. Steps 1 to 3 of 14 are built; the playtest and the pupils are not. Changed on 31 December 2026 by the owner's two answers: section 9 has a new first part, and 1, 6, 7 and 8 follow from it. When it is built, this file is folded into `design.md` and `story.md` and deleted.
 
 ## What the owner asked for
 
@@ -68,6 +68,28 @@ What the first two months needed was not more to begin with. He was one strong f
 | Careless | 29%, before and after them; 53% of the defeats by ruin |
 
 The order at the gate was measured on 1090 sheets out of 20 games (`tools/orders.ts`), each fought again under all three. First "It has to be done" was the right one on 84 of 100 and "Come home" on 8, which is no decision. With one more rule (who is left lying, see 4) it is 63, 25, and 12 for saying nothing; and of the two orders, "Come home" is the better one on 35 of 100, on nearly nine of ten where the odds are worse than one in three.
+
+**Step 3 is built and measured** (2 January 2027): the last night, as in 9. 160 whole games to a row.
+
+| | wins | of those that reach the last night |
+|---|---|---|
+| Careful, and gives the evening to whatever is worth most that night | 98% | 98% |
+| ... always to people | 98% | 98% |
+| ... always to the party that is leaving | 97% | 97% |
+| ... always to the fire, whenever there is room in the hearth | 99% | 99% |
+| Careless | 24% | 39% |
+
+And only the last night, from saved evenings (`tools/last.ts`), with the strength of the gifts set by hand:
+
+| | all four full | one of them faint | only one full | all steady | all faint | as the year was |
+|---|---|---|---|---|---|---|
+| Careful (n=160) | 99% | 96 to 98% | 89 to 98% | 96% | 84% | 98% |
+| Careless (n=100) | 78% | | | 61% | 35% | 41% |
+
+What came out as it should: nobody loses without having seen him come out, a poor year loses clearly more often than a full one, no gift is worth much more than another, and no kind of landlord is simply the best. **What did not:**
+
+- **The careful player wins too often**: 98%, and it should be about 85. Whatever makes the last night harder for them takes the careless one below the 25 to 30% that they should have, because the same numbers hold for both. Before they are turned again it should be seen how people play it, who are worse at it than the simulated player.
+- **For a careful player the year says less than it should.** Simulated, all of them have the hills and the word in full, and the leg is faint for everybody who does not give their evenings to the fire. Only what they told him differs from house to house. People should come out further apart than that: they make a wish now and then, and do not keep their word as often. If they do not, it is the marks in `GIFTS` that have to move.
 
 ## The idea in five lines
 
@@ -277,6 +299,20 @@ Last nights from saved games, played on by the simulated player: 240 with a care
 - **It has to grow.** In the first prototype he grew and it did not, and then the year made no difference at all: 90% with everything, 93% with nothing.
 - These nights were played before the first blow was his alone, and one that cannot miss. That is measured again with the rest.
 - What they told him is worth more than the other three. That has to be levelled when it is built, or an evening with somebody is always the answer.
+
+### As it was built
+
+The first guesses above were measured again on saved last evenings of whole games (`npx vite-node tools/last.ts`), and these of them are not what stands in the game. The numbers themselves are in `src/content/gifts.ts`.
+
+- **The marks of the word are 8 and 20**, as in step 2, and not 10 and 28. Faint, steady and full are worth .35, .7 and 1 of what a gift can give, a faint one more than the fifth that was guessed.
+- **He grows to 2.2 times the health and 4 times the strength**, and not two and a half times, **and it gains a quarter of its strength a round**, and not half. These two were turned together until a full year and a poor one came out far enough apart.
+- **What he knows the name of weighs .85 steady and .75 in full**, and not half. With half, the evenings were worth more than the other three.
+- **One blow is one blow.** However many of them stand in it, he carries the heaviest share of it and not the sum, and never more than they had to lose.
+- **The dead stand in front of him too**, each of them once, and take away with them everything he has carried. Otherwise what cannot be mended only ever goes one way.
+- **Each loose thing adds a twenty-fifth** to its health, and not a tenth, what was on the board counting by the health it had left. And it is its health that grows, and not the blow.
+- In the round in which he comes out nobody on the other side does anything. They are looking at him.
+- **The half before it is a little easier than it was**, and the door stronger, so that most houses get to see it stand up.
+- "Let them" is switched off when he comes out, and can be switched on again after the blow. Whoever has walked him out once before, in any year, finds a button in the hall that does it for them.
 
 ## 10. The scenes that change
 

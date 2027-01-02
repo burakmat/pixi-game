@@ -9,7 +9,7 @@ import { ORIGINS, unpackFace } from "../src/pixel/face";
 import { anyKeeper, canSit, firstNight, friendsIn, keeperOf, makeKeeper, mayGo, originOf, others, roadTaken, setKeeper, walksBehind } from "../src/rules/keeper";
 import { LEVEL_XP, KEEPER } from "../src/rules/people";
 import { habits, playDay, playGame } from "../src/rules/bot";
-import { guess, promote, seek, staffCost } from "../src/rules/company";
+import { guess, OLD, promote, seek, staffCost, veterans } from "../src/rules/company";
 import { handing, handOver, please, powersCall, ringQuest, ringTeam, yourPlace } from "../src/rules/outside";
 import { chilled, cold, drawIn, lapse, nextDrawn, tended, wouldGo } from "../src/rules/drawn";
 import { turn } from "../src/rules/rooms";
@@ -1592,6 +1592,12 @@ describe("the last night", () => {
     for (const u of alive(b, 1)) if (u.enemy !== "fear") Object.assign(u, { hp: 0, bones: undefined });
     return { g, q, b, it: alive(b, 1).find((u) => u.enemy === "fear")! };
   };
+  /** The first blow of his is his alone, and everybody waits for it. */
+  const strike = (b: Battle) => {
+    const you = heroes(b).find((u) => u.divine)!;
+    expect(use(b, you.id, "oneBlow", you.tile).length).toBeGreaterThan(0);
+    return you;
+  };
   it("cannot be won by anybody who can die", () => {
     const { b, it } = yard();
     it.phases = it.phases.slice(-1);
@@ -1615,7 +1621,7 @@ describe("the last night", () => {
     const you = heroes(b).find((u) => u.who === KEEPER)!;
     expect(b.over).toBeUndefined();
     expect(heroes(b).every((u) => u.hp > 0)).toBe(true);
-    expect([you.divine, you.kit.includes("giveYourself"), it.enemy, it.hp]).toEqual([true, true, "you", it.maxHp]);
+    expect([you.divine, you.kit, it.enemy, it.hp]).toEqual([true, ["oneBlow"], "you", it.maxHp]);
     // Once, and never again.
     you.hp = 0;
     endTurn(b);
@@ -1640,9 +1646,10 @@ describe("the last night", () => {
     for (const u of heroes(b)) u.hp = 0;
     endTurn(b);
     expect(b.awake).toBeTruthy();
+    strike(b);
     // Until there are two of them out, and more are coming.
     for (let i = 0; i < 20 && !(it.intent?.move === "riseForMe" && alive(b, 1).length > 1); i++) {
-      for (const u of heroes(b)) u.hp = 9999;
+      for (const u of b.units) if (u !== it && u.hp > 0) u.hp = 9999;
       endTurn(b);
     }
     const after = structuredClone(b);
@@ -1659,6 +1666,7 @@ describe("the last night", () => {
     for (const u of heroes(b)) u.hp = 0;
     const out = endTurn(b);
     expect(out.flatMap((e) => (e.k === "lost" ? e.ids : [])).length).toBe(2);
+    strike(b);
     const saved: string[] = [];
     for (let i = 0; i < 12 && !b.over; i++) {
       for (const u of heroes(b)) Object.assign(u, { hp: u.divine || u.door ? 9999 : u.hp > 0 ? 1 : 0, ward: false, shield: 0, used: ["laststand", "sworn", "notyet"] });
@@ -1670,7 +1678,9 @@ describe("the last night", () => {
     const { g, q, b, it } = yard();
     for (const u of heroes(b)) u.hp = 0;
     endTurn(b);
-    const you = heroes(b).find((u) => u.divine)!;
+    const you = strike(b);
+    expect(you.kit).not.toContain("giveYourself");
+    endTurn(b);
     expect(use(b, you.id, "giveYourself", you.tile)).toEqual([]);
     it.hp = Math.floor(it.maxHp * 0.4);
     expect(use(b, you.id, "giveYourself", you.tile).some((e) => e.k === "given")).toBe(true);
@@ -2194,15 +2204,19 @@ describe("he stays", () => {
     expect(you().map((u) => [u.divine, u.side, u.hp > 0])).toEqual([[true, 0, true]]);
     expect(new Set(b.units.filter((u) => u.hp > 0).map((u) => u.tile)).size).toBe(b.units.filter((u) => u.hp > 0).length);
   });
-  it("has the old friends in the door, if there is nobody left to send", () => {
+  it("has the old friends come round, if there is nobody left to send", () => {
     const g = at(78);
     g.roster = [keeperOf(g)];
     g.board = [siegeQuest(g)];
     const q = g.board[0];
     expect(send(g, q.id, [])).toBe(true);
     const s = setupFor(g, q, partyOf(g, q));
-    expect(s.party.map((a) => a.id)).toEqual(["kirel"]);
-    const b = finish(startBattle(s));
+    expect(s.party).toEqual([]);
+    const b = startBattle(s);
+    endTurn(b);
+    expect([!!b.awake, heroes(b).filter((u) => !u.divine).every((u) => (OLD as readonly string[]).includes(u.who!))]).toEqual([true, true]);
+    expect(heroes(b).length).toBe(1 + veterans(g).length);
+    finish(b);
     expect(b.over).toBeTruthy();
     expect(finishBattle(g, q.id, b)).toBe(true);
     // Nor can anything else be begun with nobody.

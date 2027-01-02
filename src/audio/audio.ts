@@ -1,4 +1,4 @@
-import { pitch, SONGS, type Voice } from "./songs";
+import { pitch, SONGS, type Heat, type Voice } from "./songs";
 
 /**
  * All sound is made here at runtime from oscillators and noise. There are no audio files.
@@ -419,7 +419,7 @@ function knuckle(at: number, gain: number, out: AudioNode) {
   hiss(at, 0.04, "bandpass", 1800, 700, 0.8, env(at, gain * 1.3, 0.001, 0.005, 0.034, out));
 }
 
-interface Track { voice: Voice; gain: number; far: boolean; heat?: 0 | 1 | 2; length: number; at: Map<number, { tokens: string[]; len: number }> }
+interface Track { voice: Voice; gain: number; far: boolean; heat?: Heat; length: number; at: Map<number, { tokens: string[]; len: number }> }
 const parsed = new Map<string, Track[]>();
 function sheet(name: string) {
   let s = parsed.get(name);
@@ -473,14 +473,14 @@ export function music(name: string | undefined) {
     return g;
   };
   const near = start(musicBus);
-  songOut = { near, far: start(musicFar), heats: [0, 1, 2].map((n) => { const g = ctx!.createGain(); g.gain.value = open(n); g.connect(near); return g; }) };
+  songOut = { near, far: start(musicFar), heats: [0, 1, 2, 3, 4].map((n) => { const g = ctx!.createGain(); g.gain.value = open(n); g.connect(near); return g; }) };
   cursor = 0;
   nextAt = ctx.currentTime + 0.5;
 }
 
 const open = (n: number) => (hot >= n ? 1 : 0.0001);
 /** The song stays the same and grows, or is stripped to its drum, by what is happening on the board. */
-export function heat(n: -1 | 0 | 1 | 2) {
+export function heat(n: -1 | Heat) {
   if (hot === n) return;
   hot = n;
   if (ctx) songOut?.heats.forEach((g, i) => g.gain.setTargetAtTime(open(i), ctx!.currentTime, 0.25));
@@ -613,6 +613,23 @@ const SOUNDS = {
     }
   },
   knock: (t: number, o: Out) => { for (const d of [0, 0.95, 1.9]) knock(t + d, 1.1, o.far); },
+  /** The bar goes up, and then it is a heavy door on two hinges, and the night comes in. */
+  door: (t: number, o: Out) => {
+    knock(t, 0.7, o.room);
+    wood(t + 0.1, 130, 0.3, o.room);
+    for (const [d, len, a, b] of [[0.5, 0.5, 74, 118], [1.15, 0.9, 92, 61]]) osc("sawtooth", a, b, t + d, len, filter("bandpass", 680, 6, env(t + d, 0.2, len * 0.3, 0.06, len * 0.55, o.room)));
+    hiss(t + 0.9, 2.4, "bandpass", 260, 700, 1.3, env(t + 0.9, 0.5, 1, 0.3, 1, o.room));
+  },
+  /** What can be heard of all that with a wall in between. */
+  beyond: (t: number, o: Out) => {
+    for (const d of [0, 0.24 + Math.random() * 0.3, 0.9 + Math.random() * 0.4]) { osc("sine", jitter(66), 36, t + d, 0.3, env(t + d, 0.4, 0.004, 0.03, 0.26, o.far)); hiss(t + d, 0.2, "lowpass", 260, 90, 0.7, env(t + d, 0.5, 0.01, 0.02, 0.17, o.far)); }
+  },
+  /** Iron that has hung on two nails for a year. */
+  steel: (t: number, o: Out) => {
+    hiss(t, 0.34, "bandpass", 1500, 3600, 5, env(t, 0.3, 0.05, 0.1, 0.18, o.room));
+    ring(t + 0.24, 510, 1.5, 0.2, o.room);
+    osc("sine", 146.8, 146.8, t + 0.24, 1.6, env(t + 0.24, 0.16, 0.02, 0.1, 1.4, o.room));
+  },
   ignite: (t: number, o: Out) => {
     for (const d of [0, 0.42]) { hiss(t + d, 0.09, "bandpass", 1800, 3400, 1.4, env(t + d, 0.26, 0.02, 0.01, 0.055, o.room)); ring(t + d, 1100, 0.04, 0.05, o.room); }
     hiss(t + 0.95, 0.7, "lowpass", 160, 1300, 0.7, env(t + 0.95, 0.5, 0.25, 0.05, 0.4, o.room));

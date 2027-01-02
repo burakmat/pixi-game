@@ -20,7 +20,7 @@ import { here, rankOf, seeking, sheIsOut } from "./company";
 import { isCold, please, powersCall, ringQuest, ringToday, rivalsWork, standsBy } from "./outside";
 import { chilled, drawIn, freezes, lapse, tended } from "./drawn";
 import { addBond, bondOf, BOND_FRIEND, BOND_SWORN, giveXp, levelOf, makeAdventurer, maxHp, newcomer, ownMods, paired, partyMods, taint, wageOf, warm } from "./people";
-import { bossQuest, boxOf, owedQuest, canSend, DIFFICULTY, HEAVY, makeItem, newBanner, openRegions, paidKey, partyLimit, reclaimQuest, refillBoard, SCARCE, setupFor, shut, siegeQuest, titleKey, tolls } from "./quests";
+import { bossQuest, boxOf, owedQuest, canSend, DIFFICULTY, harder, HEAVY, makeItem, newBanner, openRegions, paidKey, partyLimit, reclaimQuest, refillBoard, SCARCE, setupFor, shut, siegeQuest, titleKey, tolls } from "./quests";
 import { FAME_PAY, monthOf, NODE, POTION, TROPHY, type TrophyId } from "../content/guild";
 import { agentBack, atFire, bright, DOWN, drill, has, kindle, mount, trophies } from "./lodge";
 import { settle, watched } from "./promises";
@@ -568,7 +568,7 @@ export function finishBattle(g: Game, questId: string, b: Battle): boolean {
       return { a, hp: Math.max(0, u.hp / u.maxHp), soft: bandage(u) / u.maxHp, seen: seenOf(b, a.id), dealt: Math.round(u.dealt), healed: Math.round(u.healed), kills: u.kills, down: u.hp <= 0 && (b.over === "loss" || u.bones === undefined), by: u.by && b.units.some((x) => x.enemy === u.by && x.hp > 0 && !x.boss) ? u.by : undefined };
     }),
   });
-  if (g.over && !win && b.units.some((u) => u.divine && u.hp > 0) && b.units.some((u) => u.door && u.hp <= 0)) g.over.door = true;
+  if (q.kind === "siege" && b.gifts) g.came = { gifts: b.gifts, harder: harder(g), into: b.into };
   return true;
 }
 

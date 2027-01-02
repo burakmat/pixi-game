@@ -119,7 +119,7 @@ export function kindle(g: Game, r: RegionId) {
   if (beacons(g) % 4 === 0) log(g, "beacons", { n: beacons(g) });
 }
 /** Whoever stayed up there is on no job, and in no room. `fire:<country>:<which hill>`, and `down` for the night that it takes to come home. */
-const FIRE = "fire:";
+export const FIRE = "fire:";
 export const DOWN = "down";
 export const atFire = (a: Pick<Adventurer, "questId">) => !!a.questId?.startsWith(FIRE);
 export const hillOf = (a: Pick<Adventurer, "questId">) => { const [r, n] = a.questId!.slice(FIRE.length).split(":"); return { region: r as RegionId, hill: +n }; };

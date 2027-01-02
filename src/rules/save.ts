@@ -127,8 +127,8 @@ export const keepFight = (q: Quest, b: Battle) => write(FIGHT, JSON.stringify({ 
 export const forgetFight = () => drop(FIGHT);
 export function keptFight(q: Quest): Battle | undefined {
   const k = parsed<Kept>(FIGHT);
-  // If it does not open the third time, it is the fight that is broken. If you are standing in it, it is from before you stayed at home.
-  if (k?.quest !== q.id || k.seed !== q.seed || k.tried > 2 || !k.b?.units?.length || k.b.units.some((u) => u.who === KEEPER && !u.divine)) return undefined;
+  // If it does not open the third time, it is the fight that is broken. If you are standing in it, it is from before you stayed at home, and a last night without anything to come back to you is from before there was.
+  if (k?.quest !== q.id || k.seed !== q.seed || k.tried > 2 || !k.b?.units?.length || (k.b.flame !== undefined && !k.b.gifts) || k.b.units.some((u) => u.who === KEEPER && !u.divine)) return undefined;
   write(FIGHT, JSON.stringify({ ...k, tried: k.tried + 1 }));
   return k.b;
 }

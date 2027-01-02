@@ -122,7 +122,7 @@ export const storyEvents: Record<string, Scene> = {
     ["Onlarla eşikten konuş", "Sürgüyü kendi elinle indiriyorsun. \"Kötü geçti, Tobias,\" diyorsun. Başını sallıyor. Öyle olacağını düşünmüş. \"Öteki de hiç dönmedi,\" diyor Tobias. \"Hani bize adlarınızı söyleyen. Bir kere bile oturmadı. O gidene kadar da hava hiç kararmadı.\" Sonra seninkiler yanından geçip avluya çıkıyor, sen kapıyı kapatıyorsun."],
     ["Seninkilere bunların kim olduğunu söyle", "Açıkça söylüyorsun: bunu biz yaptık. Duyması ağır bir şey, ama kimse gözünü kaçırmıyor. Dışarı çıkıyorlar, kapıyı arkalarından kapatıyorsun. Kapının öbür yanında Tobias kendi kendine konuşuyor. \"Öteki de hiç dönmedi,\" diyor. \"Hani bize onların adlarını söyleyen. Bir kere bile oturmadı. O gidene kadar da hava hiç kararmadı.\""]] },
   fourFacesAfter: { title: "Bu oyunu artık biliyorsun", text: "Dört şekil, askıdan kayan paltolar gibi katlanıp yere yığılıyor. Geriye yalnız ıslaklık kalıyor. En son senin yüzünü takan düşüyor. Kirel kendi yüzünü takanın başında duruyor. Onun koluna bakıyor. Kolu sağlammış.\n\n\"İlk seferinde,\" diyor, \"olmaktan korktuğumuz şeyin kılığındaydılar. Bunu çok düşündüm. Benimki çekip giden bir adamdı.\" Boş paltoyu ayağıyla çeviriyor. \"Bu sefer gitmekten hiç söz etmedi. 'Ona çok geç söyledin,' dedi.\" Sana bakıyor. \"Seninki ne dedi?\"\n\nSeninki \"kalk\" demişti. Çok alçak sesle söylemişti. Alıştırma yapıyordu.", c: [
-    ["Söyle", "Bunu senden iyi karşılıyor. \"Demek son gece senin kılığında gelecek,\" diyor Kirel. \"İyi. Nasıl dövüştüğünü bilirim. Sol tarafını açık bırakırsın.\""],
+    ["Söyle", "Bunu senden iyi karşılıyor. \"Demek senin kılığında gelecek,\" diyor Kirel. \"İyi. Nasıl dövüştüğünü bilirim. Sol tarafını açık bırakırsın.\""],
     ["\"Yeni bir şey söylemedi.\"", "\"Çok kötü yalan söylüyorsun,\" diyor Kirel. \"Hep öyleydin. En iyi yanın buydu.\" Senin yüzünü takanın düştüğü yerde, karda iki kor var. Korlar da senin. Alıyorsun."]] },
   greatTable: { title: "Tek masa", text: "Hepsi gelmiş, çünkü kimse gidecek başka yer bulamamış. Taht'ın mareşali sandalyesini de getirmiş. Aziz Orrin'in başrahibi uykusuz. Akademi yüz yaşlarında bir kadın yollamış. Loncalar sıralamadaki yerlerine göre duvar dibine dizilmiş; Aeris çorbanın olduğu yere oturun diyene kadar da ayakta duruyorlar.\n\nBeş yıldız söndü. Dört yıl önce sizi kim çağırdı diye bir saat bağrışıyorlar. Herkes ötekilerden biri çağırdı sanmış. \"Kırk çocuk hep vardı,\" diyor mareşal. \"Defterlerde yazar. Ne için diye soran olmamış.\" Sonra başrahip, pek de yükseltmediği bir sesle, inip baktığını söylüyor: on iki lambanın on ikisi de yanıyormuş. Kimse cevap vermiyor. Biri kalkıp perdeyi çekiyor.\n\n\"Beyler,\" diyor Oswald. Duyan yok. Oswald sıraya, sonra biraz yardımla masaya çıkıyor. \"Bende bir liste var,\" diyor Oswald. \"Buradan denize kadar bütün kapıların listesi. Çoğunun karşısı boş. Ölmeden önce o boşlukları doldurmak isterim.\"", c: [
     ["Haritayı göster, herkese bir yer ver", "Bütün gece sürüyor. Sonunda mareşal başrahibe lamba tutuyor. Herkes kendi payına düşen yeri koruyacak. Kapı senin. Kapı için tartışan çıkmıyor."],
@@ -152,7 +152,7 @@ export const storyEvents: Record<string, Scene> = {
   outWithThem: { title: "Dışarıda", text: "Aeris giderken yol boyu şarkı söyledi. Dönüşte söylemiyor. Yürürken hepsine tek tek bakıyor.\n\n\"Bunu her gün mü yapıyorlar?\" diyor Aeris. Çoğu gün, diyorsun. \"Sonra eve giriyorlar, ben de ayağınızı silin diyorum.\" Biraz yürüyor. \"Hepsine diyorum.\"", c: [
     ["\"Hoşlarına gidiyor.\"", "\"Artık biliyorum,\" diyor Aeris. Benzi atmış. \"Kibarlıktan öyle yapıyorlar sanıyordum.\""],
     ["Bir şey deme, koluna gir", "O akşam onlar eve girerken kapıda duruyor. Ayağınızı silin demiyor. Her biri paspasın üstünde durup bekliyor. Sonunda söylemek zorunda kalıyor."]] },
-  twelfth: { title: "On ikinci", text: "Bu sefer avluda kimse yok. Herkes içeride duydu. Sönen yıldızın sesi olmaz, ama duyuyorsun, duran bir saati duyar gibi. Harl'ın üstündeki son yıldız sararıyor, kızarıyor, sonra bütün gök bomboş kalıyor.\n\n\"Hepsi gitti,\" diyor Kirel. Sonra sana bakıyor. Basamakta oturuyorsun, lamba sönük, ama Kirel senden vuran ışıkta yazı okuyabiliyor. Elini kaldırıp duvara düşen gölgesine bakıyor. \"Yok,\" diyor. \"Hepsi değil. Sen varsın.\"\n\nYanına oturuyor. \"Dört gece kaldı,\" diyor Kirel. \"Yaşlanınca yerim diye bir kenara para koymuştum. Bütün gün buna güldüm.\"", c: [
+  twelfth: { title: "On ikinci", text: "Bu sefer avluda kimse yok. Herkes içeride duydu. Sönen yıldızın sesi olmaz, ama duyuyorsun, duran bir saati duyar gibi. Harl'ın üstündeki son yıldız sararıyor, kızarıyor, sonra bütün gök bomboş kalıyor.\n\n\"Hepsi gitti,\" diyor Kirel. Sonra sana bakıyor. Basamakta oturuyorsun, lamba sönük, ama Kirel senden vuran ışıkta yazı okuyabiliyor. Elini kaldırıp duvara düşen gölgesine bakıyor. \"Yok,\" diyor. \"Hepsi değil. Sen varsın.\" Sonra ev işlerini sayar gibi devam ediyor: \"Yani sen ateşi canlı tutarsın, biz de kapıyı tutarız. O sönerse yakacak başka bir şey kalmaz.\"\n\nYanına oturuyor. \"Dört gece kaldı,\" diyor Kirel. \"Yaşlanınca yerim diye bir kenara para koymuştum. Bütün gün buna güldüm.\"", c: [
     ["\"Harca.\"", "Akşama avlu arabalarla dolu. Çevrede ne kadar sağlam çizme varsa hepsini almış. Yanında içinde ne olduğu belirsiz bir fıçı, bir de şapka var."],
     ["\"Herkesi avluya topla. Talim yapacağız.\"", "Senin ışığında talim yapıyorlar. Bundan söz eden olmuyor. Sonlara doğru gülüyorlar, çünkü Oswald mızrağı ters tutuyor, öyle de çok iyi kullanıyor."],
     ["Uyumadan önce hepsine elini değdir", "Kepenkleri yoklar gibi yatak yatak dolaşıyorsun. Karanlık içlerinden çıkıp koluna tırmanıyor, sana hiç zor gelmiyor. Hatırlamayacaklar. Sabah, çocukken uyuduğumuz gibi uyuduk diyecekler."]] },
@@ -370,7 +370,7 @@ export const story = {
     away: ["Bu gece yoldakilerin hepsi aynı ağaçtan korkuyor.", "Dışarıdakilerden biri uyanık. Bir mektup yüzünden."],
     late: ["Sabah hiç olmayacak.", "Olacak.", "Ne yapacağını biliyorsun. Bilmiyorsun.", "Bu gece hepsi aynı şeyden korkuyor."],
     flame: ["Sende bir tuhaflık var.", "Gölgenin senden önce kımıldadığını gördüler.", "Bir gün bir şey söyleyeceksin, hem de ciddi ciddi."],
-    known: ["Senden korkuyorlar. Sana çay getiriyorlar.", "Gideceksin, hem de bizim için.", "Aeris, onun için kalmandan korkuyor."],
+    known: ["Senden korkuyorlar. Sana çay getiriyorlar.", "Biz kapıyı tutarken arkamızda ateş sönecek.", "Aeris, onun için kalmandan korkuyor."],
   },
   /** Who they are, and what they say when you meet. */
   boss: {
@@ -414,7 +414,7 @@ export const story = {
     lucan: ["\"Daha iyisini yap. Sen bundan iyisin!\"", "\"İkinci olmayacağım. OLMAYACAĞIM.\""],
     choir: ["İnceden iki ses daha katılıyor.", "\"...alev olur, alev olur, alev olur...\""],
     her: ["\"İki gün yürüdüm.\"", "\"Söyle öyleyse. Kalk de. Bak bakalım hangimiz kalkıyor.\""],
-    fear: ["Avludaki herkesin burnuna altı yaşındayken bildiği bir koku geliyor.", "Kapıyı Aeris tutuyor. Kirel önünden geçip çıkıyor, dönüp arkasına bakmıyor.", "O şey yere yatıyor. Her şey susuyor."],
+    fear: ["Avludaki herkesin burnuna altı yaşındayken bildiği bir koku geliyor.", "Aeris sırtını kapalı kapıya vermiş, oradan ayrılmıyor. Kirel odunluğun yanından dolanıp geliyor, dönüp arkasına bakmıyor.", "O şey yere yatıyor. Her şey susuyor."],
     you: ["\"Üşüyor musun?\" diye soruyor o şey Aeris'e. Ses tıpatıp senin sesin.", "\"ÖYLEYSE ONU KİM TUTACAK?\""],
     hollow: ["\"...sen misin?\""],
   },
@@ -425,7 +425,45 @@ export const story = {
     "Braneth dua ediyor. Sonra susuyor, çünkü dua ettiği yerde artık kimse yok. O şey yine kalkıyor.",
   ],
   /** Before it is said, and after. */
-  awaken: ["Cevap veren olmuyor.\n\nDilinin ucunda tek bir kelime var. Bu sefer ne olduğunu biliyorsun.", "Evdeki bütün lambalar sönüyor, ama kimsenin lambaya ihtiyacı yok. Avlunun öbür ucunda o şey, bu gece ilk defa bir adım geri atıyor."],
+  awaken: ["Açık kapıda duruyorsun. Işık yanından geçip karın üstüne yayılıyor. Avludaki herkes dönmüş sana bakıyor, kimse bir şey demiyor.\n\nDilinin ucunda tek bir kelime var. Bu sefer ne olduğunu biliyorsun.", "Evdeki bütün lambalar sönüyor, ama kimsenin lambaya ihtiyacı yok. Avlunun öbür ucunda o şey, bu gece ilk defa bir adım geri atıyor."],
+  /** The last night, once the Fear has got up twice: the hall, the hand, and the door. */
+  hall: {
+    empty: "Han boş. Kapının öbür yanından onları duyuyorsun.",
+    hand: "Elin kılıcın üstüne kapanıyor.",
+    skip: "Dışarı çık",
+    label: "Boş han. Ateşin üstündeki kılıcı al, sonra kapıya git.",
+  },
+  /** After the one blow. despair[0] says that nothing had left one before. */
+  mark: "Üstünde bir iz var.",
+  /** When he goes out early: whatever is loose goes into the Fear. Said before despair[0]. */
+  into: "Avluda ve arkadaki yolda başıboş ne varsa kendi kılığını bırakıp onun içine giriyor. O şey hemen ayağa kalkıyor.",
+  /** One a round after the blow: [nothing at all, faint, steady, full]. The move it brings is shown with it. */
+  gift: {
+    hills: [
+      "Tepelerde kimse yok. Yine de ince bir ışık yoldan kendiliğinden inip seni buluyor.",
+      "Tepede, ateşin başında: {names}. İnce bir ışık ta buraya kadar iniyor.",
+      "Tepelerdeki ateşlerin başında seninkilerden {n} kişi var. Aralarında: {names}. Işık yoldan sana kadar kesilmeden iniyor.",
+      "Tepeler boyunca {names} ve ötekiler, {n} kişi, ateşlerinin başında ayağa kalkıyor. Işık bir anda iniyor.",
+    ],
+    told: [
+      "Kimseye akşamını vermedin. Ama bu evde herkes korktu, sen de döşemenin altından duydun.",
+      "Birkaç akşam, {n} tane. {hero} bir kere sana korkmanın nasıl bir şey olduğunu anlattı, sen de sakladın.",
+      "Ateşin başında {n} akşam. {hero'in} anlattığını da ötekilerin anlattığını da biliyorsun. Bilinen yük daha hafiftir.",
+      "{n} akşam. Hepsinin korkusunu adıyla biliyorsun, en başta da {hero'in} korkusunu. Adı konan şeyi taşımak kolaydır.",
+    ],
+    word: [
+      "Kapıda onlara hiçbir söz vermedin. Yine de gittiler. Sesini tanıyorlar.",
+      "Kapıda söylediklerin hep doğru çıkmadı. Bunu hatırlıyorlar, yavaş kalkıyorlar.",
+      "Kapıda söylediklerin çoğu zaman doğru çıktı. Şimdi konuşunca dinliyorlar.",
+      "Kapıda söylediklerin defalarca doğru çıktı. Şimdi bir şey söylediğinde, o şey zaten olmuş oluyor.",
+    ],
+    leg: [
+      "Bacaktakine pek dokunmadın. Yine de senindi, şimdi yavaş yavaş yukarı çıkıyor.",
+      "Kara dizden kalçaya kadar çıkıyor, orada duruyor. Çok değil. Ama senin.",
+      "Bacak topuktan yukarı yanıyor. Bu yıl ondan ne aldıysan geri geliyor, hem de epey.",
+      "Hiçbir zaman yara değildi. Bir anda bütün bedenine yayılıyor, ayaklarının dibinde kar suya dönüyor.",
+    ],
+  },
   /** Whoever you lost, or nobody. */
   lost: ["Kalkıyorlar. Hepsi. Oysa sen yalnız avludakilere seslenmiştin.", "Çitin orada kimse yok. Hepsini hayatta tutmuşsun."],
   /** The first time that one of yours goes down in front of you, once you have begun to know what you could say. */
@@ -435,7 +473,7 @@ export const story = {
   given: "Kılıcı bırakıyorsun. İhtiyacın olmayacak. Gece uyanmış bir çocuğa gider gibi kollarını açıp o şeye doğru yürüyorsun. O kadar şaşırıyor ki karşı koymuyor.",
   faces: "Yoldan dört kişi geliyor. Hepsini yürüyüşünden tanıyorsun.",
   herself: "Aeris kalkıyor. Kimse ona bir şey dememişti.",
-  rally: "Kapı açılıyor. Herkes dışarı çıkıyor.", rallyOld: "Kapı açılıyor. Alev Taşıyıcıları çıkıyor.",
+  rally: "Evde kalan herkes odunluğun yanından dolanıp geliyor. Kapı kapalı kalıyor.", rallyOld: "Önde Alev Taşıyıcıları, arkalarında evde kalan herkes, odunluğun yanından dolanıp geliyor. Kapı kapalı kalıyor.",
   end: {
     given: ["Sabah", "Sabah oluyor. İnce, sarı bir sabah; kimse ömründe bu kadar güzel bir şey görmedi. Karda ev kadar geniş, kara bir halka var, ortasında hiçbir şey yok.\n\nHava kararınca on iki yıldız hep birden çıkıyor, bir şey geçip gittikten sonra kapıya çıkan insanlar gibi. İnsanların korkusunu tutan kimse yok artık. Herkeste yalnız kendi korkusu var. O gece Aeris üşüyor, ona üşüyor musun diye soran yok. Türküyü baştan söylüyor, son kıtada bir sözü değiştiriyor: bir adı olur. Diken Ormanı'nda biri taşı çevirmiş, temiz yüzüne o adı kazımış: {you}."],
     risen: ["Ayın bir adı var", "On üç yıldızın on üçü de yine gökte. On ikisi eskisinden biraz daha yakın duruyor birbirine. Harl'da son ayın adı neydi diye tartışıyorlar, meğer herkes biliyormuş. Çocuklar uyuyor. Eski askerler uyuyor. Ölüler korkularını ıslak palto gibi kapıda bırakıyor, biri de ellerinden alıyor.\n\nOn üçüncünün bir zamanlar insan olduğunu hatırlayan yok. Eski hanı hep bir kadın işletmiş sanıyorlar. O kadın her yılın son gecesi pencereye bir lamba koyuyor, sofraya iki tabak. Sabah tabaklardan biri boş."],
@@ -451,7 +489,7 @@ export const story = {
       risen: "Karanlıkta, oradadır. Gece yeterince uzun uyanık yatan onu fark eder. Neyden korktuğunu söylemesi yeter.",
       shared: "Artık çoğu gece uyuyor. En uzun gecenin nöbetini her yıl kendisi tutuyor, kimseye bırakmıyor.",
       loosed: "Baharda tepelere çıktı; incecik bir bacak, eski bir kılıç, bir de kimsenin yenemediği o dört kişiyle.",
-      lost: "Sonunda bir şey söyledi. Ne dediğini duyacak kadar yakında kimse yoktu.",
+      lost: "Sonunda elinde kılıçla dışarı çıktı, avludaki herkes gördü. Kapı hâlâ açık. Kapatan olmadı.",
       ruin: "Anahtarları çiviye astı, kapıyı çekti, evine, Aeris'in yanına döndü. Ateş bahçe kapısına kadar peşinden geldi.",
     },
     lived: "O kış kaldı, ertesi kış da. Nereli olduğunu öğrenen olmadı.",

@@ -93,7 +93,7 @@ export const tr = {
     blood: ["Aralarında bir elebaşı var. Biri düştükçe kalanlar daha sert vuruyor.", "Elebaşı {name}. Her ölümde diğerleri daha sert vurur"],
     fell: "Artık onlara ne yapacaklarını söyleyen yok.",
   },
-  fight: { heldBack: "Durdurdu", taken: "Bulundu", sunk: "Kar örttü", paid: "Ödendi", own: "Kendi adamları vurdu", laststand: "Son direniş", notyet: "Henüz değil", together: "Birlikte", sworn: "Darbeyi {name} aldı", dead: "{name}: bunu alamazsın", wave: "Daha geliyorlar", recall: "Geri çekilin", broken: "Kesildi", late: "Bekliyor", rise: "Bu gece değil", bones: "Yine kalktı", crash: "Çarptı", fall: "Düştü", warded: "Savuşturdu", up: "Kalkıyor", stand: "Kalk" },
+  fight: { heldBack: "Durdurdu", taken: "Bulundu", sunk: "Kar örttü", paid: "Ödendi", own: "Kendi adamları vurdu", laststand: "Son direniş", notyet: "Henüz değil", together: "Birlikte", sworn: "Darbeyi {name} aldı", dead: "{name}: bunu alamazsın", deadYou: "{name} darbeyi de, taşıdığın her şeyi de alıp götürüyor.", wave: "Daha geliyorlar", recall: "Geri çekilin", broken: "Kesildi", late: "Bekliyor", rise: "Bu gece değil", bones: "Yine kalktı", crash: "Çarptı", fall: "Düştü", warded: "Savuşturdu", up: "Kalkıyor", stand: "Kalk" },
   move, turn, ends, entry, status, ground, does, area, fightUi: { ...fightUi, drink }, coach, guide, why, mod,
   difficulty: { gentle: "Yumuşak", true: "Dengeli", grim: "Amansız" },
   difficultyText: { gentle: "Düşman zayıf, kazanç bol. Dövüşte düşen çoğu zaman sonradan kalkar.", true: "Oyunun düşünüldüğü hâli. Kaybedilen dövüşte düşenlerin üçte biri bir daha kalkmaz.", grim: "Düşman güçlü, düşenlerinin yarısı bir daha kalkmaz." },

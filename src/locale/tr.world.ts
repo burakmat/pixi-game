@@ -147,8 +147,18 @@ export const world = {
   },
   end: {
     winTitle: "Sabah", winText: "En uzun gece bitti. Kepenklerin altından gri bir ışık giriyor.",
-    siegeDoor: "Sen hâlâ ayaktasın ama kapı yıkıldı.", siegeTitle: "Sabah olmuyor", siegeText: "Herkes dayanabildiği kadar dayandı. Sonra ateş söndü, onu yeniden yakacak bir şey de hiçbir yerde kalmadı.\n\nKorkan yok. Ortalık karanlık, sessiz, herkes aynı yöne yürüyor.",
+    siegeTitle: "Sabah olmuyor", siegeText: "Hepiniz dayanabildiğiniz kadar dayandınız. Sonra ateş söndü, onu yeniden yakacak bir şey de hiçbir yerde kalmadı.\n\nKorkan yok. Ortalık karanlık, sessiz, herkes aynı yöne yürüyor.",
     ruinTitle: "Lonca dağıldı", ruinText: "Üç gece ücret verilmedi. Birer birer gittiler, her biri dönüp dumana baktı. Sonuncusu közü örttü, kapıyı çekti. Akşama ocak soğumuştu.",
+    /** After the last night, won or lost: the first time anybody says that the year was being counted. */
+    came: {
+      title: "Sana geri dönen", strength: ["Zayıf", "Orta", "Tam"], of: "{n} / {full}",
+      hills: "O gece tepelerde ateşin başında kim oturuyorsa ondan.",
+      told: "Tek tek birine verdiğin akşamlardan.",
+      word: "Kapıda söylediklerinin ne kadar sık doğru çıktığından. Doğru çıkmayan her söz, doğru çıkanın verdiğinden fazlasını götürdü.",
+      leg: "Bacaktakinden ne kullandıysan ondan: her \"Kalk\", her dilek, elinle çıkardığın her kor.",
+      other: "Bacaktaki şey öbür tarafı da %{n} güçlendirdi.",
+      into: "Sen çıktığında avluda ya da yolda başıboş {n} şey kalmıştı. Hepsi onun içine girdi, her biri onu biraz daha güçlendirdi.",
+    },
     again: "Başka bir ateş yak", story: "Günlüğü oku", stats: "{quests} iş yapıldı, {lost} iş kaybedildi, {kills} düşman yere serildi, {gold} altın kazanıldı.",
   },
 };

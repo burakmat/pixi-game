@@ -1,5 +1,5 @@
 import { MOVES } from "../content/moves";
-import { alive, canStand, mayWalk, reach, ready, short, targets, unitAt, type Battle, type Unit } from "./battle";
+import { alive, canStand, mayWalk, reach, ready, rising, short, targets, unitAt, type Battle, type Unit } from "./battle";
 import { dist, solid, TILES, xOf, yOf } from "./field";
 
 /**
@@ -10,7 +10,7 @@ export type WhyId =
   /** The ground itself, or somebody on it. */
   | "solid" | "pit" | "taken" | "shut" | "guarded" | "burning"
   /** Whoever is asked. */
-  | "stun" | "root" | "acted" | "spent" | "tired"
+  | "stun" | "root" | "acted" | "spent" | "tired" | "rising"
   /** How far. */
   | "tooFar" | "foeFar" | "still" | "diagonal" | "range" | "close" | "line" | "sight"
   /** Whom it is for. */
@@ -56,6 +56,7 @@ function holder(b: Battle, tile: number, at: (loose: Battle) => boolean): Unit |
 }
 /** Why they cannot walk there. */
 export function noWalk(b: Battle, u: Unit, tile: number): Why | undefined {
+  if (rising(b)) return { k: "rising" };
   const on = unitAt(b, tile);
   if (solid(b.tiles[tile]) || on?.door) return { k: "solid" };
   if (b.tiles[tile].k === "pit") return { k: "pit" };
@@ -70,6 +71,7 @@ export function noWalk(b: Battle, u: Unit, tile: number): Why | undefined {
 }
 /** Why they cannot go up to that one and strike. */
 export function noStrike(b: Battle, u: Unit, foe: Unit): Why | undefined {
+  if (rising(b)) return { k: "rising" };
   if (has(u, "stun")) return { k: "stun" };
   if (u.acted) return { k: "spent" };
   const id = plainOf(b, u);
@@ -89,6 +91,7 @@ export function noStrike(b: Battle, u: Unit, foe: Unit): Why | undefined {
 }
 /** Why the move in their hand cannot be pointed at that. */
 export function noAim(b: Battle, u: Unit, id: string, tile: number): Why | undefined {
+  if (rising(b)) return { k: "rising" };
   if (targets(b, u, id).includes(tile)) return undefined;
   const m = MOVES[id];
   const v = tile === u.tile ? u : unitAt(b, tile);

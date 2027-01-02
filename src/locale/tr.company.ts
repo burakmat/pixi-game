@@ -68,7 +68,7 @@ export const staff = {
     mavren: ["", "Demircide bir mal fazla bulunur. Satacağın eşyayı %10 daha pahalıya satar.", "Demircide bir mal fazla, fiyatlar %5 ucuz. Satacağın eşyayı %20 daha pahalıya satar.", "Demircide iki mal fazla, fiyatlar %10 ucuz. Satacağın eşyayı %30 daha pahalıya satar.", "Demircide üç mal fazla, fiyatlar %20 ucuz, mallar daha nadir. Satacağın eşyayı %45 daha pahalıya satar.", "Demircide dört mal fazla, fiyatlar %30 ucuz, mallar en nadirinden. Satacağın eşyayı %60 daha pahalıya satar."],
     solira: ["", "Evde kalanlar her gece biraz öğrenir.", "Evde kalanlar her gece daha çok öğrenir.", "Evde kalanlar daha da çok öğrenir. Avluda her talim 2 puan kazandırır. Bir kor karanlığı 6 daha fazla azaltır.", "Evde kalanlar altın rütbedekinin iki katını öğrenir. Bir kor karanlığı 14 daha fazla azaltır.", "Ondan iyi öğreten yok: evde kalanlar altın rütbedekinin üç katından fazlasını öğrenir. Avluda her talim 3 puan kazandırır. Bir kor karanlığı 22 daha fazla azaltır."],
   },
-  last: "Son gece Kirel, Braneth ve Solira da dışarı çıkıp dövüşür. Rütbeleri ne kadar yüksekse o kadar güçlü olurlar.",
+  last: "Son gece Kirel, Braneth ve Solira da dövüşür. Rütbeleri ne kadar yüksekse o kadar güçlü olurlar.",
   seek: "Kimi arasın?", seekOn: "Bir {cls} arıyor. {n} gün sonra yeni yüzler gelir.", hidden: "Kirel diyor ki: \"Bunda bir şey var. Ne olduğunu daha çözemedim.\"", guess: "Kirel'in tahmini",
 };
 
@@ -150,16 +150,16 @@ export const companyFate: Record<string, { lived: string; given?: string; risen?
     given: "Her kış aynı gün, karı temizlemek için elinde kürekle Diken Ormanı'na gidiyor. Acele etmiyor. Yol boyunca konuşuyor.",
     risen: "Bazı geceler, dördünün yanında biri daha varmış gibi geliyor ona. Sofraya beşinci bir bardak koyuyor, nedenini söyleyemiyor, soran da yok.",
     loosed: "Seninle gitti. Önden yürüdü, arkasında kim var diye bir kere bile dönüp bakmadı.",
-    lost: "Sağlam elinde bir lambayla dışarı çıktı. Yüzünü görmeyesin diye önünden yürüdü." },
+    lost: "Sen dışarı çıktığında avludaydı, gördü. Ondan sonra yüzünü görmeyesin diye önünden yürüdü." },
   aeris: { ruin: "Seninle eve döndü. O evde bir kere olsun üşüdüğünü söylemedi.",
     lived: "Meyhaneyi işletiyor, dilini yakıyor, iki kere nezle oldu. İkinci beyaz saçı çıktı, herkese gösteriyor.",
     given: "At gibi yiyor. Türküyü artık sonuna kadar söylüyor, yılda bir kere, ormandaki taşın başında. Yanında iki tabak götürüyor, ikisi de boş dönüyor.",
     risen: "Evi o çekip çeviriyor. Bacağının sakat olduğunu, yatağın çoğunu kapladığını bir tek o hatırlıyor. Lambaya gününün nasıl geçtiğini anlatıyor.",
     loosed: "Yukarıda, küçük bir alevin yanında. Elinde bir çocuğun eli var. Yeni bir türküye başladı. Tepeye tırmanan insanları anlatıyor.",
-    lost: "Kapı açıldığında oradaydı. Senin gömleğini arkadan tutuyordu." },
-  braneth: { shared: "Bir zamanlar dua ettiği tanrı şimdi sofrasında oturuyor. Braneth ona çorbanı bitir diyor.", loosed: "Seninle gitti. Altmış yıl Öğle'ye dua etti, şimdi yüzüne karşı söyleyecekleri var.", ruin: "Keçiyle birlikte eve yürüdü, her mil taşında ağladı. Rüzgârdan, diyor.", lived: "Artık güneye bakan pencereli bir şapeli var. Öğleleri dua ediyor, kime ettiğini söylemiyor. Keçinin kendi sandalyesi var.", risen: "Öğleleri dua ediyor, yılda bir gece de gece yarısı. Öteki rahipler bunu tuhaf buluyor. Braneth, saygıdan, diyor.", lost: "Elinde çekiçle kapıda durdu. Gece bitene, kendisi de tükenene kadar." },
+    lost: "Kapı arkasında açıldığında sırtı kapıya dönüktü. Senin gömleğini arkadan tuttu, bırakmadı." },
+  braneth: { shared: "Bir zamanlar dua ettiği tanrı şimdi sofrasında oturuyor. Braneth ona çorbanı bitir diyor.", loosed: "Seninle gitti. Altmış yıl Öğle'ye dua etti, şimdi yüzüne karşı söyleyecekleri var.", ruin: "Keçiyle birlikte eve yürüdü, her mil taşında ağladı. Rüzgârdan, diyor.", lived: "Artık güneye bakan pencereli bir şapeli var. Öğleleri dua ediyor, kime ettiğini söylemiyor. Keçinin kendi sandalyesi var.", risen: "Öğleleri dua ediyor, yılda bir gece de gece yarısı. Öteki rahipler bunu tuhaf buluyor. Braneth, saygıdan, diyor.", lost: "Elinde çekiçle kapının önünde durdu. Gece bitene, kendisi de tükenene kadar." },
   mavren: { loosed: "Yolun bittiği yere kadar atları tuttu. Sonra onları bir ağaca bağladı, bu sefer o da geldi.", ruin: "Handaki sıraları değerinden ucuza aldı. Bir ahırda duruyorlar, satmıyor.", lived: "Sabah dışarı çıkanları saydı. Sayı tuttu. Arabasının basamağına oturup ağladı, sonra birine hesap pusulası yolladı.", given: "Sabah dışarı çıkanları saydı, bir kişi eksik çıktı, baştan saydı. O günden beri her yıl yolun dönemecinde öğlene kadar atları tutuyor.", lost: "Atları tutuyordu. Sonunda salıverdi." },
-  solira: { ruin: "En son o gitti. Sonra gelecek olan için mahzende, merdivenin başında bir lamba yanık bıraktı.", lived: "Her şeyi yazmaya başladı. Uzun bir kitap oluyor. İlk sayfasında şöyle yazıyor: bu oldu, ben oradaydım, bunu unutmamalıyım.", loosed: "Seninle gitti. Bunu daha önce deneyenlerin yanında ben de vardım, diyor. Şimdiye kadar unutmayı başarmıştı.", lost: "Sabaha kadar yandı. Yoldaki son ışık oydu, maviydi." },
+  solira: { ruin: "En son o gitti. Sonra gelecek olan için mahzende, merdivenin başında bir lamba yanık bıraktı.", lived: "Her şeyi yazmaya başladı. Uzun bir kitap oluyor. İlk sayfasında şöyle yazıyor: bu oldu, ben oradaydım, bunu unutmamalıyım.", loosed: "Seninle gitti. Bunu daha önce deneyenlerin yanında ben de vardım, diyor. Şimdiye kadar unutmayı başarmıştı.", lost: "Sonuna kadar yandı. Yoldaki son ışık oydu, maviydi." },
 };
 
 export const outside = {

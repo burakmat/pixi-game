@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { fire, music, play, setDread } from "../audio/audio";
+import { fire, heat, music, play, setDread } from "../audio/audio";
 import { CHAPTER_DAYS, GRAND_MONTHS } from "../content/story";
 import { LONG_NIGHT } from "../content/world";
 import { finish, type Battle } from "../rules/battle";
@@ -198,6 +198,8 @@ export function score(s: State) {
   if (p?.t === "opening") return;
   const fighting = p?.t === "battle" && !s.night;
   fire(!fighting && !!g.flags.lit && p?.t !== "chapter");
+  // Every voice of it: whoever opens the page here has not heard them come in one by one.
+  if (g.over?.ending === "risen") heat(4);
   if (g.over) return music(!g.over.win ? "dark" : g.over.ending === "risen" ? "flame" : "dawn");
   if (p?.t === "chapter") return music(p.n && p.n < 10 ? "verse" : "dark");
   if (!g.flags.lit) return music(undefined);

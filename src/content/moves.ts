@@ -165,8 +165,10 @@ export const MOVES: Record<string, Move> = {
   blueFlame: { aim: "spot", range: [1, 6], area: "square", does: [{ e: "hit", pow: 1.8 }, { e: "set", s: "slow", n: 2 }], once: true, fx: "ice", icon: "sig" },
 
   // ---- the thirteenth flame ----
+  /** The one that the opening had on its button. It goes across the whole yard, and nothing turns it aside. */
+  oneBlow: { aim: "self", area: "foes", does: [{ e: "hit", pow: 4, pierce: true }], fx: "light", icon: "sword" },
   flameStrike: { aim: "foe", range: [1, 3], area: "line", len: 3, does: [{ e: "hit", pow: 1.15, pierce: true }, { e: "set", s: "burn", n: 1 }], fx: "fire", icon: "sword" },
-  letThereBe: { aim: "spot", range: [1, 7], area: "square", does: [{ e: "hit", pow: 1 }, { e: "set", s: "stun", n: 1 }], cd: 2, fx: "light", icon: "flame" },
+  letThereBe: { aim: "self", area: "foes", does: [{ e: "hit", pow: 0.9 }, { e: "set", s: "stun", n: 1 }], cd: 2, fx: "light", icon: "flame" },
   getUp: { aim: "self", area: "party", does: [{ e: "raise", pct: 0.6, on: "allies" }, { e: "heal", pct: 0.3, on: "allies" }], cd: 3, fx: "light", icon: "mend" },
   giveMeYourFear: { aim: "self", area: "foes", does: [{ e: "hit", pow: 0.45 }, { e: "set", s: "weak", n: 1 }, { e: "clear", on: "allies" }, { e: "shield", pct: 0.2, on: "allies" }], cd: 3, fx: "shadow", icon: "hush" },
   giveYourself: { aim: "self", does: [{ e: "given" }], once: true, low: true, fx: "fire", icon: "sig" },
@@ -222,8 +224,14 @@ export const MOVES: Record<string, Move> = {
 };
 /** A move somebody has made their own is a move like any other, called `base~turn`. */
 for (const base in DEEP) for (const turn in DEEP[base]) MOVES[`${base}~${turn}`] = { ...MOVES[base], ...DEEP[base][turn] };
-/** What you can do on the last night, once there is nothing else to do. */
-export const GOD_KIT = ["flameStrike", "letThereBe", "getUp", "giveMeYourFear", "giveYourself"];
+/** What comes back to him on the last night comes back as strong as that part of the year was. */
+const WEAKER: Record<string, [Move["does"], Move["does"]]> = {
+  letThereBe: [[{ e: "hit", pow: 0.5 }, { e: "set", s: "stun", n: 1 }], [{ e: "hit", pow: 0.7 }, { e: "set", s: "stun", n: 1 }]],
+  giveMeYourFear: [[{ e: "hit", pow: 0.25 }, { e: "set", s: "weak", n: 1 }, { e: "clear", on: "allies" }], [{ e: "hit", pow: 0.35 }, { e: "set", s: "weak", n: 1 }, { e: "clear", on: "allies" }, { e: "shield", pct: 0.1, on: "allies" }]],
+  getUp: [[{ e: "raise", pct: 0.3, on: "allies" }, { e: "heal", pct: 0.1, on: "allies" }], [{ e: "raise", pct: 0.45, on: "allies" }, { e: "heal", pct: 0.2, on: "allies" }]],
+  flameStrike: [[{ e: "hit", pow: 1, pierce: true }], [{ e: "hit", pow: 1.05, pierce: true }, { e: "set", s: "burn", n: 1 }]],
+};
+for (const base in WEAKER) ["faint", "steady"].forEach((k, i) => { MOVES[`${base}~${k}`] = { ...MOVES[base], does: WEAKER[base][i] }; });
 
 /** The last one is the thing they are known for: once in a fight. Its name is their `heroic` in locale/cast. */
 export const KITS: Record<string, string[]> = {

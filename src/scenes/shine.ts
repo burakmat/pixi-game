@@ -47,11 +47,12 @@ export class Shine {
     this.root.addChild(s);
     return s;
   }
-  /** Something that is alight this frame. Whatever is not named again goes out. */
-  lamp(key: string, x: number, y: number, color: number, scale: number, alpha: number, wait = 0) {
+  /** Something that is alight this frame. Whatever is not named again goes out. Most of them are always the same size. */
+  lamp(key: string, x: number, y: number, color: number, scale: number, alpha: number, wait = 0, grows = false) {
     let l = this.lamps.get(key);
     if (!l) this.lamps.set(key, (l = { s: this.spot(color, scale), age: -wait, kept: true }));
     l.kept = true;
+    if (grows) l.s.scale.set(scale, scale * 0.8);
     l.s.position.set(x, y);
     l.s.alpha = alpha * clamp01(l.age / 200);
   }

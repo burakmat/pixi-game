@@ -234,7 +234,7 @@ function Detail({ g, q: job, party, own, setOwn, lead, setLead, sure, told, orde
   // Everything on the sheet is so for the job as it would be sent.
   const q = useMemo<Quest>(() => ({ ...job, order, through: through || undefined }), [job, order, through]);
   const chance = useMemo(() => {
-    if (!people.length || q.kind === "delve") return undefined;
+    if (!people.length || q.kind === "delve" || q.kind === "siege") return undefined;
     // The fight's own seed is never one of the samples, so this is an estimate and not a spoiler.
     return odds(setupFor(g, q, people), 24);
   }, [g, q, party.join()]);
@@ -244,7 +244,7 @@ function Detail({ g, q: job, party, own, setOwn, lead, setLead, sure, told, orde
     return waysIn(startBattle(setupFor(g, q, people)), q, people).filter((w) => w.open);
   }, [g, q, party.join()]);
   // Nobody has met the great ones before. Only when it looks bad is there anything to say about it.
-  const danger = chance === undefined ? undefined : q.boss && chance >= 0.72 ? "unknown" : chance >= 0.93 ? "sure" : chance >= 0.72 ? "good" : chance >= 0.42 ? "even" : chance >= 0.15 ? "bad" : "doom";
+  const danger = q.kind === "siege" && people.length ? "unknown" : chance === undefined ? undefined : q.boss && chance >= 0.72 ? "unknown" : chance >= 0.93 ? "sure" : chance >= 0.72 ? "good" : chance >= 0.42 ? "even" : chance >= 0.15 ? "bad" : "doom";
   const shut = shutFor(g, q);
   const late = !canSend(g, q);
   const at = whereAt(g, q);

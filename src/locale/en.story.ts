@@ -123,7 +123,7 @@ export const storyEvents: Record<string, Scene> = {
     ["Speak to them from the step", "You take the bar down with your own hands. \"It went badly, Tobias,\" you say. He nods. He says that he had thought it must have. \"The other one never came back either,\" says Tobias. \"The one who told us your names. He would not sit down. It stayed light the whole time that he was there.\" Then your people go past you into the yard, and you shut the door."],
     ["Tell your people who they are", "You say it plainly: this is what we did. It is a bad thing to have to hear, and nobody looks away. They go out, and you shut the door behind them. On the other side of it somebody is talking. \"The other one never came back either,\" Tobias is saying, to nobody. \"The one who told us their names. He would not sit down. It stayed light the whole time that he was there.\""]] },
   fourFacesAfter: { title: "You know that trick by now", text: "They fold up, like coats sliding off a hook, and there is nothing on the ground but the wet. The last to fall was the one with your face. Kirel stands over the one with his own. He is looking at its arm. It was whole.\n\n\"The first time,\" he says, \"they were what we were afraid of being. I have been thinking about it. Mine was a man who leaves.\" He turns over the empty coat with his foot. \"This time it did not say anything about leaving. It said, you told him too late.\" He looks at you. \"What did yours say?\"\n\nIt had said: get up. It had said it very quietly. It was practising.", c: [
-    ["Tell him", "He takes it better than you had. \"Then that is how it will come, on the last night,\" says Kirel. \"As you. Good. I know how you fight. You drop your left.\""],
+    ["Tell him", "He takes it better than you had. \"Then that is how it will come,\" says Kirel. \"As you. Good. I know how you fight. You drop your left.\""],
     ["\"Nothing I had not heard.\"", "\"You are a terrible liar,\" says Kirel. \"You always were. It was the best thing about you.\" There are two embers in the snow where it fell. They are yours. You pick them up."]] },
   greatTable: { title: "One table", text: "They have all come, because nobody could think of anywhere else to go. The Crown's marshal has brought his own chair. The abbot of Saint Orrin's has not slept. The College has sent a woman of about a hundred. The guilds stand along the wall, according to the ladder, until Aeris tells them to sit where there is soup.\n\nFive stars are gone. Everybody shouts for an hour about who had sent for you, four years ago. Each of them had thought that it was one of the others. \"There have always been forty boys,\" says the marshal. \"It is in the accounts. Nobody asked what for.\" Then the abbot says, not very loudly, that he has been down to look, and all twelve lamps are burning. Nobody answers him. Somebody gets up and draws the curtain.\n\n\"Gentlemen,\" says Oswald. Nobody hears him. Oswald gets up on the bench, and then, with some help, on the table. \"I have a list,\" says Oswald. \"I have a list of every door between here and the sea, and it has nobody written against most of them. I should like, before we die, to have filled it in.\"", c: [
     ["Point at the map, and give each of them a piece", "It takes all night. By the end the marshal is holding the lamp for the abbot. They will each of them hold what is theirs. The door is yours. Nobody argues about the door."],
@@ -154,7 +154,7 @@ export const storyEvents: Record<string, Scene> = {
   outWithThem: { title: "Out in it", text: "Aeris sang all the way there. On the way back she does not sing. She looks at each of them, along the road.\n\n\"Do they do that every day?\" says Aeris. You say, most days. \"And then they come in, and I say, wipe your feet.\" She walks for a while. \"I say it to all of them.\"", c: [
     ["\"They like it.\"", "\"I know that they do,\" says Aeris. She has gone a bad colour. \"I thought that they were being polite.\""],
     ["Say nothing, and take her arm", "That night she is at the door when they come in. She does not say it. Every one of them stops on the mat, and waits, and in the end she has to."]] },
-  twelfth: { title: "The twelfth", text: "There is nobody in the yard this time. Everyone heard it. It does not make a sound, but you hear it, as you hear a clock stop. The last star over Harl goes yellow, and red, and there is the whole of the sky with nothing in it.\n\n\"That is all of them,\" says Kirel. Then he looks at you, sitting on the step with the lamp out. There is light enough coming off you to read by. He holds his hand up, and looks at the shadow it throws on the wall. \"No,\" he says. \"It is not. There is you.\"\n\nHe sits down. \"Four nights,\" says Kirel. \"I have some money put by, for when I am old. I have been laughing about it all day.\"", c: [
+  twelfth: { title: "The twelfth", text: "There is nobody in the yard this time. Everyone heard it. It does not make a sound, but you hear it, as you hear a clock stop. The last star over Harl goes yellow, and red, and there is the whole of the sky with nothing in it.\n\n\"That is all of them,\" says Kirel. Then he looks at you, sitting on the step with the lamp out. There is light enough coming off you to read by. He holds his hand up, and looks at the shadow it throws on the wall. \"No,\" he says. \"It is not. There is you.\" He goes on in the voice he uses for the chores. \"So you keep the fire in, and we keep the door. If that goes out there is nothing left to light it from.\"\n\nHe sits down. \"Four nights,\" says Kirel. \"I have some money put by, for when I am old. I have been laughing about it all day.\"", c: [
     ["\"Spend it.\"", "By the evening there are carts in the yard. He has bought every whole pair of boots in the county, and a barrel of something, and a hat."],
     ["\"Get them all into the yard. Everybody. We drill.\"", "They do it by your light. Nobody mentions that. By the end of it they are laughing, because Oswald is holding the pike the wrong way up, and is very good with it."],
     ["Put your hand on each of them, before they sleep", "You go from bed to bed, like a man seeing to shutters. It comes out of them and up your arm, and it is no trouble. They will not remember it. In the morning they will say that they had slept as they did when they were small."]] },
@@ -372,7 +372,7 @@ export const story = {
     away: ["Out on the road tonight they are all afraid of the same tree.", "One of yours is awake, out there. It is about a letter."],
     late: ["That there will not be a morning.", "That there will.", "That you know what to do. That you do not.", "All of them, tonight. The same one."],
     flame: ["That there is something the matter with you.", "That they saw your shadow move first.", "That you will say something, one day, and mean it."],
-    known: ["They are afraid of you. They bring you tea.", "That you will go, and it will be for our sake.", "Aeris is afraid that you will stay for hers."],
+    known: ["They are afraid of you. They bring you tea.", "That the fire will go out behind us while we hold the door.", "Aeris is afraid that you will stay for hers."],
   },
   /** Who they are, and what they say when you meet. */
   boss: {
@@ -416,7 +416,7 @@ export const story = {
     lucan: ["\"Better than that. You are better than that!\"", "\"I will not be second. I WILL NOT.\""],
     choir: ["Two more voices come in, a third above.", "\"...is the flame, is the flame, is the flame...\""],
     her: ["\"I walked for two days.\"", "\"Say it, then. Say get up. See which of us does.\""],
-    fear: ["Everybody in the yard smells something from when they were six.", "Aeris holds the door. Kirel goes out past her, and does not look back.", "It lies down. Everything goes quiet."],
+    fear: ["Everybody in the yard smells something from when they were six.", "Aeris has her back to the shut door, and will not leave it. Kirel comes round the woodshed, and does not look back.", "It lies down. Everything goes quiet."],
     you: ["\"Are you cold?\" it asks Aeris. It has your voice exactly.", "\"WHO WILL HOLD IT, THEN?\""],
     hollow: ["\"...is that you?\""],
   },
@@ -427,7 +427,45 @@ export const story = {
     "Braneth is praying. Then he stops, because there is nobody there. It gets up.",
   ],
   /** Before it is said, and after. */
-  awaken: ["Nobody answers.\n\nThere are two words in your mouth. This time you know what they are.", "Every lamp in the house goes out, and nobody needs one. Across the yard, for the first time tonight, it takes a step back."],
+  awaken: ["You stand in the open door, and the light goes out past you across the snow. Everyone in the yard has turned round, and nobody says anything.\n\nThere are two words in your mouth. This time you know what they are.", "Every lamp in the house goes out, and nobody needs one. Across the yard, for the first time tonight, it takes a step back."],
+  /** The last night, once the Fear has got up twice: the hall, the hand, and the door. */
+  hall: {
+    empty: "The hall is empty. You can hear them through the door.",
+    hand: "Your hand closes on it.",
+    skip: "Go out",
+    label: "The empty hall. Take the sword down from over the fire, then go to the door.",
+  },
+  /** After the one blow. despair[0] says that nothing had left one before. */
+  mark: "There is a mark on it.",
+  /** When he goes out early: whatever is loose goes into the Fear. Said before despair[0]. */
+  into: "Everything that is loose, in the yard and on the road behind it, lets go of its shape and goes into it. It stands up at once.",
+  /** One a round after the blow: [nothing at all, faint, steady, full]. The move it brings is shown with it. */
+  gift: {
+    hills: [
+      "There is nobody up on the hills. What light there is comes down the road by itself, thin, and finds you.",
+      "Up on the hills, by the fire: {names}. A thin light comes all the way down to you.",
+      "{n} of yours sit by the fires on the hills. Among them: {names}. The light comes down the road to you, and holds.",
+      "All along the hills they stand up by their fires, {names} and the rest, {n} in all. The light comes down at once.",
+    ],
+    told: [
+      "You gave nobody an evening. But they have all been afraid in this house, and you heard it through the floor.",
+      "A few evenings, {n} of them. {hero} told you once what it was like to be afraid, and you kept it.",
+      "{n} evenings by the fire. You know what {hero} told you, and what the others did. What is known weighs less.",
+      "{n} evenings. You know all their fears by name, {hero}'s first. Whatever has a name is lighter to carry.",
+    ],
+    word: [
+      "You gave them no word at the gate. They went all the same, and they know your voice.",
+      "What you said at the gate was not always true. They remember it, and they get up slowly.",
+      "What you said at the gate came true more often than not. When you speak now, they listen.",
+      "What you said at the gate came true, over and over. When you say a thing now, it is already so.",
+    ],
+    leg: [
+      "You hardly touched what is in the leg. It was yours all the same, and it comes up now, slowly.",
+      "The black goes up from the knee to the hip, and stops there. It is not much. It is yours.",
+      "The leg burns from the heel up. Everything you took out of it this year comes back, and it is a great deal.",
+      "It was never a wound. It comes up through you all at once, and the snow turns to water round your feet.",
+    ],
+  },
   /** Whoever you lost, or nobody. */
   lost: ["They get up. All of them. You had only meant the ones in the yard.", "There is nobody by the fence. You kept them all."],
   /** The first time that one of yours goes down in front of you, once you have begun to know what you could say. */
@@ -437,7 +475,7 @@ export const story = {
   given: "You put down the sword. You will not need it. You walk up to it with your arms open, as you would to a child who has woken in the night, and it is so surprised that it lets you.",
   faces: "Four people come up the road. You know how each of them walks.",
   herself: "Aeris gets up. Nobody had said anything to her.",
-  rally: "The door opens. Everyone comes out.", rallyOld: "The door opens. The Flamebearers come out.",
+  rally: "Round by the woodshed come all who were still in the house. The door stays shut.", rallyOld: "Round by the woodshed come the Flamebearers, and behind them all who were still in the house. The door stays shut.",
   end: {
     given: ["Morning", "There is a morning. It is thin, and yellow, and nobody has ever seen anything so good. There is a black ring in the snow, as wide as a house, and nothing in the middle of it.\n\nAt dusk the twelve stars come out, all together, as people come out of doors when something has gone by. Nobody holds what people are afraid of now. Everybody has only their own. That night Aeris is cold, and nobody asks her if she is. She sings the song from the beginning, and in the last verse she changes one word: and has a name. In Thornwood somebody has turned the stone round, and cut it into the clean side: {you}."],
     risen: ["The month has a name", "The thirteen are up there again. Twelve of them stand a little closer together than they used to. In Harl they argue about what the last month is called, and find that everybody knows. Children sleep. Old soldiers sleep. The dead put it down at the door, like a wet coat, and somebody takes it from them.\n\nNobody can remember that the thirteenth was ever a person. They think that the old inn had always been kept by a woman. She leaves a lamp in the window on the last night of every year, and lays two places. In the morning one of the plates is empty."],
@@ -453,7 +491,7 @@ export const story = {
       risen: "Is there, in the dark, when you have been lying awake for long enough to notice. You need only say what you are afraid of.",
       shared: "Sleeps, now, most nights. Takes the watch on the longest one, every year, and will not hear of anybody else doing it.",
       loosed: "Went up into the hills in the spring, on a thin leg, with an old sword and the four people nobody could beat.",
-      lost: "Said something, at the end. Nobody was near enough to hear what it was.",
+      lost: "Came out at the end, with the sword, and everybody in the yard saw it. The door is still open. Nobody has shut it.",
       ruin: "Hung the keys on their hook, and shut the door, and went home to Aeris. The fire followed them as far as the gate.",
     },
     lived: "Stayed the winter, and the one after it. Nobody ever did find out where they were from.",

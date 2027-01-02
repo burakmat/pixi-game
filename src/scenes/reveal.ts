@@ -355,8 +355,8 @@ export class Yard implements Scene {
     this.root.scale.set(W / VIEW_W);
     const yard = new Sprite(tex("r:yard", () => backdrop("siege")));
     yard.tint = 0x7880a8;
-    // Every lamp in the house has gone out.
-    const panes = new Graphics().rect(16, 84, 18, 24).rect(46, 84, 18, 24).fill({ color: 0x12101e, alpha: 0.86 });
+    // Every lamp in the house has gone out, and nobody has shut the door.
+    const panes = new Graphics().rect(16, 84, 18, 24).rect(46, 84, 18, 24).fill({ color: 0x12101e, alpha: 0.86 }).rect(81, 89, 26, 54).fill(0x0c0a16).rect(81, 89, 5, 54).fill(0x3a2a24);
     this.crowd = crowd.map((_, i) => new Someone(272 + i * 17 - (i % 2) * 5, 156 - (i % 2) * 8, -1));
     this.crowd.forEach((s, i) => s.wear(`r:${crowd[i].look}:${crowd[i].race}`, unarmed(crowd[i])));
     this.you.wear(`r:${you.look}:${you.race}`, unarmed(you));

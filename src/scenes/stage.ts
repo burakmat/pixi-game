@@ -13,6 +13,7 @@ export interface Scene {
 /** One canvas for the whole game. Scenes draw in 1024 by 576 and are scaled to whatever the box is. */
 class Stage {
   private scene?: Scene;
+  private behind?: Scene;
   private ready?: Promise<void>;
   private world = new Container();
 
@@ -41,11 +42,30 @@ class Stage {
   show(scene: Scene | undefined) {
     if (this.scene === scene) return;
     this.scene?.destroy();
+    this.behind?.destroy();
+    this.behind = undefined;
     this.scene = scene;
     this.world.removeChildren();
     if (scene) this.world.addChild(scene.root);
   }
-  is = (scene: Scene) => this.scene === scene;
+  /** Another scene in front of this one, which waits as it is until `back`. */
+  aside(scene: Scene) {
+    if (!this.scene || this.behind) return this.show(scene);
+    this.behind = this.scene;
+    this.scene = scene;
+    this.world.removeChildren();
+    this.world.addChild(scene.root);
+  }
+  back() {
+    const old = this.behind;
+    if (!old) return;
+    this.behind = undefined;
+    this.scene?.destroy();
+    this.scene = old;
+    this.world.removeChildren();
+    this.world.addChild(old.root);
+  }
+  is = (scene: Scene) => this.scene === scene || this.behind === scene;
 }
 export const stage = new Stage();
 const STILL = "thirteenth-flame.still";
