@@ -21,7 +21,7 @@ export const trophy = {
   salt: "Tuz Yolu kupası", bell: "Dokuzuncu Çan kupası", wolf: "Boyalı kalkan", widow: "Dulun kupası",
 };
 export const way = {
-  home: ["Eve getirir", "Düşen ölmez, eve taşınır. Altın dörtte bir azalır: ağır ne varsa yolda bırakırlar."],
+  home: ["Eve getirir", "Ölecek olan ilk kişi ölmez, eve taşınır. Altın dörtte bir azalır: ağır ne varsa yolda bırakırlar."],
   on: ["Durmaz", "Altın üçte bir artar. Herkes eve daha yaralı döner."],
   alone: ["Önden yürür", "Bazen fazladan bir şey bulur. Kimse kimseyle yakınlaşmaz."],
   unknown: "{name'in} bir ekibin önünde yürüdüğünü henüz görmedin. Önden giden, ekibin eve nasıl döneceğini belirler.",
@@ -55,6 +55,7 @@ export const ui = {
   potionTip: "Braneth'in şişeleri. Dövüşte bir şişe, birine canının %{n} kadarını geri verir, hamle harcanmaz. Dört günde bir tane yapar, rafa üç tane sığar.",
   drilled: "{who}: talimden +{n} {stat}.",
   owed: "{name'in} katili görülmüş.",
+  robbed: "Dün gece kapıya geldiler, karşılarına çıkaracak kimse yoktu. {n} altın gitti.",
   stained: "{who'in} eline karanlık bulaşmış, oysa evden hiç çıkmadı.",
   kirelPays: "İşe al. Parası ödendi",
   loyalTip: "Sıfıra inerse toplanıp gider. Zaferler, seninle geçen akşamlar ve iyi bir tezgâh artırır. Boş geçen geceler azaltır.",
@@ -83,9 +84,9 @@ export const guildEvents: Record<string, Scene> = {
   firstFire: { title: "Tutuşuyor", text: "Koru ızgaraya koyuyorsun, odun bulmak için etrafına bakınıyorsun. Dönüp baktığında ateş çoktan yanmış. Oda karanlığın içinden parça parça çıkıyor: bir tezgâh, uzun bir masa, bir merdiven, epeyce toz. Aeris çoktan bir bez bulmuş. \"Ev birini bekliyormuş,\" diyor.\n\nKirel duvara tek eliyle bir kâğıt çiviliyor. Üstünde dört loncanın adı yazıyor. \"Başkalarının yapmadığını yapan sıralamada yükselir,\" diyor. \"Biz en alttakinin de altından başlıyoruz.\" Başıyla uzun masayı gösteriyor. \"{first} ile {second} peşimizden geldi. Tezgâhta üç kişi daha var, birinin ücretini ben ödedim.\" Bir sandalye çekiyor, çeviriyor, yüzü odaya gelsin diye.", c: [
     ["\"Sen olsan hangisini alırdın?\"", "\"Konuşurken yüzüne bakanı,\" diyor Kirel. Bunu söylerken sana bakmıyor. Aeris'e bakıyor. Aeris tezgâhı silerken bir türkü söylüyor, sonunu getirmiyor."],
     ["Ellerini ısıt", "İyi bir ateş. Biraz sana eğiliyor, alçak sesle bir şey söylemişsin gibi. Odun hâlâ kapının yanında istifli, dört yıl önce bırakıldığı gibi. Dokunan olmamış."]] },
-  theBoard: { title: "Yapılacak iş", text: "Kirel duvardaki tahtaya tebeşirle tek bir satır yazıyor. Harfleri ufacık. \"Bataklık, buradan bir günlük yol,\" diyor. \"Vadi'den goblinler inmiş. Yol açık kalsın diye köy para veriyor.\" Satıra üç kere vuruyor. \"Ne kadar uzak. Ne kadar zor. Kaç para. Önce bunlara bakarsın, sonra kimin ayakta olduğuna. Ben yalnızca işi bulurum.\"\n\nBacağına bakıyor. \"Ateşin başında otur istersen,\" diyor. \"Vadi'den indiğimiz gece Solira ateşimizin içinde yolu ve yolda yürüyenleri görmüş. Seni yatağa taşıyınca görüntü silinmiş.\"", c: [
-    ["İçine bak", "Ateşin içinde bir yol, yolda da ufacık insanlar var. Ne kadar sıcak diye elini uzatıyorsun, içlerinden biri durup yukarı bakıyor. \"Biri düşecek gibi olursa,\" diyor Kirel, \"işte onu yap.\""],
-    ["Tebeşiri al", "Biri eline en son ne zaman tebeşir vermişti, hatırlamıyorsun. Kirel yer açmak için tahtadan çekiliyor. Gözünü elinden ayırmıyor, başka bir şey yazacakmışsın gibi."]] },
+  theBoard: { title: "Yapılacak iş", text: "Kirel duvardaki tahtaya tebeşirle tek bir satır yazıyor. \"Bataklık, buradan bir günlük yol,\" diyor. \"Vadi'den goblinler inmiş, yol açık kalsın diye köy para veriyor. Ne kadar uzak. Ne kadar zor. Kaç para. Önce bunlara bakarsın, sonra kimin ayakta olduğuna. Ben yalnızca işi bulurum.\"\n\nSonra beze sarılı kılıcını açıyor. Onu Vadi'den beri görmemiştin. Kirel kılıcı sana uzatıyor, elin kapanmıyor, tutamıyorsun. İkiniz de eline bakıyorsunuz. Kirel kılıcı ateşin üstüne asıyor, zaten bunun için getirmiş gibi. \"Onlar gider,\" diyor. \"Sen kalırsın, onları sen yollarsın.\"\n\nAteşin içinde bir yol, yolda da ufacık insanlar var. Ne kadar sıcak diye elini uzatıyorsun, içlerinden biri durup yukarı bakıyor.", c: [
+    ["\"Bu ateş hep böyle miydi?\"", "\"Vadi'den indiğimiz gece Solira da görmüş,\" diyor Kirel. \"Yolu, yolda yürüyenleri. Seni yatağa taşıyınca görüntü silinmiş.\" Gözü hâlâ yukarı bakan küçük insanda. \"Biri düşecek gibi olursa,\" diyor, \"işte onu yap.\""],
+    ["Tebeşiri al", "Biri eline en son ne zaman tebeşir vermişti, hatırlamıyorsun. Tebeşiri hiç zorlanmadan tutuyorsun. Kirel yer açmak için tahtadan çekiliyor. Gözünü elinden ayırmıyor, başka bir şey yazacakmışsın gibi."]] },
   kirelBook: { title: "Onları yaz", text: "Kirel önüne bir defter koyuyor. Çizgilerini kendisi çekmiş. \"Herkesi buraya yazacağız,\" diyor. \"Neyi iyi yaptığını. Dışarıda bir şey öğrenince bundan sonra neye çalışacağını sen söylersin. Biz bunun için varız.\" Sayfayı çeviriyor. \"Bir de bizi seviyorlar mı. Seven daha azına razı olur. Sevmeyen dışarı çıkmaz olur, bir sabah da bakarsın masada bir bardak sahipsiz kalmış.\"\n\nDefterin arkası kendiliğinden açılmış. Orada küçük harflerle yazılmış bir soru var.\n\nNeyi öldürdük?", c: [
     ["\"Bu senin el yazın.\"", "\"Uyuyamıyorum,\" diyor Kirel. \"Türküye göre öldürdüğümüz şeyin dişleri varmış. İçeri tek başına girdin, bana bir kere olsun dişleri vardı demedin.\" Mutfaktan Aeris ekmeğin ucunu isteyen var mı diye soruyor. Kirel defteri kapatıyor."],
     ["Kalemi al", "Kalemi epey bir süre sayfanın üstünde tutuyorsun. Sonra yazıyorsun: küçüktü. Üstünü çiziyorsun, altına yazıyorsun: kendi biçimi yoktu, bizimkini aldı. Kirel ikisini de tersinden okuyor, devamını bekliyor gibi."]] },

@@ -3,7 +3,7 @@
 A tactical role-playing game with a deadline. You are an old adventurer with a bad leg and a song about you, and you now
 run the guild for the new ones: that was the first dream of this game, and everything else serves it. Four winters ago you and
 your friends killed something in the Vale, and nobody has asked what it was. The year has thirteen months of six nights, and on the last
-of them the Long Night comes to your door. Take in strangers, sit up with them, make them into people worth losing, and fight beside them.
+of them the Long Night comes to your door. Take in strangers, sit up with them, make them into people worth losing, and send them out. You do not go. You have not been able to close your hand on a sword since the Vale.
 
 ## Pillars
 
@@ -19,8 +19,8 @@ of them the Long Night comes to your door. Take in strangers, sit up with them, 
    The plot, the people and the ending are in `docs/story.md`; when that and a feature disagree, the story wins.
 
 6. **You are in it.** You choose who you were and what you look like, and both are remembered. You
-   walk about your own hall, speak to people, learn one thing from somebody who trusts you, and go out with a party
-   when it is not more than a night away.
+   walk about your own hall, speak to people, and sit up with one of them every evening. You fight twice: at the beginning, when you were
+   the best there was, and on the last night. In between you are the one who stays (`docs/the-one-who-stays.md`).
 
 ## The first night
 
@@ -40,11 +40,11 @@ holds it to that. Everybody else gets the fight as it always was.
 
 | Past | Fights by | Brings to the house |
 |---|---|---|
-| Sellsword (the default) | a swing wide enough for three, from the front | hard to put down, and knows what to say about pay |
-| Deserter | reach: strikes at two tiles, hooks in, throws out | whoever goes with them hits harder |
+| Sellsword (the default) | a swing wide enough for three, from the front | wages are a tenth lower |
+| Deserter | reach: strikes at two tiles, hooks in, throws out | a night less in the yard |
 | Sexton | ground: pits, stones, and shoving people into both | nobody who dies beside them turns |
-| Poacher | distance: pins, snares, slips away | more gold, and beasts fear them |
-| Hedge witch | fire and thorns: nobody walks where they want to | embers burn out more corruption |
+| Poacher | distance: pins, snares, slips away | a tenth more from every purse |
+| Hedge witch | fire and thorns: nobody walks where they want to | an ember burns out half as much again |
 | Lamplighter | mending, and lamps that go on mending | the hearth holds one more ember |
 | Fiddler | giving turns away | loyalty rises by itself |
 
@@ -68,7 +68,9 @@ and a fault shows as a question mark: hiring is judging people, which is what an
 the three who can still fight come out before anybody else. Aeris is the one friend with a cost that is not written on the card: the better she is
 at it, the more the house darkens, and the reason is the story.
 
-Whoever goes out with the keeper learns a quarter more. The black in the keeper's leg never goes below twelve.
+**Where the keeper is** while others fight is one rule with three cases (`walksBehind` in `src/rules/keeper.ts`), and the sheet for a quest says which. On an ordinary job, at home by the fire. On somebody's own story, and on the story itself (the great ones, the ring), on the road behind them with a lantern: he is
+there when it is over, which is what the scenes at the end of those need, and he can only walk one road at a time. When the house is raided, behind the door. He is never a figure on a board between the farm and the last night. In a fight he is a point of light at the edge of the picture, or the light under a door.
+His sword hangs over the hearth from the first day. Nothing in the hall says what it is, and it cannot be pressed.
 
 ## The guild
 
@@ -106,7 +108,6 @@ Taken from the first design file and its board, so that the house is a guild and
 - **Fewer things, each with a story.** After day 12 nobody picks up what is only better than nothing: half as many things, no common ones, the difference in the purse. Something great leaves three things behind, and one of them can be carried home (`threeThings` in `src/rules/days.ts`). Every legendary does something that nothing else does. A weapon that has been through twelve of them and then through a great one gets a name (`NAMED` in `src/content/items.ts`), learns something from it, and keeps both when its bearer is dead.
 - **Deeds and scars.** Nobody chooses these. The last one standing, whoever brought down a great one, whoever took somebody else's blow: it is remembered and it changes them a little, at most two for anybody and not every night. Now and then somebody who went down comes home with something that stays (`src/rules/deeds.ts`). Each of the twenty-four has one of their own from the end of their own story. Whoever loses an eye wears a patch over it from then on.
 - **The one beside them.** Two who have been through enough together begin, one morning, to walk beside each other (`bind` in `src/rules/days.ts`). It is only ever the one, and nobody chooses it for them: the player chooses who is sent out with whom. Being friends is worth nothing in a fight by itself: it is worth something when one of them is killed. Together they hit harder, one takes a killing blow for the other, and once a fight they end something between them. The one who is left does not take another.
-- **What the keeper still has.** At 4, 8 and 12, one of two (`src/content/keeper.ts`): something for the board, or something for whoever goes without them. The last of it can be given to somebody, once.
 - **Events know who is there.** In fourteen of them, on the road and underground, there is one more thing to do if the right person is standing there: a dwarf at a broken bridge, somebody with a scar beside a deserter (`race`, `trait`, `stat` and `deed` on a `Choice`). There is no roll, the button says who, why and what it costs, and it is never for nothing. Nobody is told that it would have been there.
 - **Who knows this kind of thing.** The board says what is already true: who hits harder at what is there, who has been waiting for this one, and who could go in first (`src/rules/suits.ts`). It changes nothing.
 - **How their own story ended** is how the last thing they can do goes from then on (`ENDED` in `src/content/moves.ts`): something of it for everybody, or a fifth more of it, and it costs them. It is said on the two answers before either is given.
@@ -142,7 +143,7 @@ wait for them, but what only a dead boss could have told you is told when it is 
 - **What killed somebody comes back.** If a fight is lost and one of yours is buried from it, what did it has taken their weapon. A few nights later a farmer has seen it, and there is a notice (`owedQuest`).
   Their friends come to that fight ready for it, and the weapon comes home.
 - **Somebody has to be the last one on the road.** From the third month, on a quest, everyone can still get away at once, except one, and the player says who. That
-  person is dead, or worse, and it is never the keeper. In the first two months falling back costs a round and nothing else.
+  person is dead, or worse. In the first two months falling back costs a round and nothing else.
 - **The dark is a place.** Once the stars go out, a country without its two fires on the hills is fought over by the light of three braziers, and whoever ends a round
   outside it loses a twentieth. It never kills by itself. So the hills are worth lighting before the last night.
 - **The question at the back of the book.** Twelve clues can be found: in quests, at the fire, in people's own stories. With nine of them (about night 30, after the temple's lamp) the player may write
@@ -252,7 +253,7 @@ board, the map, travel by days, Grubfang and its shaman, warrior skills (Shield 
 | Everything open at once | One new thing every day or two, each opened by a scene | A new player had no idea what to do, or why |
 | Random names and faces | 24 written people, each with a quirk, a move, a secret and an ending | A person you cannot tell from the next is not worth losing |
 | Eight units taking turns, one by one | Your whole side, in any order, then theirs all at once, overlapping, and faster still if you press anything | Turns are only slow when they are waited for |
-| You are a cursor | You are the keeper, with a face, a past and a place in the party | A manager watches a story. A person is in it |
+| You are a cursor | You are the keeper, with a face, a past and a place by the fire | A manager watches a story. A person is in it, and has a reason not to go |
 | Every quest is a fight | Hunts, and delves that push your luck | Gives Dexterity, Faith, Charisma and the rest a use |
 | Open-ended, by months and years | The one year of thirteen months that the first file has, and a last night | An ending gives every day weight |
 | Health, damage and hit formulas from the file | Its ideas (steps, places, points), with numbers of our own | Theirs were written for lines that hit each other by turns, and these fights are on a board |
@@ -278,7 +279,7 @@ Up to six fight. Every two who stay inside give one more ember, so a big guild m
 It is meant to feel lost. Two waves come first, and then the World's Fear, which cannot be killed: it gets up whole every round it is cut
 down, and the people at the door say so out loud. The forecast tells the truth as far as anybody there knows it, so the numbers say that you are going to lose.
 When two rounds of that have gone by, or when everybody is down, or the door is, the player says "Get up", once, with a button of its own
-(`awaken` in `src/rules/battle.ts`). Everybody gets up. The keeper is a god, with four moves nobody has seen before, and the thing takes the keeper's own shape and can bleed.
+(`awaken` in `src/rules/battle.ts`). Everybody gets up. The keeper was behind the door until then, and comes out of it as strong as the best of the house (`comesOut`): a god, with four moves nobody has seen before, and the thing takes the keeper's own shape and can bleed.
 From then on the others can fall and be got up, but if the keeper falls, or the door, it is over, and this half can be lost. The screen says so about the door.
 The dead get up as well. Everybody the house ever lost comes to the fence, by name (`b.lost`, eight at most), and each of them takes one killing blow for somebody and goes out.
 

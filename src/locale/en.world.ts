@@ -53,7 +53,7 @@ export const world = {
     kin: "Banner of Kin", oath: "Banner of Oaths",
     ragged: "The Ragged Standard", coin: "Banner of the Full Purse", flame: "The Flamebearers' Banner",
   },
-  bannerWhen: { always: "Always", solo: "When someone is sent alone", duo: "When two go", twoClerics: "With two clerics or more", allClasses: "With one of every trade", kin: "When all of them are one people", wounded: "When anyone sets out wounded", bonded: "With two friends in the party", boss: "Against bosses", keeper: "When you go with them yourself" },
+  bannerWhen: { always: "Always", solo: "When someone is sent alone", duo: "When two go", twoClerics: "With two clerics or more", allClasses: "With one of every trade", kin: "When all of them are one people", wounded: "When anyone sets out wounded", bonded: "With two friends in the party", boss: "Against bosses", keeper: "When one of them has sat up with you since their last fight" },
   regionText: {
     marsh: "Goblins, black water, and a shaman who listens to the mud.", wood: "Everything here has teeth. The paths are not where they were.", road: "Few travel it now. Most of those who do are waiting for the rest.",
     barrows: "Kings were laid here. Some of the doors are open.", pass: "Cold enough to kill the wolves. It has not.", deep: "The farms are still standing. Nobody has eaten what was on the tables.",
@@ -85,7 +85,7 @@ export const world = {
   third: {
     hearth: [["Two to sit up", "Two embers return every day, and not one."], ["A coal in the tin", "The first ember of every fight costs nothing."]],
     beds: [["Nailed shutters", "Winter no longer halves healing at home."], ["Dead men's coats", "The cold takes half as much from everybody on the road."]],
-    yard: [["Five in the snow", "Five can train at a time, not three."], ["Sharp iron", "Still three, and they gain in two nights, not four."]],
+    yard: [["Five in the snow", "Five can train at a time, not three."], ["Sharp iron", "Still three, and each of them is done two nights sooner."]],
     bar: [["The door on the latch", "New faces are as good as the fifth best of yours."], ["Two chairs", "You can sit with two of them in an evening."]],
     forge: [["One more fire", "Gear can be tempered one step further than anywhere else."], ["Nails and plate", "Everybody you send out takes up to 6% less from blows up close."]],
     shrine: [["A candle for each name", "Nobody you lose gets up again on the other side."], ["Salt on the boots", "Out there, the dark leaves half as much on them."]],

@@ -1,4 +1,5 @@
 import { AGENT, BEACONS, BRANCH_IDS, NODE, REP_LEVELS, TRAINING, TREE, type NodeId, type TrophyId } from "../content/guild";
+import { PAST } from "../content/keeper";
 import { RIVALS, type RivalId } from "../content/powers";
 import { rankOf } from "./company";
 import { blank, seasoned } from "./keeper";
@@ -36,7 +37,7 @@ export function mount(g: Game, id: TrophyId): boolean {
 // ---- the yard ----
 export const inYard = (g: Pick<Game, "roster">) => g.roster.filter((a) => a.train);
 export const places = (g: Game) => (third(g, "yard", 0) ? 5 : TRAINING.places);
-export const nightsOf = (g: Game) => (third(g, "yard", 1) ? 2 : TRAINING.nights);
+export const nightsOf = (g: Game) => (third(g, "yard", 1) ? 2 : TRAINING.nights) - (g.flags["origin:deserter"] ? PAST.deserter.nights : 0);
 /** There is only so much in a yard. The rest is learned on the road, and then there is more to be had here. */
 export const mayTrain = (a: Adventurer) => (a.drilled ?? 0) < TRAINING.perLevel * levelOf(a);
 /** Put somebody to work on one thing, or, with nothing named, let them stop. */

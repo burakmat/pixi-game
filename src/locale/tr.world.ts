@@ -53,7 +53,7 @@ export const world = {
     kin: "Soydaşlık Sancağı", oath: "Yemin Sancağı",
     ragged: "Lime Lime Sancak", coin: "Dolu Kesenin Sancağı", flame: "Alev Taşıyıcıları'nın Sancağı",
   },
-  bannerWhen: { always: "Her zaman", solo: "Biri tek başına gönderildiğinde", duo: "İki kişi gittiğinde", twoClerics: "İki ya da daha çok rahiple", allClasses: "Her meslekten biri varken", kin: "Hepsi aynı soydansa", wounded: "Yola yaralı çıkan varsa", bonded: "Ekipte iki dost varken", boss: "Büyük düşmanlara karşı", keeper: "Sen de onlarla gittiğinde" },
+  bannerWhen: { always: "Her zaman", solo: "Biri tek başına gönderildiğinde", duo: "İki kişi gittiğinde", twoClerics: "İki ya da daha çok rahiple", allClasses: "Her meslekten biri varken", kin: "Hepsi aynı soydansa", wounded: "Yola yaralı çıkan varsa", bonded: "Ekipte iki dost varken", boss: "Büyük düşmanlara karşı", keeper: "Ekipten biri son dövüşünden bu yana seninle oturduysa" },
   regionText: {
     marsh: "Goblinler, kara su, bir de çamuru dinleyen bir şaman.", wood: "Burada her şeyin dişi var. Patikalar bıraktığın yerde durmuyor.", road: "Bu yoldan artık pek geçen yok. Geçenlerin çoğu da yol kenarında ötekileri bekliyor.",
     barrows: "Krallar buraya yatırıldı. Kapıların bazıları açık.", pass: "Kurtları öldürecek kadar soğuk. Öldürmemiş.", deep: "Çiftlikler hâlâ ayakta. Sofralardakini yiyen olmamış.",
@@ -85,7 +85,7 @@ export const world = {
   third: {
     hearth: [["İki ocak nöbetçisi", "Her gün bir değil, iki kor geri gelir."], ["Kutudaki köz", "Her dövüşte ilk kor bedavadır."]],
     beds: [["Çivili kepenkler", "Kışın evde iyileşme artık yarıya inmez."], ["Ölülerin paltoları", "Soğuğun yolda verdiği zarar yarıya iner."]],
-    yard: [["Karda beş kişi", "Aynı anda üç değil, beş kişi talim yapar."], ["Keskin demir", "Yine üç kişi, ama kazandıkları dört değil iki gecede gelir."]],
+    yard: [["Karda beş kişi", "Aynı anda üç değil, beş kişi talim yapar."], ["Keskin demir", "Yine üç kişi, ama her birinin talimi iki gece daha erken biter."]],
     bar: [["Sürgüsüz kapı", "Kapıdan gelen yeni yüzler, seninkilerin en iyi beşincisi kadar iyidir."], ["İki sandalye", "Bir akşamda iki kişinin yanına oturabilirsin."]],
     forge: [["Bir ateş daha", "Donanım bir kademe daha dövülebilir. Başka demirci bunu yapamaz."], ["Çivi ve levha", "Yola çıkan herkes yakın darbelerden en fazla %6 daha az hasar alır."]],
     shrine: [["Her ada bir mum", "Kaybettiğin kimse düşman olarak ayağa kalkmaz."], ["Çizmelere tuz", "Dışarıda üstlerine bulaşan karanlık yarıya iner."]],

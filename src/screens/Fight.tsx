@@ -6,8 +6,7 @@ import { ENDS } from "../content/ends";
 import { MOVES } from "../content/moves";
 import { PATH } from "../content/paths";
 import { ENEMIES, PHASES } from "../content/world";
-import { LISTEN } from "../content/keeper";
-import { still as keeps } from "../rules/keeper";
+import { walksBehind } from "../rules/keeper";
 import { concludeBattle, getState, useStore } from "../game/store";
 import { amid, low, fill, raw, t } from "../locale";
 import type { CastText } from "../locale/cast/types";
@@ -72,6 +71,8 @@ export interface Bout {
   day?: number;
   /** On how many of the twelve hills somebody has lit something. */
   fires?: number;
+  /** You are on the road a long way after them, with a lantern. */
+  behind?: boolean;
   /** A round begins. If the page is closed now, this is where it goes on. */
   keep?(b: Battle): void;
   done(b: Battle): void;
@@ -88,7 +89,7 @@ export function Fight({ questId }: { questId: string }) {
   const no = kept ? undefined : withThem(g, q);
   const knows = kept ? undefined : heardOf(g, q, partyOf(g, q));
   const opens = no ? t("passed.line", { who: first(no.name) }) : knows && t(`heard.line.${knows.line}`, { who: first(g.roster.find((a) => a.id === knows.who)!.name), foe: heardFrom(g, q) });
-  return <Bout setup={setup} quest={q} opens={opens} name={questName(g, q)} horn={["hunt", "tale", "hill"].includes(q.kind)} again={isOpen(g, "again")} about={goalKey(q)} day={g.day} fires={q.kind === "siege" ? beacons(g) : 0} whose={q.owed && first(q.owed.name)} keep={(b) => keepFight(q, b)} done={(b) => concludeBattle(questId, b)} from={from} wait={late ? 1900 : undefined}
+  return <Bout setup={setup} quest={q} opens={opens} name={questName(g, q)} horn={["hunt", "tale", "hill"].includes(q.kind)} again={isOpen(g, "again")} about={goalKey(q)} day={g.day} fires={q.kind === "siege" ? beacons(g) : 0} behind={walksBehind(q) && q.kind !== "tourney"} whose={q.owed && first(q.owed.name)} keep={(b) => keepFight(q, b)} done={(b) => concludeBattle(questId, b)} from={from} wait={late ? 1900 : undefined}
     where={kept ? t("fightUi.round", { n: kept.round }) : late ? t("ui.late") : q.kind === "siege" ? t("ui.siegeOpen") : q.kind === "raid" ? t("ui.raidOpen") : q.kind === "tourney" ? t("ring.open") : t("ui.arrived", { region: t(`region.${q.region}`) })} />;
 }
 /** How to go in. What it does and what it costs are both on the button. */
@@ -107,8 +108,8 @@ function Doors({ b, of, walk, by }: { b: Battle; of: ReturnType<typeof waysIn>; 
     </ol>
   );
 }
-export function Bout({ setup, name, where, horn, quest, wait = 750, again = false, from, about, whose, opens, day, fires, keep: note, done: tell }: Bout) {
-  const people = useRef([...setup.party, ...(setup.reserve ?? []), ...(setup.lost ?? []), ...[setup, ...(setup.later ?? [])].flatMap((w) => w.hollows ?? [])]).current;
+export function Bout({ setup, name, where, horn, quest, wait = 750, again = false, from, about, whose, opens, day, fires, behind, keep: note, done: tell }: Bout) {
+  const people = useRef([...setup.party, ...(setup.you ? [setup.you] : []), ...(setup.reserve ?? []), ...(setup.lost ?? []), ...[setup, ...(setup.later ?? [])].flatMap((w) => w.hollows ?? [])]).current;
   const [version, redraw] = useReducer((n: number) => n + 1, 0);
   const [begun, setBegun] = useState(false);
   const [sel, setSel] = useState<number>();
@@ -215,7 +216,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
         if (b.school) keep(LEARNED, JSON.stringify([...new Set([...learnt(), "school"])]));
         conclude();
       },
-    }, about, day, fires);
+    }, about, day, fires, behind);
     scene.current = s;
     stage.show(s);
     if (import.meta.env.DEV) Object.assign(window, { fight: { s, b: () => at.current } });
@@ -423,7 +424,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
     setBanner({ text: t("fightUi.theirs"), side: 1, key: Math.random() });
     show(endTurn(b));
   };
-  const doors = useMemo(() => (from || !quest ? [] : waysIn(b, quest, setup.party.filter((a) => a.id !== setup.guest), keeps(getState().game!, "listen") ? LISTEN : 0)), []);
+  const doors = useMemo(() => (from || !quest ? [] : waysIn(b, quest, setup.party.filter((a) => a.id !== setup.guest))), []);
   const goBy = (k: EntryId, who: string) => { if (begun) return; const out = enterBy(b, k, who); go(); if (out.length) show(out); };
   const started = useRef(false);
   const go = () => {
@@ -649,7 +650,7 @@ export function Bout({ setup, name, where, horn, quest, wait = 750, again = fals
       {moment && (
         <div className={`moment ${moment}`} role="dialog" aria-modal="true" aria-label={t(moment === "toll" ? "fightUi.tollTitle" : "move.getUp")}>
           {moment === "toll" ? <><h2>{t("fightUi.tollTitle")}</h2><p className="prose">{t("fightUi.tollText")}</p><div className="row">{stayers(b).map((u) => <button key={u.id} type="button" className="last" onClick={() => stay(u.id)}><Portrait a={{ ...people.find((x) => x.id === u.who)!, wounds: (1 - u.hp / u.maxHp) * 100 }} size={8} /><b>{first(u.name)}</b></button>)}</div><Button look="plain" onClick={() => stay()} autoFocus>{t("fightUi.tollNo")}</Button></>
-          : moment === "fallen" ? <><h2>{fill((raw("story.fallen") as string[])[0], { hero: first(lying(b)?.name ?? "") })}</h2>{fill((raw("story.fallen") as string[])[1], { hero: first(lying(b)?.name ?? "") }).split("\n\n").map((x) => <p key={x} className="prose">{x}</p>)}<div className="row"><Button look="ember" sound={null} onClick={() => answer(true)}>{t("story.getUp")}</Button><Button look="plain" onClick={() => answer(false)}>{t("story.hush")}</Button></div></>
+          : moment === "fallen" ? <><h2>{fill((raw("story.fallen") as string[])[0], { hero: first(lying(b)?.name ?? "") })}</h2>{fill(quest && !walksBehind(quest) ? t("story.fallenFire") : (raw("story.fallen") as string[])[1], { hero: first(lying(b)?.name ?? "") }).split("\n\n").map((x) => <p key={x} className="prose">{x}</p>)}<div className="row"><Button look="ember" sound={null} onClick={() => answer(true)}>{t("story.getUp")}</Button><Button look="plain" onClick={() => answer(false)}>{t("story.hush")}</Button></div></>
           : moment === "awaken" ? <>{(raw("story.awaken") as string[])[0].split("\n\n").map((x) => <p key={x} className="prose">{x}</p>)}<Button look="ember" sound={null} onClick={wake} autoFocus>{t("move.getUp")}</Button></> : <><p className="prose">{t("story.given")}</p><Button look="plain" onClick={lieDown}>{t("ui.continueBtn")}</Button></>}
         </div>
       )}

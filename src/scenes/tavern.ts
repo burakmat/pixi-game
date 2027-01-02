@@ -12,9 +12,12 @@ import { Px } from "../pixel/px";
 import { fire } from "../pixel/scenery";
 import { bannerPx, icon } from "../pixel/icons";
 import { frost } from "../pixel/scenery";
-import { flame } from "../rules/story";
+import { weaponPx } from "../pixel/weapons";
+import { C, R } from "../pixel/palette";
+import { flame, isOpen } from "../rules/story";
 import { emberMax } from "../rules/guild";
-import { bondOf, BOND_FRIEND, isKeeper, maxHp } from "../rules/people";
+import { friendsIn } from "../rules/keeper";
+import { isKeeper, maxHp } from "../rules/people";
 import { atFire } from "../rules/lodge";
 import type { Adventurer, Game, RegionId } from "../rules/types";
 import { Motes } from "./motes";
@@ -485,6 +488,17 @@ export class Tavern implements Scene {
       s.position.set(FIRE[0] + (i - (max - 1) / 2) * 21, 60);
       this.mantle.addChild(s);
     }
+    // Kirel hung it there on the first day. It is a thing on a wall: nothing to press, and it has no name to read.
+    if (isOpen(g, "board")) {
+      const s = new Sprite(tex("your-sword", () => weaponPx({ kind: "greatsword", metal: C.tin, trim: R.iron }).px));
+      s.anchor.set(26 / 64, 53 / 116);
+      s.rotation = Math.PI / 2;
+      s.scale.set(1.5);
+      s.position.set(FIRE[0], 71);
+      const nails = new Graphics();
+      for (const x of [-26, 20]) nails.rect(FIRE[0] + x, 74, 3, 4).fill(0x1a1416).rect(FIRE[0] + x, 74, 3, 1).fill(0x6a5a50);
+      this.mantle.addChild(s, nails);
+    }
     // What you hang and build shows up in the room.
     this.banners.removeChildren();
     g.hung.forEach((b, i) => {
@@ -606,7 +620,7 @@ export class Tavern implements Scene {
     const w = sitting[Math.floor(Math.random() * sitting.length)];
     const a = g.roster.find((x) => x.id === w.who.id);
     if (!a) return;
-    const friends = g.roster.filter((b) => b.id !== a.id && !b.questId && bondOf(g, a.id, b.id) >= BOND_FRIEND);
+    const friends = friendsIn(g, a);
     const dead = g.fallen.filter((f) => f.cause !== "left" && f.day > 0 && g.day - f.day < 7).at(-1);
     const kinds = ["any"];
     if (g.day <= 2) kinds.push("first", "first");

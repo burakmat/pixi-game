@@ -10,6 +10,7 @@ import { turn, turnCost } from "../rules/rooms";
 import { bannerSlots, build, buy, canTemper, hang, roomCost, shopPrice, temper, temperCost } from "../rules/guild";
 import { BRANCH_IDS, REP_LEVELS, TREE, TROPHY, type TrophyId } from "../content/guild";
 import { grow, guildLevel, has, nextNodes, treePoints, trophies } from "../rules/lodge";
+import { others } from "../rules/keeper";
 import { isOpen } from "../rules/story";
 import { SLOTS, type Game, type Item, type RoomId } from "../rules/types";
 import { BannerCloth, BannerText, Button, face, first, Icon, ItemDoes, ItemIcon, itemName, ItemText, Panel, Pay, Lines, modLines, Portrait, Tip, useKeys } from "./ui";
@@ -153,7 +154,7 @@ function Lodge({ g }: { g: Game }) {
 }
 
 function Smith({ g }: { g: Game }) {
-  const mine = [...g.roster.map((a) => ({ id: a.id, a, items: SLOTS.map((k) => a.gear[k]).filter((i): i is Item => !!i) })), { id: "", a: undefined, items: g.stash }]
+  const mine = [...others(g).map((a) => ({ id: a.id, a, items: SLOTS.map((k) => a.gear[k]).filter((i): i is Item => !!i) })), { id: "", a: undefined, items: g.stash }]
     .map((x) => ({ ...x, items: x.items.filter((i) => i.rarity !== "legendary").sort((i, j) => +canTemper(g, j) - +canTemper(g, i)) }))
     .filter((x) => x.items.length);
   const [whose, setWhose] = useState(() => (mine.find((x) => x.items.some((i) => canTemper(g, i))) ?? mine[0])?.id);

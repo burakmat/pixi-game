@@ -3,23 +3,17 @@ import { CAST } from "../content/cast";
 import { KNACKS, knacksIn } from "../content/knacks";
 import { MASTER_LEVEL, PATH, PATH_LEVEL, PATHS, type PathId } from "../content/paths";
 import { NODE, TROPHY } from "../content/guild";
-import { ORIGIN } from "../content/keeper";
 import { CLASS, NAMES, RACE, ROLLED_BAD, ROLLED_GOOD, SKILLS, SKILL_LEVELS, SKILL_TREE, TRAITS } from "../content/people";
-import { isKeeperLook, unpackFace } from "../pixel/face";
 import type { MoodId } from "../content/promises";
 import { PLEAS } from "../content/pleas";
 import { chance, int, pick, weighted } from "./rng";
 import { third } from "./rooms";
 import { CLASSES, RACES, STATS, type Adventurer, type ClassId, type Game, type Item, type ModKey, type Mods, type RaceId, type StatKey, type Stats } from "./types";
 
-/** You are in the book like everybody else, under this. */
+/** You are in the book with everybody else, under this. */
 export const KEEPER = "keeper";
 export const isKeeper = (a: { id: string }) => a.id === KEEPER;
-/** What has been in your leg since that night, and does not come out. */
-export const BLACK_LEG = 12;
-export const cleanest = (a: { id: string }) => (isKeeper(a) ? BLACK_LEG : 0);
-/** You can be taken a long way, but not all of it, and you cannot be brought all the way back. */
-export const taint = (a: Adventurer, n: number) => void (a.corruption = Math.max(cleanest(a), Math.min(isKeeper(a) ? 90 : 100, Math.round(n))));
+export const taint = (a: Adventurer, n: number) => void (a.corruption = Math.max(0, Math.min(100, Math.round(n))));
 
 export const LEVEL_XP = [0, 100, 250, 480, 830, 1340, 2050, 3000, 4250, 5850, 7850, 10300, 13250, 16750, 20900];
 export const POINTS_PER_LEVEL = 5;
@@ -79,7 +73,6 @@ export function ownMods(a: Adventurer): Mods {
   addMods(out, RACE[a.race]);
   addMods(out, CLASS[a.cls].gift);
   if (a.cast) addMods(out, CAST[a.cast]?.quirk);
-  if (isKeeperLook(a.look)) addMods(out, ORIGIN[unpackFace(a.look).origin].mods);
   for (const t of a.traits) addMods(out, TRAITS[t].mods);
   for (const s of a.skills) addMods(out, SKILLS[s]);
   if (a.word) addMods(out, PLEAS[a.word.k][a.word.yes ? 0 : 1]);
@@ -119,7 +112,8 @@ export function bannerActive(cond: BannerCond, party: Adventurer[], bonds: Recor
     case "wounded": return party.some((a) => a.wounds > 0);
     case "bonded": return party.some((a) => party.some((b) => a.id < b.id && (bonds[bondKey(a.id, b.id)] ?? 0) >= BOND_FRIEND));
     case "boss": return boss;
-    case "keeper": return party.length > 1 && party.some(isKeeper);
+    // You are not with them. But you were up with one of them last night.
+    case "keeper": return party.some((a) => a.sat);
   }
 }
 
@@ -192,9 +186,8 @@ export const STANDING_PAY = [1.15, 1.15, 1, 0.9];
 
 /** Daily wage. Grows with level, not with points spent, so building someone up is never a trap. */
 export function wageOf(a: Adventurer): number {
-  if (isKeeper(a)) return 0;
   const mods = ownMods(a);
-  const base = 7 + levelOf(a) * 3;
+  const base = 4 + levelOf(a) * 3;
   return Math.max(0, Math.round(base * Math.max(0, 1 + (mods.wagePct ?? 0) / 100) * STANDING_PAY[standing(a)]));
 }
 export const hireCost = (a: Adventurer) => 40 + levelOf(a) * 35 + a.traits.filter((t) => TRAITS[t].good).length * 15;

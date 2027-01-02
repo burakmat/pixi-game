@@ -44,5 +44,5 @@ scene("reckoning");
 show("story.end");
 for (const k of ["given", "risen"]) show(`story.echo.${k}`);
 say("## When it happens", "");
-for (const id of ["gotUp", "answerRight", "answerWrong", "carriedHome", "firstGrave", "raid", "raidAgain", "sheGotUp", "outWithThem"]) scene(id);
+for (const id of ["gotUp", "gotUpFire", "answerRight", "answerWrong", "carriedHome", "firstGrave", "raid", "raidAgain", "sheGotUp", "outWithThem"]) scene(id);
 show("story.fate.you");

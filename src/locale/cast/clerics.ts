@@ -168,7 +168,7 @@ export const clerics: Record<string, CastText> = {
     quest: "The steps have stopped",
     end: {
       title: "A nail loose in the right heel",
-      text: "He is standing on the stream path with his back to you, and in front of him there are more dead wolves than you fought. The frost on his shoulders does not melt. You hold the lamp low. The old prints are still in the mud, hers and then his, and wherever hers stop, his have turned round. \"He was not hiding his face,\" you tell her. \"He was watching the road.\" Elowen walks the forty paces. She finds his collar, and sets it straight. \"You have got thin,\" she tells him. \"You might have said.\"",
+      text: "He is standing on the stream path with his back to you, and in front of him there are more dead wolves than your people fought. The frost on his shoulders does not melt. You hold the lamp low. The old prints are still in the mud, hers and then his, and wherever hers stop, his have turned round. \"He was not hiding his face,\" you tell her. \"He was watching the road.\" Elowen walks the forty paces. She finds his collar, and sets it straight. \"You have got thin,\" she tells him. \"You might have said.\"",
       c: [
         ["Tell her that he can stop now", "She puts out the lamp with two wet fingers. In the dark there is the click of a nail, and then the sound of someone sitting down. When you strike a light his eyes are shut, and she has his coat round her. All the way home she walks last."],
         ["Fill the lamp, and start for home", "She goes in front. After a mile there is a step behind you, and a nail clicks on a stone. Elowen lifts her head. From that night on there is nothing in the dark that she does not hear before you do."],

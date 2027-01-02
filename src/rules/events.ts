@@ -3,7 +3,7 @@ import { EVENTS, type Choice, type Effect, type EventDef, type Who } from "../co
 import { ORRIN } from "../content/cast";
 import { others } from "./keeper";
 import { atFire } from "./lodge";
-import { addBond, bondOf, BOND_FRIEND, giveXp, isKeeper, KEEPER, LEVEL_XP, levelOf, POINTS_PER_LEVEL, newcomer, makeAdventurer, maxHp, ownMods, paired, partyMods, taint, totalStats, warm } from "./people";
+import { addBond, bondOf, BOND_FRIEND, giveXp, LEVEL_XP, levelOf, POINTS_PER_LEVEL, newcomer, makeAdventurer, maxHp, ownMods, paired, partyMods, taint, totalStats, warm } from "./people";
 import { bandQuest, houseQuest, makeItem, makeQuest, newBanner, raidQuest, raiseHills, taleQuest } from "./quests";
 import { int, pick, shuffle, weighted } from "./rng";
 import { SLOTS, type Adventurer, type Game, type Item, type Pending, type Quest, type RegionId, type StatKey } from "./types";
@@ -16,7 +16,7 @@ import { buryWith } from "./pleas";
 import { MOODS } from "../content/promises";
 import { CLASS, TRAITS } from "../content/people";
 import { RARITY } from "../content/items";
-import { emberMax, equip, log, rosterCap, turnHollow } from "./guild";
+import { emberMax, equip, log, robbed, rosterCap, turnHollow } from "./guild";
 
 type EventPending = Extract<Pending, { t: "event" }>;
 type DelvePending = Extract<Pending, { t: "delve" }>;
@@ -39,9 +39,8 @@ export interface Change {
   id?: string;
 }
 
-/** The scenes are told to you, so none of them is about you. */
+/** Whoever is in the house to be asked. The scenes are told to you, so none of them is about you. */
 const home = (g: Game) => others(g).filter((a) => !a.questId);
-const yours = (from: Adventurer[]) => { const rest = from.filter((a) => !isKeeper(a)); return rest.length ? rest : from; };
 export const partyOf = (g: Game, q: Quest) => q.party.map((id) => g.roster.find((a) => a.id === id)).filter((a): a is Adventurer => !!a);
 
 function heroFor(g: Game, def: EventDef, from: Adventurer[]): Adventurer | undefined {
@@ -63,7 +62,7 @@ function heroFor(g: Game, def: EventDef, from: Adventurer[]): Adventurer | undef
 }
 
 export function castEvent(g: Game, id: string, from: Adventurer[], questId?: string): EventPending | undefined {
-  from = from.filter((a) => !isKeeper(a));
+  from = others({ roster: from });
   const def = EVENTS[id];
   const hero = heroFor(g, def, from);
   if (def.hero && !hero) return undefined;
@@ -77,7 +76,7 @@ export function castEvent(g: Game, id: string, from: Adventurer[], questId?: str
 }
 
 export function rollEvent(g: Game, at: "tavern" | "road", quest?: Quest): EventPending | undefined {
-  const from = quest ? partyOf(g, quest).filter((a) => !isKeeper(a)) : home(g);
+  const from = quest ? partyOf(g, quest) : home(g);
   if (!from.length) return undefined;
   const pool = shuffle(g, Object.keys(EVENTS).filter((id) => {
     const e = EVENTS[id];
@@ -105,7 +104,7 @@ export function delveRoom(g: Game, d: DelvePending) {
   d.event = d.depth >= 5 ? "dHeart" : pick(g, fresh.length ? fresh : rooms);
   d.seen.push(d.event);
   if (!g.seen.includes(d.event)) g.seen.push(d.event);
-  d.hero = pick(g, yours(partyOf(g, q))).id;
+  d.hero = pick(g, partyOf(g, q)).id;
 }
 
 /** Where trouble comes from, when it comes to you. */
@@ -123,7 +122,7 @@ export function bonusFor(g: Game, p: EventPending | DelvePending, a: Adventurer,
 /** Away from home the best person for the job steps up. */
 export function checker(g: Game, p: EventPending | DelvePending, stat: StatKey): Adventurer | undefined {
   const q = p.questId ? g.active.find((x) => x.id === p.questId) : undefined;
-  const from = q ? yours(partyOf(g, q)) : g.roster.filter((a) => a.id === p.hero);
+  const from = q ? partyOf(g, q) : others(g).filter((a) => a.id === p.hero);
   const pool = from.length ? from : home(g);
   // If the scene is about one of them, it is theirs to get right or wrong.
   const theirs = p.t === "event" && EVENTS[p.event].hero ? pool.find((a) => a.id === p.hero) : undefined;
@@ -141,7 +140,7 @@ export const asks = (c: Choice) => !!(c.race || c.trait || c.stat || c.deed);
 /** Who that would be, and what it is about them. Never you: you have your own. */
 export function opener(g: Game, p: EventPending | DelvePending, c: Choice): { who: Adventurer; why: string } | undefined {
   const q = p.questId ? g.active.find((x) => x.id === p.questId) : undefined;
-  const from = (q ? partyOf(g, q) : home(g)).filter((a) => !isKeeper(a));
+  const from = q ? partyOf(g, q) : home(g);
   if (c.stat) {
     const [k, n] = c.stat;
     const who = from.filter((a) => a.stats[k] >= n).sort((x, y) => y.stats[k] - x.stats[k])[0];
@@ -168,7 +167,6 @@ export function askCost(g: Game, p: EventPending | DelvePending, c: Choice, who:
 }
 export function choiceOpen(g: Game, p: EventPending | DelvePending, c: Choice): boolean {
   if ((c.needs && !g.flags[c.needs]) || c.unless?.some((f) => g.flags[f])) return false;
-  if (c.origin && p.questId && !g.active.find((x) => x.id === p.questId)?.party.includes(KEEPER)) return false;
   if ((c.gold ?? 0) > g.gold || (c.embers ?? 0) > g.embers) return false;
   if (asks(c) && !opener(g, p, c)) return false;
   // With nobody home there is nobody to try it.
@@ -269,13 +267,13 @@ function spend(g: Game, n: number, r: EventResult) {
 }
 
 function people(g: Game, p: EventPending | DelvePending, who: Who): Adventurer[] {
-  if (who === "all") return g.roster.filter((a) => !atFire(a));
+  if (who === "all") return others(g).filter((a) => !atFire(a));
   if (who === "party") {
     const q = p.questId ? g.active.find((x) => x.id === p.questId) : undefined;
-    return q ? partyOf(g, q) : g.roster.filter((a) => a.id === p.hero);
+    return q ? partyOf(g, q) : others(g).filter((a) => a.id === p.hero);
   }
   const id = who === "hero" ? p.hero : p.t === "event" ? p.other : undefined;
-  return g.roster.filter((a) => a.id === id);
+  return others(g).filter((a) => a.id === id);
 }
 
 function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResult) {
@@ -371,7 +369,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       break;
     }
     case "stat":
-      for (const a of e.cls ? g.roster.filter((x) => x.cls === e.cls && !atFire(x)) : people(g, p, "hero")) {
+      for (const a of e.cls ? others(g).filter((x) => x.cls === e.cls && !atFire(x)) : people(g, p, "hero")) {
         const key = e.stat === "main" ? CLASS[a.cls].main : e.stat;
         a.stats[key] = Math.max(1, a.stats[key] + e.n);
         if (!e.cls) r.changes.push({ k: "stat", n: e.n, id: key, who: a.name });
@@ -379,7 +377,7 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       if (e.cls) r.changes.push({ k: "stat", n: e.n, id: e.stat, who: `@${e.cls}` });
       break;
     case "level":
-      for (const a of e.cls ? g.roster.filter((x) => x.cls === e.cls && !atFire(x)) : people(g, p, "hero")) {
+      for (const a of e.cls ? others(g).filter((x) => x.cls === e.cls && !atFire(x)) : people(g, p, "hero")) {
         const next = LEVEL_XP[levelOf(a)];
         if (next === undefined) continue;
         a.xp = Math.max(next, a.xp);
@@ -491,8 +489,13 @@ function apply(g: Game, p: EventPending | DelvePending, e: Effect, r: EventResul
       break;
     }
     case "raid": {
-      const here = g.roster.filter((a) => !a.questId);
-      const able = here.filter((a) => a.wounds < maxHp(a) * 0.75).sort((a, b) => Number(isKeeper(b)) - Number(isKeeper(a)) || levelOf(b) - levelOf(a)).slice(0, 5);
+      // You are behind the door, and they are in front of it. With nobody in front there is no fight, only a bill.
+      const here = home(g);
+      if (!here.length) {
+        r.changes.push({ k: "gold", n: -robbed(g) });
+        break;
+      }
+      const able = here.filter((a) => a.wounds < maxHp(a) * 0.75).sort((a, b) => levelOf(b) - levelOf(a)).slice(0, 5);
       const party = able.length ? able : here.slice(0, 5);
       const q = e.house ? houseQuest(g, party.map((a) => a.id)) : e.band ? bandQuest(g, party.map((a) => a.id)) : raidQuest(g, worstRegion(g), party.map((a) => a.id));
       for (const a of party) a.questId = q.id;

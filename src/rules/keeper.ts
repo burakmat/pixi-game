@@ -1,16 +1,14 @@
 import { COMPANY, type CompanyId } from "../content/company";
-import { HOUSEHOLD, type KeepId } from "../content/keeper";
-import { KITS, ORIGIN_KIT } from "../content/moves";
+import { HOUSEHOLD } from "../content/keeper";
+import { ORIGIN_KIT } from "../content/moves";
 import { CLASS, SKILL_TREE } from "../content/people";
 import { ORIGINS, packFace, unpackFace, type FaceBits, type OriginId } from "../pixel/face";
 import type { BattleSetup } from "./battle";
-import { growing, kitOf } from "./kit";
-import { log } from "./log";
 import { third } from "./rooms";
-import { addBond, autoSpend, BLACK_LEG, growStats, isKeeper, KEEPER, LEVEL_XP, openSkillTier, POINTS_PER_LEVEL, warm } from "./people";
+import { addBond, autoSpend, bondOf, BOND_FRIEND, growStats, isKeeper, KEEPER, LEVEL_XP, levelOf, openSkillTier, POINTS_PER_LEVEL, warm } from "./people";
 import type { Adventurer, Game, Quest, RaceId } from "./types";
 
-/** You. One of the people in the book like any other, except that you are not paid and cannot leave. */
+/** You. In the book with everybody else, but you are not paid, you cannot leave, and between the first night and the last you do not fight. */
 export interface KeeperChoice {
   name: string;
   origin: OriginId;
@@ -18,7 +16,7 @@ export interface KeeperChoice {
   face: FaceBits;
 }
 export const keeperOf = (g: Pick<Game, "roster">): Adventurer => g.roster.find(isKeeper)!;
-/** Everybody who works for you. */
+/** Everybody who works for you. Whatever counts people, sends them, pays them or hurts them asks for these. */
 export const others = (g: Pick<Game, "roster">): Adventurer[] => g.roster.filter((a) => !isKeeper(a));
 export const originOf = (g: Pick<Game, "roster">): OriginId => unpackFace(keeperOf(g).look).origin;
 
@@ -28,7 +26,6 @@ export function blank(id: string, name: string, race: RaceId, cls: Adventurer["c
 export function makeKeeper(c: Pick<KeeperChoice, "name" | "origin" | "race" | "face">): Adventurer {
   const a = blank(KEEPER, c.name, c.race, ORIGIN_KIT[c.origin].cls, packFace(c.origin, c.face));
   growStats({ rng: 11 }, a, 9);
-  a.corruption = BLACK_LEG;
   return a;
 }
 /** Writes the answers from the first night into the game. */
@@ -45,11 +42,19 @@ export const anyKeeper = (seed: number): KeeperChoice => ({ ...KAEL, origin: ORI
 /** Under this they will not walk out of the door for you, except for their own reasons. */
 export const WONT_GO = 26;
 export const wontGo = (a: Adventurer, q: Pick<Quest, "kind" | "hero">) => !isKeeper(a) && a.loyalty < WONT_GO && q.kind !== "siege" && q.kind !== "raid" && q.hero !== a.id;
-/** Whether the keeper has found that they still have it. */
-export const still = (g: Pick<Game, "roster">, k: KeepId) => !!g.roster.find(isKeeper)?.still?.includes(k);
-/** The leg will not take you further than a night from the house, unless you know a shorter way. */
-export const mayGo = (a: Adventurer, q: Quest) => !a.questId && (!isKeeper(a) || q.days <= (a.still?.includes("way") ? 2 : 1)) && !wontGo(a, q);
-export const daysWith = (q: Quest, party: Adventurer[]) => (q.days === 2 && party.some((a) => a.still?.includes("way")) ? 1 : q.days);
+/** You stay. The hand does not close on a sword any more. */
+export const mayGo = (a: Adventurer, q: Quest) => !a.questId && !isKeeper(a) && !wontGo(a, q);
+/** What is yours to be at when it is over: you come up the road behind them with a lamp. Everything else you see from the fire. */
+const YOURS: Quest["kind"][] = ["boss", "tale", "hollow", "tourney"];
+export const walksBehind = (q: Pick<Quest, "kind" | "guest">) => YOURS.includes(q.kind) || !!q.guest;
+/** You can only walk one road, and you are on it. */
+export const roadTaken = (g: Pick<Game, "active">, q: Pick<Quest, "kind" | "guest">) => walksBehind(q) && g.active.some(walksBehind);
+/** You, as you come out on the last night: what the best of them has learned, and nothing in your hands. */
+export function comesOut(g: Pick<Game, "roster">): Adventurer {
+  const k = keeperOf(g);
+  const best = Math.max(1, ...others(g).map(levelOf));
+  return seasoned({ ...k, stats: { ...k.stats }, skills: [], gear: {}, wounds: 0, corruption: 0 }, best);
+}
 
 /** The people of the farm, as strong as they are remembered. */
 export const household = (level: number): Adventurer[] =>
@@ -92,12 +97,9 @@ export function firstNight(keeper: Adventurer, school = false): BattleSetup {
 }
 
 // ---- the evenings ----
-export const TEACH_AT = 70;
-const SHARED = new Set(Object.values(KITS).flat().filter((k, _, all) => all.filter((x) => x === k).length > 1));
-/** Everybody has something only they can do. The last of a kit is who they are, and cannot be shown. The one before it can. */
-export const lessonOf = (g: Game, a: Adventurer): string | undefined =>
-  a.cast ? KITS[a.cast].slice(0, -1).filter((k) => !SHARED.has(k) && !ORIGIN_KIT[originOf(g)].kit.includes(k)).at(-1) : undefined;
-export const canSit = (g: Game, a: Adventurer) => !isKeeper(a) && !a.questId && !keeperOf(g).questId && (g.flags.sat !== g.day || (third(g, "bar", 1) && g.flags.sat2 !== g.day && a.evening !== g.day));
+/** Who is in the house tonight that somebody would call a friend, out loud. What they say of a friend is about going out with them, so it is never you. */
+export const friendsIn = (g: Game, a: Adventurer) => others(g).filter((b) => b.id !== a.id && !b.questId && bondOf(g, a.id, b.id) >= BOND_FRIEND);
+export const canSit = (g: Game, a: Adventurer) => !isKeeper(a) && !a.questId && (g.flags.sat !== g.day || (third(g, "bar", 1) && g.flags.sat2 !== g.day && a.evening !== g.day));
 /** One evening, one person. With a second chair, two. */
 export function sit(g: Game, id: string): boolean {
   const a = g.roster.find((x) => x.id === id);
@@ -108,27 +110,5 @@ export function sit(g: Game, id: string): boolean {
   a.sat = true;
   a.corruption = Math.max(0, a.corruption - 3);
   addBond(g, KEEPER, id, 12);
-  return true;
-}
-/** You can only carry one of these at a time. */
-export function learnFrom(g: Game, id: string): boolean {
-  const a = g.roster.find((x) => x.id === id);
-  const k = keeperOf(g);
-  const move = a && lessonOf(g, a);
-  if (!a || !move || a.loyalty < TEACH_AT || k.learned === move) return false;
-  k.learned = move;
-  addBond(g, KEEPER, id, 5);
-  return true;
-}
-/** What you do, as you do it now. */
-export const heirloom = (g: Pick<Game, "roster">): string => { const k = keeperOf(g); const m = growing(k, 1); return k.deep?.find((d) => d.startsWith(`${m}~`)) ?? m; };
-export const mayHand = (g: Game, a: Adventurer) => still(g, "hand") && !g.flags.handed && !isKeeper(a) && !a.learned && !kitOf(a).some((m) => m.split("~")[0] === heirloom(g).split("~")[0]);
-/** Once, and to one person. It goes wherever they go. */
-export function handOn(g: Game, id: string): boolean {
-  const a = g.roster.find((x) => x.id === id);
-  if (!a || !mayHand(g, a) || a.questId || a.loyalty < TEACH_AT) return false;
-  a.learned = heirloom(g);
-  g.flags.handed = g.day;
-  log(g, "handed", { name: a.name });
   return true;
 }

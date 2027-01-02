@@ -1,7 +1,8 @@
 import { BEACONS } from "../content/guild";
 import { ITEMS } from "../content/items";
 import { REGION_IDS } from "../content/world";
-import { keeperOf, others } from "./keeper";
+import { keeperOf, makeKeeper, others } from "./keeper";
+import { unpackFace } from "../pixel/face";
 import type { Battle } from "./battle";
 import { KEEPER, levelOf } from "./people";
 import type { Ending, Game, Legacy, Quest } from "./types";
@@ -68,9 +69,30 @@ export function decode(text: string | null | undefined): Game | undefined {
     for (const a of [...g.roster, ...(g.hollows ?? []), ...g.fallen.map((f) => f.who)]) if (a.cast && !a.ended && g.flags[`end:${a.cast}`]) a.ended = g.flags[`end:${a.cast}`] > 1 ? 2 : 1;
     // Anything used to be able to make somebody quicker. Now it is their boots or nothing.
     for (const i of [...g.stash, ...(g.shop ?? []), g.debt?.item, ...[...g.board, ...g.active].map((q) => q.owed?.item), ...[...g.roster, ...(g.hollows ?? [])].flatMap((a) => Object.values(a.gear ?? {}))]) if (i?.affix === "swift" && ITEMS[i.base]?.slot !== "boots") i.affix = "keen";
+    bringHome(g);
     return g;
   } catch {
     return undefined;
+  }
+}
+/** The keeper used to go out with them, and had what everybody has who does. He comes home, what he had on goes into the chest, and whoever was out with him goes on. */
+function bringHome(g: Game) {
+  const k = keeperOf(g);
+  const { origin, bits } = unpackFace(k.look);
+  g.stash.push(...Object.values(k.gear ?? {}).filter((i) => !!i));
+  g.roster = g.roster.map((a) => (a === k ? { ...makeKeeper({ name: k.name, race: k.race, origin, face: bits }), loyalty: k.loyalty, joined: k.joined } : a));
+  for (const q of [...g.board, ...g.active]) {
+    if (q.hero === KEEPER) delete q.hero;
+    if (!q.party.includes(KEEPER)) continue;
+    q.party = q.party.filter((id) => id !== KEEPER);
+    if (q.party.length || q.kind === "siege") continue;
+    // Nobody is on it now. It goes up again, unless it was at the door.
+    g.active = g.active.filter((x) => x !== q);
+    g.pending = g.pending.filter((p) => !("questId" in p) || p.questId !== q.id);
+    if (q.kind === "raid") continue;
+    for (const what of ["started", "arrives", "roadDone", "own", "lead", "late"] as const) delete q[what];
+    q.expires = Math.max(q.expires, g.day + 1);
+    g.board.unshift(q);
   }
 }
 /** Whether what was last written down is really there. */
@@ -105,8 +127,8 @@ export const keepFight = (q: Quest, b: Battle) => write(FIGHT, JSON.stringify({ 
 export const forgetFight = () => drop(FIGHT);
 export function keptFight(q: Quest): Battle | undefined {
   const k = parsed<Kept>(FIGHT);
-  // If it does not open the third time, it is the fight that is broken.
-  if (k?.quest !== q.id || k.seed !== q.seed || k.tried > 2 || !k.b?.units?.length) return undefined;
+  // If it does not open the third time, it is the fight that is broken. If you are standing in it, it is from before you stayed at home.
+  if (k?.quest !== q.id || k.seed !== q.seed || k.tried > 2 || !k.b?.units?.length || k.b.units.some((u) => u.who === KEEPER && !u.divine)) return undefined;
   write(FIGHT, JSON.stringify({ ...k, tried: k.tried + 1 }));
   return k.b;
 }

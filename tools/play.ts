@@ -22,7 +22,8 @@ await shoot(async (page, snap) => {
   const grow = async () => {
     if (await has(".spot-book")) {
       await page.keyboard.press("b"); await page.waitForSelector(".roll");
-      for (let who = 0; who < (await page.locator(".roll button").count()); who++) {
+      // The first of them is you, and there is nothing on that page to press.
+      for (let who = 1; who < (await page.locator(".roll button").count()); who++) {
         await page.locator(".roll button").nth(who).click();
         await page.locator(".sides button").nth(1).click();
         for (let n = 0; n < 12 && (await has(".stats.grow button:not([disabled])")); n++) {

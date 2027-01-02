@@ -5,7 +5,6 @@ import { BANNERS, ITEMS, RARITY } from "../content/items";
 import { MOVES } from "../content/moves";
 import { KNACK_AT, knacksFor } from "../content/knacks";
 import { SKILLS, TRAITS } from "../content/people";
-import { ORIGIN } from "../content/keeper";
 import { LANGS, cap, language, setLanguage, type Lang, low, raw, t } from "../locale";
 import type { CastText } from "../locale/cast/types";
 import { unpackFace, type OriginId } from "../pixel/face";
@@ -213,13 +212,13 @@ export function Gifts({ a }: { a: Adventurer }) {
     <>
       {isKeeper(a) && <dl className="gifts"><div><dt>{t("opening.gift")}</dt><dd>{giftOf(unpackFace(a.look).origin)}.</dd></div></dl>}
       {own && <dl className="gifts"><div><dt>{own.quirk}</dt><dd>{modLines(CAST[a.cast!].quirk).join(". ")}.</dd></div></dl>}
-      <Kit a={a} />
+      {!isKeeper(a) && <Kit a={a} />}
     </>
   );
 }
 export const first = (name: string) => name.split(" ")[0];
-/** What the keeper brings: what is not a number first, in words, and then the numbers. */
-export const giftOf = (o: OriginId) => [(raw(`origin.${o}`) as { gift?: string }).gift, ...modLines(ORIGIN[o].mods)].filter(Boolean).join(". ");
+/** What the keeper was is worth something to the house, and this says what. */
+export const giftOf = (o: OriginId) => t(`origin.${o}.gift`);
 /** You are what you were. Everybody else is what they do. */
 export const trade = (a: Adventurer) => low(isKeeper(a) ? t(`origin.${unpackFace(a.look).origin}.name`) : a.path ? t(`path.${a.path}.0`) : t(`cls.${a.cls}`));
 export const what = (a: Adventurer) => t("ui.levelClass", { n: levelOf(a), cls: trade(a) });

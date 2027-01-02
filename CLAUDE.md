@@ -1,6 +1,6 @@
 # The Thirteenth Flame
 
-Single-player guild RPG: you are an old adventurer who runs the last house for new ones, with your old party beside you. Hire adventurers, pay and befriend them, send parties on quests or go with them, fight in turns on a small board, react to story events. It ships as a browser game; a desktop build may follow, so everything runs client-side.
+Single-player guild RPG: you are an old adventurer who runs the last house for new ones, with your old party beside you. Hire adventurers, pay and befriend them, send parties on quests, fight in turns on a small board, react to story events. It ships as a browser game; a desktop build may follow, so everything runs client-side.
 
 The design, and why it differs from the old projects, is in `docs/design.md`. The plot is in `docs/story.md` (full of spoilers): read it before writing any player-facing text, and keep the tone it sets. The owner wants it dark, mysterious and serious, never cute.
 
@@ -14,6 +14,7 @@ The game is complete in English and Turkish, from the opening through thirteen m
 - **Rules are plain TypeScript in `src/rules`**, independent of React, Pixi and any state library. Game state is serialisable data, effects are referenced by id, and randomness comes from a seeded generator. The old MobX classes held closures and reactions, so they could be neither saved nor tested.
 - **Layout**: `src/rules`, `src/content` (quests, items, events, enemies), `src/screens` (React), `src/scenes` (Pixi).
 - **The old party are the managers**: five friends who run the bar, the taproom, the wounded, the shop and the teaching, ranked bronze to platinum (`src/content/staff.ts`). A new management feature belongs to one of them. Quest givers, rival guilds and the tournament are in `src/content/powers.ts`.
+- **The keeper stays**: he fights on the first night and on the last, and never in between, in no quest and no raid (`docs/the-one-who-stays.md`, which also says what is still to be built). Whatever counts, sends, pays or hurts people asks `others(g)`, never `g.roster`. Nothing before the last night may hint that he will come out.
 - **Features are doors**: a new one stays hidden until a story event opens it (`DOORS` in `src/content/story.ts`, checked with `isOpen`).
 - **Two languages, always**: player-facing text lives in `src/locale` (`en.*`, `tr.*`, `cast/`, `cast/tr/`), never in screens or rules, and a line added to one is added to the other; `tests/locale.test.ts` fails until it is. Read `docs/turkish.md` before writing Turkish: clarity first, then tone, glossary, and how name endings work (`{hero'in}`).
 - **New art, music and sound are generated in code** (`src/pixel`, `src/audio`), in one shared pixel style. The game must keep running without `art/`.

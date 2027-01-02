@@ -7,12 +7,11 @@ import { enterBy, waysIn } from "./entry";
 import type { EntryId } from "../content/entries";
 import { canEndDay, delveDeeper, delveLeave, endDay, finishBattle, newGame, payroll, send, sitWith } from "./days";
 import { checkBonus, checkDc, checker, checkOdds, choiceOpen, partyOf, resolveEvent } from "./events";
-import { askingPrice, bannerSlots, build, buy, canTemper, cleanse, deepen, hang, hire, learn, remember, roomCost, sellSpare, takePath, takeSpoil, temper, temperCost, tidy, rosterCap, shopPrice } from "./guild";
+import { askingPrice, bannerSlots, build, buy, canTemper, cleanse, deepen, hang, hire, learn, roomCost, sellSpare, takePath, takeSpoil, temper, temperCost, tidy, rosterCap, shopPrice } from "./guild";
 import { BEACONS } from "../content/guild";
-import { LISTEN } from "../content/keeper";
-import { openDeep, openStill } from "./kit";
-import { handOn, mayGo, mayHand, others, still, TEACH_AT } from "./keeper";
-import { isKeeper, levelOf, maxHp, openPath, openSkillTier, POINTS_PER_LEVEL, raise } from "./people";
+import { openDeep } from "./kit";
+import { mayGo, others, roadTaken } from "./keeper";
+import { levelOf, maxHp, openPath, openSkillTier, POINTS_PER_LEVEL, raise } from "./people";
 import { canSend, partyLimit, setupFor } from "./quests";
 import { agentCost, agentIn, atFire, grow, inYard, places, nextNodes, spy, stayBy, train, treePoints } from "./lodge";
 import { CLASS } from "../content/people";
@@ -33,16 +32,13 @@ export function playDay(g: Game, skill = 1) {
     hire(g, (g.candidates.find((c) => c.cls === "mage") ?? g.candidates[0]).id);
     return playDay(g, skill);
   }
-  for (const a of g.roster) {
+  for (const a of others(g)) {
     const tier = openSkillTier(a);
     if (tier !== undefined) learn(g, a.id, SKILL_TREE[a.cls][tier][Math.abs(a.look + tier) % 2]);
     const ways = openPath(a);
     if (ways) takePath(g, a.id, ways[Math.abs(a.look) % 2]);
     const more = openDeep(a);
     if (more) deepen(g, a.id, more[(Math.abs(a.look) >> 3) % more.length]);
-    const kept = openStill(a);
-    if (kept) remember(g, kept[g.day % 2]);
-    if (skill > 0 && mayHand(g, a) && a.loyalty >= TEACH_AT) handOn(g, a.id);
     if (a.corruption > 55 && g.embers > 1) cleanse(g, a.id);
   }
   if (treePoints(g) > 0) for (const n of nextNodes(g)) grow(g, n);
@@ -51,7 +47,7 @@ export function playDay(g: Game, skill = 1) {
   if (skill < 0 && answer(g, pick(g, [...ANSWERS]))) return playDay(g, skill);
   if (skill > 0 && answer(g, RIGHT_ANSWER)) return playDay(g, skill);
   // Three of five where their calling needs it, and the other two into one thing it never asked for.
-  if (skill > 0) for (const a of g.roster) {
+  if (skill > 0) for (const a of others(g)) {
     const all = STATS.filter((s) => knacksFor(a.cls, s));
     const other = all[(Math.abs(a.look) >> 5) % all.length];
     while (a.points >= POINTS_PER_LEVEL && a.stats[other] < KNACK_AT[1]) {
@@ -69,7 +65,7 @@ export function playDay(g: Game, skill = 1) {
   const reserve = payroll(g) * 3;
   const want: ("mage" | "cleric" | "warrior" | "rogue")[] = ["mage", "cleric", "warrior", "rogue"];
   if (others(g).length < Math.min(rosterCap(g), 4 + Math.floor(g.day / 7))) {
-    const count = (c: string) => g.roster.filter((a) => a.cls === c).length;
+    const count = (c: string) => others(g).filter((a) => a.cls === c).length;
     const best = [...g.candidates].sort((a, b) => count(a.cls) - count(b.cls) || want.indexOf(a.cls) - want.indexOf(b.cls) || levelOf(b) - levelOf(a))[0];
     if (best && g.gold - askingPrice(g, best) > reserve * 0.6) hire(g, best.id);
   }
@@ -88,14 +84,14 @@ export function playDay(g: Game, skill = 1) {
 
   // What nobody wants goes, and what the best of them carry goes to the smith.
   if (skill > 0) sellSpare(g);
-  if (skill > 0) for (const slot of ["weapon", "armor"] as const) for (const a of [...g.roster].sort((x, y) => levelOf(y) - levelOf(x))) {
+  if (skill > 0) for (const slot of ["weapon", "armor"] as const) for (const a of others(g).sort((x, y) => levelOf(y) - levelOf(x))) {
     const i = a.gear[slot];
     if (i && canTemper(g, i) && g.gold - temperCost(i) > reserve * 1.2) temper(g, i.uid);
   }
 
   const siege = g.board.find((q) => q.kind === "siege");
   if (siege) {
-    send(g, siege.id, g.roster.filter((a) => !a.questId).sort((a, b) => Number(isKeeper(b)) - Number(isKeeper(a)) || levelOf(b) - levelOf(a)).slice(0, 6).map((a) => a.id));
+    send(g, siege.id, others(g).filter((a) => !a.questId).sort((a, b) => levelOf(b) - levelOf(a)).slice(0, 6).map((a) => a.id));
     while (g.pending.length && !g.over) resolve(g, skill);
     return;
   }
@@ -103,7 +99,7 @@ export function playDay(g: Game, skill = 1) {
   for (const q of [...g.board].sort((a, b) => rank(b) - rank(a))) {
     const party = pickParty(g, q);
     if (q.hero && !party.some((a) => a.id === q.hero)) continue;
-    if (party.length < 3 || !canSend(g, q)) continue;
+    if (party.length < 3 || !canSend(g, q) || roadTaken(g, q)) continue;
     const risk = q.kind === "delve" ? 1 : odds(setupFor(g, q, party), 4);
     if (risk >= (q.kind === "boss" ? 0.45 : skill > 0 ? 0.75 : 0.5)) send(g, q.id, party.map((a) => a.id));
   }
@@ -114,9 +110,9 @@ export function playDay(g: Game, skill = 1) {
 /** The best who can still stand up straight. */
 const fit = (a: Adventurer) => levelOf(a) * (1 - a.wounds / maxHp(a));
 function pickParty(g: Game, q: Quest): Adventurer[] {
-  const free = g.roster.filter((a) => mayGo(a, q) && a.wounds < maxHp(a) * 0.4).sort((a, b) => fit(b) - fit(a));
+  const free = others(g).filter((a) => mayGo(a, q) && a.wounds < maxHp(a) * 0.4).sort((a, b) => fit(b) - fit(a));
   const most = partyLimit(g, q);
-  const out: Adventurer[] = free.filter((a) => a.id === q.hero || isKeeper(a));
+  const out: Adventurer[] = free.filter((a) => a.id === q.hero);
   for (const cls of ["warrior", "cleric", "mage", "rogue"]) {
     const a = free.find((x) => x.cls === cls && !out.includes(x));
     if (a && out.length < most && !out.some((x) => x.cls === cls)) out.push(a);
@@ -152,7 +148,7 @@ function resolve(g: Game, skill: number) {
       finish(b);
       return n + (b.over === "win" ? 1 : 0) + heroes(b).reduce((m, u) => m + Math.max(0, u.hp) / u.maxHp, 0) / heroes(b).length;
     }, 0);
-    const ways = skill > 0 ? waysIn(first, q, partyOf(g, q), still(g, "listen") ? LISTEN : 0).filter((w) => w.open) : [];
+    const ways = skill > 0 ? waysIn(first, q, partyOf(g, q)).filter((w) => w.open) : [];
     const way = ways.length ? ways.map((w) => ({ w, n: like(w.k, w.who.id) })).sort((x, y) => y.n - x.n)[0] : undefined;
     if (way && way.n > like()) enterBy(first, way.w.k, way.w.who.id);
     const b = finish(first, skill > 0, last ? 0 : 1, skill === 0);
